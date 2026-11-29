@@ -792,6 +792,36 @@ def replacement_object_controls(root):
     cli(other, "--check", other_base, checker=checker, expected=2,
         marker="reviewed citation baseline differs from unreplaced Git objects")
 
+    hidden = fixture(root / "replacement-hidden-document")
+    hidden_source = hidden / "src/dsp/ScopeBuffer.h"
+    hidden_doc = hidden / "docs/a-replacement.md"
+    hidden_source.write_bytes(actual)
+    hidden_doc.write_bytes(original_doc)
+    hidden_base = commit(hidden, "Real baseline with reviewed citation")
+    hidden_doc.write_bytes(b"Replacement hides the citation.\n")
+    hidden_commit = commit(hidden, "Replacement hides the reviewed citation")
+    hidden_doc.unlink()
+    missing_commit = commit(hidden, "Replacement removes the baseline document")
+    hidden_doc.write_bytes(original_doc.splitlines(keepends=True)[0])
+    shortened_commit = commit(hidden, "Replacement removes a same-path neighbor")
+    hidden_doc.write_bytes(b"".join(reversed(original_doc.splitlines(keepends=True))))
+    reordered_commit = commit(hidden, "Replacement reorders same-path citations")
+    hidden_doc.write_bytes(b"Unrelated replacement prose.\n" + original_doc)
+    prose_commit = commit(hidden, "Replacement changes unrelated prose")
+    hidden_source.write_bytes(current)
+    hidden_doc.write_bytes(original_doc)
+    install(dict(record, base_revision=hidden_base, old_sha256=digest(actual)))
+    for replaced in (hidden_commit, missing_commit, shortened_commit, reordered_commit):
+        git(hidden, "replace", "-f", hidden_base, replaced)
+        cli(hidden, "--check", hidden_base, checker=checker, expected=2,
+            marker="reviewed citation baseline differs from unreplaced Git objects")
+    cli(hidden, "--fix", hidden_base, checker=checker, expected=2,
+        marker="reviewed citation baseline differs from unreplaced Git objects")
+    check("hidden reviewed citation leaves document bytes intact", hidden_doc.read_bytes(), original_doc)
+    git(hidden, "replace", "-f", hidden_base, prose_commit)
+    cli(hidden, "--check", hidden_base, checker=checker,
+        marker="ACCEPTED reviewed content docs/a-replacement.md")
+
     blob_repo = fixture(root / "replacement-blob")
     blob_source = blob_repo / "src/dsp/ScopeBuffer.h"
     blob_doc = blob_repo / "docs/a-replacement.md"

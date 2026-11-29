@@ -6786,6 +6786,9 @@ Provenance commit and document reads disable Git replacement objects. Before
 using a record, the compared base's cited source and document are also checked
 against their unreplaced Git objects. Other comparisons retain the caller's Git
 view. A missing, substituted or unreadable provenance object is not an approval.
+For a reviewed claim still present in the working document, the baseline's
+ordered same-source citations must agree with the unreplaced document. This
+also detects a replacement that hides the claim before ordinary pairing.
 
 ADR-0006 opts into symbol-level gloss checks for the Mono Maker and Band Solo call sites.
 The citation self-test requires both recognized claims and exercises wrong targets, an absent

@@ -4155,11 +4155,31 @@ def main():
             raise
         text = decode_git_text(original_bytes)
         base_lines = git_show(args.base, doc)
+        cur_cites = citations(text)
+        # A replaced document must not hide an applicable reviewed claim, or
+        # alter the same-path ordering used to pair it with the current claim.
+        # Limit this extra check to records present in the current document;
+        # unrelated comparisons retain the caller's Git view.
+        current_claims = {(c[0], c[1]) for c in cur_cites}
+        records = [record for record in REVIEWED_CONTENT_TRANSITIONS
+                   if record["document"] == doc
+                   and (record["citation"], record["source"]) in current_claims]
+        old_cites = citations("\n".join(base_lines)) if base_lines is not None else []
+        if records:
+            real_lines = git_show(args.base, doc, env=no_replacement_environment())
+            real_cites = citations("\n".join(real_lines)) if real_lines is not None else []
+            for record in records:
+                source = record["source"]
+                visible_claims = [c[0] for c in old_cites if c[1] == source]
+                real_claims = [c[0] for c in real_cites if c[1] == source]
+                if ((record["citation"] in visible_claims or record["citation"] in real_claims)
+                        and visible_claims != real_claims):
+                    print(f"::error::{doc}: reviewed citation baseline differs from "
+                          f"unreplaced Git objects: {record['citation']}", file=sys.stderr)
+                    return 2
         if base_lines is None:
             continue                       # new document: nothing to drift from
-        old_cites = citations("\n".join(base_lines))
         base_doc_cites[doc] = {c[0] for c in old_cites}
-        cur_cites = citations(text)
 
         # Paired PER PATH, in order of appearance. Neither global position nor
         # the citation string works on its own: a change set may add or remove
