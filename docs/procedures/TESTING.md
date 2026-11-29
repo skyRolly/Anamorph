@@ -6839,6 +6839,8 @@ returned canonical directory by filesystem identity; an external symlink spellin
 of the temporary root is exercised separately from links inside the selected tree.
 Gloss repair controls explicitly seed both LF and CRLF source and document bytes,
 find the unique logical call line, and compare the resulting document bytes.
+The driver has a bounded 15-minute window on Windows for its subprocess-heavy
+matrix; the window is five minutes elsewhere. A timeout still fails the self-test.
 Selected paths must be regular files with no linked parent; out-of-scope paths are not read.
 The self-test fixture copies source files through the same check. This protects a static
 working tree, not against concurrent path replacement.

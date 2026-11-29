@@ -3306,9 +3306,12 @@ subprocess.Popen = FixturePopen
     # it never invokes --self-test and never edits the active checkout.
     driver = checked_file_path(Path(__file__).with_name("test-citation-integrity.py"))
     try:
+        # The complete disposable-Git matrix starts many processes. Native
+        # Windows requires a larger bounded window; all assertions still run.
+        integrity_timeout = 900 if os.name == "nt" else 300
         integrity = subprocess.run([sys.executable, str(driver), str(Path(__file__).resolve())],
                                    env=fixture_environment(os.environ), capture_output=True,
-                                   text=True, encoding="utf-8", errors="strict", timeout=300)
+                                   text=True, encoding="utf-8", errors="strict", timeout=integrity_timeout)
     except subprocess.TimeoutExpired:
         check("citation integrity integration completes within its bound", False, True)
     else:
