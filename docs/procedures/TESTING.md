@@ -6766,8 +6766,9 @@ one document, exact citation spelling, source path and ordered ranges. Each
 record names a full immutable base commit, a review rationale, and SHA-256
 fingerprints of all old and new cited logical lines. The base commit must
 contain the old fingerprint and that document's exact citation. The digest
-uses a versioned prefix and eight-byte length framing for the range count,
-each range's bounds and line count, and each UTF-8 line, including empty lines.
+uses a versioned prefix, an anchor-type byte, and eight-byte length framing for
+the range count, each range's bounds and line count, and each UTF-8 line,
+including empty lines.
 CRLF, CR and LF are compared as logical newlines, as in the drift checker.
 Incomplete or out-of-range content has no valid fingerprint. An unchanged
 base commit is not required: another base with the same cited old content can
