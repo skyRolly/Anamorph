@@ -584,6 +584,12 @@ def reviewed_content_controls(root):
     check("range framing distinguishes order",
           subject.cited_content_sha256(["one", "two"], [(1, None), (2, None)]) !=
           subject.cited_content_sha256(["one", "two"], [(2, None), (1, None)]), True)
+    check("range framing distinguishes equal content at different bounds",
+          subject.cited_content_sha256(["same", "same"], [(1, None)]) !=
+          subject.cited_content_sha256(["same", "same"], [(2, None)]), True)
+    check("range framing distinguishes a single anchor from a one-line range",
+          subject.cited_content_sha256(["same"], [(1, None)]) !=
+          subject.cited_content_sha256(["same"], [(1, 1)]), True)
     check("range framing distinguishes empty lines",
           subject.cited_content_sha256(["one", "", "two"], [(1, 3)]) !=
           subject.cited_content_sha256(["one", "two"], [(1, 2)]), True)

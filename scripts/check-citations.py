@@ -1925,6 +1925,7 @@ def cited_content_sha256(lines, anchors):
         if (type(start) is not int or type(last) is not int or start < 1
                 or last < start or last > len(lines)):
             return None
+        digest.update(b"\x00" if end is None else b"\x01")
         digest.update(start.to_bytes(8, "big"))
         digest.update(last.to_bytes(8, "big"))
         digest.update((last - start + 1).to_bytes(8, "big"))
