@@ -1,0 +1,48 @@
+name: Citation Windows path boundary probe
+on:
+  push:
+    branches: [ 'codex/pr248-windows-path-probe-2026-11-29' ]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '0'
+      PYTHONIOENCODING: 'utf-8:strict'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Observe selected path boundary
+        shell: pwsh
+        run: |
+          @'
+          import errno, importlib.util, os, sys, tempfile
+          from pathlib import Path
+          sys.argv = ['driver', 'scripts/check-citations.py']
+          spec = importlib.util.spec_from_file_location('driver', 'scripts/test-citation-integrity.py')
+          driver = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(driver)
+          original = driver.subject.read
+          def observe(path):
+              if str(path).endswith('poisoned-checker.py'):
+                  root = os.getcwd()
+                  target = os.path.abspath(os.fspath(path))
+                  common = os.path.commonpath((root, target))
+                  print('cwd:', repr(root), 'target:', repr(target), 'common:', repr(common))
+                  print('same-spelling:', root == common, 'normcase-equal:', os.path.normcase(root) == os.path.normcase(common))
+                  print('realpath-cwd:', repr(os.path.realpath(root)), 'realpath-target:', repr(os.path.realpath(target)))
+              return original(path)
+          driver.subject.read = observe
+          with tempfile.TemporaryDirectory(prefix='citation-windows-path-probe-') as temp:
+              try:
+                  driver.live_table_fixture_controls(Path(temp))
+              except OSError as exc:
+                  print('caught:', type(exc).__name__, 'errno:', exc.errno, 'message:', str(exc))
+                  if exc.errno != errno.EPERM:
+                      raise
+              else:
+                  raise SystemExit('expected the historical boundary failure')
+          '@ | Set-Content -Encoding ascii "$env:RUNNER_TEMP/citation-path-probe.py"
+          python "$env:RUNNER_TEMP/citation-path-probe.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
