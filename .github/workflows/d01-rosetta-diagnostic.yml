@@ -70,11 +70,15 @@ jobs:
           status=0
           for kind in cache clean; do
             for trial in full 1 2 3 4; do
-              args=()
-              if [ "$trial" != full ]; then args=(--bypass-endpoint-probe); fi
               printf '%s %s ' "$kind" "$trial" | tee -a d01-evidence/results.txt
-              arch -x86_64 "d01-evidence/AnamorphTests-$kind" "${args[@]}" > "d01-evidence/$kind-$trial.log" 2>&1
+              set +e
+              if [ "$trial" = full ]; then
+                arch -x86_64 "d01-evidence/AnamorphTests-$kind" > "d01-evidence/$kind-$trial.log" 2>&1
+              else
+                arch -x86_64 "d01-evidence/AnamorphTests-$kind" --bypass-endpoint-probe > "d01-evidence/$kind-$trial.log" 2>&1
+              fi
               result=$?
+              set -e
               echo "$result" | tee -a d01-evidence/results.txt
               if [ "$result" -ne 0 ]; then status=1; fi
             done
