@@ -1,0 +1,110 @@
+name: D-01 Rosetta source and cache comparison
+on:
+  push:
+    branches: [ 'codex/rosetta-d01-comparison-2026-11-29' ]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: failing-source
+            ref: b2409f9814fed126666c7762851855e5b53a173f
+            build_number: 2691
+          - label: passing-source
+            ref: b187b0a77ed3b74166b0b7cf158475d708a6e4e4
+            build_number: 2687
+    env:
+      ROSETTA_ADVERTISE_AVX: 1
+      CCACHE_DIR: ${{ github.workspace }}/.d01-cache
+      CCACHE_MAXSIZE: 1G
+      CCACHE_COMPILERCHECK: content
+      BUILD_NUMBER: ${{ matrix.build_number }}
+      SOURCE_LABEL: ${{ matrix.label }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+      - name: Record environment and declared budget
+        run: |
+          mkdir -p d01-comparison
+          {
+            date -u +%FT%TZ
+            git rev-parse HEAD HEAD^{tree}
+            git status --short
+            sw_vers
+            uname -a
+            arch -x86_64 uname -m
+            arch -x86_64 sysctl -n sysctl.proc_translated
+            xcodebuild -version
+            xcrun clang++ --version
+            echo "build number $BUILD_NUMBER"
+            echo 'Budget per binary: one full DSP and four focused D-01 observations.'
+            echo 'The passing-source build is reconstructed; no original failed binary is available.'
+          } | tee d01-comparison/environment.txt
+      - name: Configure and build cold
+        run: |
+          set -euo pipefail
+          brew install ninja ccache || true
+          ccache --zero-stats
+          cmake -S . -B build-d01 -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES='arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DANAMORPH_BUILD_NUMBER="$BUILD_NUMBER" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            2>&1 | tee d01-comparison/configure.log
+          cmake --build build-d01 --target AnamorphTests --config Release --verbose 2>&1 | tee d01-comparison/build-cold.log
+          cp build-d01/compile_commands.json d01-comparison/compile-commands.json
+          ninja -C build-d01 -t commands AnamorphTests > d01-comparison/commands.txt
+          cp build-d01/AnamorphTests_artefacts/Release/AnamorphTests d01-comparison/AnamorphTests-cold
+          lipo -thin x86_64 d01-comparison/AnamorphTests-cold -output d01-comparison/slice-cold
+          shasum -a 256 d01-comparison/AnamorphTests-cold d01-comparison/slice-cold > d01-comparison/hash-cold.txt
+          find build-d01 -type f -name '*.o' -print0 | sort -z | xargs -0 shasum -a 256 > d01-comparison/objects-cold.txt
+          ccache --show-stats --verbose > d01-comparison/ccache-cold.txt
+      - name: Build warm-cache comparison
+        if: matrix.label == 'failing-source'
+        run: |
+          set -euo pipefail
+          ninja -C build-d01 -t clean AnamorphTests > d01-comparison/clean.txt
+          ccache --zero-stats
+          cmake --build build-d01 --target AnamorphTests --config Release --verbose 2>&1 | tee d01-comparison/build-warm.log
+          cp build-d01/AnamorphTests_artefacts/Release/AnamorphTests d01-comparison/AnamorphTests-warm
+          lipo -thin x86_64 d01-comparison/AnamorphTests-warm -output d01-comparison/slice-warm
+          shasum -a 256 d01-comparison/AnamorphTests-warm d01-comparison/slice-warm > d01-comparison/hash-warm.txt
+          find build-d01 -type f -name '*.o' -print0 | sort -z | xargs -0 shasum -a 256 > d01-comparison/objects-warm.txt
+          ccache --show-stats --verbose > d01-comparison/ccache-warm.txt
+      - name: Run bounded observations
+        run: |
+          set -uo pipefail
+          for kind in cold warm; do
+            if [ ! -f "d01-comparison/AnamorphTests-$kind" ]; then continue; fi
+            for trial in full 1 2 3 4; do
+              printf '%s %s ' "$kind" "$trial" | tee -a d01-comparison/results.txt
+              set +e
+              if [ "$trial" = full ]; then
+                arch -x86_64 "d01-comparison/AnamorphTests-$kind" > "d01-comparison/$kind-$trial.log" 2>&1
+              else
+                arch -x86_64 "d01-comparison/AnamorphTests-$kind" --bypass-endpoint-probe > "d01-comparison/$kind-$trial.log" 2>&1
+              fi
+              result=$?
+              set -e
+              echo "$result" | tee -a d01-comparison/results.txt
+            done
+          done
+      - name: Upload comparison evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: d01-comparison-${{ matrix.label }}-${{ github.run_id }}
+          path: d01-comparison/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Report test outcomes
+        if: always()
+        run: |
+          cat d01-comparison/results.txt 2>/dev/null || true
+          if [ -f d01-comparison/results.txt ] && awk '$3 != 0 { bad=1 } END { exit !bad }' d01-comparison/results.txt; then exit 1; fi
