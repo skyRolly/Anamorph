@@ -6760,6 +6760,28 @@ concluding the gate is green. If you re-anchor a citation deliberately, declare 
 `DELIBERATE_REAIMS` in the **same change set**: the tool cannot tell a repair from a drift, so a fix
 landed on its own turns the gate red on the commit that fixed it.
 
+A reviewed change to the contents of an unchanged citation is a different
+case. `REVIEWED_CONTENT_TRANSITIONS` records a directed old-to-new review for
+one document, exact citation spelling, source path and ordered ranges. Each
+record names a full immutable base commit, a review rationale, and SHA-256
+fingerprints of all old and new cited logical lines. The base commit must
+contain the old fingerprint and that document's exact citation. The digest
+uses a versioned prefix and eight-byte length framing for the range count,
+each range's bounds and line count, and each UTF-8 line, including empty lines.
+CRLF, CR and LF are compared as logical newlines, as in the drift checker.
+Incomplete or out-of-range content has no valid fingerprint. An unchanged
+base commit is not required: another base with the same cited old content can
+match, while a later edit or a reversed transition cannot. Used, mismatched and
+inactive records are reported separately. This declaration does not approve a
+PR, create a re-aim, or replace gloss and versioned-line guards. The checker
+does not create declarations; review of the exact content transition remains
+separate from automated mapping.
+The record fields are `document`, `citation`, `source`, `anchors`,
+`base_revision`, `old_sha256`, `new_sha256` and `rationale`; anchors are
+ordered `(start, end)` pairs, with `None` for a single line. The
+`cited_content_sha256` helper computes candidate fingerprints from decoded
+logical lines and parsed anchors; it does not install a declaration.
+
 ADR-0006 opts into symbol-level gloss checks for the Mono Maker and Band Solo call sites.
 The citation self-test requires both recognized claims and exercises wrong targets, an absent
 symbol and a same-path addition. The gloss check verifies the named source text; stage order
@@ -6812,6 +6834,11 @@ filenames containing `*` and `?`. The fixture selection is checked without claim
 Windows execution. State-consistency fixtures seed and compare explicit bytes so platform
 newline conversion cannot change their input oracle. Missing new working copies are
 distinguished from missing baseline files.
+The native-path control independently observes bytes passed to Git and checks the
+returned canonical directory by filesystem identity; an external symlink spelling
+of the temporary root is exercised separately from links inside the selected tree.
+Gloss repair controls explicitly seed both LF and CRLF source and document bytes,
+find the unique logical call line, and compare the resulting document bytes.
 Selected paths must be regular files with no linked parent; out-of-scope paths are not read.
 The self-test fixture copies source files through the same check. This protects a static
 working tree, not against concurrent path replacement.

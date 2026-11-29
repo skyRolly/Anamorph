@@ -33,7 +33,9 @@ def command(args, cwd, *, env=None, expected=0, marker=None, timeout=30):
     label = " ".join(str(arg) for arg in args[-3:])
     if result.returncode != expected:
         print("\n".join(line for line in result.stdout.splitlines()
-                        if "UNMAPPABLE" in line or "ANCHOR COUNT" in line), file=sys.stderr)
+                        if any(term in line for term in ("UNMAPPABLE", "ANCHOR COUNT",
+                                                         "ACCEPTED reviewed content", "MISMATCH reviewed content"))),
+              file=sys.stderr)
         print(result.stdout[-4000:] + result.stderr[-4000:], file=sys.stderr)
     check(f"{label} exit", result.returncode, expected)
     if marker is not None:
@@ -62,8 +64,8 @@ def fixture(directory):
     return repo
 
 
-def cli(repo, mode, base, *, expected=0, marker=None, env=None, timeout=30):
-    return command([sys.executable, str(CHECKER), mode, "--base", base], repo,
+def cli(repo, mode, base, *, expected=0, marker=None, env=None, timeout=30, checker=CHECKER):
+    return command([sys.executable, str(checker), mode, "--base", base], repo,
                    env=env, expected=expected, marker=marker, timeout=timeout)
 
 
@@ -88,6 +90,37 @@ def pathspec_fixture_names(platform):
     if platform == "posix":
         names.append("docs/cafe-\u00e9-[*]?.md")
     return names
+
+
+def native_path_control(parent):
+    raw_root = os.fsencode(parent)
+    native_bytes = os.path.join(raw_root, b"native-\xe9")
+    os.mkdir(native_bytes)
+    native = Path(os.fsdecode(native_bytes))
+    command(["git", "-C", native, "init", "-q"], parent)
+    original = subject.filesystem_path
+    original_run = subject.subprocess.run
+    observed = []
+    def conversion_guard(value):
+        if isinstance(value, Path):
+            raise AssertionError("native Path was converted as a Git path")
+        return original(value)
+    def observe_process(args, *positional, **keywords):
+        observed.append(os.fsencode(args[2]))
+        return original_run(args, *positional, **keywords)
+    try:
+        subject.filesystem_path = conversion_guard
+        subject.subprocess.run = observe_process
+        result = subject.git_process("-C", native, "rev-parse", "--show-toplevel", env=ENV)
+        check("native Git path exit", result.returncode, 0)
+        check("native path bytes passed to Git", observed, [native_bytes])
+        check("Git's canonical root identifies the intended directory",
+              os.path.samefile(result.stdout.rstrip(b"\n"), native_bytes), True)
+        check("a different directory is not the returned Git root",
+              os.path.samefile(result.stdout.rstrip(b"\n"), raw_root), False)
+    finally:
+        subject.filesystem_path = original
+        subject.subprocess.run = original_run
 
 
 def path_controls(root, *, fixture_platform=None):
@@ -137,22 +170,15 @@ def path_controls(root, *, fixture_platform=None):
         for name in raw_names:
             os.unlink(os.path.join(raw_root, name))
 
-        native_bytes = os.path.join(raw_root, b"native-\xe9")
-        os.mkdir(native_bytes)
-        native = Path(os.fsdecode(native_bytes))
-        command(["git", "-C", native, "init", "-q"], repo)
-        original = subject.filesystem_path
-        def conversion_guard(value):
-            if isinstance(value, Path):
-                raise AssertionError("native Path was converted as a Git path")
-            return original(value)
-        try:
-            subject.filesystem_path = conversion_guard
-            result = subject.git_process("-C", native, "rev-parse", "--show-toplevel", env=ENV)
-            check("native Git path exit", result.returncode, 0)
-            check("native path bytes passed to Git", result.stdout.rstrip(b"\n"), native_bytes)
-        finally:
-            subject.filesystem_path = original
+        native_path_control(repo)
+        # The temporary root itself may be a symlink; selected paths within a
+        # scanned repository are still independently checked for symlinks.
+        actual = root / "native:actual"
+        actual.mkdir()
+        linked = root / "native:linked"
+        linked.symlink_to(actual, target_is_directory=True)
+        native_path_control(linked)
+        print("check-citations: symlinked native temporary root control passed.")
 
     for index, name in enumerate(("docs/space name.md", "docs/tab\tname.md", "docs/new\nline.md")):
         path = repo / name
@@ -303,7 +329,9 @@ subprocess.Popen = Fault
                     try:
                         os.chdir(repo)
                         try:
-                            subject.copy_fixture_sources(root / "linked-copy", [name], source_root=repo)
+                            # cwd identifies the same repository after chdir,
+                            # even when its temporary parent is a symlink.
+                            subject.copy_fixture_sources(root / "linked-copy", [name], source_root=Path.cwd())
                         except OSError as error:
                             check("fixture copy rejects a selected source link", error.errno, errno.ELOOP)
                         else:
@@ -382,7 +410,9 @@ def state_fixture(root, name, *, later, cr):
     scope_bytes += f"// state fixture {source_ref}\n// state fixture after\n".encode("ascii")
     scope_bytes += f"// self: src/dsp/ScopeBuffer.h:{scope_line - 1}\n".encode("ascii")
     if cr:
-        scope_bytes = scope_bytes.replace(b"\n", b"\r")
+        # This particular fixture deliberately constructs a CR-only source,
+        # independent of the checkout's existing CRLF or LF representation.
+        scope_bytes = subject.decode_git_text(scope_bytes).replace("\n", "\r").encode("utf-8")
     scope.write_bytes(scope_bytes)
     early = repo / "docs/a-state-early.md"
     early_original = (f"Source: `src/dsp/ScopeBuffer.h:{scope_line}`\n"
@@ -414,31 +444,56 @@ def state_fixture(root, name, *, later, cr):
     check("repair reports source rewrite", "tracked SOURCE file" in result.stdout, True)
 
 
-def gloss_repair_controls(root):
-    repo = fixture(root / "gloss")
+def gloss_repair_controls(root, newline):
+    repo = fixture(root / ("gloss-" + newline))
+    git(repo, "config", "core.autocrlf", "false")
     # Keep this fixture focused on the moved call: a separate broad process
     # range intentionally crosses the insertion and would require review.
     signal = repo / "docs/architecture/SIGNAL_FLOW.md"
-    signal_text = signal.read_text(encoding="utf-8")
-    broad = "src/dsp/AnamorphEngine.cpp:1397-2416 (`process`)"
-    check("gloss fixture identifies broad range", signal_text.count(broad), 1)
-    signal.write_text(signal_text.replace(broad, "src/dsp/AnamorphEngine.cpp:1397 (`process`)", 1),
-                      encoding="utf-8")
-    base = commit(repo, "Gloss baseline")
+    signal_bytes = signal.read_bytes()
+    broad = b"src/dsp/AnamorphEngine.cpp:1397-2416 (`process`)"
+    check("gloss fixture identifies broad range", signal_bytes.count(broad), 1)
+    signal.write_bytes(signal_bytes.replace(broad, b"src/dsp/AnamorphEngine.cpp:1397 (`process`)", 1))
     engine = repo / "src/dsp/AnamorphEngine.cpp"
+    adr = repo / "docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md"
+    ending = "\r\n" if newline == "crlf" else "\n"
+    for path in (engine, adr):
+        logical = subject.decode_git_text(path.read_bytes())
+        path.write_bytes(logical.replace("\n", ending).encode("utf-8"))
+    base = commit(repo, "Gloss baseline")
     original = engine.read_bytes()
-    marker = b"    soloMonitor.process (L, R, p.mbEnable ? p.mbSolo : 0, n);\n"
+    check("gloss fixture uses the intended source newline",
+          b"\r\n" in original, newline == "crlf")
+    baseline = subprocess.run(["git", "show", base + ":src/dsp/AnamorphEngine.cpp"],
+                              cwd=repo, env=ENV, capture_output=True, check=True)
+    check("Git baseline preserves the intended source bytes", baseline.stdout, original)
+    marker = b"    soloMonitor.process (L, R, p.mbEnable ? p.mbSolo : 0, n);"
     check("gloss fixture call appears once", original.count(marker), 1)
-    engine.write_bytes(original.replace(marker, b"    // gloss fixture insertion\n" + marker, 1))
+    start = original.index(marker)
+    end = start + len(marker)
+    check("gloss fixture marker starts a logical line", start == 0 or original[start - 1] in (10, 13), True)
+    source_ending = b"\r\n" if original[end:end + 2] == b"\r\n" else original[end:end + 1]
+    check("gloss fixture marker has a supported line ending", source_ending in (b"\n", b"\r\n", b"\r"), True)
+    insertion = b"    // gloss fixture insertion" + source_ending
+    engine.write_bytes(original[:start] + insertion + original[start:])
+    check("gloss fixture insertion preserves all other source bytes", engine.read_bytes(),
+          original[:start] + insertion + original[start:])
+    before = adr.read_bytes()
     cli(repo, "--check", base, expected=2, marker="soloMonitor.process")
     cli(repo, "--fix", base, marker="verifying the resulting tree")
-    adr = repo / "docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md"
-    contents = adr.read_text(encoding="utf-8")
-    check("moved gloss is repaired", "AnamorphEngine.cpp:2293` (`soloMonitor.process`)" in contents, True)
+    expected = before
+    for old, new in ((b"AnamorphEngine.cpp:2292", b"AnamorphEngine.cpp:2293"),
+                     (b"AnamorphEngine.cpp:2358-2404", b"AnamorphEngine.cpp:2359-2405"),
+                     (b"AnamorphEngine.cpp:2406-2415", b"AnamorphEngine.cpp:2407-2416")):
+        check("gloss repair expected citation appears once", expected.count(old), 1)
+        expected = expected.replace(old, new, 1)
+    check("gloss repair preserves unrelated document bytes", adr.read_bytes(), expected)
     cli(repo, "--check", base, marker="anchor(s) still point at the same text")
-    adr.write_text(contents.replace("(`soloMonitor.process`)", "(`soloMonitor.absentForIntegrity`)", 1), encoding="utf-8")
+    old_gloss, wrong_gloss = b"(`soloMonitor.process`)", b"(`soloMonitor.absentForIntegrity`)"
+    check("gloss repair target is unique", expected.count(old_gloss), 1)
+    adr.write_bytes(expected.replace(old_gloss, wrong_gloss, 1))
     cli(repo, "--fix", base, expected=2, marker="soloMonitor.absentForIntegrity")
-    print("check-citations: repair-state and post-repair gloss controls passed.")
+    print(f"check-citations: {newline} post-repair gloss controls passed.")
 
 
 def misaimed_reaim_controls(root):
@@ -480,6 +535,156 @@ def invalidated_reaim_controls(root):
           "src/dsp/LoudnessMatch.cpp:17-290" in owner.read_text(encoding="utf-8"), True)
 
 
+def reviewed_content_controls(root):
+    repo = fixture(root / "reviewed-content")
+    source = repo / "src/dsp/ScopeBuffer.h"
+    prefix = source.read_bytes()
+    if not prefix.endswith(b"\n"):
+        prefix += b"\n"
+    first = len(prefix.splitlines()) + 1
+    def contents(interior):
+        return (prefix + b"// reviewed top\n" + interior + b"\n// reviewed bottom\n"
+                + b"// reviewed neighbor\n// repair insertion point\n// repair target\n")
+    older = contents(b"// earlier interior")
+    old = contents(b"// old interior")
+    new = contents(b"// new interior")
+    source.write_bytes(older)
+    citation = f"src/dsp/ScopeBuffer.h:{first}-{first + 2}, {first + 3}"
+    neighbor = f"src/dsp/ScopeBuffer.h:{first + 5}"
+    anchors = [(first, first + 2), (first + 3, None)]
+    doc = repo / "docs/a-reviewed.md"
+    other = repo / "docs/b-reviewed.md"
+    initial = (f"Evidence: `{citation}`\nAgain: `{citation}`\n"
+               f"Neighbor: `{neighbor}`\n").encode("ascii")
+    doc.write_bytes(initial)
+    other.write_bytes(f"Evidence: `{citation}`\n".encode("ascii"))
+    older_base = commit(repo, "Earlier content")
+    source.write_bytes(old)
+    base = commit(repo, "Reviewed content baseline")
+    (repo / "docs/unrelated.md").write_bytes(b"Unrelated baseline commit.\n")
+    same_content_base = commit(repo, "Unrelated baseline change")
+    cli(repo, "--check", base, marker="anchor(s) still point at the same text")
+    source.write_bytes(new)
+    other.write_bytes(b"The separate claim was removed.\n")
+    cli(repo, "--check", base, expected=1, marker="UNMAPPABLE docs/a-reviewed.md")
+    cli(repo, "--fix", base, expected=2, marker="UNMAPPABLE docs/a-reviewed.md")
+    check("unapproved content does not rewrite the citation", doc.read_bytes(), initial)
+    new_base = commit(repo, "Changed content for baseline advancement")
+
+    def fingerprint(data):
+        return subject.cited_content_sha256(subject.decode_git_text(data).split("\n"), anchors)
+    check("logical newlines have the same reviewed content identity",
+          fingerprint(subject.decode_git_text(old).replace("\n", "\r\n").encode("utf-8")),
+          fingerprint(old))
+    check("an incomplete range has no content fingerprint",
+          subject.cited_content_sha256(["one"], [(1, 2)]), None)
+    check("range framing distinguishes identical lines with different boundaries",
+          subject.cited_content_sha256(["one", "two"], [(1, 2)]) !=
+          subject.cited_content_sha256(["one", "two"], [(1, None), (2, None)]), True)
+    check("range framing distinguishes order",
+          subject.cited_content_sha256(["one", "two"], [(1, None), (2, None)]) !=
+          subject.cited_content_sha256(["one", "two"], [(2, None), (1, None)]), True)
+    check("range framing distinguishes empty lines",
+          subject.cited_content_sha256(["one", "", "two"], [(1, 3)]) !=
+          subject.cited_content_sha256(["one", "two"], [(1, 2)]), True)
+    record = {"document": "docs/a-reviewed.md", "citation": citation,
+              "source": "src/dsp/ScopeBuffer.h", "anchors": anchors,
+              "base_revision": base, "old_sha256": fingerprint(old),
+              "new_sha256": fingerprint(new), "rationale": "Synthetic independent review"}
+    check("content fingerprints distinguish an interior change", record["old_sha256"] != record["new_sha256"], True)
+    checker_source = CHECKER.read_text(encoding="utf-8")
+    declaration = "REVIEWED_CONTENT_TRANSITIONS = ()"
+    check("reviewed-content fixture finds the declaration exactly once", checker_source.count(declaration), 1)
+    checker = root / "reviewed-content-checker.py"
+    def install(*entries):
+        replacement = "REVIEWED_CONTENT_TRANSITIONS = " + repr(tuple(entries))
+        checker.write_text(checker_source.replace(declaration, replacement, 1), encoding="utf-8")
+    install(record)
+    cli(repo, "--check", base, checker=checker, marker="ACCEPTED reviewed content docs/a-reviewed.md")
+    cli(repo, "--check", same_content_base, checker=checker, marker="ACCEPTED reviewed content docs/a-reviewed.md")
+    cli(repo, "--check", new_base, checker=checker, marker="INACTIVE reviewed content entry")
+    older_result = cli(repo, "--check", older_base, checker=checker, expected=1,
+                       marker="UNMAPPABLE docs/a-reviewed.md")
+    check("a different old state leaves the declaration inactive",
+          "INACTIVE reviewed content entry" in older_result.stdout, True)
+
+    doc.write_bytes(initial + f"Added: `{neighbor}`\n".encode("ascii"))
+    cli(repo, "--check", base, checker=checker, marker="ACCEPTED reviewed content docs/a-reviewed.md")
+    doc.write_bytes(initial.replace(f"Again: `{citation}`\n".encode("ascii"), b"", 1))
+    removed = cli(repo, "--check", base, checker=checker, marker="ACCEPTED reviewed content docs/a-reviewed.md")
+    check("removed citation remains explicitly outside judgment", "beyond what this run can judge" in removed.stdout, True)
+    doc.write_bytes(initial)
+
+    different_spelling = citation.replace(", ", ",")
+    doc.write_bytes(initial.replace(citation.encode("ascii"), different_spelling.encode("ascii")))
+    cli(repo, "--check", base, checker=checker, expected=1, marker="UNMAPPABLE docs/a-reviewed.md")
+    doc.write_bytes(initial)
+
+    source.write_bytes(contents(b"// subsequent interior"))
+    later = cli(repo, "--check", base, checker=checker, expected=1, marker="UNMAPPABLE docs/a-reviewed.md")
+    check("a subsequent edit reports a content mismatch", "MISMATCH reviewed content entry" in later.stdout, True)
+    cli(repo, "--fix", base, checker=checker, expected=2, marker="UNMAPPABLE docs/a-reviewed.md")
+    source.write_bytes(new)
+    reversed_record = dict(record, base_revision=new_base, old_sha256=fingerprint(new), new_sha256=fingerprint(old))
+    install(reversed_record)
+    cli(repo, "--check", base, checker=checker, expected=1, marker="UNMAPPABLE docs/a-reviewed.md")
+    wrong_doc = dict(record, document="docs/b-reviewed.md")
+    install(wrong_doc)
+    cli(repo, "--check", base, checker=checker, expected=1, marker="UNMAPPABLE docs/a-reviewed.md")
+    install(dict(record, anchors=[(first, first + 1)]))
+    cli(repo, "--check", base, checker=checker, expected=2, marker="citation, source, and ordered anchors disagree")
+    install(dict(record, source="src/dsp/SoloMonitor.cpp"))
+    cli(repo, "--check", base, checker=checker, expected=2, marker="citation, source, and ordered anchors disagree")
+    install(dict(record, rationale=""))
+    cli(repo, "--check", base, checker=checker, expected=2, marker="invalid identity, provenance, digest, or rationale")
+    install(record, dict(record, new_sha256="0" * 64))
+    cli(repo, "--check", base, checker=checker, expected=2, marker="duplicate or conflicting transition")
+    install(record)
+    source.write_bytes(prefix)
+    cli(repo, "--check", base, checker=checker, expected=1, marker="UNMAPPABLE docs/a-reviewed.md")
+    source.unlink()
+    cli(repo, "--check", base, checker=checker, expected=2, marker="reviewed citation source src/dsp/ScopeBuffer.h is unavailable")
+    source.write_bytes(new)
+
+    adr = repo / "docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md"
+    adr_bytes = adr.read_bytes()
+    adr.write_bytes(adr_bytes.replace(b"(`soloMonitor.process`)", b"(`soloMonitor.missingForReview`)", 1))
+    cli(repo, "--check", base, checker=checker, expected=2, marker="soloMonitor.missingForReview")
+    cli(repo, "--fix", base, checker=checker, expected=2, marker="soloMonitor.missingForReview")
+    adr.write_bytes(adr_bytes)
+    cmake = repo / "CMakeLists.txt"
+    cmake_bytes = cmake.read_bytes()
+    check("version guard fixture target is unique", cmake_bytes.count(b"project(Anamorph VERSION"), 1)
+    cmake.write_bytes(cmake_bytes.replace(b"project(Anamorph VERSION", b"project(Other VERSION", 1))
+    cli(repo, "--check", base, checker=checker, expected=2, marker="VERSIONED_LINES")
+    cli(repo, "--fix", base, checker=checker, expected=2, marker="VERSIONED_LINES")
+    cmake.write_bytes(cmake_bytes)
+
+    insertion = b"// ordinary safe insertion\n"
+    source.write_bytes(new.replace(b"// repair target\n", insertion + b"// repair target\n", 1))
+    cli(repo, "--check", base, checker=checker, expected=1, marker="DRIFTED docs/a-reviewed.md")
+    cli(repo, "--fix", base, checker=checker, marker="verifying the resulting tree")
+    expected = initial.replace(f"`{neighbor}`".encode("ascii"),
+                               f"`src/dsp/ScopeBuffer.h:{first + 6}`".encode("ascii"), 1)
+    check("approved content and ordinary repair preserve other bytes", doc.read_bytes(), expected)
+    cli(repo, "--check", base, checker=checker, marker="ACCEPTED reviewed content docs/a-reviewed.md")
+    cli(repo, "--fix", base, checker=checker, marker="verifying the resulting tree")
+    check("reviewed-content repair is idempotent", doc.read_bytes(), expected)
+    print("check-citations: reviewed-content transition CLI controls passed.")
+
+
+def out_of_range_controls(root):
+    repo = fixture(root / "out-of-range")
+    doc = repo / "docs/a-out-of-range.md"
+    original = b"Missing source range: `src/dsp/ScopeBuffer.h:900000-900001`.\n"
+    doc.write_bytes(original)
+    base = commit(repo, "Incomplete range baseline")
+    cli(repo, "--check", base, expected=1, marker="docs/a-out-of-range.md")
+    cli(repo, "--fix", base, expected=2, marker="final verification failed")
+    check("incomplete source range is not silently rewritten", doc.read_bytes(), original)
+    print("check-citations: out-of-range source controls passed.")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="anamorph-citation-integrity-") as temporary:
         root = Path(temporary)
@@ -488,7 +693,10 @@ def main():
         state_fixture(root, "state-later-lf", later=True, cr=False)
         state_fixture(root, "state-later-cr", later=True, cr=True)
         state_fixture(root, "state-early", later=False, cr=False)
-        gloss_repair_controls(root)
+        gloss_repair_controls(root, "lf")
+        gloss_repair_controls(root, "crlf")
+        reviewed_content_controls(root)
+        out_of_range_controls(root)
         misaimed_reaim_controls(root)
         invalidated_reaim_controls(root)
     print(f"check-citations: integrity integration passed ({CASES} checks).")

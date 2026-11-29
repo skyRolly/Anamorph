@@ -19719,3 +19719,22 @@ with a CP1252 subprocess default. It reached the path and byte controls, then
 found that a state fixture wrote CRLF in text mode while its byte oracle
 expected LF. The fixture now seeds and compares explicit input bytes; this
 does not change the repair or its newline-preservation contract.
+
+## Citation content review and portable fixtures - 2026-11-29T19:59:51Z
+
+The pre-edit drift audit found that an interior source edit with unchanged
+citation bounds had no content-bound review record. The actual checker rejected
+the change in paired and citation-count-mismatch comparisons; a same-spelling
+re-aim did not authorize it. A symlinked temporary root made the fixture compare
+Git's canonical result to its original argument spelling, while a CRLF checkout
+exposed both an earlier CR-only fixture setup assumption and the LF-only gloss
+marker. These were fixture and review-record gaps, not DSP changes.
+The audit also reproduced a missing-range false success: two absent source
+lines compared equal. The checker now rejects incomplete bounds before
+comparing their contents.
+
+TESTING describes directed, complete-content review declarations and their
+provenance, as well as the distinct native-argument and canonical-path checks.
+The integration driver exercises the actual CLI, byte-preserving repair and
+LF/CRLF gloss fixtures. Existing re-aim, gloss, versioned-line and final repair
+checks remain separate; no production content transition is approved here.

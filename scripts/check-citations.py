@@ -57,6 +57,7 @@
 
 import argparse
 import errno
+import hashlib
 import os
 import re
 import stat
@@ -1057,21 +1058,25 @@ def anchor_still_right(tracked, base_src, now_src, a, b, a2, b2):
     anchor falls through to the ordinary drift path and still needs a
     `DELIBERATE_REAIMS` declaration.
     """
-    if (b is None) != (b2 is None):
+    if a < 1 or a2 < 1 or (b is None) != (b2 is None):
         return False
-    if b is not None and b - a != b2 - a2:
+    if b is not None and (b < a or b2 < a2 or b - a != b2 - a2):
         return False
     count = 1 if b is None else b - a + 1
     for offset in range(count):
         lo, hi = a + offset, a2 + offset
+        old_line = line_of(base_src[tracked], lo)
+        new_line = line_of(now_src[tracked], hi)
+        if old_line is None or new_line is None:
+            return False
         if lo == hi and (tracked, lo) in VERSIONED_LINES:
             # [0] is the token; [1] is the guard that watches the value the token
             # deliberately does not, [2] how a claim about it is compared. Both
             # are verified by `verify_versioned_lines`.
-            if VERSIONED_LINES[(tracked, lo)][0] in line_of(now_src[tracked], hi):
+            if VERSIONED_LINES[(tracked, lo)][0] in new_line:
                 continue
             return False
-        if line_of(base_src[tracked], lo) != line_of(now_src[tracked], hi):
+        if old_line != new_line:
             return False
     return True
 
@@ -1897,6 +1902,98 @@ def citations(text):
                    for a in ANCHOR.finditer(m.group("anchors"))]
         out.append((m.group(0), tracked, m.span(), anchors))
     return out
+
+
+# Each entry is an explicitly reviewed directed content transition, separate
+# from a citation re-aim. No entry is created by --fix or by this checker.
+REVIEWED_CONTENT_TRANSITIONS = ()
+
+
+def cited_content_sha256(lines, anchors):
+    """Fingerprint complete ordered logical ranges, or reject incomplete ranges.
+
+    Git and working-tree text use the same strict UTF-8 universal-newline decode
+    before reaching here. Fixed-width length framing includes range boundaries,
+    line numbers, and empty lines; no source bytes are rewritten by this hash.
+    """
+    if lines is None or not anchors:
+        return None
+    digest = hashlib.sha256(b"anamorph-reviewed-citation-content-v1\0")
+    digest.update(len(anchors).to_bytes(8, "big"))
+    for start, end in anchors:
+        last = start if end is None else end
+        if (type(start) is not int or type(last) is not int or start < 1
+                or last < start or last > len(lines)):
+            return None
+        digest.update(start.to_bytes(8, "big"))
+        digest.update(last.to_bytes(8, "big"))
+        digest.update((last - start + 1).to_bytes(8, "big"))
+        for line in lines[start - 1:last]:
+            encoded = line.encode("utf-8", errors="strict")
+            digest.update(len(encoded).to_bytes(8, "big"))
+            digest.update(encoded)
+    return digest.hexdigest()
+
+
+def reviewed_content_problems():
+    """Validate declarations and their immutable old-content provenance."""
+    required = {"document", "citation", "source", "anchors", "base_revision",
+                "old_sha256", "new_sha256", "rationale"}
+    problems, seen = [], set()
+    for index, record in enumerate(REVIEWED_CONTENT_TRANSITIONS):
+        if not isinstance(record, dict) or set(record) != required:
+            problems.append((index, "expected exactly the documented fields"))
+            continue
+        doc, whole, source = record["document"], record["citation"], record["source"]
+        revision = record["base_revision"]
+        old, new, rationale = record["old_sha256"], record["new_sha256"], record["rationale"]
+        anchors = record["anchors"]
+        if (not all(isinstance(value, str) and value for value in (doc, whole, source, revision, old, new, rationale))
+                or not rationale.strip() or source not in TRACKED
+                or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", revision)
+                or not re.fullmatch(r"[0-9a-f]{64}", old)
+                or not re.fullmatch(r"[0-9a-f]{64}", new) or old == new
+                or not isinstance(anchors, (list, tuple))):
+            problems.append((index, "invalid identity, provenance, digest, or rationale"))
+            continue
+        parsed = citations(whole)
+        if (len(parsed) != 1 or parsed[0][0] != whole or parsed[0][1] != source
+                or parsed[0][2] != (0, len(whole))
+                or list(parsed[0][3]) != list(anchors)):
+            problems.append((index, "citation, source, and ordered anchors disagree"))
+            continue
+        key = (doc, whole, source, tuple(tuple(a) for a in anchors), old)
+        if key in seen:
+            problems.append((index, "duplicate or conflicting transition"))
+            continue
+        seen.add(key)
+        resolved = git_text("rev-parse", "--verify", f"{revision}^{{commit}}").strip()
+        if resolved != revision:
+            problems.append((index, "provenance must be a full immutable commit identity"))
+            continue
+        base_lines = git_show(revision, source)
+        base_document = git_show(revision, doc)
+        if cited_content_sha256(base_lines, anchors) != old:
+            problems.append((index, "old digest does not match complete provenance content"))
+        elif base_document is None or not any(c[0] == whole and c[1] == source and c[3] == list(anchors)
+                                              for c in citations("\n".join(base_document))):
+            problems.append((index, "provenance document does not contain the exact citation"))
+    return problems
+
+
+def reviewed_content_match(doc, whole, tracked, anchors, base_lines, current_lines):
+    """Match only the exact directed, complete, reviewed content transition."""
+    old = cited_content_sha256(base_lines, anchors)
+    new = cited_content_sha256(current_lines, anchors)
+    mismatched = set()
+    for index, record in enumerate(REVIEWED_CONTENT_TRANSITIONS):
+        if (record["document"] == doc and record["citation"] == whole
+                and record["source"] == tracked and list(record["anchors"]) == list(anchors)
+                and old is not None and record["old_sha256"] == old):
+            if new is not None and record["new_sha256"] == new:
+                return index, mismatched
+            mismatched.add(index)
+    return None, mismatched
 
 
 def line_map_from_diff(diff):
@@ -3916,6 +4013,12 @@ def main():
               f"entry.", file=sys.stderr)
         return 2
 
+    reviewed_problems = reviewed_content_problems()
+    if reviewed_problems:
+        for index, why in reviewed_problems:
+            print(f"::error::REVIEWED_CONTENT_TRANSITIONS entry {index}: {why}", file=sys.stderr)
+        return 2
+
     # THE GUARDS ARE PRINTED, not merely held. A `VERSIONED_LINES` entry is the
     # one construct here that makes a real change invisible, so what is watching
     # the value in its place is said out loud on every run -- a delegation nobody
@@ -3954,6 +4057,8 @@ def main():
 
     total = drifted = fixable = unmappable = unchecked = withheld = invalidated = 0
     used_reaims = set()
+    used_reviewed_content = set()
+    mismatched_reviewed_content = set()
     base_doc_cites = {}                # doc -> the citation spellings the BASE carries
     for doc in doc_files():
         # New documents have no drift baseline, but they must still satisfy the
@@ -3997,6 +4102,13 @@ def main():
         edits, doc_fixable = [], 0
         for tracked, olds in by_path_old.items():
             if tracked not in base_src:
+                if any(record["document"] == doc and record["source"] == tracked
+                       and any(c[0] == record["citation"] for c in olds)
+                       and any(c[0] == record["citation"] for c in by_path_cur.get(tracked, []))
+                       for record in REVIEWED_CONTENT_TRANSITIONS):
+                    print(f"::error::{doc}: reviewed citation source {tracked} is unavailable",
+                          file=sys.stderr)
+                    return 2
                 continue
             curs = by_path_cur.get(tracked, [])
             if len(curs) != len(olds):
@@ -4035,6 +4147,12 @@ def main():
                     # counterparts.
                     if all(anchor_still_right(tracked, base_src, now_src, a, b, a, b)
                            for (a, b) in anchors_o):
+                        continue
+                    reviewed, mismatch = reviewed_content_match(doc, whole_o, tracked, anchors_o,
+                                                                base_src[tracked], now_src[tracked])
+                    mismatched_reviewed_content.update(mismatch)
+                    if reviewed is not None:
+                        used_reviewed_content.add(reviewed)
                         continue
                     # Past this point the citation is DRIFTED and will be counted
                     # and queued. A second base occurrence of the same spelling
@@ -4104,6 +4222,14 @@ def main():
                            for (a, b), (a2, b2) in zip(anchors_o, anchors_c))
                 if same:
                     continue
+
+                if whole_o == whole_c and anchors_o == anchors_c:
+                    reviewed, mismatch = reviewed_content_match(doc, whole_o, tracked, anchors_o,
+                                                                base_src[tracked], now_src[tracked])
+                    mismatched_reviewed_content.update(mismatch)
+                    if reviewed is not None:
+                        used_reviewed_content.add(reviewed)
+                        continue
 
                 if is_declared_reaim(doc, whole_o, whole_c):
                     # THE TRANSITION, which is now literally the key. This used
@@ -4248,6 +4374,20 @@ def main():
     # `used_reaims` held BOTH spellings of an honoured re-aim, and reporting it
     # raw announced the undeclared half, printing twice as many accepted re-aims
     # as the table has entries.)
+    for index in sorted(used_reviewed_content):
+        record = REVIEWED_CONTENT_TRANSITIONS[index]
+        print(f"check-citations: ACCEPTED reviewed content {record['document']}: "
+              f"{record['citation']} ({record['old_sha256']} -> {record['new_sha256']}; "
+              f"provenance {record['base_revision']}; {record['rationale']})")
+    for index in sorted(mismatched_reviewed_content - used_reviewed_content):
+        record = REVIEWED_CONTENT_TRANSITIONS[index]
+        print(f"check-citations: MISMATCH reviewed content entry {index} for "
+              f"{record['document']}: {record['citation']} has different or incomplete current content.")
+    for index, record in enumerate(REVIEWED_CONTENT_TRANSITIONS):
+        if index not in used_reviewed_content and index not in mismatched_reviewed_content:
+            print(f"check-citations: INACTIVE reviewed content entry {index} for "
+                  f"{record['document']}: {record['citation']} was not matched against {args.base}.")
+
     for (doc, whole_o, whole_c) in sorted(used_reaims & DELIBERATE_REAIMS.keys()):
         print(f"check-citations: ACCEPTED re-aim {doc}: {whole_o} -> {whole_c} "
               f"(declared in DELIBERATE_REAIMS for THAT transition only; its aim is "
