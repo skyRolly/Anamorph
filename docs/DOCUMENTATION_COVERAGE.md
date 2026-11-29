@@ -19689,3 +19689,20 @@ now exercises that spelling without relying on a separator-delimited ceiling.
 The same spelling split the fixture's absolute Python hook path, leaving child
 controls disconnected. The fixture now uses a relative hook path and includes
 the separator in its own directory name, exercising that boundary on every run.
+
+## Citation path and repair integrity audit - 2026-11-29T16:36:12Z
+
+The pre-edit review found that excluded raw filenames were decoded before scope
+selection, literal baseline lookup depended on inherited pathspec settings, and
+selected links could be followed. New missing documents and existing missing
+documents were not distinguished. The earlier lone-CR repair fixture checked
+normalized text rather than original bytes. The accepted ADR-0006 description
+also omitted the later Bypass crossfade and output metering boundary.
+
+The checker and TESTING now describe selected UTF-8 paths, native path arguments,
+literal lookup, regular-file boundaries, byte-preserving edits, logical diff
+records, refreshed source maps, post-repair gloss checks and final read-only
+verification. ADR-0006 cites the existing processed monitor, Bypass and meter
+calls without changing its Accepted decision. The disposable integrity driver
+is listed in REPOSITORY_MAP. Static path checks do not claim protection against
+concurrent replacement; native Windows code-page behavior remains separate.

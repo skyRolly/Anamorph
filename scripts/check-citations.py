@@ -56,9 +56,11 @@
 # ============================================================================
 
 import argparse
+import errno
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -1058,9 +1060,11 @@ def anchor_still_right(tracked, base_src, now_src, a, b, a2, b2):
     """
     if (b is None) != (b2 is None):
         return False
-    for lo, hi in ((a, a2), (b, b2)):
-        if lo is None:
-            continue
+    if b is not None and b - a != b2 - a2:
+        return False
+    count = 1 if b is None else b - a + 1
+    for offset in range(count):
+        lo, hi = a + offset, a2 + offset
         if lo == hi and (tracked, lo) in VERSIONED_LINES:
             # [0] is the token; [1] is the guard that watches the value the token
             # deliberately does not, [2] how a claim about it is compared. Both
@@ -1402,9 +1406,8 @@ def fix_exit_code(unmappable: int, reaim_problems, gloss_problems=()) -> int:
     no rewrite of a document reaches it. Letting `--fix` proceed past one must
     not turn into `--fix` reporting success over one.
 
-    A MISAIMED GLOSS COUNTS THE SAME WAY and for a sharper reason: `--fix` moves
-    anchors by the line map, so running it over one carries the wrong aim to a
-    new line and changes nothing about the aim. The repair is a human's."""
+    Remaining gloss problems are checked after repair: a moved source line may
+    have caused the initial warning, while an actually wrong claim stays fatal."""
     return 2 if (unmappable or reaim_problems or gloss_problems) else 0
 
 
@@ -1680,8 +1683,8 @@ def filesystem_path(path):
 
 
 def git_process(*arguments, env=None, cwd=None):
-    """Capture bytes first so a localized error cannot hide Git's status."""
-    return subprocess.run(["git", *(filesystem_path(a) for a in arguments)],
+    """Capture bytes; callers convert Git paths, not native temporary paths."""
+    return subprocess.run(["git", *arguments],
                           capture_output=True, env=env, cwd=cwd)
 
 
@@ -1721,22 +1724,66 @@ def has_bare_cr(payload):
 
 
 def git_show(ref, path, *, with_newline_kind=False):
-    r = git_process("show", f"{ref}:{path}")
+    r = git_process("show", filesystem_path(f"{ref}:{path}"))
     if r.returncode == 0:
         lines = decode_git_text(r.stdout).split("\n")
         return (lines, has_bare_cr(r.stdout)) if with_newline_kind else lines
     # A newly added path has no baseline. Do not mistake a bad revision or a
     # failed read of an existing path for that normal case.
+    # Inherited pathspec modes can reinterpret magic or conflict with each
+    # other. Isolate only these modes for this exact, literal lookup.
+    pathspec_env = dict(os.environ)
+    for key in ("GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS",
+                "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS"):
+        pathspec_env.pop(key, None)
+    pathspec_env["GIT_LITERAL_PATHSPECS"] = "1"
     paths = git_bytes(git_process("ls-tree", "-z", "--full-tree", "--name-only",
-                                  ref, "--", f":(literal){path}"))
+                                  ref, "--", filesystem_path(path), env=pathspec_env))
     if path.encode("utf-8", errors="surrogateescape") in paths.split(b"\0"):
         git_bytes(r)
     return None
 
 
-def read(path):
-    with open(filesystem_path(path), encoding="utf-8", errors="strict") as fh:
+def checked_file_path(path):
+    """Reject links and non-regular selected files, including parent links.
+
+    This check prevents accidental traversal of a static tree. It is not a
+    defense against concurrent replacement between the check and the open.
+    """
+    value = os.fspath(path)
+    if not os.path.isabs(value):
+        value = filesystem_path(value)
+    root = os.getcwd()
+    target = os.path.abspath(value)
+    try:
+        inside = os.path.commonpath((root, target)) == root
+    except ValueError:
+        inside = False
+    if not inside:
+        raise OSError(errno.EPERM, "selected path is outside the repository", value)
+    current = root
+    parts = os.path.relpath(target, root).split(os.sep)
+    for index, part in enumerate(parts):
+        current = os.path.join(current, part)
+        info = os.lstat(current)
+        reparse = getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+        if stat.S_ISLNK(info.st_mode) or reparse:
+            raise OSError(errno.ELOOP, "selected path traverses a link", value)
+        if index < len(parts) - 1:
+            if not stat.S_ISDIR(info.st_mode):
+                raise OSError(errno.ENOTDIR, "selected parent is not a directory", value)
+        elif not stat.S_ISREG(info.st_mode):
+            raise OSError(errno.EINVAL, "selected path is not a regular file", value)
+    return target
+
+
+def read_bytes(path):
+    with open(checked_file_path(path), "rb") as fh:
         return fh.read()
+
+
+def read(path):
+    return decode_git_text(read_bytes(path))
 
 
 def line_of(lines, n):
@@ -1875,9 +1922,22 @@ def line_map_from_diff(diff):
     return m
 
 
+def mapped_anchor(mapping, start, end):
+    """Map only unchanged, contiguous lines, including the interior of a range."""
+    first = mapping(start)
+    if first is None:
+        return None
+    if end is None:
+        return first, None
+    for line in range(start, end + 1):
+        if mapping(line) != first + line - start:
+            return None
+    return first, first + end - start
+
+
 def build_line_map(base, path):
     """old line -> new line for `path` between `base` and the working tree."""
-    diff = git_text("diff", "-U0", base, "--", path)
+    diff = git_text("diff", "-U0", base, "--", filesystem_path(path))
     return line_map_from_diff(diff)
 
 
@@ -1886,8 +1946,10 @@ def normalized_line_map(old_lines, new_lines, *, env=None):
     with tempfile.TemporaryDirectory(prefix="anamorph-citation-lines-") as temporary:
         old = Path(temporary) / "old"
         new = Path(temporary) / "new"
-        old.write_bytes("\n".join(old_lines).encode("utf-8"))
-        new.write_bytes("\n".join(new_lines).encode("utf-8"))
+        # Each logical element is a complete diff record, including a final
+        # empty element. The real source and document bytes are untouched.
+        old.write_bytes("".join(line + "\n" for line in old_lines).encode("utf-8"))
+        new.write_bytes("".join(line + "\n" for line in new_lines).encode("utf-8"))
         git_environment = dict(env) if env is not None else None
         if git_environment is not None:
             # A caller's TMPDIR may be inside a Git repository, and a path-list
@@ -1940,18 +2002,16 @@ def doc_files():
     """
     # NUL-delimited paths avoid Git's quoted spelling and preserve spaces,
     # newlines and UTF-8 names without treating them as content line endings.
-    tracked = git_bytes(git_process("ls-files", "-z")).decode("utf-8", errors="strict").split("\0")
+    tracked = git_bytes(git_process("ls-files", "-z")).split(b"\0")
+    tracked_sources = {path.encode("utf-8") for path in TRACKED}
+    excluded = tuple(prefix.encode("ascii") for prefix in EXCLUDED_PREFIXES)
     out = []
     for p in tracked:
-        if p.startswith(EXCLUDED_PREFIXES):
+        if p.startswith(excluded):
             continue
-        if p in TRACKED:
-            out.append(p)          # the source half — see the docstring
-            continue
-        if not p.endswith(".md"):
-            continue
-        if p.startswith("docs/") or "/" not in p:
-            out.append(p)
+        if p in tracked_sources or (p.endswith(b".md") and
+                                    (p.startswith(b"docs/") or b"/" not in p)):
+            out.append(p.decode("utf-8", errors="strict"))
     return out
 
 
@@ -1986,6 +2046,56 @@ def apply_edits(text, edits):
     for start, end, new in uniq:
         text = text[:start] + new + text[end:]
     return text
+
+
+def apply_edits_to_bytes(payload, edits):
+    """Apply logical-text spans to the original UTF-8 and newline spelling."""
+    original = payload.decode("utf-8", errors="strict")
+    positions = [0]
+    index = 0
+    while index < len(original):
+        if original[index:index + 2] == "\r\n":
+            index += 2
+        else:
+            index += 1
+        positions.append(index)
+    mapped = [(positions[start], positions[end], replacement)
+              for start, end, replacement in edits]
+    return apply_edits(original, mapped).encode("utf-8")
+
+
+def rebuild_citation(whole, anchors):
+    """Replace anchor numbers while retaining the citation's own spacing."""
+    match = CITATION.fullmatch(whole)
+    if match is None:
+        raise ValueError("citation span no longer matches the citation grammar")
+    numbers = list(ANCHOR.finditer(match.group("anchors")))
+    if len(numbers) != len(anchors):
+        raise ValueError("citation anchor count changed during repair")
+    edits = []
+    for number, (start, end) in zip(numbers, anchors):
+        replacement = f"{start}-{end}" if end is not None else str(start)
+        edits.append((match.start("anchors") + number.start(),
+                      match.start("anchors") + number.end(), replacement))
+    return apply_edits(whole, edits)
+
+
+def citation_number_edits(text, edits):
+    """Expand citation edits to number spans, preserving embedded newlines."""
+    numbers = []
+    for start, end, replacement in edits:
+        old = CITATION.fullmatch(text[start:end])
+        new = CITATION.fullmatch(replacement)
+        if old is None or new is None or old.group("path") != new.group("path"):
+            raise ValueError("citation path changed during repair")
+        old_numbers = list(ANCHOR.finditer(old.group("anchors")))
+        new_numbers = list(ANCHOR.finditer(new.group("anchors")))
+        if len(old_numbers) != len(new_numbers):
+            raise ValueError("citation anchor count changed during repair")
+        for before, after in zip(old_numbers, new_numbers):
+            numbers.append((start + old.start("anchors") + before.start(),
+                            start + old.start("anchors") + before.end(), after.group()))
+    return numbers
 
 
 def self_test():
@@ -2710,7 +2820,7 @@ def self_test():
             environment = fixture_environment(os.environ)
 
             def fixture_git(*arguments):
-                result = subprocess.run(["git", *(filesystem_path(a) for a in arguments)],
+                result = subprocess.run(["git", *arguments],
                                         cwd=fixture, env=environment, capture_output=True)
                 return decode_git_text(git_bytes(result)).strip()
 
@@ -3007,7 +3117,7 @@ subprocess.Popen = FixturePopen
             new_doc = "docs/a-new-\u00e9.md"
             with open(os.path.join(os.fsencode(fixture), new_doc.encode("utf-8")), "wb") as output:
                 output.write(b"A new document.\n")
-            fixture_git("add", new_doc)
+            fixture_git("add", filesystem_path(new_doc))
 
             def fault_check(label, expected, marker, revision=None):
                 trace = fixture / "git-fault-trace"
@@ -3075,8 +3185,8 @@ subprocess.Popen = FixturePopen
                                      "--fix", "--base", cr_base], cwd=fixture, env=locale_env,
                                     capture_output=True, text=True, encoding="utf-8", errors="strict")
             check("CLI lone-CR source repair exits successfully", cr_fix.returncode, 0)
-            check("CLI lone-CR repair preserves document content and updates the anchor",
-                  cr_doc.read_text(encoding="utf-8"), "Diagram \u2502\nSource: src/dsp/ScopeBuffer.h:11.\nEnd\n")
+            check("CLI lone-CR repair preserves document bytes and updates the anchor",
+                  cr_doc.read_bytes(), "Diagram \u2502\rSource: src/dsp/ScopeBuffer.h:11.\rEnd\r".encode("utf-8"))
             cr_after = fixture_check(locale_env, cr_base)
             check("CLI lone-CR source passes after repair", cr_after.returncode, 0)
             check("CLI lone-CR repair reaches drift comparison",
@@ -3087,6 +3197,23 @@ subprocess.Popen = FixturePopen
             print("check-citations: lone-CR source repair controls executed.")
     except (OSError, UnicodeError, subprocess.CalledProcessError) as error:
         check(f"CLI integration fixture setup succeeded ({error})", False, True)
+
+    # The separate driver invokes this exact checker in disposable Git trees;
+    # it never invokes --self-test and never edits the active checkout.
+    driver = Path(__file__).with_name("test-citation-integrity.py")
+    try:
+        integrity = subprocess.run([sys.executable, str(driver), str(Path(__file__).resolve())],
+                                   env=fixture_environment(os.environ), capture_output=True,
+                                   text=True, encoding="utf-8", errors="strict", timeout=300)
+    except subprocess.TimeoutExpired:
+        check("citation integrity integration completes within its bound", False, True)
+    else:
+        print(integrity.stdout, end="")
+        if integrity.returncode:
+            print(integrity.stderr, end="", file=sys.stderr)
+        check("citation integrity integration passes", integrity.returncode, 0)
+        check("citation integrity integration reached its completion marker",
+              "check-citations: integrity integration passed (" in integrity.stdout, True)
 
     # --- 8d. THE AIM CHECK MUST NOT DISABLE THE REPAIR PATH ------------------
     # Section 8c gave this tool a check on its own declarations. It was wired
@@ -3508,8 +3635,8 @@ subprocess.Popen = FixturePopen
     # mutating this file and watching all three cases stay green.)
     own_source = read(__file__).split("\ndef main(")[-1]
     for label, call in [
-        ("--fix's exit code still asks fix_exit_code, so a run that warned cannot "
-         "report success", "return fix_exit_code(unmappable, reaim_problems, gloss_problems)"),
+        ("--fix's exit code checks remaining problems after repair",
+         "result = fix_exit_code(unmappable, reaim_problems, remaining_glosses)"),
         ("the rewrite still skips a document that owns a misaimed declaration",
          "if args.fix and edits and doc in misaimed_docs:"),
         ("...and the mode split is still consulted rather than re-simplified",
@@ -3742,13 +3869,8 @@ def main():
     # stays wrong and stays green, which is stated at the top of this file and
     # was true of nine anchors when this check was written.
     #
-    # SAME MODE SPLIT, and it is `reaim_stops_the_run` itself rather than a copy
-    # of its condition: `--check` VERIFIES so it stops; `--fix` REPAIRS so it
-    # warns, continues and still exits non-zero. The reason `--fix` must not try
-    # to repair one is sharper here than for a declaration: `--fix` re-anchors by
-    # the LINE MAP, which faithfully carries a wrong aim to its new line. Moving
-    # an anchor that points at the wrong code leaves it pointing at the wrong
-    # code. Only a human who reads the gloss can re-derive it.
+    # A moved source line can cause an initial gloss failure. Check mode stops;
+    # fix mode warns, repairs only text-identity drift, and checks again.
     gloss_problems = verify_glossed_anchors()
     if gloss_problems:
         for doc, whole, expect, why in gloss_problems:
@@ -3760,14 +3882,12 @@ def main():
                       f"which is not there — {why}", file=sys.stderr)
         if reaim_stops_the_run(gloss_problems, args.fix):
             print(f"\ncheck-citations: {len(gloss_problems)} citation(s) do not contain what "
-                  f"they say they contain. This is not drift and `--fix` cannot repair it — it "
-                  f"re-anchors by the line map, which would carry the wrong aim to a new line. "
-                  f"Re-derive each line number from the symbol its own document names.",
+                  f"they say they contain. Check whether the cited text moved or the claim "
+                  f"was already wrong; a line map cannot repair a semantic error.",
                   file=sys.stderr)
             return 2
         print(f"check-citations: {len(gloss_problems)} citation(s) do not contain what they "
-              f"say they contain. Re-anchoring continues below, but those anchors are NOT "
-              f"repaired by it and this run will still exit non-zero.")
+              f"say they contain. Re-anchoring continues and the claims will be checked again.")
 
     # A `VERSIONED_LINES` entry turns the base comparison off for one line, so
     # the thing that keeps it honest -- that the line is still what it claims to
@@ -3804,7 +3924,9 @@ def main():
 
     base_src, now_src, normalized_sources = {}, {}, set()
     for path in TRACKED:
-        if not os.path.exists(path):
+        try:
+            current_bytes = read_bytes(path)
+        except FileNotFoundError:
             continue
         b = git_show(args.base, path, with_newline_kind=True)
         if b is None:
@@ -3812,8 +3934,6 @@ def main():
                   file=sys.stderr)
             continue
         base_src[path], baseline_has_cr = b
-        with open(filesystem_path(path), "rb") as source:
-            current_bytes = source.read()
         now_src[path] = decode_git_text(current_bytes).split("\n")
         if baseline_has_cr or has_bare_cr(current_bytes):
             normalized_sources.add(path)
@@ -3831,7 +3951,13 @@ def main():
     for doc in doc_files():
         # New documents have no drift baseline, but they must still satisfy the
         # same strict UTF-8 contract as documents already present in the base.
-        text = read(doc)
+        try:
+            original_bytes = read_bytes(doc)
+        except FileNotFoundError:
+            if git_show(args.base, doc) is None:
+                continue
+            raise
+        text = decode_git_text(original_bytes)
         base_lines = git_show(args.base, doc)
         if base_lines is None:
             continue                       # new document: nothing to drift from
@@ -3918,19 +4044,18 @@ def main():
                     # changes the spelling. Anything mismatching here is drift.
                     mapped, movable = [], True
                     for (a, b) in anchors_o:
-                        na, nb = maps[tracked](a), (maps[tracked](b) if b else None)
-                        if na is None or (b is not None and nb is None):
+                        anchor = mapped_anchor(maps[tracked], a, b)
+                        if anchor is None:
                             movable = False
                             break
-                        mapped.append((na, nb))
+                        mapped.append(anchor)
                     drifted += 1
                     if not movable:
                         unmappable += 1
                         print(f"  UNMAPPABLE {doc}: {whole_o} "
                               f"(the cited lines were themselves edited — re-aim by hand)")
                         continue
-                    rebuilt = f"{tracked}:" + ", ".join(
-                        f"{na}-{nb}" if nb else f"{na}" for na, nb in mapped)
+                    rebuilt = rebuild_citation(whole_o, mapped)
                     # One citation, however many times the document spells it.
                     # Identical spellings carry identical anchors, so the same
                     # rewrite is right for each occurrence — but they are ONE
@@ -3986,11 +4111,11 @@ def main():
 
                 mapped, movable = [], True
                 for (a, b) in anchors_o:
-                    na, nb = maps[tracked](a), (maps[tracked](b) if b else None)
-                    if na is None or (b is not None and nb is None):
+                    anchor = mapped_anchor(maps[tracked], a, b)
+                    if anchor is None:
                         movable = False
                         break
-                    mapped.append((na, nb))
+                    mapped.append(anchor)
 
                 drifted += 1
                 if not movable:
@@ -3998,8 +4123,7 @@ def main():
                     print(f"  UNMAPPABLE {doc}: {whole_c} "
                           f"(the cited lines were themselves edited — re-aim by hand)")
                     continue
-                rebuilt = f"{tracked}:" + ", ".join(
-                    f"{na}-{nb}" if nb else f"{na}" for na, nb in mapped)
+                rebuilt = rebuild_citation(whole_c, mapped)
                 print(f"  DRIFTED {doc}: {whole_c} -> {rebuilt}")
                 edits.append((span_c[0], span_c[1], rebuilt))
                 fixable += 1
@@ -4064,8 +4188,11 @@ def main():
                       + ". An entry naming a string no document contains excuses nothing, and "
                         "the citation self-test fails on it.")
 
-            with open(filesystem_path(doc), "w", encoding="utf-8") as fh:
-                fh.write(rewritten)
+            repaired_bytes = apply_edits_to_bytes(original_bytes, citation_number_edits(text, edits))
+            if read_bytes(doc) != original_bytes:
+                raise OSError(errno.EBUSY, "selected file changed during repair", doc)
+            with open(checked_file_path(doc), "wb") as fh:
+                fh.write(repaired_bytes)
             # `now_src` IS THE WORKING TREE, and it stopped being so the moment a
             # TRACKED SOURCE joined the scanned set. The snapshot is taken once,
             # before this loop; a `--fix` that rewrites `src/PluginProcessor.cpp`
@@ -4076,7 +4203,9 @@ def main():
             # this tool holds about a file it just edited is exactly the kind it
             # cannot afford to be casually wrong about.
             if doc in now_src:
-                now_src[doc] = read(doc).split("\n")
+                now_src[doc] = decode_git_text(repaired_bytes).split("\n")
+                maps[doc] = (normalized_line_map(base_src[doc], now_src[doc])
+                             if doc in normalized_sources else build_line_map(args.base, doc))
 
                 # …AND THE REFRESH IS ONLY HALF OF IT. Keeping the cache in step
                 # with disk fixes what this run judges NEXT; it does nothing about
@@ -4165,7 +4294,23 @@ def main():
             print(f"check-citations: {len(reaim_problems)} declared re-aim(s) still point at "
                   f"something other than what they claim — fix DELIBERATE_REAIMS, then re-run "
                   f"--check.", file=sys.stderr)
-        return fix_exit_code(unmappable, reaim_problems, gloss_problems)
+        remaining_glosses = verify_glossed_anchors()
+        for doc, whole, expect, why in remaining_glosses:
+            print(f"::error::{doc}: the citation {whole} names {expect!r}, "
+                  f"which is not there after repair - {why}", file=sys.stderr)
+        result = fix_exit_code(unmappable, reaim_problems, remaining_glosses)
+        if result:
+            return result
+        # A tracked source may have changed after an earlier document was read.
+        # The same read-only CLI verification is the bounded final postcondition.
+        print("check-citations: verifying the resulting tree against the same base.", flush=True)
+        verification = subprocess.run([sys.executable, str(Path(__file__).resolve()),
+                                       "--check", "--base", args.base])
+        if verification.returncode:
+            print(f"check-citations: final verification failed ({verification.returncode}); "
+                  f"repair is incomplete.", file=sys.stderr)
+            return 2
+        return 0
 
     if drifted:
         print(f"\ncheck-citations: {drifted} citation(s) across {checked} checked "
@@ -4194,4 +4339,7 @@ if __name__ == "__main__":
         print(f"check-citations: Git command failed ({error.returncode}): "
               f"{error.stderr or error}", file=sys.stderr)
         print(f"check-citations: Git command: {error.cmd!r}", file=sys.stderr)
+        sys.exit(2)
+    except OSError as error:
+        print(f"check-citations: cannot safely access selected path: {error}", file=sys.stderr)
         sys.exit(2)

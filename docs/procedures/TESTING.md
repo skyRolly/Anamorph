@@ -6804,6 +6804,21 @@ The fixture itself also contains a path-list separator; its relative Python hook
 path keeps the child controls active without splitting the directory name.
 Ordinary checker invocations retain their own Git environment and working directory.
 
+The path and repair integrity driver runs from the citation self-test in disposable Git
+repositories. It filters NUL-delimited path bytes before decoding selected UTF-8 paths,
+keeps native temporary paths separate, and exercises literal baseline lookup under inherited
+pathspec modes. Missing new working copies are distinguished from missing baseline files.
+Selected paths must be regular files with no linked parent; out-of-scope paths are not read.
+This protects a static working tree, not against concurrent path replacement.
+
+Repair applies citation-number edits to the original UTF-8 bytes, preserving newline spelling
+and unrelated content. Logical no-index diff records are separately terminated for mapping;
+range repairs require unchanged, contiguous source lines. After a tracked source rewrite its
+map is rebuilt, glosses are checked again, and a successful `--fix` requires a fresh read-only
+`--check` against the same base. The earlier lone-CR fixture compared normalized text and did
+not prove byte preservation. The integrity driver compares bytes directly and tests the CLI
+postcondition, linked paths, pathspec modes, invalid path bytes and moved glosses.
+
 **A dependency bump has TWO ways to fail this gate, and they mean opposite things.** A line whose
 content changes on its own schedule — `CMakeLists.txt:14`, and the JUCE pin at `:67`, `:70` and
 `:71` — is declared in `VERSIONED_LINES`, which replaces the base comparison with "does this line
