@@ -3636,7 +3636,7 @@ subprocess.Popen = FixturePopen
     own_source = read(__file__).split("\ndef main(")[-1]
     for label, call in [
         ("--fix's exit code checks remaining problems after repair",
-         "result = fix_exit_code(unmappable, reaim_problems, remaining_glosses)"),
+         "result = fix_exit_code(unmappable + invalidated, reaim_problems, remaining_glosses)"),
         ("the rewrite still skips a document that owns a misaimed declaration",
          "if args.fix and edits and doc in misaimed_docs:"),
         ("...and the mode split is still consulted rather than re-simplified",
@@ -3945,7 +3945,7 @@ def main():
     maps = {p: (normalized_line_map(base_src[p], now_src[p]) if p in normalized_sources
                 else build_line_map(args.base, p)) for p in base_src}
 
-    total = drifted = fixable = unmappable = unchecked = withheld = 0
+    total = drifted = fixable = unmappable = unchecked = withheld = invalidated = 0
     used_reaims = set()
     base_doc_cites = {}                # doc -> the citation spellings the BASE carries
     for doc in doc_files():
@@ -4181,7 +4181,9 @@ def main():
             # `--fix`'s job is to repair drift, and refusing to do so because a
             # declaration will need an edit would leave BOTH problems in place.
             rewritten = apply_edits(text, edits)
-            for whole, replacement in invalidated_reaims(doc, text, rewritten, edits):
+            broken_declarations = invalidated_reaims(doc, text, rewritten, edits)
+            invalidated += len(broken_declarations)
+            for whole, replacement in broken_declarations:
                 print(f"::warning::{doc}: this re-anchor invalidates the DELIBERATE_REAIMS "
                       f"entry naming `{whole}`"
                       + (f" -- update it to `{replacement}`" if replacement else "")
@@ -4298,7 +4300,10 @@ def main():
         for doc, whole, expect, why in remaining_glosses:
             print(f"::error::{doc}: the citation {whole} names {expect!r}, "
                   f"which is not there after repair - {why}", file=sys.stderr)
-        result = fix_exit_code(unmappable, reaim_problems, remaining_glosses)
+        result = fix_exit_code(unmappable + invalidated, reaim_problems, remaining_glosses)
+        if invalidated:
+            print(f"check-citations: {invalidated} re-aim declaration(s) were invalidated by "
+                  f"repair and require review.", file=sys.stderr)
         if result:
             return result
         # A tracked source may have changed after an earlier document was read.

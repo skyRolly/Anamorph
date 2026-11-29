@@ -175,18 +175,27 @@ def path_controls(root):
 original = subprocess.Popen
 class Fault(original):
  def __init__(self, args, *a, **kw):
-  if isinstance(args, (list, tuple)) and len(args) > 2 and os.fsdecode(args[0]).endswith("git") and args[1] == "show" and os.fsdecode(args[2]).endswith(os.environ.get("CITATION_CONTROL_PATH", "never")):
-   args = [sys.executable, "-c", "import sys;sys.stderr.buffer.write(b'localized \\\\xe3');sys.exit(37)"]
+  if isinstance(args, (list, tuple)) and len(args) > 2 and os.fsdecode(args[0]).endswith("git"):
+   if args[1] == "show" and os.fsdecode(args[2]).endswith(os.environ.get("CITATION_CONTROL_PATH", "never")):
+    args = [sys.executable, "-c", "import sys;sys.stderr.buffer.write(b'localized '+bytes([227]));sys.exit(37)"]
+   elif args[1] == "ls-tree" and os.environ.get("CITATION_CONTROL_TREE") == "fail":
+    args = [sys.executable, "-c", "import sys;sys.stderr.buffer.write(b'localized '+bytes([227]));sys.exit(42)"]
   super().__init__(args, *a, **kw)
 subprocess.Popen = Fault
 ''', encoding="ascii")
     for key in ("GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS", "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS"):
         env = dict(ENV, PYTHONPATH=hookdir.name, CITATION_CONTROL_PATH=native_metaname)
         env[key] = "1"
-        cli(repo, "--check", base, env=env, expected=2, marker="Git command failed (37)")
+        cli(repo, "--check", base, env=env, expected=2, marker=r"Git command failed (37): localized \xe3")
     env = dict(ENV, PYTHONPATH=hookdir.name, CITATION_CONTROL_PATH=native_metaname)
-    cli(repo, "--check", base, env=env, expected=2, marker="Git command failed (37)")
+    cli(repo, "--check", base, env=env, expected=2, marker=r"Git command failed (37): localized \xe3")
     cli(repo, "--check", "no/such/revision", expected=2, marker="Git command failed")
+    new.write_bytes(b"new entry with no working copy\n")
+    git(repo, "add", "--", str(new.relative_to(repo)))
+    new.unlink()
+    cli(repo, "--check", base, env=dict(ENV, PYTHONPATH=hookdir.name, CITATION_CONTROL_TREE="fail"),
+        expected=2, marker=r"Git command failed (42): localized \xe3")
+    git(repo, "rm", "--quiet", "--cached", "--", str(new.relative_to(repo)))
     new.write_bytes(b"valid new document\n")
     git(repo, "add", "--", str(new.relative_to(repo)))
     for key in ("GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS", "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS"):
@@ -362,9 +371,12 @@ def state_fixture(root, name, *, later, cr):
     check("source citation moved", f"src/dsp/SoloMonitor.cpp:{target_line + 1}".encode("ascii") in scope.read_bytes(), True)
     check("source self-citation retained", f"src/dsp/ScopeBuffer.h:{scope_line - 1}".encode("ascii") in scope.read_bytes(), True)
     if later:
+        before_verification = result.stdout.split("check-citations: verifying the resulting tree", 1)[0]
+        check("later stale source is rejected during the repair pass",
+              "UNMAPPABLE src/dsp/VelvetNoise.cpp" in before_verification, True)
         check("later document was not falsely rewritten", later_path.read_bytes(), later_original)
         check("changed interior range is reported unmappable",
-              f"src/dsp/ScopeBuffer.h:{scope_line - 1}-{scope_line + 1}" in result.stdout, True)
+              f"src/dsp/ScopeBuffer.h:{scope_line - 1}-{scope_line + 1}" in before_verification, True)
     check("earlier document remains byte-identical", early.read_bytes(),
           (f"Source: `src/dsp/ScopeBuffer.h:{scope_line}`\n"
            f"Range: `src/dsp/ScopeBuffer.h:{scope_line - 1}-{scope_line + 1}`\n"
@@ -400,6 +412,45 @@ def gloss_repair_controls(root):
     print("check-citations: repair-state and post-repair gloss controls passed.")
 
 
+def misaimed_reaim_controls(root):
+    repo = fixture(root / "misaimed")
+    scope, before, number = source_with_marker(repo, "src/dsp/ScopeBuffer.h", b"// unrelated fixture target")
+    doc = repo / "docs/a-reaim-unrelated.md"
+    original = f"Source: `src/dsp/ScopeBuffer.h:{number}`\n".encode("ascii")
+    doc.write_bytes(original)
+    base = commit(repo, "Misaimed declaration baseline")
+    target = repo / "src/gui/SpectrumImager.cpp"
+    lines = target.read_bytes().splitlines(keepends=True)
+    check("declared target contains its stable token", b"bandCount" in lines[751], True)
+    lines[751] = lines[751].replace(b"bandCount", b"missingBandCount")
+    target.write_bytes(b"".join(lines))
+    prepend_to_marker(scope, before, b"// unrelated fixture target")
+    cli(repo, "--check", base, expected=2, marker="declared re-aim")
+    cli(repo, "--fix", base, expected=2, marker="declared re-aim")
+    check("unrelated drift is still repaired beside a misaimed declaration", doc.read_bytes(),
+          f"Source: `src/dsp/ScopeBuffer.h:{number + 1}`\n".encode("ascii"))
+
+
+def invalidated_reaim_controls(root):
+    repo = fixture(root / "invalidated-reaim")
+    name = "docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md"
+    owner = repo / name
+    owner.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(SOURCE_ROOT / name, owner)
+    check("re-aim owner has the current declared source span",
+          "src/dsp/LoudnessMatch.cpp:16-289" in owner.read_text(encoding="utf-8"), True)
+    base = commit(repo, "Re-aim invalidation baseline")
+    source = repo / "src/dsp/LoudnessMatch.cpp"
+    lines = source.read_bytes().splitlines(keepends=True)
+    check("re-aim target starts at the expected token", b"setSampleRate" in lines[15], True)
+    lines.insert(15, b"// inserted before re-aim target\n")
+    source.write_bytes(b"".join(lines))
+    result = cli(repo, "--fix", base, expected=2, marker="re-aim declaration(s) were invalidated by repair")
+    check("re-aim invalidation is separate from unmappable citations", "0 need a human" in result.stdout, True)
+    check("repair moved the re-aim owner's source span",
+          "src/dsp/LoudnessMatch.cpp:17-290" in owner.read_text(encoding="utf-8"), True)
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="anamorph-citation-integrity-") as temporary:
         root = Path(temporary)
@@ -409,6 +460,8 @@ def main():
         state_fixture(root, "state-later-cr", later=True, cr=True)
         state_fixture(root, "state-early", later=False, cr=False)
         gloss_repair_controls(root)
+        misaimed_reaim_controls(root)
+        invalidated_reaim_controls(root)
     print(f"check-citations: integrity integration passed ({CASES} checks).")
 
 

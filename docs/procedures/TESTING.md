@@ -6815,7 +6815,8 @@ Repair applies citation-number edits to the original UTF-8 bytes, preserving new
 and unrelated content. Logical no-index diff records are separately terminated for mapping;
 range repairs require unchanged, contiguous source lines. After a tracked source rewrite its
 map is rebuilt, glosses are checked again, and a successful `--fix` requires a fresh read-only
-`--check` against the same base. The earlier lone-CR fixture compared normalized text and did
+`--check` against the same base. A repair that invalidates a declared re-aim exits nonzero.
+The earlier lone-CR fixture compared normalized text and did
 not prove byte preservation. The integrity driver compares bytes directly and tests the CLI
 postcondition, linked paths, pathspec modes, invalid path bytes and moved glosses.
 
