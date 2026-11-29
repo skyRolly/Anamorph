@@ -19741,3 +19741,19 @@ checks remain separate; no production content transition is approved here.
 The native Windows CRLF diagnostic then hit the driver's earlier five-minute
 bound before completing the expanded matrix. The Windows bound is now 15 minutes;
 the complete matrix still runs and a timeout remains a failure.
+
+## Citation provenance and fixture isolation audit - 2026-11-29T21:16:21Z
+
+The pre-edit review identified two further gaps in the new content-review
+mechanism. A disposable Git replacement made an old-content digest match a
+replacement commit while retaining the original commit ID. Separately, a
+synthetic valid live declaration passed the normal check but caused temporary
+self-test histories to fail because they did not contain its provenance.
+
+Reviewed provenance and its actual comparison base now use unreplaced Git
+objects, without changing the caller's Git view for unrelated comparisons.
+The self-test and integrity driver isolate the parsed declaration assignment in
+their temporary checker copies; normal CLI checks retain the shipped table.
+TESTING describes these boundaries and the synthetic unsanitized-entry control.
+Disposable CLI controls cover replacement commits and blobs, the unreplaced
+comparison base, the unchanged ordinary Git view, and a live-table fixture.
