@@ -1,0 +1,66 @@
+name: Citation legacy Windows mutation controls
+on:
+  push:
+    branches: [ 'codex/pr248-legacy-windows-controls-2026-11-29' ]
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mutation: [filename, fixture-bytes]
+    env:
+      MUTATION: ${{ matrix.mutation }}
+      PYTHONUTF8: '0'
+      PYTHONCOERCECLOCALE: '0'
+      PYTHONIOENCODING: 'utf-8:strict'
+    steps:
+      - name: Select LF checkout
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Run the original regression mutation
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import hashlib, locale, os, subprocess, sys
+          driver = Path('scripts/test-citation-integrity.py')
+          checker = Path('scripts/check-citations.py')
+          original = driver.read_bytes()
+          if os.environ['MUTATION'] == 'filename':
+              old = b'    if platform == "posix":\n        names.append("docs/cafe-\\u00e9-[*]?.md")'
+              new = b'    if True:\n        names.append("docs/cafe-\\u00e9-[*]?.md")'
+              marker = 'Windows pathspec fixture excludes forbidden filename characters'
+          else:
+              old = b'    early.write_bytes(early_original)'
+              new = b'    early.write_bytes(early_original.replace(b"\\n", b"\\r\\n"))'
+              marker = 'earlier document starts with deterministic bytes'
+          if original.count(old) != 1:
+              raise SystemExit('mutation target is not unique')
+          mutant = original.replace(old, new, 1)
+          print('python:', sys.version, 'locale:', locale.getencoding(), 'utf8_mode:', sys.flags.utf8_mode)
+          print('checker sha256:', hashlib.sha256(checker.read_bytes()).hexdigest())
+          print('driver sha256:', hashlib.sha256(original).hexdigest())
+          print('mutant sha256:', hashlib.sha256(mutant).hexdigest())
+          try:
+              driver.write_bytes(mutant)
+              result = subprocess.run([sys.executable, 'scripts/check-citations.py', '--self-test'],
+                                      capture_output=True, text=True, encoding='utf-8', errors='strict', timeout=1200)
+              combined = result.stdout + result.stderr
+              print('mutation:', os.environ['MUTATION'], 'exit:', result.returncode,
+                    'intended diagnostic:', marker in combined)
+              print('stdout sha256:', hashlib.sha256(result.stdout.encode()).hexdigest())
+              print('stderr sha256:', hashlib.sha256(result.stderr.encode()).hexdigest())
+              if result.returncode != 1 or marker not in combined:
+                  raise SystemExit('the intended mutation was not rejected')
+          finally:
+              driver.write_bytes(original)
+              if driver.read_bytes() != original:
+                  raise SystemExit('driver bytes were not restored')
+          '@ | Set-Content -Encoding ascii "$env:RUNNER_TEMP/citation-legacy-controls.py"
+          python "$env:RUNNER_TEMP/citation-legacy-controls.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
