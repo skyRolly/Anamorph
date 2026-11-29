@@ -19757,3 +19757,6 @@ their temporary checker copies; normal CLI checks retain the shipped table.
 TESTING describes these boundaries and the synthetic unsanitized-entry control.
 Disposable CLI controls cover replacement commits and blobs, the unreplaced
 comparison base, the unchanged ordinary Git view, and a live-table fixture.
+An initial native Windows CRLF run exposed a fixture-owned absolute checker
+path rejected by the selected-file boundary. The fixture now uses a path
+relative to its temporary repository; selected-file checks remain unchanged.

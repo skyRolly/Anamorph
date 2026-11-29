@@ -707,7 +707,8 @@ def live_table_fixture_controls(root):
     previous_checker, previous_cwd = CHECKER, os.getcwd()
     try:
         os.chdir(repo)
-        CHECKER = poisoned.resolve()
+        CHECKER = Path("poisoned-checker.py")
+        check("fixture checker path is relative to its repository", CHECKER.is_absolute(), False)
         cli(repo.resolve(), "--check", base, marker="anchor(s) still point at the same text")
     finally:
         CHECKER = previous_checker
