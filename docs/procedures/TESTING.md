@@ -6802,6 +6802,8 @@ with fixture-owned records; the normal CLI still validates the shipped table.
 An unsanitized synthetic entry must fail the real CLI, while the isolated copy
 must pass. This keeps future reviewed entries out of unrelated temporary Git
 histories without weakening checks of the live declarations.
+The temporary live-table checker is read relative to its fixture repository,
+so native path spellings do not change the selected-file safety boundary.
 
 Git process results are captured as bytes. Successful repository text is decoded as strict
 UTF-8 with universal newline handling; unknown diagnostic bytes are escaped separately, so
