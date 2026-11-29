@@ -19707,3 +19707,9 @@ calls without changing its Accepted decision. The disposable integrity driver
 is listed in REPOSITORY_MAP, and fixture source copies use the same file checks.
 Static path checks do not claim protection against
 concurrent replacement; native Windows code-page behavior remains separate.
+
+The 2026-11-29T17:56:34Z follow-up review found that the pathspec fixture itself
+used a filename containing `*` and `?` on Windows. The fixture now selects a
+Windows-valid bracket name on every platform and adds those characters only on
+POSIX. Selection controls exercise both cases; native Windows execution remains
+separate from the simulated filename restriction.

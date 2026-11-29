@@ -6807,7 +6807,9 @@ Ordinary checker invocations retain their own Git environment and working direct
 The path and repair integrity driver runs from the citation self-test in disposable Git
 repositories. It filters NUL-delimited path bytes before decoding selected UTF-8 paths,
 keeps native temporary paths separate, and exercises literal baseline lookup under inherited
-pathspec modes. Missing new working copies are distinguished from missing baseline files.
+pathspec modes. A Windows-valid bracket filename is tested on every platform; POSIX adds
+filenames containing `*` and `?`. The fixture selection is checked without claiming native
+Windows execution. Missing new working copies are distinguished from missing baseline files.
 Selected paths must be regular files with no linked parent; out-of-scope paths are not read.
 The self-test fixture copies source files through the same check. This protects a static
 working tree, not against concurrent path replacement.

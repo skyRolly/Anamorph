@@ -82,11 +82,32 @@ def prepend_to_marker(path, original, marker, insertion=b"// inserted fixture li
     path.write_bytes(original.replace(marker + b"\n", insertion + marker + b"\n", 1))
 
 
-def path_controls(root):
+def pathspec_fixture_names(platform):
+    """Keep literal brackets everywhere; use other metacharacters on POSIX."""
+    names = ["docs/cafe-\u00e9-[meta].md"]
+    if platform == "posix":
+        names.append("docs/cafe-\u00e9-[*]?.md")
+    return names
+
+
+def path_controls(root, *, fixture_platform=None):
     repo = fixture(root / "paths")
-    metaname = "docs/cafe-\u00e9-[*]?.md"
-    native_metaname = subject.filesystem_path(metaname)
-    (repo / native_metaname).write_bytes(b"Existing document.\n")
+    windows_names = pathspec_fixture_names("nt")
+    check("Windows pathspec fixture keeps literal brackets",
+          all("[" in name and "]" in name for name in windows_names), True)
+    check("Windows pathspec fixture excludes forbidden filename characters",
+          all(name.startswith("docs/") and bool(name[5:])
+              and not any(ch in '<>:"/\\|?*' or ord(ch) < 32 for ch in name[5:])
+              and not name[5:].endswith((" ", "."))
+              for name in windows_names), True)
+    check("Windows pathspec fixture is present", len(windows_names), 1)
+    check("POSIX pathspec fixture keeps wildcard metacharacters",
+          any("*" in name and "?" in name for name in pathspec_fixture_names("posix")), True)
+    print("check-citations: platform-compatible pathspec fixture names passed.")
+    native_metanames = [subject.filesystem_path(name)
+                        for name in pathspec_fixture_names(fixture_platform or os.name)]
+    for native_metaname in native_metanames:
+        (repo / native_metaname).write_bytes(b"Existing document.\n")
     drift = repo / "docs/z-integrity-drift.md"
     drift.write_bytes(b"Source: `src/dsp/ScopeBuffer.h:10`.\n")
     base = commit(repo, "Path baseline")
@@ -179,12 +200,13 @@ class Fault(original):
   super().__init__(args, *a, **kw)
 subprocess.Popen = Fault
 ''', encoding="ascii")
-    for key in ("GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS", "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS"):
+    for native_metaname in native_metanames:
+        for key in ("GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS", "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS"):
+            env = dict(ENV, PYTHONPATH=hookdir.name, CITATION_CONTROL_PATH=native_metaname)
+            env[key] = "1"
+            cli(repo, "--check", base, env=env, expected=2, marker=r"Git command failed (37): localized \xe3")
         env = dict(ENV, PYTHONPATH=hookdir.name, CITATION_CONTROL_PATH=native_metaname)
-        env[key] = "1"
         cli(repo, "--check", base, env=env, expected=2, marker=r"Git command failed (37): localized \xe3")
-    env = dict(ENV, PYTHONPATH=hookdir.name, CITATION_CONTROL_PATH=native_metaname)
-    cli(repo, "--check", base, env=env, expected=2, marker=r"Git command failed (37): localized \xe3")
     cli(repo, "--check", "no/such/revision", expected=2, marker="Git command failed")
     new.write_bytes(b"new entry with no working copy\n")
     git(repo, "add", "--", str(new.relative_to(repo)))
