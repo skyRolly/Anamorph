@@ -19738,3 +19738,6 @@ provenance, as well as the distinct native-argument and canonical-path checks.
 The integration driver exercises the actual CLI, byte-preserving repair and
 LF/CRLF gloss fixtures. Existing re-aim, gloss, versioned-line and final repair
 checks remain separate; no production content transition is approved here.
+The native Windows CRLF diagnostic then hit the driver's earlier five-minute
+bound before completing the expanded matrix. The Windows bound is now 15 minutes;
+the complete matrix still runs and a timeout remains a failure.
