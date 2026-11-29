@@ -385,9 +385,11 @@ def state_fixture(root, name, *, later, cr):
         scope_bytes = scope_bytes.replace(b"\n", b"\r")
     scope.write_bytes(scope_bytes)
     early = repo / "docs/a-state-early.md"
-    early.write_text(f"Source: `src/dsp/ScopeBuffer.h:{scope_line}`\n"
-                     f"Range: `src/dsp/ScopeBuffer.h:{scope_line - 1}-{scope_line + 1}`\n"
-                     f"Neighbor: `src/dsp/ScopeBuffer.h:{scope_line - 1}`\n", encoding="ascii")
+    early_original = (f"Source: `src/dsp/ScopeBuffer.h:{scope_line}`\n"
+                      f"Range: `src/dsp/ScopeBuffer.h:{scope_line - 1}-{scope_line + 1}`\n"
+                      f"Neighbor: `src/dsp/ScopeBuffer.h:{scope_line - 1}`\n").encode("ascii")
+    early.write_bytes(early_original)
+    check("earlier document starts with deterministic bytes", early.read_bytes(), early_original)
     later_path = repo / "src/dsp/VelvetNoise.cpp"
     later_original = later_path.read_bytes()
     if later:
@@ -407,10 +409,7 @@ def state_fixture(root, name, *, later, cr):
         check("later document was not falsely rewritten", later_path.read_bytes(), later_original)
         check("changed interior range is reported unmappable",
               f"src/dsp/ScopeBuffer.h:{scope_line - 1}-{scope_line + 1}" in before_verification, True)
-    check("earlier document remains byte-identical", early.read_bytes(),
-          (f"Source: `src/dsp/ScopeBuffer.h:{scope_line}`\n"
-           f"Range: `src/dsp/ScopeBuffer.h:{scope_line - 1}-{scope_line + 1}`\n"
-           f"Neighbor: `src/dsp/ScopeBuffer.h:{scope_line - 1}`\n").encode("ascii"))
+    check("earlier document remains byte-identical", early.read_bytes(), early_original)
     cli(repo, "--check", base, expected=1, marker="docs/a-state-early.md")
     check("repair reports source rewrite", "tracked SOURCE file" in result.stdout, True)
 

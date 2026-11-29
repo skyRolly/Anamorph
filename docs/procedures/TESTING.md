@@ -6809,7 +6809,9 @@ repositories. It filters NUL-delimited path bytes before decoding selected UTF-8
 keeps native temporary paths separate, and exercises literal baseline lookup under inherited
 pathspec modes. A Windows-valid bracket filename is tested on every platform; POSIX adds
 filenames containing `*` and `?`. The fixture selection is checked without claiming native
-Windows execution. Missing new working copies are distinguished from missing baseline files.
+Windows execution. State-consistency fixtures seed and compare explicit bytes so platform
+newline conversion cannot change their input oracle. Missing new working copies are
+distinguished from missing baseline files.
 Selected paths must be regular files with no linked parent; out-of-scope paths are not read.
 The self-test fixture copies source files through the same check. This protects a static
 working tree, not against concurrent path replacement.
