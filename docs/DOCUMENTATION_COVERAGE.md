@@ -19760,3 +19760,10 @@ comparison base, the unchanged ordinary Git view, and a live-table fixture.
 An initial native Windows CRLF run exposed a fixture-owned absolute checker
 path rejected by the selected-file boundary. The fixture now uses a path
 relative to its temporary repository; selected-file checks remain unchanged.
+
+An additional pre-edit Git replacement control hid a reviewed citation from
+the visible baseline document, so ordinary pairing never reached the review
+guard. The checker now compares the ordered same-source baseline claims with
+the unreplaced document when the current document still has a reviewed claim.
+Synthetic controls cover hidden documents and citations, removed neighbors,
+reordering, unchanged unrelated prose, and repair refusal.
