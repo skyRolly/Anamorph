@@ -19713,3 +19713,9 @@ used a filename containing `*` and `?` on Windows. The fixture now selects a
 Windows-valid bracket name on every platform and adds those characters only on
 POSIX. Selection controls exercise both cases; native Windows execution remains
 separate from the simulated filename restriction.
+
+The 2026-11-29T18:11:26Z native Windows follow-up measured CPython 3.12.10
+with a CP1252 subprocess default. It reached the path and byte controls, then
+found that a state fixture wrote CRLF in text mode while its byte oracle
+expected LF. The fixture now seeds and compares explicit input bytes; this
+does not change the repair or its newline-preservation contract.
