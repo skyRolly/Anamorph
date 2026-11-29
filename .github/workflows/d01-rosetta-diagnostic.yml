@@ -45,7 +45,7 @@ jobs:
           brew install ninja ccache || true
           command -v ccache
           ccache --zero-stats
-          for kind in cache clean; do
+          for kind in clean; do
             launcher=ccache
             if [ "$kind" = clean ]; then launcher=; fi
             cmake -S . -B "build-$kind" -G Ninja -DCMAKE_BUILD_TYPE=Release \
@@ -65,6 +65,7 @@ jobs:
             ccache --show-stats --verbose > "d01-evidence/ccache-$kind.txt" || true
           done
       - name: Run bounded uninstrumented observations
+        if: ${{ false }}
         run: |
           set -uo pipefail
           status=0
@@ -90,14 +91,13 @@ jobs:
           from pathlib import Path
           p = Path('tests/dsp_tests.cpp')
           text = p.read_text(encoding='utf-8')
-          old = '''                    for (const bool initiallyBypassed : { false, true })
-                    {
-                        anamorph::EngineParameters p;'''
-          new = '''                    for (const bool initiallyBypassed : { false, true })
-                    {
-                        if (rate != 48000.0 || block != 64 || factor != anamorph::OversampleFactor::x2
-                            || ! monoMaker || ! initiallyBypassed) continue;
-                        anamorph::EngineParameters p;'''
+          indent = ' ' * 24
+          old = ('for (const bool initiallyBypassed : { false, true })\n' + ' ' * 20
+                 + '{\n' + indent + 'anamorph::EngineParameters p;')
+          new = (old.replace(indent + 'anamorph::EngineParameters p;',
+                 indent + 'if (rate != 48000.0 || block != 64 || factor != anamorph::OversampleFactor::x2\n'
+                 + ' ' * 28 + '|| ! monoMaker || ! initiallyBypassed) continue;\n'
+                 + indent + 'anamorph::EngineParameters p;'))
           assert text.count(old) == 1
           p.write_text(text.replace(old, new, 1), encoding='utf-8')
           PY
