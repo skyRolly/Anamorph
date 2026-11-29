@@ -2,6 +2,7 @@
 """Exercise citation CLI path and repair guarantees in disposable repositories."""
 
 import errno
+import hashlib
 import importlib.util
 import os
 from pathlib import Path
@@ -64,7 +65,13 @@ def fixture(directory):
     return repo
 
 
-def cli(repo, mode, base, *, expected=0, marker=None, env=None, timeout=30, checker=CHECKER):
+def cli(repo, mode, base, *, expected=0, marker=None, env=None, timeout=30, checker=None):
+    if checker is None:
+        source = subject.read(str(CHECKER))
+        identity = hashlib.sha256(source.encode("utf-8")).hexdigest()
+        checker = repo.parent / ("fixture-checker-" + identity + ".py")
+        if not checker.exists():
+            checker.write_bytes(subject.fixture_checker_source(source).encode("utf-8"))
     return command([sys.executable, str(checker), mode, "--base", base], repo,
                    env=env, expected=expected, marker=marker, timeout=timeout)
 
@@ -598,13 +605,10 @@ def reviewed_content_controls(root):
               "base_revision": base, "old_sha256": fingerprint(old),
               "new_sha256": fingerprint(new), "rationale": "Synthetic independent review"}
     check("content fingerprints distinguish an interior change", record["old_sha256"] != record["new_sha256"], True)
-    checker_source = CHECKER.read_text(encoding="utf-8")
-    declaration = "REVIEWED_CONTENT_TRANSITIONS = ()"
-    check("reviewed-content fixture finds the declaration exactly once", checker_source.count(declaration), 1)
+    checker_source = subject.read(str(CHECKER))
     checker = root / "reviewed-content-checker.py"
     def install(*entries):
-        replacement = "REVIEWED_CONTENT_TRANSITIONS = " + repr(tuple(entries))
-        checker.write_text(checker_source.replace(declaration, replacement, 1), encoding="utf-8")
+        checker.write_bytes(subject.fixture_checker_source(checker_source, entries).encode("utf-8"))
     install(record)
     cli(repo, "--check", base, checker=checker, marker="ACCEPTED reviewed content docs/a-reviewed.md")
     cli(repo, "--check", same_content_base, checker=checker, marker="ACCEPTED reviewed content docs/a-reviewed.md")
@@ -691,6 +695,120 @@ def out_of_range_controls(root):
     print("check-citations: out-of-range source controls passed.")
 
 
+def live_table_fixture_controls(root):
+    global CHECKER
+    repo = fixture(root / "live-table-fixture")
+    base = commit(repo, "Live table fixture baseline")
+    poisoned = repo / "poisoned-checker.py"
+    source = subject.read(str(CHECKER))
+    poisoned.write_bytes(subject.fixture_checker_source(source, ({"synthetic": "invalid"},)).encode("utf-8"))
+    cli(repo, "--check", base, checker=poisoned, expected=2,
+        marker="REVIEWED_CONTENT_TRANSITIONS entry 0")
+    previous_checker, previous_cwd = CHECKER, os.getcwd()
+    try:
+        os.chdir(repo)
+        CHECKER = poisoned.resolve()
+        cli(repo.resolve(), "--check", base, marker="anchor(s) still point at the same text")
+    finally:
+        CHECKER = previous_checker
+        os.chdir(previous_cwd)
+    print("check-citations: live-table fixture isolation controls passed.")
+
+
+def replacement_object_controls(root):
+    repo = fixture(root / "replacement-objects")
+    source = repo / "src/dsp/ScopeBuffer.h"
+    prefix = source.read_bytes()
+    if not prefix.endswith(b"\n"):
+        prefix += b"\n"
+    first = len(prefix.splitlines()) + 1
+    def contents(value):
+        return prefix + b"// replacement top\n// " + value + b"\n// replacement bottom\n"
+    actual, replacement, current = (contents(b"actual old"), contents(b"replaced old"),
+                                    contents(b"current new"))
+    anchors = [(first, first + 2)]
+    citation = f"src/dsp/ScopeBuffer.h:{first}-{first + 2}"
+    doc = repo / "docs/a-replacement.md"
+    original_doc = (f"Evidence: `{citation}`\n"
+                    f"Neighbor: `src/dsp/ScopeBuffer.h:{first}`\n").encode("ascii")
+    doc.write_bytes(original_doc)
+    source.write_bytes(actual)
+    base = commit(repo, "Actual baseline")
+    source.write_bytes(replacement)
+    replacement_commit = commit(repo, "Replacement baseline")
+    source.write_bytes(current)
+    git(repo, "replace", base, replacement_commit)
+    def digest(data):
+        return subject.cited_content_sha256(subject.decode_git_text(data).split("\n"), anchors)
+    record = {"document": "docs/a-replacement.md", "citation": citation,
+              "source": "src/dsp/ScopeBuffer.h", "anchors": anchors,
+              "base_revision": base, "old_sha256": digest(replacement),
+              "new_sha256": digest(current), "rationale": "Synthetic replacement control"}
+    checker_source = subject.read(str(CHECKER))
+    checker = root / "replacement-checker.py"
+    def install(entry):
+        checker.write_bytes(subject.fixture_checker_source(checker_source, (entry,)).encode("utf-8"))
+    install(record)
+    cli(repo, "--check", base, checker=checker, expected=2,
+        marker="old digest does not match complete provenance content")
+    cli(repo, "--fix", base, checker=checker, expected=2,
+        marker="old digest does not match complete provenance content")
+    check("untrusted provenance leaves the document bytes intact", doc.read_bytes(), original_doc)
+    genuine = dict(record, base_revision=replacement_commit)
+    install(genuine)
+    cli(repo, "--check", replacement_commit, checker=checker,
+        marker="ACCEPTED reviewed content docs/a-replacement.md")
+    cli(repo, "--check", base, checker=checker, expected=2,
+        marker="reviewed citation baseline differs from unreplaced Git objects")
+    cli(repo, "--fix", base, checker=checker, expected=2,
+        marker="reviewed citation baseline differs from unreplaced Git objects")
+    check("replacement-base rejection leaves the document bytes intact", doc.read_bytes(), original_doc)
+    source.write_bytes(replacement)
+    cli(repo, "--check", base, checker=checker, expected=2,
+        marker="reviewed citation baseline differs from unreplaced Git objects")
+    cli(repo, "--check", base, marker="anchor(s) still point at the same text")
+    source.write_bytes(current)
+    doc.write_bytes(original_doc + f"Added: `{citation}`\n".encode("ascii"))
+    cli(repo, "--check", base, checker=checker, expected=2,
+        marker="reviewed citation baseline differs from unreplaced Git objects")
+    doc.write_bytes(original_doc.splitlines(keepends=True)[0])
+    cli(repo, "--check", base, checker=checker, expected=2,
+        marker="reviewed citation baseline differs from unreplaced Git objects")
+    doc.write_bytes(original_doc)
+    cli(repo, "--check", base, expected=1, marker="UNMAPPABLE docs/a-replacement.md")
+
+    other = fixture(root / "replacement-document")
+    other_source = other / "src/dsp/ScopeBuffer.h"
+    other_doc = other / "docs/a-replacement.md"
+    other_source.write_bytes(replacement)
+    other_doc.write_bytes(b"No source citation in the actual baseline.\n")
+    other_base = commit(other, "Actual document baseline")
+    other_doc.write_bytes(original_doc)
+    other_replacement = commit(other, "Replacement document baseline")
+    other_source.write_bytes(current)
+    git(other, "replace", other_base, other_replacement)
+    install(dict(record, base_revision=other_replacement))
+    cli(other, "--check", other_base, checker=checker, expected=2,
+        marker="reviewed citation baseline differs from unreplaced Git objects")
+
+    blob_repo = fixture(root / "replacement-blob")
+    blob_source = blob_repo / "src/dsp/ScopeBuffer.h"
+    blob_doc = blob_repo / "docs/a-replacement.md"
+    blob_source.write_bytes(actual)
+    blob_doc.write_bytes(original_doc)
+    blob_base = commit(blob_repo, "Actual blob baseline")
+    old_blob = git(blob_repo, "rev-parse", blob_base + ":src/dsp/ScopeBuffer.h")
+    blob_source.write_bytes(replacement)
+    new_blob = git(blob_repo, "hash-object", "-w", "src/dsp/ScopeBuffer.h")
+    git(blob_repo, "replace", old_blob, new_blob)
+    blob_source.write_bytes(current)
+    install(dict(record, base_revision=blob_base))
+    cli(blob_repo, "--check", blob_base, checker=checker, expected=2,
+        marker="old digest does not match complete provenance content")
+    check("replacement blob leaves the document bytes intact", blob_doc.read_bytes(), original_doc)
+    print("check-citations: immutable reviewed-content Git object controls passed.")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="anamorph-citation-integrity-") as temporary:
         root = Path(temporary)
@@ -703,6 +821,8 @@ def main():
         gloss_repair_controls(root, "crlf")
         reviewed_content_controls(root)
         out_of_range_controls(root)
+        live_table_fixture_controls(root)
+        replacement_object_controls(root)
         misaimed_reaim_controls(root)
         invalidated_reaim_controls(root)
     print(f"check-citations: integrity integration passed ({CASES} checks).")

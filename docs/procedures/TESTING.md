@@ -6782,6 +6782,10 @@ The record fields are `document`, `citation`, `source`, `anchors`,
 ordered `(start, end)` pairs, with `None` for a single line. The
 `cited_content_sha256` helper computes candidate fingerprints from decoded
 logical lines and parsed anchors; it does not install a declaration.
+Provenance commit and document reads disable Git replacement objects. Before
+using a record, the compared base's cited source and document are also checked
+against their unreplaced Git objects. Other comparisons retain the caller's Git
+view. A missing, substituted or unreadable provenance object is not an approval.
 
 ADR-0006 opts into symbol-level gloss checks for the Mono Maker and Band Solo call sites.
 The citation self-test requires both recognized claims and exercises wrong targets, an absent
@@ -6793,6 +6797,11 @@ opted-in documents, then runs the actual `--check` CLI on a clean fixture and on
 ADR-0006 symbol gloss. It checks the exit status and named diagnostic, so disconnecting the
 CLI verifier fails even while helper tests still pass. The Mono Maker enable fixture accepts
 whitespace variations and requires exactly one matching source condition.
+Temporary checker copies replace only the parsed reviewed-content assignment
+with fixture-owned records; the normal CLI still validates the shipped table.
+An unsanitized synthetic entry must fail the real CLI, while the isolated copy
+must pass. This keeps future reviewed entries out of unrelated temporary Git
+histories without weakening checks of the live declarations.
 
 Git process results are captured as bytes. Successful repository text is decoded as strict
 UTF-8 with universal newline handling; unknown diagnostic bytes are escaped separately, so
