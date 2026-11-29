@@ -6809,7 +6809,8 @@ repositories. It filters NUL-delimited path bytes before decoding selected UTF-8
 keeps native temporary paths separate, and exercises literal baseline lookup under inherited
 pathspec modes. Missing new working copies are distinguished from missing baseline files.
 Selected paths must be regular files with no linked parent; out-of-scope paths are not read.
-This protects a static working tree, not against concurrent path replacement.
+The self-test fixture copies source files through the same check. This protects a static
+working tree, not against concurrent path replacement.
 
 Repair applies citation-number edits to the original UTF-8 bytes, preserving newline spelling
 and unrelated content. Logical no-index diff records are separately terminated for mapping;

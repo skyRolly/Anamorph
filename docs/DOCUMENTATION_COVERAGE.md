@@ -19704,5 +19704,6 @@ literal lookup, regular-file boundaries, byte-preserving edits, logical diff
 records, refreshed source maps, post-repair gloss checks and final read-only
 verification. ADR-0006 cites the existing processed monitor, Bypass and meter
 calls without changing its Accepted decision. The disposable integrity driver
-is listed in REPOSITORY_MAP. Static path checks do not claim protection against
+is listed in REPOSITORY_MAP, and fixture source copies use the same file checks.
+Static path checks do not claim protection against
 concurrent replacement; native Windows code-page behavior remains separate.

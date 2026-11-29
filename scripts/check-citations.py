@@ -59,7 +59,6 @@ import argparse
 import errno
 import os
 import re
-import shutil
 import stat
 import subprocess
 import sys
@@ -1786,6 +1785,19 @@ def read(path):
     return decode_git_text(read_bytes(path))
 
 
+def copy_fixture_sources(destination, names, *, source_root=None):
+    """Copy only safely opened working-tree files into an isolated fixture."""
+    source_root = Path(source_root or os.getcwd())
+    for name in sorted(names):
+        try:
+            content = read_bytes(str(source_root / name))
+        except FileNotFoundError:
+            continue
+        target = Path(destination) / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+
+
 def line_of(lines, n):
     return lines[n - 1] if lines is not None and 1 <= n <= len(lines) else None
 
@@ -2793,12 +2805,7 @@ def self_test():
         with tempfile.TemporaryDirectory(prefix="anamorph-citations-") as temporary:
             fixture = Path(temporary) / ("citation-fixture" + os.pathsep + "separator")
             fixture.mkdir()
-            for name in sorted(set(TRACKED) | set(GLOSS_CHECKED_DOCS)):
-                source = Path(name)
-                if source.is_file():
-                    target = fixture / name
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(source, target)
+            copy_fixture_sources(fixture, set(TRACKED) | set(GLOSS_CHECKED_DOCS))
 
             # Exercise both baseline source and diff decoding with real Git
             # output, without modifying the checked-out production source.
@@ -3200,7 +3207,7 @@ subprocess.Popen = FixturePopen
 
     # The separate driver invokes this exact checker in disposable Git trees;
     # it never invokes --self-test and never edits the active checkout.
-    driver = Path(__file__).with_name("test-citation-integrity.py")
+    driver = checked_file_path(Path(__file__).with_name("test-citation-integrity.py"))
     try:
         integrity = subprocess.run([sys.executable, str(driver), str(Path(__file__).resolve())],
                                    env=fixture_environment(os.environ), capture_output=True,

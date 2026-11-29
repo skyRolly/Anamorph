@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Exercise citation CLI path and repair guarantees in disposable repositories."""
 
+import errno
 import importlib.util
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -56,12 +56,8 @@ def commit(repo, message):
 def fixture(directory):
     repo = Path(directory)
     repo.mkdir()
-    for name in sorted(set(subject.TRACKED) | set(subject.GLOSS_CHECKED_DOCS)):
-        original = SOURCE_ROOT / name
-        if original.is_file():
-            target = repo / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(original, target)
+    subject.copy_fixture_sources(repo, set(subject.TRACKED) | set(subject.GLOSS_CHECKED_DOCS),
+                                 source_root=SOURCE_ROOT)
     git(repo, "init", "-q")
     return repo
 
@@ -280,6 +276,18 @@ subprocess.Popen = Fault
             else:
                 cli(repo, "--check", base, expected=2, marker=name)
                 cli(repo, "--fix", base, expected=2, marker=name)
+                if name == "src/dsp/ScopeBuffer.h":
+                    previous_cwd = os.getcwd()
+                    try:
+                        os.chdir(repo)
+                        try:
+                            subject.copy_fixture_sources(root / "linked-copy", [name], source_root=repo)
+                        except OSError as error:
+                            check("fixture copy rejects a selected source link", error.errno, errno.ELOOP)
+                        else:
+                            check("fixture copy rejects a selected source link", False, True)
+                    finally:
+                        os.chdir(previous_cwd)
                 path.unlink(); path.write_bytes(content)
             check(f"{name} sentinel unchanged", sentinel.read_bytes(), b"external sentinel\n")
     print("check-citations: selected path and pathspec controls passed.")
@@ -436,7 +444,7 @@ def invalidated_reaim_controls(root):
     name = "docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md"
     owner = repo / name
     owner.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SOURCE_ROOT / name, owner)
+    owner.write_bytes(subject.read_bytes(str(SOURCE_ROOT / name)))
     check("re-aim owner has the current declared source span",
           "src/dsp/LoudnessMatch.cpp:16-289" in owner.read_text(encoding="utf-8"), True)
     base = commit(repo, "Re-aim invalidation baseline")
