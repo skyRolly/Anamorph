@@ -6819,6 +6819,10 @@ The CLI resolves a symbolic base to its Git object once, before comparison, so
 repair and its final read-only verification use the same baseline even if the
 branch moves during the run. The moving-base control verifies the resulting
 repair against the original object and repeats the repair for idempotence.
+The incomplete-range, moving-base, new-reviewed-document and reordered-claim
+fixtures run in separate parent directories with at most two workers. Their
+start and completion identities are checked, and worker failures are propagated.
+All real CLI assertions still run; the integrity timeout is unchanged.
 
 ADR-0006 opts into symbol-level gloss checks for the Mono Maker and Band Solo call sites.
 The citation self-test requires both recognized claims and exercises wrong targets, an absent

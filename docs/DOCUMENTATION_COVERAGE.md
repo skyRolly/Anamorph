@@ -19833,3 +19833,18 @@ An independent symbolic-base control also reproduced a successful repair
 whose final check used a branch that moved during the run, while a fresh check
 against the original base failed. The CLI now resolves the base object once
 for both the repair and its final verification.
+
+## Independent citation fixture timing audit - 2026-11-30T18:32:13Z
+
+The expanded review controls passed locally, but the [native Windows CRLF
+diagnostic](https://github.com/skyRolly/Anamorph/actions/runs/46481991510)
+hit the existing 900-second integrity timeout. The LF job passed with little
+remaining headroom. The four independent review fixtures now use separate
+parent directories and the existing two-worker scheduler. Start and completion
+identities are checked, failures propagate, and every CLI assertion remains.
+The checker, its timeout and the original diagnostic matrix are unchanged.
+One local same-host observation took 23.9 seconds sequentially and 14.7 seconds
+with two workers; the counts were 81 and 83 checks, the latter including the two
+scheduling assertions. This is not a native Windows timing or guaranteed rate;
+the [review follow-up](https://github.com/skyRolly/Anamorph/pull/248#issuecomment-7286824194)
+records the receipt identities and retention limit.

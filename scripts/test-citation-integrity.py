@@ -1343,6 +1343,31 @@ def reviewed_reorder_controls(root):
     print("check-citations: reordered reviewed-source controls passed.")
 
 
+def isolated_review_controls(root):
+    """Run independent review fixtures with bounded repository ownership."""
+    controls = (("range", out_of_range_controls),
+                ("moving", moving_base_controls),
+                ("new-reviewed", new_reviewed_document_controls),
+                ("reorder", reviewed_reorder_controls))
+    started, completed = [], []
+    lock = threading.Lock()
+
+    def run_control(_case, name, control):
+        parent = root / ("isolated-" + name)
+        parent.mkdir()
+        with lock:
+            started.append(name)
+        control(parent)
+        with lock:
+            completed.append(name)
+
+    schedule_variant_cases((0,), controls, run_control)
+    expected = sorted(name for name, _control in controls)
+    check("isolated review controls start exactly once", sorted(started), expected)
+    check("isolated review controls finish exactly once", sorted(completed), expected)
+    print("check-citations: isolated review controls executed once.")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="anamorph-citation-integrity-") as temporary:
         root = Path(temporary)
@@ -1355,13 +1380,10 @@ def main():
         gloss_repair_controls(root, "lf")
         gloss_repair_controls(root, "crlf")
         reviewed_content_controls(root)
-        out_of_range_controls(root)
-        moving_base_controls(root)
-        new_reviewed_document_controls(root)
+        isolated_review_controls(root)
         reviewed_base_diagnostic_controls(root)
         live_table_fixture_controls(root)
         replacement_object_controls(root)
-        reviewed_reorder_controls(root)
         misaimed_reaim_controls(root)
         invalidated_reaim_controls(root)
     print(f"check-citations: integrity integration passed ({CASES} checks).")
