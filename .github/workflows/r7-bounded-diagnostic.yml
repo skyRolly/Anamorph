@@ -1,0 +1,52 @@
+name: Bounded R7 scope diagnostic
+on:
+  push:
+    branches: [ 'codex/scope-r7-diagnostic-20261130' ]
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: macos-26
+    timeout-minutes: 55
+    env:
+      ROSETTA_ADVERTISE_AVX: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Checkout original failing source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 99c116dadcc57c920cebb10e5b42373862aabdb5
+          path: original
+      - name: Record host and build identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          { date -u +%Y-%m-%dT%H:%M:%SZ; sw_vers; uname -a; clang++ --version; cmake --version; ninja --version; git -C original rev-parse HEAD HEAD^{tree}; git rev-parse HEAD HEAD^{tree}; git -C original rev-parse HEAD:tests/dsp_tests.cpp HEAD:src/dsp/ScopeBuffer.h; git rev-parse HEAD:tests/dsp_tests.cpp; arch -x86_64 /usr/sbin/sysctl -n sysctl.proc_translated; } | tee evidence/identity.txt
+      - name: Build original source with clean cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S original -B original/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES='arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DANAMORPH_BUILD_NUMBER=2720 2>&1 | tee evidence/configure.txt
+          cmake --build original/build --target AnamorphTests --verbose 2>&1 | tee evidence/original-build.txt
+          cp original/build/AnamorphTests_artefacts/Release/AnamorphTests evidence/original-AnamorphTests
+          cp original/build/compile_commands.json evidence/compile-commands.json
+          cp original/build/CMakeCache.txt evidence/CMakeCache.txt
+      - name: Build separate instrumented test executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp tests/dsp_tests.cpp original/tests/dsp_tests.cpp
+          cmake --build original/build --target AnamorphTests --verbose 2>&1 | tee evidence/instrumented-build.txt
+          cp original/build/AnamorphTests_artefacts/Release/AnamorphTests evidence/instrumented-AnamorphTests
+          { lipo -info evidence/original-AnamorphTests; lipo -info evidence/instrumented-AnamorphTests; } | tee evidence/slices.txt
+          shasum -a 256 evidence/*AnamorphTests | tee evidence/binaries.sha256
+      - name: Run bounded native and translated observations
+        shell: bash
+        run: python3 .github/r7-diagnostic/run.py evidence/trials evidence/original-AnamorphTests evidence/instrumented-AnamorphTests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: r7-scope-diagnostic-evidence
+          path: evidence/
+          if-no-files-found: error

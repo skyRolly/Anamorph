@@ -19,6 +19,8 @@
 #include "AbSlotIndex.h"
 
 #include <algorithm>
+#include <bit>
+#include <cfenv>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -28,6 +30,9 @@
 #include <memory>
 #include <utility>
 #include <random>
+#if defined(__x86_64__) || defined(_M_X64)
+ #include <xmmintrin.h>
+#endif
 
 namespace
 {
@@ -6651,6 +6656,9 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
     std::vector<float> dstL ((size_t) cap), dstR ((size_t) cap);
     std::uint64_t written = 0;
     bool reportedMismatch = false;
+    int requestedCount = 0;
+    int blockIndex = -1;
+    const bool inject = std::getenv ("ANAMORPH_SCOPE_R7_INJECT") != nullptr;
 
     auto fill = [&] (int n)
     {
@@ -6666,13 +6674,41 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
         for (int i = 0; i < got; ++i)
         {
             const float k = (float) (written - (std::uint64_t) got + (std::uint64_t) i);
-            if (! juce::exactlyEqual (dstL[(size_t) i], k) || ! juce::exactlyEqual (dstR[(size_t) i], -k))
+            float left = dstL[(size_t) i];
+            if (inject && written == 441 && got == 441 && i == 1) left += 1.0f;
+            const bool leftEqual = juce::exactlyEqual (left, k);
+            const bool rightEvaluated = leftEqual;
+            float right = 0.0f;
+            bool rightEqual = false;
+            if (rightEvaluated)
+            {
+                right = dstR[(size_t) i];
+                rightEqual = juce::exactlyEqual (right, -k);
+            }
+            const bool mismatch = ! leftEqual || ! rightEqual;
+            if (mismatch)
             {
                 if (! reportedMismatch)
                 {
-                    std::printf ("  scope mismatch: written=%llu got=%d index=%d expected=(%a,%a) actual=(%a,%a)\n",
-                                 (unsigned long long) written, got, i, (double) k, (double) -k,
-                                 (double) dstL[(size_t) i], (double) dstR[(size_t) i]);
+                    if (! rightEvaluated) right = dstR[(size_t) i];
+                    const auto position = written - (std::uint64_t) got + (std::uint64_t) i;
+                    unsigned int mxcsr = 0;
+                   #if defined(__x86_64__) || defined(_M_X64)
+                    mxcsr = _mm_getcsr();
+                   #endif
+                    std::printf ("R7_DIAG injected=%d block=%d requested=%d got=%d index=%d "
+                                 "written=%llu published=%llu position=%llu slot=%llu "
+                                 "expectedL=%08x expectedR=%08x actualL=%08x actualR=%08x "
+                                 "left_equal=%d right_evaluated=%d right_equal=%d mismatch=%d "
+                                 "round=%d mxcsr=%08x\n",
+                                 (int) inject, blockIndex, requestedCount, got, i,
+                                 (unsigned long long) written, (unsigned long long) ring->writeCount(),
+                                 (unsigned long long) position,
+                                 (unsigned long long) (position & (std::uint64_t) ScopeBuffer::mask),
+                                 std::bit_cast<std::uint32_t> (k), std::bit_cast<std::uint32_t> (-k),
+                                 std::bit_cast<std::uint32_t> (left), std::bit_cast<std::uint32_t> (right),
+                                 (int) leftEqual, (int) rightEvaluated, (int) rightEqual, (int) mismatch,
+                                 std::fegetround(), mxcsr);
                     reportedMismatch = true;
                 }
                 return false;
@@ -6690,6 +6726,7 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
     bool counts = true, frames = true;
     for (int b = 0; b < blocks; ++b)
     {
+        blockIndex = b;
         fill (block);
         if ((int) (written & (std::uint64_t) ScopeBuffer::mask) + block > cap)
             ++straddles;
@@ -6698,6 +6735,7 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
         counts = counts && ring->writeCount() == written;
         for (int n : { 1, block, 8192, cap })
         {
+            requestedCount = n;
             const int got = ring->readLatest (dstL.data(), dstR.data(), n);
             counts = counts && (std::uint64_t) got == std::min<std::uint64_t> ({ (std::uint64_t) n, written,
                                                                                (std::uint64_t) cap });
@@ -6710,6 +6748,7 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
     check (counts, "R7 scope: readLatest returns min(n, written, capacity) frames; writeCount the frames written");
     check (frames, "R7 scope: ...and they are exactly the newest frames, oldest first");
 
+    requestedCount = cap + 5;
     const int clamped = ring->readLatest (dstL.data(), dstR.data(), cap + 5);
     check (clamped == cap && newest (clamped), "R7 scope: a request beyond the capacity is clamped to it");
 
@@ -6717,6 +6756,7 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
     fill (big);
     ring->pushBlock (srcL.data(), srcR.data(), big);
     written += (std::uint64_t) big;
+    requestedCount = cap;
     const int got = ring->readLatest (dstL.data(), dstR.data(), cap);
     check (ring->writeCount() == written && got == cap && newest (got),
            "R7 scope: a block larger than the ring keeps only its newest frames");
@@ -14811,6 +14851,13 @@ int main (int argc, char* argv[])
     // point it happened, on every platform, without a `stdbuf` wrapper the Windows job
     // cannot use anyway.
     std::setvbuf (stdout, nullptr, _IONBF, 0);
+
+    if (argc > 1 && std::strcmp (argv[1], "--scope-r7-diagnostic") == 0)
+    {
+        testScopeRingHandsTheNewestFramesOldestFirst();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
 
     if (argc > 1 && std::strcmp (argv[1], "--n204-conditioned-history") == 0)
     {
