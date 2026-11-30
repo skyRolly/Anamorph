@@ -27,8 +27,9 @@ jobs:
       - name: Measure source and encoding
         shell: pwsh
         run: |
-          git rev-parse HEAD 'HEAD^' 'HEAD^{tree}'
+          git rev-parse HEAD 'HEAD^' 'HEAD^2' 'HEAD^{tree}'
           git ls-tree HEAD scripts/check-citations.py scripts/test-citation-integrity.py
+          git ls-tree 'HEAD^2' scripts/check-citations.py scripts/test-citation-integrity.py
           git --version
           python --version
           chcp
