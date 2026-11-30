@@ -19445,6 +19445,24 @@ not a proof of unreachability. Original evidence and Test 25 remain intact.
 The H4 decision packet now points to the later policy checkpoint, and the dated
 November 13 delivery ledger explicitly labels its PR-state table historical.
 
+## N2-05 proposed recovery ownership — 2026-11-17
+
+The pre-edit drift review confirmed ADR-0009 owns the current final-output guard, while the documented Mix=0 null and deliberately injected Wet-state control expose an unresolved earlier-detection decision. Registered Proposed ADR-0075 and updated the document inventory, source hierarchy and README. ADR-0067 already settles processor parameter-NaN mapping; the historical ADR-0009 Match-reset question is not silently closed. No executable behavior or accepted decision changes.
+
+## N2-05 combined-engine boundary evidence — 2026-11-17
+
+The pre-edit drift review found Proposed ADR-0075 and TESTING described the
+historical main-230 boundary but lacked the newly executed combined-engine
+zero/x4 comparison with N2-04 present. Added its scoped observations, negative
+controls and unobserved enclosing-session status. No accepted ADR or shipping
+DSP behavior changes.
+
+## N2-05 README classification audit - 2026-11-22 UTC
+
+The README documentation table explicitly lists Proposed ADR-0075 under
+Developer documentation. Its classification agrees with the ADR index,
+repository map and source hierarchy.
+
 ## N2-04 conditioned dry self-heal documentation audit — 2026-11-15
 
 The pre-edit drift check found the D-02 implementation summary and graph still
@@ -19562,6 +19580,16 @@ conditioned dry, Mix and State 150 corrections. Live signal-flow, recovery
 and Level Match references use the combined engine. TESTING retains the
 independent endpoint regressions and the injected held-envelope premise.
 The Unreleased entries retain their distinct implementing evidence.
+
+## N2-05 draft synchronization audit - 2026-11-30T17:36:00Z
+
+The pre-edit review found that the proposal described N2-04 integration as
+undecided although PR #243 is on main. The draft now identifies that integration
+and the separate N2-06 and N2-07 merges. The historical main-230 and combined
+engine experiments retain their own identities and limitations; they are not
+presented as tests of current main. The README Developer row already classifies
+Proposed ADR-0075. Conflict resolution retained that entry and the independent
+main documentation. ADR-0075 remains Proposed and chooses no recovery policy.
 
 ## Post-integration citation review - 2026-11-23T16:34:11Z
 
