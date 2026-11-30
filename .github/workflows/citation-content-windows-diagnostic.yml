@@ -1,0 +1,86 @@
+name: Citation content Windows diagnostic
+on:
+  push:
+    branches: [ 'codex/pr248-windows-diagnostic-20261130-094842' ]
+permissions:
+  contents: read
+jobs:
+  citation-windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        newline: [lf, crlf]
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CHECKOUT_NEWLINE: ${{ matrix.newline }}
+      PYTHONUTF8: '0'
+      PYTHONCOERCECLOCALE: '0'
+      PYTHONIOENCODING: 'utf-8:strict'
+    steps:
+      - name: Select checkout newline
+        shell: pwsh
+        run: |
+          if ($env:CHECKOUT_NEWLINE -eq 'crlf') { git config --global core.autocrlf true }
+          else { git config --global core.autocrlf false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Measure actual encoding and checkout bytes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git rev-parse HEAD
+          git rev-parse 'HEAD^{tree}'
+          git ls-tree HEAD scripts/check-citations.py scripts/test-citation-integrity.py
+          Get-FileHash scripts/check-citations.py -Algorithm SHA256
+          Get-FileHash scripts/test-citation-integrity.py -Algorithm SHA256
+          chcp
+          python --version
+          @'
+          import hashlib, locale, os, pathlib, subprocess, sys
+          print('platform:', sys.platform, 'implementation:', sys.implementation.name)
+          print('locale:', locale.getencoding(), 'utf8_mode:', sys.flags.utf8_mode)
+          p = subprocess.Popen([sys.executable, '-c', 'import sys; print(sys.stdout.encoding, sys.stderr.encoding)'],
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+          print('implicit subprocess encoding:', p.stdout.encoding)
+          print('child streams:', p.communicate()[0].strip(), 'exit:', p.returncode)
+          for name in ('src/dsp/AnamorphEngine.cpp', 'docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md',
+                       'scripts/check-citations.py', 'scripts/test-citation-integrity.py'):
+              data = pathlib.Path(name).read_bytes()
+              crlf = data.count(b'\r\n'); lone = data.count(b'\n') - crlf
+              print(name, 'CRLF', crlf, 'LF-only', lone, 'sha256', hashlib.sha256(data).hexdigest())
+              if os.environ['CHECKOUT_NEWLINE'] == 'crlf' and (crlf == 0 or lone != 0):
+                  raise SystemExit('expected CRLF checkout bytes')
+              if os.environ['CHECKOUT_NEWLINE'] == 'lf' and (crlf != 0 or lone == 0):
+                  raise SystemExit('expected LF checkout bytes')
+          '@ | Set-Content -Encoding ascii "$env:RUNNER_TEMP/citation-content-probe.py"
+          python "$env:RUNNER_TEMP/citation-content-probe.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run the complete citation self-test
+        shell: pwsh
+        run: |
+          python scripts/check-citations.py --self-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reject the old LF-only gloss fixture
+        if: matrix.newline == 'crlf'
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import subprocess, sys
+          driver = Path('scripts/test-citation-integrity.py')
+          original = driver.read_bytes()
+          old = b'marker = b"    soloMonitor.process (L, R, p.mbEnable ? p.mbSolo : 0, n);"'
+          new = b'marker = b"    soloMonitor.process (L, R, p.mbEnable ? p.mbSolo : 0, n);\\n"'
+          if original.count(old) != 1: raise SystemExit('gloss marker mutation is not unique')
+          try:
+              driver.write_bytes(original.replace(old, new, 1))
+              p = subprocess.run([sys.executable, 'scripts/check-citations.py', '--self-test'],
+                                 capture_output=True, text=True, encoding='utf-8', errors='strict')
+              marker = 'gloss fixture call appears once'
+              print('old LF marker mutation exit:', p.returncode, 'intended diagnostic:', marker in p.stdout + p.stderr)
+              if p.returncode != 1 or marker not in p.stdout + p.stderr: raise SystemExit('mutation was not rejected')
+          finally:
+              driver.write_bytes(original)
+          '@ | Set-Content -Encoding ascii "$env:RUNNER_TEMP/citation-content-mutation.py"
+          python "$env:RUNNER_TEMP/citation-content-mutation.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
