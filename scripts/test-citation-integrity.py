@@ -816,6 +816,69 @@ def scheduler_controls():
           "injected first failure" in message and "injected second failure" in message, True)
     check("scheduler stops dispatching after a worker failure",
           sorted(failed_run_starts), [(0, "first"), (0, "second")])
+
+    # Keep one repository queued while a second worker is still running.
+    # Observe Future.result(), so the release occurs only after the scheduler
+    # has actually collected the first failure, not merely after a task exits.
+    failure_observed = threading.Event()
+    busy_started = threading.Event()
+    busy_finished = threading.Event()
+    queued_failure = RuntimeError("injected queued-work failure")
+    submissions = []
+    queued_starts = []
+    original_executor = concurrent.futures.ThreadPoolExecutor
+
+    class TracingExecutor(original_executor):
+        def submit(self, fn, case, variant, content):
+            with lock:
+                submissions.append((case, variant, failure_observed.is_set()))
+            future = super().submit(fn, case, variant, content)
+            original_result = future.result
+
+            def traced_result(*args, **kwargs):
+                try:
+                    return original_result(*args, **kwargs)
+                except BaseException as error:
+                    if error is queued_failure:
+                        failure_observed.set()
+                    raise
+
+            future.result = traced_result
+            return future
+
+    def queued_task(case, variant, _content):
+        if variant == "fail":
+            if not busy_started.wait(10):
+                raise AssertionError("in-flight worker did not start")
+            raise queued_failure
+        if variant == "busy":
+            busy_started.set()
+            if not failure_observed.wait(10):
+                raise AssertionError("scheduler did not observe the worker failure")
+            busy_finished.set()
+            return
+        with lock:
+            queued_starts.append((case, variant))
+
+    caught = None
+    try:
+        concurrent.futures.ThreadPoolExecutor = TracingExecutor
+        try:
+            schedule_variant_cases((0, 1),
+                                   (("fail", None), ("busy", None), ("queued", None)),
+                                   queued_task)
+        except BaseException as error:
+            caught = error
+    finally:
+        concurrent.futures.ThreadPoolExecutor = original_executor
+    check("scheduler does not dispatch queued work after observed failure",
+          submissions, [(0, "fail", False), (0, "busy", False)])
+    check("queued-work failure reaches the caller", caught is queued_failure, True)
+    check("scheduler observes the failure before releasing the in-flight task",
+          failure_observed.is_set(), True)
+    check("successful in-flight work drains after the failure", busy_finished.is_set(), True)
+    check("queued work never starts after the failure", queued_starts, [])
+    print("check-citations: queued-work fail-fast control passed.")
     print("check-citations: bounded scheduler controls passed.")
 
 

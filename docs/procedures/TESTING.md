@@ -6803,6 +6803,11 @@ task and both CLI modes execute once, replacement refs are cleared, and source
 and document bytes remain intact. Event controls cover the two-worker and
 per-repository bounds, progress past an unrelated slow task, and propagation of
 worker failures and timeouts.
+An independent fail-fast control keeps a third repository queued while two
+workers are active. It observes the first failure at the scheduler's future,
+then lets the other worker finish successfully. No queued or later-case work
+may be submitted after that observation. The simultaneous-failure control
+remains separate and verifies that both exceptions are reported.
 
 ADR-0006 opts into symbol-level gloss checks for the Mono Maker and Band Solo call sites.
 The citation self-test requires both recognized claims and exercises wrong targets, an absent

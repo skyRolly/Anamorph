@@ -19800,3 +19800,18 @@ and 35.4 seconds after the scheduling and failure-handling change; both ran on
 the same host with two workers. These single observations are not native
 Windows timing or a guaranteed speedup. TESTING records the fixture behavior;
 the checker and its existing time bounds are unchanged.
+
+## Queued-work fail-fast audit - 2026-11-30T17:35:00Z
+
+The pre-edit review found that the simultaneous-failure control had only two
+repositories, leaving no queued work to test after a failure. An independent
+event-controlled case now occupies both workers, observes one failure and
+drains the other while a third repository remains queued. A disposable mutant
+that submits that queued task after observing the failure passed the old
+controls and failed the new control with the extra submission in its trace.
+The existing exception, timeout, isolation and real CLI matrix checks remain.
+TESTING records the distinct controls; checker behavior and time bounds are
+unchanged.
+The CPython 3.10.22 self-test under an ASCII locale and symlinked temporary
+root passed 483 checker cases and 1058 integrity checks; the five additional
+checks are the queued-work control.
