@@ -19780,7 +19780,8 @@ fingerprints. TESTING records the distinction and the same decision is used by
 both comparison paths. Scoped hidden-citation and immutable-object checks remain
 in force; no production content transition is approved by this correction.
 
-The 2026-11-30T10:32:32Z native Windows CRLF diagnostic exceeded the existing
+The [2026-11-30T10:32:32Z native Windows CRLF diagnostic](https://github.com/skyRolly/Anamorph/actions/runs/46398251442)
+exceeded the existing
 900-second integrity bound after the expanded serial matrix; the LF run passed.
 The matrix now keeps every case but runs independent Git repositories with two
 bounded workers. The timeout and all assertions remain in force. TESTING
@@ -19798,7 +19799,8 @@ bytes. Worker failure and timeout controls still fail the integration run.
 An instrumented Linux comparison observed 43.3 seconds for the original matrix
 and 35.4 seconds after the scheduling and failure-handling change; both ran on
 the same host with two workers. These single observations are not native
-Windows timing or a guaranteed speedup. TESTING records the fixture behavior;
+Windows timing or a guaranteed speedup. The [review follow-up](https://github.com/skyRolly/Anamorph/pull/248#issuecomment-7286824194)
+records the local receipt identities and their retention limit. TESTING records the fixture behavior;
 the checker and its existing time bounds are unchanged.
 
 ## Queued-work fail-fast audit - 2026-11-30T17:35:00Z
@@ -19815,3 +19817,19 @@ unchanged.
 The CPython 3.10.22 self-test under an ASCII locale and symlinked temporary
 root passed 483 checker cases and 1058 integrity checks; the five additional
 checks are the queued-work control.
+
+## Citation review follow-up audit - 2026-11-30T17:55:26Z
+
+The pre-edit review reproduced three gaps on `bc2def2d`. A source insertion
+made repair rewrite an incomplete range before returning failure. A new document
+with an oversized anchor stopped scanning before a later drifted document. A
+reordered synthetic reviewed claim bypassed the unreplaced source comparison
+when ordinal citation pairs no longer had the same spelling. The checker now
+rejects incomplete ranges before mapping, skips drift parsing for new documents
+without reviewed records, and checks each retained reviewed spelling before
+ordinal pairing. TESTING records the resulting boundaries. New document content
+remains strict UTF-8; the production reviewed-content table remains empty.
+An independent symbolic-base control also reproduced a successful repair
+whose final check used a branch that moved during the run, while a fresh check
+against the original base failed. The CLI now resolves the base object once
+for both the repair and its final verification.
