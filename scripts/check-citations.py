@@ -56,10 +56,16 @@
 # ============================================================================
 
 import argparse
+import ast
+import errno
+import hashlib
 import os
 import re
+import stat
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
 # The sources whose line anchors are worth tracking, spelled EXACTLY as a
 # citation must spell them to be checked. A file absent here is not checked; a
@@ -1053,21 +1059,32 @@ def anchor_still_right(tracked, base_src, now_src, a, b, a2, b2):
     anchor falls through to the ordinary drift path and still needs a
     `DELIBERATE_REAIMS` declaration.
     """
-    if (b is None) != (b2 is None):
+    if a < 1 or a2 < 1 or (b is None) != (b2 is None):
         return False
-    for lo, hi in ((a, a2), (b, b2)):
-        if lo is None:
-            continue
+    if b is not None and (b < a or b2 < a2 or b - a != b2 - a2):
+        return False
+    count = 1 if b is None else b - a + 1
+    for offset in range(count):
+        lo, hi = a + offset, a2 + offset
+        old_line = line_of(base_src[tracked], lo)
+        new_line = line_of(now_src[tracked], hi)
+        if old_line is None or new_line is None:
+            return False
         if lo == hi and (tracked, lo) in VERSIONED_LINES:
             # [0] is the token; [1] is the guard that watches the value the token
             # deliberately does not, [2] how a claim about it is compared. Both
             # are verified by `verify_versioned_lines`.
-            if VERSIONED_LINES[(tracked, lo)][0] in line_of(now_src[tracked], hi):
+            if VERSIONED_LINES[(tracked, lo)][0] in new_line:
                 continue
             return False
-        if line_of(base_src[tracked], lo) != line_of(now_src[tracked], hi):
+        if old_line != new_line:
             return False
     return True
+
+
+def gloss_match(text, span):
+    """Match the existing gloss grammar immediately after a citation."""
+    return GLOSS.match(text[span[1]:span[1] + 200])
 
 
 def gloss_after(text, span):
@@ -1077,7 +1094,7 @@ def gloss_after(text, span):
     (`glossed_problems_in`) need the same parenthetical, and a second spelling of
     it is a second set of citation semantics waiting to disagree with the first.
     """
-    m = GLOSS.match(text[span[1]:span[1] + 200])
+    m = gloss_match(text, span)
     return (m.group(1) or m.group(2)) if m else None
 
 
@@ -1308,6 +1325,7 @@ def verify_versioned_lines():
 # documents: 166 citations, 60 glossed, 13 of them landing on a guarded line and
 # therefore compared by value, 0 firing. The other 47 glosses are ordinary symbol
 # claims and keep the containment test, which is the right one for them.
+# ADR-0006 joins for the two directly reviewed serial-chain call-site claims.
 GLOSS_CHECKED_DOCS = (
     "docs/architecture/ARCHITECTURE.md",
     "docs/architecture/LATENCY_MODEL.md",
@@ -1317,6 +1335,7 @@ GLOSS_CHECKED_DOCS = (
     "docs/architecture/SIGNAL_FLOW.md",
     "docs/architecture/STATE_SERIALIZATION.md",
     "docs/architecture/THREAD_MODEL.md",
+    "docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md",
     # The dependency-pin set (2026-09-17, ADR-0054).
     "THIRD_PARTY_LICENSES.md",
     "docs/HANDOVER.md",
@@ -1392,9 +1411,8 @@ def fix_exit_code(unmappable: int, reaim_problems, gloss_problems=()) -> int:
     no rewrite of a document reaches it. Letting `--fix` proceed past one must
     not turn into `--fix` reporting success over one.
 
-    A MISAIMED GLOSS COUNTS THE SAME WAY and for a sharper reason: `--fix` moves
-    anchors by the line map, so running it over one carries the wrong aim to a
-    new line and changes nothing about the aim. The repair is a human's."""
+    Remaining gloss problems are checked after repair: a moved source line may
+    have caused the initial warning, while an actually wrong claim stays fatal."""
     return 2 if (unmappable or reaim_problems or gloss_problems) else 0
 
 
@@ -1661,15 +1679,129 @@ def classify(prefix, path):
     return norm if norm in TRACKED else None
 
 
-def git_show(ref, path):
-    r = subprocess.run(["git", "show", f"{ref}:{path}"],
-                       capture_output=True, text=True)
-    return r.stdout.split("\n") if r.returncode == 0 else None
+def filesystem_path(path):
+    """Pass UTF-8 Git paths to POSIX even under an ASCII filesystem locale."""
+    value = os.fspath(path)
+    if os.name == "nt" or isinstance(value, bytes):
+        return value
+    return os.fsdecode(value.encode("utf-8", errors="surrogateescape"))
+
+
+def git_process(*arguments, env=None, cwd=None):
+    """Capture bytes; callers convert Git paths, not native temporary paths."""
+    return subprocess.run(["git", *arguments],
+                          capture_output=True, env=env, cwd=cwd)
+
+
+def fixture_environment(inherited):
+    """Isolate self-test children without changing the caller's environment."""
+    environment = {key: value for key, value in inherited.items()
+                   if not key.startswith("GIT_") and key not in
+                   ("PYTHONPATH", "PYTHONHOME", "ANAMORPH_CITATION_ASCII_DEFAULT",
+                    "ANAMORPH_CITATION_GIT_FAULT", "ANAMORPH_CITATION_GIT_TRACE")}
+    environment["GIT_CONFIG_NOSYSTEM"] = "1"
+    environment["GIT_CONFIG_GLOBAL"] = os.devnull
+    environment["PYTHONIOENCODING"] = "utf-8:strict"
+    return environment
+
+
+def git_bytes(result):
+    if result.returncode:
+        # Diagnostics are not repository content. Preserve unknown bytes as
+        # explicit escapes rather than replacing them or guessing a locale.
+        diagnostic = result.stderr.decode("utf-8", errors="backslashreplace")
+        raise subprocess.CalledProcessError(result.returncode, result.args,
+                                            output=result.stdout, stderr=diagnostic)
+    return result.stdout
+
+
+def decode_git_text(payload):
+    """Strict UTF-8 with the universal-newline behavior of text-mode pipes."""
+    return payload.decode("utf-8", errors="strict").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def git_text(*arguments, env=None):
+    return decode_git_text(git_bytes(git_process(*arguments, env=env)))
+
+
+def has_bare_cr(payload):
+    return b"\r" in payload.replace(b"\r\n", b"")
+
+
+def git_show(ref, path, *, with_newline_kind=False, env=None):
+    r = git_process("show", filesystem_path(f"{ref}:{path}"), env=env)
+    if r.returncode == 0:
+        lines = decode_git_text(r.stdout).split("\n")
+        return (lines, has_bare_cr(r.stdout)) if with_newline_kind else lines
+    # A newly added path has no baseline. Do not mistake a bad revision or a
+    # failed read of an existing path for that normal case.
+    # Inherited pathspec modes can reinterpret magic or conflict with each
+    # other. Isolate only these modes for this exact, literal lookup.
+    pathspec_env = dict(os.environ if env is None else env)
+    for key in ("GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS",
+                "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS"):
+        pathspec_env.pop(key, None)
+    pathspec_env["GIT_LITERAL_PATHSPECS"] = "1"
+    paths = git_bytes(git_process("ls-tree", "-z", "--full-tree", "--name-only",
+                                  ref, "--", filesystem_path(path), env=pathspec_env))
+    if path.encode("utf-8", errors="surrogateescape") in paths.split(b"\0"):
+        git_bytes(r)
+    return None
+
+
+def checked_file_path(path):
+    """Reject links and non-regular selected files, including parent links.
+
+    This check prevents accidental traversal of a static tree. It is not a
+    defense against concurrent replacement between the check and the open.
+    """
+    value = os.fspath(path)
+    if not os.path.isabs(value):
+        value = filesystem_path(value)
+    root = os.getcwd()
+    target = os.path.abspath(value)
+    try:
+        inside = os.path.commonpath((root, target)) == root
+    except ValueError:
+        inside = False
+    if not inside:
+        raise OSError(errno.EPERM, "selected path is outside the repository", value)
+    current = root
+    parts = os.path.relpath(target, root).split(os.sep)
+    for index, part in enumerate(parts):
+        current = os.path.join(current, part)
+        info = os.lstat(current)
+        reparse = getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+        if stat.S_ISLNK(info.st_mode) or reparse:
+            raise OSError(errno.ELOOP, "selected path traverses a link", value)
+        if index < len(parts) - 1:
+            if not stat.S_ISDIR(info.st_mode):
+                raise OSError(errno.ENOTDIR, "selected parent is not a directory", value)
+        elif not stat.S_ISREG(info.st_mode):
+            raise OSError(errno.EINVAL, "selected path is not a regular file", value)
+    return target
+
+
+def read_bytes(path):
+    with open(checked_file_path(path), "rb") as fh:
+        return fh.read()
 
 
 def read(path):
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        return fh.read()
+    return decode_git_text(read_bytes(path))
+
+
+def copy_fixture_sources(destination, names, *, source_root=None):
+    """Copy only safely opened working-tree files into an isolated fixture."""
+    source_root = Path(source_root or os.getcwd())
+    for name in sorted(names):
+        try:
+            content = read_bytes(str(source_root / name))
+        except FileNotFoundError:
+            continue
+        target = Path(destination) / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
 
 
 def line_of(lines, n):
@@ -1773,6 +1905,156 @@ def citations(text):
     return out
 
 
+# Each entry is an explicitly reviewed directed content transition, separate
+# from a citation re-aim. No entry is created by --fix or by this checker.
+REVIEWED_CONTENT_TRANSITIONS = ()
+
+
+def fixture_checker_source(source, entries=()):
+    """Copy checker code with only its reviewed-content table substituted."""
+    tree = ast.parse(source)
+    assignments = [node for node in tree.body if isinstance(node, ast.Assign)
+                   and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+                   and node.targets[0].id == "REVIEWED_CONTENT_TRANSITIONS"]
+    if len(assignments) != 1:
+        raise ValueError("fixture checker requires exactly one reviewed-content assignment")
+    value = assignments[0].value
+    raw = source.encode("utf-8")
+    lines = raw.splitlines(keepends=True)
+    start = sum(map(len, lines[:value.lineno - 1])) + value.col_offset
+    end = sum(map(len, lines[:value.end_lineno - 1])) + value.end_col_offset
+    return (raw[:start] + repr(tuple(entries)).encode("utf-8") + raw[end:]).decode("utf-8")
+
+
+def no_replacement_environment():
+    """Pin an immutable Git view without changing the caller's environment."""
+    env = dict(os.environ)
+    env["GIT_NO_REPLACE_OBJECTS"] = "1"
+    return env
+
+
+def cited_content_sha256(lines, anchors):
+    """Fingerprint complete ordered logical ranges, or reject incomplete ranges.
+
+    Git and working-tree text use the same strict UTF-8 universal-newline decode
+    before reaching here. Fixed-width length framing includes range boundaries,
+    line numbers, and empty lines; no source bytes are rewritten by this hash.
+    """
+    if lines is None or not anchors:
+        return None
+    digest = hashlib.sha256(b"anamorph-reviewed-citation-content-v1\0")
+    digest.update(len(anchors).to_bytes(8, "big"))
+    for start, end in anchors:
+        last = start if end is None else end
+        if (type(start) is not int or type(last) is not int or start < 1
+                or last < start or last > len(lines)):
+            return None
+        digest.update(b"\x00" if end is None else b"\x01")
+        digest.update(start.to_bytes(8, "big"))
+        digest.update(last.to_bytes(8, "big"))
+        digest.update((last - start + 1).to_bytes(8, "big"))
+        for line in lines[start - 1:last]:
+            encoded = line.encode("utf-8", errors="strict")
+            digest.update(len(encoded).to_bytes(8, "big"))
+            digest.update(encoded)
+    return digest.hexdigest()
+
+
+def reviewed_content_problems():
+    """Validate declarations and their immutable old-content provenance."""
+    required = {"document", "citation", "source", "anchors", "base_revision",
+                "old_sha256", "new_sha256", "rationale"}
+    problems, seen = [], set()
+    immutable_env = no_replacement_environment()
+    for index, record in enumerate(REVIEWED_CONTENT_TRANSITIONS):
+        if not isinstance(record, dict) or set(record) != required:
+            problems.append((index, "expected exactly the documented fields"))
+            continue
+        doc, whole, source = record["document"], record["citation"], record["source"]
+        revision = record["base_revision"]
+        old, new, rationale = record["old_sha256"], record["new_sha256"], record["rationale"]
+        anchors = record["anchors"]
+        if (not all(isinstance(value, str) and value for value in (doc, whole, source, revision, old, new, rationale))
+                or not rationale.strip() or source not in TRACKED
+                or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", revision)
+                or not re.fullmatch(r"[0-9a-f]{64}", old)
+                or not re.fullmatch(r"[0-9a-f]{64}", new) or old == new
+                or not isinstance(anchors, (list, tuple))):
+            problems.append((index, "invalid identity, provenance, digest, or rationale"))
+            continue
+        parsed = citations(whole)
+        if (len(parsed) != 1 or parsed[0][0] != whole or parsed[0][1] != source
+                or parsed[0][2] != (0, len(whole))
+                or list(parsed[0][3]) != list(anchors)):
+            problems.append((index, "citation, source, and ordered anchors disagree"))
+            continue
+        key = (doc, whole, source, tuple(tuple(a) for a in anchors), old)
+        if key in seen:
+            problems.append((index, "duplicate or conflicting transition"))
+            continue
+        seen.add(key)
+        resolved = git_text("rev-parse", "--verify", f"{revision}^{{commit}}", env=immutable_env).strip()
+        if resolved != revision:
+            problems.append((index, "provenance must be a full immutable commit identity"))
+            continue
+        base_lines = git_show(revision, source, env=immutable_env)
+        base_document = git_show(revision, doc, env=immutable_env)
+        if cited_content_sha256(base_lines, anchors) != old:
+            problems.append((index, "old digest does not match complete provenance content"))
+        elif base_document is None or not any(c[0] == whole and c[1] == source and c[3] == list(anchors)
+                                              for c in citations("\n".join(base_document))):
+            problems.append((index, "provenance document does not contain the exact citation"))
+    return problems
+
+
+def reviewed_base_problem(revision, doc, whole, tracked, anchors, visible_lines):
+    """Return a classified failure, or None for a complete immutable baseline."""
+    env = no_replacement_environment()
+    source = git_show(revision, tracked, env=env)
+    document = git_show(revision, doc, env=env)
+    if visible_lines is None or source is None:
+        views = [name for name, lines in (("ordinary", visible_lines), ("unreplaced", source))
+                 if lines is None]
+        return "missing_source", f"reviewed citation baseline source is missing in {' and '.join(views)} Git view(s)"
+    if document is None:
+        return "missing_document", "reviewed citation baseline document is missing in unreplaced Git view"
+    if not any(c[0] == whole and c[1] == tracked and c[3] == list(anchors)
+               for c in citations("\n".join(document))):
+        return "missing_citation", "reviewed citation is missing from unreplaced baseline document"
+    visible = cited_content_sha256(visible_lines, anchors)
+    immutable = cited_content_sha256(source, anchors)
+    if visible is None or immutable is None:
+        views = [name for name, digest in (("ordinary", visible), ("unreplaced", immutable))
+                 if digest is None]
+        detail = f"reviewed citation baseline range is incomplete or invalid in {' and '.join(views)} Git view(s)"
+        if visible is None and immutable is None:
+            # Compare only available cited lines, not two absent fingerprints.
+            def available(lines):
+                return tuple(tuple(lines[start - 1:(start if end is None else end)])
+                             for start, end in anchors)
+            if available(visible_lines) != available(source):
+                detail += "; available cited content differs between Git views"
+        return "incomplete_range", detail
+    if visible != immutable:
+        return "replacement_mismatch", "reviewed citation baseline differs from unreplaced Git objects"
+    return None
+
+
+def reviewed_content_match(doc, whole, tracked, anchors, base_lines, current_lines):
+    """Match only the exact directed, complete, reviewed content transition."""
+    old = cited_content_sha256(base_lines, anchors)
+    new = cited_content_sha256(current_lines, anchors)
+    mismatched = set()
+    for index, record in enumerate(REVIEWED_CONTENT_TRANSITIONS):
+        if (record["document"] == doc and record["citation"] == whole
+                and record["source"] == tracked and list(record["anchors"]) == list(anchors)
+                and old is not None and record["old_sha256"] == old):
+            if new is not None and record["new_sha256"] == new:
+                return index, mismatched
+            mismatched.add(index)
+    return None, mismatched
+
+
 def line_map_from_diff(diff):
     """old line -> new line, from the hunk headers of a `-U0` unified diff.
 
@@ -1808,11 +2090,57 @@ def line_map_from_diff(diff):
     return m
 
 
+def mapped_anchor(mapping, start, end, base_lines):
+    """Map only unchanged, contiguous lines, including the interior of a range."""
+    last = start if end is None else end
+    if start < 1 or last < start or last > len(base_lines):
+        return None
+    first = mapping(start)
+    if first is None:
+        return None
+    if end is None:
+        return first, None
+    for line in range(start, end + 1):
+        if mapping(line) != first + line - start:
+            return None
+    return first, first + end - start
+
+
 def build_line_map(base, path):
     """old line -> new line for `path` between `base` and the working tree."""
-    diff = subprocess.run(["git", "diff", "-U0", base, "--", path],
-                          capture_output=True, text=True).stdout
+    diff = git_text("diff", "-U0", base, "--", filesystem_path(path))
     return line_map_from_diff(diff)
+
+
+def normalized_line_map(old_lines, new_lines, *, env=None):
+    """Use Git's hunk mapping on universal-newline text for bare-CR files."""
+    with tempfile.TemporaryDirectory(prefix="anamorph-citation-lines-") as temporary:
+        old = Path(temporary) / "old"
+        new = Path(temporary) / "new"
+        # Each logical element is a complete diff record, including a final
+        # empty element. The real source and document bytes are untouched.
+        old.write_bytes("".join(line + "\n" for line in old_lines).encode("utf-8"))
+        new.write_bytes("".join(line + "\n" for line in new_lines).encode("utf-8"))
+        git_environment = dict(env) if env is not None else None
+        if git_environment is not None:
+            # A caller's TMPDIR may be inside a Git repository, and a path-list
+            # separator in its name cannot be represented in a Git ceiling.
+            git_environment["GIT_DIR"] = str(Path(temporary) / ".git")
+            git_environment["GIT_WORK_TREE"] = temporary
+            git_bytes(git_process("init", "-q", env=git_environment, cwd=temporary))
+        result = git_process("diff", "--no-index", "--no-ext-diff", "--no-color",
+                             "--text", "-U0", "--", str(old), str(new), env=git_environment,
+                             cwd=temporary if env is not None else None)
+        # Unlike the repository diff, --no-index returns 1 for a real diff.
+        if result.returncode not in (0, 1):
+            git_bytes(result)
+        diff = decode_git_text(result.stdout)
+        if result.returncode == 1 and not re.search(r"^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@", diff, re.M):
+            diagnostic = result.stderr.decode("utf-8", errors="backslashreplace")
+            raise subprocess.CalledProcessError(result.returncode, result.args,
+                                                output=result.stdout,
+                                                stderr=diagnostic or "normalized diff has no hunks")
+        return line_map_from_diff(diff)
 
 
 # `worklogs/` is deliberately OUT of scope. Those files are research records
@@ -1843,23 +2171,18 @@ def doc_files():
     line and never changes a line COUNT, so the numbering the citation is
     measured against survives its own repair.
     """
-    # `splitlines`, not `split()`: a tracked path may legally contain a space,
-    # and whitespace-splitting would shatter it into fragments that match
-    # nothing — silently dropping the file from the scan rather than failing.
-    # No such path exists here today, which is exactly why the bug would ship.
-    tracked = subprocess.run(["git", "ls-files"],
-                             capture_output=True, text=True).stdout.splitlines()
+    # NUL-delimited paths avoid Git's quoted spelling and preserve spaces,
+    # newlines and UTF-8 names without treating them as content line endings.
+    tracked = git_bytes(git_process("ls-files", "-z")).split(b"\0")
+    tracked_sources = {path.encode("utf-8") for path in TRACKED}
+    excluded = tuple(prefix.encode("ascii") for prefix in EXCLUDED_PREFIXES)
     out = []
     for p in tracked:
-        if p.startswith(EXCLUDED_PREFIXES):
+        if p.startswith(excluded):
             continue
-        if p in TRACKED:
-            out.append(p)          # the source half — see the docstring
-            continue
-        if not p.endswith(".md"):
-            continue
-        if p.startswith("docs/") or "/" not in p:
-            out.append(p)
+        if p in tracked_sources or (p.endswith(b".md") and
+                                    (p.startswith(b"docs/") or b"/" not in p)):
+            out.append(p.decode("utf-8", errors="strict"))
     return out
 
 
@@ -1896,6 +2219,56 @@ def apply_edits(text, edits):
     return text
 
 
+def apply_edits_to_bytes(payload, edits):
+    """Apply logical-text spans to the original UTF-8 and newline spelling."""
+    original = payload.decode("utf-8", errors="strict")
+    positions = [0]
+    index = 0
+    while index < len(original):
+        if original[index:index + 2] == "\r\n":
+            index += 2
+        else:
+            index += 1
+        positions.append(index)
+    mapped = [(positions[start], positions[end], replacement)
+              for start, end, replacement in edits]
+    return apply_edits(original, mapped).encode("utf-8")
+
+
+def rebuild_citation(whole, anchors):
+    """Replace anchor numbers while retaining the citation's own spacing."""
+    match = CITATION.fullmatch(whole)
+    if match is None:
+        raise ValueError("citation span no longer matches the citation grammar")
+    numbers = list(ANCHOR.finditer(match.group("anchors")))
+    if len(numbers) != len(anchors):
+        raise ValueError("citation anchor count changed during repair")
+    edits = []
+    for number, (start, end) in zip(numbers, anchors):
+        replacement = f"{start}-{end}" if end is not None else str(start)
+        edits.append((match.start("anchors") + number.start(),
+                      match.start("anchors") + number.end(), replacement))
+    return apply_edits(whole, edits)
+
+
+def citation_number_edits(text, edits):
+    """Expand citation edits to number spans, preserving embedded newlines."""
+    numbers = []
+    for start, end, replacement in edits:
+        old = CITATION.fullmatch(text[start:end])
+        new = CITATION.fullmatch(replacement)
+        if old is None or new is None or old.group("path") != new.group("path"):
+            raise ValueError("citation path changed during repair")
+        old_numbers = list(ANCHOR.finditer(old.group("anchors")))
+        new_numbers = list(ANCHOR.finditer(new.group("anchors")))
+        if len(old_numbers) != len(new_numbers):
+            raise ValueError("citation anchor count changed during repair")
+        for before, after in zip(old_numbers, new_numbers):
+            numbers.append((start + old.start("anchors") + before.start(),
+                            start + old.start("anchors") + before.end(), after.group()))
+    return numbers
+
+
 def self_test():
     """Assert this tool still recognises, declines, maps and rewrites correctly.
 
@@ -1909,9 +2282,8 @@ def self_test():
     that wraps a line carrying the sibling product's range. Every one of those is
     a case below, in the direction it failed.
 
-    All of it runs on pure functions with synthetic input — no repository, no
-    commits, no `git` — which is what lets this run in the same job immediately
-    before the check it verifies, as TESTING_POLICY rule 4 requires.
+    The function tests use synthetic input. The CLI integration controls create
+    a temporary local Git baseline, so they need no existing revision or network.
     """
     failures = checked = 0
 
@@ -1921,6 +2293,66 @@ def self_test():
         if got != want:
             failures += 1
             print(f"self-test FAIL: {label}: got {got!r}, want {want!r}", file=sys.stderr)
+
+    template = ("prefix = '\u2502'\nREVIEWED_CONTENT_TRANSITIONS = (\n"
+                "    {'document': 'synthetic'},\n)\nafter = 7\n")
+    isolated = fixture_checker_source(template)
+    check("fixture checker clears a multiline live table without changing other text",
+          isolated, "prefix = '\u2502'\nREVIEWED_CONTENT_TRANSITIONS = ()\nafter = 7\n")
+    check("fixture checker can inject its own synthetic records",
+          "({'synthetic': 1},)" in fixture_checker_source(template, ({"synthetic": 1},)), True)
+    for label, source in (("missing", "x = 1\n"),
+                          ("duplicate", "REVIEWED_CONTENT_TRANSITIONS = ()\n"
+                                        "REVIEWED_CONTENT_TRANSITIONS = ()\n")):
+        try:
+            fixture_checker_source(source)
+        except ValueError:
+            check(f"fixture checker rejects a {label} table assignment", True, True)
+        else:
+            check(f"fixture checker rejects a {label} table assignment", False, True)
+    check("live reviewed-content declarations have valid provenance", reviewed_content_problems(), [])
+
+    check("Git UTF-8 text retains universal newline semantics",
+          decode_git_text(b"a\r\nb\rc\n"), "a\nb\nc\n")
+    check("Git UTF-8 text retains a final empty line",
+          decode_git_text(b"a\r\n").split("\n"), ["a", ""])
+    check("bare CR detection ignores CRLF", has_bare_cr(b"a\r\nb\n"), False)
+    check("bare CR detection finds mixed line endings", has_bare_cr(b"a\r\nb\rc\n"), True)
+    isolation_failures = failures
+    poisoned = fixture_environment(os.environ)
+    poisoned.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="diff.algorithm",
+                    GIT_CONFIG_VALUE_0="invalid-for-citation-control")
+    try:
+        normalized_line_map(["a", ""], ["new", "a", ""], env=poisoned)
+    except subprocess.CalledProcessError as error:
+        check("poisoned Git configuration reaches Git", error.returncode, 128)
+        check("poisoned Git configuration identifies its value",
+              "invalid-for-citation-control" in error.stderr, True)
+    else:
+        check("poisoned Git configuration reaches Git", False, True)
+    isolated = fixture_environment(poisoned)
+    try:
+        normalized_map = normalized_line_map(["a", "b", "c", ""], ["new", "a", "b", "c", ""], env=isolated)
+        removed_map = normalized_line_map(["a", "b", "c", ""], ["a", "c", ""], env=isolated)
+        unchanged_map = normalized_line_map(["a", "b", ""], ["a", "b", ""], env=isolated)
+    except subprocess.CalledProcessError:
+        check("normalized mapping isolates inherited Git configuration", False, True)
+    else:
+        check("normalized mapping isolates inherited Git configuration", True, True)
+        check("normalized Git diff maps an insertion", normalized_map(2), 3)
+        check("normalized Git diff retains the final empty line", normalized_map(4), 5)
+        check("normalized Git diff marks a removed line unmappable", removed_map(2), None)
+        check("normalized Git diff maps after a deletion", removed_map(3), 2)
+        check("normalized Git diff preserves identical lines", unchanged_map(2), 2)
+    if failures == isolation_failures:
+        print("check-citations: isolated Git configuration controls passed.")
+    try:
+        decode_git_text(b"\xff")
+    except UnicodeDecodeError:
+        malformed_rejected = True
+    else:
+        malformed_rejected = False
+    check("Git successful payload rejects malformed UTF-8", malformed_rejected, True)
 
     # --- 1. OWNERSHIP: what this tool may rewrite, and what it must not -----
     # `citations()` returns only the ones it claims, so an empty list IS the
@@ -2469,6 +2901,68 @@ def self_test():
         globals()["TRACKED"] = saved_tracked
     check("...and TRACKED is restored afterwards", "no/such/file.cpp" in TRACKED, False)
 
+    # ADR-0006's source claims must remain visible to the gloss gate even when
+    # another citation to the same file changes the drift check's pairing path.
+    adr = "docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md"
+    engine = "src/dsp/AnamorphEngine.cpp"
+    adr_text = read(adr)
+
+    def engine_claims(text):
+        return [(whole, gloss_after(text, span))
+                for whole, tracked, span, _anchors in citations(text)
+                if tracked == engine and gloss_after(text, span) is not None]
+
+    required = {"monoMaker.process", "soloMonitor.process"}
+    claims = engine_claims(adr_text)
+    check("ADR-0006 is opted into the gloss check", adr in GLOSS_CHECKED_DOCS, True)
+    check("ADR-0006 names both call-site symbols",
+          required.issubset({gloss for _whole, gloss in claims}), True)
+    check("ADR-0006 call-site glosses resolve", glossed_problems_in(adr, adr_text), [])
+    mono = next((whole for whole, gloss in claims if gloss == "monoMaker.process"),
+                f"{engine}:1")
+    solo = next((whole for whole, gloss in claims if gloss == "soloMonitor.process"),
+                f"{engine}:1")
+    both = f"{mono} (`monoMaker.process`), {solo} (`soloMonitor.process`)"
+    wrong_mono = f"{engine}:1 (`monoMaker.process`), {solo} (`soloMonitor.process`)"
+    wrong_solo = f"{mono} (`monoMaker.process`), {engine}:1 (`soloMonitor.process`)"
+    absent = f"{mono} (`monoMaker.absentForCitationTest`), {solo} (`soloMonitor.process`)"
+    check("serial call-site claims pass together", glossed(both), [])
+    check("an unrelated Mono Maker anchor fails", [p[2] for p in glossed(wrong_mono)],
+          ["monoMaker.process"])
+    check("an unrelated Band Solo anchor fails", [p[2] for p in glossed(wrong_solo)],
+          ["soloMonitor.process"])
+    check("an absent symbol fails", [p[2] for p in glossed(absent)],
+          ["monoMaker.absentForCitationTest"])
+    added = f"{wrong_mono}, {engine}:2"
+    check("the added same-path citation creates a count mismatch",
+          len(citations(added)), len(citations(both)) + 1)
+    check("an added citation cannot exempt an earlier wrong claim",
+          [p[2] for p in glossed(added)], ["monoMaker.process"])
+    check("a correct added same-path citation stays valid", glossed(f"{both}, {engine}:2"), [])
+    def condition_lines(text):
+        pattern = r"\s*if\s*\(\s*p\.monoMakerEnable\s*\)\s*(?://.*)?"
+        return [n for n, line in enumerate(text.splitlines(), 1)
+                if re.fullmatch(pattern, line)]
+
+    check("the Mono Maker fixture accepts ordinary spacing",
+          condition_lines("    if (p.monoMakerEnable)"), [1])
+    check("the Mono Maker fixture accepts additional spacing",
+          condition_lines("    if  ( p.monoMakerEnable )"), [1])
+    check("the Mono Maker fixture accepts tabs",
+          condition_lines("\tif\t(p.monoMakerEnable)"), [1])
+    check("the Mono Maker fixture reports no match",
+          condition_lines("if (p.otherEnable)"), [])
+    check("the Mono Maker fixture reports multiple matches",
+          condition_lines("if (p.monoMakerEnable)\nif (p.monoMakerEnable)"), [1, 2])
+    matches = condition_lines(read(engine))
+    check("Mono Maker enable fixture has exactly one match", len(matches), 1)
+    if len(matches) == 1:
+        extra_gloss = f"{engine}:{matches[0]} (`p.monoMakerEnable`)"
+        with_extra = f"{both}, {extra_gloss}"
+        check("an additional gloss retains the required call-site claims",
+              required.issubset({gloss for _whole, gloss in engine_claims(with_extra)}), True)
+        check("an additional valid same-path gloss passes", glossed(with_extra), [])
+
     # A LISTED DOCUMENT THAT IS GONE is a finding, not a traceback. `read()`
     # returns contents or raises, so this branch is the only thing standing
     # between a deleted-but-still-listed entry and an uncaught FileNotFoundError.
@@ -2481,6 +2975,445 @@ def self_test():
         globals()["GLOSS_CHECKED_DOCS"] = saved_docs
     check("...and the document list is restored afterwards",
           "docs/NO_SUCH_DOC.md" in GLOSS_CHECKED_DOCS, False)
+
+    # Exercise the actual --check entry point on a local, synthetic base. A
+    # helper-only test cannot catch main() disconnecting the gloss verifier.
+    try:
+        with tempfile.TemporaryDirectory(prefix="anamorph-citations-") as temporary:
+            fixture = Path(temporary) / ("citation-fixture" + os.pathsep + "separator")
+            fixture.mkdir()
+            copy_fixture_sources(fixture, set(TRACKED) | set(GLOSS_CHECKED_DOCS))
+            # A deliberately invalid live-style entry makes isolation observable:
+            # the unsanitized copy must fail and the fixture copy must run clean.
+            poisoned_source = fixture_checker_source(read(__file__), ({"synthetic": "invalid"},))
+            poisoned_checker = Path(temporary) / "poisoned-checker.py"
+            fixture_checker = Path(temporary) / "fixture-checker.py"
+            poisoned_checker.write_bytes(poisoned_source.encode("utf-8"))
+            fixture_checker.write_bytes(fixture_checker_source(poisoned_source).encode("utf-8"))
+
+            # Exercise both baseline source and diff decoding with real Git
+            # output, without modifying the checked-out production source.
+            fixture_engine = fixture / engine
+            with fixture_engine.open("ab") as output:
+                output.write("\r\n// citation fixture baseline \u2502\r// end\n".encode("utf-8"))
+            # A non-document filename makes ls-files emit UTF-8 without asking
+            # an ASCII filesystem locale to open that name as a Python string.
+            fixture_name = b"citation-fixture-\xc3\xa9.bin"
+            with open(os.path.join(os.fsencode(fixture), fixture_name), "wb") as output:
+                output.write(b"fixture\n")
+            unicode_doc = "docs/cafe-\u00e9.md"
+            with open(os.path.join(os.fsencode(fixture), unicode_doc.encode("utf-8")), "wb") as output:
+                output.write(f"Fixture\r\nSource: {engine}:2140\rEnd\n".encode("utf-8"))
+            drift_doc = fixture / "docs/z-citation-drift.md"
+            drift_original = f"Source: {engine}:2140\n"
+            drift_doc.write_text(drift_original, encoding="utf-8")
+
+            environment = fixture_environment(os.environ)
+
+            def fixture_git(*arguments):
+                result = subprocess.run(["git", *arguments],
+                                        cwd=fixture, env=environment, capture_output=True)
+                return decode_git_text(git_bytes(result)).strip()
+
+            fixture_git("init", "-q")
+            fixture_git("config", "core.quotepath", "true")
+            fixture_git("add", "-A")
+            fixture_git("-c", "user.name=Citation Test",
+                        "-c", "user.email=citation-test@example.invalid",
+                        "-c", "commit.gpgsign=false", "commit", "--quiet",
+                        "--no-verify", "-m", "Synthetic citation baseline")
+            base = fixture_git("rev-parse", "HEAD")
+            command = [sys.executable, str(fixture_checker), "--check", "--base", base]
+            poisoned = subprocess.run([sys.executable, str(poisoned_checker), "--check", "--base", base],
+                                      cwd=fixture, env=environment, capture_output=True, text=True,
+                                      encoding="utf-8", errors="strict")
+            check("unsanitized fixture checker rejects the synthetic live entry", poisoned.returncode, 2)
+            check("unsanitized fixture checker identifies the live entry",
+                  "REVIEWED_CONTENT_TRANSITIONS entry 0" in poisoned.stderr, True)
+
+            # The no-index unit probe must not inherit a caller repository's
+            # local Git configuration either. Both probes use a disposable repo.
+            local_config_repo = fixture / ("local-config-probe" + os.pathsep + "separator")
+            local_config_repo.mkdir()
+            fixture_git("-C", str(local_config_repo), "init", "-q")
+            fixture_git("-C", str(local_config_repo), "config", "diff.algorithm",
+                        "invalid-for-citation-control")
+            local_probe_code = ("import importlib.util,os,subprocess,sys; "
+                                "s=importlib.util.spec_from_file_location('citations',sys.argv[1]); "
+                                "m=importlib.util.module_from_spec(s);s.loader.exec_module(m); "
+                                "env=m.fixture_environment(os.environ) if sys.argv[2]=='isolated' else None; "
+                                "exec(\"try:\\n p=m.normalized_line_map(['a','b',''],['new','a','b',''],env=env); "
+                                "print('mapped',p(2))\\nexcept subprocess.CalledProcessError as e:\\n "
+                                "print('git-status',e.returncode);sys.exit(1)\")")
+            local_probe_environment = dict(environment, TMPDIR=str(local_config_repo),
+                                           TEMP=str(local_config_repo), TMP=str(local_config_repo))
+            def local_config_probe(mode):
+                return subprocess.run([sys.executable, "-c", local_probe_code,
+                                       str(fixture_checker), mode], cwd=local_config_repo,
+                                      env=local_probe_environment, capture_output=True, text=True,
+                                      encoding="utf-8", errors="strict")
+            raw_local = local_config_probe("raw")
+            check("local Git configuration poison reaches Git", raw_local.returncode, 1)
+            check("local Git configuration poison reports its Git status", "git-status 128" in raw_local.stdout, True)
+            isolated_local = local_config_probe("isolated")
+            check("normalized mapping isolates repository-local Git configuration", isolated_local.returncode, 0)
+            check("isolated local Git configuration preserves the mapping", "mapped 3" in isolated_local.stdout, True)
+            if (raw_local.returncode == 1 and "git-status 128" in raw_local.stdout and
+                    isolated_local.returncode == 0 and "mapped 3" in isolated_local.stdout):
+                print("check-citations: repository-local Git isolation controls passed.")
+
+            check("CLI baseline Git source contains UTF-8",
+                  "\u2502" in fixture_git("show", f"{base}:{engine}"), True)
+            architecture = "docs/architecture/ARCHITECTURE.md"
+            check("CLI baseline Git documentation contains UTF-8",
+                  "\u2502" in fixture_git("show", f"{base}:{architecture}"), True)
+            check("CLI Git file enumeration includes the architecture document",
+                  architecture in fixture_git("ls-files", "-z").split("\0"), True)
+            check("CLI Git file enumeration contains a UTF-8 filename",
+                  fixture_name.decode("utf-8") in fixture_git("ls-files", "-z").split("\0"), True)
+            with fixture_engine.open("a", encoding="utf-8") as output:
+                output.write("// citation fixture diff \u2500\n")
+            check("CLI Git diff contains UTF-8",
+                  "\u2500" in fixture_git("diff", "-U0", base, "--", engine), True)
+
+            def fixture_check(env, revision=None):
+                invocation = command if revision is None else command[:-1] + [revision]
+                return subprocess.run(invocation, cwd=fixture, env=env,
+                                      capture_output=True, text=True, encoding="utf-8",
+                                      errors="strict")
+
+            # This test-only child hook changes only implicit text-mode Popen
+            # calls. It leaves explicit encodings and binary Git capture alone.
+            # It can also inject raw Git diagnostics without changing Git or
+            # the parent process. The delegated Git queries remain real.
+            injected = fixture / "python-controls"
+            injected.mkdir()
+            hook = r"""
+import os
+import subprocess
+import sys
+_original_popen = subprocess.Popen
+
+class FixturePopen(_original_popen):
+    def __init__(self, args, *positional, **keywords):
+        fault = os.environ.get('ANAMORPH_CITATION_GIT_FAULT', '')
+        if isinstance(args, (list, tuple)) and len(args) >= 2 and \
+                os.path.basename(os.fsdecode(args[0])).lower() in ('git', 'git.exe'):
+            operation = args[1]
+            target = os.fsencode(args[2]) if len(args) > 2 else b''
+            new_doc = operation == 'show' and target.endswith(b':docs/a-new-\xc3\xa9.md')
+            existing_doc = operation == 'show' and target.endswith(b':docs/cafe-\xc3\xa9.md')
+            architecture = operation == 'show' and target.endswith(b':docs/architecture/ARCHITECTURE.md')
+            status = None
+            stderr = b'erro localizado \xe3\n'
+            stdout = b''
+            if new_doc and fault in ('new-ascii', 'new-localized', 'tree-failure'):
+                status = 128
+                if fault == 'new-ascii':
+                    stderr = b'new file absent\n'
+            elif existing_doc and fault == 'existing-show':
+                status = 37
+            elif operation == 'ls-tree' and fault == 'tree-failure':
+                status = 42
+            elif operation == 'diff' and fault == 'diff-failure':
+                status = 42
+            elif operation == 'diff' and fault == 'normalized-diff-failure' and '--no-index' in args:
+                status = 42
+            elif operation == 'diff' and fault == 'normalized-diff-no-hunks' and '--no-index' in args:
+                status = 1
+            elif operation == 'diff' and fault == 'normalized-diff-malformed' and '--no-index' in args:
+                status, stdout, stderr = 0, b'\xff', b''
+            elif operation == 'ls-files' and fault == 'files-failure':
+                status = 42
+            elif architecture and fault == 'malformed-success':
+                status, stdout, stderr = 0, b'\xff', b''
+            if status is not None or (architecture and fault == 'success-warning'):
+                trace = os.environ.get('ANAMORPH_CITATION_GIT_TRACE')
+                if trace:
+                    with open(trace, 'a', encoding='ascii') as output:
+                        output.write(operation + '\n')
+            if status is not None:
+                code = ("import os,sys;os.write(1,bytes.fromhex(sys.argv[1]));"
+                        "os.write(2,bytes.fromhex(sys.argv[2]));sys.exit(int(sys.argv[3]))")
+                args = [sys.executable, '-I', '-c', code, stdout.hex(), stderr.hex(), str(status)]
+            elif architecture and fault == 'success-warning':
+                code = ("import os,subprocess,sys;p=subprocess.run(sys.argv[1:],capture_output=True);"
+                        "os.write(1,p.stdout);os.write(2,p.stderr+bytes.fromhex('e3'));sys.exit(p.returncode)")
+                args = [sys.executable, '-I', '-c', code, *args]
+        if (os.environ.get('ANAMORPH_CITATION_ASCII_DEFAULT') == '1' and
+                (keywords.get('text') or keywords.get('universal_newlines')) and
+                keywords.get('encoding') is None):
+            keywords['encoding'] = 'ascii'
+        super().__init__(args, *positional, **keywords)
+
+subprocess.Popen = FixturePopen
+"""
+            (injected / "sitecustomize.py").write_text(hook, encoding="ascii")
+
+            locale_env = dict(environment, LC_ALL="C", LANG="C", PYTHONUTF8="0",
+                              PYTHONCOERCECLOCALE="0")
+            probe_code = ("import locale, subprocess, sys; "
+                          "p = subprocess.Popen(['git', '--version'], stdout=subprocess.PIPE, text=True); "
+                          "encoding = p.stdout.encoding; p.communicate(); "
+                          "q = subprocess.Popen(['git', '--version'], stdout=subprocess.PIPE, "
+                          "text=True, encoding='utf-8'); explicit = q.stdout.encoding; q.communicate(); "
+                          "b = subprocess.Popen(['git', '--version'], stdout=subprocess.PIPE); "
+                          "binary = str(getattr(b.stdout, 'encoding', None)); b.communicate(); "
+                          "print('|'.join((locale.getpreferredencoding(False), encoding, "
+                          "str(sys.flags.utf8_mode), sys.stdout.encoding, sys.stderr.encoding, "
+                          "explicit, binary)))")
+
+            def probe_encoding(env):
+                result = subprocess.run([sys.executable, "-c", probe_code], cwd=fixture, env=env,
+                                        capture_output=True, text=True, encoding="utf-8",
+                                        errors="strict", check=True)
+                return result.stdout.strip().split("|")
+
+            probe = probe_encoding(locale_env)
+            if probe[1].lower().replace("-", "") == "utf8":
+                locale_env["PYTHONPATH"] = injected.name
+                locale_env["ANAMORPH_CITATION_ASCII_DEFAULT"] = "1"
+                probe = probe_encoding(locale_env)
+            check("CLI locale control disables Python UTF-8 mode", probe[2], "0")
+            check("CLI locale control uses a non-UTF-8 subprocess default",
+                  probe[1].lower().replace("-", "") != "utf8", True)
+            check("CLI child stdout and stderr use UTF-8",
+                  [part.lower().replace("-", "") for part in probe[3:5]], ["utf8", "utf8"])
+            print(f"check-citations: CLI locale control: locale={probe[0]}, "
+                  f"subprocess={probe[1]}, utf8_mode={probe[2]}, streams={probe[3]}/{probe[4]}.")
+
+            # Exercise the fallback even on machines whose C locale is already
+            # non-UTF-8. Python UTF-8 mode supplies a portable UTF-8 default if
+            # C.UTF-8 is unavailable; Linux normally measures mode zero here.
+            forced_env = dict(environment, LC_ALL="C.UTF-8", LANG="C.UTF-8",
+                              PYTHONUTF8="0", PYTHONCOERCECLOCALE="0")
+            before = probe_encoding(forced_env)
+            if before[1].lower().replace("-", "") != "utf8":
+                forced_env["PYTHONUTF8"] = "1"
+                before = probe_encoding(forced_env)
+            check("CLI fallback starts with a UTF-8 subprocess default",
+                  before[1].lower().replace("-", ""), "utf8")
+            forced_env["PYTHONPATH"] = injected.name
+            forced_env["ANAMORPH_CITATION_ASCII_DEFAULT"] = "1"
+            after = probe_encoding(forced_env)
+            check("CLI fallback changes the actual implicit subprocess encoding",
+                  after[1].lower(), "ascii")
+            check("CLI fallback preserves explicit UTF-8 subprocess encoding",
+                  after[5].lower().replace("-", ""), "utf8")
+            check("CLI fallback preserves binary subprocess capture", after[6], "None")
+            check("CLI fallback preserves child stdout and stderr encoding",
+                  [part.lower().replace("-", "") for part in after[3:5]], ["utf8", "utf8"])
+            print(f"check-citations: CLI fallback control: before={before[1]}, after={after[1]}, "
+                  f"utf8_mode={after[2]}, streams={after[3]}/{after[4]}.")
+
+            enumeration_code = ("import importlib.util, sys; "
+                                "s = importlib.util.spec_from_file_location('citations', sys.argv[1]); "
+                                "m = importlib.util.module_from_spec(s); s.loader.exec_module(m); "
+                                "print('enumerated' if 'docs/cafe-\\u00e9.md' in m.doc_files() else 'missing')")
+            enumeration = subprocess.run([sys.executable, "-c", enumeration_code,
+                                          str(fixture_checker)], cwd=fixture,
+                                         env=locale_env, capture_output=True, text=True,
+                                         encoding="utf-8", errors="strict")
+            check("CLI locale Git file enumeration exits successfully", enumeration.returncode, 0)
+            check("CLI locale Git file enumeration reaches its result",
+                  enumeration.stdout.strip(), "enumerated")
+
+            fixture_adr = fixture / adr
+            original = fixture_adr.read_text(encoding="utf-8")
+            targets = (("monoMaker.process", mono), ("soloMonitor.process", solo))
+
+            def selected_gloss(text, symbol, anchor):
+                return next(((span, gloss_match(text, span))
+                             for whole, tracked, span, _anchors in citations(text)
+                             if tracked == engine and whole == anchor and
+                             gloss_after(text, span) == symbol), None)
+
+            def gloss_value_span(target):
+                span, match = target
+                group = 1 if match.group(1) is not None else 2
+                return span[1] + match.start(group), span[1] + match.end(group)
+
+            variants = []
+            for first_quote, second_quote in (("`", "`"), ('"', '"'),
+                                               ("`", '"'), ('"', "`")):
+                text = original
+                for (symbol, anchor), quote in zip(targets, (first_quote, second_quote)):
+                    target = selected_gloss(text, symbol, anchor)
+                    check(f"CLI quote fixture identifies the {symbol} citation", target is not None, True)
+                    if target is None:
+                        break
+                    start, end = gloss_value_span(target)
+                    text = text[:start - 1] + quote + text[start:end] + quote + text[end + 1:]
+                else:
+                    variants.append((f"ambient {first_quote}{second_quote}", environment, text))
+
+            spaced = original
+            for symbol, anchor in targets:
+                target = selected_gloss(spaced, symbol, anchor)
+                check(f"CLI spacing fixture identifies the {symbol} citation", target is not None, True)
+                if target is None:
+                    break
+                start, _end = gloss_value_span(target)
+                spaced = spaced[:start - 2] + " \t " + spaced[start - 2:]
+            else:
+                variants.append(("ambient whitespace", environment, spaced))
+
+            # A repeated valid claim and identical earlier prose must not move
+            # either mutation away from its selected citation.
+            repeated = ("Earlier fixture prose (`monoMaker.process`).\n\n" + original +
+                        f"\nAdditional fixture: `{mono}` (`monoMaker.process`).\n")
+            variants.append(("ambient repeated", environment, repeated))
+            variants.append(("non-UTF-8", locale_env, original))
+            variants.append(("forced fallback", forced_env, original))
+            check("CLI fixture constructs all eight variants", len(variants), 8)
+            cli_passed = len(variants) == 8
+            clean_runs = negative_runs = 0
+            for label, env, baseline in variants:
+                fixture_adr.write_text(baseline, encoding="utf-8")
+                clean = fixture_check(env)
+                clean_runs += 1
+                reached = "anchor(s) still point at the same text" in clean.stdout
+                check(f"CLI {label} clean baseline exits successfully", clean.returncode, 0)
+                check(f"CLI {label} clean baseline reaches drift comparison", reached, True)
+                cli_passed = cli_passed and clean.returncode == 0 and reached
+                for symbol, anchor in targets:
+                    # Select a recognized gloss by its own citation span. Earlier
+                    # identical prose and other valid glosses cannot redirect it.
+                    target = selected_gloss(baseline, symbol, anchor)
+                    check(f"CLI {label} fixture identifies the {symbol} citation", target is not None, True)
+                    if target is None:
+                        cli_passed = False
+                        continue
+                    start, end = gloss_value_span(target)
+                    missing = symbol + ".absentForCliControl"
+                    mutated = baseline[:start] + missing + baseline[end:]
+                    check(f"CLI {label} mutation preserves citation anchors",
+                          [item[0] for item in citations(mutated)],
+                          [item[0] for item in citations(baseline)])
+                    other = required - {symbol}
+                    check(f"CLI {label} mutation retains the other required claim",
+                          other.issubset({gloss for _whole, gloss in engine_claims(mutated)}), True)
+                    fixture_adr.write_text(mutated, encoding="utf-8")
+                    result = fixture_check(env)
+                    negative_runs += 1
+                    diagnostic = f"::error::{adr}: the citation {anchor} names '{missing}'"
+                    check(f"CLI {label} rejects the invalid {symbol} gloss", result.returncode, 2)
+                    check(f"CLI {label} identifies the invalid {symbol} gloss",
+                          diagnostic in result.stderr, True)
+                    cli_passed = cli_passed and result.returncode == 2 and diagnostic in result.stderr
+            check("CLI fixture ran every clean control", clean_runs, 8)
+            check("CLI fixture ran every negative control", negative_runs, 16)
+            cli_passed = cli_passed and clean_runs == 8 and negative_runs == 16
+            if cli_passed:
+                print("check-citations: CLI gloss controls passed (eight clean, sixteen rejected).")
+
+            # Exercise actual CLI exits with non-UTF-8 Git diagnostics. The
+            # new document is staged after the baseline; ls-tree is real and
+            # must distinguish it from the quoted existing Unicode path.
+            fixture_adr.write_text(original, encoding="utf-8")
+            new_doc = "docs/a-new-\u00e9.md"
+            with open(os.path.join(os.fsencode(fixture), new_doc.encode("utf-8")), "wb") as output:
+                output.write(b"A new document.\n")
+            fixture_git("add", filesystem_path(new_doc))
+
+            def fault_check(label, expected, marker, revision=None):
+                trace = fixture / "git-fault-trace"
+                trace.unlink(missing_ok=True)
+                fault_env = dict(locale_env, PYTHONPATH=injected.name,
+                                 ANAMORPH_CITATION_GIT_FAULT=label,
+                                 ANAMORPH_CITATION_GIT_TRACE=str(trace))
+                result = fixture_check(fault_env, revision)
+                check(f"CLI Git {label} exit", result.returncode, expected)
+                check(f"CLI Git {label} diagnostic", marker in result.stdout + result.stderr, True)
+                operations = {
+                    "new-ascii": "show", "new-localized": "show", "existing-show": "show",
+                    "tree-failure": "ls-tree", "diff-failure": "diff", "files-failure": "ls-files",
+                    "success-warning": "show", "malformed-success": "show",
+                    "normalized-diff-failure": "diff", "normalized-diff-no-hunks": "diff",
+                    "normalized-diff-malformed": "diff",
+                }
+                if label in operations:
+                    observed = trace.read_text(encoding="ascii").splitlines() if trace.exists() else []
+                    check(f"CLI Git {label} injected the intended command",
+                          operations[label] in observed, True)
+
+            fault_check("new-ascii", 0, "anchor(s) still point at the same text")
+            fault_check("new-localized", 0, "anchor(s) still point at the same text")
+            fault_check("existing-show", 2, r"Git command failed (37): erro localizado \xe3")
+            fault_check("tree-failure", 2, r"Git command failed (42): erro localizado \xe3")
+            fault_check("diff-failure", 2, r"Git command failed (42): erro localizado \xe3")
+            fault_check("files-failure", 2, r"Git command failed (42): erro localizado \xe3")
+            fault_check("success-warning", 0, "anchor(s) still point at the same text")
+            fault_check("malformed-success", 2, "invalid UTF-8 repository or Git text")
+            fault_check("invalid-base", 2, "Git command failed", "no/such/revision")
+
+            fixture_adr.write_bytes(original.encode("utf-8") + b"\xff")
+            fault_check("malformed-working", 2, "invalid UTF-8 repository or Git text")
+            fixture_adr.write_text(original, encoding="utf-8")
+            new_doc_path = os.path.join(os.fsencode(fixture), new_doc.encode("utf-8"))
+            with open(new_doc_path, "wb") as output:
+                output.write(b"A new invalid document.\xff\n")
+            fault_check("malformed-new-working", 2, "invalid UTF-8 repository or Git text")
+            with open(new_doc_path, "wb") as output:
+                output.write(b"A new document.\n")
+            drift_doc.write_text(f"Source: {engine}:1\n", encoding="utf-8")
+            fault_check("new-localized", 1, "docs/z-citation-drift.md")
+            drift_doc.write_text(drift_original, encoding="utf-8")
+            print("check-citations: Git stream controls executed (12 CLI cases).")
+
+            # Git counts LF-delimited physical lines; read() also accepts lone
+            # CR. Exercise an actual repair when those two line counts differ.
+            scope = fixture / "src/dsp/ScopeBuffer.h"
+            scope_cr = scope.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r")
+            scope.write_bytes(scope_cr)
+            cr_doc = fixture / "docs/CR_LINE_FIXTURE.md"
+            cr_doc.write_bytes("Diagram \u2502\rSource: src/dsp/ScopeBuffer.h:10.\rEnd\r".encode("utf-8"))
+            fixture_git("add", "src/dsp/ScopeBuffer.h", "docs/CR_LINE_FIXTURE.md")
+            fixture_git("-c", "user.name=Citation Test", "-c", "user.email=citation-test@example.invalid",
+                        "-c", "commit.gpgsign=false", "commit", "--quiet", "--no-verify",
+                        "-m", "Synthetic CR-only baseline")
+            cr_base = fixture_git("rev-parse", "HEAD")
+            scope.write_bytes(b"// inserted CR line\r" + scope_cr)
+            cr_check = fixture_check(locale_env, cr_base)
+            check("CLI lone-CR source detects drift", cr_check.returncode, 1)
+            check("CLI lone-CR source maps the new line",
+                  "src/dsp/ScopeBuffer.h:10 -> src/dsp/ScopeBuffer.h:11" in cr_check.stdout, True)
+            cr_fix = subprocess.run([sys.executable, str(fixture_checker),
+                                     "--fix", "--base", cr_base], cwd=fixture, env=locale_env,
+                                    capture_output=True, text=True, encoding="utf-8", errors="strict")
+            check("CLI lone-CR source repair exits successfully", cr_fix.returncode, 0)
+            check("CLI lone-CR repair preserves document bytes and updates the anchor",
+                  cr_doc.read_bytes(), "Diagram \u2502\rSource: src/dsp/ScopeBuffer.h:11.\rEnd\r".encode("utf-8"))
+            cr_after = fixture_check(locale_env, cr_base)
+            check("CLI lone-CR source passes after repair", cr_after.returncode, 0)
+            check("CLI lone-CR repair reaches drift comparison",
+                  "anchor(s) still point at the same text" in cr_after.stdout, True)
+            fault_check("normalized-diff-failure", 2, r"Git command failed (42): erro localizado \xe3", cr_base)
+            fault_check("normalized-diff-no-hunks", 2, r"Git command failed (1): erro localizado \xe3", cr_base)
+            fault_check("normalized-diff-malformed", 2, "invalid UTF-8 repository or Git text", cr_base)
+            print("check-citations: lone-CR source repair controls executed.")
+    except (OSError, UnicodeError, subprocess.CalledProcessError) as error:
+        check(f"CLI integration fixture setup succeeded ({error})", False, True)
+
+    # The separate driver invokes this exact checker in disposable Git trees;
+    # it never invokes --self-test and never edits the active checkout.
+    driver = checked_file_path(Path(__file__).with_name("test-citation-integrity.py"))
+    try:
+        # The complete disposable-Git matrix starts many processes. Native
+        # Windows requires a larger bounded window; all assertions still run.
+        integrity_timeout = 900 if os.name == "nt" else 300
+        integrity = subprocess.run([sys.executable, str(driver), str(Path(__file__).resolve())],
+                                   env=fixture_environment(os.environ), capture_output=True,
+                                   text=True, encoding="utf-8", errors="strict", timeout=integrity_timeout)
+    except subprocess.TimeoutExpired:
+        check("citation integrity integration completes within its bound", False, True)
+    else:
+        print(integrity.stdout, end="")
+        if integrity.returncode:
+            print(integrity.stderr, end="", file=sys.stderr)
+        check("citation integrity integration passes", integrity.returncode, 0)
+        check("citation integrity integration reached its completion marker",
+              "check-citations: integrity integration passed (" in integrity.stdout, True)
 
     # --- 8d. THE AIM CHECK MUST NOT DISABLE THE REPAIR PATH ------------------
     # Section 8c gave this tool a check on its own declarations. It was wired
@@ -2848,8 +3781,8 @@ def self_test():
     # stops before reading a base revision, `--fix` does not.
     #
     # The tell is which failure comes back. With no base revision reachable,
-    # `--fix` gets as far as `git show` and reports "nothing to check against";
-    # a run that stopped at the aim check never gets there and says so instead.
+    # `--fix` reaches the invalid Git base; a run stopped at the aim check does
+    # not attempt to read it. A failed Git command is no longer silently skipped.
     import io                       # local: the tool does not otherwise capture output
     import contextlib
     saved_argv = sys.argv[:]
@@ -2863,9 +3796,15 @@ def self_test():
             sys.argv = ["check-citations.py", mode, "--base", "no/such/revision"]
             out, err = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                rc = main()
+                try:
+                    rc = main()
+                except subprocess.CalledProcessError as error:
+                    if mode != "--fix" or "no/such/revision" not in error.cmd:
+                        raise
+                    rc = 2
+                    print("reached the invalid Git base", file=sys.stderr)
             text = out.getvalue() + err.getvalue()
-            reached = "nothing to check against" in text
+            reached = "reached the invalid Git base" in text
             check(f"{mode}: rc is 2 over a misaimed declaration", rc, 2)
             check(f"{mode}: {'reaches' if must_reach_base else 'stops before'} the base "
                   f"revision", reached, must_reach_base)
@@ -2896,8 +3835,8 @@ def self_test():
     # mutating this file and watching all three cases stay green.)
     own_source = read(__file__).split("\ndef main(")[-1]
     for label, call in [
-        ("--fix's exit code still asks fix_exit_code, so a run that warned cannot "
-         "report success", "return fix_exit_code(unmappable, reaim_problems, gloss_problems)"),
+        ("--fix's exit code checks remaining problems after repair",
+         "result = fix_exit_code(unmappable + invalidated, reaim_problems, remaining_glosses)"),
         ("the rewrite still skips a document that owns a misaimed declaration",
          "if args.fix and edits and doc in misaimed_docs:"),
         ("...and the mode split is still consulted rather than re-simplified",
@@ -3130,13 +4069,8 @@ def main():
     # stays wrong and stays green, which is stated at the top of this file and
     # was true of nine anchors when this check was written.
     #
-    # SAME MODE SPLIT, and it is `reaim_stops_the_run` itself rather than a copy
-    # of its condition: `--check` VERIFIES so it stops; `--fix` REPAIRS so it
-    # warns, continues and still exits non-zero. The reason `--fix` must not try
-    # to repair one is sharper here than for a declaration: `--fix` re-anchors by
-    # the LINE MAP, which faithfully carries a wrong aim to its new line. Moving
-    # an anchor that points at the wrong code leaves it pointing at the wrong
-    # code. Only a human who reads the gloss can re-derive it.
+    # A moved source line can cause an initial gloss failure. Check mode stops;
+    # fix mode warns, repairs only text-identity drift, and checks again.
     gloss_problems = verify_glossed_anchors()
     if gloss_problems:
         for doc, whole, expect, why in gloss_problems:
@@ -3148,14 +4082,12 @@ def main():
                       f"which is not there — {why}", file=sys.stderr)
         if reaim_stops_the_run(gloss_problems, args.fix):
             print(f"\ncheck-citations: {len(gloss_problems)} citation(s) do not contain what "
-                  f"they say they contain. This is not drift and `--fix` cannot repair it — it "
-                  f"re-anchors by the line map, which would carry the wrong aim to a new line. "
-                  f"Re-derive each line number from the symbol its own document names.",
+                  f"they say they contain. Check whether the cited text moved or the claim "
+                  f"was already wrong; a line map cannot repair a semantic error.",
                   file=sys.stderr)
             return 2
         print(f"check-citations: {len(gloss_problems)} citation(s) do not contain what they "
-              f"say they contain. Re-anchoring continues below, but those anchors are NOT "
-              f"repaired by it and this run will still exit non-zero.")
+              f"say they contain. Re-anchoring continues and the claims will be checked again.")
 
     # A `VERSIONED_LINES` entry turns the base comparison off for one line, so
     # the thing that keeps it honest -- that the line is still what it claims to
@@ -3177,6 +4109,12 @@ def main():
               f"entry.", file=sys.stderr)
         return 2
 
+    reviewed_problems = reviewed_content_problems()
+    if reviewed_problems:
+        for index, why in reviewed_problems:
+            print(f"::error::REVIEWED_CONTENT_TRANSITIONS entry {index}: {why}", file=sys.stderr)
+        return 2
+
     # THE GUARDS ARE PRINTED, not merely held. A `VERSIONED_LINES` entry is the
     # one construct here that makes a real change invisible, so what is watching
     # the value in its place is said out loud on every run -- a delegation nobody
@@ -3190,36 +4128,104 @@ def main():
         print(f"check-citations: note — {path}:{line} is a versioned line whose VALUE is "
               f"watched by {len(watchers)} glossed citation(s): {where}")
 
-    base_src, now_src = {}, {}
+    # Keep all baseline reads, mappings and the final verification on the same
+    # Git object even if a symbolic branch or tag moves while repair is running.
+    args.base = git_text("rev-parse", "--verify", "--end-of-options", args.base).strip()
+
+    base_src, now_src, normalized_sources, missing_sources = {}, {}, set(), {}
     for path in TRACKED:
-        if not os.path.exists(path):
+        try:
+            current_bytes = read_bytes(path)
+        except FileNotFoundError:
+            missing_sources[path] = "working tree"
             continue
-        b = git_show(args.base, path)
+        b = git_show(args.base, path, with_newline_kind=True)
         if b is None:
+            missing_sources[path] = "ordinary Git baseline"
             print(f"check-citations: {path} does not exist at {args.base}; skipping",
                   file=sys.stderr)
             continue
-        base_src[path] = b
-        now_src[path] = read(path).split("\n")
+        base_src[path], baseline_has_cr = b
+        now_src[path] = decode_git_text(current_bytes).split("\n")
+        if baseline_has_cr or has_bare_cr(current_bytes):
+            normalized_sources.add(path)
 
     if not base_src:
         print(f"check-citations: nothing to check against {args.base}", file=sys.stderr)
         return 2
 
-    maps = {p: build_line_map(args.base, p) for p in base_src}
+    maps = {p: (normalized_line_map(base_src[p], now_src[p]) if p in normalized_sources
+                else build_line_map(args.base, p)) for p in base_src}
 
-    total = drifted = fixable = unmappable = unchecked = withheld = 0
+    total = drifted = fixable = unmappable = unchecked = withheld = invalidated = 0
     used_reaims = set()
+    used_reviewed_content = set()
+    mismatched_reviewed_content = set()
     base_doc_cites = {}                # doc -> the citation spellings the BASE carries
+    reviewed_base_cache = {}
+
+    def reviewed_base_ok(doc, whole, tracked, anchors):
+        key = (doc, whole, tracked, tuple(anchors))
+        if key not in reviewed_base_cache:
+            applicable = any(record["document"] == doc and record["citation"] == whole
+                             and record["source"] == tracked and list(record["anchors"]) == list(anchors)
+                             for record in REVIEWED_CONTENT_TRANSITIONS)
+            reviewed_base_cache[key] = (reviewed_base_problem(
+                args.base, doc, whole, tracked, anchors, base_src[tracked]) if applicable else None)
+        problem = reviewed_base_cache[key]
+        if problem is not None:
+            _category, detail = problem
+            print(f"::error::{doc}: {detail}: {whole}", file=sys.stderr)
+            return False
+        return True
+
     for doc in doc_files():
-        base_text = subprocess.run(["git", "show", f"{args.base}:{doc}"],
-                                   capture_output=True, text=True)
-        if base_text.returncode != 0:
-            continue                       # new document: nothing to drift from
-        old_cites = citations(base_text.stdout)
-        base_doc_cites[doc] = {c[0] for c in old_cites}
-        text = read(doc)
+        # New documents have no drift baseline, but they must still satisfy the
+        # same strict UTF-8 contract as documents already present in the base.
+        try:
+            original_bytes = read_bytes(doc)
+        except FileNotFoundError:
+            if git_show(args.base, doc) is None:
+                continue
+            raise
+        text = decode_git_text(original_bytes)
+        base_lines = git_show(args.base, doc)
+        if base_lines is None and not any(record["document"] == doc
+                                          for record in REVIEWED_CONTENT_TRANSITIONS):
+            continue                       # new document has no drift baseline
         cur_cites = citations(text)
+        # A replaced document must not hide an applicable reviewed claim, or
+        # alter the same-path ordering used to pair it with the current claim.
+        # Limit this extra check to records present in the current document;
+        # unrelated comparisons retain the caller's Git view.
+        current_claims = {(c[0], c[1]) for c in cur_cites}
+        records = [record for record in REVIEWED_CONTENT_TRANSITIONS
+                   if record["document"] == doc
+                   and (record["citation"], record["source"]) in current_claims]
+        old_cites = citations("\n".join(base_lines)) if base_lines is not None else []
+        if records:
+            real_lines = git_show(args.base, doc, env=no_replacement_environment())
+            real_cites = citations("\n".join(real_lines)) if real_lines is not None else []
+            for record in records:
+                source = record["source"]
+                visible_claims = [c[0] for c in old_cites if c[1] == source]
+                real_claims = [c[0] for c in real_cites if c[1] == source]
+                if ((record["citation"] in visible_claims or record["citation"] in real_claims)
+                        and visible_claims != real_claims):
+                    missing = []
+                    for name, lines, claims in (("ordinary", base_lines, visible_claims),
+                                                 ("unreplaced", real_lines, real_claims)):
+                        if lines is None:
+                            missing.append(f"{name} baseline document missing")
+                        elif record["citation"] not in claims:
+                            missing.append(f"{name} baseline citation missing")
+                    detail = f"; {', '.join(missing)}" if missing else ""
+                    print(f"::error::{doc}: reviewed citation baseline differs from "
+                          f"unreplaced Git objects: {record['citation']}{detail}", file=sys.stderr)
+                    return 2
+        if base_lines is None:
+            continue                       # new document: nothing to drift from
+        base_doc_cites[doc] = {c[0] for c in old_cites}
 
         # Paired PER PATH, in order of appearance. Neither global position nor
         # the citation string works on its own: a change set may add or remove
@@ -3246,8 +4252,26 @@ def main():
         edits, doc_fixable = [], 0
         for tracked, olds in by_path_old.items():
             if tracked not in base_src:
+                for record in REVIEWED_CONTENT_TRANSITIONS:
+                    if (record["document"] == doc and record["source"] == tracked
+                            and any(c[0] == record["citation"] for c in olds)
+                            and any(c[0] == record["citation"] for c in by_path_cur.get(tracked, []))):
+                        where = missing_sources.get(tracked, "comparison")
+                        print(f"::error::{doc}: reviewed citation source {tracked} is unavailable "
+                              f"in {where}: {record['citation']}", file=sys.stderr)
+                        return 2
                 continue
             curs = by_path_cur.get(tracked, [])
+            # A retained reviewed spelling remains subject to the immutable
+            # source check even when document reordering changes its ordinal
+            # partner. Removed claims and unrelated comparisons stay scoped as
+            # before; matching results are cached by reviewed_base_ok.
+            for record in records:
+                if (record["source"] == tracked
+                        and any(c[0] == record["citation"] for c in olds)
+                        and not reviewed_base_ok(doc, record["citation"], tracked,
+                                                 record["anchors"])):
+                    return 2
             if len(curs) != len(olds):
                 # A change set is allowed to ADD or REMOVE citations, so a count
                 # change is not itself a failure. Ordinal pairing is no longer
@@ -3278,12 +4302,20 @@ def main():
                     if not spans:
                         unchecked += len(anchors_o)
                         continue
+                    if not reviewed_base_ok(doc, whole_o, tracked, anchors_o):
+                        return 2
                     # The SAME decision the paired path makes below -- a
                     # version-bumped line is excused here too. This branch sees
                     # only unchanged spellings, so the anchors are their own
                     # counterparts.
                     if all(anchor_still_right(tracked, base_src, now_src, a, b, a, b)
                            for (a, b) in anchors_o):
+                        continue
+                    reviewed, mismatch = reviewed_content_match(doc, whole_o, tracked, anchors_o,
+                                                                base_src[tracked], now_src[tracked])
+                    mismatched_reviewed_content.update(mismatch)
+                    if reviewed is not None:
+                        used_reviewed_content.add(reviewed)
                         continue
                     # Past this point the citation is DRIFTED and will be counted
                     # and queued. A second base occurrence of the same spelling
@@ -3300,19 +4332,18 @@ def main():
                     # changes the spelling. Anything mismatching here is drift.
                     mapped, movable = [], True
                     for (a, b) in anchors_o:
-                        na, nb = maps[tracked](a), (maps[tracked](b) if b else None)
-                        if na is None or (b is not None and nb is None):
+                        anchor = mapped_anchor(maps[tracked], a, b, base_src[tracked])
+                        if anchor is None:
                             movable = False
                             break
-                        mapped.append((na, nb))
+                        mapped.append(anchor)
                     drifted += 1
                     if not movable:
                         unmappable += 1
                         print(f"  UNMAPPABLE {doc}: {whole_o} "
                               f"(the cited lines were themselves edited — re-aim by hand)")
                         continue
-                    rebuilt = f"{tracked}:" + ", ".join(
-                        f"{na}-{nb}" if nb else f"{na}" for na, nb in mapped)
+                    rebuilt = rebuild_citation(whole_o, mapped)
                     # One citation, however many times the document spells it.
                     # Identical spellings carry identical anchors, so the same
                     # rewrite is right for each occurrence — but they are ONE
@@ -3350,10 +4381,21 @@ def main():
                 # Correct means: the text at the CURRENT anchors is the text the
                 # BASE anchors named. `anchor_still_right` carries that rule and
                 # the `VERSIONED_LINES` substitution for both check paths.
+                if (whole_o == whole_c and anchors_o == anchors_c
+                        and not reviewed_base_ok(doc, whole_o, tracked, anchors_o)):
+                    return 2
                 same = all(anchor_still_right(tracked, base_src, now_src, a, b, a2, b2)
                            for (a, b), (a2, b2) in zip(anchors_o, anchors_c))
                 if same:
                     continue
+
+                if whole_o == whole_c and anchors_o == anchors_c:
+                    reviewed, mismatch = reviewed_content_match(doc, whole_o, tracked, anchors_o,
+                                                                base_src[tracked], now_src[tracked])
+                    mismatched_reviewed_content.update(mismatch)
+                    if reviewed is not None:
+                        used_reviewed_content.add(reviewed)
+                        continue
 
                 if is_declared_reaim(doc, whole_o, whole_c):
                     # THE TRANSITION, which is now literally the key. This used
@@ -3368,11 +4410,11 @@ def main():
 
                 mapped, movable = [], True
                 for (a, b) in anchors_o:
-                    na, nb = maps[tracked](a), (maps[tracked](b) if b else None)
-                    if na is None or (b is not None and nb is None):
+                    anchor = mapped_anchor(maps[tracked], a, b, base_src[tracked])
+                    if anchor is None:
                         movable = False
                         break
-                    mapped.append((na, nb))
+                    mapped.append(anchor)
 
                 drifted += 1
                 if not movable:
@@ -3380,8 +4422,7 @@ def main():
                     print(f"  UNMAPPABLE {doc}: {whole_c} "
                           f"(the cited lines were themselves edited — re-aim by hand)")
                     continue
-                rebuilt = f"{tracked}:" + ", ".join(
-                    f"{na}-{nb}" if nb else f"{na}" for na, nb in mapped)
+                rebuilt = rebuild_citation(whole_c, mapped)
                 print(f"  DRIFTED {doc}: {whole_c} -> {rebuilt}")
                 edits.append((span_c[0], span_c[1], rebuilt))
                 fixable += 1
@@ -3439,15 +4480,20 @@ def main():
             # `--fix`'s job is to repair drift, and refusing to do so because a
             # declaration will need an edit would leave BOTH problems in place.
             rewritten = apply_edits(text, edits)
-            for whole, replacement in invalidated_reaims(doc, text, rewritten, edits):
+            broken_declarations = invalidated_reaims(doc, text, rewritten, edits)
+            invalidated += len(broken_declarations)
+            for whole, replacement in broken_declarations:
                 print(f"::warning::{doc}: this re-anchor invalidates the DELIBERATE_REAIMS "
                       f"entry naming `{whole}`"
                       + (f" -- update it to `{replacement}`" if replacement else "")
                       + ". An entry naming a string no document contains excuses nothing, and "
                         "the citation self-test fails on it.")
 
-            with open(doc, "w", encoding="utf-8") as fh:
-                fh.write(rewritten)
+            repaired_bytes = apply_edits_to_bytes(original_bytes, citation_number_edits(text, edits))
+            if read_bytes(doc) != original_bytes:
+                raise OSError(errno.EBUSY, "selected file changed during repair", doc)
+            with open(checked_file_path(doc), "wb") as fh:
+                fh.write(repaired_bytes)
             # `now_src` IS THE WORKING TREE, and it stopped being so the moment a
             # TRACKED SOURCE joined the scanned set. The snapshot is taken once,
             # before this loop; a `--fix` that rewrites `src/PluginProcessor.cpp`
@@ -3458,7 +4504,9 @@ def main():
             # this tool holds about a file it just edited is exactly the kind it
             # cannot afford to be casually wrong about.
             if doc in now_src:
-                now_src[doc] = read(doc).split("\n")
+                now_src[doc] = decode_git_text(repaired_bytes).split("\n")
+                maps[doc] = (normalized_line_map(base_src[doc], now_src[doc])
+                             if doc in normalized_sources else build_line_map(args.base, doc))
 
                 # …AND THE REFRESH IS ONLY HALF OF IT. Keeping the cache in step
                 # with disk fixes what this run judges NEXT; it does nothing about
@@ -3492,6 +4540,20 @@ def main():
     # `used_reaims` held BOTH spellings of an honoured re-aim, and reporting it
     # raw announced the undeclared half, printing twice as many accepted re-aims
     # as the table has entries.)
+    for index in sorted(used_reviewed_content):
+        record = REVIEWED_CONTENT_TRANSITIONS[index]
+        print(f"check-citations: ACCEPTED reviewed content {record['document']}: "
+              f"{record['citation']} ({record['old_sha256']} -> {record['new_sha256']}; "
+              f"provenance {record['base_revision']}; {record['rationale']})")
+    for index in sorted(mismatched_reviewed_content - used_reviewed_content):
+        record = REVIEWED_CONTENT_TRANSITIONS[index]
+        print(f"check-citations: MISMATCH reviewed content entry {index} for "
+              f"{record['document']}: {record['citation']} has different or incomplete current content.")
+    for index, record in enumerate(REVIEWED_CONTENT_TRANSITIONS):
+        if index not in used_reviewed_content and index not in mismatched_reviewed_content:
+            print(f"check-citations: INACTIVE reviewed content entry {index} for "
+                  f"{record['document']}: {record['citation']} was not matched against {args.base}.")
+
     for (doc, whole_o, whole_c) in sorted(used_reaims & DELIBERATE_REAIMS.keys()):
         print(f"check-citations: ACCEPTED re-aim {doc}: {whole_o} -> {whole_c} "
               f"(declared in DELIBERATE_REAIMS for THAT transition only; its aim is "
@@ -3547,7 +4609,26 @@ def main():
             print(f"check-citations: {len(reaim_problems)} declared re-aim(s) still point at "
                   f"something other than what they claim — fix DELIBERATE_REAIMS, then re-run "
                   f"--check.", file=sys.stderr)
-        return fix_exit_code(unmappable, reaim_problems, gloss_problems)
+        remaining_glosses = verify_glossed_anchors()
+        for doc, whole, expect, why in remaining_glosses:
+            print(f"::error::{doc}: the citation {whole} names {expect!r}, "
+                  f"which is not there after repair - {why}", file=sys.stderr)
+        result = fix_exit_code(unmappable + invalidated, reaim_problems, remaining_glosses)
+        if invalidated:
+            print(f"check-citations: {invalidated} re-aim declaration(s) were invalidated by "
+                  f"repair and require review.", file=sys.stderr)
+        if result:
+            return result
+        # A tracked source may have changed after an earlier document was read.
+        # The same read-only CLI verification is the bounded final postcondition.
+        print("check-citations: verifying the resulting tree against the same base.", flush=True)
+        verification = subprocess.run([sys.executable, str(Path(__file__).resolve()),
+                                       "--check", "--base", args.base])
+        if verification.returncode:
+            print(f"check-citations: final verification failed ({verification.returncode}); "
+                  f"repair is incomplete.", file=sys.stderr)
+            return 2
+        return 0
 
     if drifted:
         print(f"\ncheck-citations: {drifted} citation(s) across {checked} checked "
@@ -3562,4 +4643,21 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # The CLI emits UTF-8 diagnostics, including when a shell's locale is not
+    # UTF-8. The fixture's parent captures the same encoding strictly.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="strict")
+    try:
+        sys.exit(main())
+    except UnicodeError as error:
+        print(f"check-citations: invalid UTF-8 repository or Git text: {error}", file=sys.stderr)
+        sys.exit(2)
+    except subprocess.CalledProcessError as error:
+        print(f"check-citations: Git command failed ({error.returncode}): "
+              f"{error.stderr or error}", file=sys.stderr)
+        print(f"check-citations: Git command: {error.cmd!r}", file=sys.stderr)
+        sys.exit(2)
+    except OSError as error:
+        print(f"check-citations: cannot safely access selected path: {error}", file=sys.stderr)
+        sys.exit(2)

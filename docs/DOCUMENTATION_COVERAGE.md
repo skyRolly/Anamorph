@@ -3290,11 +3290,14 @@ architectural citation pointing at unrelated code, and one liveness claim that w
 
 **MAINTAINER SIGN-OFF RECORDED HERE, granted 2026-08-19**, covering the two decisions in this round
 that the process asks a human to confirm: re-aiming ADR-0009's evidence to
-`src/dsp/AnamorphEngine.cpp:2294-2356` (a deliberate re-aim declared in
-`DELIBERATE_REAIMS` and machine-checked against
-`Defensive NaN / Inf self-heal`), and restating the leaf-layer `-Werror=function-effects` gate's
-liveness evidence to name the mechanism the tree actually runs. The range shown is
-mapped to current source; at the dated sign-off it ended at line 2327.
+the self-heal block and restating the leaf-layer `-Werror=function-effects` gate's
+liveness evidence to name the mechanism the tree actually ran. At sign-off, the
+re-aim to `14422edb:src/dsp/AnamorphEngine.cpp:1269-1313` was declared in
+`DELIBERATE_REAIMS` and checked against `Defensive NaN / Inf self-heal`.
+The current live range is `src/dsp/AnamorphEngine.cpp:2294-2356`. Ordinary
+citation mapping tracks its line identity against the selected base; there is
+no current declaration for this audit citation, and semantic ownership still
+requires direct source review.
 
 **A definition whose signature carried a comma inside template arguments was discarded whole.**
 `_is_declarator_tail` rejects a depth-zero comma because an argument list is made of one, and `<`/`>`
@@ -19587,3 +19590,298 @@ engine experiments retain their own identities and limitations; they are not
 presented as tests of current main. The README Developer row already classifies
 Proposed ADR-0075. Conflict resolution retained that entry and the independent
 main documentation. ADR-0075 remains Proposed and chooses no recovery policy.
+
+## Post-integration citation review - 2026-11-23T16:34:11Z
+
+The pre-edit audit found that the 2026-08-19 sign-off paragraph attributed
+its current self-heal citation to an active declaration. The original
+sign-off record and its then-current declaration identify the historical
+reviewed range as 1269-1313. The paragraph now separates that review from the
+live range, ordinary line mapping and direct semantic source review.
+
+ADR-0006's source evidence pointed to an earlier A/B restore region. Its source
+evidence now names the post-Mix Mono Maker and post-output Band Solo call
+sites, without changing the Accepted decision or its historical tests.
+The pre-edit checker run from post-244 to post-245 reported 601 checked
+anchors and two re-spelled or removed anchors beyond its judgment. ADR-0006
+is now opted into its existing symbol gloss check. The two recognized claims
+resolve to their named calls. The self-test passed 279 cases, and disposable
+checks rejected each moved call-site anchor, an absent symbol and an added
+same-path citation accompanying a wrong claim. A valid same-path addition
+passed. TESTING records the count-mismatch limit and these controls. The
+gloss check does not establish stage order on its own.
+
+Review of the first candidate found its self-test rejected an additional valid
+gloss and the repository map still described the previous opt-in set. The
+self-test now requires both call-site claims while allowing other valid claims;
+it rejects a missing required claim or an invalid additional gloss. The map
+describes the current checker scope.
+
+## Citation CLI and fixture follow-up - 2026-11-23T19:37:19Z
+
+The pre-edit review found that helper-level gloss tests did not exercise the
+CLI wiring, and the additional-gloss fixture relied on exact C++ spacing with
+a line-1 fallback. The citation self-test now runs the actual CLI against a
+temporary local Git baseline and checks both its exit status and the named
+invalid-symbol diagnostic for each ADR-0006 call. A disconnected CLI verifier
+returned success on the invalid citation while its helper still detected the
+problem; the new self-test rejected that mutation. The source-bound condition
+fixture accepts whitespace variations and reports zero or multiple matches.
+TESTING describes the distinction between these controls and source review.
+
+## Citation encoding and gloss fixture audit - 2026-11-24T18:41:00Z
+
+The pre-edit audit found that parent-side UTF-8 capture did not set the child
+interpreter's Git decoding. On Linux with an ASCII C locale and Python UTF-8
+mode disabled, the earlier CLI and its self-test failed while decoding valid
+UTF-8 Git content. A separate strict CP1252 decode of the architecture blob
+also failed at byte 476; this was not a native Windows execution.
+
+The fixture also searched for backticked glosses by document-wide replacement,
+although the parser accepts double quotes. Both double-quoted call-site claims
+were recognized by the parser and semantic verifier, but each made the old
+self-test skip its intended negative control. Earlier identical prose also
+redirected the old mutation. The updated fixture selects the parsed source
+anchor and gloss span, preserves the citation, and tests both quote forms.
+
+The citation checker now reads Git text as strict UTF-8 and emits UTF-8 CLI
+diagnostics. Its self-test passed 389 cases, including seven clean CLI runs
+and fourteen independently rejected gloss mutations across quote, spacing,
+repetition, and non-UTF-8 subprocess controls. TESTING records the boundaries;
+the checks do not establish complete DSP stage order or native acceptance.
+
+The follow-up file-list audit added a synthetic UTF-8 filename to the isolated
+Git fixture and exercised the real enumeration helper under a non-UTF-8
+subprocess default. With this addition the self-test passed 392 cases in both
+the ordinary and C-locale environments. The filename is not a repository
+document, and the control makes no broader filename-compatibility claim.
+
+## Git stream and Python fallback audit - 2026-11-24T22:41:43Z
+
+The pre-edit review reproduced a localized non-UTF-8 Git error masking both a
+new baseline document and a failed diff. A quoted Unicode path also made an
+existing baseline file appear absent. Successful Git payloads now retain
+strict UTF-8 and universal newline handling, while diagnostic bytes are
+escaped separately and the Git command and status are retained. Literal,
+NUL-delimited path queries distinguish an existing name from an absent one.
+
+The earlier fallback changed `locale.getencoding`, but a real Python 3.10.22
+control retained a UTF-8 implicit subprocess decoder and failed the self-test;
+the same control passed on Python 3.12.14. The test-child fallback now changes
+only implicit text subprocesses and measures the actual decoder. The candidate
+self-test passed 443 cases on each interpreter, including the forced fallback,
+eight clean CLI fixtures, sixteen rejected glosses and eleven Git stream
+controls. These controls do not establish native Windows locale behavior.
+
+## New document decoding audit - 2026-11-24T22:57:00Z
+
+A separately staged new document containing byte `0xff` exposed an additional
+gap: the earlier checker skipped its working text after finding no baseline,
+and exited 0. The checker now reads every tracked working document strictly
+before that skip. A real CLI control rejects the malformed new document while
+retaining normal handling for valid additions. The extended self-test passed
+445 cases on Python 3.10.22 and 3.12.14, including twelve Git stream controls.
+
+## Lone-CR source mapping audit - 2026-11-24T23:12:37Z
+
+The pre-edit disposable source used lone CR line endings and inserted a line
+above a citation. The checker detected drift but mapped line 10 to line 10;
+`--fix` exited 0 without repairing it and the following `--check` still failed.
+Git counts LF-delimited physical lines, while the checker reads universal
+newlines. The targeted path now maps normalized source lines with Git's
+no-index diff when either source contains a lone CR. A disposable check maps
+line 10 to 11, repairs it, and passes the next check while preserving a Unicode
+diagram and an unrelated citation. Ordinary LF and CRLF mapping is unchanged.
+
+## Git fixture isolation audit - 2026-11-24T23:42:43Z
+
+An injected invalid `diff.algorithm` made the new normalized-diff self-test exit
+2 before its isolated fixture started; the prior self-test passed with the same
+inherited setting. The self-test now supplies a sanitized Git environment and a
+disposable working directory for its normalized-diff controls. Separate probes
+confirm that both the inherited setting and a disposable repository-local setting
+reach Git without isolation, and that isolated mapping succeeds. Ordinary checker
+invocations still use their own Git configuration and working directory.
+
+## Nested temporary Git isolation audit - 2026-11-25T00:21:03Z
+
+When `TMPDIR` was inside a disposable repository with invalid local Git
+configuration, the isolated self-test still failed because Git discovered the
+parent repository above its temporary working directory. The test subprocess
+now uses a private Git directory and exercises a temporary directory nested
+inside the poisoned repository. Ordinary checker invocations remain unchanged.
+
+The initial discovery ceiling also failed when the parent path contained the
+platform path-list separator, as measured at 2026-11-25T00:26:29Z. The fixture
+now exercises that spelling without relying on a separator-delimited ceiling.
+The same spelling split the fixture's absolute Python hook path, leaving child
+controls disconnected. The fixture now uses a relative hook path and includes
+the separator in its own directory name, exercising that boundary on every run.
+
+## Citation path and repair integrity audit - 2026-11-29T16:36:12Z
+
+The pre-edit review found that excluded raw filenames were decoded before scope
+selection, literal baseline lookup depended on inherited pathspec settings, and
+selected links could be followed. New missing documents and existing missing
+documents were not distinguished. The earlier lone-CR repair fixture checked
+normalized text rather than original bytes. The accepted ADR-0006 description
+also omitted the later Bypass crossfade and output metering boundary.
+
+The checker and TESTING now describe selected UTF-8 paths, native path arguments,
+literal lookup, regular-file boundaries, byte-preserving edits, logical diff
+records, refreshed source maps, post-repair gloss checks and final read-only
+verification. ADR-0006 cites the existing processed monitor, Bypass and meter
+calls without changing its Accepted decision. The disposable integrity driver
+is listed in REPOSITORY_MAP, and fixture source copies use the same file checks.
+Static path checks do not claim protection against
+concurrent replacement; native Windows code-page behavior remains separate.
+
+The 2026-11-29T17:56:34Z follow-up review found that the pathspec fixture itself
+used a filename containing `*` and `?` on Windows. The fixture now selects a
+Windows-valid bracket name on every platform and adds those characters only on
+POSIX. Selection controls exercise both cases; native Windows execution remains
+separate from the simulated filename restriction.
+
+The 2026-11-29T18:11:26Z native Windows follow-up measured CPython 3.12.10
+with a CP1252 subprocess default. It reached the path and byte controls, then
+found that a state fixture wrote CRLF in text mode while its byte oracle
+expected LF. The fixture now seeds and compares explicit input bytes; this
+does not change the repair or its newline-preservation contract.
+
+## Citation content review and portable fixtures - 2026-11-29T19:59:51Z
+
+The pre-edit drift audit found that an interior source edit with unchanged
+citation bounds had no content-bound review record. The actual checker rejected
+the change in paired and citation-count-mismatch comparisons; a same-spelling
+re-aim did not authorize it. A symlinked temporary root made the fixture compare
+Git's canonical result to its original argument spelling, while a CRLF checkout
+exposed both an earlier CR-only fixture setup assumption and the LF-only gloss
+marker. These were fixture and review-record gaps, not DSP changes.
+The audit also reproduced a missing-range false success: two absent source
+lines compared equal. The checker now rejects incomplete bounds before
+comparing their contents.
+
+TESTING describes directed, complete-content review declarations and their
+provenance, as well as the distinct native-argument and canonical-path checks.
+The integration driver exercises the actual CLI, byte-preserving repair and
+LF/CRLF gloss fixtures. Existing re-aim, gloss, versioned-line and final repair
+checks remain separate; no production content transition is approved here.
+The native Windows CRLF diagnostic then hit the driver's earlier five-minute
+bound before completing the expanded matrix. The Windows bound is now 15 minutes;
+the complete matrix still runs and a timeout remains a failure.
+
+## Citation provenance and fixture isolation audit - 2026-11-29T21:16:21Z
+
+The pre-edit review identified two further gaps in the new content-review
+mechanism. A disposable Git replacement made an old-content digest match a
+replacement commit while retaining the original commit ID. Separately, a
+synthetic valid live declaration passed the normal check but caused temporary
+self-test histories to fail because they did not contain its provenance.
+
+Reviewed provenance and its actual comparison base now use unreplaced Git
+objects, without changing the caller's Git view for unrelated comparisons.
+The self-test and integrity driver isolate the parsed declaration assignment in
+their temporary checker copies; normal CLI checks retain the shipped table.
+TESTING describes these boundaries and the synthetic unsanitized-entry control.
+Disposable CLI controls cover replacement commits and blobs, the unreplaced
+comparison base, the unchanged ordinary Git view, and a live-table fixture.
+An initial native Windows CRLF run exposed a fixture-owned absolute checker
+path rejected by the selected-file boundary. The fixture now uses a path
+relative to its temporary repository; selected-file checks remain unchanged.
+
+An additional pre-edit Git replacement control hid a reviewed citation from
+the visible baseline document, so ordinary pairing never reached the review
+guard. The checker now compares the ordered same-source baseline claims with
+the unreplaced document when the current document still has a reviewed claim.
+Synthetic controls cover hidden documents and citations, removed neighbors,
+reordering, unchanged unrelated prose, and repair refusal.
+
+## Reviewed citation diagnostic audit - 2026-11-30T09:53:44Z
+
+The pre-edit audit found that a complete synthetic provenance record and a
+later incomplete comparison range produced a Git replacement mismatch message
+even when both Git views contained the same bytes. Paired, added-citation and
+removed-citation CLI checks and repairs all failed closed and left bytes intact;
+the diagnosis was inaccurate. The checker now distinguishes incomplete ranges,
+missing evidence and actual replacement differences without accepting missing
+fingerprints. TESTING records the distinction and the same decision is used by
+both comparison paths. Scoped hidden-citation and immutable-object checks remain
+in force; no production content transition is approved by this correction.
+
+The [2026-11-30T10:32:32Z native Windows CRLF diagnostic](https://github.com/skyRolly/Anamorph/actions/runs/46398251442)
+exceeded the existing
+900-second integrity bound after the expanded serial matrix; the LF run passed.
+The matrix now keeps every case but runs independent Git repositories with two
+bounded workers. The timeout and all assertions remain in force. TESTING
+records the fixture isolation; the original timeout remains failure evidence.
+
+## Citation integrity scheduling audit - 2026-11-30T12:20:00Z
+
+The pre-edit audit found that the documented two-worker, independent-repository
+fixture waited for every variant of a case before dispatching the next case.
+The driver now advances each repository independently in case order, with no
+overlapping tasks in one repository. Synthetic event controls reject the old
+barrier and unsafe overlapping scheduling. The full matrix checks all 39 tasks,
+78 CLI invocations, replacement-ref cleanup and unchanged source and document
+bytes. Worker failure and timeout controls still fail the integration run.
+An instrumented Linux comparison observed 43.3 seconds for the original matrix
+and 35.4 seconds after the scheduling and failure-handling change; both ran on
+the same host with two workers. These single observations are not native
+Windows timing or a guaranteed speedup. The [review follow-up](https://github.com/skyRolly/Anamorph/pull/248#issuecomment-7286824194)
+records the local receipt identities and their retention limit. TESTING records the fixture behavior;
+the checker and its existing time bounds are unchanged.
+
+## Queued-work fail-fast audit - 2026-11-30T17:35:00Z
+
+The pre-edit review found that the simultaneous-failure control had only two
+repositories, leaving no queued work to test after a failure. An independent
+event-controlled case now occupies both workers, observes one failure and
+drains the other while a third repository remains queued. A disposable mutant
+that submits that queued task after observing the failure passed the old
+controls and failed the new control with the extra submission in its trace.
+The existing exception, timeout, isolation and real CLI matrix checks remain.
+TESTING records the distinct controls; checker behavior and time bounds are
+unchanged.
+The CPython 3.10.22 self-test under an ASCII locale and symlinked temporary
+root passed 483 checker cases and 1058 integrity checks; the five additional
+checks are the queued-work control.
+
+## Citation review follow-up audit - 2026-11-30T17:55:26Z
+
+The pre-edit review reproduced three gaps on `bc2def2d`. A source insertion
+made repair rewrite an incomplete range before returning failure. A new document
+with an oversized anchor stopped scanning before a later drifted document. A
+reordered synthetic reviewed claim bypassed the unreplaced source comparison
+when ordinal citation pairs no longer had the same spelling. The checker now
+rejects incomplete ranges before mapping, skips drift parsing for new documents
+without reviewed records, and checks each retained reviewed spelling before
+ordinal pairing. TESTING records the resulting boundaries. New document content
+remains strict UTF-8; the production reviewed-content table remains empty.
+An independent symbolic-base control also reproduced a successful repair
+whose final check used a branch that moved during the run, while a fresh check
+against the original base failed. The CLI now resolves the base object once
+for both the repair and its final verification.
+
+## Independent citation fixture timing audit - 2026-11-30T18:32:13Z
+
+The expanded review controls passed locally, but the [native Windows CRLF
+diagnostic](https://github.com/skyRolly/Anamorph/actions/runs/46481991510)
+hit the existing 900-second integrity timeout. The LF job passed with little
+remaining headroom. The four independent review fixtures now use separate
+parent directories and the existing two-worker scheduler. Start and completion
+identities are checked, failures propagate, and every CLI assertion remains.
+The checker, its timeout and the original diagnostic matrix are unchanged.
+One local same-host observation took 23.9 seconds sequentially and 14.7 seconds
+with the initial two-worker grouping; the counts were 81 and 83 checks, the
+latter including the two scheduling assertions. This is not a native Windows
+timing or guaranteed rate;
+the [review follow-up](https://github.com/skyRolly/Anamorph/pull/248#issuecomment-7286824194)
+records the receipt identities and retention limit.
+The [first grouped Windows CRLF run](https://github.com/skyRolly/Anamorph/actions/runs/46485825451)
+then failed when two concurrent fixture `git add` calls each exceeded their
+existing 30-second command bound. The grouped fixtures now clone an immutable
+seed into separate Git directories, verify selected source bytes, and serialize
+clone setup and fixture commits. Their independent CLI checks remain concurrent;
+no test or timeout was removed or relaxed.
+One local seeded-group observation took 15.6 seconds and ran 104 checks,
+including the fixture-byte and setup-lock assertions; it is not Windows timing.
