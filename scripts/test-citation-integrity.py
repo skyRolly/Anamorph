@@ -212,6 +212,13 @@ def path_controls(root, *, fixture_platform=None):
     new.write_bytes(b"valid new document\n")
     git(repo, "add", "--", str(new.relative_to(repo)))
     cli(repo, "--check", base, marker="anchor(s) still point at the same text")
+    oversized = b"New: `src/dsp/ScopeBuffer.h:" + b"9" * 5000 + b"`.\n"
+    new.write_bytes(oversized)
+    cli(repo, "--check", base, marker="anchor(s) still point at the same text")
+    drift.write_bytes(b"Source: `src/dsp/ScopeBuffer.h:1`.\n")
+    cli(repo, "--check", base, expected=1, marker="docs/z-integrity-drift.md")
+    check("new document does not prevent later drift checking", new.read_bytes(), oversized)
+    drift.write_bytes(b"Source: `src/dsp/ScopeBuffer.h:10`.\n")
     new.write_bytes(b"malformed \xff\n")
     cli(repo, "--check", base, expected=2, marker="invalid UTF-8")
     new.unlink()
@@ -691,13 +698,113 @@ def reviewed_content_controls(root):
 def out_of_range_controls(root):
     repo = fixture(root / "out-of-range")
     doc = repo / "docs/a-out-of-range.md"
-    original = b"Missing source range: `src/dsp/ScopeBuffer.h:900000-900001`.\n"
+    original = (b"Missing source range: `src/dsp/ScopeBuffer.h:900000-900001`.\n"
+                b"Valid neighbor: `src/dsp/ScopeBuffer.h:10`.\n")
     doc.write_bytes(original)
     base = commit(repo, "Incomplete range baseline")
-    cli(repo, "--check", base, expected=1, marker="docs/a-out-of-range.md")
-    cli(repo, "--fix", base, expected=2, marker="final verification failed")
-    check("incomplete source range is not silently rewritten", doc.read_bytes(), original)
+    source = repo / "src/dsp/ScopeBuffer.h"
+    shifted = b"// inserted fixture line\n" + source.read_bytes()
+    source.write_bytes(shifted)
+    variants = (("paired", original),
+                ("added", original + b"Added: `src/dsp/ScopeBuffer.h:1`.\n"),
+                ("removed", original.splitlines(keepends=True)[0]))
+    for name, content in variants:
+        doc.write_bytes(content)
+        cli(repo, "--check", base, expected=1, marker="UNMAPPABLE docs/a-out-of-range.md")
+        cli(repo, "--fix", base, expected=2, marker="UNMAPPABLE docs/a-out-of-range.md")
+        expected = content.replace(b"src/dsp/ScopeBuffer.h:10`", b"src/dsp/ScopeBuffer.h:11`")
+        check(f"{name} incomplete range is not rewritten and valid neighbor moves", doc.read_bytes(), expected)
+        check(f"{name} repair preserves source bytes", source.read_bytes(), shifted)
     print("check-citations: out-of-range source controls passed.")
+
+
+def moving_base_controls(root):
+    repo = fixture(root / "moving-base")
+    doc = repo / "docs/a-moving-base.md"
+    original = b"Anchor: `src/dsp/ScopeBuffer.h:10`.\n"
+    doc.write_bytes(original)
+    base = commit(repo, "Original symbolic base")
+    source = repo / "src/dsp/ScopeBuffer.h"
+    shifted = b"// inserted fixture line\n" + source.read_bytes()
+    source.write_bytes(shifted)
+    later = commit(repo, "Later symbolic base")
+    git(repo, "update-ref", "refs/heads/moving", base)
+    hook = repo / "moving-hook"
+    hook.mkdir()
+    (hook / "sitecustomize.py").write_text('''import os, subprocess
+original = subprocess.Popen
+class MoveBase(original):
+ def __init__(self, args, *a, **kw):
+  if isinstance(args, (tuple, list)) and len(args) > 2 and os.fsdecode(args[0]).endswith("git") and args[1] == "diff" and "-U0" in args:
+   try:
+    with open(os.environ["MOVING_MARKER"], "x") as marker: marker.write("observed")
+   except FileExistsError: pass
+   else:
+    p = original(["git", "update-ref", "refs/heads/moving", os.environ["MOVING_NEXT"]], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    p.communicate()
+    if p.returncode: raise RuntimeError("cannot move synthetic base")
+  super().__init__(args, *a, **kw)
+subprocess.Popen = MoveBase
+''', encoding="ascii")
+    env = dict(ENV, PYTHONPATH=hook.name, MOVING_MARKER="moving-hook/observed",
+               MOVING_NEXT=later)
+    cli(repo, "--fix", "refs/heads/moving", env=env, marker="verifying the resulting tree")
+    check("symbolic base moved during mapping", git(repo, "rev-parse", "refs/heads/moving"), later)
+    check("symbolic base movement was exercised", (hook / "observed").is_file(), True)
+    expected = original.replace(b":10`", b":11`")
+    check("repair remains bound to the initial symbolic base", doc.read_bytes(), expected)
+    check("symbolic base repair preserves source bytes", source.read_bytes(), shifted)
+    cli(repo, "--check", base, marker="anchor(s) still point at the same text")
+    cli(repo, "--fix", base, marker="verifying the resulting tree")
+    check("symbolic base repair is idempotent", doc.read_bytes(), expected)
+    print("check-citations: moving symbolic-base controls passed.")
+
+
+def new_reviewed_document_controls(root):
+    repo = fixture(root / "new-reviewed-document")
+    base = commit(repo, "Baseline without reviewed document")
+    source = repo / "src/dsp/ScopeBuffer.h"
+    doc = repo / "docs/a-new-reviewed.md"
+    citation = "src/dsp/ScopeBuffer.h:10"
+    document = f"Evidence: `{citation}`\n".encode("ascii")
+    doc.write_bytes(document)
+    provenance = commit(repo, "Provenance containing reviewed document")
+    lines = subject.decode_git_text(source.read_bytes()).split("\n")
+    changed = list(lines)
+    changed[9] += " synthetic change"
+    anchors = [(10, None)]
+    record = {"document": "docs/a-new-reviewed.md", "citation": citation,
+              "source": "src/dsp/ScopeBuffer.h", "anchors": anchors,
+              "base_revision": provenance,
+              "old_sha256": subject.cited_content_sha256(lines, anchors),
+              "new_sha256": subject.cited_content_sha256(changed, anchors),
+              "rationale": "Synthetic new document control"}
+    checker = root / "new-reviewed-checker.py"
+    checker.write_bytes(subject.fixture_checker_source(subject.read(str(CHECKER)), (record,)).encode("utf-8"))
+    hook = repo / "reviewed-hook"
+    hook.mkdir()
+    (hook / "sitecustomize.py").write_text('''import os, subprocess
+original = subprocess.Popen
+class TraceReviewed(original):
+ def __init__(self, args, *a, **kw):
+  env = kw.get("env") or {}
+  if (isinstance(args, (tuple, list)) and len(args) > 2 and os.fsdecode(args[0]).endswith("git")
+      and args[1] == "show" and os.fsdecode(args[2]) == os.environ["REVIEWED_SHOW"]
+      and env.get("GIT_NO_REPLACE_OBJECTS") == "1"):
+   try:
+    with open("reviewed-hook/observed", "x") as marker: marker.write("observed")
+   except FileExistsError: pass
+  super().__init__(args, *a, **kw)
+subprocess.Popen = TraceReviewed
+''', encoding="ascii")
+    env = dict(ENV, PYTHONPATH=hook.name,
+               REVIEWED_SHOW=f"{base}:docs/a-new-reviewed.md")
+    cli(repo, "--check", base, checker=checker, env=env,
+        marker="anchor(s) still point at the same text")
+    check("new reviewed document reaches unreplaced baseline lookup",
+          (hook / "observed").is_file(), True)
+    check("new reviewed document stays intact", doc.read_bytes(), document)
+    print("check-citations: new reviewed-document controls passed.")
 
 
 def schedule_variant_cases(cases, variants, run_variant):
@@ -1181,6 +1288,61 @@ def replacement_object_controls(root):
     print("check-citations: immutable reviewed-content Git object controls passed.")
 
 
+def reviewed_reorder_controls(root):
+    repo = fixture(root / "reviewed-reorder")
+    source = repo / "src/dsp/ScopeBuffer.h"
+    prefix = source.read_bytes()
+    if not prefix.endswith(b"\n"):
+        prefix += b"\n"
+    first = len(prefix.splitlines()) + 1
+    actual = prefix + b"// alpha\n// beta\n"
+    swapped = prefix + b"// beta\n// alpha\n"
+    unrelated = actual + b"// unrelated replacement prose\n"
+    a = f"src/dsp/ScopeBuffer.h:{first}"
+    b = f"src/dsp/ScopeBuffer.h:{first + 1}"
+    doc = repo / "docs/a-reviewed-reorder.md"
+    ordered = f"A: `{a}`\nB: `{b}`\n".encode("ascii")
+    reordered = f"B: `{b}`\nA: `{a}`\n".encode("ascii")
+    source.write_bytes(actual)
+    doc.write_bytes(ordered)
+    base = commit(repo, "Immutable reviewed order")
+    source.write_bytes(swapped)
+    replacement = commit(repo, "Replacement source swaps reviewed text")
+    source.write_bytes(unrelated)
+    unrelated_commit = commit(repo, "Replacement changes unrelated text")
+    source.write_bytes(actual)
+    doc.write_bytes(reordered)
+    anchors = [(first, None)]
+    def digest(data):
+        return subject.cited_content_sha256(subject.decode_git_text(data).split("\n"), anchors)
+    record = {"document": "docs/a-reviewed-reorder.md", "citation": a,
+              "source": "src/dsp/ScopeBuffer.h", "anchors": anchors,
+              "base_revision": base, "old_sha256": digest(actual),
+              "new_sha256": digest(swapped), "rationale": "Synthetic reorder control"}
+    checker = root / "reviewed-reorder-checker.py"
+    checker.write_bytes(subject.fixture_checker_source(subject.read(str(CHECKER)), (record,)).encode("utf-8"))
+    git(repo, "replace", "-f", base, replacement)
+    for mode in ("--check", "--fix"):
+        cli(repo, mode, base, checker=checker, expected=2,
+            marker="reviewed citation baseline differs from unreplaced Git objects")
+        check(f"reordered reviewed {mode} preserves document", doc.read_bytes(), reordered)
+        check(f"reordered reviewed {mode} preserves source", source.read_bytes(), actual)
+    # A removed reviewed claim does not extend the guard to unrelated claims.
+    doc.write_bytes(f"B: `{b}`\n".encode("ascii"))
+    removed = cli(repo, "--check", base, checker=checker, expected=1,
+                  marker="docs/a-reviewed-reorder.md")
+    check("removed reviewed claim does not trigger replacement guard",
+          "reviewed citation baseline differs from unreplaced" in removed.stderr, False)
+    # A replacement outside the reviewed range remains allowed by the guard.
+    doc.write_bytes(ordered)
+    git(repo, "replace", "-f", base, unrelated_commit)
+    cli(repo, "--check", base, checker=checker, marker="anchor(s) still point at the same text")
+    check("unrelated replacement preserves document", doc.read_bytes(), ordered)
+    check("unrelated replacement preserves source", source.read_bytes(), actual)
+    git(repo, "replace", "-d", base)
+    print("check-citations: reordered reviewed-source controls passed.")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="anamorph-citation-integrity-") as temporary:
         root = Path(temporary)
@@ -1194,9 +1356,12 @@ def main():
         gloss_repair_controls(root, "crlf")
         reviewed_content_controls(root)
         out_of_range_controls(root)
+        moving_base_controls(root)
+        new_reviewed_document_controls(root)
         reviewed_base_diagnostic_controls(root)
         live_table_fixture_controls(root)
         replacement_object_controls(root)
+        reviewed_reorder_controls(root)
         misaimed_reaim_controls(root)
         invalidated_reaim_controls(root)
     print(f"check-citations: integrity integration passed ({CASES} checks).")

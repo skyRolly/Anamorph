@@ -6789,6 +6789,8 @@ view. A missing, substituted or unreadable provenance object is not an approval.
 For a reviewed claim still present in the working document, the baseline's
 ordered same-source citations must agree with the unreplaced document. This
 also detects a replacement that hides the claim before ordinary pairing.
+Each retained reviewed spelling is also checked against the unreplaced source
+before ordinal pairing, including when current citations have been reordered.
 An incomplete comparison range is reported separately from a missing source,
 document or claim and from a genuine difference between Git views. Missing
 fingerprints never establish equality or authorize a transition; Git and text
@@ -6808,6 +6810,15 @@ workers are active. It observes the first failure at the scheduler's future,
 then lets the other worker finish successfully. No queued or later-case work
 may be submitted after that observation. The simultaneous-failure control
 remains separate and verifies that both exceptions are reported.
+The repair mapper rejects an incomplete baseline range before applying a line
+offset, while a complete unchanged neighbor may still move. A new document
+without reviewed records is decoded strictly but has no citation-drift baseline;
+its citations are not parsed by the drift comparison. New documents with
+reviewed records still reach the reviewed-baseline checks.
+The CLI resolves a symbolic base to its Git object once, before comparison, so
+repair and its final read-only verification use the same baseline even if the
+branch moves during the run. The moving-base control verifies the resulting
+repair against the original object and repeats the repair for idempotence.
 
 ADR-0006 opts into symbol-level gloss checks for the Mono Maker and Band Solo call sites.
 The citation self-test requires both recognized claims and exercises wrong targets, an absent

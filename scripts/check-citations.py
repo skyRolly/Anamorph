@@ -2090,8 +2090,11 @@ def line_map_from_diff(diff):
     return m
 
 
-def mapped_anchor(mapping, start, end):
+def mapped_anchor(mapping, start, end, base_lines):
     """Map only unchanged, contiguous lines, including the interior of a range."""
+    last = start if end is None else end
+    if start < 1 or last < start or last > len(base_lines):
+        return None
     first = mapping(start)
     if first is None:
         return None
@@ -4125,6 +4128,10 @@ def main():
         print(f"check-citations: note — {path}:{line} is a versioned line whose VALUE is "
               f"watched by {len(watchers)} glossed citation(s): {where}")
 
+    # Keep all baseline reads, mappings and the final verification on the same
+    # Git object even if a symbolic branch or tag moves while repair is running.
+    args.base = git_text("rev-parse", "--verify", "--end-of-options", args.base).strip()
+
     base_src, now_src, normalized_sources, missing_sources = {}, {}, set(), {}
     for path in TRACKED:
         try:
@@ -4183,6 +4190,9 @@ def main():
             raise
         text = decode_git_text(original_bytes)
         base_lines = git_show(args.base, doc)
+        if base_lines is None and not any(record["document"] == doc
+                                          for record in REVIEWED_CONTENT_TRANSITIONS):
+            continue                       # new document has no drift baseline
         cur_cites = citations(text)
         # A replaced document must not hide an applicable reviewed claim, or
         # alter the same-path ordering used to pair it with the current claim.
@@ -4252,6 +4262,16 @@ def main():
                         return 2
                 continue
             curs = by_path_cur.get(tracked, [])
+            # A retained reviewed spelling remains subject to the immutable
+            # source check even when document reordering changes its ordinal
+            # partner. Removed claims and unrelated comparisons stay scoped as
+            # before; matching results are cached by reviewed_base_ok.
+            for record in records:
+                if (record["source"] == tracked
+                        and any(c[0] == record["citation"] for c in olds)
+                        and not reviewed_base_ok(doc, record["citation"], tracked,
+                                                 record["anchors"])):
+                    return 2
             if len(curs) != len(olds):
                 # A change set is allowed to ADD or REMOVE citations, so a count
                 # change is not itself a failure. Ordinal pairing is no longer
@@ -4312,7 +4332,7 @@ def main():
                     # changes the spelling. Anything mismatching here is drift.
                     mapped, movable = [], True
                     for (a, b) in anchors_o:
-                        anchor = mapped_anchor(maps[tracked], a, b)
+                        anchor = mapped_anchor(maps[tracked], a, b, base_src[tracked])
                         if anchor is None:
                             movable = False
                             break
@@ -4390,7 +4410,7 @@ def main():
 
                 mapped, movable = [], True
                 for (a, b) in anchors_o:
-                    anchor = mapped_anchor(maps[tracked], a, b)
+                    anchor = mapped_anchor(maps[tracked], a, b, base_src[tracked])
                     if anchor is None:
                         movable = False
                         break
