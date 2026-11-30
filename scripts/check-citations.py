@@ -2007,16 +2007,37 @@ def reviewed_content_problems():
     return problems
 
 
-def reviewed_base_is_unreplaced(revision, doc, whole, tracked, anchors, visible_lines):
-    """Confirm an approval's comparison base against the real Git objects."""
+def reviewed_base_problem(revision, doc, whole, tracked, anchors, visible_lines):
+    """Return a classified failure, or None for a complete immutable baseline."""
     env = no_replacement_environment()
     source = git_show(revision, tracked, env=env)
     document = git_show(revision, doc, env=env)
+    if visible_lines is None or source is None:
+        views = [name for name, lines in (("ordinary", visible_lines), ("unreplaced", source))
+                 if lines is None]
+        return "missing_source", f"reviewed citation baseline source is missing in {' and '.join(views)} Git view(s)"
+    if document is None:
+        return "missing_document", "reviewed citation baseline document is missing in unreplaced Git view"
+    if not any(c[0] == whole and c[1] == tracked and c[3] == list(anchors)
+               for c in citations("\n".join(document))):
+        return "missing_citation", "reviewed citation is missing from unreplaced baseline document"
     visible = cited_content_sha256(visible_lines, anchors)
-    if visible is None or cited_content_sha256(source, anchors) != visible or document is None:
-        return False
-    return any(c[0] == whole and c[1] == tracked and c[3] == list(anchors)
-               for c in citations("\n".join(document)))
+    immutable = cited_content_sha256(source, anchors)
+    if visible is None or immutable is None:
+        views = [name for name, digest in (("ordinary", visible), ("unreplaced", immutable))
+                 if digest is None]
+        detail = f"reviewed citation baseline range is incomplete or invalid in {' and '.join(views)} Git view(s)"
+        if visible is None and immutable is None:
+            # Compare only available cited lines, not two absent fingerprints.
+            def available(lines):
+                return tuple(tuple(lines[start - 1:(start if end is None else end)])
+                             for start, end in anchors)
+            if available(visible_lines) != available(source):
+                detail += "; available cited content differs between Git views"
+        return "incomplete_range", detail
+    if visible != immutable:
+        return "replacement_mismatch", "reviewed citation baseline differs from unreplaced Git objects"
+    return None
 
 
 def reviewed_content_match(doc, whole, tracked, anchors, base_lines, current_lines):
@@ -4104,14 +4125,16 @@ def main():
         print(f"check-citations: note — {path}:{line} is a versioned line whose VALUE is "
               f"watched by {len(watchers)} glossed citation(s): {where}")
 
-    base_src, now_src, normalized_sources = {}, {}, set()
+    base_src, now_src, normalized_sources, missing_sources = {}, {}, set(), {}
     for path in TRACKED:
         try:
             current_bytes = read_bytes(path)
         except FileNotFoundError:
+            missing_sources[path] = "working tree"
             continue
         b = git_show(args.base, path, with_newline_kind=True)
         if b is None:
+            missing_sources[path] = "ordinary Git baseline"
             print(f"check-citations: {path} does not exist at {args.base}; skipping",
                   file=sys.stderr)
             continue
@@ -4140,9 +4163,14 @@ def main():
             applicable = any(record["document"] == doc and record["citation"] == whole
                              and record["source"] == tracked and list(record["anchors"]) == list(anchors)
                              for record in REVIEWED_CONTENT_TRANSITIONS)
-            reviewed_base_cache[key] = (not applicable or reviewed_base_is_unreplaced(
-                args.base, doc, whole, tracked, anchors, base_src[tracked]))
-        return reviewed_base_cache[key]
+            reviewed_base_cache[key] = (reviewed_base_problem(
+                args.base, doc, whole, tracked, anchors, base_src[tracked]) if applicable else None)
+        problem = reviewed_base_cache[key]
+        if problem is not None:
+            _category, detail = problem
+            print(f"::error::{doc}: {detail}: {whole}", file=sys.stderr)
+            return False
+        return True
 
     for doc in doc_files():
         # New documents have no drift baseline, but they must still satisfy the
@@ -4174,8 +4202,16 @@ def main():
                 real_claims = [c[0] for c in real_cites if c[1] == source]
                 if ((record["citation"] in visible_claims or record["citation"] in real_claims)
                         and visible_claims != real_claims):
+                    missing = []
+                    for name, lines, claims in (("ordinary", base_lines, visible_claims),
+                                                 ("unreplaced", real_lines, real_claims)):
+                        if lines is None:
+                            missing.append(f"{name} baseline document missing")
+                        elif record["citation"] not in claims:
+                            missing.append(f"{name} baseline citation missing")
+                    detail = f"; {', '.join(missing)}" if missing else ""
                     print(f"::error::{doc}: reviewed citation baseline differs from "
-                          f"unreplaced Git objects: {record['citation']}", file=sys.stderr)
+                          f"unreplaced Git objects: {record['citation']}{detail}", file=sys.stderr)
                     return 2
         if base_lines is None:
             continue                       # new document: nothing to drift from
@@ -4206,13 +4242,14 @@ def main():
         edits, doc_fixable = [], 0
         for tracked, olds in by_path_old.items():
             if tracked not in base_src:
-                if any(record["document"] == doc and record["source"] == tracked
-                       and any(c[0] == record["citation"] for c in olds)
-                       and any(c[0] == record["citation"] for c in by_path_cur.get(tracked, []))
-                       for record in REVIEWED_CONTENT_TRANSITIONS):
-                    print(f"::error::{doc}: reviewed citation source {tracked} is unavailable",
-                          file=sys.stderr)
-                    return 2
+                for record in REVIEWED_CONTENT_TRANSITIONS:
+                    if (record["document"] == doc and record["source"] == tracked
+                            and any(c[0] == record["citation"] for c in olds)
+                            and any(c[0] == record["citation"] for c in by_path_cur.get(tracked, []))):
+                        where = missing_sources.get(tracked, "comparison")
+                        print(f"::error::{doc}: reviewed citation source {tracked} is unavailable "
+                              f"in {where}: {record['citation']}", file=sys.stderr)
+                        return 2
                 continue
             curs = by_path_cur.get(tracked, [])
             if len(curs) != len(olds):
@@ -4246,8 +4283,6 @@ def main():
                         unchecked += len(anchors_o)
                         continue
                     if not reviewed_base_ok(doc, whole_o, tracked, anchors_o):
-                        print(f"::error::{doc}: reviewed citation baseline differs from "
-                              f"unreplaced Git objects: {whole_o}", file=sys.stderr)
                         return 2
                     # The SAME decision the paired path makes below -- a
                     # version-bumped line is excused here too. This branch sees
@@ -4328,8 +4363,6 @@ def main():
                 # the `VERSIONED_LINES` substitution for both check paths.
                 if (whole_o == whole_c and anchors_o == anchors_c
                         and not reviewed_base_ok(doc, whole_o, tracked, anchors_o)):
-                    print(f"::error::{doc}: reviewed citation baseline differs from "
-                          f"unreplaced Git objects: {whole_o}", file=sys.stderr)
                     return 2
                 same = all(anchor_still_right(tracked, base_src, now_src, a, b, a2, b2)
                            for (a, b), (a2, b2) in zip(anchors_o, anchors_c))

@@ -6789,6 +6789,12 @@ view. A missing, substituted or unreadable provenance object is not an approval.
 For a reviewed claim still present in the working document, the baseline's
 ordered same-source citations must agree with the unreplaced document. This
 also detects a replacement that hides the claim before ordinary pairing.
+An incomplete comparison range is reported separately from a missing source,
+document or claim and from a genuine difference between Git views. Missing
+fingerprints never establish equality or authorize a transition; Git and text
+decoding errors still fail. The same diagnosis applies to paired citations and
+to unchanged spellings in the count-mismatch path. The disposable CLI controls
+also preserve the affected document and source bytes on each failure.
 
 ADR-0006 opts into symbol-level gloss checks for the Mono Maker and Band Solo call sites.
 The citation self-test requires both recognized claims and exercises wrong targets, an absent

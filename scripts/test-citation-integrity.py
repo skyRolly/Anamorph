@@ -695,6 +695,108 @@ def out_of_range_controls(root):
     print("check-citations: out-of-range source controls passed.")
 
 
+def reviewed_base_diagnostic_controls(root):
+    """Exercise incomplete and replaced comparison views through the real CLI."""
+    repo = fixture(root / "reviewed-base-diagnostics")
+    source = repo / "src/dsp/ScopeBuffer.h"
+    prefix = source.read_bytes()
+    if not prefix.endswith(b"\n"):
+        prefix += b"\n"
+    first = len(prefix.splitlines()) + 1
+    anchors = [(first, first + 2)]
+    citation = f"src/dsp/ScopeBuffer.h:{first}-{first + 2}"
+    doc = repo / "docs/a-reviewed-base.md"
+    original = (f"Evidence: `{citation}`\n"
+                "Neighbor: `src/dsp/ScopeBuffer.h:1`\n").encode("ascii")
+    complete = prefix + b"// top\n// reviewed old\n// bottom\n"
+    changed = prefix + b"// top\n// reviewed new\n// bottom\n"
+    short = prefix + b"// short top\n"
+    other_short = prefix + b"// different short top\n"
+
+    def snapshot(source_bytes, doc_bytes, label):
+        if source_bytes is None:
+            source.unlink(missing_ok=True)
+        else:
+            source.write_bytes(source_bytes)
+        if doc_bytes is None:
+            doc.unlink(missing_ok=True)
+        else:
+            doc.write_bytes(doc_bytes)
+        return commit(repo, label)
+
+    provenance = snapshot(complete, original, "Complete immutable provenance")
+    changed_rev = snapshot(changed, original, "Complete changed comparison view")
+    short_rev = snapshot(short, original, "Incomplete comparison view")
+    other_short_rev = snapshot(other_short, original, "Different incomplete view")
+    missing_source = snapshot(None, original, "Missing comparison source")
+    missing_doc = snapshot(complete, None, "Missing comparison document")
+    missing_claim = snapshot(complete, b"Neighbor: `src/dsp/ScopeBuffer.h:1`\n",
+                             "Missing comparison citation")
+
+    def digest(data):
+        return subject.cited_content_sha256(subject.decode_git_text(data).split("\n"), anchors)
+
+    record = {"document": "docs/a-reviewed-base.md", "citation": citation,
+              "source": "src/dsp/ScopeBuffer.h", "anchors": anchors,
+              "base_revision": provenance, "old_sha256": digest(complete),
+              "new_sha256": digest(changed), "rationale": "Synthetic diagnostic control"}
+    checker = root / "reviewed-base-diagnostics-checker.py"
+    checker.write_bytes(subject.fixture_checker_source(subject.read(str(CHECKER)), (record,)).encode("utf-8"))
+    # Each replacement is scoped to the comparison base, never the provenance.
+    # The additions and removals reach the count-mismatch branch when the
+    # baseline document contains the reviewed claim in both views.
+    cases = (
+        ("unchanged", provenance, None, complete, 0, "anchor(s) still point at the same text"),
+        ("approved", provenance, None, changed, 0, "ACCEPTED reviewed content docs/a-reviewed-base.md"),
+        ("both incomplete", short_rev, None, changed, 2, "incomplete or invalid in ordinary and unreplaced"),
+        ("ordinary incomplete", provenance, short_rev, changed, 2, "incomplete or invalid in ordinary"),
+        ("unreplaced incomplete", short_rev, provenance, changed, 2, "incomplete or invalid in unreplaced"),
+        ("different incomplete", short_rev, other_short_rev, changed, 2,
+         "available cited content differs between Git views"),
+        ("complete mismatch", provenance, changed_rev, changed, 2,
+         "reviewed citation baseline differs from unreplaced Git objects"),
+        ("ordinary source missing", provenance, missing_source, changed, 2,
+         "unavailable in ordinary Git baseline"),
+        ("unreplaced source missing", missing_source, provenance, changed, 2,
+         "baseline source is missing in unreplaced Git view"),
+        ("ordinary document missing", provenance, missing_doc, changed, 2,
+         "ordinary baseline document missing"),
+        ("unreplaced document missing", missing_doc, provenance, changed, 2,
+         "unreplaced baseline document missing"),
+        ("ordinary citation missing", provenance, missing_claim, changed, 2,
+         "ordinary baseline citation missing"),
+        ("unreplaced citation missing", missing_claim, provenance, changed, 2,
+         "unreplaced baseline citation missing"),
+    )
+    variants = (("paired", original),
+                ("added", original + b"Added: `src/dsp/ScopeBuffer.h:2`\n"),
+                ("removed", original.splitlines(keepends=True)[0]))
+    for label, base, replacement, current, expected, marker in cases:
+        if replacement is not None:
+            git(repo, "replace", "-f", base, replacement)
+        try:
+            source.write_bytes(current)
+            for variant, content in variants:
+                doc.write_bytes(content)
+                if "document missing" not in label and "citation missing" not in label:
+                    old_doc = git(repo, "show", f"{base}:docs/a-reviewed-base.md")
+                    old_count = sum(c[1] == record["source"] for c in subject.citations(old_doc))
+                    new_count = sum(c[1] == record["source"] for c in subject.citations(content.decode("ascii")))
+                    check(f"{label} {variant} selects the intended comparison path",
+                          old_count == new_count, variant == "paired")
+                for mode in ("--check", "--fix"):
+                    result = cli(repo, mode, base, checker=checker, expected=expected, marker=marker)
+                    if "incomplete" in label:
+                        check(f"{label} {variant} does not falsely report replacement mismatch",
+                              "baseline differs from unreplaced Git objects" in result.stderr, False)
+                    check(f"{label} {variant} {mode} preserves document bytes", doc.read_bytes(), content)
+                    check(f"{label} {variant} {mode} preserves source bytes", source.read_bytes(), current)
+        finally:
+            if replacement is not None:
+                git(repo, "replace", "-d", base)
+    print("check-citations: reviewed-baseline diagnostic CLI controls passed.")
+
+
 def live_table_fixture_controls(root):
     global CHECKER
     repo = fixture(root / "live-table-fixture")
@@ -852,6 +954,7 @@ def main():
         gloss_repair_controls(root, "crlf")
         reviewed_content_controls(root)
         out_of_range_controls(root)
+        reviewed_base_diagnostic_controls(root)
         live_table_fixture_controls(root)
         replacement_object_controls(root)
         misaimed_reaim_controls(root)

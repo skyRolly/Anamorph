@@ -19767,3 +19767,15 @@ guard. The checker now compares the ordered same-source baseline claims with
 the unreplaced document when the current document still has a reviewed claim.
 Synthetic controls cover hidden documents and citations, removed neighbors,
 reordering, unchanged unrelated prose, and repair refusal.
+
+## Reviewed citation diagnostic audit - 2026-11-30T09:53:44Z
+
+The pre-edit audit found that a complete synthetic provenance record and a
+later incomplete comparison range produced a Git replacement mismatch message
+even when both Git views contained the same bytes. Paired, added-citation and
+removed-citation CLI checks and repairs all failed closed and left bytes intact;
+the diagnosis was inaccurate. The checker now distinguishes incomplete ranges,
+missing evidence and actual replacement differences without accepting missing
+fingerprints. TESTING records the distinction and the same decision is used by
+both comparison paths. Scoped hidden-citation and immutable-object checks remain
+in force; no production content transition is approved by this correction.
