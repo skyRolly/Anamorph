@@ -19785,3 +19785,18 @@ The 2026-11-30T10:32:32Z native Windows CRLF diagnostic exceeded the existing
 The matrix now keeps every case but runs independent Git repositories with two
 bounded workers. The timeout and all assertions remain in force. TESTING
 records the fixture isolation; the original timeout remains failure evidence.
+
+## Citation integrity scheduling audit - 2026-11-30T12:20:00Z
+
+The pre-edit audit found that the documented two-worker, independent-repository
+fixture waited for every variant of a case before dispatching the next case.
+The driver now advances each repository independently in case order, with no
+overlapping tasks in one repository. Synthetic event controls reject the old
+barrier and unsafe overlapping scheduling. The full matrix checks all 39 tasks,
+78 CLI invocations, replacement-ref cleanup and unchanged source and document
+bytes. Worker failure and timeout controls still fail the integration run.
+An instrumented Linux comparison observed 43.3 seconds for the original matrix
+and 35.4 seconds after the scheduling and failure-handling change; both ran on
+the same host with two workers. These single observations are not native
+Windows timing or a guaranteed speedup. TESTING records the fixture behavior;
+the checker and its existing time bounds are unchanged.

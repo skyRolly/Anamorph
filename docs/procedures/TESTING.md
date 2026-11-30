@@ -6797,7 +6797,12 @@ to unchanged spellings in the count-mismatch path. The disposable CLI controls
 also preserve the affected document and source bytes on each failure.
 The paired, added and removed citation controls use independent temporary Git
 repositories and two bounded workers. Each repository owns its index and
-replacement refs; all check and fix cases still execute.
+replacement refs. Completion-driven scheduling advances each repository in
+case order without waiting for unrelated repositories. The driver checks every
+task and both CLI modes execute once, replacement refs are cleared, and source
+and document bytes remain intact. Event controls cover the two-worker and
+per-repository bounds, progress past an unrelated slow task, and propagation of
+worker failures and timeouts.
 
 ADR-0006 opts into symbol-level gloss checks for the Mono Maker and Band Solo call sites.
 The citation self-test requires both recognized claims and exercises wrong targets, an absent

@@ -2,6 +2,7 @@
 """Exercise citation CLI path and repair guarantees in disposable repositories."""
 
 import concurrent.futures
+from collections import deque
 import errno
 import hashlib
 import importlib.util
@@ -699,6 +700,125 @@ def out_of_range_controls(root):
     print("check-citations: out-of-range source controls passed.")
 
 
+def schedule_variant_cases(cases, variants, run_variant):
+    """Run each repository's cases in order, with at most two active tasks."""
+    if not cases:
+        return
+    ready = deque((variant, content, 0) for variant, content in variants)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        pending = {}
+        while ready or pending:
+            while ready and len(pending) < 2:
+                variant, content, index = ready.popleft()
+                future = pool.submit(run_variant, cases[index], variant, content)
+                pending[future] = (variant, content, index)
+            done, _ = concurrent.futures.wait(pending, return_when=concurrent.futures.FIRST_COMPLETED)
+            failures = []
+            for future in done:
+                variant, content, index = pending.pop(future)
+                try:
+                    future.result()
+                except BaseException as error:
+                    failures.append(error)
+                else:
+                    if index + 1 < len(cases):
+                        ready.append((variant, content, index + 1))
+            if failures:
+                # Do not dispatch more work after a failure. Observe any
+                # remaining worker exception before returning to the caller.
+                for future in pending:
+                    try:
+                        future.result()
+                    except BaseException as error:
+                        failures.append(error)
+                if len(failures) > 1:
+                    details = "; ".join(repr(error) for error in failures)
+                    raise RuntimeError(f"multiple scheduler worker failures: {details}") from failures[0]
+                raise failures[0]
+
+
+def scheduler_controls():
+    """Discriminate a per-case barrier without relying on elapsed time."""
+    lock = threading.Lock()
+    release = threading.Event()
+    slow_started = threading.Event()
+    starts = []
+    finishes = []
+    active = set()
+    peak = 0
+    overlap = []
+    advanced_while_slow = []
+
+    def task(case, variant, _content):
+        nonlocal peak
+        with lock:
+            if variant in active:
+                overlap.append(variant)
+            active.add(variant)
+            peak = max(peak, len(active))
+            starts.append((case, variant))
+        try:
+            if (case, variant) == (0, "slow"):
+                slow_started.set()
+                if not release.wait(10):
+                    raise AssertionError("later case did not advance while another repository was busy")
+            elif case == 1:
+                if not slow_started.wait(10):
+                    raise AssertionError("slow repository did not start")
+                with lock:
+                    advanced_while_slow.append("slow" in active)
+                release.set()
+        finally:
+            with lock:
+                finishes.append((case, variant))
+                active.discard(variant)
+
+    cases = (0, 1, 2)
+    variants = (("slow", None), ("fast", None), ("other", None))
+    schedule_variant_cases(cases, variants, task)
+    expected = {(case, variant) for case in cases for variant, _ in variants}
+    check("scheduler starts every task exactly once", len(starts) == len(expected) and set(starts) == expected, True)
+    check("scheduler completes every task exactly once", len(finishes) == len(expected) and set(finishes) == expected, True)
+    check("scheduler respects the two-worker bound", peak <= 2, True)
+    check("scheduler never overlaps a repository", overlap, [])
+    check("a later case starts while an unrelated repository remains busy", any(advanced_while_slow), True)
+    for variant, _ in variants:
+        check(f"{variant} repository case order", [case for case, name in starts if name == variant], list(cases))
+
+    for failure in (RuntimeError("injected worker failure"),
+                    subprocess.TimeoutExpired("injected worker timeout", 1)):
+        def failing_task(case, variant, _content):
+            if case == 0 and variant == "slow":
+                raise failure
+        caught = None
+        try:
+            schedule_variant_cases(cases, variants, failing_task)
+        except (RuntimeError, subprocess.TimeoutExpired) as error:
+            caught = error
+        check(f"scheduler propagates {type(failure).__name__}", caught is failure, True)
+
+    failure_barrier = threading.Barrier(2)
+    failed_run_starts = []
+
+    def two_failures(case, variant, _content):
+        with lock:
+            failed_run_starts.append((case, variant))
+        failure_barrier.wait(timeout=10)
+        raise AssertionError(f"injected {variant} failure")
+
+    try:
+        schedule_variant_cases((0, 1), (("first", None), ("second", None)), two_failures)
+    except RuntimeError as error:
+        message = str(error)
+    else:
+        message = ""
+    check("scheduler reports both simultaneous worker failures",
+          "injected first failure" in message and "injected second failure" in message, True)
+    check("scheduler stops dispatching after a worker failure",
+          sorted(failed_run_starts), [(0, "first"), (0, "second")])
+    print("check-citations: bounded scheduler controls passed.")
+
+
 def reviewed_base_diagnostic_controls(root):
     """Exercise incomplete and replaced comparison views through the real CLI."""
     repo = fixture(root / "reviewed-base-diagnostics")
@@ -785,14 +905,30 @@ def reviewed_base_diagnostic_controls(root):
     check("reviewed-baseline variants own distinct Git directories",
           len({(path / ".git").resolve() for path in variant_repos.values()}), len(variants))
 
+    task_lock = threading.Lock()
+    started = []
+    completed = []
+    invocations = []
+    active = set()
+
     def run_variant(case, variant, content):
         label, base, replacement, current, expected, marker = case
         repo = variant_repos[variant]
         source = repo / "src/dsp/ScopeBuffer.h"
         doc = repo / "docs/a-reviewed-base.md"
-        if replacement is not None:
-            git(repo, "replace", "-f", base, replacement)
+        replacements = repo / ".git/refs/replace"
+        with task_lock:
+            if variant in active:
+                raise AssertionError(f"overlapping tasks in {variant} repository")
+            active.add(variant)
+            started.append((label, variant))
+        installed = False
         try:
+            check(f"{label} {variant} starts without replacement refs",
+                  not replacements.exists() or not any(replacements.iterdir()), True)
+            if replacement is not None:
+                git(repo, "replace", "-f", base, replacement)
+                installed = True
             source.write_bytes(current)
             doc.write_bytes(content)
             if "document missing" not in label and "citation missing" not in label:
@@ -803,20 +939,37 @@ def reviewed_base_diagnostic_controls(root):
                       old_count == new_count, variant == "paired")
             for mode in ("--check", "--fix"):
                 result = cli(repo, mode, base, checker=checker, expected=expected, marker=marker)
+                with task_lock:
+                    invocations.append((label, variant, mode))
                 if "incomplete" in label:
                     check(f"{label} {variant} does not falsely report replacement mismatch",
                           "baseline differs from unreplaced Git objects" in result.stderr, False)
                 check(f"{label} {variant} {mode} preserves document bytes", doc.read_bytes(), content)
                 check(f"{label} {variant} {mode} preserves source bytes", source.read_bytes(), current)
         finally:
-            if replacement is not None:
-                git(repo, "replace", "-d", base)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        for case in cases:
-            futures = [pool.submit(run_variant, case, variant, content)
-                       for variant, content in variants]
-            for future in futures:
-                future.result()
+            try:
+                if installed:
+                    git(repo, "replace", "-d", base)
+                check(f"{label} {variant} cleans replacement refs",
+                      not replacements.exists() or not any(replacements.iterdir()), True)
+            finally:
+                with task_lock:
+                    active.remove(variant)
+        with task_lock:
+            completed.append((label, variant))
+
+    schedule_variant_cases(cases, variants, run_variant)
+    expected_tasks = [(case[0], variant) for case in cases for variant, _ in variants]
+    expected_calls = [(label, variant, mode) for label, variant in expected_tasks
+                      for mode in ("--check", "--fix")]
+    check("reviewed-baseline tasks start exactly once", sorted(started), sorted(expected_tasks))
+    check("reviewed-baseline tasks complete exactly once", sorted(completed), sorted(expected_tasks))
+    check("reviewed-baseline CLI calls execute exactly once", sorted(invocations), sorted(expected_calls))
+    for variant, _ in variants:
+        check(f"{variant} reviewed-baseline case order",
+              [label for label, name in started if name == variant], [case[0] for case in cases])
+        check(f"{variant} has no Git replacement refs after the matrix",
+              git(variant_repos[variant], "replace", "-l"), "")
     print("check-citations: reviewed-baseline diagnostic CLI controls passed.")
 
 
@@ -968,6 +1121,7 @@ def replacement_object_controls(root):
 def main():
     with tempfile.TemporaryDirectory(prefix="anamorph-citation-integrity-") as temporary:
         root = Path(temporary)
+        scheduler_controls()
         path_controls(root)
         byte_repair_controls(root)
         state_fixture(root, "state-later-lf", later=True, cr=False)
