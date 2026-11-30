@@ -19779,3 +19779,9 @@ missing evidence and actual replacement differences without accepting missing
 fingerprints. TESTING records the distinction and the same decision is used by
 both comparison paths. Scoped hidden-citation and immutable-object checks remain
 in force; no production content transition is approved by this correction.
+
+The 2026-11-30T10:32:32Z native Windows CRLF diagnostic exceeded the existing
+900-second integrity bound after the expanded serial matrix; the LF run passed.
+The matrix now keeps every case but runs independent Git repositories with two
+bounded workers. The timeout and all assertions remain in force. TESTING
+records the fixture isolation; the original timeout remains failure evidence.

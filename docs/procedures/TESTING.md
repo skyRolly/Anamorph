@@ -6795,6 +6795,9 @@ fingerprints never establish equality or authorize a transition; Git and text
 decoding errors still fail. The same diagnosis applies to paired citations and
 to unchanged spellings in the count-mismatch path. The disposable CLI controls
 also preserve the affected document and source bytes on each failure.
+The paired, added and removed citation controls use independent temporary Git
+repositories and two bounded workers. Each repository owns its index and
+replacement refs; all check and fix cases still execute.
 
 ADR-0006 opts into symbol-level gloss checks for the Mono Maker and Band Solo call sites.
 The citation self-test requires both recognized claims and exercises wrong targets, an absent

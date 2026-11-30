@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise citation CLI path and repair guarantees in disposable repositories."""
 
+import concurrent.futures
 import errno
 import hashlib
 import importlib.util
@@ -9,6 +10,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
 
 
 CHECKER = Path(sys.argv[1]).resolve()
@@ -19,11 +21,13 @@ spec.loader.exec_module(subject)
 ENV = subject.fixture_environment(os.environ)
 ENV["PYTHONIOENCODING"] = "utf-8:strict"
 CASES = 0
+CASES_LOCK = threading.Lock()
 
 
 def check(label, got, expected):
     global CASES
-    CASES += 1
+    with CASES_LOCK:
+        CASES += 1
     if got != expected:
         raise AssertionError(f"{label}: got {got!r}, expected {expected!r}")
 
@@ -771,29 +775,48 @@ def reviewed_base_diagnostic_controls(root):
     variants = (("paired", original),
                 ("added", original + b"Added: `src/dsp/ScopeBuffer.h:2`\n"),
                 ("removed", original.splitlines(keepends=True)[0]))
-    for label, base, replacement, current, expected, marker in cases:
+    # Each variant owns its repository, index, replacement refs and document.
+    # Two bounded workers retain every CLI case without serial Windows timeouts.
+    variant_repos = {}
+    for variant, _content in variants:
+        target = root / f"reviewed-base-{variant}"
+        command(["git", "clone", "--quiet", "--shared", str(repo), str(target)], root)
+        variant_repos[variant] = target
+    check("reviewed-baseline variants own distinct Git directories",
+          len({(path / ".git").resolve() for path in variant_repos.values()}), len(variants))
+
+    def run_variant(case, variant, content):
+        label, base, replacement, current, expected, marker = case
+        repo = variant_repos[variant]
+        source = repo / "src/dsp/ScopeBuffer.h"
+        doc = repo / "docs/a-reviewed-base.md"
         if replacement is not None:
             git(repo, "replace", "-f", base, replacement)
         try:
             source.write_bytes(current)
-            for variant, content in variants:
-                doc.write_bytes(content)
-                if "document missing" not in label and "citation missing" not in label:
-                    old_doc = git(repo, "show", f"{base}:docs/a-reviewed-base.md")
-                    old_count = sum(c[1] == record["source"] for c in subject.citations(old_doc))
-                    new_count = sum(c[1] == record["source"] for c in subject.citations(content.decode("ascii")))
-                    check(f"{label} {variant} selects the intended comparison path",
-                          old_count == new_count, variant == "paired")
-                for mode in ("--check", "--fix"):
-                    result = cli(repo, mode, base, checker=checker, expected=expected, marker=marker)
-                    if "incomplete" in label:
-                        check(f"{label} {variant} does not falsely report replacement mismatch",
-                              "baseline differs from unreplaced Git objects" in result.stderr, False)
-                    check(f"{label} {variant} {mode} preserves document bytes", doc.read_bytes(), content)
-                    check(f"{label} {variant} {mode} preserves source bytes", source.read_bytes(), current)
+            doc.write_bytes(content)
+            if "document missing" not in label and "citation missing" not in label:
+                old_doc = git(repo, "show", f"{base}:docs/a-reviewed-base.md")
+                old_count = sum(c[1] == record["source"] for c in subject.citations(old_doc))
+                new_count = sum(c[1] == record["source"] for c in subject.citations(content.decode("ascii")))
+                check(f"{label} {variant} selects the intended comparison path",
+                      old_count == new_count, variant == "paired")
+            for mode in ("--check", "--fix"):
+                result = cli(repo, mode, base, checker=checker, expected=expected, marker=marker)
+                if "incomplete" in label:
+                    check(f"{label} {variant} does not falsely report replacement mismatch",
+                          "baseline differs from unreplaced Git objects" in result.stderr, False)
+                check(f"{label} {variant} {mode} preserves document bytes", doc.read_bytes(), content)
+                check(f"{label} {variant} {mode} preserves source bytes", source.read_bytes(), current)
         finally:
             if replacement is not None:
                 git(repo, "replace", "-d", base)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        for case in cases:
+            futures = [pool.submit(run_variant, case, variant, content)
+                       for variant, content in variants]
+            for future in futures:
+                future.result()
     print("check-citations: reviewed-baseline diagnostic CLI controls passed.")
 
 
