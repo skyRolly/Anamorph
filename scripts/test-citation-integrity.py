@@ -695,13 +695,13 @@ def reviewed_content_controls(root):
     print("check-citations: reviewed-content transition CLI controls passed.")
 
 
-def out_of_range_controls(root):
-    repo = fixture(root / "out-of-range")
+def out_of_range_controls(root, *, make_fixture=fixture, make_commit=commit):
+    repo = make_fixture(root / "out-of-range")
     doc = repo / "docs/a-out-of-range.md"
     original = (b"Missing source range: `src/dsp/ScopeBuffer.h:900000-900001`.\n"
                 b"Valid neighbor: `src/dsp/ScopeBuffer.h:10`.\n")
     doc.write_bytes(original)
-    base = commit(repo, "Incomplete range baseline")
+    base = make_commit(repo, "Incomplete range baseline")
     source = repo / "src/dsp/ScopeBuffer.h"
     shifted = b"// inserted fixture line\n" + source.read_bytes()
     source.write_bytes(shifted)
@@ -718,16 +718,16 @@ def out_of_range_controls(root):
     print("check-citations: out-of-range source controls passed.")
 
 
-def moving_base_controls(root):
-    repo = fixture(root / "moving-base")
+def moving_base_controls(root, *, make_fixture=fixture, make_commit=commit):
+    repo = make_fixture(root / "moving-base")
     doc = repo / "docs/a-moving-base.md"
     original = b"Anchor: `src/dsp/ScopeBuffer.h:10`.\n"
     doc.write_bytes(original)
-    base = commit(repo, "Original symbolic base")
+    base = make_commit(repo, "Original symbolic base")
     source = repo / "src/dsp/ScopeBuffer.h"
     shifted = b"// inserted fixture line\n" + source.read_bytes()
     source.write_bytes(shifted)
-    later = commit(repo, "Later symbolic base")
+    later = make_commit(repo, "Later symbolic base")
     git(repo, "update-ref", "refs/heads/moving", base)
     hook = repo / "moving-hook"
     hook.mkdir()
@@ -760,15 +760,15 @@ subprocess.Popen = MoveBase
     print("check-citations: moving symbolic-base controls passed.")
 
 
-def new_reviewed_document_controls(root):
-    repo = fixture(root / "new-reviewed-document")
-    base = commit(repo, "Baseline without reviewed document")
+def new_reviewed_document_controls(root, *, make_fixture=fixture, make_commit=commit, seeded=False):
+    repo = make_fixture(root / "new-reviewed-document")
+    base = git(repo, "rev-parse", "HEAD") if seeded else make_commit(repo, "Baseline without reviewed document")
     source = repo / "src/dsp/ScopeBuffer.h"
     doc = repo / "docs/a-new-reviewed.md"
     citation = "src/dsp/ScopeBuffer.h:10"
     document = f"Evidence: `{citation}`\n".encode("ascii")
     doc.write_bytes(document)
-    provenance = commit(repo, "Provenance containing reviewed document")
+    provenance = make_commit(repo, "Provenance containing reviewed document")
     lines = subject.decode_git_text(source.read_bytes()).split("\n")
     changed = list(lines)
     changed[9] += " synthetic change"
@@ -1288,8 +1288,8 @@ def replacement_object_controls(root):
     print("check-citations: immutable reviewed-content Git object controls passed.")
 
 
-def reviewed_reorder_controls(root):
-    repo = fixture(root / "reviewed-reorder")
+def reviewed_reorder_controls(root, *, make_fixture=fixture, make_commit=commit):
+    repo = make_fixture(root / "reviewed-reorder")
     source = repo / "src/dsp/ScopeBuffer.h"
     prefix = source.read_bytes()
     if not prefix.endswith(b"\n"):
@@ -1305,11 +1305,11 @@ def reviewed_reorder_controls(root):
     reordered = f"B: `{b}`\nA: `{a}`\n".encode("ascii")
     source.write_bytes(actual)
     doc.write_bytes(ordered)
-    base = commit(repo, "Immutable reviewed order")
+    base = make_commit(repo, "Immutable reviewed order")
     source.write_bytes(swapped)
-    replacement = commit(repo, "Replacement source swaps reviewed text")
+    replacement = make_commit(repo, "Replacement source swaps reviewed text")
     source.write_bytes(unrelated)
-    unrelated_commit = commit(repo, "Replacement changes unrelated text")
+    unrelated_commit = make_commit(repo, "Replacement changes unrelated text")
     source.write_bytes(actual)
     doc.write_bytes(reordered)
     anchors = [(first, None)]
@@ -1349,6 +1349,41 @@ def isolated_review_controls(root):
                 ("moving", moving_base_controls),
                 ("new-reviewed", new_reviewed_document_controls),
                 ("reorder", reviewed_reorder_controls))
+    # Seed once, then keep each clone's index, refs and writes independent.
+    # Serialize fixture setup and commits, not the citation CLI checks: on a
+    # Windows runner two simultaneous large `git add` operations timed out.
+    seed = fixture(root / "review-control-seed")
+    commit(seed, "Review control fixture seed")
+    setup_lock = threading.Lock()
+    names = sorted(set(subject.TRACKED) | set(subject.GLOSS_CHECKED_DOCS))
+
+    def fixture_digest(repo):
+        digest = hashlib.sha256()
+        for name in names:
+            path = repo / name
+            digest.update(name.encode("utf-8") + b"\0")
+            if path.is_file():
+                data = path.read_bytes()
+                digest.update(len(data).to_bytes(8, "big") + data)
+            else:
+                digest.update(b"missing\0")
+        return digest.hexdigest()
+
+    seed_digest = fixture_digest(seed)
+
+    def clone_fixture(path):
+        with setup_lock:
+            check("review fixture clone holds setup lock", setup_lock.locked(), True)
+            command(["git", "clone", "--quiet", "--shared", str(seed), str(path)], root)
+            check("review fixture clone preserves selected bytes", fixture_digest(path), seed_digest)
+            check("review fixture clone owns its Git directory", (path / ".git").is_dir(), True)
+        return path
+
+    def serialized_commit(repo, message):
+        with setup_lock:
+            check("review fixture commit holds setup lock", setup_lock.locked(), True)
+            return commit(repo, message)
+
     started, completed = [], []
     lock = threading.Lock()
 
@@ -1357,7 +1392,10 @@ def isolated_review_controls(root):
         parent.mkdir()
         with lock:
             started.append(name)
-        control(parent)
+        options = {"make_fixture": clone_fixture, "make_commit": serialized_commit}
+        if control is new_reviewed_document_controls:
+            options["seeded"] = True
+        control(parent, **options)
         with lock:
             completed.append(name)
 

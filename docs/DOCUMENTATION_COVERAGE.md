@@ -19844,7 +19844,16 @@ parent directories and the existing two-worker scheduler. Start and completion
 identities are checked, failures propagate, and every CLI assertion remains.
 The checker, its timeout and the original diagnostic matrix are unchanged.
 One local same-host observation took 23.9 seconds sequentially and 14.7 seconds
-with two workers; the counts were 81 and 83 checks, the latter including the two
-scheduling assertions. This is not a native Windows timing or guaranteed rate;
+with the initial two-worker grouping; the counts were 81 and 83 checks, the
+latter including the two scheduling assertions. This is not a native Windows
+timing or guaranteed rate;
 the [review follow-up](https://github.com/skyRolly/Anamorph/pull/248#issuecomment-7286824194)
 records the receipt identities and retention limit.
+The [first grouped Windows CRLF run](https://github.com/skyRolly/Anamorph/actions/runs/46485825451)
+then failed when two concurrent fixture `git add` calls each exceeded their
+existing 30-second command bound. The grouped fixtures now clone an immutable
+seed into separate Git directories, verify selected source bytes, and serialize
+clone setup and fixture commits. Their independent CLI checks remain concurrent;
+no test or timeout was removed or relaxed.
+One local seeded-group observation took 15.6 seconds and ran 104 checks,
+including the fixture-byte and setup-lock assertions; it is not Windows timing.
