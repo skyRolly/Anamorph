@@ -407,3 +407,5 @@ The [0.10.2 second DSP audit archive](../worklogs/dsp-numerical-audit-0102/READM
 - [Independent H4 recovery follow-up](https://github.com/skyRolly/Anamorph/blob/6982e81bd2c4e6f08bb56a40bc8b86bbb0dc9db6/worklogs/h4-decision-checkpoint-0102/followup/H4_RECOVERY_POLICY_2026-11-15.md) — committed nonshipping policy, history and N2-09 evidence at reviewed source `70bbdc22`.
 
 - `docs/architecture/design-decisions/ADR-0075-mix-zero-recovery-ownership.md` — Proposed N2-05 detection and recovery ownership; no production policy accepted.
+
+- `tests/n2_conditioned_history_tests.h`, `worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md` — N2-04 self-heal history regression and scoped evidence.

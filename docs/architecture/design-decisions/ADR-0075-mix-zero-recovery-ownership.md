@@ -12,9 +12,12 @@ output and self-healing without an output limiter. On reviewed main
 combines them, measures the result, then the existing final-output guard
 sanitizes non-finite output and resets its stateful nodes. It also clears
 aligned-dry and oversampling-compensation delay; raw bypass reads are separately
-validated. The separately reviewed N2-04 correction preserves finite
-conditioned-ring samples and sanitizes invalid ones within that existing guard.
-Its integration is a separate fact, not assumed by this proposal.
+validated. N2-04 now preserves finite conditioned-ring samples and sanitizes
+invalid ones within that existing guard. It was integrated by PR #243 at
+`efa355daacf4713bf3c0f90614c697c6e0a082a9`. The independent finite Mix and
+Drive endpoint corrections were integrated by PRs #244 and #245. These
+integrations do not decide N2-05 or make the historical experiments below
+results on the current main source.
 
 The owner seeks normal valid-input behavior, preservation of independently
 valid Wet, Dry, opposite-channel state and histories, prevention of known-invalid

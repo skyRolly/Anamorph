@@ -1686,7 +1686,7 @@ Correlation 3.4 % vs 3.8 %. Two independent harnesses two rounds apart agreeing 
 
 **Two prices quoted for the first time, both maintainer decisions and neither reopened here.** A
 host-bypassed instance costs **101 % of an active one** (85.1M vs 84.0M Ir/s) because the Issue-2
-contract at `src/dsp/AnamorphEngine.cpp:1607-1613` keeps Measure + Predict running while bypassed, and
+contract at `src/dsp/AnamorphEngine.cpp:1616-1622` keeps Measure + Predict running while bypassed, and
 `loudness.process()` is handed the *processed* signal (`:1137`). And **59.3 % of the transparent idle
 floor is metering and loudness analysis**, running with Level Match off and with no editor in
 existence. W3-7 and W3-8 rejected gating those for reasons that still hold; what was missing was the
@@ -3183,7 +3183,7 @@ No other approval is claimed by this entry.
 (`src/dsp/AnamorphEngine.cpp:237-245`) — so by the time the counters were armed the switch was over,
 `switchState` was `Normal`, and the `setParameters (p)` inside the armed region hit the steady-state
 no-change gate every time. The whole structural half of a switch lives in the adopt block
-(`src/dsp/AnamorphEngine.cpp:1431-1572`: algorithm tails cleared, the three oversamplers and the
+(`src/dsp/AnamorphEngine.cpp:1440-1581`: algorithm tails cleared, the three oversamplers and the
 chorus reset on an oversampling-path change, the crossover cleared on a topology change) and it runs
 inside `process()`, at the silent bottom of the duck. So 3,840 armed calls proved the audio path
 allocation-free while nothing was changing, and `REALTIME_SAFETY_AUDIT.md` presented that gate as
@@ -3290,10 +3290,11 @@ architectural citation pointing at unrelated code, and one liveness claim that w
 
 **MAINTAINER SIGN-OFF RECORDED HERE, granted 2026-08-19**, covering the two decisions in this round
 that the process asks a human to confirm: re-aiming ADR-0009's evidence to
-`src/dsp/AnamorphEngine.cpp:2275-2327` (a re-aim, not a re-anchor — the tool cannot compute it, so
-it is declared in `DELIBERATE_REAIMS` and its aim machine-checked against
+`src/dsp/AnamorphEngine.cpp:2294-2356` (a deliberate re-aim declared in
+`DELIBERATE_REAIMS` and machine-checked against
 `Defensive NaN / Inf self-heal`), and restating the leaf-layer `-Werror=function-effects` gate's
-liveness evidence to name the mechanism the tree actually runs.
+liveness evidence to name the mechanism the tree actually runs. The range shown is
+mapped to current source; at the dated sign-off it ended at line 2327.
 
 **A definition whose signature carried a comma inside template arguments was discarded whole.**
 `_is_declarator_tail` rejects a depth-zero comma because an argument list is made of one, and `<`/`>`
@@ -19458,3 +19459,131 @@ DSP behavior changes.
 The README documentation table explicitly lists Proposed ADR-0075 under
 Developer documentation. Its classification agrees with the ADR index,
 repository map and source hierarchy.
+
+## N2-04 conditioned dry self-heal documentation audit — 2026-11-15
+
+The pre-edit drift check found the D-02 implementation summary and graph still
+described unconditional conditioned-history clearing. Updated those live
+statements, added the bounded N2-04 implementation note to ADR-0009, recorded
+the new Test 59 selector and its negative controls in TESTING, and indexed the
+separate evidence record. The original D-02 and numerical audit remain dated
+historical evidence. N2-05 through N2-09 and H4 remain distinct.
+
+The signal-flow meter anchor was re-derived after the exceptional-path insertion; stage order is unchanged.
+
+The N2-04 Test 59 extension now also exercises a delayed second finite spike and repeated self-heal; TESTING and the evidence record distinguish this v6 control from the prior v5 source-bound replay.
+
+The N2-04 branch was rebased onto actual integrated main `230da0e2`; its worklog and changelog cite the resulting implementation identity while preserving the earlier v5/v6 execution scopes.
+The N2-04 record links the separately committed sequential provenance controls and retains the earlier failed concurrent attempt as a distinct verification event.
+
+## Unreleased evidence audit — 2026-11-17
+
+A drift check of all current Unreleased entries found the merged N2-02 and
+N2-03 entries lacked the implementing PR Evidence Sources required by
+CHANGELOG_POLICY rule 2. Added PR #238 and PR #239 respectively; their existing
+test and ADR evidence remains. The independent N2-06 and N2-07 PR entries are
+corrected in their own branches. Historical release records are unchanged.
+
+## N2-06 finite Mix endpoint documentation audit — 2026-11-16
+
+Before editing live descriptions, the drift check found line anchors shifted by
+the proposed Mix-stage code; their symbol targets were re-derived and updated.
+The proposed focused engine regression is described in TESTING; the existing
+Multiband Enable output oracle now models exact Mix=1 Wet selection. The DSP
+algorithm and graph descriptions, ADR-0005 implementation note, current issue
+status and Unreleased changelog describe the same scoped endpoint behavior.
+Interior arithmetic, invalid-operand self-heal, H4 behavior and Test 25 remain
+separate. Historical audit files and measurements are unchanged.
+An initial hosted MSVC build exposed an undeduced friend-return test-helper
+error; the regression now uses the existing explicitly typed access pattern.
+The failed attempt remains recorded separately from new-head validation.
+
+## N2-06 Unreleased evidence — 2026-11-17
+
+The pre-edit audit found the Mix endpoint entry cited tests but omitted an
+implementing Evidence Source and verification marker. Added PR #244 and the
+existing automated verification status; no user-visible scope changed.
+
+## N2-06 wrapped endpoint review — 2026-11-17
+
+The existing wrapped lane checked execution, clock and finiteness but did not
+independently compare the terminal production Mix output. Added an actual x4
+one-band wet-twin comparison and a legacy-expression sensitivity premise;
+TESTING records the selected scope.
+
+
+## N2-06 hosted warning-gate correction — 2026-11-17
+
+Exact head `e7824d8c` exposed a new `-Wshadow` site in the added wrapped test
+under both Clang and GCC LTO. Renamed the test-local input variable without
+changing the oracle or warning baselines. TESTING records the portability and
+warning-gate context; the failed hosted attempt remains separate from new-head
+validation.
+
+## N2-06 oversampler selection audit - 2026-11-22 UTC
+
+TESTING records the direct factor check for both engines in the wrapped
+terminal Mix regression. Equal positive latency and wrap execution are
+checked separately from the actual JUCE oversampling factor.
+
+## N2-07 Drive endpoint documentation audit — 2026-11-16
+
+Before editing, the current Drive source, graph, accepted ADR, testing and
+coverage inventory were checked: the historical float blend can cancel its
+finite saturation result at blend 1, while the live algorithm reference did
+not describe that boundary. Inserting the focused correction also moved nine
+existing declared citation targets and eight signal-flow citations; their source
+lines and declarations were re-aimed together. A subsequent 39 source-line
+citations were incrementally re-anchored by the citation checker. Its self-test
+then exposed four additional declarations whose targets had moved; those were
+re-aimed to the same active dry-bank span as the document. DSP_ALGORITHMS, the graph, ADR-0003, TESTING, KNOWN_ISSUES
+and Unreleased now describe the finite endpoint and its independent regression.
+The documentation does not claim an audible impact or native-host acceptance.
+
+## N2-07 channel and Unreleased evidence audit — 2026-11-17
+
+The pre-edit review found the actual-engine Drive endpoint regression observed
+settled, terminal, wrapped and held results primarily on the left; separate
+right-channel observations now cover those boundaries. TESTING describes the
+injected held-fade premise. The Unreleased entry now cites PR #245 and its
+automated verification status, as required by CHANGELOG_POLICY rule 2.
+
+## N2-07 interior fixture audit - 2026-11-22 UTC
+
+The extreme interior inputs alone yielded identical bits for the historical
+expression and the reordered weighted sum. The fixture also uses smaller
+finite inputs and checks arithmetic and sensitivity independently on both
+channels. TESTING records the revised interior coverage.
+
+## State 150 scope payload fixture audit
+
+The [Windows scope trace](https://github.com/skyRolly/Anamorph/actions/runs/45087445600/job/137409173103)
+observed at 2026-11-23T00:13:34Z located the changed signaling NaN bit in the
+fixture input on optimized MSVC 19.52. TESTING records byte seeding and the
+new input assertion alongside the existing stereo round-trip assertion.
+
+## N2-06 combined-source documentation audit
+
+The 2026-11-23T12:08:11Z audit reconciled N2-06 with the integrated
+conditioned dry scrub and State 150 fixture. The issue register records the
+N2-04 integration and the finite Mix endpoint. The signal flow and self-heal
+references are anchored to the combined engine. TESTING and the Unreleased
+notes retain the separate corrections and their evidence.
+
+## N2-07 combined-source documentation audit
+
+The 2026-11-23T13:26:24Z audit reconciled the Drive endpoint with the integrated
+conditioned dry, Mix and State 150 corrections. Live signal-flow, recovery
+and Level Match references use the combined engine. TESTING retains the
+independent endpoint regressions and the injected held-envelope premise.
+The Unreleased entries retain their distinct implementing evidence.
+
+## N2-05 draft synchronization audit - 2026-11-30T17:36:00Z
+
+The pre-edit review found that the proposal described N2-04 integration as
+undecided although PR #243 is on main. The draft now identifies that integration
+and the separate N2-06 and N2-07 merges. The historical main-230 and combined
+engine experiments retain their own identities and limitations; they are not
+presented as tests of current main. The README Developer row already classifies
+Proposed ADR-0075. Conflict resolution retained that entry and the independent
+main documentation. ADR-0075 remains Proposed and chooses no recovery policy.

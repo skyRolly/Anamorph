@@ -1,5 +1,20 @@
 # TESTING.md
 
+## Drive finite endpoint (N2-07)
+
+`AnamorphTests --drive-endpoint` selects the same actual-engine regression as
+full DSP. A one-band full-wet case isolates Drive from Mix endpoint arithmetic;
+positive and negative extreme inputs on both channels are compared to an independent
+saturation reference. Right-channel terminal, wrapped and held-envelope observations
+independently exercise the separate production calls. A settled twin, copied smoother clocks and discriminating in-block
+terminal samples exercise the unwrapped ramp. A selected x4 wrap has nonzero
+latency, and a deliberately injected OS fade exercises the held-envelope path;
+that injection does not establish host reachability. The interior case compares
+each channel against the historical float expression and requires samples
+that distinguish it from the reordered weighted sum. Invalid-input self-heal
+and subsequent valid processing remain checked.
+This is headless numerical evidence, not a listening or native-DAW result.
+
 ## Raw bypass retention during wet self-heal (D-02, Test 59 extension)
 
 `AnamorphTests --bypass-selfheal-probe` selects the same Test 59 extension run by
@@ -548,6 +563,12 @@ production paths. `check-scope-snapshots.py --self-test` instruments an immutabl
 original-source fixture in temporary storage: original 3/3 contract failures,
 fixed 3/3 successes, removed-validation and missing-invalidation controls detected.
 Schedules execute on one thread, so the original control does not execute a C++ race.
+
+The State 150 payload fixture writes both channels from integer object
+representations and checks the input bits before publication. The accepted
+snapshot must match the same patterns, including both signs of signaling NaN.
+Optimized MSVC 19.52 quieted a float-constructed fixture value before the
+producer received it.
 
 State 150 also observes actual Vectorscope `repaint()` invalidations using a
 headless cached-image observer and the same scheduler called by visible ticks.
@@ -7892,3 +7913,37 @@ N2-04 correction present, at zero and actual x4 latency. The selected contract
 fails for the combined engine and naive Dry-only control, and passes for the
 reset-indication diagnostic. This is not a natural-reachability or complete
 recovery-policy claim; Proposed ADR-0075 describes its limits.
+
+## Conditioned dry self-heal history (N2-04, Test 59 extension)
+
+`AnamorphTests --n204-conditioned-history` runs the same focused checks as the
+full DSP suite. Two production engines compare the unaffected conditioned dry
+response through actual x2/x4/x8 modulation wrapping and through the latency
+stand-in; the test observes the output guard, actual wrapper state and later
+delay reads. Separate injected ring poison and actual non-finite input controls
+require invalid slots to be scrubbed while finite opposite-channel history and
+signed zero survive. A separate delayed second-spike control exercises repeated
+self-healing in both the latency stand-in and actual wrapped paths. The live
+allocation guard is armed around exceptional processing when supported. The [record](../../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md)
+separates the original-clear and unsafe-retention negative controls from
+provisional results, exact-source replay and hosted validation. It does not
+claim an H4 or N2-05 correction.
+
+## Finite Mix=1 Wet endpoint (N2-06)
+
+`AnamorphTests --mix-wet-endpoint` exercises actual engine output with an
+independently calculated Wet, historical interior arithmetic, a Mix ramp
+ending inside a block, the smoother clock and the extreme cancellation witness.
+Selected non-finite dry and Wet controls check that the existing final-output
+self-heal remains observable; a selected x4 stand-in and actual nonlinear x4
+wrap exercise the latency and smoother premises separately. The wrapped
+terminal comparison checks that the subject and the one-band H4 Wet twin each
+select a JUCE oversampler whose factor is 4. The Wet twin supplies the terminal
+output comparison and a legacy-expression sensitivity premise. The existing
+`--multiband-endpoints` oracle models the corrected Mix=1 boundary while still
+checking actual Match-on and Match-off Enable output. It does not independently
+verify the complete Level-Match algorithm. Existing Test 25 is unchanged.
+The test's private-state access uses explicitly typed friend declarations so
+the same regression compiles under MSVC as well as GCC and Clang. The wrapped
+comparison uses distinct local names so the GCC and Clang warning gates remain
+active without a baseline exception.

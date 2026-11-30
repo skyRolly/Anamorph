@@ -1022,7 +1022,7 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
             //     block N    : change the band count   -> duck opens, flag = false
             //     block N+1  : change the algorithm    -> pendingP retargeted
             // -- reached the silent bottom, adopted the new algorithm with
-            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1462) and skipped `haas/velvet/chorus.reset()`
+            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1471) and skipped `haas/velvet/chorus.reset()`
             // because the flag still described the FIRST change. The incoming
             // algorithm then started on the outgoing one's delay-line and LFO
             // state. Measured, 400 Hz through an 18 ms Haas line at 48 kHz:
@@ -1297,6 +1297,15 @@ void AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double r
     // gliding back to zero, so disengaging Drive fades out instead of stepping.
     if (driveActive || driveBlendSmooth.isSmoothing())
     {
+        // At exact blend=1, retain finite saturation rather than subtracting
+        // and re-adding the input. Invalid operands keep the original path
+        // so the existing final-output self-heal can still observe them.
+        const auto driveSample = [] (float input, float saturated, float blend) noexcept
+        {
+            if (juce::exactlyEqual (blend, 1.0f) && std::isfinite (input) && std::isfinite (saturated))
+                return saturated;
+            return input + blend * (saturated - input);
+        };
         // Smoothed tanh drive with PEAK-preserving makeup (1/tanh(g)): a
         // full-scale input still maps to full scale, so driving harder adds
         // saturation/density without dropping the level (feedback #23). The blend
@@ -1317,7 +1326,7 @@ void AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double r
                 for (int i = 0; i < n; ++i)
                 {
                     const float s = driveTanh (g * ch[i]) * c;
-                    ch[i] += blend * (s - ch[i]);
+                    ch[i] = driveSample (ch[i], s, blend);
                 }
         }
         else if (envStride <= 1)
@@ -1329,8 +1338,8 @@ void AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double r
                 const float c = 1.0f / driveTanh (g);
                 const float sl = driveTanh (g * L[i]) * c;
                 const float sr2 = driveTanh (g * R[i]) * c;
-                L[i] += blend * (sl  - L[i]);
-                R[i] += blend * (sr2 - R[i]);
+                L[i] = driveSample (L[i], sl, blend);
+                R[i] = driveSample (R[i], sr2, blend);
             }
         }
         else
@@ -1358,8 +1367,8 @@ void AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double r
                 --hold;
                 const float sl  = driveTanh (g * L[i]) * c;
                 const float sr2 = driveTanh (g * R[i]) * c;
-                L[i] += blend * (sl  - L[i]);
-                R[i] += blend * (sr2 - R[i]);
+                L[i] = driveSample (L[i], sl, blend);
+                R[i] = driveSample (R[i], sr2, blend);
             }
         }
     }
@@ -2016,6 +2025,16 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     float* adR = dryAlignDelayBuffer.getWritePointer (1);
     float* lrL = loudnessRefScratch.getWritePointer (0);
     float* lrR = loudnessRefScratch.getWritePointer (1);
+    // At exact Mix=1 the finite wet sample is the result; subtracting and
+    // re-adding the dry can cancel it. Preserve the original expression for
+    // every other coefficient and for invalid operands, so the existing final
+    // output self-heal still sees non-finite values.
+    const auto mixSample = [] (float dry, float wet, float m) noexcept
+    {
+        if (juce::exactlyEqual (m, 1.0f) && std::isfinite (dry) && std::isfinite (wet))
+            return wet;
+        return dry + m * (wet - dry);
+    };
     constexpr float kAlignMix = 0.05f;
 
     if (fullWetIdle)
@@ -2072,8 +2091,8 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
                 dryL = cleanL + ts * (alignL - cleanL);
                 dryR = cleanR + ts * (alignR - cleanR);
             }
-            L[i] = dryL + m * (L[i] - dryL);
-            R[i] = dryR + m * (R[i] - dryR);
+            L[i] = mixSample (dryL, L[i], m);
+            R[i] = mixSample (dryR, R[i], m);
         }
     }
     else
@@ -2109,8 +2128,8 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             dryL = cleanL + ts * (alignL - cleanL);
             dryR = cleanR + ts * (alignR - cleanR);
         }
-        L[i] = dryL + m * (L[i] - dryL);
-        R[i] = dryR + m * (R[i] - dryR);
+        L[i] = mixSample (dryL, L[i], m);
+        R[i] = mixSample (dryR, R[i], m);
     }
 
     // ======================== MONO MAKER (post-Mix) =========================
@@ -2312,12 +2331,22 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         haas.reset(); velvet.reset(); chorus.reset();
         if (os2) os2->reset(); if (os4) os4->reset(); if (os8) os8->reset();
         loudness.reset();
-        dryDelayBuffer.clear(); dryAlignDelayBuffer.clear();
+        // The conditioned dry ring is independent of a wet/output failure.
+        // Keep finite history, including the unaffected channel; a bad input may
+        // also have reached this ring, so scrub every non-finite slot before any
+        // later Mix read. The ring is fixed-size and this work replaces the
+        // existing bounded clear on the exceptional recovery path only.
+        for (int i = 0; i < ddSize; ++i)
+        {
+            if (! std::isfinite (ddL[i])) ddL[i] = 0.0f;
+            if (! std::isfinite (ddR[i])) ddR[i] = 0.0f;
+        }
+        dryAlignDelayBuffer.clear();
         // The oversampling latency stand-in is a delay line on the MAIN path and was
         // written further up this very block, so a non-finite sample is already
         // inside it and would be handed back `lat` samples later -- exactly the
-        // re-entry the conditioned dry rings above are cleared to prevent. Contents only, like
-        // them: the write index may keep advancing, since every read now returns 0.
+        // re-entry the aligned dry clear and conditioned-ring scrub prevent. Contents only:
+        // the write index may keep advancing, since every stand-in read now returns 0.
         osCompDelayBuffer.clear();
         // Raw bypass data is independent of this wet-path failure. A consuming
         // block already filled finite scratch, and every future ring read validates
