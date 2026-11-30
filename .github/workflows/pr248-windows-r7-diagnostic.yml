@@ -1,0 +1,60 @@
+name: PR 248 Windows citation diagnostic
+on:
+  push:
+    branches: [ 'codex/pr248-r7-windows-20261130' ]
+permissions:
+  contents: read
+jobs:
+  selftest:
+    strategy:
+      fail-fast: false
+      matrix:
+        newline: [lf, crlf]
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CHECKOUT_NEWLINE: ${{ matrix.newline }}
+      PYTHONUTF8: '0'
+      PYTHONCOERCECLOCALE: '0'
+      PYTHONIOENCODING: 'utf-8:strict'
+    steps:
+      - name: Select checkout newline
+        shell: pwsh
+        run: |
+          if ($env:CHECKOUT_NEWLINE -eq 'crlf') { git config --global core.autocrlf true }
+          else { git config --global core.autocrlf false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Measure source and encoding
+        shell: pwsh
+        run: |
+          git rev-parse HEAD HEAD^ HEAD^{tree}
+          git ls-tree HEAD scripts/check-citations.py scripts/test-citation-integrity.py
+          git --version
+          python --version
+          chcp
+          @'
+          import hashlib, locale, os, pathlib, subprocess, sys
+          print('platform', sys.platform, 'utf8_mode', sys.flags.utf8_mode, 'locale', locale.getencoding())
+          p = subprocess.Popen([sys.executable, '-c', 'import sys;print(sys.stdout.encoding, sys.stderr.encoding)'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+          encoding = p.stdout.encoding
+          streams = p.communicate()[0].strip()
+          print('implicit subprocess encoding', encoding, 'child streams', streams, 'exit', p.returncode)
+          if sys.flags.utf8_mode or encoding.lower() not in ('cp1252', 'windows-1252') or p.returncode:
+              raise SystemExit('expected measured CP1252 subprocess default')
+          for name in ('src/dsp/AnamorphEngine.cpp', 'docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md', 'scripts/check-citations.py', 'scripts/test-citation-integrity.py'):
+              data = pathlib.Path(name).read_bytes()
+              crlf = data.count(b'\r\n')
+              lone = data.count(b'\n') - crlf
+              print(name, 'CRLF', crlf, 'LF-only', lone, 'sha256', hashlib.sha256(data).hexdigest())
+              if os.environ['CHECKOUT_NEWLINE'] == 'crlf' and (not crlf or lone):
+                  raise SystemExit('expected CRLF checkout bytes')
+              if os.environ['CHECKOUT_NEWLINE'] == 'lf' and (crlf or not lone):
+                  raise SystemExit('expected LF checkout bytes')
+          '@ | Set-Content -Encoding ascii "$env:RUNNER_TEMP/citation-env-probe.py"
+          python "$env:RUNNER_TEMP/citation-env-probe.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run complete self-test with inner timing
+        shell: pwsh
+        run: |
+          python .github/windows-r7-diagnostic/timed-selftest.py scripts/check-citations.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
