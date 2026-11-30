@@ -6754,11 +6754,157 @@ full gate.
 
 **`check-citations.py` needs a base revision, and which one you pick changes the answer.** CI compares
 against the *previous push*; a local run against `origin/main` can differ, because a document whose
-citation *count* differs from the base falls back to ordinal pairing, which only judges base
-spellings still present verbatim — and a re-anchor changes the spelling. Run **both** before
+citation *count* differs from the base falls back to matching base spellings still present verbatim
+and reports re-spelled or removed anchors as unchecked. Run **both** before
 concluding the gate is green. If you re-anchor a citation deliberately, declare the pair in
 `DELIBERATE_REAIMS` in the **same change set**: the tool cannot tell a repair from a drift, so a fix
 landed on its own turns the gate red on the commit that fixed it.
+
+A reviewed change to the contents of an unchanged citation is a different
+case. `REVIEWED_CONTENT_TRANSITIONS` records a directed old-to-new review for
+one document, exact citation spelling, source path and ordered ranges. Each
+record names a full immutable base commit, a review rationale, and SHA-256
+fingerprints of all old and new cited logical lines. The base commit must
+contain the old fingerprint and that document's exact citation. The digest
+uses a versioned prefix, an anchor-type byte, and eight-byte length framing for
+the range count, each range's bounds and line count, and each UTF-8 line,
+including empty lines.
+CRLF, CR and LF are compared as logical newlines, as in the drift checker.
+Incomplete or out-of-range content has no valid fingerprint. An unchanged
+base commit is not required: another base with the same cited old content can
+match, while a later edit or a reversed transition cannot. Used, mismatched and
+inactive records are reported separately. This declaration does not approve a
+PR, create a re-aim, or replace gloss and versioned-line guards. The checker
+does not create declarations; review of the exact content transition remains
+separate from automated mapping.
+The record fields are `document`, `citation`, `source`, `anchors`,
+`base_revision`, `old_sha256`, `new_sha256` and `rationale`; anchors are
+ordered `(start, end)` pairs, with `None` for a single line. The
+`cited_content_sha256` helper computes candidate fingerprints from decoded
+logical lines and parsed anchors; it does not install a declaration.
+Provenance commit and document reads disable Git replacement objects. Before
+using a record, the compared base's cited source and document are also checked
+against their unreplaced Git objects. Other comparisons retain the caller's Git
+view. A missing, substituted or unreadable provenance object is not an approval.
+For a reviewed claim still present in the working document, the baseline's
+ordered same-source citations must agree with the unreplaced document. This
+also detects a replacement that hides the claim before ordinary pairing.
+Each retained reviewed spelling is also checked against the unreplaced source
+before ordinal pairing, including when current citations have been reordered.
+An incomplete comparison range is reported separately from a missing source,
+document or claim and from a genuine difference between Git views. Missing
+fingerprints never establish equality or authorize a transition; Git and text
+decoding errors still fail. The same diagnosis applies to paired citations and
+to unchanged spellings in the count-mismatch path. The disposable CLI controls
+also preserve the affected document and source bytes on each failure.
+The paired, added and removed citation controls use independent temporary Git
+repositories and two bounded workers. Each repository owns its index and
+replacement refs. Completion-driven scheduling advances each repository in
+case order without waiting for unrelated repositories. The driver checks every
+task and both CLI modes execute once, replacement refs are cleared, and source
+and document bytes remain intact. Event controls cover the two-worker and
+per-repository bounds, progress past an unrelated slow task, and propagation of
+worker failures and timeouts.
+An independent fail-fast control keeps a third repository queued while two
+workers are active. It observes the first failure at the scheduler's future,
+then lets the other worker finish successfully. No queued or later-case work
+may be submitted after that observation. The simultaneous-failure control
+remains separate and verifies that both exceptions are reported.
+The repair mapper rejects an incomplete baseline range before applying a line
+offset, while a complete unchanged neighbor may still move. A new document
+without reviewed records is decoded strictly but has no citation-drift baseline;
+its citations are not parsed by the drift comparison. New documents with
+reviewed records still reach the reviewed-baseline checks.
+The CLI resolves a symbolic base to its Git object once, before comparison, so
+repair and its final read-only verification use the same baseline even if the
+branch moves during the run. The moving-base control verifies the resulting
+repair against the original object and repeats the repair for idempotence.
+The incomplete-range, moving-base, new-reviewed-document and reordered-claim
+fixtures run in separate parent directories with at most two workers. Their
+start and completion identities are checked, and worker failures are propagated.
+Each fixture clones a common immutable seed into its own Git directory; selected
+source bytes are compared with the seed. Clone setup and fixture commits are
+serialized, while the independent citation CLI checks can run concurrently.
+All real CLI assertions still run; the integrity timeout is unchanged.
+
+ADR-0006 opts into symbol-level gloss checks for the Mono Maker and Band Solo call sites.
+The citation self-test requires both recognized claims and exercises wrong targets, an absent
+symbol and a same-path addition. The gloss check verifies the named source text; stage order
+still requires source review and the corresponding DSP tests.
+
+The self-test also creates a temporary local Git baseline from the tracked source targets and
+opted-in documents, then runs the actual `--check` CLI on a clean fixture and on each invalid
+ADR-0006 symbol gloss. It checks the exit status and named diagnostic, so disconnecting the
+CLI verifier fails even while helper tests still pass. The Mono Maker enable fixture accepts
+whitespace variations and requires exactly one matching source condition.
+Temporary checker copies replace only the parsed reviewed-content assignment
+with fixture-owned records; the normal CLI still validates the shipped table.
+An unsanitized synthetic entry must fail the real CLI, while the isolated copy
+must pass. This keeps future reviewed entries out of unrelated temporary Git
+histories without weakening checks of the live declarations.
+The temporary live-table checker is read relative to its fixture repository,
+so native path spellings do not change the selected-file safety boundary.
+
+Git process results are captured as bytes. Successful repository text is decoded as strict
+UTF-8 with universal newline handling; unknown diagnostic bytes are escaped separately, so
+they cannot hide a Git failure or a missing baseline document. NUL-delimited Git paths retain
+Unicode names without relying on quoted path spellings. The temporary baseline includes UTF-8
+source and documentation, its diff includes UTF-8, and file enumeration includes a synthetic
+UTF-8 filename. The self-test runs the CLI with both its ambient environment and a measured
+non-UTF-8 subprocess default. Its forced fallback alters only implicit text-mode subprocesses
+inside the test child; explicitly encoded and binary captures remain unchanged. The actual
+fallback was exercised on Python 3.10 and 3.12, with UTF-8 child output. Four combinations of
+the existing backtick and
+double-quote gloss forms, permitted spacing, and an earlier repeated claim each run a clean
+CLI check and independent invalid-symbol checks. Mutations select the parsed citation and
+gloss span; unrelated parentheticals cannot redirect them. The source-text gloss check is
+still separate from verification of DSP stage ordering.
+The Git controls exercise localized stderr, failed existence and diff queries, malformed
+payloads and working documents, Unicode path identity and a later drifted document through the
+real CLI. A new document has no drift baseline, but its text must still be valid UTF-8.
+Restoring shared text-mode capture must fail these controls, even when the underlying Git
+output is valid.
+For source files containing lone CR line endings, the checker maps normalized lines using
+Git's no-index diff; ordinary LF and CRLF sources keep the existing repository diff path.
+The CLI fixture checks drift, repair and a clean recheck, and rejects failed or malformed
+normalized diff results. A lone-CR document keeps its text and unrelated citations.
+The normalized-diff self-tests also isolate inherited and repository-local Git
+configuration in disposable subprocesses. Their controls prove the injected
+configuration would fail Git before checking that isolation preserves the map.
+The temporary directory control also nests that directory under a repository
+with invalid local Git settings and a path-list separator in its name. A private
+Git directory prevents parent-repository discovery without parsing that name as a list.
+The fixture itself also contains a path-list separator; its relative Python hook
+path keeps the child controls active without splitting the directory name.
+Ordinary checker invocations retain their own Git environment and working directory.
+
+The path and repair integrity driver runs from the citation self-test in disposable Git
+repositories. It filters NUL-delimited path bytes before decoding selected UTF-8 paths,
+keeps native temporary paths separate, and exercises literal baseline lookup under inherited
+pathspec modes. A Windows-valid bracket filename is tested on every platform; POSIX adds
+filenames containing `*` and `?`. The fixture selection is checked without claiming native
+Windows execution. State-consistency fixtures seed and compare explicit bytes so platform
+newline conversion cannot change their input oracle. Missing new working copies are
+distinguished from missing baseline files.
+The native-path control independently observes bytes passed to Git and checks the
+returned canonical directory by filesystem identity; an external symlink spelling
+of the temporary root is exercised separately from links inside the selected tree.
+Gloss repair controls explicitly seed both LF and CRLF source and document bytes,
+find the unique logical call line, and compare the resulting document bytes.
+The driver has a bounded 15-minute window on Windows for its subprocess-heavy
+matrix; the window is five minutes elsewhere. A timeout still fails the self-test.
+Selected paths must be regular files with no linked parent; out-of-scope paths are not read.
+The self-test fixture copies source files through the same check. This protects a static
+working tree, not against concurrent path replacement.
+
+Repair applies citation-number edits to the original UTF-8 bytes, preserving newline spelling
+and unrelated content. Logical no-index diff records are separately terminated for mapping;
+range repairs require unchanged, contiguous source lines. After a tracked source rewrite its
+map is rebuilt, glosses are checked again, and a successful `--fix` requires a fresh read-only
+`--check` against the same base. A repair that invalidates a declared re-aim exits nonzero.
+The earlier lone-CR fixture compared normalized text and did
+not prove byte preservation. The integrity driver compares bytes directly and tests the CLI
+postcondition, linked paths, pathspec modes, invalid path bytes and moved glosses.
 
 **A dependency bump has TWO ways to fail this gate, and they mean opposite things.** A line whose
 content changes on its own schedule — `CMakeLists.txt:14`, and the JUCE pin at `:67`, `:70` and
