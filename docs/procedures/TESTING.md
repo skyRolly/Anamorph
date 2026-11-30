@@ -6822,6 +6822,9 @@ repair against the original object and repeats the repair for idempotence.
 The incomplete-range, moving-base, new-reviewed-document and reordered-claim
 fixtures run in separate parent directories with at most two workers. Their
 start and completion identities are checked, and worker failures are propagated.
+Each fixture clones a common immutable seed into its own Git directory; selected
+source bytes are compared with the seed. Clone setup and fixture commits are
+serialized, while the independent citation CLI checks can run concurrently.
 All real CLI assertions still run; the integrity timeout is unchanged.
 
 ADR-0006 opts into symbol-level gloss checks for the Mono Maker and Band Solo call sites.
