@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <limits>
 #include <vector>
 
@@ -112,7 +113,8 @@ inline void test()
         frozen.processBlock (left.data(), right.data(), (int) left.size());
         const auto matches = [amount] (const std::vector<float>& signal, int wetFrame)
         {
-            if (signal[0] != 0.25f * (1.0f - amount))
+            const float direct = 0.25f * (1.0f - amount);
+            if (std::memcmp (signal.data(), &direct, sizeof direct) != 0)
                 return false;
 
             double error = 0.0;
