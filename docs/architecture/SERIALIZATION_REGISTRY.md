@@ -110,8 +110,8 @@ a removed factory id, a deleted or moved user preset — ticks **nothing**; it n
 same-named preset. Source: src/PresetManager.h:56-78 (`Selection`), :78-94 (`SelectionFields`,
 `encodeSelection` / `decodeSelection`);
 src/PresetManager.cpp:1336-1389 (`encodeSelection` / `decodeSelection`);
-src/PluginProcessor.cpp:2338-2443 (`writeSelection`/`readSelection`), :585 (root write),
-:594 / :598 (per-slot write), :638 (root read), :680 (per-slot read).
+src/PluginProcessor.cpp:2431-2447 (`writeSelection`/`readSelection`), :2798 (root write),
+:2827 / :2831 (per-slot write), :2989 (root read), :3075 (per-slot read).
 
 ## `ANAMORPH` child (APVTS)
 

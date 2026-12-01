@@ -32,6 +32,12 @@ hosts. AAX 2.10 is bundled upstream, but is not a product format. JUCE's SPDX pa
 change the AAX SDK from 2.9 to 2.10; no other package was added or removed in the normalized
 9.0.5/9.0.6 inventory comparison. Licensing and compiled-component checks remain required.
 
+JUCE 9.0.6 also changes synthetic mouse moves to use the live raw pointer position when not
+dragging, retaining the previous state while dragging. The historical tooltip investigation in
+`src/PluginEditor.h` described 9.0.5 behavior; the existing live-hit-test guard remains in place.
+Test stationary and moving pointers, drag, tooltips and menu shields in native hosts before
+deciding whether the changed upstream behavior affects the product.
+
 ## Required evidence and rollback
 
 The full existing CI matrix, DSP and state suites, old/new engine comparison, pluginval at the
