@@ -1,0 +1,157 @@
+{
+  "host": "Spotify Pedalboard 0.9.22",
+  "bundle_path": "/workspace/Anamorph/build/chorus-fusion/clang-release/Anamorph_artefacts/Release/VST3/Anamorph.vst3",
+  "files_sha256": {
+    "Contents/Resources/moduleinfo.json": "bec2b3dbf01b47298f61d4316159883a7612da1d1f8cf8803aa5da43c0bed7ce",
+    "Contents/x86_64-linux/Anamorph.so": "29b2b13e4d6f2dcabf13c37c5719f282fb9948e8834ab0281696c76fe701988a"
+  },
+  "runs_with_normalized_params": {
+    "vst3-a000-m100": {
+      "widen_algorithm": 0.6666666865348816,
+      "amount": 0.0,
+      "chorus_rate": 0.38321536779403687,
+      "chorus_depth": 0.5,
+      "advanced_mode": 1.0,
+      "mix": 1.0,
+      "multiband_enable": 0.0,
+      "width": 0.5,
+      "m_s_mode": 0.0
+    },
+    "vst3-a025-m100": {
+      "widen_algorithm": 0.6666666865348816,
+      "amount": 0.25,
+      "chorus_rate": 0.38321536779403687,
+      "chorus_depth": 0.5,
+      "advanced_mode": 1.0,
+      "mix": 1.0,
+      "multiband_enable": 0.0,
+      "width": 0.5,
+      "m_s_mode": 0.0
+    },
+    "vst3-a050-m100": {
+      "widen_algorithm": 0.6666666865348816,
+      "amount": 0.5,
+      "chorus_rate": 0.38321536779403687,
+      "chorus_depth": 0.5,
+      "advanced_mode": 1.0,
+      "mix": 1.0,
+      "multiband_enable": 0.0,
+      "width": 0.5,
+      "m_s_mode": 0.0
+    },
+    "vst3-a075-m100": {
+      "widen_algorithm": 0.6666666865348816,
+      "amount": 0.75,
+      "chorus_rate": 0.38321536779403687,
+      "chorus_depth": 0.5,
+      "advanced_mode": 1.0,
+      "mix": 1.0,
+      "multiband_enable": 0.0,
+      "width": 0.5,
+      "m_s_mode": 0.0
+    },
+    "vst3-a100-m100": {
+      "widen_algorithm": 0.6666666865348816,
+      "amount": 1.0,
+      "chorus_rate": 0.38321536779403687,
+      "chorus_depth": 0.5,
+      "advanced_mode": 1.0,
+      "mix": 1.0,
+      "multiband_enable": 0.0,
+      "width": 0.5,
+      "m_s_mode": 0.0
+    },
+    "vst3-a100-m000": {
+      "widen_algorithm": 0.6666666865348816,
+      "amount": 1.0,
+      "chorus_rate": 0.38321536779403687,
+      "chorus_depth": 0.5,
+      "advanced_mode": 1.0,
+      "mix": 0.0,
+      "multiband_enable": 0.0,
+      "width": 0.5,
+      "m_s_mode": 0.0
+    },
+    "vst3-a100-m050": {
+      "widen_algorithm": 0.6666666865348816,
+      "amount": 1.0,
+      "chorus_rate": 0.38321536779403687,
+      "chorus_depth": 0.5,
+      "advanced_mode": 1.0,
+      "mix": 0.5,
+      "multiband_enable": 0.0,
+      "width": 0.5,
+      "m_s_mode": 0.0
+    },
+    "vst3-wide": {
+      "widen_algorithm": 0.6666666865348816,
+      "amount": 0.5,
+      "chorus_rate": 0.38321536779403687,
+      "chorus_depth": 0.5,
+      "advanced_mode": 1.0,
+      "mix": 1.0,
+      "multiband_enable": 0.0,
+      "width": 0.7749999761581421,
+      "m_s_mode": 0.0
+    },
+    "vst3-multiband-mix": {
+      "widen_algorithm": 0.6666666865348816,
+      "amount": 0.5,
+      "chorus_rate": 0.38321536779403687,
+      "chorus_depth": 0.5,
+      "advanced_mode": 1.0,
+      "mix": 0.5,
+      "multiband_enable": 1.0,
+      "width": 0.5,
+      "m_s_mode": 0.0
+    },
+    "vst3-stereo": {
+      "widen_algorithm": 0.6666666865348816,
+      "amount": 0.5,
+      "chorus_rate": 0.38321536779403687,
+      "chorus_depth": 0.5,
+      "advanced_mode": 1.0,
+      "mix": 1.0,
+      "multiband_enable": 0.0,
+      "width": 0.5,
+      "m_s_mode": 0.0
+    },
+    "vst3-ms-stereo": {
+      "widen_algorithm": 0.6666666865348816,
+      "amount": 0.5,
+      "chorus_rate": 0.38321536779403687,
+      "chorus_depth": 0.5,
+      "advanced_mode": 1.0,
+      "mix": 1.0,
+      "multiband_enable": 0.0,
+      "width": 0.5,
+      "m_s_mode": 1.0
+    }
+  },
+  "production_audition": {
+    "percussion": {
+      "raw_sha256": "41f179d0ec4dc5f492a0c6699651e6f22e5896071a0f15c98f99cee8f781cf47",
+      "peak_delta_from_offline_baseline": 0.2420932228873916,
+      "rms_residual_db_vs_offline_baseline": -10.824969991953514,
+      "level_gain_before_common_headroom_db": 0.013808385567226687
+    },
+    "keys-pluck": {
+      "raw_sha256": "19cc909cef8028c14b76d7e953f0100952ced117598e980844cdd64bb6838a8f",
+      "peak_delta_from_offline_baseline": 0.017940208167201432,
+      "rms_residual_db_vs_offline_baseline": -33.644302751270246,
+      "level_gain_before_common_headroom_db": 0.004271417854291342
+    },
+    "voice-like": {
+      "raw_sha256": "2f26b63fdfdcc6c760259f54694e1ed8bce305f8e220741d7401f47fb7965e2f",
+      "peak_delta_from_offline_baseline": 0.03200570268934794,
+      "rms_residual_db_vs_offline_baseline": -27.152288579311534,
+      "level_gain_before_common_headroom_db": 0.004538503217936203
+    },
+    "stereo-pad": {
+      "raw_sha256": "30cdc190a27f56fd38cc33c396450d3acec4d59e885d4a0241a3ce40f4028bc8",
+      "peak_delta_from_offline_baseline": 0.007335162743513986,
+      "rms_residual_db_vs_offline_baseline": -31.285855216956108,
+      "level_gain_before_common_headroom_db": 0.0001938773067150744
+    }
+  }
+}

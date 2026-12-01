@@ -235,4 +235,11 @@ The [independent H4 recovery follow-up](https://github.com/skyRolly/Anamorph/blo
 
 [ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) is a Proposed developer decision for the JUCE upgrade. It does not supersede the Accepted pin decision without human Architecture Review.
 
+The [Chorus temporal fusion investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md)
+and its [replay evidence](../worklogs/chorus-temporal-fusion/README.md) and
+[literature register](../worklogs/chorus-temporal-fusion/LITERATURE.md) are developer
+worklog records. [ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+is Proposed and covers the owner-authorized nonshipping auditions. Use the
+measured branch results for the scope of implementation and validation evidence.
+
 The [N2-04 conditioned-history record](../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md) is supporting implementation and regression evidence. N2-04 was integrated through PR #243; its earlier provisional results do not establish release acceptance.

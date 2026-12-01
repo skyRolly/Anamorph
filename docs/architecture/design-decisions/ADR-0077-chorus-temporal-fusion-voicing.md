@@ -1,0 +1,131 @@
+# ADR-0077 — Chorus temporal fusion voicing
+
+**Status:** Proposed — parallel nonshipping auditions authorized, final selection pending
+**Date:** 2026-12-01 UTC
+**Investigated baseline:** `07169286357dee133e6e313cc4af9278047341fd`
+
+## Context
+
+Conventional Chorus uses one 14 ms-centred modulated tap per channel, quadrature,
+and a linear local Amount blend. At intermediate Amount a broadband direct
+onset and one delayed onset per channel can retain comparable strength.
+The layout is present in the first searchable Chorus source. The owner reports
+that these arrivals can be heard as separate copies. [Investigation and data](../../../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md)
+
+## Problem
+
+Shorten the separation between direct and delayed attacks while preserving useful
+movement and stereo width. Keep the current Amount-zero identity and history,
+Mix-zero dry null, factor-only OS latency, transition and reset contracts.
+Current documentation leaves a Mid preservation conflict between the DSP Policy
+wording and the conventional Chorus signal. A voicing trial alone cannot resolve
+that scope. [DSP Policy](../../policies/DSP_POLICY.md)
+
+## Historical owner decision and implementation boundary — 2026-12-01 UTC
+
+The owner selected **9 ms** for conventional Chorus. The selected source
+change is `14.0f` to `9.0f` in the conventional arm of `baseMs`. With the
+existing excursion, the nominal range would be 5.5–12.5 ms at default Depth and
+3–15 ms at maximum Depth. The controlled comparison found earlier wet attacks
+at the same gain and nominal modulation trajectory. The selection closes the
+8/9/14 ms comparison. Level 5 listening for the selected retune is Pending.
+
+**Production implementation is blocked on audible compatibility.** The
+owner's implementation authorization is conditional on the existing policy.
+With a global constant change, the same previously saved Chorus settings
+would render different wet timing and coloration. The owner has reserved
+authorization for any legacy behavior or migration. The current policy
+requires a legacy-playback plan, human Architecture Review and a passing
+release checklist for an exception, in addition to the ADR. The existing
+Chorus Mid-preservation discrepancy remains open for separate review.
+[Compatibility policy](../../policies/COMPATIBILITY_POLICY.md#the-only-exception) · [Current checklist disposition](../../procedures/RELEASE_COMPATIBILITY_CHECKLIST.md#adr-0077-pre-implementation-compatibility-review--2026-12-01-utc)
+
+## Revised owner decision — parallel experimental audition
+
+Build two independent, nonshipping candidates from the same 14 ms source.
+The owner will audition both and choose a final voicing. This decision
+supersedes the earlier 9 ms selection as the final choice. The historical
+compatibility hard stop still applies to production integration.
+
+| Candidate | Branch | Nominal centre | Nominal range at maximum Depth |
+|---|---|---:|---:|
+| A | `experiment/chorus-centre-9ms` | 9 ms | 3–15 ms |
+| B | `experiment/chorus-centre-8ms` | 8 ms | 2–14 ms |
+
+The branches share the investigation and use the same pinned JUCE source
+and build settings. Their DSP difference is the conventional arm of
+`baseMs` in `ChorusEngine.cpp`. The existing wet blend, LFO, excursion,
+interpolation and oversampling behavior carry into both candidates.
+The branch results will record the common commit, Draft PRs, build and
+test provenance, actual measurements, and replay materials.
+
+Previously saved Chorus sessions, factory and user presets, automation and
+A/B slots can render differently under either candidate. Production audible
+compatibility, the human Architecture Review, the Release Compatibility
+Checklist, final owner selection and Level 5 listening remain pending.
+The Mid-preservation discrepancy and high-rate LFO clock issue remain tracked
+separately. This uncommitted Chorus record previously used ADR-0076. The
+current main already assigns that number to the JUCE upgrade, so the single
+Chorus decision uses the next number.
+
+## Options considered during the investigation
+
+- Keep 14 ms and retain existing session sound. Gather owner material to
+  establish product severity.
+- Audition a shorter fixed conventional centre with original gains and excursion.
+  Use 9 ms first and 8 ms as a challenger, with 14 ms as a blind control.
+- Use a dynamic centre or Rate-dependent Depth map. Adds new target and pitch
+  velocity requirements. The naive centre glide reverses read motion in one
+  measured automation model.
+- Shape only the delayed signal. Potential complement with audible tonal and
+  width trade-offs, especially at full Amount.
+- Consider an anchored Amount endpoint, more voices, Mid-preserving injection,
+  White Chorus or relative-time alignment. Each asks a larger control, routing,
+  feedback or latency question before addressing the measured onset gap.
+
+## Original audition proposal
+
+Use the fixed-centre comparison as the first owner audition and retain 9 ms as
+the leading test candidate. Make the audition decision before selecting a
+production constant. At 9 ms the documented excursion remains in the
+3–15 ms range and the steady pitch modulation and nominal wet-channel
+separation are unchanged. Compare 8 and 14 ms at the same settings and at
+matched broadband level and Side/Mid, with additional listening checks on
+transient clarity, perceived width, coloration and modulation strength.
+
+If the owner selects a production change, constrain its first candidate to the
+conventional centre expression and route it through the Architecture Review Gate
+and Release Compatibility Checklist. Retain the existing Depth law, phase,
+interpolation, wet smoothing, history, signal ordering and oversampling
+ownership for that comparison. Confirm the applicable Mid policy with the owner
+first. Compatibility requires a separate documented choice that preserves the
+render of previously shipped sessions or meets a formally reviewed exception.
+No new parameter, migration, legacy mode, implementation or merge is authorized
+by this Proposed record. [Architecture gate](../../policies/ARCHITECTURE_REVIEW_GATE.md) · [Compatibility policy](../../policies/COMPATIBILITY_POLICY.md)
+
+## Consequences
+
+At partial Amount, delayed arrivals would move earlier with the same
+feedforward gain. Spectral spacing changes, so musical fusion and a desirable
+amount of flanger-like coloration still need Level 5. Existing Chorus
+presets, A/B states and automation can sound different even when serialized
+values are identical. Review scope includes the factory Vocal Air and Tape
+Chorus voices. Keeping the 14 ms production voice is the compatible fallback
+until the owner resolves those contracts. Subsequent revisions would separately
+consider static wet shaping and a bounded Rate/Depth map only if the audition
+supports them. The unaffected algorithms require direct, same-toolchain
+bit-equivalence controls.
+
+## Related code
+
+- `src/dsp/ChorusEngine.cpp` — fixed conventional centre, fractional read, voice split and blend.
+- `src/dsp/ChorusEngine.h` — parameter and snap contract, shared voice state.
+- `src/dsp/AnamorphEngine.cpp` and `src/PluginProcessor.cpp` — oversampling, dry alignment, host entry and reset.
+- `src/PluginParameters.cpp`, `src/PresetManager.cpp` — stored control interpretation and affected factory voicings.
+- Accepted ADR-0003/0004/0005/0006 preserve the graph and dry path. ADR-0034/0035 govern reported latency and OS transitions. ADR-0057 and ADR-0067 govern completed transitions and finite snapshots.
+
+## Evidence and confidence
+
+- **Verified:** Immutable leaf, engine, processor and independently hosted VST3 captures show the steady intermediate-Amount onset groups. Historical leaf captures establish the original mechanism. [Baseline evidence](../../../worklogs/chorus-temporal-fusion/README.md)
+- **Partially Verified:** At A=.5, default Depth and Rate, frozen candidate 9 ms reduces median energy spread from 7.04 to 4.68 ms and mean energy after 12 ms from 28.55% to 8.24%. On the five modeled stimuli default K-weighted Side/Mid changes by less than 1 dB. The data are controlled offline estimates of the production retune. [Candidate timing](../../../worklogs/chorus-temporal-fusion/candidate-pulses.csv) · [Level and width](../../../worklogs/chorus-temporal-fusion/candidate-audio.csv)
+- **Unverified:** Consistent fusion, listening preference, native cost bounds and an approved legacy playback route. No listening or architecture acceptance follows from numerical results.

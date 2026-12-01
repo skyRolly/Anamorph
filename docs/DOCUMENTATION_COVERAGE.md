@@ -10,6 +10,29 @@ Added the required ADR review fields and dependency compliance-log entry.
 Scoped attribution claims to their verified 9.0.5 build and identified the tested CI head;
 the 9.0.6 per-object audit and final-head CI remain open.
 
+## ADR-0077 parallel nonshipping Chorus candidates
+
+The decision index and release compatibility checklist record the revised
+owner authorization. The earlier 9 ms selection and production hard stop
+remain in the investigation history. ADR-0077 uses the next available number
+on current main. The JUCE upgrade retains ADR-0076.
+[Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+
+## ADR-0077 historical owner selection and compatibility hard stop — 2026-12-01 UTC
+
+The investigation records the earlier owner selection of 9 ms and the
+compatibility hard stop. The investigation now records the current source, the nominal retune
+ranges and the eight-item pre-implementation checklist disposition. The
+release checklist links to that disposition. Production behavior still
+matches the investigation baseline. Level 5 remains Pending.
+[ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Investigation checkpoint](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md#owner-selection-and-implementation-checkpoint--2026-12-01-utc)
+
+## Chorus temporal fusion investigation — 2026-12-01 UTC
+
+- Developer worklog, literature and executable evidence registered in the Repository Map, Source of Truth and README. [Investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [Literature register](../worklogs/chorus-temporal-fusion/LITERATURE.md) · [Replay package](../worklogs/chorus-temporal-fusion/README.md)
+- Proposed ADR-0077 is registered in the decision index. KI-038 and KI-039 record original delayed-attack behavior and the separate high-working-rate LFO clock witness. The worklog records Mid policy and descriptive drift for owner review.
+- The offline probes are supporting developer records outside the production test targets. No production, registry, signal flow, latency or state change triggers a descriptive behavior update. Level 5, implementation approval and compatibility strategy remain pending.
+
 ## ADR-0073 owner approval recording — 2026-11-09 (Asia/Shanghai)
 
 Recorded the owner's explicit acceptance and cleared Architecture Review Gate in

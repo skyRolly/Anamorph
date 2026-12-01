@@ -1,5 +1,18 @@
 # KNOWN_ISSUES.md
 
+**KI-038 — Conventional Chorus exposes delayed attack groups at intermediate Amount.**
+At neutral Mix=100%, the 14 ms centre and linear Amount blend leave distinct direct
+and delayed arrivals, especially around 50%. The topology is present in the
+earliest implementation. Source and waveform evidence are Verified. Owner
+listening for any candidate remains pending. [Investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md)
+
+**KI-039 — Chorus LFO period is sensitive to float rounding at high working rates.**
+At the 1.536 MHz working-rate equivalent of 192 kHz with 8× OS, a leaf probe
+measured about 0.484 Hz over its observation window for 0.5 Hz set Rate. The
+carried float phase and double per-block recurrence also differ slightly at
+some block boundaries. Subjective severity and Dimensional scope are pending.
+[Clock analysis and controls](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md#pitch-continuity-and-automation)
+
 KI-034 is resolved through #209 at `0d395366`; see INC-023.
 KI-033 is resolved on main through #208 at `a78b733`; see INC-022 in
 [POSTMORTEMS.md](POSTMORTEMS.md). The unchanged draft retains the old callbacks.
