@@ -6,6 +6,7 @@ Proposed ADR-0076 is registered in ADR_INDEX and classified in the repository ma
 source-of-truth guide and README. BUILD, CI_CD, TESTING and DEPENDENCY_POLICY describe
 the candidate pin and cache migration; native acceptance and human Architecture Review
 remain pending. Existing codec, identity and compatibility contracts remain in force.
+Added the required ADR review fields and dependency compliance-log entry.
 
 ## ADR-0073 owner approval recording — 2026-11-09 (Asia/Shanghai)
 
