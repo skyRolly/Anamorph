@@ -198,6 +198,8 @@ The full technical documentation lives in **[`docs/`](docs/)**:
 
 The documentation falls into **four classes**, kept deliberately separate:
 
+Proposed [ADR-0076](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) is developer documentation; it awaits human Architecture Review.
+
 [Accepted ADR-0073](docs/architecture/design-decisions/ADR-0073-linux-ci-environments.md)
 records the owner-approved Linux shipping/TSan environment decision; the Architecture Review Gate is approved and cleared.
 

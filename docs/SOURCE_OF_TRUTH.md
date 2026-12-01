@@ -233,4 +233,6 @@ The [independent H4 recovery follow-up](https://github.com/skyRolly/Anamorph/blo
 
 [ADR-0075](architecture/design-decisions/ADR-0075-mix-zero-recovery-ownership.md) is a Proposed N2-05 recovery decision. Its diagnostic evidence does not change Accepted ADR-0009 or authorize a production detection boundary.
 
+[ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) is a Proposed developer decision for the JUCE upgrade. It does not supersede the Accepted pin decision without human Architecture Review.
+
 The [N2-04 conditioned-history record](../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md) is supporting implementation and regression evidence. N2-04 was integrated through PR #243; its earlier provisional results do not establish release acceptance.

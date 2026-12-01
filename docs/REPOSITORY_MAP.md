@@ -3,6 +3,9 @@
 Directory and file map with per-component responsibilities. Architecture rationale is in
 `docs/architecture/ARCHITECTURE.md`.
 
+`docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md` records the
+Proposed JUCE upgrade; human Architecture Review and acceptance remain pending.
+
 Developer decision record: [Accepted ADR-0073](architecture/design-decisions/ADR-0073-linux-ci-environments.md)
 records PR #231's measured Linux shipping/TSan runner correction, owner approval and verified CI evidence.
 
