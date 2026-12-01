@@ -123,7 +123,7 @@ identities and original/P1 human attestations with their scope. The earlier
   Below that floor the failure is an illegal-instruction fault inside the host (`SIGILL`;
   `STATUS_ILLEGAL_INSTRUCTION` on Windows). Only Apple Silicon carries no ISA floor.
   `docs/policies/COMPATIBILITY_POLICY.md`.
-- **CMake ≥ 3.22**, a **C++23** compiler, **Ninja** (recommended). **JUCE 9.0.5** is fetched
+- **CMake ≥ 3.22**, a **C++23** compiler, **Ninja** (recommended). **JUCE 9.0.6** is fetched
   automatically (pinned to an immutable commit via CMake `FetchContent`) or pointed at a local
   checkout.
 - Linux build deps install via `scripts/setup-linux.sh`. See `docs/procedures/BUILD.md`.
@@ -176,9 +176,11 @@ only the nonlinear stages. Full detail: `docs/architecture/`.
 
 ## Documentation
 
+The 9.0.6 candidate is recorded in [proposed ADR-0076](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md); human Architecture Review and native/Level-5 acceptance are pending.
+
 The [JUCE 9.0.5 review packet](worklogs/JUCE905_UPGRADE_REVIEW.md) supports
 [Accepted ADR-0071](docs/architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md).
-It is developer investigation evidence; the configured dependency is 9.0.5 under explicit owner Architecture Review approval; Level-5 listening and native/manual acceptance are now **PASS — owner-attested for 9.0.5**,
+It is developer investigation evidence; the historical 9.0.5 dependency had explicit owner Architecture Review approval; Level-5 listening and native/manual acceptance are now **PASS — owner-attested for 9.0.5**,
 recorded 2026-11-04 (Asia/Shanghai). Exact tested payload/environment details were not supplied.
 PR #213 is merged; no release is authorized.
 

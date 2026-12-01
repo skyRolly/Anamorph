@@ -1,5 +1,7 @@
 # HANDOVER.md
 
+**JUCE 9.0.6 candidate:** [proposed ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+
 **0.10.1 unpublished draft — 2026-11-07 UTC:** annotated tag `0.10.1` points to
 `8a0bdbc0e1beb48988fe73e0aca193c2d8d1d18c`; [Release 437502618](https://github.com/skyRolly/Anamorph/releases/tag/untagged-83cae18fbcf2649340f4)
 is a draft with eleven independently verified assets. [Release workflow 42361592620](https://github.com/skyRolly/Anamorph/actions/runs/42361592620)
@@ -433,7 +435,7 @@ current-version, blocker and roadmap claims are superseded by the current record
 
 | Dependency | Pin | Version-lock reason |
 |---|---|---|
-| **JUCE** | `9.0.5` — immutable commit `d60b7a7…` — CMakeLists.txt:71 (`d60b7a7`) (FetchContent, `CMakeLists.txt:70-72` (`9.0.5`), ADR-0071) | Framework for all DSP, parameters/state, GUI, and plugin wrappers. An unpinned bump can silently change DSP/latency/state-ABI and the X11 editor path (INC-006 lives in JUCE). Pin = reproducible, audited behaviour. A bump is a Build System change (ADR + Review). The bumps are recorded in ADR-0012 (8.0.8 → 8.0.14), ADR-0022 (8.0.14 → 9.0.0 + the SHA pin), ADR-0026 (9.0.0 → 9.0.1), ADR-0054 (9.0.1 → 9.0.2), ADR-0060 (9.0.2 → 9.0.3, superseded) ADR-0061 (9.0.3 → 9.0.4; historical owner Architecture Review 2026-10-21 UTC, Level-5 PASS A–G and compatibility 8/8 PASS for **9.0.4 only**) and ADR-0071 (9.0.4 → 9.0.5; **Accepted**, owner Architecture Review 2026-11-04 Asia/Shanghai; automated target validation recorded, **Level-5 and native/manual acceptance PASS — newly owner-attested for 9.0.5**, recorded 2026-11-04 Asia/Shanghai; exact tested payload/environment not supplied; PR #213 merged; no release authorized). See `docs/policies/DEPENDENCY_POLICY.md`, RISK-001. |
+| **JUCE** | **9.0.6** — immutable commit `654bdbc7a9db0dae90849b44abe91f339e9f0768` (proposed ADR-0076) | Candidate only; Architecture Review, platform validation and Level-5 acceptance are pending. Historical 9.0.5 evidence does not approve this version. |
 | **C++ standard** | C++23 (`CMakeLists.txt:16-18`, ADR-0027) | Raising it is a build-contract change (Build System → Architecture Review Gate). Raised 17 → 23 in the 0.9.4 cycle: engine output proven bit-identical, one missing `<algorithm>` include fixed. On MSVC, C++23 arrives as `/std:c++latest` — see ADR-0027 §Consequences. |
 | **pluginval** | `v1.0.4`, release archives and executables SHA-256 pinned in `scripts/pluginval-release.json` | The conformance gate (strictness 10). Both platform wrappers use `scripts/acquire-pluginval.py`, which verifies archive, executable and cached inventory integrity. |
 | Linux system libs | distro (`scripts/setup-linux.sh`) | ALSA/JACK/X11/FreeType/GTK/WebKit/mesa/xvfb for headless build + validation. |

@@ -1,5 +1,7 @@
 # COMPATIBILITY_MATRIX.md
 
+**JUCE 9.0.6 candidate:** [proposed ADR-0076](design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+
 **JUCE 9.0.5 human acceptance: PASS — owner-attested**, recorded 2026-11-04
 (Asia/Shanghai). Level-5 listening and native/manual acceptance are complete for this upgrade;
 this is separate from the historical 9.0.4 approval. Architecture Review remains Accepted.
@@ -115,7 +117,7 @@ without test evidence.`
 
 | Dependency | Pin | Status | Evidence |
 |---|---|---|---|
-| JUCE | **9.0.5** — immutable commit `d60b7a7…` (FetchContent, `GIT_SHALLOW`; ADR-0022, ADR-0026, ADR-0054, ADR-0060, ADR-0071) | **Verified** | CMakeLists.txt:70-72, 81-89 (`9.0.5`), CMakeLists.txt:71 (`d60b7a7`) |
+| JUCE | **9.0.6** — immutable commit `654bdbc7a9db0dae90849b44abe91f339e9f0768` (FetchContent + `GIT_SHALLOW`) | **Candidate; validation and human review pending** | `CMakeLists.txt`; proposed ADR-0076 |
 | C++ standard | C++23 (`CMAKE_CXX_STANDARD 23`; ADR-0027) | **Verified** | CMakeLists.txt:16-18 |
 | pluginval | Exact ordinary release and content hashes shared by both wrappers | **Verified** | `scripts/pluginval-release.json`; `scripts/acquire-pluginval.py` |
 

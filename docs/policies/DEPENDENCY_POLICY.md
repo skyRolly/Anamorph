@@ -1,5 +1,7 @@
 # DEPENDENCY_POLICY.md
 
+**Candidate 9.0.6:** this branch pins `654bdbc7a9db0dae90849b44abe91f339e9f0768`; human Architecture Review and native/Level-5 acceptance are pending under [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md). Historical 9.0.5 approvals apply only to that version.
+
 **Integration — 2026-11-04:** owner-authorized [PR #213](https://github.com/skyRolly/Anamorph/pull/213) merged as `18a51df773d8701004fe86e85df820fdf6949f2d`; its tree equals approved head `520537e849b3f42a4300d55acc652a354d360025`. ADR-0071 remains **Accepted**. `main` pins JUCE **9.0.5** at `d60b7a78030661574a615b586d9325ba7a7fa7dd`. Level-5 listening and native/manual acceptance are **PASS — owner-attested**; execution date, exact payload and environment were not supplied. No new release is authorized.
 
 Source-bound automated evidence and the actual post-merge CI links are in the upgrade worklog.
@@ -11,7 +13,7 @@ Repository Governance Policy. Third-party dependency locking and upgrade safety.
 
 | Dependency | Pin | Mechanism | Evidence |
 |---|---|---|---|
-| **JUCE** | **9.0.5**, pinned by **immutable commit SHA** `d60b7a78030661574a615b586d9325ba7a7fa7dd` — CMakeLists.txt:71 (`d60b7a78030661574a615b586d9325ba7a7fa7dd`) | CMake `FetchContent` (`GIT_SHALLOW`), overridable via `-DANAMORPH_JUCE_PATH` | CMakeLists.txt:70-72, 81-89 (`9.0.5`) |
+| **JUCE** | **9.0.6**, pinned by **immutable commit SHA** `654bdbc7a9db0dae90849b44abe91f339e9f0768` — CMakeLists.txt:71 (`654bdbc7a9db0dae90849b44abe91f339e9f0768`) | CMake `FetchContent` (`GIT_SHALLOW`), overridable via `-DANAMORPH_JUCE_PATH` | CMakeLists.txt:70-72, 81-89 (`9.0.6`) |
 | **pluginval** | Exact release and archive/executable SHA-256 in `scripts/pluginval-release.json` | Both wrappers call `scripts/acquire-pluginval.py` (Python standard library) | `scripts/test-pluginval-acquisition.py`; RH-F6 |
 | **C++ standard** | C++23 | `CMAKE_CXX_STANDARD 23`, extensions off (ADR-0027) | CMakeLists.txt:16-18 |
 | **Clang** (the Linux **release** build `linux`, plus `merge-check`, the sanitizer, realtime and fuzz jobs) | **major pinned — 22**, upstream stable and **asserted to be the release build**: `setup-llvm-apt.sh` carries the `llvmorg-<version>` tag commit per major and refuses both an unrecorded major and a build from any other commit (ADR-0028 sets the rule; **ADR-0033** adds the assertion and records why 23 is not yet adoptable) | `ANAMORPH_CLANG_VERSION`, the single authority, consumed by every consuming job's install, their ccache lineages and `--clang-major`. Installed from **apt.llvm.org** by `scripts/setup-llvm-apt.sh`, which verifies the signing key by fingerprint and installs `clang-<n>`, `lld-<n>` and `libclang-rt-<n>-dev` together so the LTO link is version-matched by construction. **Since ADR-0030 this toolchain SHIPS the Linux artifact**, so a bump is no longer exempt from rules 2–3 | .github/workflows/build.yml:126-128 |
@@ -31,7 +33,7 @@ Repository Governance Policy. Third-party dependency locking and upgrade safety.
   resources; native AppKit regressions use the developer tools' Swift compiler. No new
   product library, downloaded icon container, artwork version or JUCE/toolchain pin is added.
 
-- **JUCE is pinned to an exact IMMUTABLE commit** (`d60b7a7…` = tag 9.0.5; `ANAMORPH_JUCE_VERSION`
+- **JUCE is pinned to an exact IMMUTABLE commit** (`654bdbc…` = tag 9.0.6; `ANAMORPH_JUCE_VERSION`
   carries the human-readable version), not a branch, `latest`, or a mutable tag *name* — since the
   0.8.13 cycle the SHA pin also protects against an upstream re-pointed tag (ADR-0022). JUCE is
   the framework for the entire DSP (oversampling, Linkwitz-Riley filters, `dsp::AudioBlock`),
@@ -40,8 +42,8 @@ Repository Governance Policy. Third-party dependency locking and upgrade safety.
   host code), and the parameter/state ABI. The pin makes builds reproducible and keeps the audited
   behaviour stable. Evidence [Verified]: CMakeLists.txt:70-72, 81-89; the X11 dependency is
   documented in ADR-0011.
-- **Cached 9.0.2/9.0.3/9.0.4 pins cannot silently survive the 9.0.5 upgrade.** Without a local JUCE path,
-  configuration fails before FetchContent if either cached pin field still identifies 9.0.2, 9.0.3 or 9.0.4,
+- **Cached 9.0.2/9.0.3/9.0.4/9.0.5 pins cannot silently survive the 9.0.6 upgrade.** Without a local JUCE path,
+  configuration fails before FetchContent if either cached pin field still identifies 9.0.2, 9.0.3, 9.0.4 or 9.0.5,
   and prints the command to reset both. Other overrides are retained; an intentional older-JUCE
   comparison uses `ANAMORPH_JUCE_PATH`. Evidence [Verified]: `cmake/CheckJuceCache.cmake`,
   `tests/juce_cache_tests.py` (fresh/reused caches, partial resets, overrides and local checkouts).
