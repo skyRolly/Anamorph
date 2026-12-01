@@ -1,5 +1,10 @@
 # HANDOVER.md
 
+**Conventional Chorus audition:** This is the 9 ms nonshipping candidate.
+The 8 ms sibling shares its source baseline. Production remains 14 ms.
+Final owner selection, audible compatibility, Architecture Review and
+Level 5 listening remain pending. [Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 **0.10.1 unpublished draft — 2026-11-07 UTC:** annotated tag `0.10.1` points to

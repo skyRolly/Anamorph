@@ -56,7 +56,7 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
 {
     const bool isDim = (voice == Voice::Dimensional);
 
-    const float baseMs   = isDim ? dimBaseMs  : 14.0f;
+    const float baseMs   = isDim ? dimBaseMs  : 9.0f;
     const float depthMs  = isDim ? dimDepthMs : (1.0f + depth * 5.0f);
     const float rate     = isDim ? dimRateHz  : rateHz;
 
