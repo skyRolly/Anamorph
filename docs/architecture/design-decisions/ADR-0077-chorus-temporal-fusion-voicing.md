@@ -52,12 +52,15 @@ compatibility hard stop still applies to production integration.
 | A | `experiment/chorus-centre-9ms` | 9 ms | 3–15 ms |
 | B | `experiment/chorus-centre-8ms` | 8 ms | 2–14 ms |
 
+Both draft PRs target main and share the 14 ms investigation commit
+`99c92de3795babfdca0af67d80b9a22343de35bb`. Validation, binary provenance and
+listening materials are recorded in the PR evidence.
+[9 ms Draft PR #251](https://github.com/skyRolly/Anamorph/pull/251) · [8 ms Draft PR #252](https://github.com/skyRolly/Anamorph/pull/252)
+
 The branches share the investigation and use the same pinned JUCE source
 and build settings. Their DSP difference is the conventional arm of
 `baseMs` in `ChorusEngine.cpp`. The existing wet blend, LFO, excursion,
 interpolation and oversampling behavior carry into both candidates.
-The branch results will record the common commit, Draft PRs, build and
-test provenance, actual measurements, and replay materials.
 
 Previously saved Chorus sessions, factory and user presets, automation and
 A/B slots can render differently under either candidate. Production audible

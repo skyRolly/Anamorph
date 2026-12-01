@@ -9,6 +9,12 @@ remain part of the historical record. Final selection, production compatibility,
 Architecture Review and Level 5 listening are pending.
 [Proposed ADR-0077](../docs/architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
 
+The 8 ms experimental branch contains a one-line voicing retune and
+tap-trajectory regression coverage. The draft compares hosted captures against
+the same 14 ms implementation. Historical measurements below
+retain their original baseline and methodology.
+[This branch's Draft PR #252](https://github.com/skyRolly/Anamorph/pull/252) · [Sibling Draft PR #251](https://github.com/skyRolly/Anamorph/pull/251)
+
 ## Executive summary
 
 Conventional Chorus in Anamorph is a technically legitimate stereo feedforward chorus. The reported intermediate-Amount doubling has a directly reproducible electrical cause. At 50% Amount both the immediate signal and a modulated broadband replica have a gain of 0.5 per channel. The replicas arrive nominally 8–20 ms later, with up to 8.49 ms between the wet channels. This is sufficient to produce separate attack groups before oversampling, Multiband, global Mix or host processing participate. The earliest available source already produced the same groups. Whether a listener hears them as separate objects depends on the material, playback and wet/direct balance.
