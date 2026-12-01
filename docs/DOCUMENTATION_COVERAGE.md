@@ -10,6 +10,14 @@ Added the required ADR review fields and dependency compliance-log entry.
 Scoped attribution claims to their verified 9.0.5 build and identified the tested CI head;
 the 9.0.6 per-object audit and final-head CI remain open.
 
+## ADR-0077 nonshipping 8 ms candidate
+
+The experimental conventional centre is recorded in DSP_ALGORITHMS, the
+new fixture in TESTING, and the shared selection and compatibility state
+in ADR-0077, the Handover and the release checklist. The graph and
+production CHANGELOG retain their scope.
+[Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+
 ## ADR-0077 parallel nonshipping Chorus candidates
 
 The decision index and release compatibility checklist record the revised
