@@ -1,5 +1,7 @@
 # TESTING.md
 
+**JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+
 ## Drive finite endpoint (N2-07)
 
 `AnamorphTests --drive-endpoint` selects the same actual-engine regression as

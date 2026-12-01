@@ -515,7 +515,7 @@ juce::ValueTree PresetManager::parseSoundFile (const juce::File& f) const
     // `getSize()` describes the file at the instant it is asked; the read happens afterwards, and
     // anything may have replaced the file in between -- a sync client finishing a download, an
     // editor's save-over, another process writing the same name. `File::loadFileAsData`, which
-    // this used to call, re-stats and reads the WHOLE file (`juce_File.cpp:581-588`), so the
+    // this used to call, re-stats and reads the WHOLE file (`juce_File.cpp:573-580`), so the
     // replacement's entire content entered memory and then went on to the scans below with the cap
     // never re-applied: the one check that exists to keep an enormous file out of memory was
     // decided on a file that was no longer there.
@@ -548,7 +548,7 @@ juce::ValueTree PresetManager::parseSoundFile (const juce::File& f) const
 
     // DECODED EXACTLY AS `loadFileAsString` DECODED IT, which is not a tidying but the point: that
     // function is `readEntireStreamAsString` -> `MemoryOutputStream::toString` -> this same call
-    // (juce_File.cpp:590-598, juce_InputStream.cpp:241-246, juce_MemoryOutputStream.cpp:207-210),
+    // (juce_File.cpp:582-590, juce_InputStream.cpp:241-246, juce_MemoryOutputStream.cpp:207-210),
     // so a byte-order mark and a UTF-16 preset still read precisely as they did before this guard.
     // `MemoryBlock::toString` would NOT do: it is `String::fromUTF8`, which keeps a UTF-8 mark as a
     // character and cannot read UTF-16 at all. The cast is bounded by the size check above.
@@ -1173,7 +1173,7 @@ PresetManager::OpResult PresetManager::saveUser (const juce::String& rawName,
 //  A preset write that is only reported as successful when the bytes are on disk.
 //
 //  WHY THIS EXISTS instead of `File::replaceWithText`. That function's write is
-//  UNCHECKED, in the pinned JUCE (9.0.5, d60b7a7803) at juce_File.cpp:820-825:
+//  UNCHECKED, in the pinned JUCE (9.0.6, 654bdbc7a9) at juce_File.cpp:812-817:
 //
 //      TemporaryFile tempFile (*this, useHiddenFile);
 //      tempFile.getFile().appendText (...);          // <-- bool result DISCARDED

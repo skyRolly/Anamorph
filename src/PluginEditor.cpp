@@ -1157,7 +1157,7 @@ void AnamorphAudioProcessorEditor::mouseWheelMove (const juce::MouseEvent& e, co
     // cover a pointer that has wandered onto something that is not a control at all -- a caption, a
     // toggle, the panel background -- and that is most of this editor's surface. Those components
     // do not override `mouseWheelMove`, so `juce::Component`'s version walks the event up to the
-    // nearest enabled ancestor (juce_Component.cpp:2386-2391) and it arrives HERE, at the top of
+    // nearest enabled ancestor (juce_Component.cpp:2381-2386) and it arrives HERE, at the top of
     // the tree, where it used to be dropped: the notch of a live drag, lost because the cursor was
     // over a label. Asking the register here catches every such path at the one place they all
     // converge, and costs a null check when no press is in flight.
@@ -1176,7 +1176,7 @@ void AnamorphAudioProcessorEditor::mouseWheelMove (const juce::MouseEvent& e, co
 }
 
 // A PopupMenu window has just been constructed through one of our look-and-feels. Track it and
-// raise the shield. The window reports here from its own constructor (juce_PopupMenu.cpp:511), i.e.
+// raise the shield. The window reports here from its own constructor (juce_PopupMenu.cpp:530), i.e.
 // before any click can reach it, so the shield is always up first.
 void AnamorphAudioProcessorEditor::notePopupMenuOpened (juce::Component& menuWindow)
 {
@@ -1242,7 +1242,7 @@ void AnamorphAudioProcessorEditor::refreshPopupShield()
 // draws underneath, and nothing under there may read as hovered (0.9.4).
 //
 // Hover here is derived GEOMETRICALLY -- getMouseXYRelative() is `getLocalPoint (nullptr,
-// Desktop::getMousePositionFloat())` (juce_Component.cpp:3285-3288), a pure coordinate transform of
+// Desktop::getMousePositionFloat())` (juce_Component.cpp:3280-3283), a pure coordinate transform of
 // the OS cursor with no hit test in it. That is the 0.6.1 stuck-hover fix and it is still the right
 // design, but a coordinate transform cannot represent occlusion: a drop-down is a separate desktop
 // window stacked on top, and the controls it covers keep containing the cursor exactly as before, so
@@ -1339,7 +1339,7 @@ juce::Component* AnamorphAudioProcessorEditor::cursorOverlay() const
 // common, so the watcher only ever sees the menu's own visibility, which a host hiding the editor
 // does not touch; MenuWindow::windowIsStillValid does not help either, since it compares two
 // WeakReferences to the target control that both stay valid across a hide
-// (juce_PopupMenu.cpp:820-830). The menu is then stranded: still modal, still a floating always-on-
+// (juce_PopupMenu.cpp:860-870). The menu is then stranded: still modal, still a floating always-on-
 // top window over a plug-in view that is gone (INC-010's reported symptom, fixed there only for the
 // preset menu), still blocking every JUCE component in the process, and holding the shield up so
 // that a re-shown editor spends its first click dismissing it.
@@ -1413,15 +1413,15 @@ void AnamorphAudioProcessorEditor::cancelInlineTextEdits()
 //    free-standing DESKTOP window with no ancestor in common with us, so the watcher only ever sees
 //    the menu's own visibility, which hiding the editor does not touch. MenuWindow::windowIsStillValid
 //    is no backstop either: it compares two WeakReferences to the still-alive target control
-//    (juce_PopupMenu.cpp:820-830).
+//    (juce_PopupMenu.cpp:860-870).
 //  * BACKGROUND APPLICATION. JUCE does dismiss a menu on an app switch, but only with the cursor OFF
 //    it: MouseSourceState::checkButtonState gates that branch on `! reallyContained`
-//    (juce_PopupMenu.cpp:1579-1586). Cmd-Tab / Alt-Tab away with the pointer resting on a menu item
+//    (juce_PopupMenu.cpp:1647-1654). Cmd-Tab / Alt-Tab away with the pointer resting on a menu item
 //    and the menu simply stays -- a live, always-on-top, still-modal strip belonging to a plug-in
 //    that is no longer in front, and clicking an item pulls that window back to the foreground.
 //
 // Process::isForegroundProcess() is only HALF of JUCE's own test for that
-// (doesAnyJuceCompHaveFocus, juce_PopupMenu.cpp:908-911); the other half,
+// (doesAnyJuceCompHaveFocus, juce_PopupMenu.cpp:948-951); the other half,
 // detail::WindowingHelpers::isEmbeddedInForegroundProcess, is what covers a plug-in whose editor
 // lives in a window owned by a DIFFERENT process -- and it is internal to the module, so we cannot
 // call it. That case is not exotic and it is not about the format: whether a plug-in runs inside the
@@ -1449,7 +1449,7 @@ void AnamorphAudioProcessorEditor::dismissOrphanedPopupMenus()
     // The focus work is for the APPLICATION SWITCH only; the hidden-editor branch skips it on
     // purpose. What it answers is PopupMenuCompletionCallback::modalStateFinished restoring the
     // pre-menu focus when the modal state ends -- `topLevel->toFront (true)` on whatever holds the
-    // focus, then grabKeyboardFocus (juce_PopupMenu.cpp:2261-2282). In a plug-in that top level is
+    // focus, then grabKeyboardFocus (juce_PopupMenu.cpp:2331-2352). In a plug-in that top level is
     // the host's own window, so after the user has Cmd-Tabbed away it hauls the DAW in front of the
     // application they switched to and takes their next keystrokes with it: the exact symptom this
     // dismissal exists to prevent, happening without a click. JUCE suppresses the restore for its
@@ -2258,7 +2258,7 @@ void AnamorphAudioProcessorEditor::showPresetMenu()
     //
     // Dropping setLookAndFeel (&lnf) is part of the same move, not a separate fix. The
     // MenuWindow COPIES the menu's look-and-feel into its own Component::lookAndFeel
-    // slot (juce_PopupMenu.cpp:381) -- that slot is a WeakReference (juce_Component.h),
+    // slot (juce_PopupMenu.cpp:400) -- that slot is a WeakReference (juce_Component.h),
     // so it NULLED rather than dangled when the editor died, and a null slot falls back
     // to the default LookAndFeel_V4: exactly the "hovering loses the custom styling"
     // symptom. (The `PopupMenu m` below is a stack local and is long gone by then; the
@@ -2268,8 +2268,8 @@ void AnamorphAudioProcessorEditor::showPresetMenu()
     // nothing stored anywhere to go stale.
     //
     // Do NOT "restore" setLookAndFeel here as a measurement fix -- measurement already
-    // uses ours. The MenuWindow ctor parents at juce_PopupMenu.cpp:385-387 and only
-    // then builds the items (:468), and ItemComponent calls parent.addAndMakeVisible
+    // uses ours. The MenuWindow ctor parents at juce_PopupMenu.cpp:404-406 and only
+    // then builds the items (:487), and ItemComponent calls parent.addAndMakeVisible
     // BEFORE getIdealSize (:146-153), which resolves through getLookAndFeel(). Setting
     // it back would instead re-arm the ~LookAndFeel assertion (it fires on any live
     // WeakReference), because `lnf` is a member and so is destroyed BEFORE this
@@ -2277,14 +2277,14 @@ void AnamorphAudioProcessorEditor::showPresetMenu()
     // it would fire on every window-closed-with-the-menu-open in a debug build.
     //
     // THREE calls still use the DEFAULT look-and-feel reference captured before
-    // parenting. These run later. setOpaque (:463) is inert: colours::bgPanel
-    // is opaque. preparePopupMenuWindow (:511) is NOT inert any more: since 0.9.3
+    // parenting. These run later. setOpaque (:482) is inert: colours::bgPanel
+    // is opaque. preparePopupMenuWindow (:530) is NOT inert any more: since 0.9.3
     // AnamorphLookAndFeel overrides it as the pop-up-tracking hook, and the DEFAULT
     // look-and-feel's implementation is the empty LookAndFeel_V2 one -- so our override
     // simply never runs for THIS menu. That is not a loose end, it is the reason
     // `presetMenusOpen` exists; the block at the showMenuAsync call below spells out
     // why parenting cannot change it. The third call is
-    // LOAD-BEARING: getParentComponentForMenuOptions (:368, in the member-init list),
+    // LOAD-BEARING: getParentComponentForMenuOptions (:386, in the member-init list),
     // whose return value is what actually installs the parent below. Every JUCE
     // look-and-feel inherits LookAndFeel_V2's implementation, which returns
     // options.getParentComponent() unchanged -- but the process-global default is not
@@ -2320,11 +2320,11 @@ void AnamorphAudioProcessorEditor::showPresetMenu()
     // This menu does NOT reach AnamorphLookAndFeel::onPopupMenuWindowCreated, so it is tracked here
     // instead. Re-verified against the pinned tree, because "the menu is parented to the editor, so
     // it must inherit our look-and-feel" is the natural guess and it is wrong: MenuWindow binds
-    // `auto& lf = getLookAndFeel()` at juce_PopupMenu.cpp:383, BEFORE pc->addChildComponent (this)
-    // at :387, and preparePopupMenuWindow is called through that same bound REFERENCE at :511 (its
+    // `auto& lf = getLookAndFeel()` at juce_PopupMenu.cpp:402, BEFORE pc->addChildComponent (this)
+    // at :406, and preparePopupMenuWindow is called through that same bound REFERENCE at :530 (its
     // only call site in the file). Parenting afterwards cannot rebind a reference. With this menu's
-    // own look-and-feel null -- findLookAndFeel returns menu.lookAndFeel.get() at :1442-1446 -- what
-    // :383 resolves is the process DEFAULT look-and-feel, so our override never runs for it.
+    // own look-and-feel null -- findLookAndFeel returns menu.lookAndFeel.get() at :1490-1494 -- what
+    // :402 resolves is the process DEFAULT look-and-feel, so our override never runs for it.
     //
     // Raising the shield BEFORE showMenuAsync also settles the z-order: the menu is parented to this
     // editor, and JUCE appends a new child in front of the existing ones, so a shield raised first
@@ -2432,8 +2432,8 @@ void AnamorphAudioProcessorEditor::showSavePreset (bool show)
 // menu's teardown + focus restoration run AFTER the user callback; against the pinned
 // JUCE they run BEFORE it. ModalComponentManager::handleAsyncUpdate walks a modal
 // item's callbacks in REVERSE attach order, and the user lambda is attached first
-// (enterModalState, juce_PopupMenu.cpp:2305) with PopupMenuCompletionCallback second
-// (:2306) -- so the completion callback runs first, destroying the menu window and
+// (enterModalState, juce_PopupMenu.cpp:2381) with PopupMenuCompletionCallback second
+// (:2382) -- so the completion callback runs first, destroying the menu window and
 // calling toFront(true)/grabKeyboardFocus on the way out, and only then do we get
 // called. What defeats the immediate grab is that OS focus transfer being
 // asynchronous, not the menu still owning focus. (Since 0.9.2 the menu is PARENTED to

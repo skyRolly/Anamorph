@@ -376,7 +376,7 @@ void SpectrumImager::projectGaps (float* xs, int count, int pin) const noexcept
 // were wrong, and for the same reason: `setParam` is `setValueNotifyingHost`, which stores and then
 // dispatches every listener SYNCHRONOUSLY on this thread (juce_AudioProcessorParameter.cpp:59-63,
 // :111-121), and one of those listeners is `AudioProcessor::ParameterChangeForwarder`
-// (juce_AudioProcessor.cpp:1467), which every format wrapper uses to tell the host. So a host that
+// (juce_AudioProcessor.cpp:1483), which every format wrapper uses to tell the host. So a host that
 // writes a crossover back -- a linked-parameter macro, an automation write-back, a control surface
 // echo -- re-enters HERE, between two iterations of this loop.
 //
@@ -1626,7 +1626,7 @@ int SpectrumImager::addBandAt (float hz, int& resultingBands)
     // a plan computed from a snapshot and then applied as six or more of them -- the solo word, the
     // widths, the splits, and the count last. Every one of those stores is a `setValueNotifyingHost`
     // that reaches the host SYNCHRONOUSLY, inside the call (juce_AudioProcessorParameter.cpp:59-63,
-    // :111-121 -> juce_AudioProcessor.cpp:1467, which every format wrapper listens to), so a host
+    // :111-121 -> juce_AudioProcessor.cpp:1483, which every format wrapper listens to), so a host
     // that writes mbBands back from inside the FIRST store had the remaining five written over it and
     // the old count restored on top. Measured: `Bands was moved to 2 from inside the burst and the
     // rest of it wrote 3 back`. Validating once at entry cannot see that; validating before each
@@ -1848,7 +1848,7 @@ void SpectrumImager::removeBand (int b, int expectedBands)
     // a plan computed from a snapshot and then applied as six or more of them -- the solo word, the
     // widths, the splits, and the count last. Every one of those stores is a `setValueNotifyingHost`
     // that reaches the host SYNCHRONOUSLY, inside the call (juce_AudioProcessorParameter.cpp:59-63,
-    // :111-121 -> juce_AudioProcessor.cpp:1467, which every format wrapper listens to), so a host
+    // :111-121 -> juce_AudioProcessor.cpp:1483, which every format wrapper listens to), so a host
     // that writes mbBands back from inside the FIRST store had the remaining five written over it and
     // the old count restored on top. Measured: `Bands was moved to 2 from inside the burst and the
     // rest of it wrote 3 back`. Validating once at entry cannot see that; validating before each

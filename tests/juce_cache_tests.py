@@ -16,8 +16,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 OLD_VERSION = "9.0.4"
 OLD_TAG = "3fb5cbc0340758596dac39f7c8de47d562b4896e"
-VERSION = "9.0.5"
-TAG = "d60b7a78030661574a615b586d9325ba7a7fa7dd"
+VERSION = "9.0.6"
+TAG = "654bdbc7a9db0dae90849b44abe91f339e9f0768"
 MARKER = "ANAMORPH_JUCE_CACHE_PROBE_REACHED"
 
 
@@ -64,7 +64,7 @@ class JuceCacheTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertNotIn(MARKER, result.stdout)
         self.assertIn("stale JUCE cache", result.stdout)
-        self.assertIn("this tree pins JUCE 9.0.5", result.stdout)
+        self.assertIn("this tree pins JUCE 9.0.6", result.stdout)
         self.assertIn(
             "-UANAMORPH_JUCE_TAG -UANAMORPH_JUCE_VERSION",
             " ".join(result.stdout.split()),
@@ -74,6 +74,26 @@ class JuceCacheTests(unittest.TestCase):
     def test_fresh_and_repeated_configuration_select_current_pin(self):
         self.assert_selected(self.configure())
         self.assert_selected(self.configure())
+
+    def test_905_cache_fields_are_rejected_until_both_are_reset(self):
+        old_version = "9.0.5"
+        old_tag = "d60b7a78030661574a615b586d9325ba7a7fa7dd"
+        for i, pair in enumerate(((old_version, old_tag), (old_version, TAG), (VERSION, old_tag))):
+            with self.subTest(pair=pair):
+                self.build = self.base / f"old-905-{i}"
+                self.seed_cache(*pair)
+                self.assert_stale(self.configure())
+                self.assert_selected(self.configure("-UANAMORPH_JUCE_TAG", "-UANAMORPH_JUCE_VERSION"))
+
+        for field in ("TAG", "VERSION"):
+            with self.subTest(reset=field):
+                self.build = self.base / f"partial-905-{field}"
+                self.seed_cache(old_version, old_tag)
+                self.assert_stale(self.configure(f"-UANAMORPH_JUCE_{field}"))
+
+        self.build = self.base / "local-905"
+        self.seed_cache(old_version, old_tag)
+        self.assert_selected(self.configure(f"-DANAMORPH_JUCE_PATH={self.juce}"), old_version, old_tag)
 
     def test_existing_904_cache_fails_until_both_values_are_reset(self):
         self.seed_cache(OLD_VERSION, OLD_TAG)

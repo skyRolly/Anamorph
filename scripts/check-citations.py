@@ -323,6 +323,12 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
+    # JUCE 9.0.6 citation-only edits change comments within the cited processor
+    # span. Re-aim the API evidence to the class declaration through A/B API.
+    ("docs/architecture/API_REFERENCE.md", "src/PluginProcessor.h:25-592", "src/PluginProcessor.h:23-605"): "class AnamorphAudioProcessor",
+    # The old selection citation included unrelated parser code and stopped
+    # inside readSelection. Point at both complete selection helpers instead.
+    ("docs/architecture/SERIALIZATION_REGISTRY.md", "src/PluginProcessor.cpp:2338-2443", "src/PluginProcessor.cpp:2431-2447"): "writeSelection",
     # 2026-09-07 (Code Scanning audit): THE TABLE IS EMPTY AGAIN, for the fourth
     # time and for the reason the lifecycle note above gives. All six entries it
     # held -- the pluginval crash-classification round -- were reported by this

@@ -18,7 +18,7 @@
 // ============================================================================
 // ---- Which component should provide the tooltip text this tick -------------------------------
 //
-// THE DEFECT. JUCE's tooltip tick reads TWO DIFFERENT SOURCES OF TRUTH and mixes them
+// THE HISTORICAL DEFECT (verified against JUCE 9.0.5). JUCE's tooltip tick reads TWO DIFFERENT SOURCES OF TRUTH and mixes them
 // (juce_TooltipWindow.cpp:210, :222, :224):
 //
 //     newComp  = Desktop::getMainMouseSource().getComponentUnderMouse();   // the TEXT comes from here
@@ -55,8 +55,8 @@
 // (tooltip source-of-truth round) for the geometric fit that accounts for all four observed
 // controls, and for the limits of it.
 //
-// THE FIX. Before trusting the cached component, check it against the LIVE pointer -- the same
-// position JUCE is about to place the box at. If it holds, the cached component is used exactly as
+// THE FIX. JUCE 9.0.6 fake moves use the live pointer when not dragging (ADR-0076); retain this guard.
+// Compare the cached component with the live position. If it holds, the cached component is used exactly as
 // before, which is the overwhelmingly common case. If it does not, what is really under the pointer
 // is used instead; a null answer means no tip, exactly as an empty tip does today. Note this does
 // not repair JUCE's cache -- it cannot, the cache is private -- it re-derives the answer at the one
@@ -443,7 +443,7 @@ private:
     // JUCE re-delivers that click on purpose: Component::internalMouseDown sees the modal menu,
     // calls internalModalInputAttempt() -- which dismisses it synchronously -- and then, because
     // the modal loop has now exited, hands the SAME mouse-down to the component underneath
-    // (juce_Component.cpp:2577-2616 in the pinned tree; the comment there says so outright).
+    // (juce_Component.cpp:2572-2611 in the pinned tree; the comment there says so outright).
     // Underneath is whatever the cursor happens to be over, and several of those act on the press
     // itself: ABControl::mouseDown toggles A/B, SpectrumImager::mouseDown can ADD a band, a
     // Backdrop closes its panel and discards what was typed into it.
@@ -456,15 +456,15 @@ private:
     // It never covers the pop-up itself, and that is structural rather than a matter of ordering.
     // A ComboBox / TextEditor menu is its own desktop window, so the shield (an editor child) is not
     // even in the same hierarchy. The preset menu IS an editor child -- but PopupMenu::MenuWindow
-    // sets setAlwaysOnTop (true) in its constructor (juce_PopupMenu.cpp:380), and Component::toFront
+    // sets setAlwaysOnTop (true) in its constructor (juce_PopupMenu.cpp:399), and Component::toFront
     // on a NON-always-on-top component walks its insert index back past every always-on-top sibling
-    // (juce_Component.cpp:984-992). The shield does not set that flag, so it cannot be raised in
+    // (juce_Component.cpp:979-987). The shield does not set that flag, so it cannot be raised in
     // front of a menu even if it is raised while one is already open. Nothing else in src/ sets
     // alwaysOnTop, so a menu window is the only sibling that can outrank it. (showPresetMenu also
     // raises the shield BEFORE showMenuAsync, so the append order agrees with the flag order.)
     //
     // Keyboard focus is deliberately left alone: toFront (false) skips grabKeyboardFocus
-    // (juce_Component.cpp:998-1004) and setMouseClickGrabsKeyboardFocus (false) covers the click, so
+    // (juce_Component.cpp:993-999) and setMouseClickGrabsKeyboardFocus (false) covers the click, so
     // raising the shield cannot pull focus out of the Save Preset field mid-edit.
     // It is ALWAYS visible and paints nothing; only its mouse interception is toggled. (dimOverlay is
     // the precedent for the transparent-to-the-mouse half only -- it is a full-editor overlay with
@@ -475,12 +475,12 @@ private:
     // Every fake mouse move in play here is ASYNCHRONOUS: Component::sendFakeMouseMove ->
     // MouseInputSource::triggerFakeMove -> triggerAsyncUpdate (juce_MouseInputSourceImpl.h:449-451).
     // It is dispatched a message-loop pass later, so it lands after showWithOptionalCallback has run
-    // setVisible(true), enterModalState AND toFront on the menu (juce_PopupMenu.cpp:2304-2308) and
+    // setVisible(true), enterModalState AND toFront on the menu (juce_PopupMenu.cpp:2374-2378) and
     // returned -- our own toFront, and the one JUCE fires from the menu's setVisible, are the same
     // deferred move. Two independent properties make that dispatch a no-op for hover:
     //   1. The menu is modal by then, and Component::internalMouseEnter/internalMouseExit BOTH
     //      early-return for a target that isCurrentlyBlockedByAnotherModalComponent()
-    //      (juce_Component.cpp:2484-2490, :2522-2528). MenuWindow does not override
+    //      (juce_Component.cpp:2479-2485, :2522-2528). MenuWindow does not override
     //      canModalEventBeSentToComponent, so every editor child -- the control under the cursor and
     //      this shield alike -- is blocked (juce_ComponentHelpers.h:213-219). No mouseExit/mouseEnter
     //      is delivered, so the only two event-driven hover consumers in src/ (SpectrumImager's hover
@@ -490,7 +490,7 @@ private:
     //      1678-1682) and the combo "hov" flag does the same (:1392-1395). That is the 0.6.1
     //      stuck-hover fix, and it makes hovA immune to componentUnderMouse churn by construction.
     //      It also makes it blind to OCCLUSION, which is the other half and was missing until 0.9.4:
-    //      getMouseXYRelative is a pure coordinate transform (juce_Component.cpp:3285-3288), so a
+    //      getMouseXYRelative is a pure coordinate transform (juce_Component.cpp:3280-3283), so a
     //      control keeps containing the cursor while a drop-down is stacked over it and lit up with
     //      the pointer provably on the menu. cursorIsOverOpenPopup() supplies the missing term, and
     //      cursorOverlay()/occludes() the other one: a Backdrop covers the editor EXCEPT its own
@@ -507,7 +507,7 @@ private:
     //      of approaching it for ever -- without that second half the first would never let the
     //      gate seal again. Measured: idle stays at 0 passes/s with the cursor outside.
     // Toggling interception rather than visibility is therefore about cost and side effects, not
-    // hover: setInterceptsMouseClicks is pure flag assignment (juce_Component.cpp:1406-1411), where
+    // hover: setInterceptsMouseClicks is pure flag assignment (juce_Component.cpp:1401-1406), where
     // setVisible would add a full-editor repaint() on every menu open plus a repaintParent() and a
     // cached-image release on every close (:565-573), for no behavioural gain.
     struct PopupShield : public juce::Component
@@ -519,7 +519,7 @@ private:
             setWantsKeyboardFocus (false);
         }
         // Deliberately empty: consuming the event IS the behaviour. The first four only state that
-        // intent -- juce::Component's versions are already `{}` (juce_Component.cpp:2380-2384).
+        // intent -- juce::Component's versions are already `{}` (juce_Component.cpp:2375-2379).
         //
         // The last two are the ones that actually do something. Component::mouseWheelMove and
         // ::mouseMagnify are NOT empty in the base class: each forwards the event to the nearest

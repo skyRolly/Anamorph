@@ -2386,7 +2386,7 @@ namespace
         // Beneath the framing `getXmlFromBinary` requires there is no document to scan, and it
         // returns null on its own -- which `decodeRestore` already treats as "not a restore".
         // Answering `true` here keeps that path exactly as it was.
-        static constexpr juce::uint32 magicXmlNumber = 0x21324356;   // juce_AudioProcessor.cpp:946
+        static constexpr juce::uint32 magicXmlNumber = 0x21324356;   // juce_AudioProcessor.cpp:962
         if (sizeInBytes <= 8 || juce::ByteOrder::littleEndianInt (data) != magicXmlNumber)
             return true;
 
@@ -2395,7 +2395,7 @@ namespace
             return true;
 
         // THE STRING THE PARSER WILL SEE -- not a reconstruction of it. This is
-        // `juce_AudioProcessor.cpp:975-976`'s own expression on its own range, so the scan and the
+        // `juce_AudioProcessor.cpp:991-992`'s own expression on its own range, so the scan and the
         // parse cannot disagree about where the document ends. The pinned native UTF-8 String
         // copies the sized byte range, including any invisible tail. String/XML walks still
         // STOP AT THE FIRST NUL: only the prefix is visible to this scan and to the parser.
