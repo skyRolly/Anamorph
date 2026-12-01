@@ -52,6 +52,14 @@ compatibility hard stop still applies to production integration.
 | A | `experiment/chorus-centre-9ms` | 9 ms | 3–15 ms |
 | B | `experiment/chorus-centre-8ms` | 8 ms | 2–14 ms |
 
+| Depth | 14 ms reference | 9 ms audition | 8 ms audition |
+|---:|---:|---:|---:|
+| 0% | 13–15 ms | 8–10 ms | 7–9 ms |
+| 25% | 11.75–16.25 ms | 6.75–11.25 ms | 5.75–10.25 ms |
+| 50% | 10.5–17.5 ms | 5.5–12.5 ms | 4.5–11.5 ms |
+| 75% | 9.25–18.75 ms | 4.25–13.75 ms | 3.25–12.75 ms |
+| 100% | 8–20 ms | 3–15 ms | 2–14 ms |
+
 Both draft PRs target main and share the 14 ms investigation commit
 `99c92de3795babfdca0af67d80b9a22343de35bb`. Validation, binary provenance and
 listening materials are recorded in the PR evidence.

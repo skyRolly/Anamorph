@@ -14,8 +14,8 @@ the 9.0.6 per-object audit and final-head CI remain open.
 
 The experimental conventional centre is recorded in DSP_ALGORITHMS, the
 new fixture in TESTING, and the shared selection and compatibility state
-in ADR-0077, the Handover and the release checklist. The graph and
-production CHANGELOG retain their scope.
+in ADR-0077, the Handover and the release checklist. DSP_GRAPH_REFERENCE
+records the shared node placement. The production CHANGELOG retains its scope.
 [Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
 
 ## ADR-0077 parallel nonshipping Chorus candidates
