@@ -101,8 +101,9 @@ None of these is an engineering task; no code change can close any of them.
 
 So that these are not re-opened as if outstanding:
 
-- **Third-party attribution.** `NOTICE` + `THIRD_PARTY_LICENSES.md` inventory every component
-  compiled into the binaries, verified against the pinned JUCE tree, and discharge the mandatory
+- **Third-party attribution.** `NOTICE` + `THIRD_PARTY_LICENSES.md` inventory the components
+  verified for JUCE 9.0.5; the 9.0.6 candidate requires the per-object re-verification in
+  `THIRD_PARTY_LICENSES.md`. The historical inventory covers the mandatory
   binary-distribution notices (IJG libjpeg, FLAC, Ogg Vorbis, HarfBuzz, SheenBidi). Published with
   every release, and are the sole carrier of the IJG line since `INSTALL.txt` became
   installation-only. (`RH-R10` engineering half — closed.)

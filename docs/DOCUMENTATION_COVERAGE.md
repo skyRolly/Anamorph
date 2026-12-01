@@ -7,6 +7,8 @@ source-of-truth guide and README. BUILD, CI_CD, TESTING and DEPENDENCY_POLICY de
 the candidate pin and cache migration; native acceptance and human Architecture Review
 remain pending. Existing codec, identity and compatibility contracts remain in force.
 Added the required ADR review fields and dependency compliance-log entry.
+Scoped attribution claims to their verified 9.0.5 build and identified the tested CI head;
+the 9.0.6 per-object audit and final-head CI remain open.
 
 ## ADR-0073 owner approval recording — 2026-11-09 (Asia/Shanghai)
 

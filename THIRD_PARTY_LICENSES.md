@@ -19,7 +19,8 @@ pinned to an immutable commit (`CMakeLists.txt:70-72` (`9.0.6`); proposed ADR-00
 below therefore arrives *inside the JUCE source tree* — nothing else is vendored, and no
 package manager is used.
 
-The inventory was verified against the pinned tree, not from memory:
+The previous inventory was verified against JUCE 9.0.5 and its build objects, not from
+memory. The 9.0.6 candidate still requires the per-object re-verification above:
 
 | Question | How it was answered |
 |---|---|

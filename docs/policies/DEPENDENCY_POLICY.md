@@ -154,7 +154,7 @@ A manual upgrade requires a reviewed change:
 
 ## Compliance log
 
-- **JUCE 9.0.5 → 9.0.6** — [ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md), Proposed, 2026-12-01 UTC. [PR #250](https://github.com/skyRolly/Anamorph/pull/250) records exact-head CI and bounded old/new Linux VST3 evidence. Broader comparisons, component-object audit, native DAW acceptance, Level-5 audition and human Architecture Review remain pending.
+- **JUCE 9.0.5 → 9.0.6** — [ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md), Proposed, 2026-12-01 UTC. [PR #250](https://github.com/skyRolly/Anamorph/pull/250) records CI and bounded Linux VST3 comparison at `0a6cf327576c659d56f568596e0cdbcfce308597`; final-head CI remains pending. Broader comparisons, component-object audit, native DAW acceptance, Level-5 audition and human Architecture Review remain pending.
 
 - **JUCE 9.0.3 → 9.0.4** — **ADR-0061, Accepted (owner approval 2026-10-21 UTC)**, requested 2026-10-21 inside **0.9.9**, planned
   **2026-10-22**. Immutable commit `3fb5cbc0340758596dac39f7c8de47d562b4896e`; codec flags unchanged,
