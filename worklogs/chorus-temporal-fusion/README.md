@@ -1,6 +1,6 @@
 # Chorus temporal fusion evidence
 
-Nonshipping lab for the [owner investigation](../CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) and [Proposed ADR-0076](../../docs/architecture/design-decisions/ADR-0076-chorus-temporal-fusion-voicing.md). Production baseline `07169286357dee133e6e313cc4af9278047341fd`, originally clean branch `work`. Framework pin `d60b7a78030661574a615b586d9325ba7a7fa7dd` (JUCE 9.0.5). See [literature](LITERATURE.md) for external source provenance.
+Nonshipping lab for the [owner investigation](../CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) and [Proposed ADR-0077](../../docs/architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md). Production baseline `07169286357dee133e6e313cc4af9278047341fd`, originally clean branch `work`. Framework pin `d60b7a78030661574a615b586d9325ba7a7fa7dd` (JUCE 9.0.5). See [literature](LITERATURE.md) for external source provenance.
 
 ## Retained data
 
