@@ -11,6 +11,14 @@ all four OS factors and 32–512-sample host blocks in representative pairs.
 A frozen leaf-only LFO separately checks direct and delayed amplitude at
 25%, 50%, and 75% Amount and the 8 ms candidate's wet arrival times.
 
+Test 69 (1i) uses a dedicated right-channel 175 Hz tone on the same seeded
+noise. The historical 250 Hz tone put the 9 ms Match measurement only 0.015 dB
+behind the fresh state, and the stale-result premise requires 0.3 dB. The 175 Hz
+control measured 4.46 / 4.10 / 3.65 dB behind at 14 / 9 / 8 ms. Pre-edit movement
+remained below 0.004 dB in this calibration. The re-prepare, flush and bitwise
+restore assertions and all thresholds retain their original meaning. Other
+Test 69 legs still use their original programme.
+
 ## Drive finite endpoint (N2-07)
 
 `AnamorphTests --drive-endpoint` selects the same actual-engine regression as
