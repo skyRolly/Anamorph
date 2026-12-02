@@ -94,7 +94,8 @@ UNVALIDATED`; an artifact is not approved for owner installation while any
 required pre-install gate is failed or unavailable.
 
 SHORT4 Linux pluginval strictness 10 passed deterministic 3/3; randomized
-pass 3 crashed during editor automation after three allowed attempts. A full
+pass 3 crashed during plugin-state or editor-automation checks, exhausting its
+three allowed attempts. A full
 repeat of all three randomized passes subsequently succeeded; the earlier
 crashes and their unresolved cause remain recorded. SIDE8's full Linux DSP
 suite failed one Level Match stimulus premise; its state suite failed three
