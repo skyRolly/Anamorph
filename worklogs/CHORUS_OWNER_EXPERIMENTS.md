@@ -98,8 +98,9 @@ pass 3 crashed during editor automation after three allowed attempts. A full
 repeat of all three randomized passes subsequently succeeded; the earlier
 crashes and their unresolved cause remain recorded. SIDE8's full Linux DSP
 suite failed one Level Match stimulus premise; its state suite failed three
-assertions that assume the prior crossfade law. These outcomes remain blockers,
-with no disabled or weakened tests.
+assertions that assume the prior crossfade law. These original outcomes blocked installation at that checkpoint; the later
+fixture-only checkpoint records the subsequent rerun. No tests were disabled or
+weakened.
 
 SIDE8 Linux VST3 pluginval strictness 10 passed three deterministic and three
 randomized passes on the stripped local binary. SIDE4's independent full DSP
@@ -221,3 +222,42 @@ controls and full logs. The local binary measurements were built from the
 identical DSP source preceding these test/documentation-only commits. Current
 GitHub CI must independently validate each final commit; no platform, full
 sanitizer, real-time or owner-installation acceptance is inferred.
+
+For context, the nominal sinusoidal delay-slope calculation at 0.5 Hz and
+Depth 50% gives ±3.5 ms excursion and approximately −19.14/+18.93 cents for
+REF8/SIDE8, versus ±1.15 ms and approximately −6.27/+6.24 cents for
+SHORT4/SIDE4. These are analytic tap estimates, not a measurement of perceived
+pitch or a comparison at equal modulation strength. The shorter candidates
+therefore have less pitch movement as well as shorter delay.
+
+
+## Full local RealtimeSanitizer reruns
+
+With Clang 22.1.8 `-fsanitize=realtime` and `RTSAN_OPTIONS` unset, the full
+local RealtimeSanitizer test executable completed independently for SHORT4
+(5,778 checks), SIDE8 (6,534 checks), and SIDE4 (6,534 checks), all with zero
+failures and no RealtimeSanitizer reports. An instrumented unsafe-call canary
+produced the expected RealtimeSanitizer error, demonstrating that the runtime
+was active. The candidate source snapshots used the same DSP and corrected test
+fixtures as their listed final commits; these local Linux results do not replace
+exact-head CI or native macOS/Windows safety and platform validation.
+
+The reproducible command used the pinned `rolly-linux-dev:ubuntu24.04-clang22`
+container and isolated candidate source snapshot: `cmake --build
+/workspace/scratch/anamorph-chorus-owner-build/rtsan --parallel 2 --target
+AnamorphTests`, followed by
+`/workspace/scratch/anamorph-chorus-owner-build/rtsan/AnamorphTests_artefacts/RelWithDebInfo/AnamorphTests`.
+The [compressed logs](chorus-owner-authorized/logs/) include the canary and all
+three runs. The existing REF8 macOS reference is the artifact from successful
+[run 46862186596](https://github.com/skyRolly/Anamorph/actions/runs/46862186596)
+at `4f1b15cd683561e8a76e58191abe8a46c080441e`; GitHub reports its
+`Anamorph-macOS` archive SHA-256 as
+`1c5c5545acbd6b182a49eaecec4383bf60e839640c2fff3113b29fdace1a1104`.
+That historical archive predates the new nonshipping artifact-name labels;
+it remains an experimental reference, not an approved production update.
+
+The automatically triggered build matrix for the documentation-only evidence
+branch was cancelled to avoid competing with the three candidate validation
+runs; its documentation and citation checks were run locally. That cancellation
+applies to the evidence branch only and does not cancel or waive any candidate
+validation job.
