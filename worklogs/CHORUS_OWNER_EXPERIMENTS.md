@@ -13,9 +13,9 @@ No governance or DSP work was merged into production.
 | Research candidate | Branch | Source commit | Mapping / processing |
 |---|---|---|---|
 | REF8 | `research/chorus-authorized-base` | `5e6c1f9c3ce5f77626c977eeef2d46dc539f52a8` | Original 8 ms source from `4f1b15cd683561e8a76e58191abe8a46c080441e`; source tree identical. |
-| SHORT4 | `research/chorus-short4` | `38dc5923e362739f5caefe30dd9feb4a3c1d783d` | 4 ms; excursion `0.3 + 1.7 * Depth` ms. |
-| SIDE8-200 | `research/chorus-side8-200` | `8e23dbdb387db3c83154f56a1bca777a73756dd7` | 8 ms original excursion; one 200 Hz high-pass on generated Side. |
-| SIDE4-200 | `research/chorus-side4-200` | `81616ce40f12239593563de62d6535ec20218616` | 4 ms SHORT4 excursion; same Side processing. |
+| SHORT4 | `research/chorus-short4` | `d35582a892f478d7558d71de07d3fb775b444492` | 4 ms; excursion `0.3 + 1.7 * Depth` ms. |
+| SIDE8-200 | `research/chorus-side8-200` | `076c4a248ded0cf37ea6987cf89a67454f02860b` | 8 ms original excursion; one 200 Hz high-pass on generated Side. |
+| SIDE4-200 | `research/chorus-side4-200` | `70571bd44aff6103c55c28d223cddb0eb7692ce9` | 4 ms SHORT4 excursion; same Side processing. |
 
 The Side implementation's outputs use one common effect sample with opposite
 signs, adding to the original stereo input. Its working-rate filter stays warm
@@ -52,8 +52,8 @@ passed 16,556 checks, and VST3 pluginval strictness 10 passed three
 deterministic and three randomized runs. These results apply only to that
 specific build and platform.
 
-SHORT4 independently failed two existing DSP checks and three existing state
-checks, and is **not installable**. The DSP wet-snap test's 200-block
+In the original run SHORT4 independently failed two existing DSP checks and
+three state checks; the later fixture-only checkpoint below records their repair. The DSP wet-snap test's 200-block
 asymptotically settled reference stalls about 0.00183 sample short of its
 Depth target; the shorter delay makes its output differ by up to 0.00085 in an
 independent diagnostic, exceeding the unchanged `1e-5` test. The second DSP
@@ -137,9 +137,8 @@ Mix-zero and transparent-default controls also matched, and the reported
 latency was zero for each at OS Off. This does not cover every OS transition
 or automation configuration. Local Linux VST3 pluginval strictness 10 passed
 both three-pass modes for each candidate, with the initial SHORT4 random-mode
-crashes and later full passing repeat retained as separate results. All new
-candidates still fail their full DSP/state suites; they are not approved for
-installation.
+crashes and later full passing repeat retained as separate results. The original failed runs remain retained; the fixture-only checkpoint below
+records later local results. No new candidate is yet approved for installation.
 
 ## Hosted comparison and negative control
 
@@ -178,3 +177,47 @@ respective patterns in [the raw runs](chorus-owner-authorized/leaf-cost-repeat.t
 The process and machine were not isolated, so these are comparative local
 proxies, not CPU guarantees. `sizeof(ChorusEngine)` in this toolchain rose from
 128 to 168 bytes; delay-line capacity did not change.
+
+## Installation procedure after all pre-install gates pass
+
+No new candidate is currently authorized for owner installation: platform and
+full safety gates are still pending. Once a specific artifact passes every
+required gate, download its labeled CI archive and verify both the archive and
+the enclosed plugin binary against the recorded candidate SHA-256 and commit.
+Close the DAW, inventory all existing Anamorph AU/VST3 copies in both user and
+system scan locations, and preserve the original bundles and their hashes
+outside every scan path. Use a disposable project copy. Install only one
+candidate at a time in an isolated scan location where the host supports it;
+Logic's AU registry may require a user Components location, so ensure no second
+copy with the same identity is visible. Scan and verify the selected artifact,
+then remove it from scanning before trying another. Afterward restore the saved
+original, rescan, and compare its binary hash to the recorded original before
+ordinary work. Never resave an important original session with an experimental
+plugin. Actual macOS installation and restoration have not yet been performed
+or verified in this environment.
+
+## Topology-aware fixture checkpoint
+
+The earlier failures led to fixture repairs, not DSP changes or tolerance
+relaxation. The wet-snap reference snaps its Depth exactly before wet is
+independently settled on silence. The Level Match check retains its stale and
+settling thresholds and Depth 50%→0% edit while using a measured live stimulus
+for each topology. SHORT4's state check observes the first 64 arrival-free
+frames; its existing full reset-versus-fresh comparison remains. The Side
+state check independently computes the 200 Hz filtered step response through
+the first arrivals, preserves the `1e-6` tolerance and asserts nonzero effect.
+
+| Candidate | Full local DSP checks | Full local state checks |
+|---|---:|---:|
+| SHORT4 | 5,831, zero failures | 16,556, zero failures |
+| SIDE8-200 | 6,587, zero failures | 16,559, zero failures |
+| SIDE4-200 | 6,587, zero failures | 16,559, zero failures |
+
+A deliberately omitted snap fails 33 of 53 SHORT4 focused checks and 263 of
+809 SIDE8 focused checks. The early wet-state witness deviated by 0.35–0.50
+without snap and zero with snap; Side first-arrival witnesses deviated by
+0.13–0.21 without snap and were nonzero with snap. See the retained negative
+controls and full logs. The local binary measurements were built from the
+identical DSP source preceding these test/documentation-only commits. Current
+GitHub CI must independently validate each final commit; no platform, full
+sanitizer, real-time or owner-installation acceptance is inferred.
