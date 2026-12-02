@@ -1,5 +1,5 @@
 0816ad2660baacb4cfefa3c8dc2fab343ede36ed6dde2fd5c348b45c0153cc49  ./9ms-to-8ms-source.diff
-b1a94c990c57373ca489c60614a66cadc79690403e203fbc09b2591487508d38  ./COMPARISON.md
+a340f2988ff886d06aa8fe6b08a76aa3f729bd1cc2f1ba043093ffd4ff6648b1  ./COMPARISON.md
 dfab1d9320e2f92eb49cbf3c5acf6e66d583ce116050982cdea0a82c705e3cb1  ./README.md
 a9230d7874a36f04928a335efdd7ca7081f658991c994114825fc957ef8733c6  ./audio-metrics.csv
 6b18911d6c39d6bebf9d30ff33c0fbbd70ae68aa8e3c9ed22764f789f926ab6a  ./build_candidates.sh

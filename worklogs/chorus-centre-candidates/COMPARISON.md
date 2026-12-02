@@ -88,7 +88,10 @@ The corrected test fixture heads are `21e5bfd631d31ab89687766ee5fe0d3ec9bf1a58`
 for 9 ms and `b4fbbbad3a81927156e363ea1e53ad5a21fb33fa` for 8 ms.
 Each passed 5,831 DSP checks locally. Each candidate's corresponding hosted
 source passed 16,556 state checks and all six VST3 pluginval strictness-10
-passes. The 9 ms full platform matrix passed at `21e5bfd6`. On the earlier
+passes. The local 9 ms third deterministic pass had two exit-139 crashes,
+which the repository runner classified as the known X11/XEmbed editor flake.
+It passed on the third allowed attempt. The local 8 ms passes succeeded on
+their first attempts. The 9 ms full platform matrix passed at `21e5bfd6`. On the earlier
 `17ca090e` 8 ms run, the Linux, Windows and macOS native jobs passed.
 Its sanitizer and TSan jobs encountered dependency-install failures and were
 retried separately. Current-head CI results are linked from the Draft PRs.
