@@ -37480,7 +37480,7 @@ static void testAHostResetKeepsTheConfiguredChorusSound()
 {
     std::printf ("State test 126: a host reset keeps the configured Chorus and Dimensional sound\n");
 
-    const double sr = 48000.0; const int block = 256;       // one block = 5.3 ms, inside every base delay
+    const double sr = 48000.0; const int block = 256;       // Side research observes through the first wet arrivals
     const char* voiceName[] = { "Chorus", "Dimensional" };
 
     // A processor holding one configuration: algorithm (2 Chorus, 3 Dimensional), Amount,
@@ -37519,6 +37519,44 @@ static void testAHostResetKeepsTheConfiguredChorusSound()
                         out->push_back (buf.getSample (ch, i));
         }
     };
+    // Independent step-response oracle for the owner-reviewed Side research
+    // law. It checks the absolute configured Amount at the first delayed
+    // arrivals, not just a fresh/reset comparison. The cutoff is evaluated at
+    // the same working rate; the test's other processing is neutral and OS Off.
+    const auto sideStep = [sr] (float amount, int blocks)
+    {
+        constexpr double pi = 3.14159265358979323846;
+        const double k = std::tan (pi * 200.0 / sr), feed = 1.0 / (1.0 + k), pole = (1.0 - k) / (1.0 + k);
+        double previousInput = 0.0, previousOutput = 0.0;
+        const float base = 4.0f * 0.001f * (float) sr;
+        const float depth = 1.15f * 0.001f * (float) sr;
+        const float inc = 0.5f / (float) sr;
+        float phase = 0.0f;
+        std::vector<float> expected;
+        expected.reserve ((size_t) blocks * (size_t) block * 2);
+        for (int n = 0; n < blocks * block; ++n)
+        {
+            const auto readStep = [n] (float delay)
+            {
+                const float pos = (float) n - delay;
+                const int i0 = (int) std::floor (pos);
+                const float frac = pos - (float) i0;
+                const float a = i0 >= 0 ? 0.5f : 0.0f;
+                const float b = i0 + 1 >= 0 ? 0.5f : 0.0f;
+                return a + frac * (b - a);
+            };
+            const float dL = base + depth * (float) std::sin (2.0 * pi * (double) phase);
+            const float dR = base + depth * (float) std::cos (2.0 * pi * (double) phase);
+            const double generated = 0.5 * ((double) readStep (dL) - (double) readStep (dR));
+            const double filtered = feed * (generated - previousInput) + pole * previousOutput;
+            previousInput = generated; previousOutput = filtered;
+            const float effect = (float) ((double) amount * filtered);
+            expected.push_back (0.5f + effect); expected.push_back (0.5f - effect);
+            phase += inc;
+            if (phase >= 1.0f) phase -= 1.0f;
+        }
+        return expected;
+    };
     const int oneSecond = (int) (sr / block), probe = oneSecond / 2;
 
     for (int v = 0; v < 2; ++v)
@@ -37534,14 +37572,22 @@ static void testAHostResetKeepsTheConfiguredChorusSound()
             p->reset();                                            // the host's request
             const float half = 0.5f;
             std::vector<float> out;
-            run (*p, 1, 0, &out, &half);
-            double worst = 0.0;
-            for (float s : out) worst = juce::jmax (worst, std::abs ((double) s - 0.5 * (1.0 - amount)));
-            std::printf ("  %-6s Amount %.1f: first block after the host reset, worst |out - x(1 - Amount)| %.3e\n",
-                         voiceName[v], amount, worst);
+            const int blocks = v == 0 ? 4 : 1;
+            run (*p, blocks, 0, &out, &half);
+            double worst = 0.0, active = 0.0;
+            const auto expected = v == 0 ? sideStep (amount, blocks) : std::vector<float>();
+            for (size_t i = 0; i < out.size(); ++i)
+            {
+                const double want = v == 0 ? (double) expected[i] : 0.5 * (1.0 - amount);
+                worst = juce::jmax (worst, std::abs ((double) out[i] - want));
+                if (v == 0) active = juce::jmax (active, std::abs ((double) expected[i] - 0.5));
+            }
+            if (v == 0) check (active > 1.0e-3, "Side reset oracle reaches a nonzero delayed effect");
+            std::printf ("  %-6s Amount %.1f: post-reset worst |out - %s| %.3e\n",
+                         voiceName[v], amount, v == 0 ? "independent Side oracle" : "x(1 - Amount)", worst);
             std::snprintf (what, sizeof what,
-                           "%s A (Amount %.1f): the configured wet is there from the first sample after a host reset",
-                           voiceName[v], amount);
+                           "%s A (Amount %.1f): configured wet matches the %s after a host reset",
+                           voiceName[v], amount, v == 0 ? "first delayed arrivals" : "first sample");
             check (worst < 1.0e-6, what);
         }
 
@@ -37594,9 +37640,17 @@ static void testAHostResetKeepsTheConfiguredChorusSound()
             const auto fresh = make (algorithm, 0.7f, 1);
             const float half = 0.5f;
             std::vector<float> out;
-            run (*fresh, 1, 0, &out, &half);
-            double worst = 0.0;
-            for (float s : out) worst = juce::jmax (worst, std::abs ((double) s - 0.5 * 0.3));
+            const int blocks = v == 0 ? 4 : 1;
+            run (*fresh, blocks, 0, &out, &half);
+            double worst = 0.0, active = 0.0;
+            const auto expected = v == 0 ? sideStep (0.7f, blocks) : std::vector<float>();
+            for (size_t i = 0; i < out.size(); ++i)
+            {
+                const double want = v == 0 ? (double) expected[i] : 0.5 * 0.3;
+                worst = juce::jmax (worst, std::abs ((double) out[i] - want));
+                if (v == 0) active = juce::jmax (active, std::abs ((double) expected[i] - 0.5));
+            }
+            if (v == 0) check (active > 1.0e-3, "Side fresh-prepare oracle reaches a nonzero delayed effect");
             std::snprintf (what, sizeof what, "%s D: a fresh prepare starts at the configured wet, as before",
                            voiceName[v]);
             check (worst < 1.0e-6, what);

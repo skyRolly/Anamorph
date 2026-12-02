@@ -4851,6 +4851,10 @@ static void testRestoredModulesDoNotGlideIn()
             c.setAmount (1.0f);
         };
         ref.prepare (sr); arm (ref);
+        // Snap Depth exactly; silence independently settles wet even if the
+        // subject's wet snap is broken. The short tap exposes a stalled depth
+        // reference which is unrelated to this wet-snap test.
+        ref.snapToTargets();
         // Settle the reference's wet blend by running silence. The delay line ends
         // up holding the same zeros the subject's cleared one does, and with the
         // rate parked the phase is 0 in both -- so the only surviving difference
@@ -9823,7 +9827,7 @@ static void testLevelMatchKeptResultIsTheAppliedGainFromTheFirstBlock()
 //  PROGRAMMES (48 kHz / 256): N, the suite's noise (L = v, R = 0.6 v + 0.2 w; seed 6901); T = 0.3 N plus a 250 Hz tone
 //  of amplitude 0.5 on R, the channel Haas delays, for the module fields white noise cannot tell apart (on N, Haas
 //  Delay 12 -> 30 ms, Velvet Density 0.5 -> 0.15, Chorus Depth 0.5 -> 0 and Mono Maker Freq 120 -> 500 Hz each moved
-//  the match 0.015 dB at most; on T at 14 ms 6.54 / 0.62 / 2.04 / 1.95 dB). Programme C for (1i) uses 175 Hz.
+//  the match 0.015 dB at most; on T at 14 ms 6.54 / 0.62 / 2.04 / 1.95 dB). Programme C for (1i) is a near-mono 450 Hz research witness.
 //  A = Haas, Amount 0.5, Width 1.0, Drive 8, Level
 //  Match on (the review's configuration) unless stated. The edit comes after 5.5 s on A: at 3 s the published value is
 //  still gliding 0.04-0.07 dB per 0.5 s from the Drive-8 predict floor on the measure's 0.9 s coefficient.
@@ -9963,12 +9967,15 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult()
             progT[i]     = 0.3f * progN[i];
             progT[i + 1] = 0.3f * progN[i + 1]
                          + 0.5f * (float) std::sin (2.0 * juce::MathConstants<double>::pi * 250.0 * (double) (i / 2) / sr);
-            // At 9 ms the 250 Hz tone barely moves the steady Match result
-            // when Depth changes. Programme C resolves the 0.3 dB stale
-            // premise across all three centres and keeps the other T legs intact.
-            progC[i] = progT[i];
-            progC[i + 1] = 0.3f * progN[i + 1]
-                         + 0.5f * (float) std::sin (2.0 * juce::MathConstants<double>::pi * 175.0 * (double) (i / 2) / sr);
+            // The original 175 Hz single-channel witness was calibrated to
+            // the fixed 8/9/14 ms topology. Keep its asserted stale and
+            // settling thresholds while selecting a live research stimulus.
+            // Side research: the original single-channel tone cannot meet the
+            // same stale-result premise with this Side-only topology. A near-
+            // mono 450 Hz tone exercises generated Side instead.
+            const float chorusTone = 0.5f * (float) std::sin (2.0 * juce::MathConstants<double>::pi * 450.0 * (double) (i / 2) / sr);
+            progC[i] = 0.3f * progN[i] + chorusTone;
+            progC[i + 1] = 0.3f * progN[i + 1] + chorusTone;
         }
     }
     const auto programmeFor = [&] (bool tone, Algorithm algorithm)
@@ -10097,7 +10104,7 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult()
     };
     const int longLen = E + 7 * sec;                                 // Case 2 waits up to 7 s for the settle
     const Params velvetT = with (base, [] (Params& q) { q.algorithm = Algorithm::Velvet; });
-    const Params chorusT = with (base, [] (Params& q) { q.algorithm = Algorithm::Chorus; q.chorusRate = 5.0f; });
+    const Params chorusT = with (base, [] (Params& q) { q.algorithm = Algorithm::Chorus; q.chorusRate = 5.0f; q.algoAmount = 1.0f; });
     const Params mbOn    = with (base, [] (Params& q) { q.mbEnable = true; });
     const Params mbW2    = with (mbOn, [] (Params& q) { q.mbWidthHigh = 2.0f; });
     const Params mmOn    = with (base, [] (Params& q) { q.monoMakerEnable = true; });
