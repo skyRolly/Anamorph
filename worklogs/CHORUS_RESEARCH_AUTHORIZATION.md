@@ -49,7 +49,8 @@ manifest is retained as `PHASE_IV_SOURCE_SHA256SUMS.snapshot.txt` for
 provenance, not as a complete local-file manifest. The owner's
 [decoded listening](chorus-phase-iv/owner-listening-decoded.csv) and
 [diagnostic WAV windows](chorus-phase-iv/diagnostic-note-windows.csv) are
-retained without converting ambiguous preferences to wins. At the prescribed
+copied with LF line endings without converting ambiguous preferences to wins;
+the original files and hashes remain in the Phase IV worktree. At the prescribed
 100 Hz diagnostic window, the host-plus-external-filter reference was
 −11.03 dB stereo relative to the unfiltered 8 ms full-wet recording; it is
 not a measurement of a new Side plugin.
