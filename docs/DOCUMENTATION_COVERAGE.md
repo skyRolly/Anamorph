@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Chorus audition archive — 2026-12-02 UTC
+
+The independent nonshipping evidence branch retains the checksummed platform
+builds, hosted audio, installation instructions and factory-setting probe.
+The archive is registered in the repository map, source-of-truth guide and
+README. It carries no production acceptance.
+[Audition archive](../worklogs/chorus-centre-audition/README.md)
+
 ## JUCE 9.0.6 candidate — 2026-12-01 UTC
 
 Proposed ADR-0076 is registered in ADR_INDEX and classified in the repository map,

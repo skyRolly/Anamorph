@@ -196,6 +196,7 @@ The full technical documentation lives in **[`docs/`](docs/)**:
 - **Test isolation:** [Linux State-suite execution evidence](worklogs/engineering-review/state-isolation-linux-2026-11-05.json) · [disconnect-control execution](worklogs/engineering-review/state-isolation-linux-2026-11-05-disconnect.json) (supporting engineering records) · [protected redirect review](worklogs/engineering-review/state-isolation-symlink-review.json)
 - **Multiband text input:** [focused investigation and regression evidence](worklogs/MULTIBAND_FREQUENCY_INPUT.md).
 - **Chorus temporal fusion:** [developer investigation and decisions](worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [measurement and replay evidence](worklogs/chorus-temporal-fusion/README.md).
+- **Chorus audition:** [nonshipping builds, audio and installation guide](worklogs/chorus-centre-audition/README.md).
 
 The documentation falls into **four classes**, kept deliberately separate:
 
