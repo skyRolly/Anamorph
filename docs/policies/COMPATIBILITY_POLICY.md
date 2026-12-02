@@ -39,6 +39,11 @@ of the following are true:
    source, dependency/toolchain and artifact fingerprints are retained. It is
    provided only to the explicitly authorized owner or reviewers through a
    controlled private route for audition, never as a supported update or release.
+   **Specific accepted amendment:** for the owner-authorized REF8, SHORT4,
+   SIDE8-200 and SIDE4-200 research under ADR-0078 only, the owner has approved
+   public experimental branches, Draft PRs, GitHub Actions and explicitly
+   labeled nonshipping artifacts in `skyRolly/Anamorph`. This hosting exception
+   changes no validation, installation, production or release requirement.
    No merge, release tag, release publication, auto-merge or alteration of a
    distributed production binary follows from this rule.
 3. It preserves plugin identity, parameter IDs, serialized fields, preset
