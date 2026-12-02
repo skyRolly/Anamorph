@@ -19,8 +19,8 @@ Each platform archive is named for its centre and exact build commit. The
 `21e5bfd631d31ab89687766ee5fe0d3ec9bf1a58`. The 8 ms artifacts were
 built at `17ca090ef84e8a8fa7631fd4c306fd1d9d2441b9`, whose native platform
 jobs passed. Its later test-fixture commit changes no production source or
-build configuration. The final 8 ms branch and full CI results remain in PR
-#252.
+build configuration. The final-head archives for both branches and their passing CI links are in
+the [final-head record](final-head/README.md) and the two Draft PRs.
 
 The labeled archive contains 14 ms, 9 ms and 8 ms WAVs. The blind archive
 contains randomized level-matched 9 ms / 8 ms pairs. Its answer key is a
