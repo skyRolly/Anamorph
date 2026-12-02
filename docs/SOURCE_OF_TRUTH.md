@@ -242,6 +242,11 @@ worklog records. [ADR-0077](architecture/design-decisions/ADR-0077-chorus-tempor
 is Proposed and covers the owner-authorized nonshipping auditions. Use the
 measured branch results for the scope of implementation and validation evidence.
 
+[ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+is Accepted for the owner's named nonshipping Chorus experiments in the
+research worktree. The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md)
+does not approve production compatibility, integration or Level 5.
+
 The [Chorus candidate comparison](../worklogs/chorus-centre-candidates/README.md)
 retains developer measurements and audition provenance. It does not confer
 owner listening acceptance or production compatibility approval.

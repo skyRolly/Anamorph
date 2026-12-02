@@ -4,6 +4,11 @@
 
 ## ADR-0077 parallel nonshipping Chorus candidates
 
+[Accepted ADR-0078](../architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+authorizes four owner-reviewed nonshipping research configurations only. It
+does not pass this production checklist or waive any of its four compatibility
+exception conditions. Owner installation still requires its pre-install gates.
+
 **Production integration blocked.** Both 9 ms and 8 ms change the sound of
 saved sessions with engaged Chorus. Both use the same parameter IDs, state
 format and plugin identity. The owner authorized nonshipping builds for

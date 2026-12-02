@@ -1,0 +1,13 @@
+trial,source,comparison,response,preferred,ambiguous
+1,percussion,host-8ms vs hybrid-host-plus-offline-LF90,A,hybrid-host-plus-offline-LF90,False
+2,percussion,offline-model8 vs offline-DYN90,B,offline-model8,False
+3,percussion,offline-COMB90 vs offline-COMB180,B,offline-COMB90,False
+4,voice-like,host-8ms vs hybrid-host-plus-offline-LF90,Both,equivalent,True
+5,voice-like,offline-model8 vs offline-DYN90,Both or A,offline-model8 or equivalent,True
+6,voice-like,offline-COMB90 vs offline-COMB180,Both,equivalent,True
+7,kick-and-bass,host-8ms vs hybrid-host-plus-offline-LF90,A,hybrid-host-plus-offline-LF90,False
+8,kick-and-bass,offline-model8 vs offline-DYN90,Both or B,offline-DYN90 or equivalent,True
+9,kick-and-bass,offline-COMB90 vs offline-COMB180,Both or A,offline-COMB180 or equivalent,True
+10,piano-like,host-8ms vs hybrid-host-plus-offline-LF90,Both,equivalent,True
+11,piano-like,offline-model8 vs offline-DYN90,Both or A,offline-model8 or equivalent,True
+12,piano-like,offline-COMB90 vs offline-COMB180,Both or A,offline-COMB90 or equivalent,True

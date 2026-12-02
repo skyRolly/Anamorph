@@ -4,6 +4,10 @@
 **Date:** 2026-12-01 UTC
 **Investigated baseline:** `07169286357dee133e6e313cc4af9278047341fd`
 
+**Research continuation:** [ADR-0078](ADR-0078-nonshipping-dsp-experiment-governance.md)
+records the owner's later approval of four bounded nonshipping experiments.
+It does not accept this voicing decision, production compatibility or Level 5.
+
 ## Context
 
 Conventional Chorus uses one 14 ms-centred modulated tap per channel, quadrature,

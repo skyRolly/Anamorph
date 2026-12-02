@@ -40,6 +40,12 @@ architecture docs, and the ADRs. These must hold across releases.
    only weight a wrapped path that exists.
    Evidence: AnamorphEngine.cpp `osActiveFor` / `osLatencyFor` / `osBlend`; Tests 52, 53 and 54.
 
+   **Bounded research only:** Accepted ADR-0078 permits the reviewed SIDE8-200
+   and SIDE4-200 nonshipping experiments to use one shared 200 Hz first-order
+   Side high-pass at the Chorus working rate, under its containment and
+   validation restrictions. This does not
+   change the production linear-stage, oversampling or latency rule above.
+
 6. **Mono compatibility by construction.** Width/decorrelation modify only the Side; `L+R = 2·Mid`
    always. Band-split stages are Linkwitz-Riley applied identically to L and R (allpass-flat Mid).
    Evidence: MidSide.h:38-40; VelvetNoise.h:14-19; MultibandWidth.h:24-27.

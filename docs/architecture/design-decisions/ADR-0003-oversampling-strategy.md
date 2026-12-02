@@ -56,3 +56,16 @@ The settled, smoothing and oversampled held-envelope paths use the same rule.
 No stage moves, and the oversampling engagement, filters, clock and latency
 decisions above are unchanged. The actual-engine regression also distinguishes
 the three call sites and preserves their separate clock obligations.
+
+## Bounded nonshipping research clarification — ADR-0078
+
+The owner's reviewed SIDE8-200 and SIDE4-200 nonshipping experiments under
+Accepted ADR-0078 may evaluate one shared 200 Hz first-order Side high-pass
+operation inside conventional Chorus at the Chorus working rate, solely in
+those named research artifacts and within the reviewed bounds. This is a
+research-only deviation from the linear-stage
+placement rule; it does not amend the production oversampling topology, latency
+ownership, engagement, filter choice, or any other ADR-0003 production rule.
+An eventual production implementation requires its own Architecture Review
+and any required ADR decision. The scope, test and restoration restrictions of
+ADR-0078 apply.
