@@ -1,0 +1,72 @@
+{
+  "sample_rate_hz": 48000,
+  "block_size": 128,
+  "oversampling": "Off",
+  "host": "Spotify Pedalboard 0.9.22",
+  "branches": {
+    "9ms": {
+      "measured": "b0c34a0a147b5cb788d5ead4d591a452a97d776f",
+      "ci": "7a7780110d6277b1aee24b7105ce6a81ca4d215b",
+      "measured_binary_sha256": "a74ed630e1057849ae78c8076998a55c9ba768e5bf2e9d557928f6bec9d4f389",
+      "ci_binary_sha256": "eecdaa45c87d5982a6ba904a86c29350a35fec29953ee957a4f82502342b0687",
+      "cases": {
+        "impulses": {
+          "amount": 0.5,
+          "depth": 0.5,
+          "rate_hz": 0.5,
+          "bit_identical": true,
+          "max_absolute_sample_difference": 0.0,
+          "render_f32_sha256": "2b5e8e30c025f1b9087221434b1cea47397bef13f6fad5535e9516bb50fb40a7"
+        },
+        "percussion": {
+          "amount": 0.5,
+          "depth": 0.5,
+          "rate_hz": 0.5,
+          "bit_identical": true,
+          "max_absolute_sample_difference": 0.0,
+          "render_f32_sha256": "e9109a52474bab5e0f64b22c04801a33f3227a98baf21237c067b7e65533a88f"
+        },
+        "voice": {
+          "amount": 0.25,
+          "depth": 1.0,
+          "rate_hz": 5.0,
+          "bit_identical": true,
+          "max_absolute_sample_difference": 0.0,
+          "render_f32_sha256": "cf3c57d5fc48631d371dc6e381913c7df8e36c0f61362eddcf1eaeb57766d226"
+        }
+      }
+    },
+    "8ms": {
+      "measured": "17ca090ef84e8a8fa7631fd4c306fd1d9d2441b9",
+      "ci": "4f1b15cd683561e8a76e58191abe8a46c080441e",
+      "measured_binary_sha256": "ae5b8287beee48db219232bf1cbafefe77f5a263fb76c7ce6866a4ea213a2ea0",
+      "ci_binary_sha256": "e0452b7571a84cfc154d035a43f14f7a578ca51aa9d8a3ccbe69e938ecbccdcc",
+      "cases": {
+        "impulses": {
+          "amount": 0.5,
+          "depth": 0.5,
+          "rate_hz": 0.5,
+          "bit_identical": true,
+          "max_absolute_sample_difference": 0.0,
+          "render_f32_sha256": "182fa0ad955e098d5f661b855a45a647ca636c655d6abed610cea169f90bdd93"
+        },
+        "percussion": {
+          "amount": 0.5,
+          "depth": 0.5,
+          "rate_hz": 0.5,
+          "bit_identical": true,
+          "max_absolute_sample_difference": 0.0,
+          "render_f32_sha256": "9b7497492371b424adfe383cec6bf3df510f64040c46e21f54dc3b524b147285"
+        },
+        "voice": {
+          "amount": 0.25,
+          "depth": 1.0,
+          "rate_hz": 5.0,
+          "bit_identical": true,
+          "max_absolute_sample_difference": 0.0,
+          "render_f32_sha256": "eeec81ccd4f388d52b0e28ae6b2609b3436217e1cebd4df92c5f27715e55f075"
+        }
+      }
+    }
+  }
+}

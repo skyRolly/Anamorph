@@ -10,5 +10,19 @@ available in the [parent directory](../README.md).
 - 9 ms candidate HEAD `7a7780110d6277b1aee24b7105ce6a81ca4d215b`
 - 8 ms candidate HEAD `4f1b15cd683561e8a76e58191abe8a46c080441e`
 
+The final-head Linux VST3s produced bit-identical output to the local
+measurement builds in three fixtures per candidate. These cover impulses
+at default engaged settings, percussion at the same settings, and voice-like
+material at Amount 25%, Depth 100% and Rate 5 Hz. The comparison records the
+binary hashes, parameter settings and output hashes.
+[Results](ci-render-comparison.json) · [Probe](verify_ci_renders.py)
+
+For replay, follow the [main measurement procedure](https://github.com/skyRolly/Anamorph/blob/7a7780110d6277b1aee24b7105ce6a81ca4d215b/worklogs/chorus-centre-candidates/README.md)
+to create the `builds/9ms` and `builds/8ms` local captures and install
+Pedalboard 0.9.22. Extract the final-head Linux archives as
+`builds/final-head-9ms` and `builds/final-head-8ms`, then run the probe
+from that experiment directory with the candidate evidence and historical
+measurement directories on `PYTHONPATH`.
+
 Both are nonshipping experimental builds. The choice, Level 5 listening,
 production compatibility and human Architecture Review remain pending.
