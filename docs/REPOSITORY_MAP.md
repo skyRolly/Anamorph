@@ -73,6 +73,7 @@ Anamorph/
 │                           MULTIBAND_FREQUENCY_INPUT.md — focused text-entry/animation investigation.
 │                           CHORUS_TEMPORAL_FUSION_INVESTIGATION.md — Chorus evidence and proposals.
 │                           CHORUS_RESEARCH_AUTHORIZATION.md — owner-reviewed nonshipping scope and provenance.
+│                           CHORUS_SHORT4_EXPERIMENT.md — nonshipping 4 ms research implementation.
 │                           chorus-phase-iv/ — updated single-state design and historical review evidence.
 │                           chorus-temporal-fusion/ — literature, replay probes and retained measurements.
 │                           chorus-centre-candidates/ — nonshipping hosted comparison and replay data.

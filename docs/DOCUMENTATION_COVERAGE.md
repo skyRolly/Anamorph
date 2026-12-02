@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## SHORT4 research implementation
+
+The nonshipping [SHORT4 record](../worklogs/CHORUS_SHORT4_EXPERIMENT.md) and
+DSP Algorithms describe this branch's intentional 4 ms/Depth-mapping change.
+This is not a production behavior change or release entry. The existing
+centre regression retains its bounds and precision while testing the new
+trajectory and fractional impulse response. Pre-install gates remain pending.
+
 ## Owner-reviewed nonshipping Chorus governance — 2026-12-02 UTC
 
 [ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)

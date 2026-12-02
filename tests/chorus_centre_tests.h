@@ -11,7 +11,7 @@
 
 namespace chorus_centre_tests
 {
-constexpr double centreMs = 8.0;
+constexpr double centreMs = 4.0;
 
 inline void test()
 {
@@ -50,7 +50,7 @@ inline void test()
             chorus.setDepth (depth);
             chorus.snapToTargets();
             const double centre = centreMs * samplesPerMs;
-            const double excursion = (1.0 + 5.0 * depth) * samplesPerMs;
+            const double excursion = (0.3 + 1.7 * depth) * samplesPerMs;
             double lowL = std::numeric_limits<double>::infinity(), lowR = lowL;
             double highL = -lowL, highR = -lowR;
             double spread = 0.0, radiusError = 0.0;
@@ -111,23 +111,26 @@ inline void test()
         std::vector<float> left (960, 0.0f), right (960, 0.0f);
         left[0] = right[0] = 0.25f;
         frozen.processBlock (left.data(), right.data(), (int) left.size());
-        const auto matches = [amount] (const std::vector<float>& signal, int wetFrame)
+        const auto matches = [amount] (const std::vector<float>& signal, double wetFrame)
         {
             const float direct = 0.25f * (1.0f - amount);
             if (std::memcmp (signal.data(), &direct, sizeof direct) != 0)
                 return false;
 
+            const int first = (int) std::floor (wetFrame);
+            const double frac = wetFrame - (double) first;
             double error = 0.0;
             for (int frame = 1; frame < (int) signal.size(); ++frame)
             {
-                const float expected = frame == wetFrame ? 0.25f * amount : 0.0f;
+                const double expected = frame == first ? 0.25 * amount * (1.0 - frac)
+                                      : frame == first + 1 ? 0.25 * amount * frac : 0.0;
                 error += std::abs (signal[(size_t) frame] - expected);
             }
             // Position derives from float ms-to-sample scaling even at integer taps.
             return error < 0.00005;
         };
-        check (matches (left, (int) (48.0 * centreMs))
-                   && matches (right, (int) (48.0 * (centreMs + 3.5))),
+        check (matches (left, 48.0 * centreMs)
+                   && matches (right, 48.0 * (centreMs + 1.15)),
                "Chorus retains the direct and delayed gains and places the wet arrivals at the selected centre");
     }
 }
