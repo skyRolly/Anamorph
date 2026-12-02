@@ -313,3 +313,20 @@ positive delayed-host and processor results do not prove behavior in Logic;
 retain this unresolved host-timing observation for DAW review and do not use it
 to waive any mandatory gate. Scripts, both negative runs, the trace, audio
 control and raw matrix are retained in the evidence directory.
+
+A further 48 kHz hosted VST3 comparison exercised Haas, Velvet Noise and all
+four Dimensional styles with Off/2x/4x/8x selected. All 96 outputs matched
+bit-for-bit within their algorithm/style/OS case across the four builds. The
+outputs were all different from the input, and the six algorithm/style hashes
+were distinct at each OS setting. This is a nonvacuous finite comparison, not a
+claim about every input, transition or platform.
+
+A separate hosted VST3 probe stepped Amount, Depth and Rate together at
+128-sample block boundaries through five configurations, across all four
+sample rates, four OS selections and four candidates. All 64 cases produced
+finite output and matched the reference's selected-factor reported latencies
+under the documented pre-prepare wait. Maximum observed sample-to-sample steps
+were 0.01291 REF8, 0.01089 SHORT4, and 0.01637 for each Side candidate on the
+specified low-level stereo sine stimulus; these include host buffer behavior and
+are measurements, not a click-acceptance threshold or listening verdict.
+The [scripts and raw tables](chorus-owner-authorized/) and logs are retained.

@@ -47,3 +47,11 @@ before `main` in a copied `tests/state_tests.cpp`, and after the existing
 `ownerLatencyProbe()`. Build `AnamorphStateTests` and run that argument under
 `xvfb-run`. The original candidate tests and production sources are untouched.
 The four retained logs show the sample-rate/OS matrix and finite-output check.
+
+`host_unaffected_os.py` and `check_host_unaffected.py` compare Haas, Velvet and
+the four Dimensional styles across the four binaries at 48 kHz with all four OS
+selections; the latter also checks nonvacuity against the input and distinct
+algorithm/style hashes. `host_automation.py` exercises simultaneous stepped
+Amount/Depth/Rate changes in the hosted VST3 at four rates and four OS settings.
+The retained finite-output and step values are not manual click acceptance.
+Run these with the same Pedalboard `PYTHONPATH` above.
