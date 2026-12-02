@@ -15,6 +15,19 @@ the same 14 ms implementation. Historical measurements below
 retain their original baseline and methodology.
 [This branch's Draft PR #252](https://github.com/skyRolly/Anamorph/pull/252) · [Sibling Draft PR #251](https://github.com/skyRolly/Anamorph/pull/251)
 
+## Parallel candidate measurement checkpoint — 2026-12-02 UTC
+
+**Verified** on actual hosted Linux VST3 builds at Amount 50%, Depth 50%,
+Rate 0.5 Hz, 48 kHz and OS Off, the median 16-phase impulse spread was
+7.05 ms for 14 ms, 4.47 ms for 9 ms and 4.15 ms for 8 ms. Mean energy at
+or after 12 ms was 27.62%, 8.55% and 0.00% in the same fixture. The latter
+window is a fixed timing proxy whose interpretation depends on the selected
+delay. The simultaneous wet-channel maximum was 4.95 ms for all three.
+The actual-plugin captures, validation, reproducible scripts and audition
+archive are [retained here](chorus-centre-candidates/README.md). The historical
+model results below retain their original labels and measurements.
+Level 5 listening and the final owner selection are **Unverified**.
+
 ## Executive summary
 
 Conventional Chorus in Anamorph is a technically legitimate stereo feedforward chorus. The reported intermediate-Amount doubling has a directly reproducible electrical cause. At 50% Amount both the immediate signal and a modulated broadband replica have a gain of 0.5 per channel. The replicas arrive nominally 8–20 ms later, with up to 8.49 ms between the wet channels. This is sufficient to produce separate attack groups before oversampling, Multiband, global Mix or host processing participate. The earliest available source already produced the same groups. Whether a listener hears them as separate objects depends on the material, playback and wet/direct balance.
