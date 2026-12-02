@@ -29,3 +29,21 @@ match. Unreachable targets remain labeled UNMATCHED. Synthetic piano-like and
 voice-like signals are not recordings of real instruments or singers. A
 failed or unavailable mandatory pre-install gate prevents use of the
 corresponding plugin for owner installation; WAV review does not waive it.
+
+`host_latency.py` compares the four VST3s after an empirical 0.5-second pause
+following restored OS state, at 44.1–192 kHz and Off/2x/4x/8x. Run it using
+the same `PYTHONPATH` above. `host_latency_immediate.py`,
+`host_latency_no_reset.py`, `host_latency_trace.py`, and
+`host_latency_audio_control.py` preserve the immediate-restore observations;
+the first two may fail their comparison assertions, as recorded. A fixed sleep
+is not a synchronization proof. Do not interpret a displayed latency as
+verified for a different host or transport schedule.
+
+`processor_latency_probe.h` is a scratch-only processor probe, built with the
+same pinned container. For each candidate, copy its `ChorusEngine.cpp` and
+`.h` into a disposable build-source snapshot, include this header immediately
+before `main` in a copied `tests/state_tests.cpp`, and after the existing
+`ScopedJuceInitialiser_GUI` add a `--owner-latency-probe` dispatch returning
+`ownerLatencyProbe()`. Build `AnamorphStateTests` and run that argument under
+`xvfb-run`. The original candidate tests and production sources are untouched.
+The four retained logs show the sample-rate/OS matrix and finite-output check.

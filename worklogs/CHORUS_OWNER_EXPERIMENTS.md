@@ -261,3 +261,54 @@ branch was cancelled to avoid competing with the three candidate validation
 runs; its documentation and citation checks were run locally. That cancellation
 applies to the evidence branch only and does not cancel or waive any candidate
 validation job.
+
+The historical REF8 macOS artifact was independently retrieved from that CI
+run and its GitHub archive digest verified. The enclosed AU and VST3 executable
+SHA-256 values are respectively
+`1c6f87921ccd25b307bd94ee307f673b0daa18e7df3ff0ddb9092e6a7b4d20a5` and
+`8b2a5fab31e11d085e2f0c67f50f51b7396617b78fa15fb9a0275118a711d61e`.
+A local, explicitly labeled nonshipping wrapper encloses the unchanged CI ZIP
+and installation guidance at
+`/workspace/scratch/anamorph-chorus-owner-build/Anamorph-Chorus-REF8-Experimental-UNSUPPORTED-macOS.zip`;
+the wrapper SHA-256 is
+`f7cdafca92939cfe4fb4594365a195ffa3adc7601ecb26fd1b2ce2fe3649dad7`.
+Its warning and provenance do not alter the plugin binary or establish
+validation for any newly built candidate.
+
+To investigate the earlier local SHORT4 randomized pluginval crashes, the
+three recorded seeds `0x1e81c12`, `0x536e65d` and `0x119efe3` were each
+rerun once with `--randomise --random-seed` at strictness 10 under the same
+Linux/Xvfb environment against both REF8 and SHORT4. All six individual
+runs returned zero and printed SUCCESS. Their outputs and the original failed
+run are retained. This did not reproduce the failure or establish its cause;
+it is not evidence that an intermittent crash cannot recur. Each actual macOS
+artifact still requires its own independent platform and installation gates.
+
+## Oversampling and host-latency cross-check
+
+A fresh processor-level host probe compared REF8, SHORT4, SIDE8 and SIDE4 at
+44.1/48/96/192 kHz with OS Off/2x/4x/8x. It set the existing internal OS
+selection before `prepareToPlay`, processed audio, and read the selected
+index and reported latency both before and after processing. All 64 cases
+were finite and all four candidates gave identical results: 0, 4, 6 and 6
+samples respectively for Off, 2x, 4x and 8x in this toolchain. The scratch
+probe header and four raw logs are retained; this is a processor host, not a
+macOS AU host or a test of every OS transition.
+
+A separate actual Linux VST3/Pedalboard comparison restored the OS field in
+existing state. With a 0.5-second pause before preparation, all 64 matching
+candidate/rate/OS cases reported the same 0/4/6/6-sample latencies. The
+immediate-state-set probes did **not** consistently do so: one four-candidate
+4x case returned 0/0/6/0, and a repeated immediate 4x REF8 trace returned 0
+with the saved state still showing 4x. A same-input control found different
+4x and Off audio in that host scenario; the mismatch therefore cannot be
+explained away as a valid Off selection. These observations also occur on
+REF8; they do not establish a new candidate-specific regression or a cause.
+The existing `PluginProcessor.cpp` latency-delivery path and State test 22
+explicitly defer off-message-thread latency reporting to a timer, which is a
+possible explanation, but the Pedalboard call and message-thread schedule were
+not traced. Its immediate probe is not a reliable general latency oracle. The
+positive delayed-host and processor results do not prove behavior in Logic;
+retain this unresolved host-timing observation for DAW review and do not use it
+to waive any mandatory gate. Scripts, both negative runs, the trace, audio
+control and raw matrix are retained in the evidence directory.
