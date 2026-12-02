@@ -22,3 +22,20 @@ headroom; negative controls must prove the new checks are live.
 Full DSP/state, allocation, sanitizer, pluginval, platform, latency and owner
 audition gates remain pending until recorded. ADR-0077 remains Proposed;
 research ADR-0078 is not production compatibility or Level 5 acceptance.
+
+## Candidate-aware test fixtures
+
+The original full suites retained and reported a Level Match stimulus that did
+not meet its stale-result premise and state assertions that expected the old
+crossfade. The new Level Match witness uses a measured near-mono 450 Hz signal
+at Amount 100%, preserving the same asserted stale/settled thresholds and the
+Depth 50% to 0% edit. The wet-snap reference snaps Depth before independently
+settling wet on silence. State test 126 now compares the actual 4-block reset
+and fresh-prepare step responses with an independent 200 Hz Side-filter and
+fractional-delay oracle, including a nonzero-effect assertion, at the original
+`1e-6` tolerance. The Dimensional checks and the full reset-vs-fresh output
+comparisons remain in place. A missing-snap negative control is rejected.
+Original failed runs remain in the separate
+[execution record](https://github.com/skyRolly/Anamorph/blob/experiment/chorus-owner-evidence/worklogs/CHORUS_OWNER_EXPERIMENTS.md).
+No production DSP behavior or test tolerance changed in this fixture repair.
+Platform, full sanitizer and real-time gates remain independently required.
