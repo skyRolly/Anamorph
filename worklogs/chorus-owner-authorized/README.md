@@ -59,3 +59,10 @@ Run these with the same Pedalboard `PYTHONPATH` above.
 [Installation and restoration guidance](INSTALLATION-AND-RESTORATION.txt)
 requires a passed exact-artifact gate and a hash-verified backup. Actual owner
 Mac installation and restoration have not been performed in this environment.
+
+`wrap_macos_artifact.py` is a fail-closed packaging helper: it verifies the exact
+completed successful GitHub Actions run, current draft PR checks and disabled
+auto-merge, checks the CI archive digest, compares AU/VST3 bundle identity to
+REF8, and nests the unchanged CI ZIP with installation guidance. A pending CI
+negative control was refused without producing a package. It is not a substitute
+for engineering validation or manual listening.

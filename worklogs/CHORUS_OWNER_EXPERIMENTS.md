@@ -72,8 +72,9 @@ plugin identity and were stripped before pluginval. Mac AU/VST3 artifacts and
 platform gates run through the owner-authorized public GitHub Actions route.
 The earlier attempt to create a private research repository received `Resource
 not accessible by integration (createRepository)`. The owner then explicitly
-superseded private hosting only for these experiments; see ADR-0078. No
-experimental binary is represented as approved for installation.
+superseded private hosting only for these experiments; see ADR-0078. At that earlier checkpoint no
+experimental binary was represented as approved for installation; see the
+exact-artifact status below.
 
 The focused Chorus-only tests also ran under Clang AddressSanitizer and
 UndefinedBehaviorSanitizer: SHORT4 53 checks, SIDE8 and SIDE4 809 each, zero
@@ -140,7 +141,8 @@ latency was zero for each at OS Off. This does not cover every OS transition
 or automation configuration. Local Linux VST3 pluginval strictness 10 passed
 both three-pass modes for each candidate, with the initial SHORT4 random-mode
 crashes and later full passing repeat retained as separate results. The original failed runs remain retained; the fixture-only checkpoint below
-records later local results. No new candidate is yet approved for installation.
+records later local results. See the exact-artifact status below for subsequent
+CI results.
 
 ## Hosted comparison and negative control
 
@@ -182,9 +184,8 @@ proxies, not CPU guarantees. `sizeof(ChorusEngine)` in this toolchain rose from
 
 ## Installation procedure after all pre-install gates pass
 
-No new candidate is currently authorized for owner installation: platform and
-full safety gates are still pending. Once a specific artifact passes every
-required gate, download its labeled CI archive and verify both the archive and
+At the initial checkpoint all new candidates were blocked pending platform and
+full safety gates. Once a specific artifact passes every required gate, download its labeled CI archive and verify both the archive and
 the enclosed plugin binary against the recorded candidate SHA-256 and commit.
 Close the DAW, inventory all existing Anamorph AU/VST3 copies in both user and
 system scan locations, and preserve the original bundles and their hashes
@@ -221,8 +222,9 @@ without snap and zero with snap; Side first-arrival witnesses deviated by
 0.13–0.21 without snap and were nonzero with snap. See the retained negative
 controls and full logs. The local binary measurements were built from the
 identical DSP source preceding these test/documentation-only commits. Current
-GitHub CI must independently validate each final commit; no platform, full
-sanitizer, real-time or owner-installation acceptance is inferred.
+At that checkpoint GitHub CI still needed to validate each final commit; no
+platform, full sanitizer, real-time or installation acceptance was inferred.
+Subsequent exact-artifact status is recorded below.
 
 For context, the nominal sinusoidal delay-slope calculation at 0.5 Hz and
 Depth 50% gives ±3.5 ms excursion and approximately −19.14/+18.93 cents for
@@ -348,3 +350,28 @@ contains no `src/` changes. The final commit on that branch is an empty
 `[skip ci]` marker for this documentation-only review; candidate CI is
 independent. Publication of this research branch does not authorize merging
 governance into production.
+
+
+## SHORT4 macOS artifact checkpoint
+
+The exact-head [SHORT4 Build & Validate run](https://github.com/skyRolly/Anamorph/actions/runs/46985078189)
+completed successfully at `d35582a892f478d7558d71de07d3fb775b444492`,
+including full sanitizer/Valgrind, real-time, native Intel and universal macOS
+AU/VST3 pluginval, and the other applicable CI jobs. Current Draft PR checks
+passed and auto-merge remains disabled. The earlier separate local Linux
+randomized pluginval failure and its unproven cause remain recorded above.
+
+The [unmodified CI macOS archive](https://github.com/skyRolly/Anamorph/actions/runs/46985078189/artifacts/15665279601)
+has SHA-256 `8f2401d57131f4e3ec5abe7976f96e93ec3a5ec36cfca36e3687cc513a51e425`.
+Its AU executable SHA-256 is
+`f8d1f4d3ba417a1a435944acab20a9284c76ad4cd3da02ffb512fc7f363f88d1`;
+its VST3 executable SHA-256 is
+`7e1cce99a058e1ceed79a77be2e406316acc72c1802fc05490d3d8ce136fd934`.
+The explicitly labeled local wrapper, which nests that unchanged CI ZIP, is
+`/workspace/scratch/anamorph-chorus-owner-build/Anamorph-Chorus-SHORT4-Experimental-UNSUPPORTED-macOS.zip`
+with SHA-256
+`7e69412bec62692cc2528f5dadb8e1de741e60fb86d889b14f70e598a6c0e6e1`.
+The AU/VST3 bundle identities match REF8. These checks permit the reviewed
+nonshipping audition subject to the installation guidance; they do not prove
+Logic behavior, resolve the immediate Pedalboard timing observation, or grant
+production compatibility, architecture adoption or Level 5 acceptance.

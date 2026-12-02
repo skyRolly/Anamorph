@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Verify and label a *passed* nonshipping macOS CI archive.
+
+This is packaging, not a validation gate. Invoke only after the exact candidate
+run passes every required pre-install job, and supply GitHub's archive digest.
+The original CI ZIP is nested unchanged; no plugin bundle is modified.
+"""
+import argparse, hashlib, json, plistlib, subprocess, zipfile
+from pathlib import Path
+
+p=argparse.ArgumentParser()
+p.add_argument('--candidate',required=True)
+p.add_argument('--commit',required=True)
+p.add_argument('--run',required=True)
+p.add_argument('--pr',required=True)
+p.add_argument('--archive',required=True,type=Path)
+p.add_argument('--digest',required=True)
+p.add_argument('--reference',required=True,type=Path)
+p.add_argument('--output',required=True,type=Path)
+a=p.parse_args()
+run=json.loads(subprocess.check_output(['gh','run','view',a.run,'--repo','skyRolly/Anamorph',
+                                        '--json','status,conclusion,headSha'],text=True))
+if run['status']!='completed' or run['conclusion']!='success': raise RuntimeError(('CI incomplete or failed',run))
+if run['headSha']!=a.commit: raise RuntimeError(('CI head mismatch',run['headSha'],a.commit))
+pr=json.loads(subprocess.check_output(['gh','pr','view',a.pr,'--repo','skyRolly/Anamorph',
+                                       '--json','headRefOid,isDraft,autoMergeRequest,statusCheckRollup'],text=True))
+if pr['headRefOid']!=a.commit or not pr['isDraft'] or pr['autoMergeRequest'] is not None:
+ raise RuntimeError(('PR head, draft, or auto-merge state is wrong',pr['headRefOid']))
+for check in pr['statusCheckRollup']:
+ if check.get('__typename')=='CheckRun':
+  if check.get('status')!='COMPLETED' or check.get('conclusion') not in ('SUCCESS','SKIPPED'):
+   raise RuntimeError(('PR check not passing',check))
+ elif check.get('__typename')=='StatusContext':
+  if check.get('state')!='SUCCESS': raise RuntimeError(('PR status not passing',check))
+ else: raise RuntimeError(('unknown PR status type',check))
+
+def sha(b): return hashlib.sha256(b).hexdigest()
+def inspect(path):
+ with zipfile.ZipFile(path) as z:
+  result={}
+  for kind in ('component','vst3'):
+   prefix=f'Anamorph.{kind}/Contents/'
+   binary=[n for n in z.namelist() if n.endswith(prefix+'MacOS/Anamorph')]
+   plists=[n for n in z.namelist() if n.endswith(prefix+'Info.plist')]
+   if len(binary)!=1 or len(plists)!=1: raise RuntimeError(('ambiguous bundles',kind,binary,plists))
+   info=plistlib.loads(z.read(plists[0]))
+   identity={key:info.get(key) for key in ('CFBundleIdentifier','CFBundleExecutable','CFBundlePackageType','CFBundleVersion','AudioComponents')}
+   result[kind]=dict(binary_sha256=sha(z.read(binary[0])),identity=identity)
+  result['warning_present']=any(n.endswith('EXPERIMENTAL-NONSHIPPING.txt') for n in z.namelist())
+  return result
+
+archive_digest=sha(a.archive.read_bytes())
+if archive_digest!=a.digest.removeprefix('sha256:'): raise RuntimeError(('archive digest mismatch',archive_digest,a.digest))
+ref,actual=inspect(a.reference),inspect(a.archive)
+for kind in ('component','vst3'):
+ if ref[kind]['identity']!=actual[kind]['identity']: raise RuntimeError(('plugin identity changed',kind))
+if not actual['warning_present']: raise RuntimeError('candidate CI archive lacks its nonshipping warning')
+text=f'''ANAMORPH CHORUS {a.candidate} — EXPERIMENTAL, UNSUPPORTED, NONSHIPPING
+
+This is a research artifact, not a production release or compatibility promise.
+The enclosed original CI ZIP has not been modified. Its plugin identity is the
+same as other Anamorph builds. Do not install multiple candidates at once.
+Source commit: {a.commit}
+CI run: https://github.com/skyRolly/Anamorph/actions/runs/{a.run}
+Original CI ZIP SHA-256: {archive_digest}
+AU executable SHA-256: {actual['component']['binary_sha256']}
+VST3 executable SHA-256: {actual['vst3']['binary_sha256']}
+
+Follow INSTALLATION-AND-RESTORATION.txt. Use disposable project copies and
+verify the original bundle backup and restored binary hash. This artifact is
+for owner research listening only. No production or Level 5 acceptance follows.
+'''
+a.output.parent.mkdir(parents=True,exist_ok=True)
+with zipfile.ZipFile(a.output,'w',zipfile.ZIP_STORED) as z:
+ z.writestr('READ-ME-EXPERIMENTAL-NONSHIPPING.txt',text)
+ z.write(Path(__file__).with_name('INSTALLATION-AND-RESTORATION.txt'),'INSTALLATION-AND-RESTORATION.txt')
+ z.write(a.archive,'ORIGINAL-CI-ARTIFACT.zip')
+summary=dict(candidate=a.candidate,commit=a.commit,run=a.run,ci_archive_sha256=archive_digest,
+             wrapper_sha256=sha(a.output.read_bytes()),au_sha256=actual['component']['binary_sha256'],
+             vst3_sha256=actual['vst3']['binary_sha256'],bundle_identity=actual['component']['identity'])
+print(json.dumps(summary,indent=2))
