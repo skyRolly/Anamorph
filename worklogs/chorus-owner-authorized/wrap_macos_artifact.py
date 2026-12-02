@@ -19,9 +19,17 @@ p.add_argument('--reference',required=True,type=Path)
 p.add_argument('--output',required=True,type=Path)
 a=p.parse_args()
 run=json.loads(subprocess.check_output(['gh','run','view',a.run,'--repo','skyRolly/Anamorph',
-                                        '--json','status,conclusion,headSha,number'],text=True))
+                                        '--json','status,conclusion,headSha,number,jobs'],text=True))
 if run['status']!='completed' or run['conclusion']!='success': raise RuntimeError(('CI incomplete or failed',run))
 if run['headSha']!=a.commit: raise RuntimeError(('CI head mismatch',run['headSha'],a.commit))
+required=('linux','windows','macos','macos-intel','sanitizers','realtime','tsan','linux-lto-tests','fuzz','macos-crossslice')
+jobs={job['name']:job for job in run['jobs']}
+for name in required:
+ if name not in jobs or jobs[name].get('conclusion')!='success': raise RuntimeError(('required CI job failed or absent',name))
+for name in ('macos','macos-intel'):
+ steps=[step for step in jobs[name]['steps'] if 'pluginval ' in step['name'] and ('VST3' in step['name'] or 'AU' in step['name'])]
+ if len(steps)!=4 or any(step['conclusion']!='success' for step in steps):
+  raise RuntimeError(('macOS format validation incomplete',name,steps))
 pr=json.loads(subprocess.check_output(['gh','pr','view',a.pr,'--repo','skyRolly/Anamorph',
                                        '--json','headRefOid,isDraft,autoMergeRequest,statusCheckRollup'],text=True))
 if pr['headRefOid']!=a.commit or not pr['isDraft'] or pr['autoMergeRequest'] is not None:

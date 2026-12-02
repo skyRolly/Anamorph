@@ -61,9 +61,10 @@ requires a passed exact-artifact gate and a hash-verified backup. Actual owner
 Mac installation and restoration have not been performed in this environment.
 
 `wrap_macos_artifact.py` is a fail-closed packaging helper: it verifies the exact
-completed successful GitHub Actions run, current draft PR checks and disabled
-auto-merge, checks the CI archive digest, compares AU/VST3 bundle identity and VST3 module
-metadata to REF8, and nests the unchanged CI ZIP with installation guidance. A pending CI
+completed successful GitHub Actions run, required safety jobs, all eight
+native/universal AU/VST3 pluginval steps, current draft PR checks and disabled
+auto-merge. It checks the CI archive digest, compares AU/VST3 bundle identity
+and VST3 module metadata to REF8, and nests the unchanged CI ZIP with installation guidance. A pending CI
 negative control was refused without producing a package. It is not a substitute
 for engineering validation or manual listening.
 

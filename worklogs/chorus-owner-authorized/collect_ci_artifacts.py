@@ -9,14 +9,14 @@ candidates={
  'SIDE4-200':('46985542015','70571bd44aff6103c55c28d223cddb0eb7692ce9')}
 rows=[]
 for candidate,(run,commit) in candidates.items():
- meta=json.loads(subprocess.check_output(['gh','run','view',run,'--repo',repo,'--json','status,conclusion,headSha'],text=True))
+ meta=json.loads(subprocess.check_output(['gh','run','view',run,'--repo',repo,'--json','status,conclusion,headSha,number'],text=True))
  if meta['status']!='completed' or meta['conclusion']!='success':
   print(candidate,'not collected:',meta['status'],meta['conclusion']);continue
  if meta['headSha']!=commit:raise RuntimeError((candidate,'head mismatch',meta['headSha']))
  response=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/runs/{run}/artifacts'],text=True))
  for a in response['artifacts']:
   if not a['name'].startswith('EXPERIMENTAL-NONSHIPPING-UNVALIDATED-') or a['expired']:continue
-  rows.append(dict(candidate=candidate,source_commit=commit,run=run,name=a['name'],artifact_id=a['id'],
+  rows.append(dict(candidate=candidate,source_commit=commit,run=run,build_number=meta['number'],name=a['name'],artifact_id=a['id'],
                    archive_digest=a['digest'],size_bytes=a['size_in_bytes'],
                    url=f'https://github.com/{repo}/actions/runs/{run}/artifacts/{a["id"]}'))
  print(candidate,'collected',sum(x['candidate']==candidate for x in rows),'artifacts')
