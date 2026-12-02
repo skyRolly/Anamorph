@@ -5,7 +5,8 @@
 The independent nonshipping evidence branch retains the checksummed platform
 builds, hosted audio, installation instructions and factory-setting probe.
 The archive is registered in the repository map, source-of-truth guide and
-README. It carries no production acceptance.
+README. It carries no production acceptance. Final-head packages and
+their checksums are retained in the same evidence directory.
 [Audition archive](../worklogs/chorus-centre-audition/README.md)
 
 ## JUCE 9.0.6 candidate — 2026-12-01 UTC

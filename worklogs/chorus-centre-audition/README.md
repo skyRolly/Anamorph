@@ -11,6 +11,7 @@ release checklist and Level 5 listening remain pending.
 - [Hosted VST3 measurements](MEASUREMENTS.md)
 - [Direct DSP source diff](9ms-to-8ms-source.diff)
 - [Archive checksums](SHA256SUMS.txt)
+- [Final-head platform builds](final-head/README.md)
 - [Factory-setting compatibility probe](FACTORY-SETTINGS.md)
 
 Each platform archive is named for its centre and exact build commit. The
