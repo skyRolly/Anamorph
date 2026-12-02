@@ -21,8 +21,11 @@ SHORT4, SIDE8-200 and SIDE4-200 derived from 8 ms commit
 `4f1b15cd683561e8a76e58191abe8a46c080441e`. No dynamic-centre, 180° phase,
 alternative interpolation, oscillator fix, new parameter, serialization,
 latency, unrelated module or production graph change is included. No auto-merge,
-production merge, release, tag or public artifact is authorized. Artifacts
-are available only to named owner/reviewers through a controlled private route.
+production merge, release, tag or public artifact was authorized in the initial
+decision. **Superseded for these four experiments:** the owner's 2026-12-03
+amendment permits public nonshipping source, Draft PRs and explicitly labeled
+GitHub Actions artifacts in the existing Anamorph repository. This changes no
+pre-install safety or production condition. See ADR-0078's appended amendment.
 
 The owner accepts **for research** that SHORT4 relocates bass cancellation and
 reduces modulation; Side may cancel existing stereo Side and vanishes under

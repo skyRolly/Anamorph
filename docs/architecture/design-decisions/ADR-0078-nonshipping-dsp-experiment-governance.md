@@ -125,6 +125,9 @@ policy-Mid discrepancy resolution is included.
   They are not supported updates, release assets or production artifacts.
   Do not merge, enable auto-merge, tag, publish a release or alter distributed
   production binaries. A private CI artifact, if used, must be access-controlled.
+  *The private-distribution requirement is superseded solely for the four named
+  Chorus experiments by the owner-reviewed amendment recorded below; the other
+  safeguards remain binding.*
 - Keep the existing internal plugin identity unchanged. The identical identity
   increases host confusion: use a disposable session copy, back up the current
   plugin outside all scan paths, run one candidate per format at a time, verify
@@ -210,3 +213,23 @@ experimental DSP into main, a production compatibility exception, migration,
 release, final voicing, or Level 5 acceptance. Production ADR-0003 and all four
 production compatibility-exception conditions remain binding. The owner review
 clears only the named research gate, not future out-of-scope changes.
+
+## Accepted amendment — public research hosting, 2026-12-03
+
+The owner expressly superseded the earlier private-repository and private-artifact
+requirements **only for REF8, SHORT4, SIDE8-200 and SIDE4-200**. Public research
+source, independent Draft PRs and nonshipping, unsupported experimental CI
+artifacts in `skyRolly/Anamorph` are authorized, including its macOS runners.
+Technical documentation, measurements and reproducible evidence may be public
+when they contain no private or unauthorized third-party material. Source,
+artifact and build provenance must remain exact; experimental artifacts must be
+unmistakably labeled. The existing 8 ms PR #252 remains the reference.
+
+This amendment does not change the candidate DSP envelope, the required human
+review, ADR-0003's production placement rule, compatibility, identity, state,
+latency or installation safeguards. Failed or unavailable mandatory pre-install
+checks still prohibit supplying that artifact for owner installation. Public
+access does not establish production approval, final selection, Level 5, merge,
+tag or release authorization. The four production compatibility exception
+conditions remain binding. This owner decision is human approval of its stated
+scope, not an assertion of additional independent review.
