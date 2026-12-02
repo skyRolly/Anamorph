@@ -21,8 +21,12 @@ For replay, follow the [main measurement procedure](https://github.com/skyRolly/
 to create the `builds/9ms` and `builds/8ms` local captures and install
 Pedalboard 0.9.22. Extract the final-head Linux archives as
 `builds/final-head-9ms` and `builds/final-head-8ms`, then run the probe
-from that experiment directory with the candidate evidence and historical
-measurement directories on `PYTHONPATH`.
+from that experiment directory.
+
+```sh
+export PYTHONPATH="$PWD/9ms/worklogs/chorus-centre-candidates:$PWD/9ms/worklogs/chorus-temporal-fusion"
+OPENBLAS_NUM_THREADS=1 python3 audition-repo/worklogs/chorus-centre-audition/final-head/verify_ci_renders.py
+```
 
 Both are nonshipping experimental builds. The choice, Level 5 listening,
 production compatibility and human Architecture Review remain pending.

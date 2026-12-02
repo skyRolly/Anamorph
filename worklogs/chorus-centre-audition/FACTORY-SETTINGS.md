@@ -21,6 +21,16 @@ residual does not measure perceptual preference.
 | Tape Chorus | Simple | +1.37 dB | +1.53 dB |
 | Tape Chorus | Advanced | +1.37 dB | +1.53 dB |
 
+To replay from the experiment directory described in the main procedure,
+retain the three local VST3 bundles under `builds/14ms`, `builds/9ms`
+and `builds/8ms`. With Pedalboard 0.9.22 installed, run
+
+```sh
+mkdir -p evidence
+export PYTHONPATH="$PWD/9ms/worklogs/chorus-centre-candidates:$PWD/9ms/worklogs/chorus-temporal-fusion"
+OPENBLAS_NUM_THREADS=1 python3 audition-repo/worklogs/chorus-centre-audition/factory_preset_probe.py
+```
+
 The hosted probe used exactly the same VST3 builds as the main comparison.
 [Factory table](https://github.com/skyRolly/Anamorph/blob/cd665d1cfe2af41a6eb4d544122147be4c9f19c8/src/PresetManager.cpp#L36) ·
 [Raw results](factory-presets.csv) · [Parameter readback](factory-parameter-readback.json) ·
