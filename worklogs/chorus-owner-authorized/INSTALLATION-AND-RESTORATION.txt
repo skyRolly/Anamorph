@@ -23,6 +23,10 @@ https://github.com/skyRolly/Anamorph/blob/experiment/chorus-owner-evidence/workl
    in the host and verify the installed executable hash before auditioning.
    Logic uses AU; other hosts may use VST3. Do not install several same-identity
    candidates concurrently or rely on host display names to distinguish them.
+   These CI bundles are ad-hoc signed and not Apple-notarized, so Gatekeeper
+   may quarantine them. The enclosed CI INSTALL.txt describes quarantine
+   removal; apply it only to the hash-verified experimental bundle at its
+   actual path, never to your saved production backup.
 5. Close the host before changing candidates. Remove the experimental bundle
    from every scanned location before installing the next one, then rescan and
    verify its executable hash. Keep candidate archives and their hashes apart.
