@@ -121,7 +121,7 @@ for research listening; they are not installable plugins or Level 5 acceptance.
 |---|---|
 | `Actual-VST3-Labeled.zip` | `24411977d8bdf93239d76ca5a3bf5b2687522af379c06c23366ef77d6be07e50` |
 | `Actual-VST3-Blind.zip` | `d6bb1b44cda6ee97e7ded7ca68b0e3e9981d7ac3deb707f275e76f7657f08360` |
-| `Actual-VST3-Width.zip` | `4a78ab88dfe0db330a02fad8e12a97722b42833df2b06fe8805dea0cd23ca817` |
+| `Actual-VST3-Width.zip` | `a5f855185f21460e9d3f1bf622f2bdd5864bf1f4d3758e59337c0b198720ce30` |
 
 They are in `/workspace/scratch/anamorph-chorus-owner-build/audition/`.
 The labeled archive contains both identical-setting and K-weighted-level
@@ -330,3 +330,12 @@ were 0.01291 REF8, 0.01089 SHORT4, and 0.01637 for each Side candidate on the
 specified low-level stereo sine stimulus; these include host buffer behavior and
 are measurements, not a click-acceptance threshold or listening verdict.
 The [scripts and raw tables](chorus-owner-authorized/) and logs are retained.
+
+
+The width-comparison archive was repackaged to include the `width-results.csv`
+manifest already referenced by its README; the WAVs and separate retained raw
+measurements did not change. The initial archive, which lacked that embedded
+manifest, had SHA-256
+`4a78ab88dfe0db330a02fad8e12a97722b42833df2b06fe8805dea0cd23ca817`;
+the corrected archive hash is in the table above. The render script now embeds
+the manifest when reproducing the archive.

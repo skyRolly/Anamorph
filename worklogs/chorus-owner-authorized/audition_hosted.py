@@ -73,7 +73,7 @@ def main():
     for letter,v in zip(('A','B'),order):
      path=Path(f'trial-{trial:02}')/(letter+'.wav');wav(blind/path,outputs[v]*gains[v]*head);key.append(dict(file=str(path),source=name,candidate=v,comparison=prefix))
   print('rendered',name,flush=True)
- csvout(labeled/'manifest.csv',manifest);csvout(out/'width-results.csv',widthrows);csvout(R/'blind-key.csv',key)
+ csvout(labeled/'manifest.csv',manifest);csvout(out/'width-results.csv',widthrows);csvout(widthdir/'width-results.csv',widthrows);csvout(R/'blind-key.csv',key)
  (labeled/'README.txt').write_text('Actual hosted Linux VST3 outputs, nonshipping research only. All sources synthetic; not live musical recordings. 48 kHz stereo PCM24; Amount 50%, Depth 50%, Rate 0.5 Hz, Mix 100%, OS off. Identical-settings share one headroom trim. Level-matched adds K-weighted power matching to REF8, not loudness or width equivalence. Manifest records every gain. No acceptance or ranking is implied.\n')
  (blind/'README.txt').write_text('Actual hosted Linux VST3 outputs, randomized level-matched A/B trials. The separate answer key is not in this archive. Match is K-weighted power only; no width match. All sources synthetic. No winner is selected.\n')
  (widthdir/'README.txt').write_text('Actual hosted VST3 re-renders. Amount was solved on a 0–1 range to match the reference K-weighted Side/Mid ratio, then rendered through the plugin and level matched. UNMATCHED files are retained when no exact root was found or actual residual exceeded 0.25 dB. Width metric is not perceived width, especially for bass. See width-results.csv.\n')
