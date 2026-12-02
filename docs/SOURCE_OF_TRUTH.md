@@ -242,4 +242,8 @@ worklog records. [ADR-0077](architecture/design-decisions/ADR-0077-chorus-tempor
 is Proposed and covers the owner-authorized nonshipping auditions. Use the
 measured branch results for the scope of implementation and validation evidence.
 
+The [Chorus candidate comparison](../worklogs/chorus-centre-candidates/README.md)
+retains developer measurements and audition provenance. It does not confer
+owner listening acceptance or production compatibility approval.
+
 The [N2-04 conditioned-history record](../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md) is supporting implementation and regression evidence. N2-04 was integrated through PR #243; its earlier provisional results do not establish release acceptance.

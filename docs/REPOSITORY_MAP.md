@@ -73,6 +73,7 @@ Anamorph/
 │                           MULTIBAND_FREQUENCY_INPUT.md — focused text-entry/animation investigation.
 │                           CHORUS_TEMPORAL_FUSION_INVESTIGATION.md — Chorus evidence and proposals.
 │                           chorus-temporal-fusion/ — literature, replay probes and retained measurements.
+│                           chorus-centre-candidates/ — nonshipping hosted comparison and replay data.
 │                           engineering-review/nr026-juce905.json — supporting NR-026
 │                           measurements and provenance, not an architecture decision.
 │                           engineering-review/nr026-repro/ — nonshipping probe sources,

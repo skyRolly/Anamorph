@@ -1,5 +1,14 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Chorus parallel candidate evidence — 2026-12-02 UTC
+
+The shared [measurement record](../worklogs/chorus-centre-candidates/README.md)
+contains actual hosted 14/9/8 ms captures, reproducible source, checksummed raw
+observations and validation logs. ADR-0077, the investigation, Handover,
+repository map, Source of Truth and README now link that evidence. The
+nonshipping builds and listening files are retained separately. Production
+compatibility, final selection, Architecture Review and Level 5 remain pending.
+
 ## JUCE 9.0.6 candidate — 2026-12-01 UTC
 
 Proposed ADR-0076 is registered in ADR_INDEX and classified in the repository map,

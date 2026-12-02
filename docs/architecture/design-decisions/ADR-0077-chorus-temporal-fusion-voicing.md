@@ -135,6 +135,26 @@ bit-equivalence controls.
 - `src/PluginParameters.cpp`, `src/PresetManager.cpp` — stored control interpretation and affected factory voicings.
 - Accepted ADR-0003/0004/0005/0006 preserve the graph and dry path. ADR-0034/0035 govern reported latency and OS transitions. ADR-0057 and ADR-0067 govern completed transitions and finite snapshots.
 
+## Experimental measurements and validation — 2026-12-02 UTC
+
+Actual Linux VST3 outputs at default engaged Depth and Rate, Amount 50%, 48 kHz
+and OS Off measured median impulse spreads of 7.05 / 4.47 / 4.15 ms for
+14 / 9 / 8 ms. Mean energy at or after 12 ms was 27.62% / 8.55% / 0.00%,
+with all three direct gains retained. The fixed late window is a timing proxy.
+Default wet-channel delay difference peaked at 4.95 ms in each case. The
+measured instantaneous pitch range was −19.18 to +18.97 cents in each case,
+with up to 0.022 cents of finite-precision difference in sampled trajectories.
+
+Same-toolchain engine fingerprints for Dimensional, Haas and Velvet were
+identical across the three builds at every LR/M/S and oversampling setting.
+The engine latency values and transition latency traces were identical. Both
+updated test fixtures passed the local DSP suite. The 9 ms full CI matrix
+passed on `21e5bfd631d31ab89687766ee5fe0d3ec9bf1a58`. Earlier 8 ms native
+Linux, macOS and Windows jobs passed on `17ca090ef84e8a8fa7631fd4c306fd1d9d2441b9`.
+The updated 8 ms fixture passed locally at `b4fbbbad3a81927156e363ea1e53ad5a21fb33fa`.
+Current CI status and artifact provenance are recorded in the Draft PRs.
+[Raw data, logs and method](../../../worklogs/chorus-centre-candidates/README.md)
+
 ## Evidence and confidence
 
 - **Verified:** Immutable leaf, engine, processor and independently hosted VST3 captures show the steady intermediate-Amount onset groups. Historical leaf captures establish the original mechanism. [Baseline evidence](../../../worklogs/chorus-temporal-fusion/README.md)

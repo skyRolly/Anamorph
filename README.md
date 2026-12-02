@@ -195,7 +195,7 @@ The full technical documentation lives in **[`docs/`](docs/)**:
 - **Callback investigation:** [review and decisions](worklogs/GUI_CALLBACK_LIFETIME_REVIEW.md) · [JUCE 9.0.4 evidence](worklogs/engineering-review/gui-restore-lifetime.json) · [JUCE 9.0.5 NR-026 evidence](worklogs/engineering-review/nr026-juce905.json) · [reproduction package](worklogs/engineering-review/nr026-repro/README.md) · [Accepted ADR-0072](docs/architecture/design-decisions/ADR-0072-wheel-callback-lifetime-review.md) (B2 integrated through owner-reviewed #222)
 - **Test isolation:** [Linux State-suite execution evidence](worklogs/engineering-review/state-isolation-linux-2026-11-05.json) · [disconnect-control execution](worklogs/engineering-review/state-isolation-linux-2026-11-05-disconnect.json) (supporting engineering records) · [protected redirect review](worklogs/engineering-review/state-isolation-symlink-review.json)
 - **Multiband text input:** [focused investigation and regression evidence](worklogs/MULTIBAND_FREQUENCY_INPUT.md).
-- **Chorus temporal fusion:** [developer investigation and decisions](worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [measurement and replay evidence](worklogs/chorus-temporal-fusion/README.md).
+- **Chorus temporal fusion:** [developer investigation and decisions](worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [measurement and replay evidence](worklogs/chorus-temporal-fusion/README.md) · [nonshipping candidate comparison](worklogs/chorus-centre-candidates/README.md).
 
 The documentation falls into **four classes**, kept deliberately separate:
 
