@@ -10,7 +10,7 @@ namespace anamorph
 //
 //  A modulated delay line. Two voicings share the implementation:
 //
-//   * Chorus      : nonshipping SIDE8-200 research: two Mid delay trajectories,
+//   * Chorus      : nonshipping Side research: two Mid delay trajectories,
 //                   90 degrees apart, feed one high-passed generated Side.
 //
 //   * Dimensional : the headline "no audible pitch wobble" mode. Each channel
@@ -73,7 +73,7 @@ private:
     float  currentDepth = 0.0f; // smoothed modulation depth (samples)
     bool   snapDepthPending = false; // snapToTargets() asked for a depth snap (ER-DSP-09)
 
-    // Nonshipping SIDE8-200 research: one generated-Side high-pass state.
+    // Nonshipping Side research: one generated-Side high-pass state.
     // Both output contributions use the same sample; Dimensional does not use it.
     double sidePreviousInput = 0.0, sidePreviousOutput = 0.0;
     double sideHighpassFeed = 0.0, sideHighpassPole = 0.0, sideCoefficientRate = 0.0;
