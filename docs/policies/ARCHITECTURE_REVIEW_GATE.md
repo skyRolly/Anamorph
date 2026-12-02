@@ -61,6 +61,16 @@ or that a new thread path is race-free under every host.
 4. Compatibility-affecting changes additionally run the
    `procedures/RELEASE_COMPATIBILITY_CHECKLIST.md`.
 
+For a reviewed nonshipping Chorus experiment, adding a frequency-selective
+filter inside the Chorus algorithm is treated as a DSP Graph and internal
+Signal Flow change for this gate, even if a descriptive top-level graph groups
+Chorus as one entry. A human with DSP/audio context must review the actual
+topology and scope before implementation. A recorded review may cover a
+bounded family of explicitly described parameter seeds; work beyond the
+reviewed topology, range, placement or other stated scope requires a new
+review. This is not a general research exemption and grants no production,
+compatibility, release or Level 5 approval.
+
 ## Relationship to the AI Agent
 
 Detecting any gated change is an **AI Agent Hard Stop** — the agent stops and requests human

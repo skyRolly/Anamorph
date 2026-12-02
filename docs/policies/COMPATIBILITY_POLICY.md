@@ -6,9 +6,12 @@ subsets) and the latency contract.
 
 ## The contract
 
-A user's saved session — in any host, from any prior shipped version — must reload to the same
-sound, with automation and presets intact. The following are **absolutely prohibited** unless an
-exception (below) is satisfied:
+A user's saved session — in any host, from any prior shipped version — must reload in every
+subsequent supported production build to the same sound, with automation and presets intact.
+The following changes are **absolutely prohibited** in production unless the only production
+exception below is satisfied. They are also prohibited in nonshipping research builds except
+for the explicitly limited semantic and automation departures in the controlled-research rule
+below; no research build is a supported production update.
 
 | Prohibited change | Why it breaks the field |
 |---|---|
@@ -19,6 +22,45 @@ exception (below) is satisfied:
 | **Reported-latency behaviour change** | Host PDC desyncs; timing shifts. |
 | **Automation behaviour change** | Recorded automation plays back differently. |
 | **Plugin identity change** (`PLUGIN_MANUFACTURER_CODE`, `PLUGIN_CODE`, `PRODUCT_NAME`) | The host cannot find the plug-in at all: the manufacturer code is the AU component's manufacturer field, and JUCE derives the VST3 class UID from all three. The session reports the plug-in as missing. |
+
+## Controlled nonshipping DSP research
+
+An explicitly scoped research artifact may depart from the same-sound rule and
+from host-visible parameter-semantic and automation behavior only when **all**
+of the following are true:
+
+1. An Accepted ADR or accepted, explicitly bounded amendment records the
+   experimental topology, permitted parameter/automation differences,
+   immutable baseline, audience, containment, validation and restoration plan.
+   A human reviewer with DSP/audio context approves that scope and the
+   applicable Architecture Review Gate before implementation. Owner intent,
+   a draft ADR, branch isolation and passing tests are not that approval.
+2. The build is isolated and unmistakably identified externally as nonshipping;
+   source, dependency/toolchain and artifact fingerprints are retained. It is
+   provided only to the explicitly authorized owner or reviewers through a
+   controlled private route for audition, never as a supported update or release.
+   No merge, release tag, release publication, auto-merge or alteration of a
+   distributed production binary follows from this rule.
+3. It preserves plugin identity, parameter IDs, serialized fields, preset
+   schema and host-reported latency. It is never claimed to render existing
+   sessions compatibly. Valuable original sessions are not opened or overwritten
+   with it; audition uses disposable project copies. Before installation, the
+   prior binary is backed up outside scan paths. Only one candidate per format
+   is scanned at a time; the prior verified binary is restored and rescanned
+   before ordinary sessions are opened.
+4. The reviewer-approved pre-install safety and validation plan passes, including
+   relevant real-time and numerical checks. Failures, missing checks and platform
+   limitations remain explicit and prevent installation when a required gate
+   is unsatisfied. Existing production tests and tolerances are not weakened.
+5. The authorization covers only the reviewed research scope. An additional
+   gated change or Accepted ADR conflict outside that scope requires the normal
+   new human review. A research approval does not accept a production ADR,
+   session-migration plan, Release Compatibility Checklist, owner Level 5
+   listening, merge, release or any other production decision.
+
+For production, the original same-sound contract and the four conditions in
+`The only exception` remain fully binding. A successful research audition is
+not a production compatibility exception and supplies no migration path.
 
 ## The only exception
 

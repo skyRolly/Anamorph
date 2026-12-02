@@ -1,5 +1,18 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Owner-reviewed nonshipping Chorus governance — 2026-12-02 UTC
+
+[ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+records the owner's specific human review and accepted research-only policy
+amendments, including the named ADR-0003 deviation and single-Side-state
+design. The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md),
+source-of-truth guide, repository map, README, ADR index, handover and release
+compatibility checklist are synchronized. No production implementation,
+release, compatibility exception or Level 5 acceptance is implied.
+Corrected the pre-existing Chorus evidence README link from ADR-0076 to the
+actual ADR-0077 and refreshed only that README's checksum; the existing raw
+evidence remains unchanged.
+
 ## JUCE 9.0.6 candidate — 2026-12-01 UTC
 
 Proposed ADR-0076 is registered in ADR_INDEX and classified in the repository map,

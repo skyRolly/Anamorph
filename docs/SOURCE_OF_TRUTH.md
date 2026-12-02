@@ -242,4 +242,9 @@ worklog records. [ADR-0077](architecture/design-decisions/ADR-0077-chorus-tempor
 is Proposed and covers the owner-authorized nonshipping auditions. Use the
 measured branch results for the scope of implementation and validation evidence.
 
+[ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+is Accepted for the owner's named nonshipping Chorus experiments in the
+research worktree. The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md)
+does not approve production compatibility, integration or Level 5.
+
 The [N2-04 conditioned-history record](../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md) is supporting implementation and regression evidence. N2-04 was integrated through PR #243; its earlier provisional results do not establish release acceptance.

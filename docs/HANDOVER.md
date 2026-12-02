@@ -1,5 +1,11 @@
 # HANDOVER.md
 
+**Chorus research — owner-reviewed:** [ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+records the narrowly authorized REF8, SHORT4, SIDE8-200 and SIDE4-200 work.
+The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md)
+retains the single-Side-state amendment and mandatory pre-install gates.
+Production compatibility, ADR-0077, merge, release and Level 5 remain pending.
+
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 **0.10.1 unpublished draft — 2026-11-07 UTC:** annotated tag `0.10.1` points to
