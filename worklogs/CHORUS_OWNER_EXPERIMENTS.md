@@ -398,3 +398,13 @@ SIDE8 versus REF8, and SIDE4 versus SIDE8. In the last comparison, the only
 `1.0f + depth * 5.0f` → `0.3f + depth * 1.7f` for its excursion. Dimensional
 constants are unchanged. The full PR diffs additionally contain the expected
 candidate-specific tests, governance history, documentation and CI labels.
+
+SIDE8's first exact-head CI attempt finished with an overall failure because
+its `macos-crossslice` job was cancelled while queued. The job record had no
+runner and no steps or available job log; the reason for cancellation is not
+established. All executed SIDE8 jobs, including packaged universal AU/VST3,
+passed. The cancelled job alone was rerun as attempt 2; its outcome must pass
+and the overall run and PR checks must become green before the SIDE8 archive is
+supplied for installation. No test or safety gate was removed. See
+[the retained job record](chorus-owner-authorized/side8-crossslice-cancelled.json)
+and [the run](https://github.com/skyRolly/Anamorph/actions/runs/46985078606).

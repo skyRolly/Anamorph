@@ -26,6 +26,8 @@ required=('linux','windows','macos','macos-intel','sanitizers','realtime','tsan'
 jobs={job['name']:job for job in run['jobs']}
 for name in required:
  if name not in jobs or jobs[name].get('conclusion')!='success': raise RuntimeError(('required CI job failed or absent',name))
+ bad=[step for step in jobs[name]['steps'] if step.get('conclusion') in ('failure','cancelled','timed_out')]
+ if bad: raise RuntimeError(('required CI job contains a failed or cancelled step',name,bad))
 for name in ('macos','macos-intel'):
  steps=[step for step in jobs[name]['steps'] if 'pluginval ' in step['name'] and ('VST3' in step['name'] or 'AU' in step['name'])]
  if len(steps)!=4 or any(step['conclusion']!='success' for step in steps):
@@ -85,7 +87,8 @@ verify the original bundle backup and restored binary hash. This artifact is
 for owner research listening only. No production or Level 5 acceptance follows.
 '''
 a.output.parent.mkdir(parents=True,exist_ok=True)
-with zipfile.ZipFile(a.output,'w',zipfile.ZIP_STORED) as z:
+if a.output.exists(): raise RuntimeError(('refusing to overwrite existing package',str(a.output)))
+with zipfile.ZipFile(a.output,'x',zipfile.ZIP_STORED) as z:
  z.writestr('READ-ME-EXPERIMENTAL-NONSHIPPING.txt',text)
  z.write(Path(__file__).with_name('INSTALLATION-AND-RESTORATION.txt'),'INSTALLATION-AND-RESTORATION.txt')
  z.write(a.archive,'ORIGINAL-CI-ARTIFACT.zip')
