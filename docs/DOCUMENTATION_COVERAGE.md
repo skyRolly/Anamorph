@@ -1,5 +1,7 @@
 # DOCUMENTATION_COVERAGE.md
 
+[Owner-authorized Chorus experiment execution and gate evidence](../worklogs/CHORUS_OWNER_EXPERIMENTS.md) is a developer research record. ADR-0077 remains Proposed; production, compatibility and Level 5 acceptance remain pending.
+
 ## Owner-reviewed nonshipping Chorus governance — 2026-12-02 UTC
 
 [ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
@@ -3169,7 +3171,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3904` and `.github/workflows/build.yml:3989`, this round being
+`.github/workflows/build.yml:3909` and `.github/workflows/build.yml:3994`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare

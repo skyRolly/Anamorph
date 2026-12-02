@@ -164,3 +164,14 @@ Current CI status and artifact provenance are recorded in the Draft PRs.
 - **Verified:** Immutable leaf, engine, processor and independently hosted VST3 captures show the steady intermediate-Amount onset groups. Historical leaf captures establish the original mechanism. [Baseline evidence](../../../worklogs/chorus-temporal-fusion/README.md)
 - **Partially Verified:** At A=.5, default Depth and Rate, frozen candidate 9 ms reduces median energy spread from 7.04 to 4.68 ms and mean energy after 12 ms from 28.55% to 8.24%. On the five modeled stimuli default K-weighted Side/Mid changes by less than 1 dB. The data are controlled offline estimates of the production retune. [Candidate timing](../../../worklogs/chorus-temporal-fusion/candidate-pulses.csv) · [Level and width](../../../worklogs/chorus-temporal-fusion/candidate-audio.csv)
 - **Unverified:** Consistent fusion, listening preference, native cost bounds and an approved legacy playback route. No listening or architecture acceptance follows from numerical results.
+
+## Owner-authorized nonshipping research — 2026-12-03
+
+The owner has subsequently authorized the four bounded experiments in
+[ADR-0078](ADR-0078-nonshipping-dsp-experiment-governance.md), including its
+research-only, single-state Side-filter deviation from ADR-0003. The earlier
+statement above that this Proposed ADR authorizes no implementation remains
+true of ADR-0077 itself; the separate, human-reviewed authorization governs
+those isolated experiments. It is not a production compatibility exception or
+approval of an implementation, release, or Level 5 result. The 8 ms candidate
+continues as the research reference; production Chorus remains at 14 ms.

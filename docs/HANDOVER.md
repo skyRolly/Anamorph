@@ -4,6 +4,8 @@
 records the narrowly authorized REF8, SHORT4, SIDE8-200 and SIDE4-200 work.
 The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md)
 retains the single-Side-state amendment and mandatory pre-install gates.
+The [experimental execution record](../worklogs/CHORUS_OWNER_EXPERIMENTS.md)
+tracks the candidate commits, safety gates and private-build blocker.
 Production compatibility, ADR-0077, merge, release and Level 5 remain pending.
 
 **Conventional Chorus audition:** This is the 8 ms nonshipping candidate.

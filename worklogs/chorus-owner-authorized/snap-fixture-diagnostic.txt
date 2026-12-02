@@ -1,0 +1,24 @@
+authorized
+reference_depth_before 263.992737
+reference_depth_after 263.992737
+subject_depth 264.000031
+prefix_difference 3.57418162e-06
+full_difference 6.49690628e-06
+short4
+reference_depth_before 87.8381653
+reference_depth_after 87.8381653
+subject_depth 87.8399963
+prefix_difference 3.57418162e-06
+full_difference 0.000847488642
+side8
+reference_depth_before 263.992737
+reference_depth_after 263.992737
+subject_depth 264.000031
+prefix_difference 0
+full_difference 1.66893005e-06
+side4
+reference_depth_before 87.8381653
+reference_depth_after 87.8381653
+subject_depth 87.8399963
+prefix_difference 0
+full_difference 0.000384137034
