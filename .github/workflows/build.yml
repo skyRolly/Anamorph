@@ -1247,7 +1247,7 @@ jobs:
         if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.stage.outcome == 'success' && steps.plugin_install.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-Linux
+          name: EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Linux
           path: dist/Anamorph-Linux
           if-no-files-found: error
 
@@ -2137,7 +2137,7 @@ jobs:
         if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.stage_windows.outputs.public_ok == 'true' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-Windows
+          name: EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows
           path: dist/Anamorph-Windows
           if-no-files-found: error
 
@@ -2146,7 +2146,7 @@ jobs:
         if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.package_windows.outcome == 'success' && steps.installer_behavior.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-Windows-installer
+          name: EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows-installer
           path: dist/Anamorph-*-Windows-Installer.exe
           if-no-files-found: error
 
@@ -2796,11 +2796,16 @@ jobs:
             build/icon-render-staged
           if-no-files-found: error
 
+      - name: Label nonshipping macOS research payload
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        run: |
+          printf '%s\n' 'EXPERIMENTAL NONSHIPPING UNSUPPORTED CHORUS RESEARCH' 'Do not install until all owner-required safety and platform gates have passed.' 'Use disposable sessions and an isolated scan path; restore the original plugin.' > dist/Anamorph-macOS/EXPERIMENTAL-NONSHIPPING.txt
+
       - name: Upload macOS plugins (VST3 + AU + Standalone)
         if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-macOS
+          name: EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS
           path: dist/Anamorph-macOS
           if-no-files-found: error
 
@@ -2836,7 +2841,7 @@ jobs:
         if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package_macos_pkg.outcome == 'success' && steps.receipt_liveness.outcome == 'success' && steps.installed_receipts.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-macOS-installer
+          name: EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS-installer
           path: dist/Anamorph-*-macOS.pkg
           if-no-files-found: error
 
