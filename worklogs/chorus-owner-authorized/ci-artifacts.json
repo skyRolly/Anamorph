@@ -1,0 +1,52 @@
+[
+  {
+    "candidate": "SHORT4",
+    "source_commit": "d35582a892f478d7558d71de07d3fb775b444492",
+    "run": "46985078189",
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS-installer",
+    "artifact_id": 15665821715,
+    "archive_digest": "sha256:4e66baa9a784b7e1fbb610ab7aaf0083950a414e5af6042e7d33528818f2764b",
+    "size_bytes": 17081055,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078189/artifacts/15665821715"
+  },
+  {
+    "candidate": "SHORT4",
+    "source_commit": "d35582a892f478d7558d71de07d3fb775b444492",
+    "run": "46985078189",
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS",
+    "artifact_id": 15665279601,
+    "archive_digest": "sha256:8f2401d57131f4e3ec5abe7976f96e93ec3a5ec36cfca36e3687cc513a51e425",
+    "size_bytes": 17515588,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078189/artifacts/15665279601"
+  },
+  {
+    "candidate": "SHORT4",
+    "source_commit": "d35582a892f478d7558d71de07d3fb775b444492",
+    "run": "46985078189",
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows-installer",
+    "artifact_id": 15664340658,
+    "archive_digest": "sha256:b1ace58fc07a6931e5aeb046e148ea3c9b2db828422137fe7168a82b55f22e5e",
+    "size_bytes": 6915293,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078189/artifacts/15664340658"
+  },
+  {
+    "candidate": "SHORT4",
+    "source_commit": "d35582a892f478d7558d71de07d3fb775b444492",
+    "run": "46985078189",
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows",
+    "artifact_id": 15664335667,
+    "archive_digest": "sha256:90f6b2fded8993a85e95acef5b42c2c745071c0c4dc6867b8a77c7178cc72fb1",
+    "size_bytes": 7877859,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078189/artifacts/15664335667"
+  },
+  {
+    "candidate": "SHORT4",
+    "source_commit": "d35582a892f478d7558d71de07d3fb775b444492",
+    "run": "46985078189",
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Linux",
+    "artifact_id": 15663598926,
+    "archive_digest": "sha256:aa3de0c6836e992110678acc72bd05c4e789496634fc03ea1c492168481309cd",
+    "size_bytes": 6066629,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078189/artifacts/15663598926"
+  }
+]

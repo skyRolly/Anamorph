@@ -26,5 +26,10 @@
         }
       }
     ]
-  }
+  },
+  "vst3_moduleinfo_sha256": "bec2b3dbf01b47298f61d4316159883a7612da1d1f8cf8803aa5da43c0bed7ce",
+  "build_number": 2790,
+  "runner_image": "macos-26-arm64",
+  "compiler": "AppleClang 21.0.0.21000101",
+  "juce_commit": "654bdbc7a9db0dae90849b44abe91f339e9f0768"
 }

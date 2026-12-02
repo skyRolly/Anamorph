@@ -371,7 +371,17 @@ The explicitly labeled local wrapper, which nests that unchanged CI ZIP, is
 `/workspace/scratch/anamorph-chorus-owner-build/Anamorph-Chorus-SHORT4-Experimental-UNSUPPORTED-macOS.zip`
 with SHA-256
 `7e69412bec62692cc2528f5dadb8e1de741e60fb86d889b14f70e598a6c0e6e1`.
-The AU/VST3 bundle identities match REF8. These checks permit the reviewed
+The AU/VST3 bundle identities match REF8, and the VST3 module metadata is
+byte-identical to the REF8 archive. These checks permit the reviewed
 nonshipping audition subject to the installation guidance; they do not prove
 Logic behavior, resolve the immediate Pedalboard timing observation, or grant
 production compatibility, architecture adoption or Level 5 acceptance.
+
+The CI workflow passes its run number as `ANAMORPH_BUILD_NUMBER`, which is
+shown in the existing About box and is compiled only into the editor source.
+Thus the historical REF8 artifact is build 2775, SHORT4 is 2790, SIDE8 is
+2791, and SIDE4 is 2794; these are normal CI provenance differences, not DSP
+parameter or plugin-identity changes. Hashes remain authoritative for the
+installed bundle. The SHORT4 universal macOS job used `macos-26-arm64`,
+AppleClang `21.0.0.21000101`, Release with `arm64;x86_64`, and JUCE
+`654bdbc7a9db0dae90849b44abe91f339e9f0768` as recorded in its run log.

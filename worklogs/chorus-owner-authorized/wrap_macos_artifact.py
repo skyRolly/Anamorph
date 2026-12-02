@@ -19,7 +19,7 @@ p.add_argument('--reference',required=True,type=Path)
 p.add_argument('--output',required=True,type=Path)
 a=p.parse_args()
 run=json.loads(subprocess.check_output(['gh','run','view',a.run,'--repo','skyRolly/Anamorph',
-                                        '--json','status,conclusion,headSha'],text=True))
+                                        '--json','status,conclusion,headSha,number'],text=True))
 if run['status']!='completed' or run['conclusion']!='success': raise RuntimeError(('CI incomplete or failed',run))
 if run['headSha']!=a.commit: raise RuntimeError(('CI head mismatch',run['headSha'],a.commit))
 pr=json.loads(subprocess.check_output(['gh','pr','view',a.pr,'--repo','skyRolly/Anamorph',
@@ -46,6 +46,9 @@ def inspect(path):
    info=plistlib.loads(z.read(plists[0]))
    identity={key:info.get(key) for key in ('CFBundleIdentifier','CFBundleExecutable','CFBundlePackageType','CFBundleVersion','AudioComponents')}
    result[kind]=dict(binary_sha256=sha(z.read(binary[0])),identity=identity)
+  module=[n for n in z.namelist() if n.endswith('Anamorph.vst3/Contents/Resources/moduleinfo.json')]
+  if len(module)!=1: raise RuntimeError(('ambiguous VST3 moduleinfo',module))
+  result['vst3_moduleinfo_sha256']=sha(z.read(module[0]))
   result['warning_present']=any(n.endswith('EXPERIMENTAL-NONSHIPPING.txt') for n in z.namelist())
   return result
 
@@ -54,6 +57,8 @@ if archive_digest!=a.digest.removeprefix('sha256:'): raise RuntimeError(('archiv
 ref,actual=inspect(a.reference),inspect(a.archive)
 for kind in ('component','vst3'):
  if ref[kind]['identity']!=actual[kind]['identity']: raise RuntimeError(('plugin identity changed',kind))
+if ref['vst3_moduleinfo_sha256']!=actual['vst3_moduleinfo_sha256']:
+ raise RuntimeError('VST3 module metadata changed')
 if not actual['warning_present']: raise RuntimeError('candidate CI archive lacks its nonshipping warning')
 text=f'''ANAMORPH CHORUS {a.candidate} — EXPERIMENTAL, UNSUPPORTED, NONSHIPPING
 
@@ -62,6 +67,7 @@ The enclosed original CI ZIP has not been modified. Its plugin identity is the
 same as other Anamorph builds. Do not install multiple candidates at once.
 Source commit: {a.commit}
 CI run: https://github.com/skyRolly/Anamorph/actions/runs/{a.run}
+CI build number: {run['number']}
 Original CI ZIP SHA-256: {archive_digest}
 AU executable SHA-256: {actual['component']['binary_sha256']}
 VST3 executable SHA-256: {actual['vst3']['binary_sha256']}
@@ -75,7 +81,8 @@ with zipfile.ZipFile(a.output,'w',zipfile.ZIP_STORED) as z:
  z.writestr('READ-ME-EXPERIMENTAL-NONSHIPPING.txt',text)
  z.write(Path(__file__).with_name('INSTALLATION-AND-RESTORATION.txt'),'INSTALLATION-AND-RESTORATION.txt')
  z.write(a.archive,'ORIGINAL-CI-ARTIFACT.zip')
-summary=dict(candidate=a.candidate,commit=a.commit,run=a.run,ci_archive_sha256=archive_digest,
+summary=dict(candidate=a.candidate,commit=a.commit,run=a.run,build_number=run['number'],ci_archive_sha256=archive_digest,
              wrapper_sha256=sha(a.output.read_bytes()),au_sha256=actual['component']['binary_sha256'],
-             vst3_sha256=actual['vst3']['binary_sha256'],bundle_identity=actual['component']['identity'])
+             vst3_sha256=actual['vst3']['binary_sha256'],vst3_moduleinfo_sha256=actual['vst3_moduleinfo_sha256'],
+             bundle_identity=actual['component']['identity'])
 print(json.dumps(summary,indent=2))

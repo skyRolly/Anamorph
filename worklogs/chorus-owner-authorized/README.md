@@ -62,7 +62,12 @@ Mac installation and restoration have not been performed in this environment.
 
 `wrap_macos_artifact.py` is a fail-closed packaging helper: it verifies the exact
 completed successful GitHub Actions run, current draft PR checks and disabled
-auto-merge, checks the CI archive digest, compares AU/VST3 bundle identity to
-REF8, and nests the unchanged CI ZIP with installation guidance. A pending CI
+auto-merge, checks the CI archive digest, compares AU/VST3 bundle identity and VST3 module
+metadata to REF8, and nests the unchanged CI ZIP with installation guidance. A pending CI
 negative control was refused without producing a package. It is not a substitute
 for engineering validation or manual listening.
+
+`collect_ci_artifacts.py` records labeled GitHub Actions artifacts and archive
+digests only for exact candidate runs that have completed successfully; it
+omits any candidate with pending or failed CI. `ci-artifacts.json` is the
+snapshot from the latest collection, so recheck the linked run before use.
