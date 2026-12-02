@@ -72,3 +72,9 @@ for engineering validation or manual listening.
 digests only for exact candidate runs that have completed successfully; it
 omits any candidate with pending or failed CI. `ci-artifacts.json` is the
 snapshot from the latest collection, so recheck the linked run before use.
+
+The three `source-*.patch.gz` files retain exact compressed `git diff` output for SHORT4
+versus the authorized REF8 base, SIDE8 versus REF8, and SIDE4 versus SIDE8.
+The latter contains only the two authorized centre/excursion expressions.
+Each patch is limited to `src/dsp`; it does not hide the separate test and
+documentation changes in the full PRs.

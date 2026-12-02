@@ -385,3 +385,16 @@ parameter or plugin-identity changes. Hashes remain authoritative for the
 installed bundle. The SHORT4 universal macOS job used `macos-26-arm64`,
 AppleClang `21.0.0.21000101`, Release with `arm64;x86_64`, and JUCE
 `654bdbc7a9db0dae90849b44abe91f339e9f0768` as recorded in its run log.
+
+The independent governance branch was also checked directly against
+`99c92de3`: `python3 scripts/check-docs.py` reported 221 clean files,
+`python3 scripts/check-citations.py --check --base 99c92de3795babfdca0af67d80b9a22343de35bb`
+kept 601 anchors, `git diff --check` passed, and the source diff was empty.
+The local documentation logs are retained with the other evidence.
+
+The [retained source diffs](chorus-owner-authorized/) show SHORT4 versus REF8,
+SIDE8 versus REF8, and SIDE4 versus SIDE8. In the last comparison, the only
+`src/dsp` differences are `8.0f` → `4.0f` for the conventional centre and
+`1.0f + depth * 5.0f` → `0.3f + depth * 1.7f` for its excursion. Dimensional
+constants are unchanged. The full PR diffs additionally contain the expected
+candidate-specific tests, governance history, documentation and CI labels.
