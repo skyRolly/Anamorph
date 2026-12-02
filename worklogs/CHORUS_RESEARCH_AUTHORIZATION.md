@@ -75,3 +75,11 @@ be installed one at a time with isolated scanning, and restore the verified
 original plugin before ordinary use. The requested macOS artifacts and actual
 plugin renders are deliverables, not evidence already obtained. Level 5 and
 every production compatibility/release condition remain pending.
+
+## Subsequent artifact status
+
+The authorization above was written before the builds existed. Exact candidate
+CI, artifact hashes, owner-installation safeguards, retained failures and the
+pending production decisions are recorded in
+[the execution record](CHORUS_OWNER_EXPERIMENTS.md). This later evidence does
+not alter the scope of the owner decision or grant production acceptance.

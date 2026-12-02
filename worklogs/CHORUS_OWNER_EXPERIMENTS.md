@@ -408,3 +408,73 @@ and the overall run and PR checks must become green before the SIDE8 archive is
 supplied for installation. No test or safety gate was removed. See
 [the retained job record](chorus-owner-authorized/side8-crossslice-cancelled.json)
 and [the run](https://github.com/skyRolly/Anamorph/actions/runs/46985078606).
+
+GitHub's floating macOS image was not completely identical between the first
+two builds: SHORT4 used `macos-26-arm64` image `20261130.0538.1`, and SIDE8's
+packaged macOS job used `macos-26-arm64` image `20261123.0526.1`. Both job logs
+report macOS `26.7.2 (25G332)`, AppleClang `21.0.0.21000101`, Release universal
+`arm64;x86_64`, and JUCE `654bdbc7a9db0dae90849b44abe91f339e9f0768`.
+The distinct CI build numbers noted above also affect the About-box compilation.
+The hosted measurement binaries, by contrast, came from the same recorded Linux
+container. Do not treat the independently scheduled macOS builds as a bitwise
+controlled toolchain comparison.
+
+## SIDE4-200 macOS artifact checkpoint
+
+The exact-head [SIDE4-200 Build & Validate run](https://github.com/skyRolly/Anamorph/actions/runs/46985542015)
+completed successfully at `70571bd44aff6103c55c28d223cddb0eb7692ce9`,
+including full sanitizer/Valgrind, real-time, native Intel and universal macOS
+AU/VST3 pluginval, and all other applicable jobs. Current Draft PR checks
+passed and auto-merge remains disabled. The [original CI macOS archive](https://github.com/skyRolly/Anamorph/actions/runs/46985542015/artifacts/15667832025)
+has SHA-256 `b33b626ce215acc9eaf87b074e844b731c52ee3887335ba1d1a2d2c426c0f28b`.
+Its AU and VST3 executable SHA-256 values are respectively
+`7d8536a1853b20dd6149d0e554d5b6ef76ac2d0aa318a99de1c6530655441fa4` and
+`b493f65f05c123f46ad2dbb6b056f188aa69a63cd487c5d80e18b40a18dd94bb`.
+The local wrapper
+`/workspace/scratch/anamorph-chorus-owner-build/Anamorph-Chorus-SIDE4-200-Experimental-UNSUPPORTED-macOS.zip`
+has SHA-256 `3bf1ec1aca13132839f35b78eb3cfcb5638d8eabc2db456bfe8dd53275364682`.
+Its AU/VST3 identities and VST3 module metadata match REF8. SIDE4's universal
+job used the same image revision as SHORT4 (`20261130.0538.1`), macOS
+`26.7.2 (25G332)`, AppleClang `21.0.0.21000101`, and the pinned JUCE commit.
+These checks permit the reviewed nonshipping audition, not production or
+Level 5 acceptance; the Side-cancellation negative control remains binding
+research evidence.
+
+## SIDE8-200 macOS artifact checkpoint
+
+The exact-head [SIDE8-200 Build & Validate run](https://github.com/skyRolly/Anamorph/actions/runs/46985078606)
+completed successfully at `076c4a248ded0cf37ea6987cf89a67454f02860b` after the
+previously documented cross-slice job was retried alone. Full
+sanitizer/Valgrind, real-time, native Intel and universal macOS AU/VST3
+pluginval, and the other applicable jobs passed. Current Draft PR checks passed
+and auto-merge remains disabled. The original CI macOS archive
+([artifact 15667580680](https://github.com/skyRolly/Anamorph/actions/runs/46985078606/artifacts/15667580680))
+has SHA-256 `d8383454837a2059318b099e615239ada55aaa515054f17aa808b89be4df1d61`.
+Its AU and VST3 executable SHA-256 values are respectively
+`081fb25195396e59e07fec008700aec7b853e8c8d2dacb6177d9bdb8af3525f6` and
+`132e517d5defaa9ed61c7d86a0310a79e58052977ce271a5b0e87a2fafdac30b`.
+The local wrapper
+`/workspace/scratch/anamorph-chorus-owner-build/Anamorph-Chorus-SIDE8-200-Experimental-UNSUPPORTED-macOS.zip`
+has SHA-256 `9e0d0dc9aea2b42878947f371695e41969049b190a60f67fff6eac0400a128cc`.
+Its AU/VST3 identities and VST3 module metadata match REF8. These checks permit
+the reviewed nonshipping audition, not production or Level 5 acceptance.
+
+The successful retry's reporting-only A7-5E cross-slice job recorded 32 of 32
+arm64/x86_64 scenario hashes different with shipped flags, and 24 of 32
+with `-ffp-contract=off` on both. It is not a cross-architecture bit-identity
+claim or evidence of a new regression; the job is explicitly reporting-only.
+The earlier same-toolchain Linux comparisons and native platform validation
+remain separate evidence. See [the retry job](https://github.com/skyRolly/Anamorph/actions/runs/46985078606/job/143877692496).
+
+## Final research checkpoint
+
+All three current candidate heads have successful Build & Validate runs and
+passing current Draft PR checks. PRs #251–#255 remain open drafts against `main`
+with auto-merge disabled. The [CI artifact index](chorus-owner-authorized/ci-artifacts.json)
+records the 15 labeled macOS, Windows and Linux archives and their GitHub
+SHA-256 digests; their `UNVALIDATED` names were fixed before the runs completed
+and remain a conservative nonshipping label. The local
+`/workspace/scratch/anamorph-chorus-owner-build/DELIVERABLE-SHA256SUMS.txt`
+records the four macOS wrappers and the three audition archives; each entry was
+verified after packaging. Production compatibility, production Architecture
+Review, a final candidate selection and Level 5 owner acceptance remain open.

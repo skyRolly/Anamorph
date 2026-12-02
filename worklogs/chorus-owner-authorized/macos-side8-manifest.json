@@ -1,0 +1,37 @@
+{
+  "candidate": "SIDE8-200",
+  "commit": "076c4a248ded0cf37ea6987cf89a67454f02860b",
+  "run": "46985078606",
+  "build_number": 2791,
+  "ci_archive_sha256": "d8383454837a2059318b099e615239ada55aaa515054f17aa808b89be4df1d61",
+  "wrapper_sha256": "9e0d0dc9aea2b42878947f371695e41969049b190a60f67fff6eac0400a128cc",
+  "au_sha256": "081fb25195396e59e07fec008700aec7b853e8c8d2dacb6177d9bdb8af3525f6",
+  "vst3_sha256": "132e517d5defaa9ed61c7d86a0310a79e58052977ce271a5b0e87a2fafdac30b",
+  "vst3_moduleinfo_sha256": "bec2b3dbf01b47298f61d4316159883a7612da1d1f8cf8803aa5da43c0bed7ce",
+  "bundle_identity": {
+    "CFBundleIdentifier": "tech.rolly.anamorph",
+    "CFBundleExecutable": "Anamorph",
+    "CFBundlePackageType": "BNDL",
+    "CFBundleVersion": "0.10.1",
+    "AudioComponents": [
+      {
+        "name": "RollyTech: Anamorph",
+        "description": "Stereo Tools / Stereo image toolkit",
+        "factoryFunction": "AnamorphAUFactory",
+        "manufacturer": "RTec",
+        "type": "aufx",
+        "subtype": "Anmr",
+        "version": 2561,
+        "resourceUsage": {
+          "network.client": true,
+          "temporary-exception.files.all.read-write": true
+        }
+      }
+    ]
+  },
+  "runner_image": "macos-26-arm64",
+  "runner_image_version": "20261123.0526.1",
+  "macos_version": "26.7.2 (25G332)",
+  "compiler": "AppleClang 21.0.0.21000101",
+  "juce_commit": "654bdbc7a9db0dae90849b44abe91f339e9f0768"
+}
