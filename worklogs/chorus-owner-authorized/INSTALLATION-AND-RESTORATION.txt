@@ -5,6 +5,9 @@ specific archive after every required engineering and platform gate for its
 exact source commit and artifact has passed. A successful audition does not
 approve production compatibility, a release, or Level 5 acceptance.
 
+Current run status, candidate fingerprints and wrapper checksums are recorded at:
+https://github.com/skyRolly/Anamorph/blob/experiment/chorus-owner-evidence/worklogs/CHORUS_OWNER_EXPERIMENTS.md
+
 1. Close Logic and any other DAW or plugin scanner. Work in disposable copies
    of projects; do not resave an important original session with these builds.
 2. Inventory every existing Anamorph AU and VST3 in both user and system scan
