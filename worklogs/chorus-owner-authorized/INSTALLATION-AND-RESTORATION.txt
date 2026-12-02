@@ -1,0 +1,35 @@
+ANAMORPH CHORUS RESEARCH — SAFE SEQUENTIAL AUDITION
+
+These builds are experimental, unsupported and nonshipping. Only install a
+specific archive after every required engineering and platform gate for its
+exact source commit and artifact has passed. A successful audition does not
+approve production compatibility, a release, or Level 5 acceptance.
+
+1. Close Logic and any other DAW or plugin scanner. Work in disposable copies
+   of projects; do not resave an important original session with these builds.
+2. Inventory every existing Anamorph AU and VST3 in both user and system scan
+   locations. Save each original bundle outside every plugin scan path, and
+   record its executable's SHA-256 with `shasum -a 256`. Verify that the backup
+   executable has the same hash before changing the installed copy. Preserve
+   bundle metadata when copying; macOS `ditto` is suitable for bundle copies.
+3. Download the labeled candidate archive from its exact CI run. Verify the
+   archive SHA-256 and the enclosed AU/VST3 executable hash against the
+   research evidence manifest. The plugin identity is deliberately unchanged.
+4. Make sure only one same-identity Anamorph candidate is visible to the host.
+   Install one candidate into the appropriate AU or VST3 scan location. Rescan
+   in the host and verify the installed executable hash before auditioning.
+   Logic uses AU; other hosts may use VST3. Do not install several same-identity
+   candidates concurrently or rely on host display names to distinguish them.
+5. Close the host before changing candidates. Remove the experimental bundle
+   from every scanned location before installing the next one, then rescan and
+   verify its executable hash. Keep candidate archives and their hashes apart.
+6. After audition, close the host, remove the experimental bundle, restore the
+   saved original to its prior location, and rescan. Hash its executable again
+   and compare it to the original recorded in step 2 before ordinary work.
+
+The relevant bundle executable is normally at Contents/MacOS/Anamorph inside
+Anamorph.component or Anamorph.vst3. Scan locations and host caches can differ;
+check the actual installation paths before moving any files. No installation,
+rescan or restoration has been performed or verified on the owner's Mac by
+this investigation. Stop if the expected original hash or bundle cannot be
+accounted for.

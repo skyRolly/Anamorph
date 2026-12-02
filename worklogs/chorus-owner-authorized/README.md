@@ -55,3 +55,7 @@ algorithm/style hashes. `host_automation.py` exercises simultaneous stepped
 Amount/Depth/Rate changes in the hosted VST3 at four rates and four OS settings.
 The retained finite-output and step values are not manual click acceptance.
 Run these with the same Pedalboard `PYTHONPATH` above.
+
+[Installation and restoration guidance](INSTALLATION-AND-RESTORATION.txt)
+requires a passed exact-artifact gate and a hash-verified backup. Actual owner
+Mac installation and restoration have not been performed in this environment.
