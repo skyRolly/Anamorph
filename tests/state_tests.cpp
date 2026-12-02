@@ -37480,7 +37480,7 @@ static void testAHostResetKeepsTheConfiguredChorusSound()
 {
     std::printf ("State test 126: a host reset keeps the configured Chorus and Dimensional sound\n");
 
-    const double sr = 48000.0; const int block = 256;       // one block = 5.3 ms, inside every base delay
+    const double sr = 48000.0; const int block = 256;       // SHORT4 tests only the first 64 frames before its earliest tap
     const char* voiceName[] = { "Chorus", "Dimensional" };
 
     // A processor holding one configuration: algorithm (2 Chorus, 3 Dimensional), Amount,
@@ -37536,9 +37536,14 @@ static void testAHostResetKeepsTheConfiguredChorusSound()
             std::vector<float> out;
             run (*p, 1, 0, &out, &half);
             double worst = 0.0;
-            for (float s : out) worst = juce::jmax (worst, std::abs ((double) s - 0.5 * (1.0 - amount)));
-            std::printf ("  %-6s Amount %.1f: first block after the host reset, worst |out - x(1 - Amount)| %.3e\n",
-                         voiceName[v], amount, worst);
+            // The 4 ms research tap can arrive within this 256-frame block.
+            // The first 64 frames precede every SHORT4 trajectory and still
+            // assert the first-sample wet snap in both channels; the full
+            // reset-vs-fresh test below remains unchanged.
+            for (size_t i = 0, end = v == 0 ? 128 : out.size(); i < end; ++i)
+                worst = juce::jmax (worst, std::abs ((double) out[i] - 0.5 * (1.0 - amount)));
+            std::printf ("  %-6s Amount %.1f: first %s after the host reset, worst |out - x(1 - Amount)| %.3e\n",
+                         voiceName[v], amount, v == 0 ? "64 frames" : "block", worst);
             std::snprintf (what, sizeof what,
                            "%s A (Amount %.1f): the configured wet is there from the first sample after a host reset",
                            voiceName[v], amount);
@@ -37596,7 +37601,8 @@ static void testAHostResetKeepsTheConfiguredChorusSound()
             std::vector<float> out;
             run (*fresh, 1, 0, &out, &half);
             double worst = 0.0;
-            for (float s : out) worst = juce::jmax (worst, std::abs ((double) s - 0.5 * 0.3));
+            for (size_t i = 0, end = v == 0 ? 128 : out.size(); i < end; ++i)
+                worst = juce::jmax (worst, std::abs ((double) out[i] - 0.5 * 0.3));
             std::snprintf (what, sizeof what, "%s D: a fresh prepare starts at the configured wet, as before",
                            voiceName[v]);
             check (worst < 1.0e-6, what);
