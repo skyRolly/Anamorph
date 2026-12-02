@@ -246,7 +246,7 @@ measured branch results for the scope of implementation and validation evidence.
 is Accepted for the owner's named nonshipping Chorus experiments in the
 research worktree. The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md)
 does not approve production compatibility, integration or Level 5.
-The [SIDE8-200 worklog](../worklogs/CHORUS_SIDE_EXPERIMENT.md) describes this
+The [SIDE4-200 worklog](../worklogs/CHORUS_SIDE_EXPERIMENT.md) describes this
 research branch only; it is not production or listening acceptance.
 
 The [Chorus candidate comparison](../worklogs/chorus-centre-candidates/README.md)

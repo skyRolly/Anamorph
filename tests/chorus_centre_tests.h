@@ -13,13 +13,13 @@ namespace chorus_centre_tests
 // The REF8 parent retains the original dry/wet trajectory test. This Side
 // variant replaces its incompatible gain-law assertion with an independent
 // frozen-phase delay/filter oracle and adds warm-history and stereo controls.
-constexpr double centreMs = 8.0;
+constexpr double centreMs = 4.0;
 constexpr double pi = 3.14159265358979323846;
 
 inline int pow2 (int n) { int p = 1; while (p < n) p <<= 1; return p; }
 inline void test()
 {
-    std::printf ("ADR-0078 SIDE8-200: tap trajectories, single filter and history\n");
+    std::printf ("ADR-0078 SIDE4-200: tap trajectories, single filter and history\n");
     struct Spec { double host; int factor, block; };
     const Spec specs[] = { {44100,1,64}, {48000,2,32}, {48000,1,128},
                            {96000,4,256}, {192000,8,512} };
@@ -47,8 +47,8 @@ inline void test()
             float phase=0.0f; const float inc=5.0f/(float)sr;
             for (int i=0;i<before;++i) { phase+=inc; if (phase>=1.0f) phase-=1.0f; }
             c.setRate (0.0f);
-            const float base=8.0f*0.001f*(float)sr;
-            const float excursion=(1.0f+5.0f*depth)*0.001f*(float)sr;
+            const float base=4.0f*0.001f*(float)sr;
+            const float excursion=(0.3f+1.7f*depth)*0.001f*(float)sr;
             const float dL=base+excursion*(float)std::sin(2*pi*(double)phase);
             const float dR=base+excursion*(float)std::cos(2*pi*(double)phase);
             const bool valid = std::min(dL,dR)>1.0f && std::max(dL,dR)<0.030*sr-1.0;

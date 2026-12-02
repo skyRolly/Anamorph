@@ -1,8 +1,8 @@
-# SIDE8-200 — nonshipping experimental Chorus
+# SIDE4-200 — nonshipping experimental Chorus
 
 This branch implements the owner's [bounded research authorization](CHORUS_RESEARCH_AUTHORIZATION.md)
 and [single-state design](chorus-phase-iv/EXPERIMENT_DESIGN.md). Conventional
-Chorus uses the unchanged 8 ms / ±(1 + 5·Depth) ms 90° delay trajectories,
+Chorus uses 4 ms / ±(0.3 + 1.7·Depth) ms 90° delay trajectories,
 but reads each trajectory from input Mid, high-pass filters their difference
 at 200 Hz with one state, and applies the same smoothed effect with opposite
 signs to L and R. The filter remains warm at Amount zero while output is

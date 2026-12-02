@@ -68,10 +68,10 @@ re-seeded from the iterated `phase` at every block start and advanced by the fix
 (`.cpp:191-195`, `.cpp:272-274`). Numerically class B vs the previous per-sample `std::sin`
 (sub-0.1-sample delay wobble at the depth extremes; nothing accumulates across blocks because the
 float `phase` accumulation and its wrap sequence are unchanged).
-- **Chorus, nonshipping SIDE8-200:** two 90° trajectories read the input
+- **Chorus, nonshipping SIDE4-200:** two 90° trajectories read the input
   Mid, their difference drives one 200 Hz high-pass state, and the same
-  Amount-scaled effect is added to L and subtracted from R. The 8 ms centre
-  and ±(1 + 5·Depth) ms excursion remain the experimental reference mapping.
+  Amount-scaled effect is added to L and subtracted from R. The 4 ms centre
+  and ±(0.3 + 1.7·Depth) ms excursion match the SHORT4 research mapping.
   The filter stays warm during the exact zero-Amount output path. This changes
   the Amount sound, cancels the generated effect under ideal mono fold-down,
   and can cancel existing stereo Side for some inputs. Production remains at

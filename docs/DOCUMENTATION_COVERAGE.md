@@ -1,8 +1,8 @@
 # DOCUMENTATION_COVERAGE.md
 
-## SIDE8-200 research implementation
+## SIDE4-200 research implementation
 
-The [SIDE8-200 record](../worklogs/CHORUS_SIDE_EXPERIMENT.md), DSP Algorithms,
+The [SIDE4-200 record](../worklogs/CHORUS_SIDE_EXPERIMENT.md), DSP Algorithms,
 Signal Flow and DSP Graph Reference describe the nonshipping internal Side
 filter and its mono/stereo limitations. ADR-0078 authorizes this research
 only. The Side-specific oracle replaces the incompatible conventional gain-law

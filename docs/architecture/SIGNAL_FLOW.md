@@ -4,7 +4,7 @@ The absolute processing order inside `AnamorphEngine::process` and the invariant
 order guarantees. Reorder constraints are formalised in `DSP_GRAPH_REFERENCE.md`; the
 order itself is a binding invariant (`docs/policies/DSP_POLICY.md`).
 
-**Nonshipping research branch:** SIDE8-200 adds a single generated-Side
+**Nonshipping research branch:** SIDE4-200 adds a single generated-Side
 high-pass inside conventional Chorus under the owner-reviewed ADR-0078 scope.
 The outer stage order and latency ownership below remain unchanged; this is not
 a production architecture or compatibility decision.
