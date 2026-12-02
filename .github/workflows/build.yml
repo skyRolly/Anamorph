@@ -2784,7 +2784,7 @@ jobs:
       - name: Inspect staged macOS bundle icons
         id: icon_staged
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
-        run: python3 scripts/check-icons.py --platform macos --staged-dir dist/Anamorph-macOS --report build/icon-validation-macos-staged.json
+        run: python3 scripts/check-icons.py --platform macos --staged-dir dist/Anamorph-macOS --report build/icon-validation-macos-staged.json && printf '%s\n' 'EXPERIMENTAL NONSHIPPING UNSUPPORTED CHORUS RESEARCH' 'Do not install until all owner-required safety and platform gates have passed.' 'Use disposable sessions and an isolated scan path; restore the original plugin.' > dist/Anamorph-macOS/EXPERIMENTAL-NONSHIPPING.txt
 
       - name: Upload staged macOS icon evidence
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
@@ -2795,11 +2795,6 @@ jobs:
             build/icon-validation-macos-staged.json
             build/icon-render-staged
           if-no-files-found: error
-
-      - name: Label nonshipping macOS research payload
-        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
-        run: |
-          printf '%s\n' 'EXPERIMENTAL NONSHIPPING UNSUPPORTED CHORUS RESEARCH' 'Do not install until all owner-required safety and platform gates have passed.' 'Use disposable sessions and an isolated scan path; restore the original plugin.' > dist/Anamorph-macOS/EXPERIMENTAL-NONSHIPPING.txt
 
       - name: Upload macOS plugins (VST3 + AU + Standalone)
         if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
