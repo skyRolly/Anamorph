@@ -6,8 +6,9 @@ node may only be moved if **Can Reorder? = Yes** and the move preserves every in
 
 Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1397-2416 (`process`).
 
-The nonshipping fixed-centre Chorus test uses the same node and oversampling
-placement as main. The branch-specific delay is recorded in
+The nonshipping SIDE8-200 Chorus test adds an internal generated-Side filter
+at the existing Chorus working rate under the bounded research-only ADR-0078
+deviation; it changes no outer node ordering or reported latency. The branch-specific design is recorded in
 [DSP Algorithms](DSP_ALGORITHMS.md#chorusengine--srcdspchorusenginehcpp).
 
 ## Topology table
