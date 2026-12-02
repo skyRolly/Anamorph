@@ -1,6 +1,7 @@
 #include "ChorusEngine.h"
 #include <cmath>
 #include <algorithm>
+#include <limits>
 
 namespace anamorph
 {
@@ -28,6 +29,8 @@ void ChorusEngine::reset()
     phase = 0.0f;
     currentWet = 0.0f;
     currentDepth = 0.0f;
+    sidePreviousInput = sidePreviousOutput = 0.0;
+    sideCoefficientRate = 0.0;
 }
 
 void ChorusEngine::setDimMode (int mode) noexcept
@@ -65,6 +68,16 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
     const float phaseInc       = rate / (float) workingRate;
     // amount 0 == identity for BOTH voices (spec feedback #3).
     const float wetTarget = amount;
+
+    // Owner-reviewed research only: the generated Side uses one 200 Hz
+    // bilinear first-order high-pass at the current Chorus working rate.
+    if (! isDim && (sideCoefficientRate < workingRate || sideCoefficientRate > workingRate))
+    {
+        const double k = std::tan (0.5 * kTwoPi * 200.0 / workingRate);
+        sideHighpassFeed = 1.0 / (1.0 + k);
+        sideHighpassPole = (1.0 - k) / (1.0 + k);
+        sideCoefficientRate = workingRate;
+    }
 
     // A prepare-time snap that could not be completed until the working rate was
     // known (ER-DSP-09): land the depth on its target before any smoothing runs,
@@ -128,12 +141,13 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
     // (bound corrected) in PERF_AUDIT_A7-9_AVX2_IMPLEMENTATION.md §4c.
     const float wNext = currentWet + wSmooth * (wetTarget - currentWet);
 
-    // Amount-0 idle fast path (H12, 0.8.9; the VelvetNoise S5 pattern; gate
-    // repaired by A7-9): with the target at 0 and the wet glide unable to move
-    // off its current value, both voices contribute nothing this block -- out is
-    // exactly in * 1 + wet * 0 when wet is 0, and nothing the output can hold
-    // when wet is the stalled ~1e-35 -- so the LFO sins and the 2 (chorus) / 4
-    // (Dimensional) interpolated reads are pure waste. The reduced loop keeps
+    // Amount-0 idle fast path (H12, 0.8.9; gate repaired by A7-9): the
+    // Dimensional voice retains the original parked path. The experimental
+    // Chorus must continue its reads and Side filter to keep their state warm,
+    // but still returns exact input while this same parked condition holds.
+    // In the original path, when the target is 0 and the wet glide cannot move,
+    // out is exactly input when wet is 0, and nothing the output can hold when
+    // wet is the stalled ~1e-35. The reduced Dimensional loop keeps
     // every piece of state bit-identical for a later re-engage: the delay-line
     // writes and write indices, the per-sample iterated phase accumulation (NOT
     // closed-form, so the wrap sequence matches exactly) and the depth glide all
@@ -147,8 +161,9 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
     // subsume: a NaN target with currentWet already 0, where the old gate parked
     // (identity, NaN never enters the state) and `wNext == currentWet` would
     // not. The gate can only ever admit MORE than it did before A7-9.
-    if (! (std::abs (wetTarget) > 0.0f)
-        && (wNext == currentWet || ! (std::abs (currentWet) > 0.0f)))
+    const bool wetParked = ! (std::abs (wetTarget) > 0.0f)
+                        && (wNext == currentWet || ! (std::abs (currentWet) > 0.0f));
+    if (wetParked && isDim)
     {
         for (int n = 0; n < numSamples; ++n)
         {
@@ -180,7 +195,8 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
 
     for (int n = 0; n < numSamples; ++n)
     {
-        currentWet   += wSmooth * (wetTarget        - currentWet);
+        if (! wetParked)
+            currentWet += wSmooth * (wetTarget - currentWet);
         currentDepth += wSmooth * (depthSampsTarget - currentDepth);
         const float wet = currentWet;
         const float depthSamps = currentDepth;
@@ -212,10 +228,39 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
             // Chorus: single modulated tap, L/R LFOs 90 degrees apart for width.
             const float dL = baseSamps + depthSamps * sinL;
             const float dR = baseSamps + depthSamps * sinR;
-            const float wetL = readFrac (bufL, writeL, dL);
-            const float wetR = readFrac (bufR, writeR, dR);
-            outL = left[n]  * (1.0f - wet) + wetL * wet;
-            outR = right[n] * (1.0f - wet) + wetR * wet;
+            const double midL = 0.5 * ((double) readFrac (bufL, writeL, dL)
+                                     + (double) readFrac (bufR, writeR, dL));
+            const double midR = 0.5 * ((double) readFrac (bufL, writeL, dR)
+                                     + (double) readFrac (bufR, writeR, dR));
+            const double generatedSide = 0.5 * (midL - midR);
+            double filteredSide = sideHighpassFeed * (generatedSide - sidePreviousInput)
+                                + sideHighpassPole * sidePreviousOutput;
+            if (std::isfinite (generatedSide) && std::isfinite (filteredSide))
+            {
+                sidePreviousInput = generatedSide;
+                sidePreviousOutput = filteredSide;
+            }
+            else
+            {
+                // Do not leave a poisoned filter state. When audible, propagate
+                // failure to the engine's existing non-finite recovery path.
+                sidePreviousInput = sidePreviousOutput = 0.0;
+                filteredSide = std::numeric_limits<double>::quiet_NaN();
+            }
+
+            if (wetParked)
+            {
+                // Keep the filter warm while retaining the original parked and
+                // tiny-wet-fixpoint identity, including input bit patterns.
+                outL = left[n];
+                outR = right[n];
+            }
+            else
+            {
+                const float effect = (float) ((double) wet * filteredSide);
+                outL = left[n] + effect;
+                outR = right[n] - effect;
+            }
         }
 
         left[n]  = outL;

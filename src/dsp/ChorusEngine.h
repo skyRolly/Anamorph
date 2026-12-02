@@ -10,8 +10,8 @@ namespace anamorph
 //
 //  A modulated delay line. Two voicings share the implementation:
 //
-//   * Chorus      : one modulated tap per channel; L/R LFOs run 90 degrees
-//                   apart, so a mono source becomes wide. Classic, lush, some motion.
+//   * Chorus      : nonshipping SIDE8-200 research: two Mid delay trajectories,
+//                   90 degrees apart, feed one high-passed generated Side.
 //
 //   * Dimensional : the headline "no audible pitch wobble" mode. Each channel
 //                   sums TWO taps whose delays are modulated in ANTI-PHASE.
@@ -72,6 +72,11 @@ private:
     float  currentWet = 0.0f;   // smoothed wet blend (click-free)
     float  currentDepth = 0.0f; // smoothed modulation depth (samples)
     bool   snapDepthPending = false; // snapToTargets() asked for a depth snap (ER-DSP-09)
+
+    // Nonshipping SIDE8-200 research: one generated-Side high-pass state.
+    // Both output contributions use the same sample; Dimensional does not use it.
+    double sidePreviousInput = 0.0, sidePreviousOutput = 0.0;
+    double sideHighpassFeed = 0.0, sideHighpassPole = 0.0, sideCoefficientRate = 0.0;
 };
 
 } // namespace anamorph

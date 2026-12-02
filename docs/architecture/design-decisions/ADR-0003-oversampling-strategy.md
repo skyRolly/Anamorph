@@ -39,7 +39,7 @@ latency never changes mid-block; an OS-path change is routed through the duck.
 ## Related code
 - `src/dsp/AnamorphEngine.cpp:29-40` (engagement), `:57-71` (IIR + integer latency)
 - `:293-329` (latched OS + latency), `:494-509` (OS-path change routed through duck)
-- `src/dsp/ChorusEngine.cpp:14-19` (buffers sized for max rate)
+- `src/dsp/ChorusEngine.cpp:15-20` (buffers sized for max rate)
 
 Evidence [Verified]:
 - Source: src/dsp/AnamorphEngine.cpp:29-40, 79-93, 905-948
