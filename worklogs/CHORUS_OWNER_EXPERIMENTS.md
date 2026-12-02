@@ -339,3 +339,12 @@ manifest, had SHA-256
 `4a78ab88dfe0db330a02fad8e12a97722b42833df2b06fe8805dea0cd23ca817`;
 the corrected archive hash is in the table above. The render script now embeds
 the manifest when reproducing the archive.
+
+The owner-approved governance amendments can also be reviewed independently of
+DSP in the public
+[`experiment/chorus-experiment-governance` branch](https://github.com/skyRolly/Anamorph/tree/experiment/chorus-experiment-governance)
+at `ad4e1f0d`; its diff from the shared `99c92de3` investigation baseline
+contains no `src/` changes. The final commit on that branch is an empty
+`[skip ci]` marker for this documentation-only review; candidate CI is
+independent. Publication of this research branch does not authorize merging
+governance into production.
