@@ -1,5 +1,9 @@
 # DOCUMENTATION_COVERAGE.md
 
+The owner rejected the two Side-only Chorus research candidates after actual
+DAW listening; the superseding warning, artifact containment and preserved
+historical evidence are recorded in [the execution worklog](../worklogs/CHORUS_OWNER_EXPERIMENTS.md).
+
 [Owner-authorized Chorus experiment execution and gate evidence](../worklogs/CHORUS_OWNER_EXPERIMENTS.md) is a developer research record. ADR-0077 remains Proposed; production, compatibility and Level 5 acceptance remain pending.
 
 ## Owner-reviewed nonshipping Chorus governance — 2026-12-02 UTC
