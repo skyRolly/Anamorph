@@ -15,6 +15,7 @@ c++ -std=c++17 -O2 -ffp-contract=off -I . -I src \
 /tmp/lrv2-test
 python3 worklogs/logic-lrv2-g50/mutation_witnesses.py
 python3 worklogs/logic-lrv2-g50/compare_dimensional.py --ref8 /path/to/ref8-checkout
+python3 worklogs/logic-lrv2-g50/compare_unaffected_leaf.py --ref8 /path/to/ref8-checkout
 c++ -std=c++17 -O2 -ffp-contract=off -I src/dsp \
   worklogs/logic-lrv2-g50/stream_render.cpp src/dsp/ChorusEngine.cpp -o /tmp/lrv2-stream
 python3 worklogs/logic-lrv2-g50/measure_stream.py \
@@ -40,3 +41,26 @@ pitch sound. `leaf-timing.csv` is a noisy local comparison including stimulus
 synthesis and concurrent work; it is not a validated CPU budget. The retained
 model sources, signed impulse evidence, audio captures and their fingerprints
 are unchanged by this implementation.
+
+Hosted measurements and WAVs use the candidate Linux VST3 produced by the
+repository build, a local Pedalboard 0.9.22 host and the retained owner archive:
+
+```sh
+PYTHONPATH=/path/to/pedalboard python3 worklogs/logic-lrv2-g50/hosted_validation.py \
+  --bundle /path/to/Anamorph.vst3 --rec-d /path/to/Rec_D.zip
+PYTHONPATH=/path/to/pedalboard python3 worklogs/logic-lrv2-g50/hosted_kernels.py \
+  --bundle /path/to/Anamorph.vst3 --rec-d /path/to/Rec_D.zip
+PYTHONPATH=/path/to/pedalboard python3 worklogs/logic-lrv2-g50/hosted_safety.py \
+  --candidate /path/to/Anamorph.vst3
+PYTHONPATH=/path/to/pedalboard python3 worklogs/logic-lrv2-g50/hosted_os_transitions.py \
+  --candidate /path/to/Anamorph.vst3 --ref8 /path/to/ref8/Anamorph.vst3
+```
+
+`hosted_validation.py` reports both the literal 0.5 Hz reference-model output
+and a second model using the exact parameter float decoded from the plugin's
+serialized state. The latter is a measured host setting, not a fitted phase or
+gain. The other binaries in the owner-audition WAVs came from earlier Clang 22
+builds, while this candidate was built locally with GCC 14. The archive-level
+checksums are retained in [audition-SHA256SUMS.txt](audition-SHA256SUMS.txt).
+The live OS-state transition trace is not a passing host PDC test: it reports
+an identical delayed-notification pattern for both tested binaries.

@@ -7,6 +7,8 @@ signals are synthetic; Logic output comes from the owner's retained Rec_D.
 import argparse
 import csv
 import hashlib
+import json
+import subprocess
 import sys
 import wave
 import zipfile
@@ -73,6 +75,15 @@ def main():
       'files have a common trim; matched files use K-weighted power, not perceived\n'
       'loudness or width. Logic V10 is the owner recording at a controlled capture\n'
       'origin; no per-file gain or phase fit. See manifest and source provenance.\n')
+    metadata={}
+    for key,bundle in variants.items():
+        binary=bundle/'Contents/x86_64-linux/Anamorph.so'
+        metadata[key]={'binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),
+          'toolchain_section':subprocess.check_output(['readelf','-p','.comment',str(binary)],text=True)}
+    metadata['note']='LRV2 uses local GCC 14; the retained original14 and REF8 binaries include Clang 22. These are hosted comparisons, not same-toolchain bit-identity controls.'
+    metadata['candidate_source_commit']=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+    metadata['logic_rec_d_sha256']=hashlib.sha256(a.rec_d.read_bytes()).hexdigest()
+    (a.output/'provenance.json').write_text(json.dumps(metadata,indent=2)+'\n')
     archive=a.output.parent/'LRV2-G50-Hosted-Diagnostic-WAVs.zip'
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=3) as z:
         for p in sorted(a.output.rglob('*')):

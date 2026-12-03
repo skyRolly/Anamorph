@@ -2,6 +2,9 @@
 """Render abrupt control-automation diagnostics through the actual VST3."""
 import argparse
 import csv
+import hashlib
+import json
+import subprocess
 from pathlib import Path
 import sys
 import numpy as np
@@ -39,5 +42,8 @@ def main():
   'Each one-second segment changes controls as listed in automation-manifest.csv.\n'
   'Includes Depth zero/full, Rate extremes, simultaneous changes and Amount re-entry.\n'
   'Large measured pitch movement is possible; this is not Level 5 acceptance.\n')
+ binary=a.candidate/'Contents/x86_64-linux/Anamorph.so'
+ (a.output/'provenance.json').write_text(json.dumps({'candidate_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+   'binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'host':'Pedalboard Linux VST3; OS Off'},indent=2)+'\n')
  print('rendered',len(clips),'stimuli; 5 automation files')
 if __name__=='__main__':main()

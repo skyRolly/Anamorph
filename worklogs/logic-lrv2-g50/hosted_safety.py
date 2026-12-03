@@ -60,5 +60,20 @@ def main():
    print('automation',fs,combo,'latency',latency,flush=True)
  with (R/'hosted-safety.csv').open('w',newline='') as f:
   w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
- print('finite in',len(rows),'hosted cases; not a complete automation, realtime or platform gate')
+ switching=[]
+ p=plugin(a.candidate,.5,.5,.5);counter=0;previous=None
+ for combo,algorithm in [(1,'Chorus'),(2,'Chorus'),(3,'Chorus'),(4,'Chorus'),
+                         (1,'Chorus'),(1,'Haas'),(1,'Velvet Noise'),(1,'Dimensional'),(1,'Chorus')]:
+  p.raw_state=with_os(p.raw_state,combo);p.widen_algorithm=algorithm;time.sleep(.3)
+  t=(counter+np.arange(4096))/48000.;counter+=4096
+  x=np.stack((.1*np.sin(2*np.pi*220*t),.08*np.sin(2*np.pi*337*t+.3))).astype(np.float32)
+  y=p.process(x,sample_rate=48000,buffer_size=128,reset=(previous is None))
+  if not np.isfinite(y).all():raise RuntimeError(('transition nonfinite',combo,algorithm))
+  boundary=float(np.max(np.abs(y[:,0]-previous))) if previous is not None else 0.
+  previous=y[:,-1].copy();latency=int(p.reported_latency_samples)
+  switching.append(dict(os_combo=combo,algorithm=algorithm,latency=latency,
+                        boundary_step=boundary,peak=float(np.max(np.abs(y)))))
+ with (R/'hosted-switching.csv').open('w',newline='') as f:
+  w=csv.DictWriter(f,fieldnames=list(switching[0]),lineterminator='\n');w.writeheader();w.writerows(switching)
+ print('finite in',len(rows),'hosted cases and',len(switching),'switching segments; not a complete automation, realtime or platform gate')
 if __name__=='__main__':main()

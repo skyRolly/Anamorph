@@ -1,0 +1,55 @@
+{
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "flags": "-std=c++17 -O2 -ffp-contract=off",
+  "scope": "leaf processors only; not a full-engine host comparison",
+  "cases": [
+    {
+      "sample_rate": 44100,
+      "algorithm": "Haas",
+      "equal": true,
+      "sha256": "841d9ba850b31b6e97369ff300fd73f740e8cb1b9d0c20fb5ac3eace72bc0b47"
+    },
+    {
+      "sample_rate": 44100,
+      "algorithm": "Velvet Noise",
+      "equal": true,
+      "sha256": "4b3337ea9915bba2d3eb3fa56869cca43ff276378f4f9d4068375fce0851c5bf"
+    },
+    {
+      "sample_rate": 48000,
+      "algorithm": "Haas",
+      "equal": true,
+      "sha256": "e4bb105e820dd58002b6bd17c75d3dbe83e5284551c8b411a588b070d6741bad"
+    },
+    {
+      "sample_rate": 48000,
+      "algorithm": "Velvet Noise",
+      "equal": true,
+      "sha256": "332c175d327174b962daf48c6510a891c77e944017609ad7715baaf5fc173f8d"
+    },
+    {
+      "sample_rate": 96000,
+      "algorithm": "Haas",
+      "equal": true,
+      "sha256": "9f24ace2a9c91bbd10610906dc4e20fe35363ca517c06e8574227951d4f8d8cb"
+    },
+    {
+      "sample_rate": 96000,
+      "algorithm": "Velvet Noise",
+      "equal": true,
+      "sha256": "70085c6ed53b2715586e973b7f9a13e3661c6326eff66c026acabb2ca7ddae74"
+    },
+    {
+      "sample_rate": 192000,
+      "algorithm": "Haas",
+      "equal": true,
+      "sha256": "8f7e0188b8e635089bd99294329d3e8e649163ea1e5dda30da8a1c728b3787d7"
+    },
+    {
+      "sample_rate": 192000,
+      "algorithm": "Velvet Noise",
+      "equal": true,
+      "sha256": "3110181b9b98ff9ce1b21037e8f9f0e9a443a26bfd6fd8c73ecb266a500420fb"
+    }
+  ]
+}

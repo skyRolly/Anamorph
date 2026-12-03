@@ -136,3 +136,82 @@ the pre-arrival witness fail. An actual preliminary hosted VST3 render measured
 maximum first-64-frame error `2.98e-8` at Amount 0.7 and later wet deviation
 `0.3633`; this is evidence of the fixture's timing premise, not a substitute
 for rerunning the full state suite and sanitizers on the corrected source.
+
+## Preliminary hosted parameter-resolution control
+
+The first Linux VST3 host comparison found that the displayed 0.50 Hz Rate
+was serialized by the plugin as the float `0.4999999701976776` Hz; displayed
+5 Hz was exactly `5.0`. The initial candidate build's V05 noise render had a
+−67.23 dB residual versus an independent model using mathematical 0.5 Hz, but
+−144.24 dB versus the same guarded model using the physical Rate read directly
+from its serialized host state. This is a deterministic parameter-resolution
+control, not a fitted phase, timing or gain adjustment. Logic-reference
+residuals and the raw zero-origin results remain separate. These numbers are
+preliminary, from the earlier arithmetic-order build; the final-source hosted
+capture and all platform pre-install gates must still be rerun.
+
+## Local full-suite and unaffected-module results
+
+The updated local GCC 14.2/JUCE 9.0.6 Release DSP suite passed **5,786
+checks, 0 failures**. The complete state suite and filesystem-isolation
+wrapper passed **16,559 checks, 0 failures**, including the corrected State
+test 126, clean-reset twins and Dimensional controls. The test driver uses the
+same setup and tolerances as the repository suite; this is not the native
+macOS or cross-platform gate. Local ASan/UBSan on the standalone LRV2 fixture
+also passed. The final candidate CI runs retain independent results.
+
+[Haas/Velvet leaf comparisons](logic-lrv2-g50/unaffected-leaf-bitwise.json)
+match REF8 bit-for-bit under the same local compiler and four rates. Combined
+with the separately recorded four-mode Dimensional leaf comparisons, these
+are module-level evidence only; they do not replace same-toolchain host-level
+or OS-transition tests. On this x86-64 GCC build `sizeof(ChorusEngine)` is
+280 bytes versus 128 bytes for REF8; the existing preallocated delay-ring
+capacity is unchanged. The figures exclude allocator overhead and other
+engine/plugin memory.
+
+## Actual hosted VST3 evidence — source commit `50bb3ae1`
+
+A local Linux VST3 was built with GCC 14.2.0 and pinned JUCE commit
+`654bdbc7a9db0dae90849b44abe91f339e9f0768`. Its module SHA-256 is
+`8d730f4af528f68e21e943fa3517bf5ea7b83fa0df3506a3f9a29535986ec62b`.
+The build is an internal diagnostic, not an installable owner deliverable.
+[Hosted comparison data](logic-lrv2-g50/hosted-reference.csv) retain requested
+Rate, exact serialized Rate, controlled-origin and unaligned outputs separately;
+[per-band residuals](logic-lrv2-g50/hosted-residual-spectra.csv),
+[signed kernels](logic-lrv2-g50/hosted-signed-kernels.csv.gz),
+[kernel summary](logic-lrv2-g50/hosted-kernel-summary.csv) and
+[actual module trajectories](logic-lrv2-g50/trajectory.csv) with a
+[plot](logic-lrv2-g50/trajectory.png) are retained. At the state-observed
+Rate, hosted-vs-guarded-model residuals range −142.28 to −145.96 dB for the
+eight tested S/V captures. Controlled-origin hosted-vs-Logic residuals are
+−49.47 dB for S03, −36.17 dB for S07, −67.37/−94.14 dB for V02/V03,
+−48.18/−73.17 dB for V05/V06, −82.16 dB for V08 and −79.78 dB for V10.
+The model is not a unique identification of Apple's implementation.
+
+The actual VST3 [bass-tone comparison](logic-lrv2-g50/hosted-bass.csv) retains
+the owner's 0.5-second edge exclusions. At 60 Hz it measures −5.18084 dB
+stereo and −8.19837 dB mono versus Logic's −5.18085/−8.19839 dB in that
+particular capture and alignment. These are measurable reference responses,
+not proof of musical preference. The 398 signed channel kernels per rate give
+centroid RMS errors of 0.00257 samples at 48 kHz and 0.01215 samples at 96 kHz;
+their complete coefficients and relative kernel errors remain in the CSVs.
+
+A [host automation smoke](logic-lrv2-g50/hosted-safety.csv) kept outputs finite
+at four host rates and four settled OS selections. A separate
+[OS/state switching trace](logic-lrv2-g50/hosted-os-transitions.csv) found that
+Pedalboard's reported latency lagged requested live state restores in both REF8
+and LRV2 by the same observed pattern. The existing processor delivers latency
+on its message thread; the trace alone does not establish whether this is host
+message-loop behavior or a contract failure. The tested fixed selections report
+0/4/6/6 samples, and the local engine/state suites pass their latency and restore
+checks. Actual host PDC during such transitions remains a limitation, not a
+verified pass. The two binaries in the trace and audition comparison used
+separately recorded compilers; they are not same-toolchain bitwise evidence.
+
+Actual-VST3 diagnostic and automation WAV packages, produced from synthetic
+material plus the owner's Logic V10 capture, are kept under the workspace's
+`/workspace/scratch/lrv2-audition/`. Their manifests include the source and
+binary identities and both identical-setting and K-weighted power comparisons.
+They are audio evidence only and do not establish Level 5 acceptance. The
+[execution script](logic-lrv2-g50/hosted_audition.py) records the different
+compiler provenance of the retained 14 ms/REF8 binaries and this local build.
