@@ -8121,3 +8121,12 @@ The test's private-state access uses explicitly typed friend declarations so
 the same regression compiles under MSVC as well as GCC and Clang. The wrapped
 comparison uses distinct local names so the GCC and Clang warning gates remain
 active without a baseline exception.
+
+## LRV2-G50 nonshipping research regression
+
+[The experimental worklog](../../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
+records the replacement topology-specific fixture, reference/model comparison,
+mutation controls and pre-install gates. The historical REF8 centre fixture
+remains in the tree but does not assert the intentionally different LRV2
+topology. A passing leaf fixture or research authorization is not native
+format, host, compatibility, production or Level 5 acceptance.

@@ -3,9 +3,10 @@
 [Logic V1/V2 system identification](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
 and its `worklogs/logic-reference-v2/` evidence are classified as developer
 research in the repository map, Source of Truth, README and handover. Testing
-documents its offline controls. ADR-0077 remains Proposed; the experimental
-candidate has a separate unapproved review packet and Proposed ADR-0079,
-registered in the ADR index. RISK-020 records the
+documents its offline controls. ADR-0077 remains Proposed; the owner accepted
+the bounded LRV2-G50 research scope in ADR-0079. Its implementation evidence
+is classified in [the LRV2-G50 worklog](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md),
+the map, handover and testing records; no production acceptance is implied. RISK-020 records the
 model's bounded-read issue without attributing it to current production.
 
 [Logic Chorus system identification](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
@@ -1698,7 +1699,7 @@ the same file carries both the defect and its remedy.) So none of the three park
 a user turns its control down. Measured: `HaasProcessor` stalls at `1.17487956e-35` and
 `ChorusEngine` at `5.63638313e-36` **at 48 kHz** — Velvet's and Haas's coefficients are compile-time
 constants so their stall is rate-independent, while Chorus's `wSmooth` is `1/(0.01·sr)`
-(`src/dsp/ChorusEngine.cpp:80`) so its stall scales with the rate, reaching `2.25593495e-35` at
+(`src/dsp/ChorusEngine.cpp:211`) so its stall scales with the rate, reaching `2.25593495e-35` at
 192 kHz — and the missed park costs +203 % and +370 % of the parked module
 at 48 kHz / 128 — for Velvet, +752 % at 48 kHz / 32 and +2,372 % at 192 kHz / 32, because a stalled
 amount above zero also satisfies the H5 gather gate and puts the engine on its most expensive path.
@@ -3189,7 +3190,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3904` and `.github/workflows/build.yml:3989`, this round being
+`.github/workflows/build.yml:3944` and `.github/workflows/build.yml:4029`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -3223,7 +3224,7 @@ silence is being read.
 
 **Read off the workflow, not off the review.** The report asserted that
 `check-clang-warnings.py` and `check-gcc-warnings.py` "self-test in one job and gate in another".
-They do not — `check-clang-warnings.py` self-tests at `.github/workflows/build.yml:814` and gates at
+They do not — `check-clang-warnings.py` self-tests at `.github/workflows/build.yml:817` and gates at
 `:944`, both in one job; `check-gcc-warnings.py` self-tests at `:2530` and gates at `:2551`,
 both in `linux-lto-tests`. All seven pairs are same-job. (The Clang pair was in `linux-clang` when
 this round ran; ADR-0030 folded that job into `linux`, moving both lines together and leaving the
@@ -16178,7 +16179,7 @@ copy, which only the owner specifies (`AI_AGENT_POLICY.md` C8). Reported for the
 - `ChorusEngine.h`, `USER_MANUAL.md` and the 0.9.0 keynote script described the voice inconsistently with one
   another. All three now describe the algorithm itself.
 - `USER_MANUAL.md` called the four voicings progressively "slower"; `ChorusEngine::setDimMode` raises the rate from
-  0.40 to 0.75 Hz across them. Corrected to "wider and deeper" (`src/dsp/ChorusEngine.cpp:38-41`).
+  0.40 to 0.75 Hz across them. Corrected to "wider and deeper" (`src/dsp/ChorusEngine.cpp:76-79`).
 - `DSP_ALGORITHMS.md` cited `.cpp:129-141` for the dual-tap branch, which sits at `.cpp:196-209`. Re-aimed.
 - The snapshot writer's header (`tests/state_tests.cpp`) says a regeneration needs an ADR, while
   PARAMETER_COMPATIBILITY_POLICY rule 2 and ADR-0002 allow a display-name change without one. Not changed.

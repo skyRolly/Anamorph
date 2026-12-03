@@ -196,3 +196,13 @@ startup read-trajectory risk. The [candidate review packet](../../../worklogs/lo
 is Proposed only. ADR-0078 did not authorize this new topology; no production
 decision, compatibility exception, implementation or Level 5 acceptance is
 inferred from the measurements. This ADR remains Proposed.
+
+## Owner research implementation decision — 2026-12-04
+
+The owner subsequently reviewed and accepted the single nonshipping LRV2-G50
+scope in [ADR-0079](ADR-0079-logic-inspired-chorus-research.md), including its
+research-only ADR-0003 placement and Mid departures and controlled public
+artifact route. This ADR remains Proposed; the original 14 ms production
+algorithm, session compatibility, production Architecture Review, final
+selection and Level 5 acceptance remain unchanged. The earlier paragraphs
+retain their state at the time of those investigations.

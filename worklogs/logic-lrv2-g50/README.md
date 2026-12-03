@@ -1,0 +1,42 @@
+# LRV2-G50 reproducibility
+
+This directory contains nonshipping research evidence. See the
+[execution record](../CHORUS_LRV2_G50_EXPERIMENT.md), Accepted research-only
+[ADR-0079](../../docs/architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
+and the [earlier V1/V2 analysis](../LOGIC_CHORUS_V1_V2_INVESTIGATION.md).
+None confers permission to install an artifact before every mandatory gate
+passes, or production/Level 5 acceptance.
+
+Commands from the repository root, using a C++17 compiler and NumPy/SciPy:
+
+```sh
+c++ -std=c++17 -O2 -ffp-contract=off -I . -I src \
+  worklogs/logic-lrv2-g50/leaf_test_driver.cpp src/dsp/ChorusEngine.cpp -o /tmp/lrv2-test
+/tmp/lrv2-test
+python3 worklogs/logic-lrv2-g50/mutation_witnesses.py
+python3 worklogs/logic-lrv2-g50/compare_dimensional.py --ref8 /path/to/ref8-checkout
+c++ -std=c++17 -O2 -ffp-contract=off -I src/dsp \
+  worklogs/logic-lrv2-g50/stream_render.cpp src/dsp/ChorusEngine.cpp -o /tmp/lrv2-stream
+python3 worklogs/logic-lrv2-g50/measure_stream.py \
+  --binary /tmp/lrv2-stream --rec-d /path/to/Rec_D.zip
+c++ -std=c++17 -O2 -ffp-contract=off -I src \
+  worklogs/logic-lrv2-g50/control_metrics.cpp src/dsp/ChorusEngine.cpp -o /tmp/lrv2-control
+/tmp/lrv2-control > /tmp/lrv2-control.csv
+```
+
+The Ref8 checkout must be `4f1b15cd683561e8a76e58191abe8a46c080441e`.
+The retained `Rec_C.zip` is in `worklogs/logic-reference-v2/`; Rec_D is not
+in Git and its verified SHA-256 is
+`490e8ffa38ba9a25ebb82afad90d894b965d2655ded5bbb235edcea6608c37d7`.
+`measure_stream.py` compares the real `ChorusEngine` module to the independent
+guarded Python model and owner captures, with both a controlled capture origin
+and a zero-origin render. It is **not** a wrapper or hosted-plugin test.
+`hosted_validation.py` separately requires a built Linux VST3 and the
+Pedalboard host, and must be reported as a different evidence level.
+
+`control-metrics.csv` measures actual control state through a test-only friend
+on one abrupt test sequence; slopes at the guard limit do not prove acceptable
+pitch sound. `leaf-timing.csv` is a noisy local comparison including stimulus
+synthesis and concurrent work; it is not a validated CPU budget. The retained
+model sources, signed impulse evidence, audio captures and their fingerprints
+are unchanged by this implementation.

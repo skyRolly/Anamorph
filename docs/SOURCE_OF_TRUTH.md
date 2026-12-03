@@ -35,8 +35,9 @@ records the owner-approved CI decision and verified runner evidence.
 
 The [Logic Chorus V1/V2 investigation](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
 and `worklogs/logic-reference-v2/` are supporting offline measurement and
-proposed-review evidence. They do not authorize a plugin implementation or
-override Accepted ADR-0078's specific scope. [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
+review evidence. The recordings alone do not authorize implementation; the
+owner-reviewed ADR-0079 and bounded ADR-0078 amendment supply that authority
+for this nonshipping research worktree only. [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
 is Accepted for the owner-reviewed LRV2-G50 research candidate only; its bounded policy amendments do not change production rules.
 
 The [Logic Chorus system-identification record](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
@@ -189,7 +190,7 @@ If documentation and source code disagree:
 
 ```
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.cpp:1157-1888
+- Source: src/dsp/AnamorphEngine.cpp:1695-1701
 - Test:   tests/dsp_tests.cpp :: testNoClicksAcrossTransitions
 - Commit: 6a24b82
 ```

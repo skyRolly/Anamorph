@@ -1,0 +1,112 @@
+# LRV2-G50 — owner-reviewed nonshipping Chorus experiment
+
+**Status:** Research implementation and validation in progress. No artifact is
+approved for installation until every owner-required pre-install gate passes.
+ADR-0079 is Accepted for this research scope; ADR-0077 remains Proposed.
+The production 14 ms Chorus, production compatibility, merge, release and
+Level 5 listening remain outside this authorization.
+
+## Owner decision and provenance
+
+The owner reviewed the prior V1/V2 evidence, ADR-0079 and candidate design and
+approved one LRV2-G50 implementation, its `±0.5` read guard, causal centered
+wet filter, working-rate substep OS strategy, exact Mid-policy research
+exception, public nonshipping loose-file artifact route and research-only
+policy/ADR-0003 amendments. This is the owner's human DSP/audio review; it is
+not a claim of another independent reviewer. Governance was recorded before
+DSP work in commit `3e0237e5c982879e7c91e932031c2bd351b40536` on this isolated
+branch. The reference source is REF8 `4f1b15cd683561e8a76e58191abe8a46c080441e`;
+main is `cd665d1cfe2af41a6eb4d544122147be4c9f19c8` at the baseline check.
+The original user worktree's uncommitted changes are preserved.
+
+PRs #251–#253 remain open Draft historical references; #254/#255 remain closed
+and owner-rejected. The historical V0/V1/V2 evidence is retained unchanged;
+[model and Logic comparisons](LOGIC_CHORUS_V1_V2_INVESTIGATION.md) describe
+black-box measurements, not Apple source-code identification. Strict Mid
+preservation conflicts with conventional Chorus in the existing implementation;
+this research exception does not resolve the production policy discrepancy.
+
+## Candidate state and boundaries
+
+`ChorusEngine` retains the old Dimensional code, its oscillator, delay ring,
+smoothing, and parked path. Conventional Chorus alone gets a double phase,
+independent reference state `s`, guarded read state `q`, complementary triangle,
+cubic Lagrange reads and a three-point wet response. Its linear Amount blend,
+existing global Mix, plugin identifiers, state fields and host PDC stay as
+before. Depth zero settles to zero excursion, a deliberate research semantic
+change. A zero Rate remains a module-only static control; the host registry
+retains 0.05–5 Hz. Same serialized sessions can therefore sound different.
+
+At OS factor `k`, base and excursion are scaled from host-clock values;
+`alpha=1-pow(.999,1/k)` is computed when rate/factor changes. Current delay
+uses the preceding `q`; a single real update then precedes a local forecast
+of at most `k-1` further steps. Cubic reads of the future wet term use only
+already-written ring history at the supported audio rates. Its last interpolation
+node is `floor(n+k-delay)+2`, no later than `n` for the reviewed base bound.
+History holds the previous `k` wet samples. A true reset clears rings, controls
+and wet history; snap sets Amount and the legacy depth target without guessing
+a modulation phase. A rate/factor reconfiguration starts a new control/FIR
+segment; the existing engine performs its reset at the OS duck bottom. A
+prediction cannot anticipate an unseen future automation or reset boundary.
+It never mutates the true timeline. OS Off is the reference-fidelity condition;
+OS-on equivalence to Logic has not been established.
+
+At Amount-zero's exact parked fixpoint the output is unchanged sample by
+sample while delay, modulation and FIR histories remain warm. The conventional
+path has extra idle work; the Dimensional parked optimization is unchanged.
+No allocation, locks, I/O or unbounded work were added to audio processing.
+Final-output nonfinite recovery and denormal handling remain owned by the engine;
+independent real-time and numerical platform gates remain necessary.
+
+## Research verification so far
+
+- `tests/lrv2_g50_tests.h` replaces invocation of the historical fixed-8-ms
+  fixture for this different topology. That original fixture is retained
+  verbatim. Its independent reference recurrence and cubic/FIR witness exercise
+  four host rates, four OS factors, control steps, causality, guarded positive
+  source-time motion, bounds, warm Amount-zero history and reset.
+- The [mutation witnesses](logic-lrv2-g50/mutation-results.json) reject an
+  omitted guard, wrong filter weighting, duplicate real-state update, wrong OS
+  base scaling, unreset control state and a forecast incorrectly committed to
+  the real timeline. These are targeted leaf regressions, not a host gate.
+- The [module capture comparison](logic-lrv2-g50/stream-comparison.csv) covers
+  the retained C/D stimulus recordings with the predeclared external capture
+  origin and an unaligned zero-origin comparison. It reports model and Logic
+  residuals separately; it is **not yet a hosted-plugin comparison**. Dynamic
+  module-vs-guarded-model residuals range approximately −119 to −151 dB;
+  the −119 dB case reflects float representation of 10% Depth. The controlled
+  Logic residuals reproduce the prior model within rounding, e.g. S07 −36.48,
+  V02 −67.61 and V05 −48.42 dB. Large raw unaligned errors illustrate host
+  initialization sensitivity; no per-file fitted alignment is used.
+- [Dimensional leaf controls](logic-lrv2-g50/dimensional-leaf-bitwise.json):
+  four modes × four host rates × four OS factors match REF8 bit for bit under
+  the same local GCC toolchain and stimulus. This does not replace full-engine
+  Haas/Velvet/Dimensional, host, transition or cross-platform comparisons.
+- The [actual-control stress report](logic-lrv2-g50/control-metrics.csv) records
+  a deliberately abrupt 120 ms sine/control sequence at each rate/factor. The
+  guard reaches its ±0.5 bound (minimum source increment 0.5, corresponding
+  to up to 1200 cents), engages for a substantial part of that stress and
+  catches up by its end. These are control diagnostics, not proof that
+  automation sounds transparent or safe in every host.
+- The [local timing sample](logic-lrv2-g50/leaf-timing.csv) includes synthetic
+  input generation and concurrent build load. It is only a rough cost warning:
+  the candidate performs materially more work than REF8, even while parked;
+  this is not a representative plugin CPU budget or acceptance measurement.
+
+## Artifact containment and pending gates
+
+The research workflow stages only AU/VST3 loose bundles, an unmistakable
+nonshipping marker, installation/restoration instructions and per-file hashes.
+It still constructs and validates platform installers on CI but quarantines
+the installer upload. The packaging regression injects a nested installer and
+requires rejection; the original receipt-scheduling control remains active.
+A CI artifact marked UNVALIDATED is not permission to install. The exact
+candidate commit, Actions run, bundle checksums and verified extracted contents
+must be attached when available.
+
+Full DSP/state, host automation and latency, same-toolchain unaffected
+algorithms, all OS transitions, full sanitizer/RTSan/TSan/Valgrind, Linux,
+Windows and native macOS AU/VST3 pluginval remain required independently.
+Native DAW listening, final musical acceptance, production compatibility and
+production Architecture Review remain pending. Do not infer a pass from a
+leaf test, a historical PR, an archive existing, or this authorization.

@@ -13,9 +13,10 @@ records PR #231's measured Linux shipping/TSan runner correction, owner approval
 
 [Logic Chorus V1/V2 investigation](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
 and `worklogs/logic-reference-v2/` hold independent capture fingerprints,
-offline models, comparisons and a proposed real-time review packet. They are
-not a production DSP implementation. [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
-is the separately Proposed, unapproved nonshipping scope.
+offline models, comparisons and the retained review packet. The owner accepted
+the specific nonshipping [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
+scope. [LRV2-G50 execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
+is research only; no production algorithm is selected.
 
 [Logic Chorus system identification](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
 and `worklogs/logic-reference-v0/` retain the owner rejection, input generator,

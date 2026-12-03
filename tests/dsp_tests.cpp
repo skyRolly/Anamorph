@@ -14811,7 +14811,7 @@ static void testBypassExactEndpoints()
 
 #include "n2_drive_endpoint_tests.h"
 
-#include "chorus_centre_tests.h"
+#include "lrv2_g50_tests.h"
 
 int main (int argc, char* argv[])
 {
@@ -14831,7 +14831,7 @@ int main (int argc, char* argv[])
 
     if (argc > 1 && std::strcmp (argv[1], "--chorus-centre") == 0)
     {
-        chorus_centre_tests::test();
+        lrv2_g50_tests::test();
         std::printf ("%d checks, %d failures\n", checks, failures);
         return failures == 0 ? 0 : 1;
     }
@@ -14912,7 +14912,7 @@ int main (int argc, char* argv[])
                      "NaN/Inf/denormal invariant is NOT asserted in this run (NaN and Inf "
                      "still are). Set only by the valgrind step; unset it for a full gate.\n");
 
-    chorus_centre_tests::test();
+    lrv2_g50_tests::test();
     testMidSideRoundTrip();
     testNoBadSamples();
     testBypassNullAndLatency();

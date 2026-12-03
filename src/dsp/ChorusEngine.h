@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <vector>
 
 namespace anamorph
@@ -10,8 +11,8 @@ namespace anamorph
 //
 //  A modulated delay line. Two voicings share the implementation:
 //
-//   * Chorus      : one modulated tap per channel; L/R LFOs run 90 degrees
-//                   apart, so a mono source becomes wide. Classic, lush, some motion.
+//   * Chorus      : LRV2-G50 nonshipping research; independent cubic delay
+//                   reads, complementary triangle modulation and wet smoothing.
 //
 //   * Dimensional : the headline "no audible pitch wobble" mode. Each channel
 //                   sums TWO taps whose delays are modulated in ANTI-PHASE.
@@ -41,7 +42,7 @@ public:
     // the only place that expression exists, so it stays in one place.
     void snapToTargets() noexcept { currentWet = amount; snapDepthPending = true; }
 
-    void setWorkingRate (double sr) noexcept { workingRate = sr; }
+    void setWorkingRate (double sr, double hostRate = 0.0) noexcept;
     void setVoice (Voice v) noexcept         { voice = v; }
     void setRate (float hz) noexcept          { rateHz = hz; }
     void setDepth (float d01) noexcept        { depth = d01; }
@@ -51,7 +52,11 @@ public:
     void processBlock (float* left, float* right, int numSamples) noexcept;
 
 private:
+    friend struct ChorusResearchTestAccess;
     inline float readFrac (const std::vector<float>& line, int writeIdx, float delaySamps) const noexcept;
+    float readCubic (const std::vector<float>& line, int writeIdx,
+                     int ahead, double delaySamps) const noexcept;
+    void processLogicResearch (float* left, float* right, int numSamples) noexcept;
 
     double maxRate    = 352800.0;
     double workingRate = 44100.0;
@@ -72,6 +77,23 @@ private:
     float  currentWet = 0.0f;   // smoothed wet blend (click-free)
     float  currentDepth = 0.0f; // smoothed modulation depth (samples)
     bool   snapDepthPending = false; // snapToTargets() asked for a depth snap (ER-DSP-09)
+
+    // ADR-0079: experimental conventional-Chorus state is independent of
+    // Dimensional's original phase/depth trajectory. All storage is bounded.
+    struct LogicControl
+    {
+        double phase = 0.0;
+        double stateL = 0.0, stateR = 0.0;
+        double readL = 0.0, readR = 0.0;
+    } logic;
+    std::array<float, 8> logicWetL {}, logicWetR {};
+    int logicWetIndex = 0;
+    int logicFactor = 1;
+    double logicHostRate = 44100.0;
+    double logicBase = 102.0;
+    double logicExtent = 1000.0;
+    double logicAlpha = 0.001;
+
 };
 
 } // namespace anamorph
