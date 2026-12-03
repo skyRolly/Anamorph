@@ -167,6 +167,20 @@ inline void test()
     }
     check (resetExact, "LRV2-G50 reset clears control, delay and FIR histories");
 
+    // The state-suite's pre-arrival witness must detect the original bug:
+    // omitting the post-reset wet snap leaves the first sample near dry.
+    anamorph::ChorusEngine snapProbe;
+    snapProbe.prepare (48000.0 * 8); snapProbe.setWorkingRate (48000.0);
+    snapProbe.setAmount (0.7f); snapProbe.reset();
+    float noSnapL = 0.5f, noSnapR = 0.5f;
+    snapProbe.processBlock (&noSnapL, &noSnapR, 1);
+    snapProbe.reset(); snapProbe.snapToTargets();
+    float snappedL = 0.5f, snappedR = 0.5f;
+    snapProbe.processBlock (&snappedL, &snappedR, 1);
+    check (std::abs (snappedL - 0.15f) < 1.0e-6f && std::abs (snappedR - 0.15f) < 1.0e-6f
+            && std::abs (noSnapL - 0.15f) > 0.1f,
+           "LRV2-G50 pre-arrival wet witness rejects a missing post-reset snap");
+
     bool blocksEqual = true;
     for (const double fs : { 44100.0, 48000.0, 96000.0, 192000.0 })
         for (const int k : { 1, 2, 4, 8 })

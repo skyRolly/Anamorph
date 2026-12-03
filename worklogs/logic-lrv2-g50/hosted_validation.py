@@ -54,5 +54,5 @@ def main():
                 max_model_residual=float(np.max(np.abs(controlled[:-1]-model[:-1])))))
             print(rows[-1],flush=True)
     with (R/'hosted-reference.csv').open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+        w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
 if __name__=='__main__':main()

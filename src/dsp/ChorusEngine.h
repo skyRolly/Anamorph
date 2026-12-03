@@ -93,6 +93,7 @@ private:
     double logicBase = 102.0;
     double logicExtent = 1000.0;
     double logicAlpha = 0.001;
+    double logicPole = 0.999;
 
 };
 

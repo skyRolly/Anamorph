@@ -63,7 +63,8 @@ void ChorusEngine::setWorkingRate (double sr, double hostRate) noexcept
         logicHostRate = hostRate;
         logicBase = factor * (std::floor (100.0 * hostRate / 44100.0) + 2.0);
         logicExtent = factor * (1000.0 * hostRate / 44100.0);
-        logicAlpha = 1.0 - std::pow (0.999, 1.0 / (double) factor);
+        logicPole = factor == 1 ? 0.999 : std::pow (0.999, 1.0 / (double) factor);
+        logicAlpha = factor == 1 ? 0.001 : 1.0 - logicPole;
     }
     workingRate = sr;
 }
@@ -134,8 +135,8 @@ void ChorusEngine::processLogicResearch (float* left, float* right, int numSampl
         // Static zero-Rate reference is outside the public parameter range.
         const double e = safeRate > 0.0 ? extent : 0.0;
         const double tl = e * tri, tr = e * (1.0 - tri);
-        ctl.stateL += logicAlpha * (tl - ctl.stateL);
-        ctl.stateR += logicAlpha * (tr - ctl.stateR);
+        ctl.stateL = logicPole * ctl.stateL + logicAlpha * tl;
+        ctl.stateR = logicPole * ctl.stateR + logicAlpha * tr;
         ctl.readL += std::max (-0.5, std::min (0.5, ctl.stateL - ctl.readL));
         ctl.readR += std::max (-0.5, std::min (0.5, ctl.stateR - ctl.readR));
         ctl.phase += phaseStep;

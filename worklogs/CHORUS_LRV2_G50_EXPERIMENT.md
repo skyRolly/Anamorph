@@ -110,3 +110,29 @@ Windows and native macOS AU/VST3 pluginval remain required independently.
 Native DAW listening, final musical acceptance, production compatibility and
 production Architecture Review remain pending. Do not infer a pass from a
 leaf test, a historical PR, an archive existing, or this authorization.
+
+## Initial full-suite finding and fixture reconciliation
+
+The first candidate CI run
+[47154559380](https://github.com/skyRolly/Anamorph/actions/runs/47154559380)
+failed its ASan/UBSan job because **State test 126** reported three Chorus
+assertion failures. The retained log identifies no sanitizer memory or UB
+report: the test compared every sample of a 256-frame/48 kHz block to the
+pre-delay dry coefficient, assuming every delay exceeded that whole block.
+The new candidate's 110-sample base produces valid wet signal in that block.
+The same run's host-reset-versus-fresh tests were bit-identical for OS Off/2x;
+tail clearing and Dimensional checks passed. The independent local first full
+DSP run completed 5,784 checks with no failures before the final recurrence
+and state-fixture updates.
+
+For this experimental topology only, the original pre-arrival coefficient
+and tolerance are now checked over the first 64 frames, which lie before the
+shortest possible Chorus wet arrival at 48 kHz. A new premise check requires
+that delayed wet does arrive in the remainder of the same block. Dimensional
+still uses the original full-block assertion. The host reset, fresh prepare,
+reprepare, clean-tail and AU-order checks remain intact. A separate leaf
+negative control demonstrates that omitting the post-reset Amount snap makes
+the pre-arrival witness fail. An actual preliminary hosted VST3 render measured
+maximum first-64-frame error `2.98e-8` at Amount 0.7 and later wet deviation
+`0.3633`; this is evidence of the fixture's timing premise, not a substitute
+for rerunning the full state suite and sanitizers on the corrected source.

@@ -63,6 +63,6 @@ def main():
             rows.append(row); print(row, flush=True)
     target=HERE / ('stream-comparison-quick.csv' if args.quick else 'stream-comparison.csv')
     with target.open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=rows[0].keys());w.writeheader();w.writerows(rows)
+        w=csv.DictWriter(f,fieldnames=rows[0].keys(),lineterminator='\n');w.writeheader();w.writerows(rows)
 
 if __name__ == '__main__': main()
