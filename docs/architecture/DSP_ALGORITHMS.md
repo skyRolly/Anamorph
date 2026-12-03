@@ -70,6 +70,9 @@ re-seeded from the iterated `phase` at every block start and advanced by the fix
 float `phase` accumulation and its wrap sequence are unchanged).
 - **Chorus**: one modulated tap/channel, L/R LFOs 90° apart (the +0.25 offset above), linear crossfade
   `out = in·(1−wet) + tap·wet` (`.cpp:210-219`).
+  This nonshipping branch uses an 8 ms conventional centre instead of main's
+  14 ms. The excursion is still ±(1 + 5·Depth) ms, giving 2–14 ms at maximum Depth.
+  [Proposed ADR-0077](design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
 - **Dimensional**: two anti-phase taps/channel (`d1 = base+depth·sin`, `d2 = base−depth·sin`),
   averaged `0.5·(tap1+tap2)` so Doppler pitch shifts cancel to first order (no vibrato)
   (`.cpp:196-209`). 4 voicings via `setDimMode`.

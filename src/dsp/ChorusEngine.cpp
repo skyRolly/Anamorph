@@ -1,6 +1,7 @@
 #include "ChorusEngine.h"
 #include <cmath>
 #include <algorithm>
+#include <functional>
 
 namespace anamorph
 {
@@ -28,6 +29,44 @@ void ChorusEngine::reset()
     phase = 0.0f;
     currentWet = 0.0f;
     currentDepth = 0.0f;
+    logic = {};
+    logicWetL.fill (0.0f);
+    logicWetR.fill (0.0f);
+    logicWetIndex = 0;
+}
+
+void ChorusEngine::setWorkingRate (double sr, double hostRate) noexcept
+{
+    // Normal callers supply the host clock explicitly. Direct module callers
+    // that omit it are OS-Off. Invalid values cannot reach integer casts.
+    if (! std::isfinite (sr) || sr <= 0.0)
+        sr = 44100.0;
+    if (! std::isfinite (hostRate) || hostRate <= 0.0)
+        hostRate = sr;
+    const double ratio = sr / hostRate;
+    int factor = 1;
+    if      (std::abs (ratio - 2.0) < 0.001) factor = 2;
+    else if (std::abs (ratio - 4.0) < 0.001) factor = 4;
+    else if (std::abs (ratio - 8.0) < 0.001) factor = 8;
+    else if (std::abs (ratio - 1.0) >= 0.001) hostRate = sr;
+
+    if (logicFactor != factor || ! std::equal_to<double>{} (logicHostRate, hostRate))
+    {
+        // Engine OS/rate transitions already reset Chorus at the duck bottom.
+        // A direct module clock change also starts a fresh control/FIR segment;
+        // the preceding output cannot anticipate this boundary.
+        logic = {};
+        logicWetL.fill (0.0f);
+        logicWetR.fill (0.0f);
+        logicWetIndex = 0;
+        logicFactor = factor;
+        logicHostRate = hostRate;
+        logicBase = factor * (std::floor (100.0 * hostRate / 44100.0) + 2.0);
+        logicExtent = factor * (1000.0 * hostRate / 44100.0);
+        logicPole = factor == 1 ? 0.999 : std::pow (0.999, 1.0 / (double) factor);
+        logicAlpha = factor == 1 ? 0.001 : 1.0 - logicPole;
+    }
+    workingRate = sr;
 }
 
 void ChorusEngine::setDimMode (int mode) noexcept
@@ -52,11 +91,104 @@ float ChorusEngine::readFrac (const std::vector<float>& line, int writeIdx, floa
     return line[(size_t) i0] + frac * (line[(size_t) i1] - line[(size_t) i0]);
 }
 
+float ChorusEngine::readCubic (const std::vector<float>& line, int writeIdx,
+                               int ahead, double delaySamps) const noexcept
+{
+    // Cubic nodes are floor(position)+{-1,0,1,2}; for the supported host
+    // rates base >= 3 host samples, hence even the k-sample forecast's latest
+    // tap is already written. Ring capacity is fixed in prepare().
+    const double position = (double) writeIdx + (double) ahead - delaySamps;
+    const int i = (int) std::floor (position);
+    const double u = position - (double) i;
+    const double a = -u * (u - 1.0) * (u - 2.0) / 6.0;
+    const double b = (u + 1.0) * (u - 1.0) * (u - 2.0) / 2.0;
+    const double c = -(u + 1.0) * u * (u - 2.0) / 2.0;
+    const double d = (u + 1.0) * u * (u - 1.0) / 6.0;
+    return (float) (a * line[(size_t) ((i - 1) & bufMask)]
+                  + b * line[(size_t) ( i      & bufMask)]
+                  + c * line[(size_t) ((i + 1) & bufMask)]
+                  + d * line[(size_t) ((i + 2) & bufMask)]);
+}
+
+void ChorusEngine::processLogicResearch (float* left, float* right, int numSamples) noexcept
+{
+    // One block-constant snapshot; the host cannot supply future automation.
+    const double safeRate = std::isfinite (rateHz) ? std::max (0.0, std::min (5.0, (double) rateHz)) : 0.0;
+    const double safeDepth = std::isfinite (depth) ? std::max (0.0, std::min (1.0, (double) depth)) : 0.0;
+    const double extent = logicExtent * safeDepth;
+    const double phaseStep = safeRate / workingRate;
+    const float phaseInc = (float) safeRate / (float) workingRate;
+    const float oldDepthTarget = (1.0f + (float) safeDepth * 5.0f) * 0.001f * (float) workingRate;
+    const float smooth = 1.0f / (float) std::max (1.0, 0.01 * workingRate);
+    if (snapDepthPending)
+    {
+        currentDepth = oldDepthTarget;
+        snapDepthPending = false;
+    }
+    const float nextWet = currentWet + smooth * (amount - currentWet);
+    const bool parked = ! (std::abs (amount) > 0.0f)
+                     && (std::equal_to<float>{} (nextWet, currentWet) || ! (std::abs (currentWet) > 0.0f));
+
+    const auto tick = [this, extent, phaseStep, safeRate] (LogicControl& ctl) noexcept
+    {
+        const double tri = 1.0 - std::abs (2.0 * ctl.phase - 1.0);
+        // Static zero-Rate reference is outside the public parameter range.
+        const double e = safeRate > 0.0 ? extent : 0.0;
+        const double tl = e * tri, tr = e * (1.0 - tri);
+        ctl.stateL = logicPole * ctl.stateL + logicAlpha * tl;
+        ctl.stateR = logicPole * ctl.stateR + logicAlpha * tr;
+        ctl.readL += std::max (-0.5, std::min (0.5, ctl.stateL - ctl.readL));
+        ctl.readR += std::max (-0.5, std::min (0.5, ctl.stateR - ctl.readR));
+        ctl.phase += phaseStep;
+        if (ctl.phase >= 1.0) ctl.phase -= std::floor (ctl.phase);
+    };
+
+    for (int n = 0; n < numSamples; ++n)
+    {
+        if (! parked) currentWet += smooth * (amount - currentWet);
+        // Retain the historical shared trajectory for later Dimensional use.
+        currentDepth += smooth * (oldDepthTarget - currentDepth);
+        bufL[(size_t) writeL] = left[n];
+        bufR[(size_t) writeR] = right[n];
+        const float nowL = readCubic (bufL, writeL, 0, logicBase + logic.readL);
+        const float nowR = readCubic (bufR, writeR, 0, logicBase + logic.readR);
+
+        tick (logic); // the authoritative timeline advances exactly once
+        auto forecast = logic;
+        for (int j = 1; j < logicFactor; ++j)
+            tick (forecast); // bounded local prediction; never commits state
+        const float nextL = readCubic (bufL, writeL, logicFactor, logicBase + forecast.readL);
+        const float nextR = readCubic (bufR, writeR, logicFactor, logicBase + forecast.readR);
+        const float wetL = 0.125f * logicWetL[(size_t) logicWetIndex] + 0.75f * nowL + 0.125f * nextL;
+        const float wetR = 0.125f * logicWetR[(size_t) logicWetIndex] + 0.75f * nowR + 0.125f * nextR;
+        logicWetL[(size_t) logicWetIndex] = nowL;
+        logicWetR[(size_t) logicWetIndex] = nowR;
+        if (++logicWetIndex >= logicFactor) logicWetIndex = 0;
+        if (! parked)
+        {
+            left[n] = left[n] * (1.0f - currentWet) + wetL * currentWet;
+            right[n] = right[n] * (1.0f - currentWet) + wetR * currentWet;
+        }
+        writeL = (writeL + 1) & bufMask;
+        writeR = (writeR + 1) & bufMask;
+        phase += phaseInc;
+        if (phase >= 1.0f) phase -= 1.0f;
+    }
+}
+
 void ChorusEngine::processBlock (float* left, float* right, int numSamples) noexcept
 {
+    if (voice == Voice::Chorus)
+    {
+        processLogicResearch (left, right, numSamples);
+        return;
+    }
+
+    // The original shared implementation below is retained byte-for-byte in
+    // its Dimensional math; conventional Chorus has already returned above.
     const bool isDim = (voice == Voice::Dimensional);
 
-    const float baseMs   = isDim ? dimBaseMs  : 14.0f;
+    const float baseMs   = isDim ? dimBaseMs  : 8.0f;
     const float depthMs  = isDim ? dimDepthMs : (1.0f + depth * 5.0f);
     const float rate     = isDim ? dimRateHz  : rateHz;
 

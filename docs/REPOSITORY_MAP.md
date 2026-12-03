@@ -11,6 +11,18 @@ records PR #231's measured Linux shipping/TSan runner correction, owner approval
 
 ## Top level
 
+[Logic Chorus V1/V2 investigation](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
+and `worklogs/logic-reference-v2/` hold independent capture fingerprints,
+offline models, comparisons and the retained review packet. The owner accepted
+the specific nonshipping [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
+scope. [LRV2-G50 execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
+is research only; no production algorithm is selected.
+
+[Logic Chorus system identification](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+and `worklogs/logic-reference-v0/` retain the owner rejection, input generator,
+offline model, capture checksums, timing and kernel comparisons. These are
+research evidence, not a production DSP change.
+
 Current engineering review follows `worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md`.
 NR-023 transport controls and NR-024 callback controls retain independent provenance:
 [`transport-arithmetic.json`](../worklogs/engineering-review/transport-arithmetic.json) and
@@ -71,6 +83,13 @@ Anamorph/
 ├── worklogs/               Current forward execution register: NEXT_RELEASE_DEVELOPMENT_ROADMAP.md;
 │                           release execution/history: RELEASE_READINESS_0.10.0.md.
 │                           MULTIBAND_FREQUENCY_INPUT.md — focused text-entry/animation investigation.
+│                           CHORUS_TEMPORAL_FUSION_INVESTIGATION.md — Chorus evidence and proposals.
+│                           CHORUS_RESEARCH_AUTHORIZATION.md — owner-reviewed nonshipping scope and provenance.
+│                           CHORUS_OWNER_EXPERIMENTS.md — candidate implementation and gate evidence.
+│                           chorus-owner-authorized/ — reproducible controlled research measurements.
+│                           chorus-phase-iv/ — updated single-state design and historical review evidence.
+│                           chorus-temporal-fusion/ — literature, replay probes and retained measurements.
+│                           chorus-centre-candidates/ — nonshipping hosted comparison and replay data.
 │                           engineering-review/nr026-juce905.json — supporting NR-026
 │                           measurements and provenance, not an architecture decision.
 │                           engineering-review/nr026-repro/ — nonshipping probe sources,

@@ -1,5 +1,48 @@
 # DOCUMENTATION_COVERAGE.md
 
+[Logic V1/V2 system identification](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
+and its `worklogs/logic-reference-v2/` evidence are classified as developer
+research in the repository map, Source of Truth, README and handover. Testing
+documents its offline controls. ADR-0077 remains Proposed; the owner accepted
+the bounded LRV2-G50 research scope in ADR-0079. Its implementation evidence
+is classified in [the LRV2-G50 worklog](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md),
+the map, handover and testing records; no production acceptance is implied. RISK-020 records the
+model's bounded-read issue without attributing it to current production.
+
+[Logic Chorus system identification](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+and its `worklogs/logic-reference-v0/` evidence are classified as developer
+research in the repository map, Source of Truth and README; handover and
+Proposed ADR-0077 record the current owner direction. The nonshipping installer
+recurrence is tracked separately in RISK-019; no production change is claimed.
+
+The owner rejected the two Side-only Chorus research candidates after actual
+DAW listening; the superseding warning, artifact containment and preserved
+historical evidence are recorded in [the execution worklog](../worklogs/CHORUS_OWNER_EXPERIMENTS.md).
+
+[Owner-authorized Chorus experiment execution and gate evidence](../worklogs/CHORUS_OWNER_EXPERIMENTS.md) is a developer research record. ADR-0077 remains Proposed; production, compatibility and Level 5 acceptance remain pending.
+
+## Owner-reviewed nonshipping Chorus governance — 2026-12-02 UTC
+
+[ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+records the owner's specific human review and accepted research-only policy
+amendments, including the named ADR-0003 deviation and single-Side-state
+design. The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md),
+source-of-truth guide, repository map, README, ADR index, handover and release
+compatibility checklist are synchronized. No production implementation,
+release, compatibility exception or Level 5 acceptance is implied.
+Corrected the pre-existing Chorus evidence README link from ADR-0076 to the
+actual ADR-0077 and refreshed only that README's checksum; the existing raw
+evidence remains unchanged.
+
+## Chorus parallel candidate evidence — 2026-12-02 UTC
+
+The shared [measurement record](../worklogs/chorus-centre-candidates/README.md)
+contains actual hosted 14/9/8 ms captures, reproducible source, checksummed raw
+observations and validation logs. ADR-0077, the investigation, Handover,
+repository map, Source of Truth and README now link that evidence. The
+nonshipping builds and listening files are retained separately. Production
+compatibility, final selection, Architecture Review and Level 5 remain pending.
+
 ## JUCE 9.0.6 candidate — 2026-12-01 UTC
 
 Proposed ADR-0076 is registered in ADR_INDEX and classified in the repository map,
@@ -9,6 +52,37 @@ remain pending. Existing codec, identity and compatibility contracts remain in f
 Added the required ADR review fields and dependency compliance-log entry.
 Scoped attribution claims to their verified 9.0.5 build and identified the tested CI head;
 the 9.0.6 per-object audit and final-head CI remain open.
+
+## ADR-0077 nonshipping 8 ms candidate
+
+The experimental conventional centre is recorded in DSP_ALGORITHMS, the
+new fixture in TESTING, and the shared selection and compatibility state
+in ADR-0077, the Handover and the release checklist. DSP_GRAPH_REFERENCE
+records the shared node placement. The production CHANGELOG retains its scope.
+[Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+
+## ADR-0077 parallel nonshipping Chorus candidates
+
+The decision index and release compatibility checklist record the revised
+owner authorization. The earlier 9 ms selection and production hard stop
+remain in the investigation history. ADR-0077 uses the next available number
+on current main. The JUCE upgrade retains ADR-0076.
+[Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+
+## ADR-0077 historical owner selection and compatibility hard stop — 2026-12-01 UTC
+
+The investigation records the earlier owner selection of 9 ms and the
+compatibility hard stop. The investigation now records the current source, the nominal retune
+ranges and the eight-item pre-implementation checklist disposition. The
+release checklist links to that disposition. Production behavior still
+matches the investigation baseline. Level 5 remains Pending.
+[ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Investigation checkpoint](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md#owner-selection-and-implementation-checkpoint--2026-12-01-utc)
+
+## Chorus temporal fusion investigation — 2026-12-01 UTC
+
+- Developer worklog, literature and executable evidence registered in the Repository Map, Source of Truth and README. [Investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [Literature register](../worklogs/chorus-temporal-fusion/LITERATURE.md) · [Replay package](../worklogs/chorus-temporal-fusion/README.md)
+- Proposed ADR-0077 is registered in the decision index. KI-038 and KI-039 record original delayed-attack behavior and the separate high-working-rate LFO clock witness. The worklog records Mid policy and descriptive drift for owner review.
+- The offline probes are supporting developer records outside the production test targets. No production, registry, signal flow, latency or state change triggers a descriptive behavior update. Level 5, implementation approval and compatibility strategy remain pending.
 
 ## ADR-0073 owner approval recording — 2026-11-09 (Asia/Shanghai)
 
@@ -1625,7 +1699,7 @@ the same file carries both the defect and its remedy.) So none of the three park
 a user turns its control down. Measured: `HaasProcessor` stalls at `1.17487956e-35` and
 `ChorusEngine` at `5.63638313e-36` **at 48 kHz** — Velvet's and Haas's coefficients are compile-time
 constants so their stall is rate-independent, while Chorus's `wSmooth` is `1/(0.01·sr)`
-(`src/dsp/ChorusEngine.cpp:80`) so its stall scales with the rate, reaching `2.25593495e-35` at
+(`src/dsp/ChorusEngine.cpp:212`) so its stall scales with the rate, reaching `2.25593495e-35` at
 192 kHz — and the missed park costs +203 % and +370 % of the parked module
 at 48 kHz / 128 — for Velvet, +752 % at 48 kHz / 32 and +2,372 % at 192 kHz / 32, because a stalled
 amount above zero also satisfies the H5 gather gate and puts the engine on its most expensive path.
@@ -3116,7 +3190,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3904` and `.github/workflows/build.yml:3989`, this round being
+`.github/workflows/build.yml:3944` and `.github/workflows/build.yml:4029`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -3150,7 +3224,7 @@ silence is being read.
 
 **Read off the workflow, not off the review.** The report asserted that
 `check-clang-warnings.py` and `check-gcc-warnings.py` "self-test in one job and gate in another".
-They do not — `check-clang-warnings.py` self-tests at `.github/workflows/build.yml:814` and gates at
+They do not — `check-clang-warnings.py` self-tests at `.github/workflows/build.yml:817` and gates at
 `:944`, both in one job; `check-gcc-warnings.py` self-tests at `:2530` and gates at `:2551`,
 both in `linux-lto-tests`. All seven pairs are same-job. (The Clang pair was in `linux-clang` when
 this round ran; ADR-0030 folded that job into `linux`, moving both lines together and leaving the
@@ -16105,7 +16179,7 @@ copy, which only the owner specifies (`AI_AGENT_POLICY.md` C8). Reported for the
 - `ChorusEngine.h`, `USER_MANUAL.md` and the 0.9.0 keynote script described the voice inconsistently with one
   another. All three now describe the algorithm itself.
 - `USER_MANUAL.md` called the four voicings progressively "slower"; `ChorusEngine::setDimMode` raises the rate from
-  0.40 to 0.75 Hz across them. Corrected to "wider and deeper" (`src/dsp/ChorusEngine.cpp:38-41`).
+  0.40 to 0.75 Hz across them. Corrected to "wider and deeper" (`src/dsp/ChorusEngine.cpp:77-80`).
 - `DSP_ALGORITHMS.md` cited `.cpp:129-141` for the dual-tap branch, which sits at `.cpp:196-209`. Re-aimed.
 - The snapshot writer's header (`tests/state_tests.cpp`) says a regeneration needs an ADR, while
   PARAMETER_COMPATIBILITY_POLICY rule 2 and ADR-0002 allow a display-name change without one. Not changed.

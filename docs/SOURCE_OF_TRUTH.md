@@ -33,6 +33,18 @@ records the owner-approved CI decision and verified runner evidence.
 
 ## Root-level contributor instructions
 
+The [Logic Chorus V1/V2 investigation](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
+and `worklogs/logic-reference-v2/` are supporting offline measurement and
+review evidence. The recordings alone do not authorize implementation; the
+owner-reviewed ADR-0079 and bounded ADR-0078 amendment supply that authority
+for this nonshipping research worktree only. [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
+is Accepted for the owner-reviewed LRV2-G50 research candidate only; its bounded policy amendments do not change production rules.
+
+The [Logic Chorus system-identification record](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+and `worklogs/logic-reference-v0/` are supporting, nonshipping developer
+evidence. They record owner-rejected Side candidates and an incomplete offline
+model; they do not authorize a plugin implementation or change compatibility.
+
 The [Multiband frequency input investigation](../worklogs/MULTIBAND_FREQUENCY_INPUT.md)
 records source behavior, alternatives and regression evidence for the focused text-entry
 correction. It is supporting developer evidence; Accepted ownership/lifetime ADRs remain binding.
@@ -178,7 +190,7 @@ If documentation and source code disagree:
 
 ```
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.cpp:1157-1888
+- Source: src/dsp/AnamorphEngine.cpp:1695-1701
 - Test:   tests/dsp_tests.cpp :: testNoClicksAcrossTransitions
 - Commit: 6a24b82
 ```
@@ -234,6 +246,24 @@ The [independent H4 recovery follow-up](https://github.com/skyRolly/Anamorph/blo
 [ADR-0075](architecture/design-decisions/ADR-0075-mix-zero-recovery-ownership.md) is a Proposed N2-05 recovery decision. Its diagnostic evidence does not change Accepted ADR-0009 or authorize a production detection boundary.
 
 [ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) is a Proposed developer decision for the JUCE upgrade. It does not supersede the Accepted pin decision without human Architecture Review.
+
+The [Chorus temporal fusion investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md)
+and its [replay evidence](../worklogs/chorus-temporal-fusion/README.md) and
+[literature register](../worklogs/chorus-temporal-fusion/LITERATURE.md) are developer
+worklog records. [ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+is Proposed and covers the owner-authorized nonshipping auditions. Use the
+measured branch results for the scope of implementation and validation evidence.
+
+[ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+is Accepted for the owner's named nonshipping Chorus experiments in the
+research worktree. The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md)
+does not approve production compatibility, integration or Level 5. The
+[execution record](../worklogs/CHORUS_OWNER_EXPERIMENTS.md) is supporting
+research evidence, not an accepted production design.
+
+The [Chorus candidate comparison](../worklogs/chorus-centre-candidates/README.md)
+retains developer measurements and audition provenance. It does not confer
+owner listening acceptance or production compatibility approval.
 
 The [N2-04 conditioned-history record](../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md) is supporting implementation and regression evidence. N2-04 was integrated through PR #243; its earlier provisional results do not establish release acceptance.
 

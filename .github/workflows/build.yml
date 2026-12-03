@@ -669,6 +669,9 @@ jobs:
       # immediately` and exiting 9 -- was announced as "real validation failure,
       # not a crash" (PR #141, run 34019453055). The step was right to go red and
       # wrong about why: the crash was in pluginval's teardown, after SUCCESS.
+      - name: LRV2 research artifact containment regression
+        run: python3 scripts/test-lrv2-artifact-containment.py
+
       - name: pluginval verdict self-test (a crash is still called a crash)
         run: ./scripts/run-pluginval.sh --self-test
 
@@ -1243,12 +1246,19 @@ jobs:
             build/linux-install.json
           if-no-files-found: error
 
+      # Research containment: stage only marked loose plugin bundles. This
+      # does not waive any other job or the owner's pre-install gates.
+      - name: Stage linux LRV2-G50 research bundles
+        id: research_bundle
+        if: ${{ success() }}
+        run: python3 scripts/package-lrv2-research.py --platform linux --source dist/Anamorph-Linux --output dist/LRV2-G50-linux
+
       - name: Upload Linux artifacts
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.stage.outcome == 'success' && steps.plugin_install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.research_bundle.outcome == 'success' && steps.tests.outcome == 'success' && steps.stage.outcome == 'success' && steps.plugin_install.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-Linux
-          path: dist/Anamorph-Linux
+          name: LRV2-G50-EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Linux
+          path: dist/LRV2-G50-linux
           if-no-files-found: error
 
       # Developer debug artifacts are preserved even when a LATER step fails
@@ -2133,20 +2143,35 @@ jobs:
         if: ${{ !cancelled() && steps.stage_windows.outputs.public_ok == 'true' }}
         run: python scripts/check-icons.py --platform windows --staged-dir dist/Anamorph-Windows --report build/icon-validation-windows-staged.json
 
+      # Research containment: stage only marked loose plugin bundles. This
+      # does not waive any other job or the owner's pre-install gates.
+      - name: Stage windows LRV2-G50 research bundles
+        id: research_bundle
+        if: ${{ success() }}
+        run: python scripts/package-lrv2-research.py --platform windows --source dist/Anamorph-Windows --output dist/LRV2-G50-windows
+
       - name: Upload Windows artifacts
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.stage_windows.outputs.public_ok == 'true' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.research_bundle.outcome == 'success' && steps.tests.outcome == 'success' && steps.stage_windows.outputs.public_ok == 'true' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-Windows
-          path: dist/Anamorph-Windows
+          name: LRV2-G50-EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Windows
+          path: dist/LRV2-G50-windows
           if-no-files-found: error
 
       # Same fail-closed gate as the customer artifact (tests + its own step).
+      # The installer is still built and validated on this runner, but never
+      # exported from this nonshipping research branch. The intentionally
+      # skipped guard keeps every original receipt/installer condition intact.
+      - name: Quarantine research installer artifact
+        id: research_installer_upload
+        if: ${{ false }}
+        run: echo "Research installers are never distributed"
+
       - name: Upload Windows installer
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.package_windows.outcome == 'success' && steps.installer_behavior.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.research_installer_upload.outcome == 'success' && steps.tests.outcome == 'success' && steps.package_windows.outcome == 'success' && steps.installer_behavior.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-Windows-installer
+          name: QUARANTINED-NOT-UPLOADED-Windows-installer
           path: dist/Anamorph-*-Windows-Installer.exe
           if-no-files-found: error
 
@@ -2784,7 +2809,7 @@ jobs:
       - name: Inspect staged macOS bundle icons
         id: icon_staged
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
-        run: python3 scripts/check-icons.py --platform macos --staged-dir dist/Anamorph-macOS --report build/icon-validation-macos-staged.json
+        run: python3 scripts/check-icons.py --platform macos --staged-dir dist/Anamorph-macOS --report build/icon-validation-macos-staged.json && printf '%s\n' 'EXPERIMENTAL NONSHIPPING UNSUPPORTED CHORUS RESEARCH' 'Do not install until all owner-required safety and platform gates have passed.' 'Use disposable sessions and an isolated scan path; restore the original plugin.' > dist/Anamorph-macOS/EXPERIMENTAL-NONSHIPPING.txt
 
       - name: Upload staged macOS icon evidence
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
@@ -2796,12 +2821,19 @@ jobs:
             build/icon-render-staged
           if-no-files-found: error
 
+      # Research containment: stage only marked loose plugin bundles. This
+      # does not waive any other job or the owner's pre-install gates.
+      - name: Stage macos LRV2-G50 research bundles
+        id: research_bundle
+        if: ${{ success() }}
+        run: python3 scripts/package-lrv2-research.py --platform macos --source dist/Anamorph-macOS --output dist/LRV2-G50-macos
+
       - name: Upload macOS plugins (VST3 + AU + Standalone)
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.research_bundle.outcome == 'success' && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-macOS
-          path: dist/Anamorph-macOS
+          name: LRV2-G50-EXPERIMENTAL-NONSHIPPING-UNVALIDATED-macOS
+          path: dist/LRV2-G50-macos
           if-no-files-found: error
 
       # Same fail-closed gate as the customer artifact (both slices' tests + its
@@ -2832,11 +2864,19 @@ jobs:
             build/receipt-scheduling-faults.json
           if-no-files-found: error
 
+      # The installer is still built and validated on this runner, but never
+      # exported from this nonshipping research branch. The intentionally
+      # skipped guard keeps every original receipt/installer condition intact.
+      - name: Quarantine research installer artifact
+        id: research_installer_upload
+        if: ${{ false }}
+        run: echo "Research installers are never distributed"
+
       - name: Upload macOS installer
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package_macos_pkg.outcome == 'success' && steps.receipt_liveness.outcome == 'success' && steps.installed_receipts.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.research_installer_upload.outcome == 'success' && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package_macos_pkg.outcome == 'success' && steps.receipt_liveness.outcome == 'success' && steps.installed_receipts.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-macOS-installer
+          name: QUARANTINED-NOT-UPLOADED-macOS-installer
           path: dist/Anamorph-*-macOS.pkg
           if-no-files-found: error
 

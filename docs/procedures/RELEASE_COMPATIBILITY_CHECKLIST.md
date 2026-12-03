@@ -2,6 +2,29 @@
 
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
+## ADR-0077 parallel nonshipping Chorus candidates
+
+[Accepted ADR-0078](../architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+authorizes four owner-reviewed nonshipping research configurations only. It
+does not pass this production checklist or waive any of its four compatibility
+exception conditions. Owner installation still requires its pre-install gates.
+
+**Production integration blocked.** Both 9 ms and 8 ms change the sound of
+saved sessions with engaged Chorus. Both use the same parameter IDs, state
+format and plugin identity. The owner authorized nonshipping builds for
+listening and reserved the production compatibility decision. Final selection,
+human Architecture Review, Level 5, and the release checklist remain pending.
+[Proposed ADR-0077](../architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+
+## ADR-0077 pre-implementation compatibility review — 2026-12-01 UTC
+
+**Historical hard stop.** The owner had selected the 9 ms conventional Chorus centre. A
+constant-only retune would change the playback of previously saved Chorus
+sessions, presets, automation and A/B slots. The prior release passes below
+apply to their recorded builds. The [Chorus checklist disposition](../../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md#compatibility-checklist-disposition)
+records each item for this proposal and the human review required by the
+[compatibility policy](../policies/COMPATIBILITY_POLICY.md#the-only-exception).
+
 ## 0.10.1 tagged draft — 2026-11-07 UTC
 
 Tagged source `8a0bdbc0e1beb48988fe73e0aca193c2d8d1d18c` passed final-main Build

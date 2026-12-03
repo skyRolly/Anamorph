@@ -5,6 +5,11 @@ node may only be moved if **Can Reorder? = Yes** and the move preserves every in
 `SIGNAL_FLOW.md`. Any "No" reorder requires an ADR + Architecture Review.
 
 Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1397-2416 (`process`).
+
+The nonshipping fixed-centre Chorus test uses the same node and oversampling
+placement as main. The branch-specific delay is recorded in
+[DSP Algorithms](DSP_ALGORITHMS.md#chorusengine--srcdspchorusenginehcpp).
+
 ## Topology table
 
 | # | Node | Input depends on | Output feeds | Can Reorder? | Rationale / ADR |

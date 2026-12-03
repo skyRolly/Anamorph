@@ -1,6 +1,32 @@
 # TESTING.md
 
+[Logic V1/V2](../../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md) adds standalone
+offline capture, negative-control, causal-filter and source-time probes. They
+exercise a proposed model, not a built plugin or any production validation gate.
+
+The nonshipping [Logic Chorus reference record](../../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+documents standalone Python controls for its offline model, PCM decoder and
+generated input files. Those controls do not test the plugin, replace any
+production validation gate or establish listening acceptance.
+
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+
+## ADR-0077 nonshipping Chorus centre test
+
+`AnamorphTests --chorus-centre` selects the same fixture that runs in the
+full DSP suite. A unity-wet affine input measures tap envelopes, quadrature
+and bounds after preroll. Five Depth values cover 44.1–192 kHz host rates,
+all four OS factors and 32–512-sample host blocks in representative pairs.
+A frozen leaf-only LFO separately checks direct and delayed amplitude at
+25%, 50%, and 75% Amount and the 8 ms candidate's wet arrival times.
+
+Test 69 (1i) uses a dedicated right-channel 175 Hz tone on the same seeded
+noise. The historical 250 Hz tone put the 9 ms Match measurement only 0.015 dB
+behind the fresh state, and the stale-result premise requires 0.3 dB. The 175 Hz
+control measured 4.46 / 4.10 / 3.65 dB behind at 14 / 9 / 8 ms. Pre-edit movement
+remained below 0.004 dB in this calibration. The re-prepare, flush and bitwise
+restore assertions and all thresholds retain their original meaning. Other
+Test 69 legs still use their original programme.
 
 ## Drive finite endpoint (N2-07)
 
@@ -8095,3 +8121,12 @@ The test's private-state access uses explicitly typed friend declarations so
 the same regression compiles under MSVC as well as GCC and Clang. The wrapped
 comparison uses distinct local names so the GCC and Clang warning gates remain
 active without a baseline exception.
+
+## LRV2-G50 nonshipping research regression
+
+[The experimental worklog](../../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
+records the replacement topology-specific fixture, reference/model comparison,
+mutation controls and pre-install gates. The historical REF8 centre fixture
+remains in the tree but does not assert the intentionally different LRV2
+topology. A passing leaf fixture or research authorization is not native
+format, host, compatibility, production or Level 5 acceptance.

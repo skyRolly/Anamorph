@@ -1375,7 +1375,7 @@ void AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double r
 
     if (runMod && isModAlgorithm (p.algorithm))
     {
-        chorus.setWorkingRate (rate);
+        chorus.setWorkingRate (rate, sr);
         chorus.processBlock (L, R, n);
     }
 }

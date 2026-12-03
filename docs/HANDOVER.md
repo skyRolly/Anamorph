@@ -1,5 +1,31 @@
 # HANDOVER.md
 
+**LRV2-G50 — research only:** The owner reviewed and accepted the bounded
+[ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
+implementation and policy amendments. The [execution record](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
+tracks candidate source, safeguards, validation and pending native audition.
+The separate reference model is in the [V1/V2 investigation](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md).
+The original 14 ms production, compatibility, Level 5 and release decisions
+are not changed by this nonshipping research authorization.
+
+**Prior Logic reference direction:** SIDE8-200 and SIDE4-200 were rejected;
+#254 and #255 remain closed unmerged. The [original evidence](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+is preserved, including the superseded earlier review state. Installer
+containment and recurrence remain tracked in RISK-019.
+
+**Chorus research — owner-reviewed:** [ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+records the narrowly authorized REF8, SHORT4, SIDE8-200 and SIDE4-200 work.
+The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md)
+retains the single-Side-state amendment and mandatory pre-install gates.
+The [experimental execution record](../worklogs/CHORUS_OWNER_EXPERIMENTS.md)
+tracks the candidate commits, safety gates and private-build blocker.
+Production compatibility, ADR-0077, merge, release and Level 5 remain pending.
+
+**Conventional Chorus audition:** This is the 8 ms nonshipping candidate.
+The 9 ms sibling shares its source baseline. Production remains 14 ms.
+Final owner selection, audible compatibility, Architecture Review and
+Level 5 listening remain pending. [Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Actual hosted comparison and audition files](../worklogs/chorus-centre-candidates/README.md)
+
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 **0.10.1 unpublished draft — 2026-11-07 UTC:** annotated tag `0.10.1` points to
