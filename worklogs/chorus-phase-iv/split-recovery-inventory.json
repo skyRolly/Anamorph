@@ -570,8 +570,8 @@
       "path": "chorus-phase-iv/README.md",
       "bytes": 6422,
       "sha256": "fa064720e1d8bd49aed7269c276f632ee940fc4fb89f4552c09d68475458b768",
-      "current_sha256": "599ec43fb1c696cb5b5e56bcb628a9ecab650616c4b7f91e00b300c58060c205",
-      "change": "documentation link redirection only"
+      "current_sha256": "4efa886fffb03df70a9b6a4b8c86646e26d1f891302bbc18f5c4d63f3ecf8a76",
+      "change": "documentation link redirection only; workspace-only instructions link changed to immutable historical remote commit"
     },
     {
       "path": "chorus-phase-iv/SHA256SUMS.txt",

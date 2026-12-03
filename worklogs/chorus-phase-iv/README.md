@@ -93,10 +93,10 @@ There is no new LF-REVISED, SHORT, SHORT-LF or DYN plugin artifact. The
 previously built [8 ms macOS control](https://github.com/skyRolly/Anamorph/pull/252)
 is an existing reference, not a Phase IV build. Its SHA-256 is
 `e934f44aa72511767cdf25d1b1884976c51c4abe24348992de00090f69a872e4`;
-the prior [installation instructions](../../../anamorph-chorus-candidates/audition-repo/worklogs/chorus-centre-audition/INSTALL-AND-LISTEN.md)
+the prior [installation instructions](https://github.com/skyRolly/Anamorph/blob/74058de9bee5425a916348e8d7a0a2838a5cb29f/worklogs/chorus-centre-audition/INSTALL-AND-LISTEN.md)
 cover one candidate at a time, same-identity scanning, disposable projects,
-backup and restoration. Links to sibling worktrees are workspace-local and
-must not be treated as durable release URLs.
+backup and restoration. This link identifies a historical research commit,
+not a production release or an endorsement of its old binaries.
 
 After a human approves and the required governance decision is effective,
 build only within that reviewed scope, satisfy its pre-install checks, and
