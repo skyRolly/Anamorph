@@ -20,6 +20,10 @@ Raw `baseline-witnesses.npz` keys are `group/case`. Pulse arrays are [16 pulses,
 
 In native measurements early energy is summed before 6 ms and delayed energy from after 7.5 ms to 24 ms, including both channels. Impulse centroids are energy weighted. The wet peak is the largest magnitude within the delayed window. It may fall on either of two interpolation samples. Band-limited pulses give a better indication of energy-equivalent gain than a single-sample spike. At Phase=0 with frozen taps, the measured impulse equals the analytical three-arrival control sample for sample. LFO Rate=0 is internal to that probe. Frozen model rows use equal steps across phase and a 90 ms window from onset, including feedback decay through that window. Their phase spectrum covers 125 Hz–10 kHz and reports P90–P10 plus minimum magnitude. Those metrics do not assume time-invariant real audio. Group delay is from each wet filter's frozen response. Audition level matching is stereo ungated BS.1770-style K-weighted power at 48 kHz and, in the matched cohort, its broadband Side/Mid ratio. It is an electrical control subject to listening and per-band balance checks.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0373d60a13ebcb17042367c002f02e095f9b94191971b45b8d2f2dba355adde9 -->
+
 ## Reproduce
 
 Use the repository root, a dedicated scratch directory and the pinned clean JUCE source. The fresh Linux Release build here used Ubuntu 24.04, Clang 22.1.8, Ninja and the same repository CMake. Native leaf probes used the outer Debian x86-64 GNU compiler. Choose storage outside the product build-discovery tree for ordinary replays. The original Cloud run temporarily used an isolated subdirectory of `build/` because its container mounts the checkout; the scratch tree was relocated after validation. Its binary/command identities retain the original paths. Avoid relying on the old CMake cache at a different path. Use dedicated XDG roots for the AudioProcessor and VST3 captures. State tests use the repository's disposable caller harness.
@@ -48,7 +52,20 @@ done
 env XDG_CONFIG_HOME="$lab/probe-user/config" XDG_DATA_HOME="$lab/probe-user/data" \
   xvfb-run -a "$lab/probe-full" "$lab/full.tsv" "$lab/full" >"$lab/full-latency.tsv"
 
-# Optional independent host, installed only into this scratch directory.
+```
+
+For a host-free replay, keep `"$lab/vst3"` absent, run the following analysis,
+and skip the hosted replay below:
+
+```bash
+python3 "$evidence/measure.py" "$lab" analyze --out "$lab/results"
+python3 "$evidence/models.py" "$lab/results" --audition "$lab"
+```
+
+For the independent host replay, complete the optional host setup in this
+scratch directory before running either VST3 capture or `read_evidence.py`:
+
+```bash
 python3 -m pip install --no-deps --target "$lab/host" pedalboard==0.9.22
 mkdir -p "$lab/pedal-config" "$lab/pedal-data"
 env PYTHONPATH="$lab/host" XDG_CONFIG_HOME="$lab/pedal-config" XDG_DATA_HOME="$lab/pedal-data" \
@@ -63,7 +80,11 @@ env PYTHONPATH="$lab/host" XDG_CONFIG_HOME="$lab/pedal-config" XDG_DATA_HOME="$l
   "$lab/clang-release/Anamorph_artefacts/Release/VST3/Anamorph.vst3" "$lab" --audition
 cp "$evidence/read_evidence.py" "$lab/results/"
 python3 "$lab/results/read_evidence.py"
+```
 
+The native timing and regression checks can run independently of Pedalboard:
+
+```bash
 c++ -std=c++23 -O3 -march=haswell -ffp-contract=off -I"$lab/leaf-head" \
   "$evidence/clock_cost.cpp" "$lab/leaf-head/ChorusEngine.cpp" -o "$lab/clock-cost"
 "$lab/clock-cost" >"$lab/results/clock-projection.csv"
@@ -72,10 +93,16 @@ c++ -std=c++23 -O3 -march=haswell -ffp-contract=off -I"$lab/leaf-head" \
 "$lab/clang-release/AnamorphTests_artefacts/Release/AnamorphTests"
 xvfb-run -a python3 "$lab/baseline/tests/state_isolation_tests.py" --full-suite -- \
   "$lab/clang-release/AnamorphStateTests_artefacts/Release/AnamorphStateTests"
-(cd "$evidence" && sha256sum -c SHA256SUMS.txt)
 ```
 
-`read_evidence.py` checks the retained 209-capture independent-host scope and requires the VST3 captures. `measure.py` can still analyze the remaining modes without the host if its output directory is absent. A different compiler/BLAS/host can yield minor differences, especially lab floating-point state, hashes, interpolation boundary values and timing. Recalculate numeric summaries from the new output rather than expecting build hashes to be portable. Snapshot-check the host-hidden OS index before comparing. An exploratory first wrapper run accidentally set zero-based values into the one-based state field. The runner now checks the decoded configuration, and the corrected wrapper runs are the retained evidence. The first CMake configure also mixed GCC's C and Clang's C++ diagnostics for JUCE's helper. The retained fresh Release uses Clang for both.
+`read_evidence.py` checks the retained 209-capture independent-host scope and requires the VST3 captures. Verify retained checkout files before rerendering with the
+[current split manifest](../chorus-split/SPLIT_EVIDENCE_SHA256SUMS.txt);
+the local `SHA256SUMS.txt` is the historical record.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+A different compiler/BLAS/host can yield minor differences, especially lab floating-point state, hashes, interpolation boundary values and timing. Recalculate numeric summaries from the new output rather than expecting build hashes to be portable. Snapshot-check the host-hidden OS index before comparing. An exploratory first wrapper run accidentally set zero-based values into the one-based state field. The runner now checks the decoded configuration, and the corrected wrapper runs are the retained evidence. The first CMake configure also mixed GCC's C and Clang's C++ diagnostics for JUCE's helper. The retained fresh Release uses Clang for both.
 
 ### Audition archive
 

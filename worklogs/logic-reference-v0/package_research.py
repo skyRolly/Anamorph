@@ -10,12 +10,17 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('archive',type=Path);args=ap.parse_args()
     root=Path(__file__).resolve().parent
     top=root.parent.parent
-    files=sorted(p for p in root.rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.name!='SHA256SUMS.txt')
+    archive=args.archive.resolve()
+    manifest=root/'SHA256SUMS.txt'
+    report=top/'worklogs'/'LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md'
+    if archive in (manifest.resolve(),report.resolve()):
+        ap.error('archive destination would overwrite a required input')
+    files=sorted(p for p in root.rglob('*') if p.is_file() and '__pycache__' not in p.parts
+                 and p.name!='SHA256SUMS.txt' and p.resolve()!=archive)
     with (root/'SHA256SUMS.txt').open('w') as f:
         for p in files:
             f.write(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+str(p.relative_to(root))+'\n')
-    files.append(root/'SHA256SUMS.txt')
-    files.append(top/'worklogs'/'LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md')
+    files.extend((manifest,report))
     args.archive.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(args.archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
         for p in sorted(files):z.write(p,p.relative_to(top))

@@ -37,6 +37,16 @@ def guarded(dry,rate,intensity,mix,origin,limit,kind='state_clipped',fs=44100):
     return y,d
 
 
+def normalize_metrics(rows):
+    for row in rows:
+        for key,value in tuple(row.items()):
+            if isinstance(value,float) and not math.isfinite(value):
+                row[key]=None
+                row[key+'_status']=('undefined' if math.isnan(value)
+                                    else 'negative_infinity' if value<0 else 'positive_infinity')
+    return rows
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--rec-d',type=Path);args=parser.parse_args()
     data,_=read_archive(ROOT/'Rec_C.zip');dry=data['M01'][1]
@@ -81,7 +91,7 @@ def main():
               min_source_time_step=float(np.min(1-np.diff(d,axis=0))))
             assert item['min_source_time_step']>=.5-1e-10
             out.append(item);print(item,flush=True)
-    (ROOT/'guarded-control-results.json').write_text(json.dumps(out,indent=2)+'\n')
+    (ROOT/'guarded-control-results.json').write_text(json.dumps(normalize_metrics(out),indent=2,allow_nan=False)+'\n')
 
 
 if __name__=='__main__':main()

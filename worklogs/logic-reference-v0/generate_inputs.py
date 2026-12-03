@@ -136,6 +136,8 @@ def main():
     ap.add_argument('--zip',required=True,type=Path)
     args=ap.parse_args()
     root=args.output.resolve()
+    if args.zip.resolve().is_relative_to(root):
+        ap.error("--zip must be outside --output")
     if root.exists() and any(root.iterdir()):
         raise SystemExit('output exists and is not empty; use a new directory')
     root.mkdir(parents=True,exist_ok=True)
@@ -154,8 +156,8 @@ def main():
         for p in files:f.write(f'{digest(p)}  {p.relative_to(root).as_posix()}\n')
     args.zip.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(args.zip,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-        for p in sorted(root.rglob('*')):
-            if p.is_file():z.write(p,p.relative_to(root))
+        for p in files+[root/'SHA256SUMS.txt']:
+            z.write(p,p.relative_to(root).as_posix())
     print(json.dumps(dict(output=str(root),archive=str(args.zip),archive_sha256=digest(args.zip),
        files=len(files)+1,trains=runs),indent=2))
 

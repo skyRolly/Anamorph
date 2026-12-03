@@ -9,4 +9,21 @@ worklogs/chorus-phase-ii/** -text
 worklogs/chorus-phase-iii/** -text
 worklogs/chorus-phase-iv/** -text
 worklogs/chorus-split/** -text
-worklogs/logic-lrv2-g50/post-validation/** -text
+
+# Preserve the remaining evidence covered by the current split manifest.
+worklogs/CHORUS_LRV2_G50_EXPERIMENT.md -text
+worklogs/CHORUS_OWNER_EXPERIMENTS.md -text
+worklogs/CHORUS_PHASE_III_INVESTIGATION.md -text
+worklogs/CHORUS_PHASE_II_INVESTIGATION.md -text
+worklogs/CHORUS_PHASE_IV_INVESTIGATION.md -text
+worklogs/CHORUS_RESEARCH_AUTHORIZATION.md -text
+worklogs/CHORUS_SELECTION_AND_SPLIT.md -text
+worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md -text
+worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md -text
+worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md -text
+worklogs/chorus-centre-candidates/** -text
+worklogs/chorus-owner-authorized/** -text
+worklogs/chorus-temporal-fusion/** -text
+worklogs/logic-lrv2-g50/** -text
+worklogs/logic-reference-v0/** -text
+worklogs/logic-reference-v2/** -text

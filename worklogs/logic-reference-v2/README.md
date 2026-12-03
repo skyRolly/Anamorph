@@ -23,6 +23,22 @@ to keep this package small; supply the owner-provided copy with SHA-256
    OPENBLAS_NUM_THREADS=1 python3 worklogs/logic-reference-v2/guarded_control.py --rec-d /path/to/Rec_D.zip
    ```
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d05b78b6a05fe06d9be840f57fed15a17987434cf3dfa3572272cad8240328ba -->
+
+## Packaging and metric status
+
+To create a new research bundle, run `package_research.py` from a checkout
+containing the original research ADRs (ADR-0077, ADR-0078 and ADR-0079)
+and supply the generated measurement inputs ZIP. The script checks all of
+its inputs before writing a package. In the guarded-control JSON, a null
+metric has a corresponding `*_status`: `negative_infinity` for a zero
+residual against a nonzero reference, `positive_infinity` for an unbounded
+positive ratio, or `undefined` when no ratio is defined.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 Additional scripts regenerate signed-kernel tables, numeric precision
 controls and plots. `compare_d_kernels.py` and `regenerate_spectra.py` take
 Rec_D as their positional argument. The prior V0 source and outputs remain

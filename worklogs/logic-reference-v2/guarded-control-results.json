@@ -36,8 +36,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -62.192127253288064,
     "guarded_db": -62.192127253288064,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.9000000000000057
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.9000000000000057,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_C",
@@ -46,8 +47,9 @@
     "research_limit_samples_per_sample": 0.95,
     "nominal_db": -62.192127253288064,
     "guarded_db": -62.192127253288064,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.9000000000000057
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.9000000000000057,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_C",
@@ -86,8 +88,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -48.44331160763723,
     "guarded_db": -48.44331160763723,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_C",
@@ -96,8 +99,9 @@
     "research_limit_samples_per_sample": 0.95,
     "nominal_db": -48.44331160763723,
     "guarded_db": -48.44331160763723,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_C",
@@ -136,8 +140,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -42.4115912578928,
     "guarded_db": -42.4115912578928,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_C",
@@ -146,8 +151,9 @@
     "research_limit_samples_per_sample": 0.95,
     "nominal_db": -42.4115912578928,
     "guarded_db": -42.4115912578928,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.04999999999998295
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.04999999999998295,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_C",
@@ -186,8 +192,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -73.37627937056679,
     "guarded_db": -73.37627937056679,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_C",
@@ -196,8 +203,9 @@
     "research_limit_samples_per_sample": 0.95,
     "nominal_db": -73.37627937056679,
     "guarded_db": -73.37627937056679,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_C",
@@ -236,8 +244,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -69.22742417090097,
     "guarded_db": -69.22742417090097,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_C",
@@ -246,8 +255,9 @@
     "research_limit_samples_per_sample": 0.95,
     "nominal_db": -69.22742417090097,
     "guarded_db": -69.22742417090097,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.04999999999998295
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.04999999999998295,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -256,8 +266,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -49.211401880247074,
     "guarded_db": -49.211401880247074,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -266,8 +277,9 @@
     "research_limit_samples_per_sample": 0.95,
     "nominal_db": -49.211401880247074,
     "guarded_db": -49.211401880247074,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.4557823129251659
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.4557823129251659,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -276,8 +288,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -73.94541979485854,
     "guarded_db": -73.94541979485854,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -286,8 +299,9 @@
     "research_limit_samples_per_sample": 0.95,
     "nominal_db": -73.94541979485854,
     "guarded_db": -73.94541979485854,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.4557823129251659
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.4557823129251659,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -296,8 +310,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -36.48468361486613,
     "guarded_db": -36.48468361486613,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -306,8 +321,9 @@
     "research_limit_samples_per_sample": 0.95,
     "nominal_db": -36.48468361486613,
     "guarded_db": -36.48468361486613,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.049999999999954525
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.049999999999954525,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -316,8 +332,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -52.438315962577164,
     "guarded_db": -52.438315962577164,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -326,8 +343,9 @@
     "research_limit_samples_per_sample": 0.95,
     "nominal_db": -52.438315962577164,
     "guarded_db": -52.438315962577164,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.049999999999954525
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.049999999999954525,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -336,8 +354,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -67.60985365759679,
     "guarded_db": -67.60985365759679,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -346,8 +365,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -94.13680990652664,
     "guarded_db": -94.13680990652664,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -356,8 +376,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -48.41844142807329,
     "guarded_db": -48.41844142807329,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -366,8 +387,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -73.17257480189517,
     "guarded_db": -73.17257480189517,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -376,8 +398,9 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -84.06796590028162,
     "guarded_db": -84.06796590028162,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   },
   {
     "dataset": "Rec_D",
@@ -386,7 +409,8 @@
     "research_limit_samples_per_sample": 0.5,
     "nominal_db": -79.97944511477047,
     "guarded_db": -79.97944511477047,
-    "guarded_vs_nominal_db": -Infinity,
-    "min_source_time_step": 0.5
+    "guarded_vs_nominal_db": null,
+    "min_source_time_step": 0.5,
+    "guarded_vs_nominal_db_status": "negative_infinity"
   }
 ]

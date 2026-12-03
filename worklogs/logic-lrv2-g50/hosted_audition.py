@@ -81,7 +81,8 @@ def main():
         metadata[key]={'binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),
           'toolchain_section':subprocess.check_output(['readelf','-p','.comment',str(binary)],text=True)}
     metadata['note']='LRV2 uses local GCC 14; the retained original14 and REF8 binaries include Clang 22. These are hosted comparisons, not same-toolchain bit-identity controls.'
-    metadata['candidate_source_commit']=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+    metadata['candidate_source_commit']=None
+    metadata['checkout_revision']=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     metadata['logic_rec_d_sha256']=hashlib.sha256(a.rec_d.read_bytes()).hexdigest()
     (a.output/'provenance.json').write_text(json.dumps(metadata,indent=2)+'\n')
     archive=a.output.parent/'LRV2-G50-Hosted-Diagnostic-WAVs.zip'

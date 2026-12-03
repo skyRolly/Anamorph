@@ -11,8 +11,10 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 namespace
@@ -30,12 +32,36 @@ static_assert (sizeof (Frame) == 8);
 
 bool readCase (std::istream& in, Case& c)
 {
-    if (! (in >> c.name))
+    std::string line;
+    if (! std::getline (in, line))
         return false;
-    if (! (in >> c.layer >> c.file >> c.rate >> c.block >> c.inputs
-              >> c.amount >> c.depth >> c.speed >> c.mix >> c.os >> c.ms
-              >> c.bands >> c.width >> c.drive >> c.mono >> c.event >> c.eventAt)
-        || c.rate < 1 || c.block < 1 || c.eventAt % c.block != 0)
+    if (! line.empty() && line.back() == '\r')
+        line.pop_back();
+
+    std::istringstream fields (line);
+    const auto read = [&] (auto& value)
+    {
+        std::string field;
+        if (! std::getline (fields, field, '\t') || field.empty())
+            return false;
+        if constexpr (std::is_same_v<std::decay_t<decltype (value)>, std::string>)
+        {
+            value = field;
+            return true;
+        }
+        else
+        {
+            std::istringstream number (field);
+            return static_cast<bool> (number >> value) && number.eof();
+        }
+    };
+    c.name.clear();
+    if (! (read (c.name) && read (c.layer) && read (c.file) && read (c.rate)
+           && read (c.block) && read (c.inputs) && read (c.amount) && read (c.depth)
+           && read (c.speed) && read (c.mix) && read (c.os) && read (c.ms)
+           && read (c.bands) && read (c.width) && read (c.drive) && read (c.mono)
+           && read (c.event) && read (c.eventAt))
+        || ! fields.eof() || c.rate < 1 || c.block < 1 || c.eventAt % c.block != 0)
         throw std::runtime_error ("Invalid scenario " + c.name);
     return true;
 }

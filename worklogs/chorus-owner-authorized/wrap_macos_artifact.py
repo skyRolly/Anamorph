@@ -5,20 +5,20 @@ This is packaging, not a validation gate. Invoke only after the exact candidate
 run passes every required pre-install job, and supply GitHub's archive digest.
 The original CI ZIP is nested unchanged; no plugin bundle is modified.
 """
-import argparse, hashlib, json, plistlib, subprocess, zipfile
+import argparse, hashlib, io, json, plistlib, subprocess, zipfile
 from pathlib import Path
 
 p=argparse.ArgumentParser()
 p.add_argument('--candidate',required=True)
 p.add_argument('--commit',required=True)
-p.add_argument('--run',required=True)
+p.add_argument('--run',required=True,type=int)
 p.add_argument('--pr',required=True)
 p.add_argument('--archive',required=True,type=Path)
 p.add_argument('--digest',required=True)
 p.add_argument('--reference',required=True,type=Path)
 p.add_argument('--output',required=True,type=Path)
 a=p.parse_args()
-run=json.loads(subprocess.check_output(['gh','run','view',a.run,'--repo','skyRolly/Anamorph',
+run=json.loads(subprocess.check_output(['gh','run','view',str(a.run),'--repo','skyRolly/Anamorph',
                                         '--json','status,conclusion,headSha,number,jobs'],text=True))
 if run['status']!='completed' or run['conclusion']!='success': raise RuntimeError(('CI incomplete or failed',run))
 if run['headSha']!=a.commit: raise RuntimeError(('CI head mismatch',run['headSha'],a.commit))
@@ -62,9 +62,16 @@ def inspect(path):
   result['warning_present']=any(n.endswith('EXPERIMENTAL-NONSHIPPING.txt') for n in z.namelist())
   return result
 
-archive_digest=sha(a.archive.read_bytes())
+archive_bytes=a.archive.read_bytes()
+archive_digest=sha(archive_bytes)
 if archive_digest!=a.digest.removeprefix('sha256:'): raise RuntimeError(('archive digest mismatch',archive_digest,a.digest))
-ref,actual=inspect(a.reference),inspect(a.archive)
+artifact_pages=json.loads(subprocess.check_output(
+ ['gh','api','--paginate','--slurp',
+  f'repos/skyRolly/Anamorph/actions/runs/{a.run}/artifacts?per_page=100'],text=True))
+if not any(artifact.get('digest')==f'sha256:{archive_digest}'
+           for page in artifact_pages for artifact in page['artifacts']):
+ raise RuntimeError(f'Archive digest is not listed for CI run {a.run}')
+ref,actual=inspect(a.reference),inspect(io.BytesIO(archive_bytes))
 for kind in ('component','vst3'):
  if ref[kind]['identity']!=actual[kind]['identity']: raise RuntimeError(('plugin identity changed',kind))
 if ref['vst3_moduleinfo_sha256']!=actual['vst3_moduleinfo_sha256']:
@@ -91,7 +98,7 @@ if a.output.exists(): raise RuntimeError(('refusing to overwrite existing packag
 with zipfile.ZipFile(a.output,'x',zipfile.ZIP_STORED) as z:
  z.writestr('READ-ME-EXPERIMENTAL-NONSHIPPING.txt',text)
  z.write(Path(__file__).with_name('INSTALLATION-AND-RESTORATION.txt'),'INSTALLATION-AND-RESTORATION.txt')
- z.write(a.archive,'ORIGINAL-CI-ARTIFACT.zip')
+ z.writestr('ORIGINAL-CI-ARTIFACT.zip',archive_bytes)
 summary=dict(candidate=a.candidate,commit=a.commit,run=a.run,build_number=run['number'],ci_archive_sha256=archive_digest,
              wrapper_sha256=sha(a.output.read_bytes()),au_sha256=actual['component']['binary_sha256'],
              vst3_sha256=actual['vst3']['binary_sha256'],vst3_moduleinfo_sha256=actual['vst3_moduleinfo_sha256'],

@@ -7,7 +7,16 @@ and the [earlier V1/V2 analysis](../LOGIC_CHORUS_V1_V2_INVESTIGATION.md).
 None confers permission to install an artifact before every mandatory gate
 passes, or production/Level 5 acceptance.
 
-Commands from the repository root, using a C++17 compiler and NumPy/SciPy:
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d2d699f063079ffd0448ea264c40d76f636cef90a950005a8de193b0aa03773e -->
+
+Run these commands from the root of a checkout or worktree at archived
+candidate `4a9a9fa9f8351fadc564aee501319d0347567f18`. That revision
+provides the test header and research declarations required by the probes.
+Use a C++17 compiler and NumPy/SciPy:
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ```sh
 c++ -std=c++17 -O2 -ffp-contract=off -I . -I src \

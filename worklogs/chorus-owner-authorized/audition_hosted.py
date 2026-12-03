@@ -5,6 +5,7 @@ The two Side candidates are authorized research builds, not production plugins.
 """
 import csv, random, sys, zipfile
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import numpy as np
 from scipy import signal, optimize
 R=Path(__file__).resolve().parent
@@ -54,7 +55,11 @@ def archive(tree,name):
    if p.is_file():z.write(p,p.relative_to(tree))
 
 def main():
- labeled=out/'labelled';blind=out/'blind';widthdir=out/'width';rng=random.Random(20261203);key=[];manifest=[];widthrows=[];trial=0
+ with TemporaryDirectory(prefix='render-',dir=out) as staging:
+  render_audition(Path(staging))
+
+def render_audition(staging):
+ labeled=staging/'labelled';blind=staging/'blind';widthdir=staging/'width';rng=random.Random(20261203);key=[];manifest=[];widthrows=[];trial=0
  pairs=[('ref8','short4'),('ref8','side8'),('short4','side4'),('side8','side4')]
  for name,clip in src.items():
   z=np.vstack([np.zeros((pre,2)),clip]).astype(np.float32);outputs={v:render(config(b),z)[pre:] for v,b in BUNDLES.items()}

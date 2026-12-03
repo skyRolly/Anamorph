@@ -65,8 +65,17 @@ commit `3e0237e5c982879e7c91e932031c2bd351b40536` later appended the owner's
 research authorization to those two files. The historical manifest remains
 unchanged. Link-only edits to other historical documents likewise change their
 current file hashes; the original blobs remain in the archived candidate tree.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:166e0afcb3808c7f7bb67cbb9c864bb5e03e361c9b166462763e89438b5a4b75 -->
+
 The [current split manifest](chorus-split/SPLIT_EVIDENCE_SHA256SUMS.txt)
-provides a separately labelled verification of this evidence branch.
+provides a separately labelled verification of this evidence branch. It also
+covers the repaired replay scripts and the strict JSON encoding of the
+retained guarded-control measurements. Use the phase manifests to verify
+original snapshots and external artifacts.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 [Additional hosted diagnostics](logic-lrv2-g50/post-validation/README.md)
 retain the message-loop, dense-capture, same-toolchain unaffected-algorithm and

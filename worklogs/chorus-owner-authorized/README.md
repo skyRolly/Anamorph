@@ -15,9 +15,25 @@ finite matrices are not proofs of every automation or host configuration.
 `measure_hosted.py` and `audition_hosted.py` use Pedalboard 0.9.22 and the
 four Linux VST3 builds under `/workspace/scratch/anamorph-chorus-owner-build/`.
 They use the legally generated synthetic sources in the existing Phase I/II
-models. Run from the repository root with
-`PYTHONPATH=/workspace/scratch/anamorph-chorus-07169286/host python3 -u worklogs/chorus-owner-authorized/measure_hosted.py`
-or `.../audition_hosted.py`. The former uses a one-second warmup and four
+models.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a877d1b5d66ee3d13f95003c072d1f2006022f6d969c4282e8a755863573f3df -->
+
+Run both scripts from the repository root, with Pedalboard and the checkout's
+research modules on the Python path:
+
+```sh
+export PYTHONPATH="/workspace/scratch/anamorph-chorus-07169286/host:$PWD/worklogs/chorus-phase-ii:$PWD/worklogs/chorus-temporal-fusion"
+python3 -u worklogs/chorus-owner-authorized/measure_hosted.py
+python3 -u worklogs/chorus-owner-authorized/audition_hosted.py
+```
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+The former uses a one-second warmup and four
 seconds of steady measurement at 48 kHz, OS Off; the latter produces actual
 hosted-plugin WAVs, not offline models. Git commit, JUCE, toolchain and binary
 hashes must be checked before comparing a rerun. The WAV archives are kept
@@ -63,7 +79,7 @@ Mac installation and restoration have not been performed in this environment.
 `wrap_macos_artifact.py` is a fail-closed packaging helper: it verifies the exact
 completed successful GitHub Actions run, required safety jobs, all eight
 native/universal AU/VST3 pluginval steps, current draft PR checks and disabled
-auto-merge. It checks the CI archive digest, compares AU/VST3 bundle identity
+auto-merge. It checks the CI archive digest against the artifact list for that run, compares AU/VST3 bundle identity
 and VST3 module metadata to REF8, and nests the unchanged CI ZIP with installation guidance. A pending CI
 negative control was refused without producing a package. It is not a substitute
 for engineering validation or manual listening.

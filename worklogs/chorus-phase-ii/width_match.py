@@ -39,6 +39,7 @@ for name,x in source.items():
 with (R/'width-match.csv').open('w',newline='') as f:
  w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
 dest.mkdir(parents=True,exist_ok=True)
+(dest/'width-match.csv').write_bytes((R/'width-match.csv').read_bytes())
 (dest/'README.txt').write_text('Offline models only, NOT hosted plugins. Each candidate Amount was solved per source to match model-phase-90 K-weighted Side/Mid, then global K-weighted level was matched. Gain and Amount alter the effect; compare both these files and the equal-parameter package. Cases that cannot match within Amount 0..1 are omitted. See width-match.csv. No perceptual equivalence is asserted.\n')
 with zipfile.ZipFile(R/'Anamorph-Chorus-Phase-II-Width-Matched.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=4) as z:
  for f in sorted(dest.rglob('*')):

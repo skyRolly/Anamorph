@@ -34,6 +34,7 @@ args = parser.parse_args()
 p = plugin(args.bundle, .5, .5, .5)
 p.process(np.zeros((2, 4096), dtype=np.float32), sample_rate=48000, buffer_size=128, reset=True)
 closed = threading.Event()
+settings = (1, 2, 3, 1, 4, 2, 1, 3, 4, 3, 2, 4, 1)
 results = []
 error = []
 
@@ -41,7 +42,7 @@ def worker():
     try:
         time.sleep(.5)
         # All 12 ordered transitions among Off, 2x, 4x and 8x, once each.
-        for setting in (1, 2, 3, 1, 4, 2, 1, 3, 4, 3, 2, 4, 1):
+        for setting in settings:
             before = int(p.reported_latency_samples)
             p.raw_state = with_os(p.raw_state, setting)
             start = time.monotonic()
@@ -73,6 +74,8 @@ thread.join(timeout=10)
 print('X11 errors:', len(errors), flush=True)
 if error:
     raise RuntimeError(error)
+if thread.is_alive() or len(results) != len(settings):
+    raise RuntimeError(f'Incomplete message-loop probe: {len(results)}/{len(settings)} settings')
 with args.output.open('w', newline='') as handle:
     writer = csv.DictWriter(handle, fieldnames=list(results[0]))
     writer.writeheader()

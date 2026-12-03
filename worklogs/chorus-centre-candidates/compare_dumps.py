@@ -35,6 +35,10 @@ def main():
                 expected = {key for key in base if key.startswith("chorus-")}
                 if changed != expected:
                     raise ValueError(f"{candidate} unexpected steady DSP changes: {sorted(changed ^ expected)}")
+            else:
+                unexpected = changed - {"transition-algorithm-os"}
+                if unexpected:
+                    raise ValueError(f"{candidate} unexpected transition DSP changes: {sorted(unexpected)}")
             print(f"{suite} {candidate}: {len(base) - len(changed)}/{len(base)} audio hashes unchanged, "
                   f"all latency values/traces unchanged, changed audio {sorted(changed)}")
     args.out.write_text(json.dumps(cohorts, indent=2) + "\n")

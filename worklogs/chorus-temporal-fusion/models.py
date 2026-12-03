@@ -472,7 +472,7 @@ def audition(dest, variants, sources):
     by_name = {d.name: d for d in variants}
     by_name["centre-9-plus-band"] = replace(by_name["centre-9"], hp=150, lp=7000)
     clips = dest / "audition"
-    clips.mkdir(exist_ok=True)
+    clips.mkdir(parents=True, exist_ok=True)
     manifest = []
     for name, x in sources.items():
         if name == "noise":

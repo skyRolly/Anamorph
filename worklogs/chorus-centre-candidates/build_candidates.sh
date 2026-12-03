@@ -20,7 +20,7 @@ git -C common diff --quiet "$control" "$common" -- CMakeLists.txt src tests
 stage=native/build
 product="$stage/Anamorph_artefacts/Release"
 
-mkdir -p builds
+mkdir -p builds logs
 {
     printf 'Runtime image %s %s\n' "$os_image" "$(docker_local image inspect --format '{{.Id}}' "$os_image")"
     printf 'JUCE %s\n' "$juce"

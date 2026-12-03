@@ -56,8 +56,19 @@ OPENBLAS_NUM_THREADS=1 python3 worklogs/chorus-phase-iii/make_review_audio.py
 OPENBLAS_NUM_THREADS=1 python3 worklogs/chorus-phase-iii/endpoint_audition.py
 python3 worklogs/chorus-phase-iii/plot_phase3.py
 OPENBLAS_NUM_THREADS=1 python3 worklogs/chorus-phase-iii/verify_phase3.py
-(cd worklogs/chorus-phase-iii && sha256sum -c SHA256SUMS.txt)
 ```
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7d4ff254382dfa781cc41c3cc03668dd87c4e49d5671b0b8b168cca3e0109f21 -->
+
+Before rerendering, verify the split checkout from the repository root with
+`sha256sum -c worklogs/chorus-split/SPLIT_EVIDENCE_SHA256SUMS.txt`. The Phase III
+`SHA256SUMS.txt` is historical: this README and the architecture packet differ
+from the original, and the external WAV archives are absent from this checkout.
+Use the historical manifest with the original files and archives.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 `make_review_audio.py` creates temporary `review-labelled`, `review-width` and
 `review-blind` directories and packages them; their WAVs are retained in ZIPs.

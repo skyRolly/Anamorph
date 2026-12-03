@@ -17,6 +17,7 @@ for names,expected in (
     assert dict(Counter(x['preferred'] for x in owner if x['comparison']==names))==expected
 assert sum(x['ambiguous']=='True' for x in owner)==8
 wav=read(R/'diagnostic-note-windows.csv')
+assert len(wav)==5, f'Expected exactly five diagnostic windows, got {len(wav)}'
 for row,(f,st,mono) in zip(wav,[(30,1.89,1.93),(60,0.,.13),(100,-11.03,-15.25),(150,2.49,3.18),(200,-.37,-.07)]):
     assert int(row['frequency_hz'])==f and abs(float(row['stereo_rms_difference_db'])-st)<.02 and abs(float(row['mono_rms_difference_db'])-mono)<.02
 frozen=read(R/'frozen-bass-grid.csv');cycles=read(R/'cycle-bass-grid.csv');impulses=read(R/'impulse-screen.csv');pitch=read(R/'pitch-slope-model.csv')

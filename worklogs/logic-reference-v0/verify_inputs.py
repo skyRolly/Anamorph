@@ -45,9 +45,13 @@ def main():
         checks+=4
     with zipfile.ZipFile(a.zip) as z:
         assert z.testzip() is None
-        files={str(x.relative_to(root)) for x in root.rglob('*') if x.is_file()}
-        assert set(z.namelist())==files
-        checks+=2
+        files={x.relative_to(root).as_posix() for x in root.rglob('*') if x.is_file()}
+        names=z.namelist()
+        assert set(names)==files and len(names)==len(files)
+        for name in names:
+            if z.read(name)!=(root/name).read_bytes():
+                raise ValueError(f'ZIP member differs from validated file: {name}')
+        checks+=2+len(names)
     print(json.dumps(dict(result='pass',checks=checks,zip_sha256=hashlib.sha256(a.zip.read_bytes()).hexdigest()),indent=2))
 
 

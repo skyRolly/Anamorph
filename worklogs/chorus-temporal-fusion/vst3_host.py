@@ -33,6 +33,8 @@ def add_audition(bundle, work):
         y = plugin.process(np.ascontiguousarray(source.T), SR, 128, reset=True).T.copy()
         if y.shape != source.shape:
             raise ValueError("Independent VST3 audition changed bus shape")
+        if not np.isfinite(y).all():
+            raise ValueError("Independent VST3 audition produced non-finite samples")
         modeled = render(Design("baseline-14"), source)
         matched, _, scale = match(y, modeled, side=False)
         audio = .5 * matched

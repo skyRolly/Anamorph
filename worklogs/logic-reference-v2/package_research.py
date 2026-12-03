@@ -15,8 +15,8 @@ def main():
     here=Path(__file__).resolve().parent;repo=here.parent.parent;v0=here.parent/'logic-reference-v0'
     current=sorted(p for p in here.rglob('*') if p.is_file() and '__pycache__' not in p.parts
                    and p.name not in ('SHA256SUMS.txt','Rec_D.zip'))
-    (here/'SHA256SUMS.txt').write_text(''.join(f'{digest(p)}  {p.relative_to(here).as_posix()}\n' for p in current))
-    files=current+[here/'SHA256SUMS.txt']
+    manifest=here/'SHA256SUMS.txt'
+    files=current+[manifest]
     files += [p for p in v0.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
     files += [repo/'worklogs'/'LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md',
               repo/'worklogs'/'LOGIC_CHORUS_V1_V2_INVESTIGATION.md']
@@ -26,6 +26,12 @@ def main():
     files += [repo/'docs'/'policies'/x for x in ('AI_AGENT_POLICY.md','DSP_POLICY.md','REALTIME_AUDIO_POLICY.md',
               'THREADING_POLICY.md','ARCHITECTURE_REVIEW_GATE.md','COMPATIBILITY_POLICY.md',
               'ADR_POLICY.md','TESTING_POLICY.md')]
+    # The split evidence checkout may not contain the original research ADRs.
+    missing=[p for p in files+[a.inputs_zip] if p!=manifest and not p.is_file()]
+    if missing:
+        ap.error('missing bundle inputs (use a checkout with the listed research ADRs): '
+                 + ', '.join(str(p) for p in missing))
+    manifest.write_text(''.join(f'{digest(p)}  {p.relative_to(here).as_posix()}\n' for p in current))
     a.archive.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(a.archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
         for p in sorted(set(files)):z.write(p,p.relative_to(repo))
