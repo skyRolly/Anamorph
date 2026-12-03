@@ -9,6 +9,17 @@ from pathlib import Path
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def is_previous_bundle(path):
+    # A ZIP alone is not enough: the evidence also includes ZIP inputs and captures.
+    try:
+        with zipfile.ZipFile(path) as z:
+            return {'worklogs/logic-reference-v2/package_research.py',
+                    'worklogs/logic-reference-v2/SHA256SUMS.txt',
+                    'Logic-Chorus-Measurement-Inputs.zip'} <= set(z.namelist())
+    except zipfile.BadZipFile:
+        return False
+
+
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('archive',type=Path)
     ap.add_argument('--inputs-zip',required=True,type=Path);a=ap.parse_args()
@@ -21,11 +32,10 @@ def main():
 
     if is_destination(inputs_zip):
         ap.error('archive destination must differ from --inputs-zip')
-    current=sorted(p for p in here.rglob('*') if p.is_file() and '__pycache__' not in p.parts
-                   and p.name not in ('SHA256SUMS.txt','Rec_D.zip') and not is_destination(p))
+    current=sorted(p for p in here.rglob('*') if p.is_file() and '__pycache__' not in p.parts)
+    previous=[p for p in v0.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
     manifest=here/'SHA256SUMS.txt'
-    files=current+[manifest]
-    files += [p for p in v0.rglob('*') if p.is_file() and '__pycache__' not in p.parts and not is_destination(p)]
+    files=[manifest]
     files += [repo/'worklogs'/'LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md',
               repo/'worklogs'/'LOGIC_CHORUS_V1_V2_INVESTIGATION.md']
     files += [repo/'docs'/'architecture'/'design-decisions'/x for x in
@@ -34,9 +44,13 @@ def main():
     files += [repo/'docs'/'policies'/x for x in ('AI_AGENT_POLICY.md','DSP_POLICY.md','REALTIME_AUDIO_POLICY.md',
               'THREADING_POLICY.md','ARCHITECTURE_REVIEW_GATE.md','COMPATIBILITY_POLICY.md',
               'ADR_POLICY.md','TESTING_POLICY.md')]
-    # The split evidence checkout may not contain the original research ADRs.
     if any(is_destination(p) for p in files):
         ap.error('archive destination would overwrite a required bundle file')
+    if any(is_destination(p) for p in current+previous) and not is_previous_bundle(archive):
+        ap.error('archive destination would overwrite a research source file')
+    current=[p for p in current if p.name not in ('SHA256SUMS.txt','Rec_D.zip') and not is_destination(p)]
+    files+=current+[p for p in previous if not is_destination(p)]
+    # The split evidence checkout may not contain the original research ADRs.
     missing=[p for p in files+[inputs_zip] if p!=manifest and not p.is_file()]
     if missing:
         ap.error('missing bundle inputs (use a checkout with the listed research ADRs): '
