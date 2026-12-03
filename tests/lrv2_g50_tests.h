@@ -15,10 +15,10 @@ namespace anamorph
 {
 struct ChorusResearchTestAccess
 {
-    static double phase (const ChorusEngine& c) { return c.logic.phase; }
-    static double s (const ChorusEngine& c, int ch) { return ch ? c.logic.stateR : c.logic.stateL; }
-    static double q (const ChorusEngine& c, int ch) { return ch ? c.logic.readR : c.logic.readL; }
-    static double base (const ChorusEngine& c) { return c.logicBase; }
+    static double phase (const ChorusEngine& c) { return c.chorusControl.phase; }
+    static double s (const ChorusEngine& c, int ch) { return ch ? c.chorusControl.stateR : c.chorusControl.stateL; }
+    static double q (const ChorusEngine& c, int ch) { return ch ? c.chorusControl.readR : c.chorusControl.readL; }
+    static double base (const ChorusEngine& c) { return c.chorusBase; }
     static int size (const ChorusEngine& c) { return c.bufMask + 1; }
 };
 }

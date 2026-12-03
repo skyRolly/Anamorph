@@ -29,10 +29,10 @@ void ChorusEngine::reset()
     phase = 0.0f;
     currentWet = 0.0f;
     currentDepth = 0.0f;
-    logic = {};
-    logicWetL.fill (0.0f);
-    logicWetR.fill (0.0f);
-    logicWetIndex = 0;
+    chorusControl = {};
+    chorusWetL.fill (0.0f);
+    chorusWetR.fill (0.0f);
+    chorusWetIndex = 0;
 }
 
 void ChorusEngine::setWorkingRate (double sr, double hostRate) noexcept
@@ -50,21 +50,21 @@ void ChorusEngine::setWorkingRate (double sr, double hostRate) noexcept
     else if (std::abs (ratio - 8.0) < 0.001) factor = 8;
     else if (std::abs (ratio - 1.0) >= 0.001) hostRate = sr;
 
-    if (logicFactor != factor || ! std::equal_to<double>{} (logicHostRate, hostRate))
+    if (chorusFactor != factor || ! std::equal_to<double>{} (chorusHostRate, hostRate))
     {
         // Engine OS/rate transitions already reset Chorus at the duck bottom.
         // A direct module clock change also starts a fresh control/FIR segment;
         // the preceding output cannot anticipate this boundary.
-        logic = {};
-        logicWetL.fill (0.0f);
-        logicWetR.fill (0.0f);
-        logicWetIndex = 0;
-        logicFactor = factor;
-        logicHostRate = hostRate;
-        logicBase = factor * (std::floor (100.0 * hostRate / 44100.0) + 2.0);
-        logicExtent = factor * (1000.0 * hostRate / 44100.0);
-        logicPole = factor == 1 ? 0.999 : std::pow (0.999, 1.0 / (double) factor);
-        logicAlpha = factor == 1 ? 0.001 : 1.0 - logicPole;
+        chorusControl = {};
+        chorusWetL.fill (0.0f);
+        chorusWetR.fill (0.0f);
+        chorusWetIndex = 0;
+        chorusFactor = factor;
+        chorusHostRate = hostRate;
+        chorusBase = factor * (std::floor (100.0 * hostRate / 44100.0) + 2.0);
+        chorusExtent = factor * (1000.0 * hostRate / 44100.0);
+        chorusPole = factor == 1 ? 0.999 : std::pow (0.999, 1.0 / (double) factor);
+        chorusAlpha = factor == 1 ? 0.001 : 1.0 - chorusPole;
     }
     workingRate = sr;
 }
@@ -110,12 +110,12 @@ float ChorusEngine::readCubic (const std::vector<float>& line, int writeIdx,
                   + d * line[(size_t) ((i + 2) & bufMask)]);
 }
 
-void ChorusEngine::processLogicResearch (float* left, float* right, int numSamples) noexcept
+void ChorusEngine::processConventionalChorus (float* left, float* right, int numSamples) noexcept
 {
     // One block-constant snapshot; the host cannot supply future automation.
     const double safeRate = std::isfinite (rateHz) ? std::max (0.0, std::min (5.0, (double) rateHz)) : 0.0;
     const double safeDepth = std::isfinite (depth) ? std::max (0.0, std::min (1.0, (double) depth)) : 0.0;
-    const double extent = logicExtent * safeDepth;
+    const double extent = chorusExtent * safeDepth;
     const double phaseStep = safeRate / workingRate;
     const float phaseInc = (float) safeRate / (float) workingRate;
     const float oldDepthTarget = (1.0f + (float) safeDepth * 5.0f) * 0.001f * (float) workingRate;
@@ -129,14 +129,14 @@ void ChorusEngine::processLogicResearch (float* left, float* right, int numSampl
     const bool parked = ! (std::abs (amount) > 0.0f)
                      && (std::equal_to<float>{} (nextWet, currentWet) || ! (std::abs (currentWet) > 0.0f));
 
-    const auto tick = [this, extent, phaseStep, safeRate] (LogicControl& ctl) noexcept
+    const auto tick = [this, extent, phaseStep, safeRate] (ChorusControl& ctl) noexcept
     {
         const double tri = 1.0 - std::abs (2.0 * ctl.phase - 1.0);
         // Static zero-Rate reference is outside the public parameter range.
         const double e = safeRate > 0.0 ? extent : 0.0;
         const double tl = e * tri, tr = e * (1.0 - tri);
-        ctl.stateL = logicPole * ctl.stateL + logicAlpha * tl;
-        ctl.stateR = logicPole * ctl.stateR + logicAlpha * tr;
+        ctl.stateL = chorusPole * ctl.stateL + chorusAlpha * tl;
+        ctl.stateR = chorusPole * ctl.stateR + chorusAlpha * tr;
         ctl.readL += std::max (-0.5, std::min (0.5, ctl.stateL - ctl.readL));
         ctl.readR += std::max (-0.5, std::min (0.5, ctl.stateR - ctl.readR));
         ctl.phase += phaseStep;
@@ -150,20 +150,20 @@ void ChorusEngine::processLogicResearch (float* left, float* right, int numSampl
         currentDepth += smooth * (oldDepthTarget - currentDepth);
         bufL[(size_t) writeL] = left[n];
         bufR[(size_t) writeR] = right[n];
-        const float nowL = readCubic (bufL, writeL, 0, logicBase + logic.readL);
-        const float nowR = readCubic (bufR, writeR, 0, logicBase + logic.readR);
+        const float nowL = readCubic (bufL, writeL, 0, chorusBase + chorusControl.readL);
+        const float nowR = readCubic (bufR, writeR, 0, chorusBase + chorusControl.readR);
 
-        tick (logic); // the authoritative timeline advances exactly once
-        auto forecast = logic;
-        for (int j = 1; j < logicFactor; ++j)
+        tick (chorusControl); // the authoritative timeline advances exactly once
+        auto forecast = chorusControl;
+        for (int j = 1; j < chorusFactor; ++j)
             tick (forecast); // bounded local prediction; never commits state
-        const float nextL = readCubic (bufL, writeL, logicFactor, logicBase + forecast.readL);
-        const float nextR = readCubic (bufR, writeR, logicFactor, logicBase + forecast.readR);
-        const float wetL = 0.125f * logicWetL[(size_t) logicWetIndex] + 0.75f * nowL + 0.125f * nextL;
-        const float wetR = 0.125f * logicWetR[(size_t) logicWetIndex] + 0.75f * nowR + 0.125f * nextR;
-        logicWetL[(size_t) logicWetIndex] = nowL;
-        logicWetR[(size_t) logicWetIndex] = nowR;
-        if (++logicWetIndex >= logicFactor) logicWetIndex = 0;
+        const float nextL = readCubic (bufL, writeL, chorusFactor, chorusBase + forecast.readL);
+        const float nextR = readCubic (bufR, writeR, chorusFactor, chorusBase + forecast.readR);
+        const float wetL = 0.125f * chorusWetL[(size_t) chorusWetIndex] + 0.75f * nowL + 0.125f * nextL;
+        const float wetR = 0.125f * chorusWetR[(size_t) chorusWetIndex] + 0.75f * nowR + 0.125f * nextR;
+        chorusWetL[(size_t) chorusWetIndex] = nowL;
+        chorusWetR[(size_t) chorusWetIndex] = nowR;
+        if (++chorusWetIndex >= chorusFactor) chorusWetIndex = 0;
         if (! parked)
         {
             left[n] = left[n] * (1.0f - currentWet) + wetL * currentWet;
@@ -180,17 +180,14 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
 {
     if (voice == Voice::Chorus)
     {
-        processLogicResearch (left, right, numSamples);
+        processConventionalChorus (left, right, numSamples);
         return;
     }
 
-    // The original shared implementation below is retained byte-for-byte in
-    // its Dimensional math; conventional Chorus has already returned above.
-    const bool isDim = (voice == Voice::Dimensional);
-
-    const float baseMs   = isDim ? dimBaseMs  : 8.0f;
-    const float depthMs  = isDim ? dimDepthMs : (1.0f + depth * 5.0f);
-    const float rate     = isDim ? dimRateHz  : rateHz;
+    // Conventional Chorus has returned above; the remaining path is Dimensional.
+    const float baseMs = dimBaseMs;
+    const float depthMs = dimDepthMs;
+    const float rate = dimRateHz;
 
     const float baseSamps      = baseMs  * 0.001f * (float) workingRate;
     const float depthSampsTarget = depthMs * 0.001f * (float) workingRate;
@@ -323,32 +320,17 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
         const float sinL = (float) lfoS;   // sin at the left LFO phase
         const float sinR = (float) lfoC;   // == sin at phase + 0.25 (right, 90 degrees for width)
 
-        float outL, outR;
+        // Two anti-phase taps per channel -> pitch modulation cancels.
+        const float dL1 = baseSamps + depthSamps * sinL;
+        const float dL2 = baseSamps - depthSamps * sinL;
+        const float dR1 = baseSamps + depthSamps * sinR;
+        const float dR2 = baseSamps - depthSamps * sinR;
 
-        if (isDim)
-        {
-            // Two anti-phase taps per channel -> pitch modulation cancels.
-            const float dL1 = baseSamps + depthSamps * sinL;
-            const float dL2 = baseSamps - depthSamps * sinL;
-            const float dR1 = baseSamps + depthSamps * sinR;
-            const float dR2 = baseSamps - depthSamps * sinR;
+        const float wetL = 0.5f * (readFrac (bufL, writeL, dL1) + readFrac (bufL, writeL, dL2));
+        const float wetR = 0.5f * (readFrac (bufR, writeR, dR1) + readFrac (bufR, writeR, dR2));
 
-            const float wetL = 0.5f * (readFrac (bufL, writeL, dL1) + readFrac (bufL, writeL, dL2));
-            const float wetR = 0.5f * (readFrac (bufR, writeR, dR1) + readFrac (bufR, writeR, dR2));
-
-            outL = left[n]  + wet * (wetL - left[n]);
-            outR = right[n] + wet * (wetR - right[n]);
-        }
-        else
-        {
-            // Chorus: single modulated tap, L/R LFOs 90 degrees apart for width.
-            const float dL = baseSamps + depthSamps * sinL;
-            const float dR = baseSamps + depthSamps * sinR;
-            const float wetL = readFrac (bufL, writeL, dL);
-            const float wetR = readFrac (bufR, writeR, dR);
-            outL = left[n]  * (1.0f - wet) + wetL * wet;
-            outR = right[n] * (1.0f - wet) + wetR * wet;
-        }
+        const float outL = left[n]  + wet * (wetL - left[n]);
+        const float outR = right[n] + wet * (wetR - right[n]);
 
         left[n]  = outL;
         right[n] = outR;
