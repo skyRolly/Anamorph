@@ -1,0 +1,101 @@
+# Candidate topology for human review — not implemented
+
+This is a concrete, **at-risk research control** to make the Phase IV review
+actionable. It is not an acceptable production solution, an implemented
+algorithm, or an approval to change the plugin. It deliberately retains the
+known stereo-side interference risk documented in the
+[Phase IV worklog](../CHORUS_PHASE_IV_INVESTIGATION.md#frequency-dependent-ms-promising-proxy-and-a-failure-case).
+It may be rejected or revised by the reviewer. No candidate is installed
+before the [governance and architecture decisions](PROPOSED_POLICY_TEXT.md)
+are effective and its required pre-install checks pass.
+
+## Source and comparison scope
+
+Use existing 8 ms candidate commit `4f1b15cd683561e8a76e58191abe8a46c080441e`,
+the existing oscillator, 90° sinusoidal relationship, Amount smoother,
+Rate mapping and linear delay interpolation. Compare:
+
+1. **REF8:** unchanged 8 ms source, including ±(1+5 Depth) ms excursion.
+2. **SHORT4:** 4 ms centre with `excursionMs = 0.3 + 1.7*Depth`, 2–6 ms
+   range at maximum Depth. These values are seeds, not approved constants.
+3. **SIDE8-200:** unchanged 8 ms delay mapping plus the Side prototype below.
+4. **SIDE4-200:** exactly the same Side prototype with SHORT4's mapping.
+
+The output law of SIDE8/4 changes the meaning of Amount and sound of saved
+sessions; the SHORT mapping changes Depth semantics. They use unchanged IDs,
+default values, plugin identity, serialization and host-reported latency.
+The 200 Hz cutoff and gain 1.0 are **experimental seeds**. The Phase IV
+screen includes a half-gain control; it is not preselected because its
+measured Side/Mid proxy is substantially smaller. No 45° or 180° phase-only
+variant, Depth-dependent centre, clock fix or Dimensional voicing is included.
+
+## SIDE8/4-200 signal proposal
+
+For conventional Chorus only, at the current Chorus working sample rate:
+
+```text
+M = (L + R)/2                     S = (L − R)/2
+dL = centre + excursion·sin(φ)    dR = centre + excursion·cos(φ)
+q = (read(M,dL) − read(M,dR))/2
+zL = HP200_L(q)                   zR = HP200_R(q)
+outL = L + smoothedAmount·zL      outR = R − smoothedAmount·zR
+```
+
+`HP200_L` and `HP200_R` are first-order, identically configured high-pass
+filters with **independent channel states**, as requested for review. Their
+inputs and initial states are equal; under finite identical processing their
+outputs are expected to agree. If their state or arithmetic diverges, exact
+Mid preservation no longer follows. A correct implementation must explicitly
+test and design paired reset, finite-state recovery, rate-change and denormal
+handling; it must not assume mathematical equality survives all host paths.
+The retained offline model uses one Side-filter state, so it does **not**
+prove the behavior or cost of these two proposed states.
+
+With current separate `bufL` and `bufR`, each Mid read can be formed from
+`(readFrac(bufL,writeL,d) + readFrac(bufR,writeR,d))/2`. Two delays therefore
+require four interpolated reads per sample instead of the current conventional
+two, plus two filter-state updates. This is an estimate from source structure,
+not a measured CPU cost. Channel signs preserve an unchanged direct stereo
+input algebraically, but the added Side can cancel the input Side. The
+[counterexample](mechanism-controls.json) and Phase IV worst-phase/width
+results must be included in any safety and listening decision.
+
+## State and automation questions for the reviewed implementation
+
+- Continue writing both delay rings and advancing the existing phase/Depth
+  state at zero Amount. To keep the new filters warm, evaluate `q` and update
+  both filters even while the current zero-Amount branch would skip wet reads.
+  When that existing parked branch applies, leave audio samples exactly
+  unchanged, including its tiny-wet fixpoint case. The increased idle CPU cost
+  must be measured. No claim of bit identity follows from this pseudocode.
+- Extend `prepare` and `reset` for the new state without allocating in the
+  audio callback; keep `snapToTargets()` semantics and do not silently clear a
+  warm filter on a mere snap. The existing engine calls `chorus.reset()` during
+  algorithm transitions; prove that the added reset cannot change any of the
+  four Dimensional modes and that Chorus re-entry has no unacceptable click.
+- Coefficients must follow the working rate and be finite/stable for every
+  supported sample-rate/oversampling combination. Specify/test how state is
+  handled across a working-rate change; do not assume changing coefficients is
+  artifact-free. Preserve existing OS engagement, compensation and reported
+  latency. The reviewer must resolve this internal linear filter's relation
+  to Accepted ADR-0003 before implementation.
+- Preserve the existing Rate/Depth/Amount smoothers unless the reviewer
+  specifically approves a different control. Test simultaneous parameter
+  automation, all endpoint transitions, delay-read bounds and positive
+  source-time motion. The existing high-rate LFO clock issue remains separate.
+- Preserve NaN/Inf recovery and denormal handling in both new filter states.
+  No locks, blocking, I/O or new audio-thread allocation. Verify same-toolchain
+  output for Haas, Velvet and every Dimensional mode; compare latency and
+  state/preset/A-B compatibility without claiming audible backward compatibility.
+
+## Required evidence before owner installation
+
+Test every named build independently: source/commit/JUCE/toolchain hashes,
+appropriate DSP/state tests, real-time allocation and finite-state controls,
+reset/snap/algorithm/OS/automation transitions, delay and filter bounds,
+host-reported latency, stereo/mono 20–500 Hz and upper-band width, transient
+material, and platform-specific build validation. Define any remaining gates
+in the human review; do not weaken production checks or represent a missing
+check as passed. Produce identifiable same-identity archives with checksum,
+private access, sequential installation, disposable project copies and verified
+restoration of the prior binary. Human audition is separate from Level 5.

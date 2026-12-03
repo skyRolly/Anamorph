@@ -1,0 +1,32 @@
+{
+  "sample_rate": 48000,
+  "rate_hz": 0.5,
+  "phases": 16,
+  "depth": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "amount": [
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "designs": [
+    "fixed8",
+    "fixed4",
+    "fixed3",
+    "dynamic3",
+    "hp8-100",
+    "hp4-100",
+    "side8-hp100",
+    "side4-hp100"
+  ],
+  "rows": 2560,
+  "input": "dual-mono unit impulse",
+  "interpolation": "ideal time-varying linear impulse read",
+  "warning": "isolated analytical model, not hosted plugin or product oscillator; post-filter tail contributes to energy spread"
+}

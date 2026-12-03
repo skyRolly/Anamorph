@@ -2,7 +2,7 @@
 
 This directory contains nonshipping research evidence. See the
 [execution record](../CHORUS_LRV2_G50_EXPERIMENT.md), Accepted research-only
-[ADR-0079](../../docs/architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
+[ADR-0079](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
 and the [earlier V1/V2 analysis](../LOGIC_CHORUS_V1_V2_INVESTIGATION.md).
 None confers permission to install an artifact before every mandatory gate
 passes, or production/Level 5 acceptance.

@@ -1,0 +1,16 @@
+{
+  "control-90": {
+    "median_cpu_ms": 8.8800785,
+    "p90_cpu_ms": 9.7138342
+  },
+  "phase-45": {
+    "median_cpu_ms": 9.0231715,
+    "p90_cpu_ms": 12.923688200000006
+  },
+  "phase-180": {
+    "median_cpu_ms": 8.923858,
+    "p90_cpu_ms": 9.7413236
+  },
+  "process_maxrss_kib_all_plugins": 116116,
+  "limitations": "One Linux shared host, includes Python/Pedalboard buffers and three loaded plugin instances; maxrss is process-wide, not plugin memory. Not real-time safety or platform performance acceptance."
+}

@@ -1,0 +1,13 @@
+{
+  "sample_rate": 48000,
+  "block": 128,
+  "rate": 0.5,
+  "window": "last 4 s of 5 s; two LFO cycles",
+  "host": "Pedalboard 0.9.22",
+  "bundles": {
+    "14": "d19ef8ced3cfbdfc2b5dcca9deac5f884de1ce18fe46a5a46129e2ee95b2cf45",
+    "9": "eecdaa45c87d5982a6ba904a86c29350a35fec29953ee957a4f82502342b0687",
+    "8": "e0452b7571a84cfc154d035a43f14f7a578ca51aa9d8a3ccbe69e938ecbccdcc"
+  },
+  "elapsed_seconds": 34.78438528999686
+}

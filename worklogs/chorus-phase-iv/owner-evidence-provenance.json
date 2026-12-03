@@ -1,0 +1,8 @@
+{
+  "key_sha256": "61de3d8d9577cc7e2e6ba3d2c808a9f9dbbfb36c9ccda0107c12be3291c0a626",
+  "diagnostic_zip_sha256": "bf0b0174960c9b137c42124eb2adfadbce9f3e358335aa9a7d0297b9f063caec",
+  "sample_rate": 48000,
+  "source": "original-level WAVs; hybrid actual full-wet 8 ms VST3 plus external filter",
+  "window": "0.2\u20130.9 seconds within each note, end exclusive",
+  "note": "one listener; ambiguous responses not converted to wins; not Level 5"
+}

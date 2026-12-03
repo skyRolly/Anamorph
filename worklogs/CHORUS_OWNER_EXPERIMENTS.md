@@ -17,7 +17,7 @@
 **Classification:** nonshipping research. Production Chorus remains 14 ms;
 ADR-0077 is Proposed, and Level 5 and production compatibility remain pending.
 The owner reviewed and authorized the bounded workflow and the one-state Side
-amendment in [ADR-0078](../docs/architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md).
+amendment in [ADR-0078](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md).
 No additional independent reviewer is implied. Governance is isolated in
 `research/chorus-experiment-governance` at
 `a49994f3` (the original approval plus the owner-authorized public-hosting amendment). Its research-only integration

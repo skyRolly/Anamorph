@@ -264,7 +264,7 @@ remain unverified for the owner's current version.
 
 ## Candidate implementation boundary and test plan
 
-The controlled-research rule in [ADR-0078](../docs/architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+The controlled-research rule in [ADR-0078](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
 expressly limits accepted scope to REF8, SHORT4, SIDE8-200 and SIDE4-200 and
 excludes Logic emulation. The present owner request authorizes offline system
 identification and instructions, **not** a new plugin topology. Once the

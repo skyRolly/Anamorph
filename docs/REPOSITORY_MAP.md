@@ -413,3 +413,10 @@ The [0.10.2 second DSP audit archive](../worklogs/dsp-numerical-audit-0102/READM
 - `docs/architecture/design-decisions/ADR-0075-mix-zero-recovery-ownership.md` — Proposed N2-05 detection and recovery ownership; no production policy accepted.
 
 - `tests/n2_conditioned_history_tests.h`, `worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md` — N2-04 self-heal history regression and scoped evidence.
+
+## Chorus research evidence
+
+[Owner selection and split record](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
+indexes the preserved Phase I–IV reports, measurement tables, source scripts,
+Logic-reference models and experimental execution evidence. Research evidence
+is distinct from production behavior and its required architecture decision.

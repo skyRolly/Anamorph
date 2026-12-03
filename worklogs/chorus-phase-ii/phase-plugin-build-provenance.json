@@ -1,0 +1,23 @@
+{
+  "kind": "Experimental nonshipping Linux VST3 phase-only controls",
+  "source_reference": "4f1b15cd683561e8a76e58191abe8a46c080441e",
+  "control_build_source": "17ca090ef84e8a8fa7631fd4c306fd1d9d2441b9 (source and CMake match final 8 ms head)",
+  "juce": "654bdbc7a9db0dae90849b44abe91f339e9f0768",
+  "compiler": "Ubuntu clang 22.1.8",
+  "image": "rolly-linux-dev:ubuntu24.04-clang22, sha256:a160ef99fd80eb50a0ea0ac01ae54f92abf3b83ea98d040da610b366acb36932",
+  "configuration": "Release, ISA baseline, JUCE pinned; 48k/OS-off hosted control tests only",
+  "variants": {
+    "control-90": {
+      "source_sha256": "d4bd63ea842c273eb8ef6d17da7538a18cf1e2ece33a4b21b1b9fab7ae9a9d7e",
+      "binary_sha256": "ae5b8287beee48db219232bf1cbafefe77f5a263fb76c7ce6866a4ea213a2ea0"
+    },
+    "phase-45": {
+      "source_sha256": "3e0f971088bd10b289382be94b9971fdfd22f336534f90a75f29ea6ab45612a0",
+      "binary_sha256": "17312e2e226dee4a9253bb01b44952e2d8d9fa75686299989e154038636cd526"
+    },
+    "phase-180": {
+      "source_sha256": "8227cdd779999eb248e3d2edcab19faeac6b35c18c053e6fd1dc77424bec7a6a",
+      "binary_sha256": "3fd9b8a0f9ba2be4da9e328653b2d9fc2af2cd3ccafbbc13d0e6e1a1e38315c9"
+    }
+  }
+}

@@ -3,3 +3,10 @@
 # test 25 pins both files by content hash, so no checkout may convert them.
 tests/fixtures/field_capture_0_9_5.session -text
 tests/fixtures/field_capture_0_9_5.session.manifest -text
+
+# Preserve byte-exact recovered Chorus research tables, snapshots and hashes.
+worklogs/chorus-phase-ii/** -text
+worklogs/chorus-phase-iii/** -text
+worklogs/chorus-phase-iv/** -text
+worklogs/chorus-split/** -text
+worklogs/logic-lrv2-g50/post-validation/** -text

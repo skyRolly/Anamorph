@@ -1,0 +1,10 @@
+trial,answer,centre_ms,classification,source,amount,depth,rate_hz
+1,A,8,8 ms preferred,percussion,0.5,0.5,0.5
+2,B or equal,8,8 ms or equal,keys-pluck,0.5,0.5,0.5
+3,A,8,8 ms preferred,voice-like,0.5,0.5,0.5
+4,A,8,8 ms preferred,stereo-pad,0.5,0.5,0.5
+5,B,8,8 ms preferred,stereo-ensemble,0.5,0.5,0.5
+6,A,8,8 ms preferred,percussion,0.25,0.5,0.5
+7,A,8,8 ms preferred,percussion,0.75,0.5,0.5
+8,B or equal,9,9 ms or equal,keys-pluck,0.5,1.0,0.5
+9,A or equal,9,9 ms or equal,stereo-pad,0.5,1.0,0.5

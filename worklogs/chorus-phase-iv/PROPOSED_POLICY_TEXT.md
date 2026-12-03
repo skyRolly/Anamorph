@@ -2,7 +2,7 @@
 
 # Proposed policy text — not in force
 
-This is review text for [Proposed ADR-0078](../../docs/architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md).
+This is review text for [Proposed ADR-0078](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md).
 It is **not** an amendment, approval, experiment permit or an exception to the
 current rules. No binding policy has been edited. The owner or an authorized
 DSP/audio reviewer must explicitly approve or revise the changes and the

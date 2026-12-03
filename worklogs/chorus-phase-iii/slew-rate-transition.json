@@ -1,0 +1,22 @@
+{
+  "host_rate": 48000,
+  "oversampling_sequence": [
+    1,
+    2,
+    4,
+    8,
+    4,
+    2,
+    1
+  ],
+  "duration_per_section": 0.12,
+  "samples": 126720,
+  "cap": 0.04,
+  "max_abs_slope": 0.04000000000000625,
+  "minimum_source_derivative": 0.9599999999999937,
+  "minimum_delay_ms": 3.0,
+  "maximum_delay_ms": 9.817499247206126,
+  "max_target_tracking_error_ms": 9.744329360156708,
+  "python_cpp_max_difference_ms": 0.0,
+  "scope": "Offline variable clock control sequence; no actual oversampling filters, crossfade, ring-resampling or host latency are modeled."
+}

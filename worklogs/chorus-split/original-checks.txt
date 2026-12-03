@@ -1,0 +1,42 @@
+docs	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444317449
+fuzz	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444316993
+linux	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444398040
+linux-lto-tests	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444316789
+macos	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444316828
+macos-crossslice	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444316590
+macos-intel	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444317730
+macos-review-coinstallation	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444545213
+macos-review-coinstallation	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444317013
+macos-review-selections	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444661209
+macos-review-selections	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444393018
+merge-check	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444545088
+native-evidence-smoke	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444430330
+realtime	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444425055
+sanitizers	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444317060
+source-lint	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444316298
+tsan	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444400863
+windows	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444316526
+dependency-review	pass	10s	https://github.com/skyRolly/Anamorph/actions/runs/47159943391/job/144444311605
+CodeQL	pass	3s	https://github.com/skyRolly/Anamorph/runs/144444682847
+PREfast	pass	9s	https://github.com/skyRolly/Anamorph/runs/144455499279
+Analyze	pass	16m15s	https://github.com/skyRolly/Anamorph/actions/runs/47159943427/job/144444327925
+windows-avx2-ab	skipping	0	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444316523
+Analyze (c-cpp)	pass	28m58s	https://github.com/skyRolly/Anamorph/actions/runs/47159943421/job/144444311653
+Analyze (actions)	pass	41s	https://github.com/skyRolly/Anamorph/actions/runs/47159943421/job/144444312167
+docs	pass	20s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444542592
+fuzz	pass	4m0s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444542827
+linux	pass	17m3s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444542909
+linux-lto-tests	pass	8m18s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444543031
+macos	pass	42m11s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444542932
+macos-crossslice	pass	3m51s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444542849
+macos-intel	pass	29m19s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444543111
+merge-check	pass	5m49s	https://github.com/skyRolly/Anamorph/actions/runs/47159943578/job/144444313887
+native-evidence-smoke (macos-latest)	pass	3m6s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444543078
+native-evidence-smoke (ubuntu-latest)	pass	5m45s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444543075
+native-evidence-smoke (windows-latest)	pass	10m47s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444542969
+realtime	pass	1m50s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444543060
+sanitizers	pass	31m8s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444542698
+source-lint	pass	5m33s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444542200
+tsan	pass	12m40s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444543342
+windows	pass	18m19s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444542774
+windows-avx2-ab	pass	5m42s	https://github.com/skyRolly/Anamorph/actions/runs/47159928536/job/144444543036

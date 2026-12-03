@@ -1,0 +1,7 @@
+{
+  "fs": 48000,
+  "rate_hz": 0.5,
+  "amount": 0.5,
+  "pairs": "8ms depth .03 vs 4ms depth .5, 8ms depth .1 vs 3ms depth 1",
+  "note": "Equal physical delay excursion and Rate imply equal nominal sinusoidal pitch trajectory; Side/Mid, perceived modulation and width are not guaranteed matched. Offline model only."
+}

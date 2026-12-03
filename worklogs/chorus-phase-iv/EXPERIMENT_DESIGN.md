@@ -4,7 +4,7 @@
 validation and owner audition remain separate. The historical Phase IV proposal
 with two filter states is preserved in `EXPERIMENT_DESIGN_PHASE_IV_HISTORY.txt`;
 the owner expressly replaced that proposal with the single-state design below.
-[Accepted ADR-0078](../../docs/architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+[Accepted ADR-0078](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
 records the bounded research decision. It does not approve production use.
 
 ## Named configurations

@@ -1,0 +1,14 @@
+{
+  "triangle": {
+    "origin_samples": 999.8559075714843,
+    "excursion_scale_samples": 999.980755393526,
+    "train_rms_samples": 0.008031504416973438,
+    "heldout_l09_rms_samples": 5.418845034489719
+  },
+  "sine": {
+    "origin_samples": 3582.2496777755146,
+    "excursion_scale_samples": 995.7619890711973,
+    "train_rms_samples": 8.423022649327416,
+    "heldout_l09_rms_samples": 308.4009993528101
+  }
+}

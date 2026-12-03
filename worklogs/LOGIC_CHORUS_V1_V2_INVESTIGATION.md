@@ -4,7 +4,7 @@
 plugin code, build, production change, compatibility exception, merge, release
 or Level 5 acceptance follows. ADR-0077 remains Proposed; ADR-0078's Accepted
 scope does not cover this topology. [Candidate review packet](logic-reference-v2/CANDIDATE_REVIEW.md)
-and [Proposed ADR-0079](../docs/architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md).
+and [Proposed ADR-0079](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md).
 
 ## Decision summary
 

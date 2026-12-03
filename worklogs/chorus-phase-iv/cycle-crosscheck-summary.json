@@ -1,0 +1,51 @@
+{
+  "cases": 384,
+  "worst": {
+    "left_rms_db": {
+      "abs_difference_db": 0.004623405778200862,
+      "design": "hp4-100",
+      "input": "mono",
+      "amount": "1.0",
+      "depth": "0.0",
+      "rate_hz": "5.0",
+      "frequency_hz": "200"
+    },
+    "right_rms_db": {
+      "abs_difference_db": 0.0046234057782834626,
+      "design": "hp4-100",
+      "input": "stereo",
+      "amount": "1.0",
+      "depth": "0.0",
+      "rate_hz": "5.0",
+      "frequency_hz": "200"
+    },
+    "stereo_power_db": {
+      "abs_difference_db": 0.004623405778229284,
+      "design": "hp4-100",
+      "input": "stereo",
+      "amount": "1.0",
+      "depth": "0.0",
+      "rate_hz": "5.0",
+      "frequency_hz": "200"
+    },
+    "mono_db": {
+      "abs_difference_db": 0.005034556186837236,
+      "design": "hp4-100",
+      "input": "mono",
+      "amount": "1.0",
+      "depth": "0.0",
+      "rate_hz": "5.0",
+      "frequency_hz": "200"
+    },
+    "side_mid_db": {
+      "abs_difference_db": 0.003940989320915911,
+      "design": "hp8-100",
+      "input": "mono",
+      "amount": "0.5",
+      "depth": "0.0",
+      "rate_hz": "0.5",
+      "frequency_hz": "200"
+    }
+  },
+  "scope": "12 kHz vs 48 kHz offline continuous-tone models only; no plugin, interpolation, oversampling, or automation."
+}

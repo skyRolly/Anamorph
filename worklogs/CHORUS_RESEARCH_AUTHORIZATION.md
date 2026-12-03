@@ -1,7 +1,7 @@
 # Owner authorization — controlled Chorus experiments
 
 **Status:** The owner has reviewed and approved the narrowly scoped,
-nonshipping research decision in [ADR-0078](../docs/architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md).
+nonshipping research decision in [ADR-0078](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md).
 This is not an independent second-human review, production compatibility or
 release approval. The approval is effective in this isolated research worktree;
 no merge into main is authorized. ADR-0077 remains Proposed.

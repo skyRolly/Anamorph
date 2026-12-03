@@ -1,0 +1,36 @@
+{
+  "sample_rate": 48000,
+  "warmup_s": 1,
+  "rate_hz": [
+    0.5,
+    5.0
+  ],
+  "amount": [
+    0.5,
+    1.0
+  ],
+  "depth": [
+    0.0,
+    0.5
+  ],
+  "frequency_hz": [
+    60,
+    100,
+    150,
+    200
+  ],
+  "designs": [
+    "fixed8",
+    "hp8-100",
+    "side8-hp100",
+    "fixed4",
+    "hp4-100",
+    "side4-hp100"
+  ],
+  "rows": 384,
+  "periods_per_case": 1,
+  "filter": "first/second-order Butterworth at working model rate",
+  "clock": "ideal double sinusoid, not Anamorph block clock",
+  "amplitude_modulation": "complex-envelope proxy; may not equal analytic envelope when high-rate sidebands cross DC",
+  "warning": "Real parts yield time-domain RMS for ideal band-unlimited delayed sines. No interpolation, discrete delay line, automation, host, oversampling or plugin modeled."
+}

@@ -1,0 +1,161 @@
+{
+  "host": "Pedalboard 0.9.22",
+  "fs": 48000,
+  "block": 128,
+  "control_source": "4f1b15cd683561e8a76e58191abe8a46c080441e",
+  "phase": {
+    "max_45_left_vs_control_ms": 1.0172526042850905e-05,
+    "max_180_left_vs_control_ms": 1.0172526042850905e-05,
+    "max_180_sum_error_ms": 2.0345052082149095e-05,
+    "max_45_formula_error_ms": 2.5140334202866654e-05,
+    "max_180_right_change_ms": 4.949747721354167
+  },
+  "latency_os_off_samples": {
+    "control-90": 0,
+    "phase-45": 0,
+    "phase-180": 0
+  },
+  "unaffected_controls": {
+    "Haas-None-ms0.0-A0.25": {
+      "control-90": "7a7e4115ace7bcf6c181f0225e9852cd85fc413e548d83424bdd3958e259eade",
+      "phase-45": "7a7e4115ace7bcf6c181f0225e9852cd85fc413e548d83424bdd3958e259eade",
+      "phase-180": "7a7e4115ace7bcf6c181f0225e9852cd85fc413e548d83424bdd3958e259eade"
+    },
+    "Haas-None-ms0.0-A0.75": {
+      "control-90": "56d6029381fb2c12f8e2c22935a21144ded7a7d0356567060ca154e41b283b8e",
+      "phase-45": "56d6029381fb2c12f8e2c22935a21144ded7a7d0356567060ca154e41b283b8e",
+      "phase-180": "56d6029381fb2c12f8e2c22935a21144ded7a7d0356567060ca154e41b283b8e"
+    },
+    "Haas-None-ms1.0-A0.25": {
+      "control-90": "30de58940b3ae968c37789681ef15f233663a8a45cb32f04b1c0c147faa8d8a0",
+      "phase-45": "30de58940b3ae968c37789681ef15f233663a8a45cb32f04b1c0c147faa8d8a0",
+      "phase-180": "30de58940b3ae968c37789681ef15f233663a8a45cb32f04b1c0c147faa8d8a0"
+    },
+    "Haas-None-ms1.0-A0.75": {
+      "control-90": "43988751739efcb37eb9e055165a8242ab55a93e6c6610717819fdc543f86c83",
+      "phase-45": "43988751739efcb37eb9e055165a8242ab55a93e6c6610717819fdc543f86c83",
+      "phase-180": "43988751739efcb37eb9e055165a8242ab55a93e6c6610717819fdc543f86c83"
+    },
+    "Velvet Noise-None-ms0.0-A0.25": {
+      "control-90": "73a13465d2247aa42bbe8278aba524e15e714b4d353d7f45e6d106ea96ad71f5",
+      "phase-45": "73a13465d2247aa42bbe8278aba524e15e714b4d353d7f45e6d106ea96ad71f5",
+      "phase-180": "73a13465d2247aa42bbe8278aba524e15e714b4d353d7f45e6d106ea96ad71f5"
+    },
+    "Velvet Noise-None-ms0.0-A0.75": {
+      "control-90": "83d7147aa386e7ccf98286ac83f315e43d113816e078b7a9855643fca260776f",
+      "phase-45": "83d7147aa386e7ccf98286ac83f315e43d113816e078b7a9855643fca260776f",
+      "phase-180": "83d7147aa386e7ccf98286ac83f315e43d113816e078b7a9855643fca260776f"
+    },
+    "Velvet Noise-None-ms1.0-A0.25": {
+      "control-90": "c2286b049eefb1205f707b1ab53154b70d1c7bb3e1959fe1341eedb03d3e96b6",
+      "phase-45": "c2286b049eefb1205f707b1ab53154b70d1c7bb3e1959fe1341eedb03d3e96b6",
+      "phase-180": "c2286b049eefb1205f707b1ab53154b70d1c7bb3e1959fe1341eedb03d3e96b6"
+    },
+    "Velvet Noise-None-ms1.0-A0.75": {
+      "control-90": "f6ab601dd5eeed614bc24c6d561c5636046e4294a836b2c13ded5a0e46ac579a",
+      "phase-45": "f6ab601dd5eeed614bc24c6d561c5636046e4294a836b2c13ded5a0e46ac579a",
+      "phase-180": "f6ab601dd5eeed614bc24c6d561c5636046e4294a836b2c13ded5a0e46ac579a"
+    },
+    "Dimensional-Subtle-ms0.0-A0.25": {
+      "control-90": "6325a5c08a37959af9a7594de304fb2169ac1ad0ee5b98ea7126a114579e73d0",
+      "phase-45": "6325a5c08a37959af9a7594de304fb2169ac1ad0ee5b98ea7126a114579e73d0",
+      "phase-180": "6325a5c08a37959af9a7594de304fb2169ac1ad0ee5b98ea7126a114579e73d0"
+    },
+    "Dimensional-Subtle-ms0.0-A0.75": {
+      "control-90": "f205ad1eab1701c461310f94a2b3b28c5a45c598645f4d201a65b9187972c889",
+      "phase-45": "f205ad1eab1701c461310f94a2b3b28c5a45c598645f4d201a65b9187972c889",
+      "phase-180": "f205ad1eab1701c461310f94a2b3b28c5a45c598645f4d201a65b9187972c889"
+    },
+    "Dimensional-Subtle-ms1.0-A0.25": {
+      "control-90": "4deb442094e3bc70834b020feef0405fc76a376bd53159ea62c4d636fbd0966e",
+      "phase-45": "4deb442094e3bc70834b020feef0405fc76a376bd53159ea62c4d636fbd0966e",
+      "phase-180": "4deb442094e3bc70834b020feef0405fc76a376bd53159ea62c4d636fbd0966e"
+    },
+    "Dimensional-Subtle-ms1.0-A0.75": {
+      "control-90": "336be9cfa839a6155db804dba6de4ffe9b06f10301d9fdc25f286142e38c1ebe",
+      "phase-45": "336be9cfa839a6155db804dba6de4ffe9b06f10301d9fdc25f286142e38c1ebe",
+      "phase-180": "336be9cfa839a6155db804dba6de4ffe9b06f10301d9fdc25f286142e38c1ebe"
+    },
+    "Dimensional-Classic-ms0.0-A0.25": {
+      "control-90": "c4284390dc99ec632e2dd5cabef83ebf29d7fd58294e5fc0c92e15f45a54bcbb",
+      "phase-45": "c4284390dc99ec632e2dd5cabef83ebf29d7fd58294e5fc0c92e15f45a54bcbb",
+      "phase-180": "c4284390dc99ec632e2dd5cabef83ebf29d7fd58294e5fc0c92e15f45a54bcbb"
+    },
+    "Dimensional-Classic-ms0.0-A0.75": {
+      "control-90": "e3e2fe5fe2932abd68e96da9225662184866bd3a47dafd97d285ccd14c9e0893",
+      "phase-45": "e3e2fe5fe2932abd68e96da9225662184866bd3a47dafd97d285ccd14c9e0893",
+      "phase-180": "e3e2fe5fe2932abd68e96da9225662184866bd3a47dafd97d285ccd14c9e0893"
+    },
+    "Dimensional-Classic-ms1.0-A0.25": {
+      "control-90": "927ccb924d588fd28bae064371231c294f69733719e23c72181c47e11d7fe651",
+      "phase-45": "927ccb924d588fd28bae064371231c294f69733719e23c72181c47e11d7fe651",
+      "phase-180": "927ccb924d588fd28bae064371231c294f69733719e23c72181c47e11d7fe651"
+    },
+    "Dimensional-Classic-ms1.0-A0.75": {
+      "control-90": "a3f6fcd9c26336f9fdf0062039504e674aa97124097d19e96299015eff12f319",
+      "phase-45": "a3f6fcd9c26336f9fdf0062039504e674aa97124097d19e96299015eff12f319",
+      "phase-180": "a3f6fcd9c26336f9fdf0062039504e674aa97124097d19e96299015eff12f319"
+    },
+    "Dimensional-Wide-ms0.0-A0.25": {
+      "control-90": "2b832b25e44a9fe56f8c2463a2c67f217ddeb94e174dff5d0976893611183250",
+      "phase-45": "2b832b25e44a9fe56f8c2463a2c67f217ddeb94e174dff5d0976893611183250",
+      "phase-180": "2b832b25e44a9fe56f8c2463a2c67f217ddeb94e174dff5d0976893611183250"
+    },
+    "Dimensional-Wide-ms0.0-A0.75": {
+      "control-90": "e3e5b2efc3b0e5c0eba44131c68152b0357b19da0896fc48828188aabd1a56c0",
+      "phase-45": "e3e5b2efc3b0e5c0eba44131c68152b0357b19da0896fc48828188aabd1a56c0",
+      "phase-180": "e3e5b2efc3b0e5c0eba44131c68152b0357b19da0896fc48828188aabd1a56c0"
+    },
+    "Dimensional-Wide-ms1.0-A0.25": {
+      "control-90": "0e1662f531c39c908bd3991de1fed2c7a00d85f0ee012f10dc598fcb13fc945f",
+      "phase-45": "0e1662f531c39c908bd3991de1fed2c7a00d85f0ee012f10dc598fcb13fc945f",
+      "phase-180": "0e1662f531c39c908bd3991de1fed2c7a00d85f0ee012f10dc598fcb13fc945f"
+    },
+    "Dimensional-Wide-ms1.0-A0.75": {
+      "control-90": "659f0f3878b782ea37405a9c53e6f8f263df38922b24361721549cec8f108542",
+      "phase-45": "659f0f3878b782ea37405a9c53e6f8f263df38922b24361721549cec8f108542",
+      "phase-180": "659f0f3878b782ea37405a9c53e6f8f263df38922b24361721549cec8f108542"
+    },
+    "Dimensional-Lush-ms0.0-A0.25": {
+      "control-90": "7bb704868683a1acd58437dccebc5d219688dd964ae7dc2c3c4e60257f04aa02",
+      "phase-45": "7bb704868683a1acd58437dccebc5d219688dd964ae7dc2c3c4e60257f04aa02",
+      "phase-180": "7bb704868683a1acd58437dccebc5d219688dd964ae7dc2c3c4e60257f04aa02"
+    },
+    "Dimensional-Lush-ms0.0-A0.75": {
+      "control-90": "e1f81f47a0263af1452454f81ceb1c4bf43b948c3b6352864e11f0c422603da4",
+      "phase-45": "e1f81f47a0263af1452454f81ceb1c4bf43b948c3b6352864e11f0c422603da4",
+      "phase-180": "e1f81f47a0263af1452454f81ceb1c4bf43b948c3b6352864e11f0c422603da4"
+    },
+    "Dimensional-Lush-ms1.0-A0.25": {
+      "control-90": "a9d5eb2eec1f119d6edf7840fae11443497392c202fb4b738f64faf2dd741753",
+      "phase-45": "a9d5eb2eec1f119d6edf7840fae11443497392c202fb4b738f64faf2dd741753",
+      "phase-180": "a9d5eb2eec1f119d6edf7840fae11443497392c202fb4b738f64faf2dd741753"
+    },
+    "Dimensional-Lush-ms1.0-A0.75": {
+      "control-90": "baef7643d7d0324bcde38cd17a5dae7895f76a854624ae65e7ac819592fc5fb0",
+      "phase-45": "baef7643d7d0324bcde38cd17a5dae7895f76a854624ae65e7ac819592fc5fb0",
+      "phase-180": "baef7643d7d0324bcde38cd17a5dae7895f76a854624ae65e7ac819592fc5fb0"
+    },
+    "amount-zero": {
+      "control-90": "22e55e3ee261034846a4a14c16cc0170e08d072662aa5dc791651b6bc32d609a",
+      "phase-45": "22e55e3ee261034846a4a14c16cc0170e08d072662aa5dc791651b6bc32d609a",
+      "phase-180": "22e55e3ee261034846a4a14c16cc0170e08d072662aa5dc791651b6bc32d609a"
+    },
+    "mix-zero": {
+      "control-90": "e9f24ffca825db3a8eee0bf049e627c92338dfda80940ee6c7c72db8969fc498",
+      "phase-45": "e9f24ffca825db3a8eee0bf049e627c92338dfda80940ee6c7c72db8969fc498",
+      "phase-180": "e9f24ffca825db3a8eee0bf049e627c92338dfda80940ee6c7c72db8969fc498"
+    },
+    "default": {
+      "control-90": "b04572346c2e0706792ee033626ee7b79a8e54ee09da0ea059f1fa584a19d647",
+      "phase-45": "b04572346c2e0706792ee033626ee7b79a8e54ee09da0ea059f1fa584a19d647",
+      "phase-180": "b04572346c2e0706792ee033626ee7b79a8e54ee09da0ea059f1fa584a19d647"
+    }
+  },
+  "binary_sha256": {
+    "control-90": "ae5b8287beee48db219232bf1cbafefe77f5a263fb76c7ce6866a4ea213a2ea0",
+    "phase-45": "17312e2e226dee4a9253bb01b44952e2d8d9fa75686299989e154038636cd526",
+    "phase-180": "3fd9b8a0f9ba2be4da9e328653b2d9fc2af2cd3ccafbbc13d0e6e1a1e38315c9"
+  },
+  "note": "Nonshipping scratch builds; no production source changes. No full regression or platform validation claimed."
+}

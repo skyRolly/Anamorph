@@ -7,7 +7,7 @@ using 14 ms as the immutable control. The earlier [9 ms selection and
 production hard stop](#owner-selection-and-implementation-checkpoint--2026-12-01-utc)
 remain part of the historical record. Final selection, production compatibility,
 Architecture Review and Level 5 listening are pending.
-[Proposed ADR-0077](../docs/architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+[Proposed ADR-0077](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
 
 The 8 ms experimental branch contains a one-line voicing retune and
 tap-trajectory regression coverage. The draft compares hosted captures against
@@ -34,7 +34,7 @@ Conventional Chorus in Anamorph is a technically legitimate stereo feedforward c
 
 **In the first audition, shift only the conventional nominal centre** from 14 ms to a short fixed voicing, with **9 ms as the first reference and 8 ms as the adjacent challenger**. Keep the existing Amount law, Depth excursion, Rate and quadrature for the comparison. This moves the replicas roughly 5–6 ms toward the direct sound while preserving their gain, nominal inter-channel delay difference and steady-state pitch trajectories. It changes comb locations and the sound of recalled sessions. The evidence warrants an owner-reviewed comparison. It leaves the final delay and any compatibility mechanism open.
 
-For the second comparison, audition wet-only spectral shaping if shortening leaves objectionable attack edges. Separately evaluate a bounded Rate-dependent excursion and automation treatment if high-Rate pitch instability is part of the product goal. Dynamic centre can help at shallow Depth, but naive 10 ms centre automation can stall or reverse the read head. Multi-voice, White Chorus, Mid-preserving routing and relative-time alignment carry larger trade-offs. [Evidence and replay](chorus-temporal-fusion/README.md) · [Proposed ADR-0077](../docs/architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+For the second comparison, audition wet-only spectral shaping if shortening leaves objectionable attack edges. Separately evaluate a bounded Rate-dependent excursion and automation treatment if high-Rate pitch instability is part of the product goal. Dynamic centre can help at shallow Depth, but naive 10 ms centre automation can stall or reverse the read head. Multi-voice, White Chorus, Mid-preserving routing and relative-time alignment carry larger trade-offs. [Evidence and replay](chorus-temporal-fusion/README.md) · [Proposed ADR-0077](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
 
 ## Reported problem, scope and baseline
 
@@ -347,7 +347,7 @@ Unresolved decisions for the owner include the neutral-reference audition materi
 
 The retained evidence distinguishes source behaviour (**Verified**), bounded historical and lab-to-production inferences (**Partially Verified**), and prospective perceptual or cross-platform estimates (**Unverified**). Mono→mono is **Not Supported** by the product bus contract. A real Logic Pro run, acoustic-room testing, native non-Linux host runs, protected cross-platform cost, and human Level 5 acceptance were outside measured evidence. The fresh baseline Linux Release DSP suite measured 5,778 checks and the state suite 16,556 checks, each with zero failures, including filesystem isolation controls. The investigation does not certify new shipping binaries. Full cross-platform CI, pluginval and Level 5 are eventual implementation acceptance requirements. [Build and validation record](chorus-temporal-fusion/validation.txt)
 
-The formal decision stops at [Proposed ADR-0077](../docs/architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md), pending owner review.
+The formal decision stops at [Proposed ADR-0077](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md), pending owner review.
 
 ## Owner selection and implementation checkpoint — 2026-12-01 UTC
 
@@ -360,7 +360,7 @@ centre-delay comparison. The intended one-line change is in
 documentation and evidence already present. The production source still uses
 14 ms. The separate Dimensional arm uses its own Mode constant, including
 14 ms in Mode 3. The intended edit would preserve that arm and the shared DSP
-implementation. [Current delay expression](../src/dsp/ChorusEngine.cpp) · [Owner decision](../docs/architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+implementation. [Current delay expression](../src/dsp/ChorusEngine.cpp) · [Owner decision](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
 
 | Depth | Existing 14 ms nominal tap range | Selected 9 ms nominal tap range |
 |---:|---:|---:|

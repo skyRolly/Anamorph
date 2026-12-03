@@ -1,0 +1,11 @@
+{
+  "current_files_sha256": {
+    "docs/policies/COMPATIBILITY_POLICY.md": "4683e8be9b9716253129933ab1bd3f08244076efe66d215006dd5694bd3a8238",
+    "docs/policies/ARCHITECTURE_REVIEW_GATE.md": "80a1a26523106361f237297f4cb94042b42c044d779f8ccaf69f164cb9a34e99",
+    "docs/policies/AI_AGENT_POLICY.md": "5dd8afa57b63bf89148c5e74c614540b959c966f47404e1a0fe586cacd407533",
+    "docs/policies/DSP_POLICY.md": "34fdfe3dc4e55d404d38c0ebf332ddc8d706669dc005ea6fd36310276ca8b78a",
+    "docs/architecture/design-decisions/ADR-0003-oversampling-strategy.md": "789a051b96a4cc75a953f1a592d40597ead15369e25af5e383e6c81737baafe3"
+  },
+  "scope": "Review-only patch generation; no live policy or Accepted ADR was modified.",
+  "optional": "ADR-0003/DSP Policy patch is relevant only if a reviewer finds and approves a bounded nonshipping deviation."
+}

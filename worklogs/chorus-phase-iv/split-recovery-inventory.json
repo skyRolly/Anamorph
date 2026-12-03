@@ -1,0 +1,876 @@
+{
+  "source_worktree_head": "99c92de3795babfdca0af67d80b9a22343de35bb",
+  "note": "Previously uncommitted investigation files copied without altering source; selected generated audio/plugin archives remain external and fingerprinted. Current hashes identify link-only edits; original hashes remain unchanged in this inventory.",
+  "copied": [
+    {
+      "path": "chorus-phase-ii/LITERATURE.md",
+      "bytes": 6617,
+      "sha256": "9725d1d2818d9060c99c40bc2a8048394e7c807474946fe05b1223f13fdae23d"
+    },
+    {
+      "path": "chorus-phase-ii/README.md",
+      "bytes": 10080,
+      "sha256": "b2b2677b88475c6cd9f4e5eec56428614c05270d0871d502fea8d1ac75a6e8f7"
+    },
+    {
+      "path": "chorus-phase-ii/RECORDING_MANIFEST.md",
+      "bytes": 960,
+      "sha256": "6a9abb14b2cae0a665caa9e33ff14e89e58a37493a780deb05dcec47bf8a2436"
+    },
+    {
+      "path": "chorus-phase-ii/Rec_B.zip",
+      "bytes": 70740,
+      "sha256": "912837eacf0ea011a58bd8b2a985d2221c7e81cbbe8db9a46d32e906553f06b6"
+    },
+    {
+      "path": "chorus-phase-ii/SHA256SUMS.txt",
+      "bytes": 6212,
+      "sha256": "418ac5ebda85a518eaa41f9a3c136a986e0bdb0b8366952ab90db8df9713c2ba"
+    },
+    {
+      "path": "chorus-phase-ii/analyze_logic.py",
+      "bytes": 6187,
+      "sha256": "049629c888c5d32c6059897980444cbb6591e165888ac6f55511c203f22b08f3"
+    },
+    {
+      "path": "chorus-phase-ii/automation.py",
+      "bytes": 1190,
+      "sha256": "ae0aa1245d54efaaf77f04fdd5780decbd6b881bf46f6ee0a915247c6e09b471"
+    },
+    {
+      "path": "chorus-phase-ii/build-180.log.gz",
+      "bytes": 2227,
+      "sha256": "949a1e9090b150c5e05dd9d8f0cab15e996aa7048262bf0880f8da464a7389e1"
+    },
+    {
+      "path": "chorus-phase-ii/build-45.log.gz",
+      "bytes": 530,
+      "sha256": "290f7c9c646ab0136edf6c3954497e58baa3d2ed8bf57474086f8d78f089c67d"
+    },
+    {
+      "path": "chorus-phase-ii/build_phase_plugins.sh",
+      "bytes": 2681,
+      "sha256": "dc63a91994703613d706e420d294a0e1de2fc20ca951d176b8eff870a43f7ce7"
+    },
+    {
+      "path": "chorus-phase-ii/configure.log.gz",
+      "bytes": 739,
+      "sha256": "a3d16d3ed76d5630adc200ddc1f1866c7af05a78d361de591450ebcbde2894f5"
+    },
+    {
+      "path": "chorus-phase-ii/decode_blind.py",
+      "bytes": 1002,
+      "sha256": "9e1416eb7d28a27c0e7b32533cb9aad42ddc82167000fbe392761f616b373e58"
+    },
+    {
+      "path": "chorus-phase-ii/filter_response.py",
+      "bytes": 1119,
+      "sha256": "31b7d73ab06ed13effd0bd1d9e537b0a17b3da76b1fb666b023e6594576e7e20"
+    },
+    {
+      "path": "chorus-phase-ii/fit_logic_waveforms.py",
+      "bytes": 2033,
+      "sha256": "2c2e4d09e9ac0c49c6e0fc40d28a69057d8429a243d6557eff1d3f7c90af4971"
+    },
+    {
+      "path": "chorus-phase-ii/frozen-filter-response.csv",
+      "bytes": 1986348,
+      "sha256": "12220346fa556b301fa7da23f03b027333c62e00610592a1edd521aeb9e2dec0"
+    },
+    {
+      "path": "chorus-phase-ii/gain-review.csv",
+      "bytes": 322,
+      "sha256": "a52b3572bc479882ea1b507ef5a86b26cd897c52eebdb80de104df5f4271b0d1"
+    },
+    {
+      "path": "chorus-phase-ii/gain_review.py",
+      "bytes": 972,
+      "sha256": "1910a6328e0a4d858147999a351bff8a55fd1fa838e12d8f8d22ac1f8ff55dac"
+    },
+    {
+      "path": "chorus-phase-ii/host-bass-provenance.json",
+      "bytes": 427,
+      "sha256": "067223521ca8e4424816946c4295ddd5bb0d3eaf2fc7d4a605535b9c6b85f717"
+    },
+    {
+      "path": "chorus-phase-ii/host-bass.csv",
+      "bytes": 123501,
+      "sha256": "aafeff2483a64125b023eb90cb90d9d96c6f5651bd0d2d0e1a91936e608e1e92"
+    },
+    {
+      "path": "chorus-phase-ii/host-filter-bass.csv",
+      "bytes": 258629,
+      "sha256": "a28a62b2b2661aafa46f23f22788634a9ebcfc5d769ead6c3e348aa63678714a"
+    },
+    {
+      "path": "chorus-phase-ii/host_bass.py",
+      "bytes": 3470,
+      "sha256": "69c8840dc904d3ceb819a337c5970e55053a68553fef2e4de8686b43f0d1a3e8"
+    },
+    {
+      "path": "chorus-phase-ii/host_filter.py",
+      "bytes": 1531,
+      "sha256": "44c30382779312d4b862fa550575fc1d806c54bf64e21cf749a5ddfc0fed234d"
+    },
+    {
+      "path": "chorus-phase-ii/interpolation_fit.py",
+      "bytes": 2533,
+      "sha256": "9ea28935e322374fc8839b029610bb693a2466c0f597d85603b0acd40645b8d0"
+    },
+    {
+      "path": "chorus-phase-ii/kernel-model-fits.csv",
+      "bytes": 16178,
+      "sha256": "9f66bfce47c23aed23f6b1bdd9d7166e1b44142b30c30d19167c83a965bd8300"
+    },
+    {
+      "path": "chorus-phase-ii/logic-SHA256SUMS.txt",
+      "bytes": 816,
+      "sha256": "391ba72b6df6abfd5c4f7a2003ddb28d817775a65ccbcfe401e36eb8719207d2"
+    },
+    {
+      "path": "chorus-phase-ii/logic-area.csv",
+      "bytes": 760,
+      "sha256": "dc100cdc9b453b0477f3ecf1be63921d54b7bf8ab50e9cd04cacc2ac891e6689"
+    },
+    {
+      "path": "chorus-phase-ii/logic-arrivals.csv",
+      "bytes": 38848,
+      "sha256": "f80db4fcd5ae2f99c0576fdf66caa4719e873338062f3d7c07191ab2e0881449"
+    },
+    {
+      "path": "chorus-phase-ii/logic-kernels.csv",
+      "bytes": 65750,
+      "sha256": "841b0579d836e1af9b1eca0a5e3bbf03d26ef4933585b910c8f4f3069fd7a9a6"
+    },
+    {
+      "path": "chorus-phase-ii/logic-sampled-impulse-spectrum.csv",
+      "bytes": 28886,
+      "sha256": "251a1e6d48027210754958d608dbb4cfd2bc785312c1267217888d4899fe9152"
+    },
+    {
+      "path": "chorus-phase-ii/logic-summary.json",
+      "bytes": 6966,
+      "sha256": "b2c5ce3b174863104d8ef60d5526e7eb93b434e2a24270bd00dd4ad9ac9a1069"
+    },
+    {
+      "path": "chorus-phase-ii/logic-waveform-fit.json",
+      "bytes": 412,
+      "sha256": "485c8fe22d2b00a0f86ba62784e08067a175ebbd9acc78fd5e42f81629b82764"
+    },
+    {
+      "path": "chorus-phase-ii/logic-waveform-models.csv",
+      "bytes": 2994,
+      "sha256": "c66ead531f68bb5ef33e9061f974ed2a4ed1517728513e57679fefb9d3f8c410"
+    },
+    {
+      "path": "chorus-phase-ii/logic_sampled_spectrum.py",
+      "bytes": 1195,
+      "sha256": "9ab1297b3bf60daa4249307455fcb9aadf1d5c5dac9b3f30e287791ab567010b"
+    },
+    {
+      "path": "chorus-phase-ii/logic_theory.py",
+      "bytes": 1098,
+      "sha256": "a9e0ecb0936d43b2d846bd00efa79a2bf0bc60b9e2a395ec9707c42981ffb8fc"
+    },
+    {
+      "path": "chorus-phase-ii/make_audition.py",
+      "bytes": 4249,
+      "sha256": "0c844b44fa4a9b9fcc9224a196dd69980eca956ec13cdce9e577287b09819687"
+    },
+    {
+      "path": "chorus-phase-ii/make_phase_audition.py",
+      "bytes": 3569,
+      "sha256": "8633dddd7e554fe481093ee1982958fa84c3fdd6bd28f8ada385af6e98288c86"
+    },
+    {
+      "path": "chorus-phase-ii/measure_phase_cost.py",
+      "bytes": 1852,
+      "sha256": "1e54cc24fa08be19aa23968ce95749fb8e0556f42610826702945060353cb880"
+    },
+    {
+      "path": "chorus-phase-ii/measure_phase_plugins.py",
+      "bytes": 5465,
+      "sha256": "bffd008c4d0c91aac81f191bf43e3f0132107f80c80ff05e2cc81c9b76189f5d"
+    },
+    {
+      "path": "chorus-phase-ii/original-blind-key.csv",
+      "bytes": 796,
+      "sha256": "5ccbc57481b76049d2f6f82726691e010df6a9401f32f161f8a8162997221a44"
+    },
+    {
+      "path": "chorus-phase-ii/owner-blind-decoded.csv",
+      "bytes": 503,
+      "sha256": "f63a52a8a103a3f145564f912dd3a746bcd0c7a982192c65219b8c86f07286be"
+    },
+    {
+      "path": "chorus-phase-ii/package_phase_builds.py",
+      "bytes": 3462,
+      "sha256": "2454ff40579502d1397996c4b171b5869a4b88be314edaf7bd5cea1a996dbe5a"
+    },
+    {
+      "path": "chorus-phase-ii/phase-ii-comparisons.png",
+      "bytes": 286372,
+      "sha256": "75cc0e6ef9111574045259f69a26a0bfa3bae7a9b2b1925e6e15d583c7c56fd1"
+    },
+    {
+      "path": "chorus-phase-ii/phase-plugin-bass.csv",
+      "bytes": 14432,
+      "sha256": "97ec5e62215ee9da9257b253afd02ed5b1cbfb1536b12cb158ab4da21c2ccff3"
+    },
+    {
+      "path": "chorus-phase-ii/phase-plugin-blind-key.csv",
+      "bytes": 955,
+      "sha256": "6b3bb139552eca96f35b8f05a8b6081b7ec9c5388846e4ff66ce6addf5ebbd2e"
+    },
+    {
+      "path": "chorus-phase-ii/phase-plugin-build-provenance.json",
+      "bytes": 1199,
+      "sha256": "a692f7fdd9546a5be097c024089ddeb7d470fdad80642183847fff4337f32fef"
+    },
+    {
+      "path": "chorus-phase-ii/phase-plugin-cost.csv",
+      "bytes": 1932,
+      "sha256": "0336ce39638c0d64fb3fbc51c6e51d2bd8189c9a847ee61613f67cfaddeb511a"
+    },
+    {
+      "path": "chorus-phase-ii/phase-plugin-cost.json",
+      "bytes": 514,
+      "sha256": "fdcb65a912b150aaf2fe4f71471ec9003161953698f5add9300f8ca70444c095"
+    },
+    {
+      "path": "chorus-phase-ii/phase-plugin-impulses.csv",
+      "bytes": 2426,
+      "sha256": "38b68f90f0cbb3e4460337525cd735a0ab7268cd3427c645a399136cbb5d0337"
+    },
+    {
+      "path": "chorus-phase-ii/phase-plugin-results.json",
+      "bytes": 9118,
+      "sha256": "b02fcab71b129b473c25469193ebd34cbf34c4875234a4d4fd14c638c1012186"
+    },
+    {
+      "path": "chorus-phase-ii/phase-plugin-trajectories.npz",
+      "bytes": 70306,
+      "sha256": "0a774b170733f32bbba079d3db0d3bdfb8fe2a2d9de105b416393d35dc49abe9"
+    },
+    {
+      "path": "chorus-phase-ii/phase180-source.patch",
+      "bytes": 923,
+      "sha256": "1429209e48dba6c9512e9d2ac2c6b413f50e75fd6674791674fbfb51db59f105"
+    },
+    {
+      "path": "chorus-phase-ii/phase45-source.patch",
+      "bytes": 1071,
+      "sha256": "4d4fe53b80bcdf1005105a5e4d387da6ea8bef5ed53a210056a3cbd388c667a4"
+    },
+    {
+      "path": "chorus-phase-ii/plots.py",
+      "bytes": 2789,
+      "sha256": "d4d379cc320e87f9ca6a14fd0cd4fa8dec2c39e0263ccc0e3edf52a9b87827e7"
+    },
+    {
+      "path": "chorus-phase-ii/prototype-audio.csv",
+      "bytes": 19540,
+      "sha256": "233c4079c3226fe8f681de4cb1d37915df491bc395ce0f8b727d4a2fdbb2c368"
+    },
+    {
+      "path": "chorus-phase-ii/prototype-automation.csv",
+      "bytes": 1939,
+      "sha256": "b275225a592f7b7bcf1bcccec7ba81421b0a57223f8ac8126e8a55a014b8928d"
+    },
+    {
+      "path": "chorus-phase-ii/prototype-bass.csv",
+      "bytes": 266150,
+      "sha256": "5da4ec89bc10676ca38f564e742fcd0a207681586e44e55f65411791013e93f8"
+    },
+    {
+      "path": "chorus-phase-ii/prototype-designs.json",
+      "bytes": 8416,
+      "sha256": "312f0b49c943c056dadaf37347322755027b7428accb32a9f760efe29dbbb812"
+    },
+    {
+      "path": "chorus-phase-ii/prototype-impulses.csv",
+      "bytes": 79307,
+      "sha256": "89589ec1e700408306f2b7179d86f0b40e77ddd6ecf42647430dcaed29352b38"
+    },
+    {
+      "path": "chorus-phase-ii/prototype-modulation.csv",
+      "bytes": 21136,
+      "sha256": "38ec2eac263de8c59886af9df51070d7b253c98b4fc8f59a11c3f4bd472e4495"
+    },
+    {
+      "path": "chorus-phase-ii/prototypes.py",
+      "bytes": 7026,
+      "sha256": "e08b0173b8d88089f186ca3529d78dec6ac39552ab1088d2faecc0f6def6e31d"
+    },
+    {
+      "path": "chorus-phase-ii/verify.py",
+      "bytes": 5830,
+      "sha256": "d2a0c2a929e4a58899cb3998b2c02d450b46f18e5381d32085cfa524c8ff2e3a"
+    },
+    {
+      "path": "chorus-phase-ii/waveform-sidebands.csv",
+      "bytes": 7084,
+      "sha256": "ab29c1e52c5f0354f66dff28d3182294a3c6705cf612e83514dbfe851c933774"
+    },
+    {
+      "path": "chorus-phase-ii/waveform_sidebands.py",
+      "bytes": 1389,
+      "sha256": "2a64220900603b1333d7c1cbc66ff2a239b574c7a6752f4bb46eb4f03ab8a57b"
+    },
+    {
+      "path": "chorus-phase-ii/width-match.csv",
+      "bytes": 3001,
+      "sha256": "e01052c34870cb8d82dd3ec5774026288814c94d8268484701a0f34ee8c5e7ff"
+    },
+    {
+      "path": "chorus-phase-ii/width_match.py",
+      "bytes": 3493,
+      "sha256": "37d777cd080be1caae396f9f00b01760919bc310a1551cb52535c5a974a14ce9"
+    },
+    {
+      "path": "chorus-phase-iii/ARCHITECTURE_REVIEW_PACKET.md",
+      "bytes": 9377,
+      "sha256": "14999a87b39ed59f432558eae473db5a769260563e757991b305cd332dd6b2d2",
+      "current_sha256": "3771bed4fc62b70ea4312a340566694a477897d6d357b3090c18c9a4396d4bfc",
+      "change": "documentation link redirection only"
+    },
+    {
+      "path": "chorus-phase-iii/PhaseIII-Full-Amount-Bass-Diagnostic.zip",
+      "bytes": 5531606,
+      "sha256": "bf0b0174960c9b137c42124eb2adfadbce9f3e358335aa9a7d0297b9f063caec"
+    },
+    {
+      "path": "chorus-phase-iii/README.md",
+      "bytes": 8291,
+      "sha256": "cf7b7191180b37603ffbbb03979e260c55e587c6e60b0159e763677215294d62",
+      "current_sha256": "7b4d0a52fb48bed693b293da0ecd7deac26492b39c84651b50e679def0b75822",
+      "change": "documentation link redirection only"
+    },
+    {
+      "path": "chorus-phase-iii/SHA256SUMS.txt",
+      "bytes": 4807,
+      "sha256": "f8dea8193fecd533d807f472af4fd2e7e92e5588e053c98cfe77ee9dca264b7a"
+    },
+    {
+      "path": "chorus-phase-iii/audio-clock-control.csv",
+      "bytes": 531,
+      "sha256": "95f187a3df6fe0fe8cf04010e58cd4de2ee77d11fddd6332ace55d5acefb9440"
+    },
+    {
+      "path": "chorus-phase-iii/audio-reference-match.csv",
+      "bytes": 338,
+      "sha256": "97ea24c7f6a2c71d81f7043197e88cd22da5204d70677468b0a0a484ee91edc6"
+    },
+    {
+      "path": "chorus-phase-iii/clock-negative-control.npz",
+      "bytes": 4118269,
+      "sha256": "94348cbfe290cb14b3c8704122532ccb19cdfc04dac96acf0cffa60cfbe6a629"
+    },
+    {
+      "path": "chorus-phase-iii/clock_reference.cpp",
+      "bytes": 1274,
+      "sha256": "c48ebce53b39b444dfeddc32265d1226f2ac51ec28bacad79ae48439926f351a"
+    },
+    {
+      "path": "chorus-phase-iii/clock_reference.py",
+      "bytes": 643,
+      "sha256": "edd50d81cb31be4a57b7b35225091ad88e3a8ebf19d21bd22b0b7124e8ae2001"
+    },
+    {
+      "path": "chorus-phase-iii/compare_reference_audio.py",
+      "bytes": 1728,
+      "sha256": "b768f063eec6af2139d94eed3a718de440be9c6d55dd90a77d1abb1d171b7f63"
+    },
+    {
+      "path": "chorus-phase-iii/compile_probe.sh",
+      "bytes": 501,
+      "sha256": "d16d31d6b45a42b934cf8f6ef24e647af5af6294c9f767ef5a4896a56644ccfd"
+    },
+    {
+      "path": "chorus-phase-iii/decode_owner_phase.py",
+      "bytes": 1840,
+      "sha256": "fe1f67afee0bf14a70fd967a40dc7bf0cf4bd695304182ce8c15dc132c8794a7"
+    },
+    {
+      "path": "chorus-phase-iii/endpoint_audition.py",
+      "bytes": 2534,
+      "sha256": "132e661529d3cadc4d48cc3d6bb1a2bac5c39d2593a8d6d502c8c3fd078015e8"
+    },
+    {
+      "path": "chorus-phase-iii/filter-automation-witness.npz",
+      "bytes": 501805,
+      "sha256": "dd6de1d18a338a3dd7d10380da5fffbbff6df2350d06ac1da7758c56d58e50ce"
+    },
+    {
+      "path": "chorus-phase-iii/filter-automation.json",
+      "bytes": 952,
+      "sha256": "47b0a50bf021ce49fd24a057d584237f1b59f77c20435b68dde2a6c58511bb9e"
+    },
+    {
+      "path": "chorus-phase-iii/filter-grid-provenance.json",
+      "bytes": 1691,
+      "sha256": "fa9eae1f7d46211513056a3e217079be47a69af79415238d7cadf20ed96e5a13"
+    },
+    {
+      "path": "chorus-phase-iii/filter-grid.csv",
+      "bytes": 309774,
+      "sha256": "67d8ae364f97987f03b507ecd8d169e7b97baa03bc7fc4f4773b2161014e9a59"
+    },
+    {
+      "path": "chorus-phase-iii/filter-math.json",
+      "bytes": 179,
+      "sha256": "2b104342668b5c4d8686f8b659a39f3a9a6e2d847ed8b5e6ae830fb77172782b"
+    },
+    {
+      "path": "chorus-phase-iii/filter-rate-response.csv",
+      "bytes": 111900,
+      "sha256": "4d64efdaf104f5e4bfbe54e1c8ab8a95aba1b9a99b270bac5b10bcc493a2a2f9"
+    },
+    {
+      "path": "chorus-phase-iii/filter_automation.py",
+      "bytes": 3199,
+      "sha256": "b51a6c575ca207706f114fad0438401b9f1eb76a1ce200e5abe3a6235b47650f"
+    },
+    {
+      "path": "chorus-phase-iii/filter_grid.py",
+      "bytes": 3670,
+      "sha256": "84630d11d10729e14ac83678dfbd4228a67826f9e96af6155d0361b91d35193e"
+    },
+    {
+      "path": "chorus-phase-iii/filter_rates.py",
+      "bytes": 1731,
+      "sha256": "4388f9451b1a2a95cb6d747a89653d8f9fc1ec3e7da775dc0842a9a40dac638c"
+    },
+    {
+      "path": "chorus-phase-iii/host-filter-endpoints.csv",
+      "bytes": 67597,
+      "sha256": "9fbe9c22d1eebd375f3482b7cdf638b263e1297f6a87e1271207465d63a21d96"
+    },
+    {
+      "path": "chorus-phase-iii/host-stereo-bass.csv",
+      "bytes": 36481,
+      "sha256": "182f15b867ada433fe9b893d51332aa696bcd6f7e78af06ee12d68b6c9196068"
+    },
+    {
+      "path": "chorus-phase-iii/host_filter_endpoints.py",
+      "bytes": 1580,
+      "sha256": "e3588252974774c96936071326d3c7ffee8b7a7c7c674e8f766a723c03eb6606"
+    },
+    {
+      "path": "chorus-phase-iii/host_stereo_bass.py",
+      "bytes": 1484,
+      "sha256": "cccd08dbe182a8f91719bd7f55831e41a005aee1273a267ad3c6b8036033d62b"
+    },
+    {
+      "path": "chorus-phase-iii/impulse-models.csv",
+      "bytes": 181791,
+      "sha256": "e99eb4344604cf5c20590fdaf075ae6772d3cd351b27efe40297854661823335"
+    },
+    {
+      "path": "chorus-phase-iii/impulse_models.py",
+      "bytes": 2309,
+      "sha256": "9e3e269f7b489e22510be90b5f189967603e27438a1b3908cd0966241d3fcbca"
+    },
+    {
+      "path": "chorus-phase-iii/make_review_audio.py",
+      "bytes": 9674,
+      "sha256": "94e1772de2f60a635a4a1f06e8c0e93623aa38c916526de990e15157a96305e0"
+    },
+    {
+      "path": "chorus-phase-iii/owner-phase-blind-decoded.csv",
+      "bytes": 684,
+      "sha256": "6b0d91fcba4206cb7e4c845056cd5fc743bbbdf16026e16803fc7d83013fe84b"
+    },
+    {
+      "path": "chorus-phase-iii/owner-phase-blind-summary.json",
+      "bytes": 405,
+      "sha256": "5687094aa6c0c1c08dd7f0166a3622524d7056c01f942f4d8abc676e001963d2"
+    },
+    {
+      "path": "chorus-phase-iii/phase-iii-measurements.png",
+      "bytes": 240900,
+      "sha256": "78f0930779e91bc1614b1ad1e1ce90a87ea48bb033968c7e94a46190c3d275d3"
+    },
+    {
+      "path": "chorus-phase-iii/plot_phase3.py",
+      "bytes": 2776,
+      "sha256": "0549394f635ddb38c3b81bcc3b17d24d6b7e9557c097be9d43da7f1d76ec8cfa"
+    },
+    {
+      "path": "chorus-phase-iii/probe-provenance.json",
+      "bytes": 1180,
+      "sha256": "0efe6eb20bfbe80d907fba20ec5f8d7f76466365d941e132ebfdc0b031fc6d63"
+    },
+    {
+      "path": "chorus-phase-iii/review-blind-key.csv",
+      "bytes": 1958,
+      "sha256": "61de3d8d9577cc7e2e6ba3d2c808a9f9dbbfb36c9ccda0107c12be3291c0a626"
+    },
+    {
+      "path": "chorus-phase-iii/review-width-match.csv",
+      "bytes": 3760,
+      "sha256": "722e04a563ee5b6d35b42a767011b7d92980077e2f292b2ad8371ea5a8ef26bd"
+    },
+    {
+      "path": "chorus-phase-iii/slew-matrix.csv",
+      "bytes": 190949,
+      "sha256": "8de7013cd3a0e5a60e932c79a7d1df202613d5f802b144cb0823b19896b9633f"
+    },
+    {
+      "path": "chorus-phase-iii/slew-rate-transition-witness.npz",
+      "bytes": 71693,
+      "sha256": "d7a8fa52f8d7a4de5eea5bb19ac0ec2b72b999c2d44ec36428481cafa159e7ee"
+    },
+    {
+      "path": "chorus-phase-iii/slew-rate-transition.json",
+      "bytes": 569,
+      "sha256": "ec46cb4bc3fb26a4c0ee9fdb1d3f0baa1dd93d8db2dc48058063ecc5e2263ac4"
+    },
+    {
+      "path": "chorus-phase-iii/slew-steady.csv",
+      "bytes": 1427,
+      "sha256": "c149292b758e0b10c34d53b759a1aa22bb884280f5443c31590451183be7dcaa"
+    },
+    {
+      "path": "chorus-phase-iii/slew-summary.json",
+      "bytes": 967,
+      "sha256": "3f568ef20c64a4ac008485d91405055d24a7fc535eeeafee3dc43e376d31d559"
+    },
+    {
+      "path": "chorus-phase-iii/slew-witnesses.npz",
+      "bytes": 61560,
+      "sha256": "8820af35597cdf28c9dac8831baf0a82bab20988c3fb56f02e9fd4f93c7d2100"
+    },
+    {
+      "path": "chorus-phase-iii/slew_matrix.py",
+      "bytes": 5079,
+      "sha256": "ba595eb35fc7b9c44b52820cfb5dac93dc9d4cb1091a1f00cb8de5e2f13c834b"
+    },
+    {
+      "path": "chorus-phase-iii/slew_rate_transition.py",
+      "bytes": 2278,
+      "sha256": "75a1e164314cc727b56cf8b84b99dbd1d2ba30f24d94aad5e3dde93b5ec850eb"
+    },
+    {
+      "path": "chorus-phase-iii/slew_reference.cpp",
+      "bytes": 1932,
+      "sha256": "1f84efeb0ab66b95e508b1c3165ca69df3f8d7bb281129963b5e0c10d8e98caa"
+    },
+    {
+      "path": "chorus-phase-iii/split_review_audio.py",
+      "bytes": 1095,
+      "sha256": "01107a2f9c2ec6858c4439af832ab711bda33216053018b5682bcd13a514979e"
+    },
+    {
+      "path": "chorus-phase-iii/verify_phase3.py",
+      "bytes": 6728,
+      "sha256": "b994d92f5d3471554e986584c52244b5289d318ff308d51776543e7757744076"
+    },
+    {
+      "path": "chorus-phase-iv/README.md",
+      "bytes": 6422,
+      "sha256": "fa064720e1d8bd49aed7269c276f632ee940fc4fb89f4552c09d68475458b768",
+      "current_sha256": "599ec43fb1c696cb5b5e56bcb628a9ecab650616c4b7f91e00b300c58060c205",
+      "change": "documentation link redirection only"
+    },
+    {
+      "path": "chorus-phase-iv/SHA256SUMS.txt",
+      "bytes": 4286,
+      "sha256": "e608e041929ceab3bb61579763097052b79ca7355d570add543f7ecc1df4107b"
+    },
+    {
+      "path": "chorus-phase-iv/analyze_owner_evidence.py",
+      "bytes": 3496,
+      "sha256": "fe1cedd5a3ab0f4419323ee1d68e2298d14b2b14c5f5998b9efcabe009d259e2"
+    },
+    {
+      "path": "chorus-phase-iv/crosscheck_cycles.py",
+      "bytes": 2106,
+      "sha256": "b8004daafafc92326f21fec410a6e466f2f4bf28f1312415e834e85a1c969897"
+    },
+    {
+      "path": "chorus-phase-iv/cycle-48k-crosscheck.csv",
+      "bytes": 77640,
+      "sha256": "d9ee82f49c93d0c67b8686e5b2fb59637f5e28cae4fd278b5d4a8bff5e9ec538"
+    },
+    {
+      "path": "chorus-phase-iv/cycle-48k-provenance.json",
+      "bytes": 793,
+      "sha256": "9e0ad7500128114115d8f762ae0e10f799f3e73ced87a38f94c55d3ac4e814a3"
+    },
+    {
+      "path": "chorus-phase-iv/cycle-bass-grid.csv",
+      "bytes": 4289745,
+      "sha256": "d4255cdb248901482c9f81f94ace4e5b833574f2fdb4cdfed239a8383481eb44"
+    },
+    {
+      "path": "chorus-phase-iv/cycle-crosscheck-summary.json",
+      "bytes": 1285,
+      "sha256": "1568ef973fee55f282f254e4282c5cabcd35ecc48894a5f4583b1cb1a87d6597"
+    },
+    {
+      "path": "chorus-phase-iv/cycle-provenance.json",
+      "bytes": 1056,
+      "sha256": "d95c6f315ef5b81e481dd70a489fde1a66a6102ba00ecc70ddd87c89e46c8c08"
+    },
+    {
+      "path": "chorus-phase-iv/cycle_screen.py",
+      "bytes": 4745,
+      "sha256": "67d4b75729b0840565938ff44a8a054c9ba2e65140a5db411aaef1654e3acca9"
+    },
+    {
+      "path": "chorus-phase-iv/dense-cycle-bass.csv",
+      "bytes": 2447130,
+      "sha256": "d31e76debcb0f285b008f8c33c9498dcaf7104629b19d0bab782f78f186f223f"
+    },
+    {
+      "path": "chorus-phase-iv/dense-cycle-provenance.json",
+      "bytes": 1611,
+      "sha256": "244d656e0c2e9777df132a66dde0f32dc07542e0126dc8d287bb4cbe1ef60847"
+    },
+    {
+      "path": "chorus-phase-iv/dense_cycle_screen.py",
+      "bytes": 813,
+      "sha256": "e7b1d78f4e08ba44e3cecf298c851c3a41e5b30e259cfe638014da6d3ef60500"
+    },
+    {
+      "path": "chorus-phase-iv/environment-provenance.json",
+      "bytes": 1482,
+      "sha256": "a4be841d4cbc3e23e9b0dd7c5e24d35e82d7d7e049fe86540b06622cc44a5fd5"
+    },
+    {
+      "path": "chorus-phase-iv/environment_provenance.py",
+      "bytes": 1676,
+      "sha256": "b7716fe1ce18a7135a29a759d265f71473bcb457abc74765149bdf00bbf6b868"
+    },
+    {
+      "path": "chorus-phase-iv/frozen-bass-grid.csv",
+      "bytes": 21034186,
+      "sha256": "3b163b07f8bb4cb17fbd017e9985f77bce4698b62a953a612d6b5cacba4ca8a0"
+    },
+    {
+      "path": "chorus-phase-iv/frozen-provenance.json",
+      "bytes": 2871,
+      "sha256": "c5d005c99135c38a5fe303e92a025a44027faaa132fa82d1a12f5325a2f0dd95"
+    },
+    {
+      "path": "chorus-phase-iv/frozen_screen.py",
+      "bytes": 6843,
+      "sha256": "0c7f00e589b670a3372da50465fa75169e81a3b2ae3ef40dace5fb7018561830"
+    },
+    {
+      "path": "chorus-phase-iv/generate_policy_diffs.py",
+      "bytes": 2812,
+      "sha256": "aa956941e0cbd5fa0953297caf3202b26c9f00ed686b9cd6d812447912d501c9"
+    },
+    {
+      "path": "chorus-phase-iv/highband-provenance.json",
+      "bytes": 814,
+      "sha256": "894b6e26d567d8a0bd62d4bd3efdc944ea16dad6a6722e064b993ca84f533d39"
+    },
+    {
+      "path": "chorus-phase-iv/highband-width.csv",
+      "bytes": 24408,
+      "sha256": "651a07a09076af146daf2943a09a2e6c9be35c34dfea0a8e67acded0019bef8a"
+    },
+    {
+      "path": "chorus-phase-iv/highband_screen.py",
+      "bytes": 840,
+      "sha256": "3a0b9c3d37b12c390ffbaa019d87453885d9d5b777630073ecd640b3fb5a52a2"
+    },
+    {
+      "path": "chorus-phase-iv/impulse-provenance.json",
+      "bytes": 564,
+      "sha256": "d100bc4d04835b063296745f6167ca59765f04d8df83ba12e4582d10fe2f83d0"
+    },
+    {
+      "path": "chorus-phase-iv/impulse-screen.csv",
+      "bytes": 371101,
+      "sha256": "9ac029b300d8be6e48e1240e2964530b259a6c6f8d94f6bc93c4289a313f490e"
+    },
+    {
+      "path": "chorus-phase-iv/impulse_screen.py",
+      "bytes": 3160,
+      "sha256": "44ab5b4b6c0c3db9b3357b75235bafcf00c4e92803dc85300f15f7d558f37b79"
+    },
+    {
+      "path": "chorus-phase-iv/mechanism_controls.py",
+      "bytes": 2509,
+      "sha256": "cef9c65afc1fd79ee79038e2085d9b99d62ce3fea262267ea02ba38ca7708da0"
+    },
+    {
+      "path": "chorus-phase-iv/owner-evidence-provenance.json",
+      "bytes": 446,
+      "sha256": "30f8641a7e95f681f4df92dd83e6d8455971f16d201c540c5b172898515eee79"
+    },
+    {
+      "path": "chorus-phase-iv/phase-iv-screen.png",
+      "bytes": 356356,
+      "sha256": "c562c2d96c18765e0de4b39b32d7e96a2cf190c01d578e45be4e4835e7a1a5de"
+    },
+    {
+      "path": "chorus-phase-iv/pitch-matched-comparison.csv",
+      "bytes": 4022,
+      "sha256": "caea4fbc30198cd36f6494625373eec35c756c32fa43436d11b1f2e1a6b51976"
+    },
+    {
+      "path": "chorus-phase-iv/pitch-matched-provenance.json",
+      "bytes": 317,
+      "sha256": "d598874cef3db67c97f64f65dc01ec0d2fb60dc5efca4e897a3a23d7126e0b52"
+    },
+    {
+      "path": "chorus-phase-iv/pitch-matched-raw.csv",
+      "bytes": 35598,
+      "sha256": "8ce6550f12461dd977c201046346febdf1a08b6b301ce58eca01163ec7cf9983"
+    },
+    {
+      "path": "chorus-phase-iv/pitch-slope-model.csv",
+      "bytes": 46407,
+      "sha256": "aee5cf483d9c374d21c0d64e9849d33e26b6fba6767cdd1f22489e29131b3f67"
+    },
+    {
+      "path": "chorus-phase-iv/pitch_matched_control.py",
+      "bytes": 2287,
+      "sha256": "fdc3482552a20532eb307a964269168f240f5502d9cb42e23478361b0217b954"
+    },
+    {
+      "path": "chorus-phase-iv/plot_results.py",
+      "bytes": 2598,
+      "sha256": "dc818c1a2fafdcb6e606f05e79f420192975c23d9220dd06b1f248adf657600e"
+    },
+    {
+      "path": "chorus-phase-iv/policy-diff-provenance.json",
+      "bytes": 835,
+      "sha256": "b3ce541c0e261588006b092e6eb401bd57baa2eb94f83d9ea88f863a3e2e0c40"
+    },
+    {
+      "path": "chorus-phase-iv/proposed-governance-review.patch",
+      "bytes": 5983,
+      "sha256": "3a6fc52e941f38cbee9b9e21877580c84df13de2f6c2715b4e83614215f53782"
+    },
+    {
+      "path": "chorus-phase-iv/proposed-optional-adr0003-review.patch",
+      "bytes": 1921,
+      "sha256": "443c6c7dfd151ff10fd57d0be0c1dabdcbf85dc94dcec3b4c9d0eae43f06f714"
+    },
+    {
+      "path": "chorus-phase-iv/verify_phase4.py",
+      "bytes": 4678,
+      "sha256": "11fca5cf0285ef3657985d20f9d6b8b73916cd2a4cec338f831b4ad94d07917b"
+    },
+    {
+      "path": "chorus-phase-iv/width-match-screen.csv",
+      "bytes": 3396,
+      "sha256": "af46e6979248c9db972df5c344b03c863344d946e9d05b1c18f86f959c8fa24f"
+    },
+    {
+      "path": "chorus-phase-iv/width_match_screen.py",
+      "bytes": 1523,
+      "sha256": "2c1b038c5f6ab474f01888af5838dfc8b5d2197782d2c179b875b55604468c9c"
+    },
+    {
+      "path": "CHORUS_PHASE_II_INVESTIGATION.md",
+      "bytes": 35094,
+      "sha256": "542f2077dc9e8cb333d6ae66dd72b082d30988fda5e3ade5898d78d9e93027a6",
+      "current_sha256": "4667520f0883e6fe94499b343efb42ba5aa3ae89211f37a28134e8f955e6978d",
+      "change": "documentation link redirection only"
+    },
+    {
+      "path": "CHORUS_PHASE_III_INVESTIGATION.md",
+      "bytes": 20117,
+      "sha256": "8f6d4ba5e819308de87ebcaefbc76565718d51b48f79211a340109c8a08a56d6"
+    },
+    {
+      "path": "CHORUS_PHASE_IV_INVESTIGATION.md",
+      "bytes": 21596,
+      "sha256": "26833dd0f90e53d9a647ced47eec9f75451df1cf821228f41f35141bb0f2cf51",
+      "current_sha256": "dfbadd71a34c532bc5bb5ab57b912eb17715889c01594e12802b06493cfb556f",
+      "change": "documentation link redirection only"
+    }
+  ],
+  "already_present": [
+    {
+      "path": "chorus-phase-iv/EXPERIMENT_DESIGN.md",
+      "bytes": 6132,
+      "sha256": "a33dd168a9d302e23476b7567fc155fd47ab90d20f155dd40f908b236a994e48",
+      "retained_existing_sha256": "f17f93e18aac016a9429d85054876fe2ae3e3144ee995236613ad1c6c2d2b23f"
+    },
+    {
+      "path": "chorus-phase-iv/PROPOSED_POLICY_TEXT.md",
+      "bytes": 9821,
+      "sha256": "8e3dd4199c0c2a8f343650b7826a9c0f33c59430a72bd2e15cde35e2de791430",
+      "retained_existing_sha256": "9a903109d4dc81b92dc602ee46df85ae5fb688b6753af58dc84fa94775ef406a"
+    },
+    {
+      "path": "chorus-phase-iv/diagnostic-note-windows.csv",
+      "bytes": 346,
+      "sha256": "cf51f5f6309f4e9325760abd3ae3bf227ddd1f5f6a02035fa446f5a0ce120ae1",
+      "retained_existing_sha256": "aa4598b7e48c64a117e8216100cd39c502f38b6fad617a608eb9a3eab222afdd"
+    },
+    {
+      "path": "chorus-phase-iv/mechanism-controls.json",
+      "bytes": 742,
+      "sha256": "27617a02425126669621f9cac559c4f09da609d13ecbace37a69e61b284db674",
+      "retained_existing_sha256": "27617a02425126669621f9cac559c4f09da609d13ecbace37a69e61b284db674"
+    },
+    {
+      "path": "chorus-phase-iv/owner-listening-decoded.csv",
+      "bytes": 1071,
+      "sha256": "1beb1b3a2ba9edefe5f17c77c09d939a538a756dd17676aad7f4e04f936f1a91",
+      "retained_existing_sha256": "d785e4254ec0f615261eeb7e02b28f675b1d2a587c6b5545df804be263fb2689"
+    }
+  ],
+  "external_archives": [
+    {
+      "path": "chorus-phase-ii/Anamorph-Chorus-Phase-Controls-Linux-Experimental.zip",
+      "bytes": 67710642,
+      "sha256": "03920383345fefd5a1a8436f462c28aca4146de869dccd5b0998db9666cd4785"
+    },
+    {
+      "path": "chorus-phase-ii/Anamorph-Chorus-Phase-II-Audition.zip",
+      "bytes": 82227606,
+      "sha256": "26424e6733a49d4f90bab31b166892f6d7043e81f35e5dd67d94cc01914d8060"
+    },
+    {
+      "path": "chorus-phase-ii/Anamorph-Chorus-Phase-II-Width-Matched.zip",
+      "bytes": 32020799,
+      "sha256": "460717afe7cf4a5de8852026b2e0bf7b535890e1c64303a6ddaac80cfa2e7e38"
+    },
+    {
+      "path": "chorus-phase-ii/Anamorph-Chorus-Phase-Plugin-Blind.zip",
+      "bytes": 23425108,
+      "sha256": "46c0acffeaefaead8d683d747c51a5d99002fb0824ddc31d3c50cddbafae47a4"
+    },
+    {
+      "path": "chorus-phase-ii/Anamorph-Chorus-Phase-Plugin-WAVs.zip",
+      "bytes": 35146048,
+      "sha256": "228831aa8dc118c43ee8c91c003f2c51ca6d013331634205b948f2688aea6fe4"
+    },
+    {
+      "path": "chorus-phase-iii/PhaseIII-Blind-Review-Proxies.zip",
+      "bytes": 22471391,
+      "sha256": "e5b25e1d97affea4dac573b8da89e8ee9d527ea3011057f4020cd5a4cfd44249"
+    },
+    {
+      "path": "chorus-phase-iii/PhaseIII-Labeled-Bass-Review-Proxies.zip",
+      "bytes": 51562723,
+      "sha256": "c252748cb7c72ea379f6c2f71cb3978e039162247f964e3d16e3e3f5ce297405"
+    },
+    {
+      "path": "chorus-phase-iii/PhaseIII-Labeled-Transient-Keys-Review-Proxies.zip",
+      "bytes": 42362621,
+      "sha256": "e0e7b62f0894d99ba432b73437b76fa63dc0005d4169498dae72e195e24cb81a"
+    },
+    {
+      "path": "chorus-phase-iii/PhaseIII-Labeled-Voice-Stereo-Review-Proxies.zip",
+      "bytes": 51385815,
+      "sha256": "bd7a0cda12f3062f058c3844f623ae68552b1039344872c19d4b1037261eeb11"
+    },
+    {
+      "path": "chorus-phase-iii/PhaseIII-Width-Matched-Review-Proxies.zip",
+      "bytes": 54391460,
+      "sha256": "9684cc7a45af840b8d65d8fdc305f3ccd36950da656dd008c45ed935cd4a8dc5"
+    }
+  ],
+  "source_worktree_path": "/workspace/scratch/anamorph-chorus-phase-ii/worklogs/"
+}

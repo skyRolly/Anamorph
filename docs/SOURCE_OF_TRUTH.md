@@ -236,3 +236,10 @@ The [independent H4 recovery follow-up](https://github.com/skyRolly/Anamorph/blo
 [ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) is a Proposed developer decision for the JUCE upgrade. It does not supersede the Accepted pin decision without human Architecture Review.
 
 The [N2-04 conditioned-history record](../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md) is supporting implementation and regression evidence. N2-04 was integrated through PR #243; its earlier provisional results do not establish release acceptance.
+
+## Chorus research evidence classification
+
+The [Chorus selection and split record](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
+and its linked Phase I–IV, Logic-reference and execution materials are developer
+research evidence. The owner's audio attestation and algorithm selection do not
+change production compatibility, architecture-review or release requirements.
