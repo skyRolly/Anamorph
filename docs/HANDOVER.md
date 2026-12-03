@@ -9,8 +9,11 @@ automation cases or tested artifact hashes. GUI and other unattested platform
 requirements remain separate. [The selection record](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
 preserves that scope. [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
 remains an Accepted research-only decision; [Proposed ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
-prepares the separate legacy-playback and production Architecture Review.
-No production compatibility exception, migration, merge or release is approved.
+records the owner-directed direct replacement and the proposed narrow production
+compatibility exception. The prior dual-revision plan was explicitly rejected.
+Qualified human production Architecture Review and the release checklist remain
+pending; the owner permits merge only after applicable gates pass. No release
+is authorized.
 [Execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md) · [V1/V2 investigation](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
 
 **Prior Logic reference direction:** SIDE8-200 and SIDE4-200 were rejected;
@@ -30,6 +33,16 @@ compatibility, Architecture Review, merge and release remain pending.
 **Historical conventional Chorus audition:** The fixed 8 ms and 9 ms candidates
 share a source baseline. Both and SHORT4 are superseded for selection; production
 main remains at 14 ms. [Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Hosted comparison and audition evidence](../worklogs/chorus-centre-candidates/README.md)
+
+**Future work after Chorus integration (separate tasks):** (1) propose and
+review changing the Chorus Depth default from 50% to 10%; (2) upgrade JUCE
+in both Anamorph and Anabasis, after confirming each current pin; (3) review
+factory presets against the new Chorus and change only those needing it;
+(4) correct Return/Enter behavior in the editor. No item is implemented here.
+A practical sequence is default and dependency decisions first, then preset
+review with those inputs stable; the editor-key fix is independent. Main
+`cd665d1c` already includes the JUCE 9.0.6 upgrade via PR #250, so the older
+9.0.6 candidate line below is historical, not current-version evidence.
 
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 

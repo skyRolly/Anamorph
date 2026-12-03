@@ -82,7 +82,7 @@ Status values: Proposed · Accepted · Deprecated · Superseded.
 | [ADR-0077](ADR-0077-chorus-temporal-fusion-voicing.md) | Conventional Chorus temporal fusion | **Proposed — LRV2-G50 selected** | Side-only designs rejected; audio quality PASS owner-attested. Production compatibility and Architecture Review remain pending. |
 | [ADR-0078](ADR-0078-nonshipping-dsp-experiment-governance.md) | Controlled nonshipping DSP experiment governance | **Accepted — owner-reviewed research scope** | Four historical Chorus experiments and the single ADR-0079 LRV2-G50 scope; production compatibility, merge, release and Level 5 remain separate. |
 | [ADR-0079](ADR-0079-logic-inspired-chorus-research.md) | Logic-inspired Chorus nonshipping research scope | **Accepted — owner-reviewed, nonshipping LRV2-G50 only** | Guard, OS/FIR option and scoped policy amendments; later audio PASS owner-attested, production approval separate. |
-| [ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md) | LRV2-G50 production architecture and legacy sound-state compatibility | **Proposed — qualified human review pending** | Owner selected the sound; legacy session/preset/A-B semantics, narrow production policy amendments and release checklist remain separate decisions. |
+| [ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md) | LRV2-G50 production architecture and direct replacement | **Proposed — qualified human review pending** | Owner rejected dual revision and accepts the specific Chorus sound change; bounded policy amendments and the release checklist remain pending. |
 
 ## Owner approval reconciliation — record updated 2026-10-24
 

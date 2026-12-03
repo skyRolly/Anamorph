@@ -23,6 +23,17 @@ including in entries written before 0.9.9 gave it that name.
 
 ## [Unreleased]
 
+### Changed
+
+- **Conventional Chorus redesigned.** The new implementation uses smoothed
+  complementary triangular modulation, intensity-dependent delay trajectories,
+  cubic interpolation and centered wet reconstruction for a more cohesive
+  Chorus character. Existing sessions and presets retain their stored parameter
+  values but use the new Chorus sound; there is no old-sound migration. Plugin
+  identity, public parameter IDs and reported latency remain unchanged.
+  Evidence: PR #256; ADR-0080 (production review pending); owner-attested
+  native DAW audio validation. [Verified]
+
 ### Fixed
 
 - **Valid conditioned dry history survives processed-output self-healing.**
