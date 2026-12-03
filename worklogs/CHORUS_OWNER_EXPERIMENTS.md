@@ -1,5 +1,19 @@
 # Owner-authorized Chorus experiments — execution record
 
+> **Owner decision, 2026-12-03: SIDE8-200 and SIDE4-200 are rejected and
+> unsuitable for further audition. Do not install or merge either candidate.**
+> After actual DAW-hosted listening, the owner found neither sufficiently
+> representative of a conventional Chorus despite favorable measured Mid,
+> bass and transient proxies. PRs #254 and #255 are closed without merging;
+> branches and historical evidence remain. The old artifact links below are
+> historical, not current installation recommendations. Owner-authorized
+> containment withdrew the downloadable CI installer artifacts for the
+> experimental 8/9 ms, SHORT4 and Side branches; copied installers already
+> downloaded cannot be revoked. Other experimental plugin archives may still
+> exist; Side archives are rejected and must not be installed. An old CI
+> workflow rerun could recreate installer artifacts, so do not rerun packaging
+> without first fixing the warning/containment problem.
+
 **Classification:** nonshipping research. Production Chorus remains 14 ms;
 ADR-0077 is Proposed, and Level 5 and production compatibility remain pending.
 The owner reviewed and authorized the bounded workflow and the one-state Side
