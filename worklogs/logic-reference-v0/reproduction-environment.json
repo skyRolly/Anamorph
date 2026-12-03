@@ -1,0 +1,10 @@
+{
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "system": "Linux",
+  "machine": "x86_64",
+  "blas_threads": "OPENBLAS_NUM_THREADS=1 for model replay",
+  "original_archive_sha256": "912837eacf0ea011a58bd8b2a985d2221c7e81cbbe8db9a46d32e906553f06b6",
+  "measurement_input_zip_sha256": "69610a12a18d7b8d6c2102a4d59cdc6b9b2a055ac1c7223536755dc27653b931"
+}

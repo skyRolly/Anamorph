@@ -1,0 +1,51 @@
+[
+  {
+    "mutant": "missing_guard",
+    "rejected": true,
+    "failures": [
+      "FAIL: LRV2-G50 control state and once-only advancement match an independent recurrence",
+      "FAIL: LRV2-G50 guard engages, catches up and keeps positive source-time movement",
+      "FAIL: LRV2-G50 actual output matches independent centered-FIR streaming witness"
+    ]
+  },
+  {
+    "mutant": "incorrect_filter_order",
+    "rejected": true,
+    "failures": [
+      "FAIL: LRV2-G50 actual output matches independent centered-FIR streaming witness"
+    ]
+  },
+  {
+    "mutant": "double_state_advance",
+    "rejected": true,
+    "failures": [
+      "FAIL: LRV2-G50 control state and once-only advancement match an independent recurrence",
+      "FAIL: LRV2-G50 guard engages, catches up and keeps positive source-time movement",
+      "FAIL: LRV2-G50 actual output matches independent centered-FIR streaming witness"
+    ]
+  },
+  {
+    "mutant": "incorrect_os_base",
+    "rejected": true,
+    "failures": [
+      "FAIL: LRV2-G50 cubic and bounded future reads fit preallocated, already-written history",
+      "FAIL: LRV2-G50 actual output matches independent centered-FIR streaming witness"
+    ]
+  },
+  {
+    "mutant": "reset_leaves_control",
+    "rejected": true,
+    "failures": [
+      "FAIL: LRV2-G50 reset clears control, delay and FIR histories"
+    ]
+  },
+  {
+    "mutant": "forecast_commits_state",
+    "rejected": true,
+    "failures": [
+      "FAIL: LRV2-G50 control state and once-only advancement match an independent recurrence",
+      "FAIL: LRV2-G50 guard engages, catches up and keeps positive source-time movement",
+      "FAIL: LRV2-G50 actual output matches independent centered-FIR streaming witness"
+    ]
+  }
+]

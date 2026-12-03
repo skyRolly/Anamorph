@@ -1,0 +1,80 @@
+{
+  "files": {
+    "L01.wav": {
+      "frames": 882000,
+      "decoders_equal": true,
+      "pcm_sha256": "e5299da10c88a6f909cc6d0edf6481837c91e4c08f0d96e1c253305f37e14fea"
+    },
+    "L02.wav": {
+      "frames": 882000,
+      "decoders_equal": true,
+      "pcm_sha256": "4d7dc3395975c43aea7e9e2da5e14814fc820de3a59df28953fd7cae44476a1b"
+    },
+    "L03.wav": {
+      "frames": 882000,
+      "decoders_equal": true,
+      "pcm_sha256": "4d7dc3395975c43aea7e9e2da5e14814fc820de3a59df28953fd7cae44476a1b"
+    },
+    "L04.wav": {
+      "frames": 882000,
+      "decoders_equal": true,
+      "pcm_sha256": "4d7dc3395975c43aea7e9e2da5e14814fc820de3a59df28953fd7cae44476a1b"
+    },
+    "L05.wav": {
+      "frames": 882000,
+      "decoders_equal": true,
+      "pcm_sha256": "a47bbc99c8916b7cfcd364b24d94a8adfa24348b8462b93f403602e3ce71549e"
+    },
+    "L06.wav": {
+      "frames": 882000,
+      "decoders_equal": true,
+      "pcm_sha256": "fec8d3864288437cce8c7cb30235006edfcc19d158b03b24b3cf1d11e4567329"
+    },
+    "L07.wav": {
+      "frames": 882000,
+      "decoders_equal": true,
+      "pcm_sha256": "e94469a331e507be4fd728157c244914ba9d20136b1bfb37c9ecdac73a7ef8a3"
+    },
+    "L08.wav": {
+      "frames": 882000,
+      "decoders_equal": true,
+      "pcm_sha256": "352e1d44dd528c09c694d8356659cae4f4bd9450445f4b39bf6cd384af85e178"
+    },
+    "L09.wav": {
+      "frames": 882000,
+      "decoders_equal": true,
+      "pcm_sha256": "1b041ba3ac4cca39ce1221642863d8c710d87f16ef3abb14afe5fdc8b7841911"
+    },
+    "L10.wav": {
+      "frames": 882000,
+      "decoders_equal": true,
+      "pcm_sha256": "d4e6257ee5cf0dd27e2c7d6a775da074cbc538897afae21282351c8105559de5"
+    }
+  },
+  "events": [
+    1222,
+    43053,
+    87153,
+    131253,
+    175353,
+    219453,
+    263553,
+    307653,
+    351753,
+    395853,
+    439953,
+    484053,
+    528153,
+    572253,
+    616353,
+    660453,
+    704553,
+    748653,
+    792753,
+    836853,
+    880953
+  ],
+  "static_normalized_kernel_max_abs_error": 8.940697782122697e-08,
+  "static_pcm_equal": true,
+  "mix_max_abs_residual": 5.960464477539063e-08
+}

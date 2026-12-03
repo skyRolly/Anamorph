@@ -1,0 +1,5 @@
+d5410a33e50341ccf0ea5e25e0cb7829574089e19052293bf73aeb90c7b050bc  /workspace/scratch/lrv2-audition/LRV2-G50-Identical-Settings.zip
+2ab6bbf5b331010f9a89275f2fce9fb7c3e55dcf68b585b3e099694e7eb1c2d0  /workspace/scratch/lrv2-audition/LRV2-G50-Level-Matched.zip
+dfff618477e57ae91a0acb9a3e1648ed0a1043bbd77fdbe9a6d6dcfd4356d885  /workspace/scratch/lrv2-audition/LRV2-G50-Logic-Comparison.zip
+317251ac1b4198d9b5d1de36115f5bea7d3e97f55c72d669d4ed6b71aeb22020  /workspace/scratch/lrv2-audition/LRV2-G50-Hosted-Automation-WAVs.zip
+3bc8c4c386d470363a3f2ad4b495a3ca7c2fbe32a24bd6fb7ad8123678d0ee49  /workspace/scratch/lrv2-audition/LRV2-G50-Hosted-Diagnostic-WAVs.zip

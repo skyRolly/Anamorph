@@ -1,0 +1,12 @@
+{
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "system": "Linux",
+  "architecture": "x86_64",
+  "blas_threads": "OPENBLAS_NUM_THREADS=1",
+  "v0_commit": "8c0860bc95e351d430c4c21993898d124fdf7f4b",
+  "rec_c_sha256": "84032f18b2368bae3bdc8685ad817c3d0d7abb95221046ff4a7a551bdb3c8ed0",
+  "rec_d_sha256": "490e8ffa38ba9a25ebb82afad90d894b965d2655ded5bbb235edcea6608c37d7",
+  "input_zip_sha256": "69610a12a18d7b8d6c2102a4d59cdc6b9b2a055ac1c7223536755dc27653b931"
+}

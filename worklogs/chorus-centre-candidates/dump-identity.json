@@ -1,0 +1,588 @@
+{
+  "steady": {
+    "14ms": {
+      "haas-os1-lr": {
+        "hash": "2c17208e09a4ca0c",
+        "latency": 0,
+        "line": 5
+      },
+      "haas-os1-ms": {
+        "hash": "cda001071b9cf668",
+        "latency": 0,
+        "line": 6
+      },
+      "haas-os2-lr": {
+        "hash": "24f2ae2032b643a6",
+        "latency": 4,
+        "line": 7
+      },
+      "haas-os2-ms": {
+        "hash": "b2a011cbee6e53dc",
+        "latency": 4,
+        "line": 8
+      },
+      "haas-os4-lr": {
+        "hash": "3b6a8482274119fc",
+        "latency": 6,
+        "line": 9
+      },
+      "haas-os4-ms": {
+        "hash": "25695792c7723875",
+        "latency": 6,
+        "line": 10
+      },
+      "haas-os8-lr": {
+        "hash": "038282d005925688",
+        "latency": 6,
+        "line": 11
+      },
+      "haas-os8-ms": {
+        "hash": "0942d1aafb133fa3",
+        "latency": 6,
+        "line": 12
+      },
+      "velvet-os1-lr": {
+        "hash": "72458fc3bf20ce75",
+        "latency": 0,
+        "line": 13
+      },
+      "velvet-os1-ms": {
+        "hash": "ec39dfa2b470ca7e",
+        "latency": 0,
+        "line": 14
+      },
+      "velvet-os2-lr": {
+        "hash": "65940e16db11f7d6",
+        "latency": 4,
+        "line": 15
+      },
+      "velvet-os2-ms": {
+        "hash": "93ed74dd2ea34690",
+        "latency": 4,
+        "line": 16
+      },
+      "velvet-os4-lr": {
+        "hash": "ea2bb27fc99a8099",
+        "latency": 6,
+        "line": 17
+      },
+      "velvet-os4-ms": {
+        "hash": "878174fa5ee7c9c0",
+        "latency": 6,
+        "line": 18
+      },
+      "velvet-os8-lr": {
+        "hash": "b7f5f6e76cd069f4",
+        "latency": 6,
+        "line": 19
+      },
+      "velvet-os8-ms": {
+        "hash": "91204c4229b081aa",
+        "latency": 6,
+        "line": 20
+      },
+      "chorus-os1-lr": {
+        "hash": "0d6c0c60fce95d35",
+        "latency": 0,
+        "line": 21
+      },
+      "chorus-os1-ms": {
+        "hash": "c5b4be3bc094c453",
+        "latency": 0,
+        "line": 22
+      },
+      "chorus-os2-lr": {
+        "hash": "fb706d7ae369d41b",
+        "latency": 4,
+        "line": 23
+      },
+      "chorus-os2-ms": {
+        "hash": "0684c8699dbe04ea",
+        "latency": 4,
+        "line": 24
+      },
+      "chorus-os4-lr": {
+        "hash": "e8312d6c375d67b2",
+        "latency": 6,
+        "line": 25
+      },
+      "chorus-os4-ms": {
+        "hash": "43be38d87bbb607c",
+        "latency": 6,
+        "line": 26
+      },
+      "chorus-os8-lr": {
+        "hash": "81e0b862e7e77e7c",
+        "latency": 6,
+        "line": 27
+      },
+      "chorus-os8-ms": {
+        "hash": "effc493867ff73d2",
+        "latency": 6,
+        "line": 28
+      },
+      "dimensional-os1-lr": {
+        "hash": "489c56315712750d",
+        "latency": 0,
+        "line": 29
+      },
+      "dimensional-os1-ms": {
+        "hash": "ab3096f97797b7c8",
+        "latency": 0,
+        "line": 30
+      },
+      "dimensional-os2-lr": {
+        "hash": "cd7b8d584de1bbc0",
+        "latency": 4,
+        "line": 31
+      },
+      "dimensional-os2-ms": {
+        "hash": "f5a90fb87219ff41",
+        "latency": 4,
+        "line": 32
+      },
+      "dimensional-os4-lr": {
+        "hash": "7c562a3cfae3758a",
+        "latency": 6,
+        "line": 33
+      },
+      "dimensional-os4-ms": {
+        "hash": "b4ceebf00135af56",
+        "latency": 6,
+        "line": 34
+      },
+      "dimensional-os8-lr": {
+        "hash": "1109cb8c5bd38bc3",
+        "latency": 6,
+        "line": 35
+      },
+      "dimensional-os8-ms": {
+        "hash": "647737d462958033",
+        "latency": 6,
+        "line": 36
+      }
+    },
+    "9ms": {
+      "haas-os1-lr": {
+        "hash": "2c17208e09a4ca0c",
+        "latency": 0,
+        "line": 5
+      },
+      "haas-os1-ms": {
+        "hash": "cda001071b9cf668",
+        "latency": 0,
+        "line": 6
+      },
+      "haas-os2-lr": {
+        "hash": "24f2ae2032b643a6",
+        "latency": 4,
+        "line": 7
+      },
+      "haas-os2-ms": {
+        "hash": "b2a011cbee6e53dc",
+        "latency": 4,
+        "line": 8
+      },
+      "haas-os4-lr": {
+        "hash": "3b6a8482274119fc",
+        "latency": 6,
+        "line": 9
+      },
+      "haas-os4-ms": {
+        "hash": "25695792c7723875",
+        "latency": 6,
+        "line": 10
+      },
+      "haas-os8-lr": {
+        "hash": "038282d005925688",
+        "latency": 6,
+        "line": 11
+      },
+      "haas-os8-ms": {
+        "hash": "0942d1aafb133fa3",
+        "latency": 6,
+        "line": 12
+      },
+      "velvet-os1-lr": {
+        "hash": "72458fc3bf20ce75",
+        "latency": 0,
+        "line": 13
+      },
+      "velvet-os1-ms": {
+        "hash": "ec39dfa2b470ca7e",
+        "latency": 0,
+        "line": 14
+      },
+      "velvet-os2-lr": {
+        "hash": "65940e16db11f7d6",
+        "latency": 4,
+        "line": 15
+      },
+      "velvet-os2-ms": {
+        "hash": "93ed74dd2ea34690",
+        "latency": 4,
+        "line": 16
+      },
+      "velvet-os4-lr": {
+        "hash": "ea2bb27fc99a8099",
+        "latency": 6,
+        "line": 17
+      },
+      "velvet-os4-ms": {
+        "hash": "878174fa5ee7c9c0",
+        "latency": 6,
+        "line": 18
+      },
+      "velvet-os8-lr": {
+        "hash": "b7f5f6e76cd069f4",
+        "latency": 6,
+        "line": 19
+      },
+      "velvet-os8-ms": {
+        "hash": "91204c4229b081aa",
+        "latency": 6,
+        "line": 20
+      },
+      "chorus-os1-lr": {
+        "hash": "34e763b578d238f0",
+        "latency": 0,
+        "line": 21
+      },
+      "chorus-os1-ms": {
+        "hash": "b5f030883313e806",
+        "latency": 0,
+        "line": 22
+      },
+      "chorus-os2-lr": {
+        "hash": "977c609909772392",
+        "latency": 4,
+        "line": 23
+      },
+      "chorus-os2-ms": {
+        "hash": "1d83bfb7aaa734a1",
+        "latency": 4,
+        "line": 24
+      },
+      "chorus-os4-lr": {
+        "hash": "6555f687ad02ab97",
+        "latency": 6,
+        "line": 25
+      },
+      "chorus-os4-ms": {
+        "hash": "f29c7c0fed4fcbf6",
+        "latency": 6,
+        "line": 26
+      },
+      "chorus-os8-lr": {
+        "hash": "fa1e36db761a968b",
+        "latency": 6,
+        "line": 27
+      },
+      "chorus-os8-ms": {
+        "hash": "cd731c49587300f0",
+        "latency": 6,
+        "line": 28
+      },
+      "dimensional-os1-lr": {
+        "hash": "489c56315712750d",
+        "latency": 0,
+        "line": 29
+      },
+      "dimensional-os1-ms": {
+        "hash": "ab3096f97797b7c8",
+        "latency": 0,
+        "line": 30
+      },
+      "dimensional-os2-lr": {
+        "hash": "cd7b8d584de1bbc0",
+        "latency": 4,
+        "line": 31
+      },
+      "dimensional-os2-ms": {
+        "hash": "f5a90fb87219ff41",
+        "latency": 4,
+        "line": 32
+      },
+      "dimensional-os4-lr": {
+        "hash": "7c562a3cfae3758a",
+        "latency": 6,
+        "line": 33
+      },
+      "dimensional-os4-ms": {
+        "hash": "b4ceebf00135af56",
+        "latency": 6,
+        "line": 34
+      },
+      "dimensional-os8-lr": {
+        "hash": "1109cb8c5bd38bc3",
+        "latency": 6,
+        "line": 35
+      },
+      "dimensional-os8-ms": {
+        "hash": "647737d462958033",
+        "latency": 6,
+        "line": 36
+      }
+    },
+    "8ms": {
+      "haas-os1-lr": {
+        "hash": "2c17208e09a4ca0c",
+        "latency": 0,
+        "line": 5
+      },
+      "haas-os1-ms": {
+        "hash": "cda001071b9cf668",
+        "latency": 0,
+        "line": 6
+      },
+      "haas-os2-lr": {
+        "hash": "24f2ae2032b643a6",
+        "latency": 4,
+        "line": 7
+      },
+      "haas-os2-ms": {
+        "hash": "b2a011cbee6e53dc",
+        "latency": 4,
+        "line": 8
+      },
+      "haas-os4-lr": {
+        "hash": "3b6a8482274119fc",
+        "latency": 6,
+        "line": 9
+      },
+      "haas-os4-ms": {
+        "hash": "25695792c7723875",
+        "latency": 6,
+        "line": 10
+      },
+      "haas-os8-lr": {
+        "hash": "038282d005925688",
+        "latency": 6,
+        "line": 11
+      },
+      "haas-os8-ms": {
+        "hash": "0942d1aafb133fa3",
+        "latency": 6,
+        "line": 12
+      },
+      "velvet-os1-lr": {
+        "hash": "72458fc3bf20ce75",
+        "latency": 0,
+        "line": 13
+      },
+      "velvet-os1-ms": {
+        "hash": "ec39dfa2b470ca7e",
+        "latency": 0,
+        "line": 14
+      },
+      "velvet-os2-lr": {
+        "hash": "65940e16db11f7d6",
+        "latency": 4,
+        "line": 15
+      },
+      "velvet-os2-ms": {
+        "hash": "93ed74dd2ea34690",
+        "latency": 4,
+        "line": 16
+      },
+      "velvet-os4-lr": {
+        "hash": "ea2bb27fc99a8099",
+        "latency": 6,
+        "line": 17
+      },
+      "velvet-os4-ms": {
+        "hash": "878174fa5ee7c9c0",
+        "latency": 6,
+        "line": 18
+      },
+      "velvet-os8-lr": {
+        "hash": "b7f5f6e76cd069f4",
+        "latency": 6,
+        "line": 19
+      },
+      "velvet-os8-ms": {
+        "hash": "91204c4229b081aa",
+        "latency": 6,
+        "line": 20
+      },
+      "chorus-os1-lr": {
+        "hash": "03d19905144971af",
+        "latency": 0,
+        "line": 21
+      },
+      "chorus-os1-ms": {
+        "hash": "d8e5179082a3beec",
+        "latency": 0,
+        "line": 22
+      },
+      "chorus-os2-lr": {
+        "hash": "adef4f31c99c5500",
+        "latency": 4,
+        "line": 23
+      },
+      "chorus-os2-ms": {
+        "hash": "7a26f31d1e7df182",
+        "latency": 4,
+        "line": 24
+      },
+      "chorus-os4-lr": {
+        "hash": "306953fe5787f401",
+        "latency": 6,
+        "line": 25
+      },
+      "chorus-os4-ms": {
+        "hash": "b8f9a355fd6fc9d0",
+        "latency": 6,
+        "line": 26
+      },
+      "chorus-os8-lr": {
+        "hash": "1d40c04945ff9b36",
+        "latency": 6,
+        "line": 27
+      },
+      "chorus-os8-ms": {
+        "hash": "16b5227b1a260b23",
+        "latency": 6,
+        "line": 28
+      },
+      "dimensional-os1-lr": {
+        "hash": "489c56315712750d",
+        "latency": 0,
+        "line": 29
+      },
+      "dimensional-os1-ms": {
+        "hash": "ab3096f97797b7c8",
+        "latency": 0,
+        "line": 30
+      },
+      "dimensional-os2-lr": {
+        "hash": "cd7b8d584de1bbc0",
+        "latency": 4,
+        "line": 31
+      },
+      "dimensional-os2-ms": {
+        "hash": "f5a90fb87219ff41",
+        "latency": 4,
+        "line": 32
+      },
+      "dimensional-os4-lr": {
+        "hash": "7c562a3cfae3758a",
+        "latency": 6,
+        "line": 33
+      },
+      "dimensional-os4-ms": {
+        "hash": "b4ceebf00135af56",
+        "latency": 6,
+        "line": 34
+      },
+      "dimensional-os8-lr": {
+        "hash": "1109cb8c5bd38bc3",
+        "latency": 6,
+        "line": 35
+      },
+      "dimensional-os8-ms": {
+        "hash": "647737d462958033",
+        "latency": 6,
+        "line": 36
+      }
+    }
+  },
+  "transitions": {
+    "14ms": {
+      "transition-bypass-mix": {
+        "hash": "18b7a08d1a5e4b74",
+        "latency": 6,
+        "line": 4,
+        "latency_trace": "b3d16cf31bee8383"
+      },
+      "transition-algorithm-os": {
+        "hash": "08af2b27686d8a63",
+        "latency": 0,
+        "line": 5,
+        "latency_trace": "c990beedc3f65783"
+      },
+      "transition-crossover": {
+        "hash": "9c13fcc6836abce4",
+        "latency": 0,
+        "line": 6,
+        "latency_trace": "19dbc3365ea56383"
+      },
+      "transition-solo-bands": {
+        "hash": "fc1756eca66e55f0",
+        "latency": 0,
+        "line": 7,
+        "latency_trace": "19dbc3365ea56383"
+      },
+      "transition-reset-idle": {
+        "hash": "786951daaa286ae3",
+        "latency": 0,
+        "line": 8,
+        "latency_trace": "19dbc3365ea56383"
+      }
+    },
+    "9ms": {
+      "transition-bypass-mix": {
+        "hash": "18b7a08d1a5e4b74",
+        "latency": 6,
+        "line": 4,
+        "latency_trace": "b3d16cf31bee8383"
+      },
+      "transition-algorithm-os": {
+        "hash": "eca569f53847ca1e",
+        "latency": 0,
+        "line": 5,
+        "latency_trace": "c990beedc3f65783"
+      },
+      "transition-crossover": {
+        "hash": "9c13fcc6836abce4",
+        "latency": 0,
+        "line": 6,
+        "latency_trace": "19dbc3365ea56383"
+      },
+      "transition-solo-bands": {
+        "hash": "fc1756eca66e55f0",
+        "latency": 0,
+        "line": 7,
+        "latency_trace": "19dbc3365ea56383"
+      },
+      "transition-reset-idle": {
+        "hash": "786951daaa286ae3",
+        "latency": 0,
+        "line": 8,
+        "latency_trace": "19dbc3365ea56383"
+      }
+    },
+    "8ms": {
+      "transition-bypass-mix": {
+        "hash": "18b7a08d1a5e4b74",
+        "latency": 6,
+        "line": 4,
+        "latency_trace": "b3d16cf31bee8383"
+      },
+      "transition-algorithm-os": {
+        "hash": "3f0fb14fb901434c",
+        "latency": 0,
+        "line": 5,
+        "latency_trace": "c990beedc3f65783"
+      },
+      "transition-crossover": {
+        "hash": "9c13fcc6836abce4",
+        "latency": 0,
+        "line": 6,
+        "latency_trace": "19dbc3365ea56383"
+      },
+      "transition-solo-bands": {
+        "hash": "fc1756eca66e55f0",
+        "latency": 0,
+        "line": 7,
+        "latency_trace": "19dbc3365ea56383"
+      },
+      "transition-reset-idle": {
+        "hash": "786951daaa286ae3",
+        "latency": 0,
+        "line": 8,
+        "latency_trace": "19dbc3365ea56383"
+      }
+    }
+  }
+}

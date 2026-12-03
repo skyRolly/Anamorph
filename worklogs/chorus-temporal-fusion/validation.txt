@@ -1,0 +1,32 @@
+Anamorph Chorus investigation, 2026-12-01 UTC
+Source: 07169286357dee133e6e313cc4af9278047341fd
+Dependency: clean JUCE 9.0.5, d60b7a78030661574a615b586d9325ba7a7fa7dd
+Fresh production baseline: Ubuntu 24.04 x86-64, CMake 3.28.3, Ninja,
+Clang 22.1.8 (ca7933e47d3a), Release, Haswell, FP contraction off.
+Archive build requested AnamorphTests, AnamorphStateTests, Anamorph_VST3.
+The existing CMake target flags apply; no code or target overlays were used.
+The full lab probe used that State target's freshly compiled engine, wrapper
+and JUCE objects, swapping just the test driver. Object hashes are retained.
+Native/history leaf: Debian GCC 14.2.0, -O3 -march=haswell -ffp-contract=off.
+Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0, Matplotlib 3.10.8.
+Host process: Spotify Pedalboard 0.9.22, Linux x86-64, no product install.
+
+DSP suite: 5778 checks, 0 failures.
+State suite: 16556 checks, 0 failures.
+State isolation: caller sentinel and direct-launch controls passed.
+Hosted VST3: 11 OS-Off captures, full-stream exact against the actual processor.
+Total source-bound waveform cases: 209.
+Lab control replay: independent arrival, endpoint, route and model controls matched.
+Audition WAV zip integrity: all entries passed unzip -tq, including four
+independently hosted reference clips.
+Citations: 605 pre-existing anchors point to the same text as source baseline.
+Documentation: 216 files clean in an isolated baseline clone with current
+upstream refs available. The task checkout initially lacked origin/main
+and release tags. Only the isolated lint clone fetched the existing refs.
+Upstream main observed for check-docs: cd665d1cfe2af41a6eb4d544122147be4c9f19c8.
+The 07169286 baseline stayed checked out for documentation and DSP analysis.
+
+Full cross-platform CI and release/pluginval gates were outside this lab run.
+Real DAW, Logic Pro and acoustic listening: unperformed. Level 5 pending.
+
+Audition archive: 220 WAVs, SHA-256 86ad3c2e98cbf16b46ee7496f8fab9660844b9d83f11a2bef2f30ab456355eba

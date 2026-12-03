@@ -1,0 +1,92 @@
+{
+  "fixed-depth-one-pole": {
+    "delay_ms_range": [
+      8.000000000000107,
+      19.893218469494634
+    ],
+    "transition_max_abs_slope": 0.4999998961206984,
+    "transition_min_source_time_step_ratio": 0.5000001038793016,
+    "nonforward_channel_samples": 0,
+    "transition_cents_range_forward_samples": [
+      -1199.9996403212695,
+      35.877725799447894
+    ],
+    "transition_max_cents_over_sinusoidal_derivative_model": 1199.9999999999934,
+    "centre_max_abs_slope": 0.0
+  },
+  "dynamic-depth-one-pole": {
+    "delay_ms_range": [
+      5.25,
+      17.367068098052158
+    ],
+    "transition_max_abs_slope": 1.1249998961207268,
+    "transition_min_source_time_step_ratio": -0.12499989612072682,
+    "nonforward_channel_samples": 57,
+    "transition_cents_range_forward_samples": [
+      -11775.329078084555,
+      29.471052795110943
+    ],
+    "transition_max_cents_over_sinusoidal_derivative_model": 11775.36148517689,
+    "centre_max_abs_slope": 0.6250000000000284
+  },
+  "dynamic-depth-slow": {
+    "delay_ms_range": [
+      5.25,
+      16.32478949523411
+    ],
+    "transition_max_abs_slope": 0.22499989697743672,
+    "transition_min_source_time_step_ratio": 0.7750001030225633,
+    "nonforward_channel_samples": 0,
+    "transition_cents_range_forward_samples": [
+      -441.2779112636071,
+      -31.66843245577803
+    ],
+    "transition_max_cents_over_sinusoidal_derivative_model": 441.27826797590905,
+    "centre_max_abs_slope": 0.1250000000000142
+  },
+  "dynamic-rate-cap-step": {
+    "delay_ms_range": [
+      4.278438443196925,
+      17.23012014896468
+    ],
+    "transition_max_abs_slope": 1.0724777658062976,
+    "transition_min_source_time_step_ratio": 0.989413853169097,
+    "nonforward_channel_samples": 0,
+    "transition_cents_range_forward_samples": [
+      -18.42479461642489,
+      1261.6279489411438
+    ],
+    "transition_max_cents_over_sinusoidal_derivative_model": 1261.4190023452406,
+    "centre_max_abs_slope": 0.5957874533439735
+  },
+  "rate-cap-block-ramp": {
+    "delay_ms_range": [
+      12.312312386846148,
+      19.880053399539857
+    ],
+    "transition_max_abs_slope": 0.08658590717561765,
+    "transition_min_source_time_step_ratio": 1.0000006045186751,
+    "nonforward_channel_samples": 0,
+    "transition_cents_range_forward_samples": [
+      0.0010465629973276263,
+      143.76268889666724
+    ],
+    "transition_max_cents_over_sinusoidal_derivative_model": 132.6897525336991,
+    "centre_max_abs_slope": 0.0
+  },
+  "rate-cap-independent-slew": {
+    "delay_ms_range": [
+      12.84770490350381,
+      19.880053399539857
+    ],
+    "transition_max_abs_slope": 0.05500000000003524,
+    "transition_min_source_time_step_ratio": 0.9879472246707053,
+    "nonforward_channel_samples": 0,
+    "transition_cents_range_forward_samples": [
+      -20.992942323804783,
+      92.69159871901036
+    ],
+    "transition_max_cents_over_sinusoidal_derivative_model": 200.5331932120788,
+    "centre_max_abs_slope": 0.0
+  }
+}

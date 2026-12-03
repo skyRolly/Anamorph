@@ -1,0 +1,78 @@
+{
+  "seed": 20261203,
+  "algorithm": "numpy default_rng / PCG64; generated at native rate, no resampling",
+  "dtype": "32-bit IEEE floating-point WAV",
+  "trains": [
+    {
+      "sample_rate": 44100,
+      "seed": 20305303,
+      "active_seconds": 20,
+      "total_seconds": 24,
+      "impulses": 199,
+      "amplitude": 0.25118863582611084,
+      "first_sample": 91575,
+      "last_sample": 968432,
+      "spacing_samples_min": 3094,
+      "spacing_samples_max": 5720,
+      "path": "impulses/44100Hz"
+    },
+    {
+      "sample_rate": 48000,
+      "seed": 20309203,
+      "active_seconds": 20,
+      "total_seconds": 24,
+      "impulses": 199,
+      "amplitude": 0.25118863582611084,
+      "first_sample": 100188,
+      "last_sample": 1052916,
+      "spacing_samples_min": 3383,
+      "spacing_samples_max": 6234,
+      "path": "impulses/48000Hz"
+    },
+    {
+      "sample_rate": 96000,
+      "seed": 20357203,
+      "active_seconds": 20,
+      "total_seconds": 24,
+      "impulses": 199,
+      "amplitude": 0.25118863582611084,
+      "first_sample": 200047,
+      "last_sample": 2110089,
+      "spacing_samples_min": 6761,
+      "spacing_samples_max": 12469,
+      "path": "impulses/96000Hz"
+    },
+    {
+      "sample_rate": 44100,
+      "seed": 21305303,
+      "active_seconds": 82,
+      "total_seconds": 86,
+      "impulses": 827,
+      "amplitude": 0.25118863582611084,
+      "first_sample": 93424,
+      "last_sample": 3700118,
+      "spacing_samples_min": 3090,
+      "spacing_samples_max": 5725,
+      "path": "impulses/44100Hz-slow"
+    }
+  ],
+  "bass_frequencies_hz": [
+    20,
+    25,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    100,
+    125,
+    150,
+    200,
+    250,
+    300,
+    400,
+    500
+  ],
+  "continuous_rate_hz": 44100
+}

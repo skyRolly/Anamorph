@@ -1,0 +1,120 @@
+{
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+  "builds": {
+    "original": {
+      "commit": "011f6089143adb3f7f1ff064cdeff96aa2c46b3b",
+      "sources": {
+        "ChorusEngine.h": "28271dadfa52813cfe1a71c27579730b5cfa7c364179ddd1208f82a68f6267c6",
+        "ChorusEngine.cpp": "f9fb6ebac75a28f4ddd7ba7319d81b67b2fcfe375dd1f718ff06f619ddd94266"
+      },
+      "argv": [
+        "c++",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++23",
+        "-march=haswell",
+        "-ffp-contract=off",
+        "-I",
+        "/workspace/Anamorph/build/chorus-fusion/leaf-original",
+        "-DCHORUS_HISTORICAL",
+        "/workspace/Anamorph/worklogs/chorus-temporal-fusion/probe.cpp",
+        "/workspace/Anamorph/build/chorus-fusion/leaf-original/ChorusEngine.cpp",
+        "-o",
+        "/workspace/Anamorph/build/chorus-fusion/probe-original"
+      ],
+      "binary_sha256": "1f37465bad4d7df462f02b6e2e447f0c4aba736c091b7976e69a37837e01ea64"
+    },
+    "v02": {
+      "commit": "6d36ae1ee4f5c688ea0033f01d2438fe21173814",
+      "sources": {
+        "ChorusEngine.h": "8f981a652670c7126d88d77ef32c7e84873d441377bfc5844f051a3fa26d28e3",
+        "ChorusEngine.cpp": "57fb623c47aed4f0d8ff7114187ad307447e4a23c8010c5d05918367c9cbb438"
+      },
+      "argv": [
+        "c++",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++23",
+        "-march=haswell",
+        "-ffp-contract=off",
+        "-I",
+        "/workspace/Anamorph/build/chorus-fusion/leaf-v02",
+        "-DCHORUS_HISTORICAL",
+        "/workspace/Anamorph/worklogs/chorus-temporal-fusion/probe.cpp",
+        "/workspace/Anamorph/build/chorus-fusion/leaf-v02/ChorusEngine.cpp",
+        "-o",
+        "/workspace/Anamorph/build/chorus-fusion/probe-v02"
+      ],
+      "binary_sha256": "cdf8532531456ce11dccf5720100121aee73dd89014fa32c7737de493834a79c"
+    },
+    "pre-recurrence": {
+      "commit": "771a1c753718fe39f03b71d9c6e63c2601a67b78",
+      "sources": {
+        "ChorusEngine.h": "8f981a652670c7126d88d77ef32c7e84873d441377bfc5844f051a3fa26d28e3",
+        "ChorusEngine.cpp": "46c537a33d088f8f8c017b52bcf3aee2a7389305a5aefda84613cfca2346f473"
+      },
+      "argv": [
+        "c++",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++23",
+        "-march=haswell",
+        "-ffp-contract=off",
+        "-I",
+        "/workspace/Anamorph/build/chorus-fusion/leaf-pre-recurrence",
+        "-DCHORUS_HISTORICAL",
+        "/workspace/Anamorph/worklogs/chorus-temporal-fusion/probe.cpp",
+        "/workspace/Anamorph/build/chorus-fusion/leaf-pre-recurrence/ChorusEngine.cpp",
+        "-o",
+        "/workspace/Anamorph/build/chorus-fusion/probe-pre-recurrence"
+      ],
+      "binary_sha256": "7fd484ba911c540a72618a1aabc4b62b3c82695040bfe508d1b24b63911f9522"
+    },
+    "recurrence": {
+      "commit": "7ec381b0d73b6608c98149d2670ab2a72d87f959",
+      "sources": {
+        "ChorusEngine.h": "8f981a652670c7126d88d77ef32c7e84873d441377bfc5844f051a3fa26d28e3",
+        "ChorusEngine.cpp": "5e1761e474bfe074270e88d5be37dd15dbdf0730d108fa780f91beaea38ec8e0"
+      },
+      "argv": [
+        "c++",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++23",
+        "-march=haswell",
+        "-ffp-contract=off",
+        "-I",
+        "/workspace/Anamorph/build/chorus-fusion/leaf-recurrence",
+        "-DCHORUS_HISTORICAL",
+        "/workspace/Anamorph/worklogs/chorus-temporal-fusion/probe.cpp",
+        "/workspace/Anamorph/build/chorus-fusion/leaf-recurrence/ChorusEngine.cpp",
+        "-o",
+        "/workspace/Anamorph/build/chorus-fusion/probe-recurrence"
+      ],
+      "binary_sha256": "7c2b511106c06441239b7590dd7892e0c3196339dbd8f838cfefdddb7c88ce00"
+    },
+    "head": {
+      "commit": "07169286357dee133e6e313cc4af9278047341fd",
+      "sources": {
+        "ChorusEngine.h": "ffa15e2543a24dbdfcc3723c82ad3caae7084dfcfea557f5df471da6215ad918",
+        "ChorusEngine.cpp": "ee7c3af457e7c782202105e170cfe8bd0b98289a258dcad290b1a10a091335e3"
+      },
+      "argv": [
+        "c++",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++23",
+        "-march=haswell",
+        "-ffp-contract=off",
+        "-I",
+        "/workspace/Anamorph/build/chorus-fusion/leaf-head",
+        "/workspace/Anamorph/worklogs/chorus-temporal-fusion/probe.cpp",
+        "/workspace/Anamorph/build/chorus-fusion/leaf-head/ChorusEngine.cpp",
+        "-o",
+        "/workspace/Anamorph/build/chorus-fusion/probe-head"
+      ],
+      "binary_sha256": "5e8121d835a6ab2065d5cb49ae43ce7c15019028a7033d9325f97e8c1fdacc29"
+    }
+  },
+  "probe_sha256": "cf0c14f174a45184641037b1df4ea30446735781bee5af462dbf822e39bafaf5"
+}

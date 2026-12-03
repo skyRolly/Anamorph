@@ -1,0 +1,185 @@
+{
+  "archive_sha256": "490e8ffa38ba9a25ebb82afad90d894b965d2655ded5bbb235edcea6608c37d7",
+  "files": {
+    "S01": {
+      "archive_member": "S01.wav",
+      "wav_sha256": "8971c12c0ecd9fc5f3342a32e17692792199b9c58cc0b3d97188fed424c4d320",
+      "raw_data_sha256": "e3121ff54c20de7f2d131509bc8c9015cd66ec09f0d84151c8b23a2ee76e6d42",
+      "decoded_array_sha256": "e3121ff54c20de7f2d131509bc8c9015cd66ec09f0d84151c8b23a2ee76e6d42",
+      "array_dtype": "float32",
+      "sample_rate": 48000,
+      "frames": 1152000,
+      "channels": 2
+    },
+    "S02": {
+      "archive_member": "S02.wav",
+      "wav_sha256": "8257fc6bc4aae0af5f9ae6839c816e33c18385930f4cbee12b964624baea51a7",
+      "raw_data_sha256": "56aef24f4d0c5694bdb1156e28478ce5b9f9daf6417320286a896358b3bef644",
+      "decoded_array_sha256": "56aef24f4d0c5694bdb1156e28478ce5b9f9daf6417320286a896358b3bef644",
+      "array_dtype": "float32",
+      "sample_rate": 48000,
+      "frames": 1152000,
+      "channels": 2
+    },
+    "S03": {
+      "archive_member": "S03.wav",
+      "wav_sha256": "bd3c65e174939b14f2df5619237f67bfb82d936d310ebbb7b01ba61fbecfe517",
+      "raw_data_sha256": "2aee896fb2cb492d2b2d75103ee3f6b8a64fe9fef43c9e16aef5a6d1679f9581",
+      "decoded_array_sha256": "2aee896fb2cb492d2b2d75103ee3f6b8a64fe9fef43c9e16aef5a6d1679f9581",
+      "array_dtype": "float32",
+      "sample_rate": 48000,
+      "frames": 1152000,
+      "channels": 2
+    },
+    "S04": {
+      "archive_member": "S04.wav",
+      "wav_sha256": "2f3dc5b2686ad659b7737503c68fccecddf908d5222d1e17a533f262111833e4",
+      "raw_data_sha256": "9063babd30801d8d94892fcceff27fa677bbe0fad4e9784895f10c388a53c03f",
+      "decoded_array_sha256": "9063babd30801d8d94892fcceff27fa677bbe0fad4e9784895f10c388a53c03f",
+      "array_dtype": "float32",
+      "sample_rate": 48000,
+      "frames": 1152000,
+      "channels": 2
+    },
+    "S05": {
+      "archive_member": "S05.wav",
+      "wav_sha256": "2035a94a541b03cb7f0b3dd63c1c16545ed99424379d76a5f3cc1c2823e2a260",
+      "raw_data_sha256": "41e9323926f832981c1aa81acda3d59fb4e641b565e4c141f76ccb322e4b38f7",
+      "decoded_array_sha256": "41e9323926f832981c1aa81acda3d59fb4e641b565e4c141f76ccb322e4b38f7",
+      "array_dtype": "float32",
+      "sample_rate": 96000,
+      "frames": 2304000,
+      "channels": 2
+    },
+    "S06": {
+      "archive_member": "S06.wav",
+      "wav_sha256": "a2998325518ccaaf0b4f95e908657de2d8ab9099815edaa81563f2f019f118d0",
+      "raw_data_sha256": "bf51992f3744e631c6705a2a2be170b593292d7e5c3c56270e8d3f08713eb8f8",
+      "decoded_array_sha256": "bf51992f3744e631c6705a2a2be170b593292d7e5c3c56270e8d3f08713eb8f8",
+      "array_dtype": "float32",
+      "sample_rate": 96000,
+      "frames": 2304000,
+      "channels": 2
+    },
+    "S07": {
+      "archive_member": "S07.wav",
+      "wav_sha256": "b02dd75c1deacc94660cc50855492e7d6b132b8d968425fc62b21f2e95df7157",
+      "raw_data_sha256": "725a4f11d8f110a1d4b7f55b8ff3c2c43244a37d0fec6b5a6b9ed4b0a8a88ba9",
+      "decoded_array_sha256": "725a4f11d8f110a1d4b7f55b8ff3c2c43244a37d0fec6b5a6b9ed4b0a8a88ba9",
+      "array_dtype": "float32",
+      "sample_rate": 96000,
+      "frames": 2304000,
+      "channels": 2
+    },
+    "S08": {
+      "archive_member": "S08.wav",
+      "wav_sha256": "43c745ca7d0e81789e03c58fefc387582767be418c2f3ed9296b973b7299ad67",
+      "raw_data_sha256": "3610600f4dd50cea272ff66887963490d811ad9e6009429134fac1a108120bc2",
+      "decoded_array_sha256": "3610600f4dd50cea272ff66887963490d811ad9e6009429134fac1a108120bc2",
+      "array_dtype": "float32",
+      "sample_rate": 96000,
+      "frames": 2304000,
+      "channels": 2
+    },
+    "V01": {
+      "archive_member": "V01.wav",
+      "wav_sha256": "248b56b121eceafef7cfe9c1c5d0f12c0aeab5f1e0a5404c2cd33d16a8656f0e",
+      "raw_data_sha256": "ad9cff8d0f514c8e9776672dbf5fe78bcba892245a05dbbfb632ff7b6d504552",
+      "decoded_array_sha256": "ad9cff8d0f514c8e9776672dbf5fe78bcba892245a05dbbfb632ff7b6d504552",
+      "array_dtype": "float32",
+      "sample_rate": 44100,
+      "frames": 1058400,
+      "channels": 2
+    },
+    "V02": {
+      "archive_member": "V02.wav",
+      "wav_sha256": "f2f55cd2e8981a0fd9f9628431b46ec600bf3fb093b0c9d990a6a9fb49325a19",
+      "raw_data_sha256": "3d182f7408b0771423e0c26ec3df5b1fd814cf46227de2b9329130c02e17e781",
+      "decoded_array_sha256": "3d182f7408b0771423e0c26ec3df5b1fd814cf46227de2b9329130c02e17e781",
+      "array_dtype": "float32",
+      "sample_rate": 44100,
+      "frames": 1058400,
+      "channels": 2
+    },
+    "V03": {
+      "archive_member": "V03.wav",
+      "wav_sha256": "904f6d17344ba77a96acfa2901b562c42c2edf7acb5dd26ac80e5579ea1856b6",
+      "raw_data_sha256": "15596c6ebcbab6a0545a40cdd781b5728f15401e1d5ff2b84d5ba20bfdb2e192",
+      "decoded_array_sha256": "15596c6ebcbab6a0545a40cdd781b5728f15401e1d5ff2b84d5ba20bfdb2e192",
+      "array_dtype": "float32",
+      "sample_rate": 44100,
+      "frames": 1058400,
+      "channels": 2
+    },
+    "V04": {
+      "archive_member": "V04.wav",
+      "wav_sha256": "a92fef3ee775e337ad0ead34fa658f92b10ec218d151eddabfa0bd23e063628c",
+      "raw_data_sha256": "c992acd2d2e8966a2018823bd63fa84fc177332903a4a5ceae934b78fa9cc195",
+      "decoded_array_sha256": "c992acd2d2e8966a2018823bd63fa84fc177332903a4a5ceae934b78fa9cc195",
+      "array_dtype": "float32",
+      "sample_rate": 44100,
+      "frames": 1058400,
+      "channels": 2
+    },
+    "V05": {
+      "archive_member": "V05.wav",
+      "wav_sha256": "7ee8d9017c92944a6c251748d40575632378b9a5d5b1371d2f8ee00bfd3985a4",
+      "raw_data_sha256": "96d41fa27d3f9e9b5261309f8659cd77c1630a793612f7bd01df694bbb24e887",
+      "decoded_array_sha256": "96d41fa27d3f9e9b5261309f8659cd77c1630a793612f7bd01df694bbb24e887",
+      "array_dtype": "float32",
+      "sample_rate": 44100,
+      "frames": 1058400,
+      "channels": 2
+    },
+    "V06": {
+      "archive_member": "V06.wav",
+      "wav_sha256": "4230f6c37023acc21cfb1f8aa929891ea0ffbdc69d4e44b79042a2d01deec642",
+      "raw_data_sha256": "42d8128eedcdf38b1d6972aeb2b78515efb4f432f36065f4c227f3d6aa3192b5",
+      "decoded_array_sha256": "42d8128eedcdf38b1d6972aeb2b78515efb4f432f36065f4c227f3d6aa3192b5",
+      "array_dtype": "float32",
+      "sample_rate": 44100,
+      "frames": 1058400,
+      "channels": 2
+    },
+    "V07": {
+      "archive_member": "V07.wav",
+      "wav_sha256": "a6f8ae9060b91ea89b110073ec434f477ce8b79f51a94dc4b717df5b379f82bb",
+      "raw_data_sha256": "89011d21d60f84ee99910b241d0ea1399bec5ef4cdae2b7248d2a567a13b59f0",
+      "decoded_array_sha256": "89011d21d60f84ee99910b241d0ea1399bec5ef4cdae2b7248d2a567a13b59f0",
+      "array_dtype": "float32",
+      "sample_rate": 44100,
+      "frames": 2998800,
+      "channels": 2
+    },
+    "V08": {
+      "archive_member": "V08.wav",
+      "wav_sha256": "7e0cbfee9342c37e70ec418be3cb49f6d8a2fa7520efcdd2196298c6151e20da",
+      "raw_data_sha256": "9461dbadee567456cce258f05919fbdae2a02b647efa35440c3c79380a17d70a",
+      "decoded_array_sha256": "9461dbadee567456cce258f05919fbdae2a02b647efa35440c3c79380a17d70a",
+      "array_dtype": "float32",
+      "sample_rate": 44100,
+      "frames": 2998800,
+      "channels": 2
+    },
+    "V09": {
+      "archive_member": "V09.wav",
+      "wav_sha256": "2c9e318dfff99ab3b66984ce5eac6f0ca9d104854487a7341d3cb17a139da602",
+      "raw_data_sha256": "f5545c298ea81575b093ee01f5cb55b658881873fdf32791a45bef386b1ea450",
+      "decoded_array_sha256": "f5545c298ea81575b093ee01f5cb55b658881873fdf32791a45bef386b1ea450",
+      "array_dtype": "float32",
+      "sample_rate": 44100,
+      "frames": 1058400,
+      "channels": 2
+    },
+    "V10": {
+      "archive_member": "V10.wav",
+      "wav_sha256": "d680095ca4f4ae369133ffc1da9c6696462970b90eeb75abe22cda81869720a7",
+      "raw_data_sha256": "8b564675d60f2ddf5f914916b435b2b37d7a2a09429e9e33a0cc756e4b4ef6c1",
+      "decoded_array_sha256": "8b564675d60f2ddf5f914916b435b2b37d7a2a09429e9e33a0cc756e4b4ef6c1",
+      "array_dtype": "float32",
+      "sample_rate": 44100,
+      "frames": 1058400,
+      "channels": 2
+    }
+  }
+}
