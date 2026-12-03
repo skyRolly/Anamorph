@@ -1,0 +1,34 @@
+{
+  "S01": {
+    "dry_source_equal": true,
+    "first": 100188,
+    "origin": 98304,
+    "impulses": 199
+  },
+  "S05": {
+    "dry_source_equal": true,
+    "first": 200047,
+    "origin": 198656,
+    "impulses": 199
+  },
+  "V01": {
+    "dry_source_equal": true,
+    "first": 88201,
+    "origin": 88064
+  },
+  "V04": {
+    "dry_source_equal": true,
+    "first": 88201,
+    "origin": 88064
+  },
+  "V07": {
+    "dry_source_equal": true,
+    "first": 88201,
+    "origin": 88064
+  },
+  "V09": {
+    "dry_source_equal": true,
+    "first": 88201,
+    "origin": 88064
+  }
+}

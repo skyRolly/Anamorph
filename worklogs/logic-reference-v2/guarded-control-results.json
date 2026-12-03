@@ -1,0 +1,392 @@
+[
+  {
+    "dataset": "Rec_C",
+    "file": "M03",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.25,
+    "nominal_db": -62.192127253288064,
+    "guarded_db": -62.19212725497804,
+    "guarded_vs_nominal_db": -220.83039964405174,
+    "min_source_time_step": 0.9000000000000057
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M03",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -62.192127253288064,
+    "guarded_db": -62.19212725497804,
+    "guarded_vs_nominal_db": -220.83039964405174,
+    "min_source_time_step": 0.9000000000000057
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M03",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -62.192127253288064,
+    "guarded_db": -62.19212725497804,
+    "guarded_vs_nominal_db": -220.83039964405174,
+    "min_source_time_step": 0.9000000000000057
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M03",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -62.192127253288064,
+    "guarded_db": -62.192127253288064,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.9000000000000057
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M03",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -62.192127253288064,
+    "guarded_db": -62.192127253288064,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.9000000000000057
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M05",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.25,
+    "nominal_db": -48.44331160763723,
+    "guarded_db": -22.606943537984527,
+    "guarded_vs_nominal_db": -22.617759969979296,
+    "min_source_time_step": 0.75
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M05",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -48.44331160763723,
+    "guarded_db": -48.44331160643879,
+    "guarded_vs_nominal_db": -212.5085936867643,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M05",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -48.44331160763723,
+    "guarded_db": -48.44331160643879,
+    "guarded_vs_nominal_db": -212.5085936867643,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M05",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -48.44331160763723,
+    "guarded_db": -48.44331160763723,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M05",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -48.44331160763723,
+    "guarded_db": -48.44331160763723,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M07",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.25,
+    "nominal_db": -42.4115912578928,
+    "guarded_db": -20.841446970799247,
+    "guarded_vs_nominal_db": -20.869028760226396,
+    "min_source_time_step": 0.75
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M07",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -42.4115912578928,
+    "guarded_db": -22.274654719753528,
+    "guarded_vs_nominal_db": -22.316118262323464,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M07",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -42.4115912578928,
+    "guarded_db": -39.107740502367186,
+    "guarded_vs_nominal_db": -41.87357620109118,
+    "min_source_time_step": 0.04999999999998295
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M07",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -42.4115912578928,
+    "guarded_db": -42.4115912578928,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M07",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -42.4115912578928,
+    "guarded_db": -42.4115912578928,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.04999999999998295
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M09",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.25,
+    "nominal_db": -73.37627937056679,
+    "guarded_db": -22.612878560730955,
+    "guarded_vs_nominal_db": -22.612952581929918,
+    "min_source_time_step": 0.75
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M09",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -73.37627937056679,
+    "guarded_db": -73.3762793736597,
+    "guarded_vs_nominal_db": -226.7617262103933,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M09",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -73.37627937056679,
+    "guarded_db": -73.3762793736597,
+    "guarded_vs_nominal_db": -226.7617262103933,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M09",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -73.37627937056679,
+    "guarded_db": -73.37627937056679,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M09",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -73.37627937056679,
+    "guarded_db": -73.37627937056679,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M10",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.25,
+    "nominal_db": -69.22742417090097,
+    "guarded_db": -22.555556751807366,
+    "guarded_vs_nominal_db": -22.556072205835562,
+    "min_source_time_step": 0.75
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M10",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -69.22742417090097,
+    "guarded_db": -23.820284610936042,
+    "guarded_vs_nominal_db": -23.82096418103341,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M10",
+    "kind": "state_clipped",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -69.22742417090097,
+    "guarded_db": -41.09088180623205,
+    "guarded_vs_nominal_db": -41.09998069970551,
+    "min_source_time_step": 0.04999999999998295
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M10",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -69.22742417090097,
+    "guarded_db": -69.22742417090097,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_C",
+    "file": "M10",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -69.22742417090097,
+    "guarded_db": -69.22742417090097,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.04999999999998295
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "S03",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -49.211401880247074,
+    "guarded_db": -49.211401880247074,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "S03",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -49.211401880247074,
+    "guarded_db": -49.211401880247074,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.4557823129251659
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "S04",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -73.94541979485854,
+    "guarded_db": -73.94541979485854,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "S04",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -73.94541979485854,
+    "guarded_db": -73.94541979485854,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.4557823129251659
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "S07",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -36.48468361486613,
+    "guarded_db": -36.48468361486613,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "S07",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -36.48468361486613,
+    "guarded_db": -36.48468361486613,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.049999999999954525
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "S08",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -52.438315962577164,
+    "guarded_db": -52.438315962577164,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "S08",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.95,
+    "nominal_db": -52.438315962577164,
+    "guarded_db": -52.438315962577164,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.049999999999954525
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "V02",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -67.60985365759679,
+    "guarded_db": -67.60985365759679,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "V03",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -94.13680990652664,
+    "guarded_db": -94.13680990652664,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "V05",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -48.41844142807329,
+    "guarded_db": -48.41844142807329,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "V06",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -73.17257480189517,
+    "guarded_db": -73.17257480189517,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "V08",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -84.06796590028162,
+    "guarded_db": -84.06796590028162,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  },
+  {
+    "dataset": "Rec_D",
+    "file": "V10",
+    "kind": "separate_read_slew",
+    "research_limit_samples_per_sample": 0.5,
+    "nominal_db": -79.97944511477047,
+    "guarded_db": -79.97944511477047,
+    "guarded_vs_nominal_db": -Infinity,
+    "min_source_time_step": 0.5
+  }
+]

@@ -1,5 +1,9 @@
 # TESTING.md
 
+[Logic V1/V2](../../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md) adds standalone
+offline capture, negative-control, causal-filter and source-time probes. They
+exercise a proposed model, not a built plugin or any production validation gate.
+
 The nonshipping [Logic Chorus reference record](../../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
 documents standalone Python controls for its offline model, PCM decoder and
 generated input files. Those controls do not test the plugin, replace any

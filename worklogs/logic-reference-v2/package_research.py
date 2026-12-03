@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Create the portable, nonshipping evidence bundle (Rec_D kept separately)."""
+import argparse
+import hashlib
+import zipfile
+from pathlib import Path
+
+
+def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('archive',type=Path)
+    ap.add_argument('--inputs-zip',required=True,type=Path);a=ap.parse_args()
+    here=Path(__file__).resolve().parent;repo=here.parent.parent;v0=here.parent/'logic-reference-v0'
+    current=sorted(p for p in here.rglob('*') if p.is_file() and '__pycache__' not in p.parts
+                   and p.name not in ('SHA256SUMS.txt','Rec_D.zip'))
+    (here/'SHA256SUMS.txt').write_text(''.join(f'{digest(p)}  {p.relative_to(here).as_posix()}\n' for p in current))
+    files=current+[here/'SHA256SUMS.txt']
+    files += [p for p in v0.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
+    files += [repo/'worklogs'/'LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md',
+              repo/'worklogs'/'LOGIC_CHORUS_V1_V2_INVESTIGATION.md']
+    files += [repo/'docs'/'architecture'/'design-decisions'/x for x in
+              ('ADR-0003-oversampling-strategy.md','ADR-0077-chorus-temporal-fusion-voicing.md',
+               'ADR-0078-nonshipping-dsp-experiment-governance.md','ADR-0079-logic-inspired-chorus-research.md')]
+    files += [repo/'docs'/'policies'/x for x in ('AI_AGENT_POLICY.md','DSP_POLICY.md','REALTIME_AUDIO_POLICY.md',
+              'THREADING_POLICY.md','ARCHITECTURE_REVIEW_GATE.md','COMPATIBILITY_POLICY.md',
+              'ADR_POLICY.md','TESTING_POLICY.md')]
+    a.archive.parent.mkdir(parents=True,exist_ok=True)
+    with zipfile.ZipFile(a.archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+        for p in sorted(set(files)):z.write(p,p.relative_to(repo))
+        z.write(a.inputs_zip,'Logic-Chorus-Measurement-Inputs.zip',compress_type=zipfile.ZIP_STORED)
+    with zipfile.ZipFile(a.archive) as z:
+        if z.testzip() is not None:raise RuntimeError('ZIP integrity failed')
+    print('files',len(set(files))+1,'sha256',digest(a.archive))
+
+
+if __name__=='__main__':main()

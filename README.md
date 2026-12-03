@@ -197,6 +197,7 @@ The full technical documentation lives in **[`docs/`](docs/)**:
 - **Multiband text input:** [focused investigation and regression evidence](worklogs/MULTIBAND_FREQUENCY_INPUT.md).
 - **Chorus temporal fusion:** [developer investigation and decisions](worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [measurement and replay evidence](worklogs/chorus-temporal-fusion/README.md) · [nonshipping candidate comparison](worklogs/chorus-centre-candidates/README.md) · [owner-reviewed research authorization](worklogs/CHORUS_RESEARCH_AUTHORIZATION.md) · [experimental execution record](worklogs/CHORUS_OWNER_EXPERIMENTS.md).
 - **Logic Chorus research:** [offline system identification and next capture plan](worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md); no new plugin implementation is approved.
+- **Logic V1/V2:** [cross-rate and continuous validation](worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md) · [proposed nonshipping candidate review](worklogs/logic-reference-v2/CANDIDATE_REVIEW.md) · [Proposed ADR-0079](docs/architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md).
 
 The documentation falls into **four classes**, kept deliberately separate:
 

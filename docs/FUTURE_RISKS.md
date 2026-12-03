@@ -1,5 +1,19 @@
 # FUTURE_RISKS.md
 
+## RISK-020 — Unguarded Logic-reference model can reverse source-time reads
+
+- **Research candidate only; mathematical counterexample Verified, current
+  production defect not asserted.** With initially zero one-pole states and
+  the measured-model `.001` update, the complementary delay can move by
+  more than one sample per sample at supported rates/settings. Abrupt Depth
+  changes may expose the same mechanism during audio.
+- **Disposition:** a separate read-slew prototype bounds the modeled source
+  trajectory and preserves the selected captured outputs, but changes abrupt
+  automation in a diagnostic model. No plugin implementation, listening
+  acceptance or production exception is implied. A human must review the
+  [candidate packet](../worklogs/logic-reference-v2/CANDIDATE_REVIEW.md)
+  and its automation, reset, OS and numerical gates before implementation.
+
 ## RISK-019 — Research workflow reruns can recreate product-looking installers
 
 - **Medium, research-only; mechanism Verified, external copies Unverified.**

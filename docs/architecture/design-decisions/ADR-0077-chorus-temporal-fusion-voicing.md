@@ -187,3 +187,12 @@ record current evidence and limitations. This is not a production selection or
 authorization to implement a Logic-inspired plugin: ADR-0078's accepted scope
 does not include that topology. This ADR remains Proposed; compatibility,
 production Architecture Review and Level 5 acceptance remain pending.
+
+## V1/V2 reference evidence — 2026-12-03
+
+The [new cross-rate and continuous-signal investigation](../../../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
+supports an independently implemented behavioral model and identifies a
+startup read-trajectory risk. The [candidate review packet](../../../worklogs/logic-reference-v2/CANDIDATE_REVIEW.md)
+is Proposed only. ADR-0078 did not authorize this new topology; no production
+decision, compatibility exception, implementation or Level 5 acceptance is
+inferred from the measurements. This ADR remains Proposed.

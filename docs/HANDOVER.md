@@ -1,5 +1,13 @@
 # HANDOVER.md
 
+**Logic V1/V2 — current:** [cross-rate and continuous capture evidence](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
+supports a [proposed research candidate](../worklogs/logic-reference-v2/CANDIDATE_REVIEW.md),
+and [Proposed ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md),
+not an approved plugin implementation. The raw model's startup read can reverse;
+the guarded research control has not passed host or listening validation.
+Human review of scope, public artifacts and the research-only ADR-0003
+deviation is required; production compatibility and Level 5 remain pending.
+
 **Logic Chorus reference research — current:** the owner rejected SIDE8-200
 and SIDE4-200 after DAW audition; #254 and #255 are closed unmerged. The
 [offline reference record](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)

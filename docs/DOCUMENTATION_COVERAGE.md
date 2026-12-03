@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+[Logic V1/V2 system identification](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
+and its `worklogs/logic-reference-v2/` evidence are classified as developer
+research in the repository map, Source of Truth, README and handover. Testing
+documents its offline controls. ADR-0077 remains Proposed; the experimental
+candidate has a separate unapproved review packet and Proposed ADR-0079,
+registered in the ADR index. RISK-020 records the
+model's bounded-read issue without attributing it to current production.
+
 [Logic Chorus system identification](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
 and its `worklogs/logic-reference-v0/` evidence are classified as developer
 research in the repository map, Source of Truth and README; handover and
