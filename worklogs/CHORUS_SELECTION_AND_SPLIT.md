@@ -67,13 +67,28 @@ unchanged. Link-only edits to other historical documents likewise change their
 current file hashes; the original blobs remain in the archived candidate tree.
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:166e0afcb3808c7f7bb67cbb9c864bb5e03e361c9b166462763e89438b5a4b75 -->
+<!-- coderabbit-ai-generated-section:v1:7f889726145859bbe1acd0654c595d129c84a35112304cf4c67932255adbe2c2 -->
 
 The [current split manifest](chorus-split/SPLIT_EVIDENCE_SHA256SUMS.txt)
 provides a separately labelled verification of this evidence branch. It also
 covers the repaired replay scripts and the strict JSON encoding of the
 retained guarded-control measurements. Use the phase manifests to verify
 original snapshots and external artifacts.
+
+The split checkout also differs from the historical manifest for
+`logic-reference-v2/package_research.py`:
+
+| Version | SHA-256 |
+| --- | --- |
+| Historical V2 manifest | `67aeefe40f920628e782e05a38e311087c0caca8a360dea30e6484757f34a253` |
+| Current split packager | `08a9677fee3bf97ae63bce4455b2d03e07bc0e19731dbdcf81522fff72ac39f8` |
+
+The split packager checks for missing research inputs before writing a bundle,
+keeps an existing output ZIP out of its own inventory, and refuses destinations
+that would overwrite measurement inputs or research source files. This is the
+technical reason visible in the code changes. The owner's reason for accepting
+this exception has not yet been confirmed. The historical manifest is unchanged.
+
 
 <!-- /coderabbit-ai-generated:v1 -->
 
