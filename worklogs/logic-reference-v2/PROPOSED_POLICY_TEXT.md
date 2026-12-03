@@ -1,3 +1,8 @@
+> **Owner decision, 2026-12-04:** The owner approved this bounded wording and
+> the explicit research-only Mid departure recorded in Accepted ADR-0079.
+> Approved amendments are enacted in the research worktree only; the original
+> proposed wording below remains historical, not a current pending approval.
+
 # Proposed wording for a bounded LRV2-G50 research authorization
 
 **Draft for human review only. None of this text is enacted.** The owner

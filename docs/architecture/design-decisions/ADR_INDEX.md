@@ -80,8 +80,8 @@ Status values: Proposed · Accepted · Deprecated · Superseded.
 | [ADR-0075](ADR-0075-mix-zero-recovery-ownership.md) | Mix-zero output selection and recovery ownership | **Proposed — owner decision pending** | N2-05 detection, reset scope, valid histories and Match behavior; no production change approved |
 | [ADR-0076](ADR-0076-juce-9.0.6-upgrade.md) | JUCE 9.0.5 → 9.0.6 pin and compatibility review | **Proposed — human Architecture Review pending** | Automated, native host and Level-5 evidence remain separate |
 | [ADR-0077](ADR-0077-chorus-temporal-fusion-voicing.md) | Conventional Chorus temporal fusion | **Proposed — final selection pending** | Side-only designs rejected. Logic V1/V2 remains offline and its candidate requires separate review. Production compatibility and Level 5 remain pending. |
-| [ADR-0078](ADR-0078-nonshipping-dsp-experiment-governance.md) | Controlled nonshipping DSP experiment governance | **Accepted — owner-reviewed research scope** | Four named Chorus experiments only; production compatibility, merge, release and Level 5 remain separate. |
-| [ADR-0079](ADR-0079-logic-inspired-chorus-research.md) | Logic-inspired Chorus nonshipping research scope | **Proposed — human Architecture Review pending** | V2 candidate, guarded read and OS/FIR option; no implementation, policy amendment or production approval. |
+| [ADR-0078](ADR-0078-nonshipping-dsp-experiment-governance.md) | Controlled nonshipping DSP experiment governance | **Accepted — owner-reviewed research scope** | Four historical Chorus experiments and the single ADR-0079 LRV2-G50 scope; production compatibility, merge, release and Level 5 remain separate. |
+| [ADR-0079](ADR-0079-logic-inspired-chorus-research.md) | Logic-inspired Chorus nonshipping research scope | **Accepted — owner-reviewed, nonshipping LRV2-G50 only** | Guard, OS/FIR option, scoped policy amendments; production approval and Level 5 remain pending. |
 
 ## Owner approval reconciliation — record updated 2026-10-24
 

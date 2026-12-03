@@ -1,6 +1,6 @@
 # ADR-0079 — Logic-inspired Chorus nonshipping research scope
 
-**Status:** Proposed — human Architecture Review and owner decision pending
+**Status:** Accepted — owner-reviewed, bounded LRV2-G50 nonshipping research only
 
 **Date:** 2026-12-03
 
@@ -33,7 +33,7 @@ named research candidates, not this topology.
    compatibility exception, production Architecture Review or Level 5
    acceptance has been provided.
 
-## Proposed decision — not accepted
+## Original proposed decision — historical review record
 
 Propose option 2, scoped exactly to `LRV2-G50` in the
 [candidate review packet](../../../worklogs/logic-reference-v2/CANDIDATE_REVIEW.md):
@@ -93,3 +93,54 @@ placement, latency or release rule is changed by this proposal.
 - **Unverified:** actual candidate code, native builds, host startup/OS/reset
   behavior, CPU/RT costs, audible automation, musical preference and all
   production compatibility/acceptance requirements.
+
+## Owner Architecture Review and bounded decision — 2026-12-04 (Asia/Shanghai)
+
+The owner explicitly reviewed this ADR, the V1/V2 investigation, candidate
+packet, policy text and safety evidence, and approved the single LRV2-G50
+nonshipping experiment. The owner's substantive DSP/audio review specifies
+the exact state ordering, guard, causal wet operation, oversampling substeps,
+Mid exception and safeguards below. This records the owner's human review; it
+does not assert a second independent human review. The original proposed
+section above is retained as historical context. This decision is effective
+in this research branch only, before the experimental implementation.
+
+* Source reference: REF8 `4f1b15cd683561e8a76e58191abe8a46c080441e`; one
+  independent experiment, conventional Chorus only. Independent channel delays,
+  complementary triangle, double phase, one-pole `s`, separate guarded `q`,
+  cubic Lagrange, centered three-point wet response and linear Amount blend.
+* At host rate Fs, `B=floor(100*Fs/44100)+2`, `R=1000*Fs/44100*Depth`.
+  Current delay uses previous `q`; update `s` once, then `q += clamp(s-q,
+  -0.5, +0.5)`. The guard is an approved experimental seed, not a production
+  pitch limit or proof of inaudible automation. No capture-origin scheduling
+  rule is applied at runtime.
+* For factor k, `Bwork=k*B`, `Rwork=k*R`, `alphaWork=1-pow(0.999,1/k)`,
+  phase increment `Rate/(k*Fs)`, same 0.5 working-sample guard, and centered
+  wet taps separated by k samples. Predict at most k<=8 samples using local
+  copies and the most recent controls; never commit prediction to the live
+  timeline. Unforeseen automation and reset mismatch remains explicit.
+* **Specific Mid departure:** For the single nonshipping LRV2-G50
+  conventional-Chorus experiment, the reviewed independent-channel modulated
+  delay and linear Amount blend may produce changes to Mid, mono-fold-down
+  and frequency-dependent energy. Strict input-Mid preservation is not an
+  acceptance requirement for this explicitly bounded experiment. This exception
+  does not change the production Mid-preservation policy, authorize other
+  algorithms to depart from that policy, or resolve the pre-existing
+  production Chorus discrepancy.
+* Preserve parameter IDs/ranges/defaults, identity, serialization, dry/global
+  Mix, host PDC and other algorithms. Depth zero settles to zero excursion;
+  zero Amount keeps warm state and exact fixpoint output identity. Sample
+  rates outside the measured set are research extrapolations. The internal wet
+  operation's research-only ADR-0003/DSP Policy placement deviation is
+  approved for this candidate alone, with no general production exception.
+* The owner's exact authorization permits public source, one Draft PR against
+  main and marked unsupported nonshipping **loose-file** CI artifacts only.
+  No production-named installers may be provided. Native format, pluginval,
+  sanitizers, real-time, finite-state, state/transition and other named
+  pre-install checks must pass before installation; missing or failing checks
+  block installation. Safety evidence does not establish musical acceptance.
+
+Accepted research decision is not production integration, a migration, a
+compatibility exception, a release, or Level 5 acceptance. Four production
+compatibility conditions and a separate production Architecture Review remain
+fully binding. Previous Side-only rejections and Proposed ADR-0077 persist.

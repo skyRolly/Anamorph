@@ -1,3 +1,9 @@
+> **Owner decision, 2026-12-04:** The owner approved the single LRV2-G50
+> research implementation, precise state/OS/guard behavior and scoped policy
+> amendments in Accepted ADR-0079. The prior proposal text below is preserved
+> as the historical review packet. Its alternatives and provisional language do
+> not widen the approved scope. Pre-install gates and Level 5 remain pending.
+
 # Proposed nonshipping Logic-inspired Chorus candidate — human review packet
 
 **Status: Proposed; no plugin implementation authorized or built.** This packet

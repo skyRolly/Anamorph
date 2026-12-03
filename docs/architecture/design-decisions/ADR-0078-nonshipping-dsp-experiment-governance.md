@@ -233,3 +233,13 @@ access does not establish production approval, final selection, Level 5, merge,
 tag or release authorization. The four production compatibility exception
 conditions remain binding. This owner decision is human approval of its stated
 scope, not an assertion of additional independent review.
+
+## Accepted LRV2-G50 scope amendment — 2026-12-04
+
+The owner reviewed and approved the precise single LRV2-G50 research scope,
+placement deviation, separate 0.5 read guard, working-rate substep option,
+pre-install gates, Mid departure and public loose-file artifact route in
+Accepted ADR-0079. The controlled-research semantic/automation departure is
+limited to that candidate. This amendment does not authorize a production
+compatibility exception, production Architecture Review, merger, release,
+migration or Level 5 acceptance. No independent second human review is claimed.

@@ -37,7 +37,7 @@ The [Logic Chorus V1/V2 investigation](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGAT
 and `worklogs/logic-reference-v2/` are supporting offline measurement and
 proposed-review evidence. They do not authorize a plugin implementation or
 override Accepted ADR-0078's specific scope. [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
-is Proposed and has not enacted a policy change.
+is Accepted for the owner-reviewed LRV2-G50 research candidate only; its bounded policy amendments do not change production rules.
 
 The [Logic Chorus system-identification record](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
 and `worklogs/logic-reference-v0/` are supporting, nonshipping developer

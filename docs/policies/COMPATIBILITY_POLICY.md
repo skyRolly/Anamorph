@@ -44,6 +44,14 @@ of the following are true:
    public experimental branches, Draft PRs, GitHub Actions and explicitly
    labeled nonshipping artifacts in `skyRolly/Anamorph`. This hosting exception
    changes no validation, installation, production or release requirement.
+   **Specific bounded amendment:** for the single LRV2-G50 nonshipping
+   experiment specified in Accepted ADR-0079, public experimental source,
+   a Draft PR and distinctly labeled, unsupported loose-file GitHub Actions
+   archives in `skyRolly/Anamorph` are permitted for owner/reviewer audition.
+   No production-named installers may be distributed. All other controlled
+   research, identity, provenance, pre-install, disposable-session and
+   restoration requirements remain binding. This is not a production
+   compatibility exception, merge, release or Level 5 approval.
    No merge, release tag, release publication, auto-merge or alteration of a
    distributed production binary follows from this rule.
 3. It preserves plugin identity, parameter IDs, serialized fields, preset

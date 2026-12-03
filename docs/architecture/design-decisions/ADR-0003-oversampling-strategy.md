@@ -69,3 +69,14 @@ ownership, engagement, filter choice, or any other ADR-0003 production rule.
 An eventual production implementation requires its own Architecture Review
 and any required ADR decision. The scope, test and restoration restrictions of
 ADR-0078 apply.
+
+## LRV2-G50 bounded research amendment — 2026-12-04
+
+For the single LRV2-G50 nonshipping candidate, the owner's human review
+recorded in Accepted ADR-0079 permits the described three-point wet operation
+inside conventional Chorus at its existing working rate. This is a bounded
+research-only deviation, not a general interpretation or amendment of
+production linear-stage placement. Existing oversampling ownership,
+engagement, filters, dry reconstruction, reported latency and transition
+contracts remain binding. Production adoption requires its own decision and
+Architecture Review.
