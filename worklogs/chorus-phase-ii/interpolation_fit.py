@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 R=Path(__file__).resolve().parent
-rows=list(csv.DictReader((R/'logic-kernels.csv').open()))
+rows=list(csv.DictReader((R/'reference-kernels.csv').open()))
 def cubic(x,a=-.5):
     z=np.abs(x)
     return np.where(z<1,(a+2)*z**3-(a+3)*z**2+1,np.where(z<2,a*z**3-5*a*z**2+8*a*z-4*a,0.))

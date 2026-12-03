@@ -1,0 +1,1182 @@
+{
+  "baseline_commit": "ad7ef642e1567819fef71787df4393b24f97e4c4",
+  "scope": "Retained tabular, JSON, compressed CSV and input-archive evidence; labels may change but numeric observations and archive bytes must not.",
+  "files": [
+    {
+      "path": "worklogs/chorus-centre-candidates/audio-metrics.csv",
+      "original_git_blob": "fecfa0a98ed45c1e6c09e0044cae63e132a646a9",
+      "original_sha256": "a9230d7874a36f04928a335efdd7ca7081f658991c994114825fc957ef8733c6",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-centre-candidates/dump-identity.json",
+      "original_git_blob": "a961d1f5b3577ab40c3d81b2249adb900af41dbc",
+      "original_sha256": "b6c988ced43fc4b71f3bad2d1d2ffb376303dcf861fc10654650c9a746614b8c",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-centre-candidates/host-provenance.json",
+      "original_git_blob": "04e12c546d06acf698e659e4fa93088b49cd2263",
+      "original_sha256": "69f763a5a7e082d814b65b6b12ac4406c71ad0aa4fe4741bd1ec4a45ba17cc73",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-centre-candidates/impulses.csv",
+      "original_git_blob": "1ff5c2e24bc8f76e83bd7c474218f5751406b600",
+      "original_sha256": "0154661119346eaf716fdd244c69dc9a8e163c8201e4d91ab6c664f105e74579",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-centre-candidates/summary.json",
+      "original_git_blob": "9405bd600f35be9d6e7f50d38a7c43a2f6b5bb14",
+      "original_sha256": "3ccc26b1b2bf1fa14be068add99fe6576572259c891f86ae02e84369eeee909e",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-centre-candidates/trajectories.csv",
+      "original_git_blob": "b9e315dd2a1ffe3b528950bbad0b8b6bdc5da4c9",
+      "original_sha256": "4c5c1b696260a5371126ba447fb52f2cc8f82afe114b5608ffe543acfd8bbd10",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-centre-candidates/wrapper-identity.json",
+      "original_git_blob": "869a65871f7c6b8edd82210aa1a5d8737ff8b24f",
+      "original_sha256": "e6710e58be18b41f74e52a0766251b69aa5ea33a2159d64d71ebf87c0f9e2e7b",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/blind-key.csv",
+      "original_git_blob": "07f22518ff8a53638bd2c6681ce0ccfffaba45ea",
+      "original_sha256": "634afe46d84d47d31e7af0dc1acfde47715173957f4ed10e672808ea029a20de",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/ci-artifacts.json",
+      "original_git_blob": "b2c6637fa11e8ec2ef2f80325c8c7e2b5e8801e5",
+      "original_sha256": "a63537594ffc6452630af3619e2e4b1668d42b48083af79ee150b23c628b8980",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/host-automation.csv",
+      "original_git_blob": "c422626422b355d2c81b909a7ff8a52ae04c1d84",
+      "original_sha256": "627a25a2dbf4961959feeffb73262aec08d59bcfcaa727efdcb2a7299f6949d2",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/host-bass.csv",
+      "original_git_blob": "dcd2dc59976b01a3beac3b75244a93c256d8b249",
+      "original_sha256": "c3d2944d267edf45c414059b1ff56ede667e20b564c21606d3f9defc565c05da",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/host-controls.csv",
+      "original_git_blob": "d0fe619d8ef4f50d29e6bcf26d069f92ade90a5a",
+      "original_sha256": "59a85687c26e4fd34e2068584fab600070fa89551179c3c1a588e0c373c530a7",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/host-impulses.csv",
+      "original_git_blob": "3ee9d09324795d148df50da4833791512219acb8",
+      "original_sha256": "89998696c5e28b690ca30f3dd0d256431ebf8884cbfeb3a163283d203c3dad95",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/host-latency.csv",
+      "original_git_blob": "97ec82953df160829a2d163e550dd9727357d510",
+      "original_sha256": "e54c03d07865e0c8c640e6856d4816a70d69eed878cc415ec9f5bec279927d92",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/host-provenance.json",
+      "original_git_blob": "3d2a860081588f52ecef9b4123b61bde13fb4010",
+      "original_sha256": "a3f05de160bdfd1930fdfde2428d06079d968e6b8971a6f22139056c25b570c1",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/host-ref-v-short-impulses.json",
+      "original_git_blob": "13cfe19594b1b959a21bd98ef4b096584a99e416",
+      "original_sha256": "4c19a513558bd4e0de0be3095127f358e0f7dc82b0b9eeb2cb51e107e4c400be",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/host-ref-v-short.json",
+      "original_git_blob": "1fd8d8267de47bc01c1dd6c85e8280e03e6b910a",
+      "original_sha256": "c16dcfd25f2f19453fcec0dc8c09ce092a6fedb6a106fd23fa0e47138daf55b6",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/host-stereo-controls.csv",
+      "original_git_blob": "b5a916d92480526d9f6610e46e1c605ee47d9dd0",
+      "original_sha256": "fda427d8979eb374b90e389526fcd8be3c881c7e8d04b96b8cd1da17b2b283eb",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/host-unaffected-os.csv",
+      "original_git_blob": "dc7a2f0a373a17c3006c16199383857fb37f7316",
+      "original_sha256": "c0efd471f20ffbf3f537fcf371ffb9cf6c1c9997856bd233e5c7d3634dff3063",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/leaf-safety-ref8.csv",
+      "original_git_blob": "96327f07da761aab8d58a4ef11d2a0f5e51c8b5c",
+      "original_sha256": "c219801bfb20fdc37185f7e4dec82522156b492d20a6057b24087c7ef2afd645",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/leaf-safety-short4.csv",
+      "original_git_blob": "17f26f6542849796aca0d24acc29454654a4055c",
+      "original_sha256": "74c6bd6eea36736ef1f0405782511b9f2dbbbaec38127956ce9f84895a792119",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/leaf-safety-side4.csv",
+      "original_git_blob": "17f26f6542849796aca0d24acc29454654a4055c",
+      "original_sha256": "74c6bd6eea36736ef1f0405782511b9f2dbbbaec38127956ce9f84895a792119",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/leaf-safety-side8.csv",
+      "original_git_blob": "96327f07da761aab8d58a4ef11d2a0f5e51c8b5c",
+      "original_sha256": "c219801bfb20fdc37185f7e4dec82522156b492d20a6057b24087c7ef2afd645",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/macos-short4-manifest.json",
+      "original_git_blob": "82d0e8f81508d8ed112fcc1393511921dd5ee1c7",
+      "original_sha256": "3269ddb2a1aba5bfd9477608cbfee320c2de5ca2c242f3633344e4086c5aa3f6",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/macos-side4-manifest.json",
+      "original_git_blob": "0a68a276c44b471214ab07bb1f50566ce2ff7930",
+      "original_sha256": "bb3fe643f87e586a45f2dc165a11494f6c566a63b98fa6bba2a6fba6c4f2d9de",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/macos-side8-manifest.json",
+      "original_git_blob": "ee901ed70268bf568522f34f5b9dc22b40bc2b80",
+      "original_sha256": "6a16fbede7c8fa43f61f9564a5dde85712d74eafb8f8fbc88fa1ae89e31628e9",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/side8-crossslice-cancelled.json",
+      "original_git_blob": "0150cb5b88a4c5a47b10f8f64bf237690f775590",
+      "original_sha256": "41d4f4fae1e84137b136007bb8f60a0c5745fcda61f76bb6d168c6aa5fd7382a",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-owner-authorized/width-results.csv",
+      "original_git_blob": "8ca96ae444e78a46dd3334344117e199cdb789fc",
+      "original_sha256": "5d2d22e9e1b2cb25a326afa10edb49ae87eb6ba38999ceb1b68acdec077b3121",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/Rec_B.zip",
+      "original_git_blob": "6a7e8e873fbafee919d8daac29d0e9aba57474a4",
+      "original_sha256": "912837eacf0ea011a58bd8b2a985d2221c7e81cbbe8db9a46d32e906553f06b6",
+      "kind": "archive"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/frozen-filter-response.csv",
+      "original_git_blob": "3a4338c9d31d0a76484cbe6382f00c02ee3fe8b7",
+      "original_sha256": "12220346fa556b301fa7da23f03b027333c62e00610592a1edd521aeb9e2dec0",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/gain-review.csv",
+      "original_git_blob": "62e6650c357f82c267d527e3d86de4cdff860e81",
+      "original_sha256": "a52b3572bc479882ea1b507ef5a86b26cd897c52eebdb80de104df5f4271b0d1",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/host-bass-provenance.json",
+      "original_git_blob": "c0a87b293809db1a269863065562b31e2a3f427a",
+      "original_sha256": "067223521ca8e4424816946c4295ddd5bb0d3eaf2fc7d4a605535b9c6b85f717",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/host-bass.csv",
+      "original_git_blob": "50c9a1065c32b873adc55a433d8603d612654626",
+      "original_sha256": "aafeff2483a64125b023eb90cb90d9d96c6f5651bd0d2d0e1a91936e608e1e92",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/host-filter-bass.csv",
+      "original_git_blob": "2ea13edb5a29c14e61ee7c5a4f13fd326cc64cfd",
+      "original_sha256": "a28a62b2b2661aafa46f23f22788634a9ebcfc5d769ead6c3e348aa63678714a",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/kernel-model-fits.csv",
+      "original_git_blob": "8b486882c8b3207e1b55045f1b8a81504fadda82",
+      "original_sha256": "9f66bfce47c23aed23f6b1bdd9d7166e1b44142b30c30d19167c83a965bd8300",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/reference-area.csv",
+      "original_git_blob": "e91f9b71c7dbf6af69ebd5a8af77dc2704d6eb29",
+      "original_sha256": "dc100cdc9b453b0477f3ecf1be63921d54b7bf8ab50e9cd04cacc2ac891e6689",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/reference-arrivals.csv",
+      "original_git_blob": "9467b016418b13d3890c419ab85e44fac44a7342",
+      "original_sha256": "f80db4fcd5ae2f99c0576fdf66caa4719e873338062f3d7c07191ab2e0881449",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/reference-kernels.csv",
+      "original_git_blob": "350ec16b341d8c76cf6af9d7e5008b4ab1cd028f",
+      "original_sha256": "841b0579d836e1af9b1eca0a5e3bbf03d26ef4933585b910c8f4f3069fd7a9a6",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/reference-sampled-impulse-spectrum.csv",
+      "original_git_blob": "8594ce104b085be66086ed3e7796c9f481ad02a6",
+      "original_sha256": "251a1e6d48027210754958d608dbb4cfd2bc785312c1267217888d4899fe9152",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/reference-summary.json",
+      "original_git_blob": "972cacfe45756757fe841cb8015af55cfae8dd5c",
+      "original_sha256": "b2c5ce3b174863104d8ef60d5526e7eb93b434e2a24270bd00dd4ad9ac9a1069",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/reference-waveform-fit.json",
+      "original_git_blob": "1b0d7f889f08b1afeb83b07372a8e460d2ba6ad7",
+      "original_sha256": "485c8fe22d2b00a0f86ba62784e08067a175ebbd9acc78fd5e42f81629b82764",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/reference-waveform-models.csv",
+      "original_git_blob": "b1d5091569bfd0b460f606452e2cf75ce2d615b1",
+      "original_sha256": "c66ead531f68bb5ef33e9061f974ed2a4ed1517728513e57679fefb9d3f8c410",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/original-blind-key.csv",
+      "original_git_blob": "c23959e47d79dbe8af5527580711c5f88f15ff77",
+      "original_sha256": "5ccbc57481b76049d2f6f82726691e010df6a9401f32f161f8a8162997221a44",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/owner-blind-decoded.csv",
+      "original_git_blob": "5d17bc100e13b733890194769b71a3abfaad5bc4",
+      "original_sha256": "f63a52a8a103a3f145564f912dd3a746bcd0c7a982192c65219b8c86f07286be",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/phase-plugin-bass.csv",
+      "original_git_blob": "b0828eb623d0a04f7af83fbe2d18959569b89422",
+      "original_sha256": "97ec5e62215ee9da9257b253afd02ed5b1cbfb1536b12cb158ab4da21c2ccff3",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/phase-plugin-blind-key.csv",
+      "original_git_blob": "84b372628160031353c86082cb9e11346541fdc2",
+      "original_sha256": "6b3bb139552eca96f35b8f05a8b6081b7ec9c5388846e4ff66ce6addf5ebbd2e",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/phase-plugin-build-provenance.json",
+      "original_git_blob": "8dacf660f9518aacc8371ad24b5bbc3e4f6d94ca",
+      "original_sha256": "a692f7fdd9546a5be097c024089ddeb7d470fdad80642183847fff4337f32fef",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/phase-plugin-cost.csv",
+      "original_git_blob": "d3b26abca64cbef21d72ce764cb12cf37d3053ce",
+      "original_sha256": "0336ce39638c0d64fb3fbc51c6e51d2bd8189c9a847ee61613f67cfaddeb511a",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/phase-plugin-cost.json",
+      "original_git_blob": "d2c10e5bab223523b061a46f4da2cdf87443f302",
+      "original_sha256": "fdcb65a912b150aaf2fe4f71471ec9003161953698f5add9300f8ca70444c095",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/phase-plugin-impulses.csv",
+      "original_git_blob": "7e5cf94f122f8f4380f5f04ec5c5e92cd87092ac",
+      "original_sha256": "38b68f90f0cbb3e4460337525cd735a0ab7268cd3427c645a399136cbb5d0337",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/phase-plugin-results.json",
+      "original_git_blob": "4432f8730ed574883efee0312f6806f4bd5aa9f6",
+      "original_sha256": "b02fcab71b129b473c25469193ebd34cbf34c4875234a4d4fd14c638c1012186",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/prototype-audio.csv",
+      "original_git_blob": "5f6a867881470592bef37faea592b89e449b506b",
+      "original_sha256": "233c4079c3226fe8f681de4cb1d37915df491bc395ce0f8b727d4a2fdbb2c368",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/prototype-automation.csv",
+      "original_git_blob": "2aa183d18920ae1712ed5826d0782a1d0c750861",
+      "original_sha256": "b275225a592f7b7bcf1bcccec7ba81421b0a57223f8ac8126e8a55a014b8928d",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/prototype-bass.csv",
+      "original_git_blob": "39c5f911bb19c737caddf7c62f4e7c65baa082b2",
+      "original_sha256": "5da4ec89bc10676ca38f564e742fcd0a207681586e44e55f65411791013e93f8",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/prototype-designs.json",
+      "original_git_blob": "701d94c8347b9e91a36679381d096e0345a69eb1",
+      "original_sha256": "312f0b49c943c056dadaf37347322755027b7428accb32a9f760efe29dbbb812",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/prototype-impulses.csv",
+      "original_git_blob": "2545826f836a091fd2162e8a871df4f3c6486196",
+      "original_sha256": "89589ec1e700408306f2b7179d86f0b40e77ddd6ecf42647430dcaed29352b38",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/prototype-modulation.csv",
+      "original_git_blob": "5c35329c3cae98c1273cc56318c7d12bb38388fc",
+      "original_sha256": "38ec2eac263de8c59886af9df51070d7b253c98b4fc8f59a11c3f4bd472e4495",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/waveform-sidebands.csv",
+      "original_git_blob": "4ab481d66541dd4e6c289172588704b15a745d24",
+      "original_sha256": "ab29c1e52c5f0354f66dff28d3182294a3c6705cf612e83514dbfe851c933774",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-ii/width-match.csv",
+      "original_git_blob": "27952701b208a5bbde316466f337f4d9c1ffa031",
+      "original_sha256": "e01052c34870cb8d82dd3ec5774026288814c94d8268484701a0f34ee8c5e7ff",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/audio-clock-control.csv",
+      "original_git_blob": "a60df9b846df34f10ebfa21fffd68c7cdbd48732",
+      "original_sha256": "95f187a3df6fe0fe8cf04010e58cd4de2ee77d11fddd6332ace55d5acefb9440",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/audio-reference-match.csv",
+      "original_git_blob": "adbee788ad4932cbe1285415c24d183f259e3977",
+      "original_sha256": "97ea24c7f6a2c71d81f7043197e88cd22da5204d70677468b0a0a484ee91edc6",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/filter-automation.json",
+      "original_git_blob": "72fff5ef395f6a3996508376d10c0e100c9427ba",
+      "original_sha256": "47b0a50bf021ce49fd24a057d584237f1b59f77c20435b68dde2a6c58511bb9e",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/filter-grid-provenance.json",
+      "original_git_blob": "295fba9689805181887dd87309f0182ca0de6b90",
+      "original_sha256": "fa9eae1f7d46211513056a3e217079be47a69af79415238d7cadf20ed96e5a13",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/filter-grid.csv",
+      "original_git_blob": "2efe88db1b7491e4fca6a9d6f4fd443945d6ccaa",
+      "original_sha256": "67d8ae364f97987f03b507ecd8d169e7b97baa03bc7fc4f4773b2161014e9a59",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/filter-math.json",
+      "original_git_blob": "cbb41e090de10ca0d437e4e592db6f21089e7015",
+      "original_sha256": "2b104342668b5c4d8686f8b659a39f3a9a6e2d847ed8b5e6ae830fb77172782b",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/filter-rate-response.csv",
+      "original_git_blob": "4bb17a97eaa7e4914f2f00fd25153b04c78e9d84",
+      "original_sha256": "4d64efdaf104f5e4bfbe54e1c8ab8a95aba1b9a99b270bac5b10bcc493a2a2f9",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/host-filter-endpoints.csv",
+      "original_git_blob": "1681af5d8fb17cd1e482d728a53445db36a13d8f",
+      "original_sha256": "9fbe9c22d1eebd375f3482b7cdf638b263e1297f6a87e1271207465d63a21d96",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/host-stereo-bass.csv",
+      "original_git_blob": "7e9d3d27e1049d916f73b690475d1a34522a4316",
+      "original_sha256": "182f15b867ada433fe9b893d51332aa696bcd6f7e78af06ee12d68b6c9196068",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/impulse-models.csv",
+      "original_git_blob": "cc16bd6dfa1228e5453ed54b696b979545282518",
+      "original_sha256": "e99eb4344604cf5c20590fdaf075ae6772d3cd351b27efe40297854661823335",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/owner-phase-blind-decoded.csv",
+      "original_git_blob": "b988d09d96f092c0d97ba62666064dcfc3084d3d",
+      "original_sha256": "6b0d91fcba4206cb7e4c845056cd5fc743bbbdf16026e16803fc7d83013fe84b",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/owner-phase-blind-summary.json",
+      "original_git_blob": "1365d63f4e01a62166f11ebaa6943bbb8ac08d8b",
+      "original_sha256": "5687094aa6c0c1c08dd7f0166a3622524d7056c01f942f4d8abc676e001963d2",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/probe-provenance.json",
+      "original_git_blob": "4fa7d1fb2a3e07ee46a436eeecc66631040d1840",
+      "original_sha256": "0efe6eb20bfbe80d907fba20ec5f8d7f76466365d941e132ebfdc0b031fc6d63",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/review-blind-key.csv",
+      "original_git_blob": "1fe343ae8b15972d09e9064a2c50c25c5f1dc183",
+      "original_sha256": "61de3d8d9577cc7e2e6ba3d2c808a9f9dbbfb36c9ccda0107c12be3291c0a626",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/review-width-match.csv",
+      "original_git_blob": "0439874490876a5e9a15417d76711b3e0e44c540",
+      "original_sha256": "722e04a563ee5b6d35b42a767011b7d92980077e2f292b2ad8371ea5a8ef26bd",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/slew-matrix.csv",
+      "original_git_blob": "952a6dac5b1c596d3889afacfd1094bf650b37f8",
+      "original_sha256": "8de7013cd3a0e5a60e932c79a7d1df202613d5f802b144cb0823b19896b9633f",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/slew-rate-transition.json",
+      "original_git_blob": "1efb9ccbe43132132d3daf43613a7ab1bfeeeb24",
+      "original_sha256": "ec46cb4bc3fb26a4c0ee9fdb1d3f0baa1dd93d8db2dc48058063ecc5e2263ac4",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/slew-steady.csv",
+      "original_git_blob": "b559f31e50cb118ab87e68842cfaf1bddb02e3a7",
+      "original_sha256": "c149292b758e0b10c34d53b759a1aa22bb884280f5443c31590451183be7dcaa",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iii/slew-summary.json",
+      "original_git_blob": "2b161c5410b8b6f123ae249fdb0077d71a3609ac",
+      "original_sha256": "3f568ef20c64a4ac008485d91405055d24a7fc535eeeafee3dc43e376d31d559",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/cycle-48k-crosscheck.csv",
+      "original_git_blob": "f02bda498905dc0e737a56cfd2dda7958bd2aedf",
+      "original_sha256": "d9ee82f49c93d0c67b8686e5b2fb59637f5e28cae4fd278b5d4a8bff5e9ec538",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/cycle-48k-provenance.json",
+      "original_git_blob": "95ae6df297998108e89cbc6d4c0cf33dade3fe75",
+      "original_sha256": "9e0ad7500128114115d8f762ae0e10f799f3e73ced87a38f94c55d3ac4e814a3",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/cycle-bass-grid.csv",
+      "original_git_blob": "aff3d687869bdbf13da9a968f1e5bb070881ebcc",
+      "original_sha256": "d4255cdb248901482c9f81f94ace4e5b833574f2fdb4cdfed239a8383481eb44",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/cycle-crosscheck-summary.json",
+      "original_git_blob": "8eabef2dc8fb3596fe8160c02b472df4bce4c69a",
+      "original_sha256": "1568ef973fee55f282f254e4282c5cabcd35ecc48894a5f4583b1cb1a87d6597",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/cycle-provenance.json",
+      "original_git_blob": "48676f324570ca1e25391e0a624a57c96aac523f",
+      "original_sha256": "d95c6f315ef5b81e481dd70a489fde1a66a6102ba00ecc70ddd87c89e46c8c08",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/dense-cycle-bass.csv",
+      "original_git_blob": "d54667495b517950ad2e19cb1ed1f930e41aca9a",
+      "original_sha256": "d31e76debcb0f285b008f8c33c9498dcaf7104629b19d0bab782f78f186f223f",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/dense-cycle-provenance.json",
+      "original_git_blob": "97e9cc1ad152ddd8843f008fa78151353b03a939",
+      "original_sha256": "244d656e0c2e9777df132a66dde0f32dc07542e0126dc8d287bb4cbe1ef60847",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/diagnostic-note-windows.csv",
+      "original_git_blob": "b1070c7b8d4c8958df5f452884af608121d03fbd",
+      "original_sha256": "aa4598b7e48c64a117e8216100cd39c502f38b6fad617a608eb9a3eab222afdd",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/environment-provenance.json",
+      "original_git_blob": "d8d37041386cb003aceaf11a0a11528fda71e94f",
+      "original_sha256": "a4be841d4cbc3e23e9b0dd7c5e24d35e82d7d7e049fe86540b06622cc44a5fd5",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/frozen-bass-grid.csv",
+      "original_git_blob": "8f36a9a69d3e021084e427953d5f3a8f7a6171cd",
+      "original_sha256": "3b163b07f8bb4cb17fbd017e9985f77bce4698b62a953a612d6b5cacba4ca8a0",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/frozen-provenance.json",
+      "original_git_blob": "a44da90ae3f5a8ceebd7bed1bca82e61819a905b",
+      "original_sha256": "c5d005c99135c38a5fe303e92a025a44027faaa132fa82d1a12f5325a2f0dd95",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/highband-provenance.json",
+      "original_git_blob": "02cd4cad53860c02c71f1285a1c6c9e8a726ee76",
+      "original_sha256": "894b6e26d567d8a0bd62d4bd3efdc944ea16dad6a6722e064b993ca84f533d39",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/highband-width.csv",
+      "original_git_blob": "d5fd474841f7cae690ebdb972adea5b7ba93a8e7",
+      "original_sha256": "651a07a09076af146daf2943a09a2e6c9be35c34dfea0a8e67acded0019bef8a",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/impulse-provenance.json",
+      "original_git_blob": "abb865ae27e12caa76367a72a422108817d27fdd",
+      "original_sha256": "d100bc4d04835b063296745f6167ca59765f04d8df83ba12e4582d10fe2f83d0",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/impulse-screen.csv",
+      "original_git_blob": "b3cd07f00712c94937ca23bc35be93cbd7255666",
+      "original_sha256": "9ac029b300d8be6e48e1240e2964530b259a6c6f8d94f6bc93c4289a313f490e",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/mechanism-controls.json",
+      "original_git_blob": "5a22fe4ae6a448ec73bdb7d4376f58d8a23ca910",
+      "original_sha256": "27617a02425126669621f9cac559c4f09da609d13ecbace37a69e61b284db674",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/original-worktree-snapshots/diagnostic-note-windows.snapshot.csv",
+      "original_git_blob": "c66dac148223b81b145e647e66854aa058001268",
+      "original_sha256": "cf51f5f6309f4e9325760abd3ae3bf227ddd1f5f6a02035fa446f5a0ce120ae1",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/original-worktree-snapshots/owner-listening-decoded.snapshot.csv",
+      "original_git_blob": "e751958ab1b4ac14e9d98aa94a2dbdbc63c4d9d3",
+      "original_sha256": "1beb1b3a2ba9edefe5f17c77c09d939a538a756dd17676aad7f4e04f936f1a91",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/owner-evidence-provenance.json",
+      "original_git_blob": "57ea80e03184af81791b35694f53da79b1bb14df",
+      "original_sha256": "30f8641a7e95f681f4df92dd83e6d8455971f16d201c540c5b172898515eee79",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/owner-listening-decoded.csv",
+      "original_git_blob": "0091ee4d6fb282d23ed33d0959c0d04cbc4c2804",
+      "original_sha256": "d785e4254ec0f615261eeb7e02b28f675b1d2a587c6b5545df804be263fb2689",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/pitch-matched-comparison.csv",
+      "original_git_blob": "62bd86e5e2ae36a6b674ca969b0fc3b434eb557b",
+      "original_sha256": "caea4fbc30198cd36f6494625373eec35c756c32fa43436d11b1f2e1a6b51976",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/pitch-matched-provenance.json",
+      "original_git_blob": "80d4c15188c69e92fa469af6f9ff23b5b5d9aa43",
+      "original_sha256": "d598874cef3db67c97f64f65dc01ec0d2fb60dc5efca4e897a3a23d7126e0b52",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/pitch-matched-raw.csv",
+      "original_git_blob": "d06a54357ffebaa6518ad49378d545dea1bec887",
+      "original_sha256": "8ce6550f12461dd977c201046346febdf1a08b6b301ce58eca01163ec7cf9983",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/pitch-slope-model.csv",
+      "original_git_blob": "0c35d4fa40ff6d21a4119e23635bd7a03a00aec5",
+      "original_sha256": "aee5cf483d9c374d21c0d64e9849d33e26b6fba6767cdd1f22489e29131b3f67",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/policy-diff-provenance.json",
+      "original_git_blob": "e66443f708d9506356edb0832725772ead642410",
+      "original_sha256": "b3ce541c0e261588006b092e6eb401bd57baa2eb94f83d9ea88f863a3e2e0c40",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/split-recovery-inventory.json",
+      "original_git_blob": "2530256b114754a5aa641809396e558aa365c217",
+      "original_sha256": "988af22b435754637dfa7301e68fb9f5b113b34cc0c378dfac0ebeca13f4b9c5",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-phase-iv/width-match-screen.csv",
+      "original_git_blob": "3db3ae2fc1c08192f97ba67308e6de5373713f34",
+      "original_sha256": "af46e6979248c9db972df5c344b03c863344d946e9d05b1c18f86f959c8fa24f",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/automation.json",
+      "original_git_blob": "7ed4b9e8819ab49440933e3f563f48232e8dc344",
+      "original_sha256": "b14a5666a9fbb87b629593ba3b9aa9a1a57af5d14f65545ac6dfd4f19d6917fa",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/baseline-impulses.csv",
+      "original_git_blob": "113af26967ddab33d778540a970b8171abc674c1",
+      "original_sha256": "d384bfb90b01fec81804b2c03c3c2478eb184bb17cf218aa3dbbd30483bc044c",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/baseline-metrics.json",
+      "original_git_blob": "d8591b9e4104a6470e57cece9c74faeec881ceb4",
+      "original_sha256": "791a470052a4cd6ed4b80c55e825d775fb10b9b723a2d1b1d230e6bd172309d2",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/candidate-audio.csv",
+      "original_git_blob": "e3e0326e4fbc2c38c432727d0cdc6a3b51a7d1c9",
+      "original_sha256": "36556f24dd9a3011e5a8fdea98c71453aa98699523683a5a8112a3c95f666bbe",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/candidate-pulses.csv",
+      "original_git_blob": "ea229f7ff32328b294a051476c270e5552b7c8a5",
+      "original_sha256": "0a89f76d06d8ab9451f2632fb6fc26567214015f4c030c272943329436cff768",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/candidate-trajectories.csv",
+      "original_git_blob": "a8110cc63afe036e8efa7a10f228c2780abd864f",
+      "original_sha256": "2e80f714313fe277641f7aae368fda09ada672f0d8cb4b8d029e72b33fdd4518",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/clock-projection.csv",
+      "original_git_blob": "1124d7de7a769d89ca99238b9248f7b0b22f630d",
+      "original_sha256": "d3be4c51adf8e5371e3a95e3f294455b6426ea7562507057c430ef921da2ed8d",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/filters.csv",
+      "original_git_blob": "0a4eab5e5b773705cf2de0b62aad098a5d9d65ca",
+      "original_sha256": "6df35b8c73671c2352c1650cb05850a327159cf0ab4e37458299afe39d1d35e2",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/full-identity.json",
+      "original_git_blob": "ee4bde471e4bd587ed63a5640d51bcf62c3c3b18",
+      "original_sha256": "dd6904bebc154945f8ca4c93c766243484755ab4dea1779557e13b3e36dcf365",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/interpolation.csv",
+      "original_git_blob": "123921afef94352248496598a8146e4b7e20b719",
+      "original_sha256": "b461eb9df223d131b503f60264e56e66e599649fac1231063385f0b44ca6d191",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/leaf-cost.csv",
+      "original_git_blob": "a5026359a61828312813d33fb96fa8e60ca7a9e8",
+      "original_sha256": "7a7e8c3f7c5eb9e89768d93ac3916a229c6095dac51292faa068ebdab9ec6cff",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/leaf-identity.json",
+      "original_git_blob": "00d7c1caad0f705704aef3b3b92a3cce96bd6ed2",
+      "original_sha256": "c02bb968066e4fb87016d98a5fd721d383ebc76f43dee505986d1db330540db5",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/pitch-grid.csv",
+      "original_git_blob": "e919b0fe748cdced1300ab6264c1bbc28ba343a2",
+      "original_sha256": "d293a31665ee3fb0cab54a5f255ec2a3f327425e2a4262332ab22fad7aa0337c",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/scenarios.json",
+      "original_git_blob": "796c4c95c8e633190939a4e2367f7cc8e9da1c40",
+      "original_sha256": "be825cfc871dcc72ac4ae9a8e6c33582f80f11f9afae7b1052d73708a4e824b4",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-temporal-fusion/vst3-identity.json",
+      "original_git_blob": "f72937517841e9af7a9140de60ffe5efe3d42130",
+      "original_sha256": "69c0d9e2cb15cd87f52d00c6e4c817857d1aed3c12ea81abe191bf51d824ac8b",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/control-metrics.csv",
+      "original_git_blob": "c16427628e3fc23dcded8bd0a0e1311da919d87d",
+      "original_sha256": "fa63b8de3ad629dc0bef8c14d51e2187fdb8b7ffe56ef5bf4a61419f14dcc41b",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/dimensional-leaf-bitwise.json",
+      "original_git_blob": "84f40f97c0144053023256a9a8399d18d6cf9624",
+      "original_sha256": "5e48f8a4ea0d34950c8d9dc60707df522b65a262528a27e27a8d543b8b6a7edc",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/hosted-bass.csv",
+      "original_git_blob": "f702e856cc8332cfd30d3d51bc1503ebb8c61352",
+      "original_sha256": "cff8bc8871a800e7e23b0ccc4dfe564576f1d83d6d66ab8e17b135a1ede810f6",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/hosted-kernel-summary.csv",
+      "original_git_blob": "635c870d5475ad6160101e883564d23de9316ac6",
+      "original_sha256": "69fac0a3efbc6376debcb445b8eed08b1cacb3eab504dfa047a4d1bea95ad1fd",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/hosted-os-transitions.csv",
+      "original_git_blob": "13188b76df0656306ba063d1d8841c7f47d8ae25",
+      "original_sha256": "e95b3100a391a6dc30f838a9d98a271a31e32f36d7f1713d9e8936c4759d5d27",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/hosted-reference-preliminary.csv",
+      "original_git_blob": "3d8c14c2decb27889b5b34fc36b526eaaf72811b",
+      "original_sha256": "f1a110d9193160592608b7669e05ee8bd41b63644f7bd30e96bd94a13eb2e896",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/hosted-reference.csv",
+      "original_git_blob": "865d23ed7907ffb36f92197a6f5304bf5f5e3de9",
+      "original_sha256": "9ae36d9d78188ce32d95dc98b7bee4c8269bd02c74349ac972206249266cbc62",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/hosted-residual-spectra.csv",
+      "original_git_blob": "c02affc9076031a3eeb12f7845e94411c0eb7b6e",
+      "original_sha256": "d8546b7771e82d7126ccf0a369f0bece7e49d6b1ca05d26707945121f983d376",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/hosted-safety.csv",
+      "original_git_blob": "ec36d6325c864f883d5bd85fc8af719335683c1c",
+      "original_sha256": "5d34c7642f347394e90a4273140738b04e10ec1870cad237b13b70bc9a718efe",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/hosted-signed-kernels.csv.gz",
+      "original_git_blob": "62bbb357e4dcbba53d4ec42f9dc225ddbdac1903",
+      "original_sha256": "3e96dfc20a0db5228ce26a62ec5fb340bd2229dd73e8b27f9f61889668182ed4",
+      "kind": "csv.gz"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/hosted-switching.csv",
+      "original_git_blob": "8db1283a07f6af9157746b952a0c406854226b2a",
+      "original_sha256": "256c1deda7e575935b1740529f82dfe1448ae3b7df8c30cc74889e6f61360563",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/leaf-timing.csv",
+      "original_git_blob": "7efd21eb875f2cf192e049b4309699d4590fc9ff",
+      "original_sha256": "69921055155b6328a4fe3e4c3eeb4a9b219d388a0a7c8911ac501a3535f3f16d",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/mutation-results.json",
+      "original_git_blob": "3f8db2d6c9cd025e5cd27ec625ab9c9d442cd9b1",
+      "original_sha256": "266002c0d5d4fc15cc90caddddab865b8dac7e1bd94407a119cf08dd3d919405",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/post-validation/candidate.csv",
+      "original_git_blob": "0ab941e25611e81d22584140197aefb4f256e81b",
+      "original_sha256": "4346773d51c7551f2a4c776422c30a72ce937b5acfab83138a940fa96a58d806",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/post-validation/full-host-unaffected-settled.csv",
+      "original_git_blob": "15745294b1463e59668eb0295364d8977e342346",
+      "original_sha256": "8b7f0b811bda9439fb589d7719a2794ec29709ff5807f8d4d31a94510226a6db",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/post-validation/full-host-unaffected.csv",
+      "original_git_blob": "e93fd64e651c7843bf8d38310f0ed0613bc8b436",
+      "original_sha256": "f693c4594430c2d5a3e8bf350b67914b13e1a2ee8dd839cf93faf1deb03caf5e",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/post-validation/hosted-extra-resolved.csv",
+      "original_git_blob": "1ea3dc0417546994db5c739ca39432d1d3fa44f8",
+      "original_sha256": "a0cc8f70d9bab54405d190f60ce638d34620744aee0ed4fd2e07f695c7caa2c2",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/post-validation/hosted-extra.csv",
+      "original_git_blob": "38de54612ca9367d2668a13f1c89a54318654f1c",
+      "original_sha256": "8e48105ab387f85c23ddbe5b8f4edcfad8eff1e134ab2459b443d7122fac4645",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/post-validation/hosted-timing.csv",
+      "original_git_blob": "9520948c4ad27a34e1a7f1119052e230f3b70042",
+      "original_sha256": "53d30d856f2c5849c699fd97ee677d6ef10483501843c0dad86d1b80bcb962bf",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/post-validation/ref8.csv",
+      "original_git_blob": "609b7d43b4e112fdaae06ede45645e916c62b97d",
+      "original_sha256": "30a535bd4b616743831c5dff44c8bcdfc2dbe53c0d39c49981a3188c6a19f686",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/stream-comparison.csv",
+      "original_git_blob": "c7a09770a7ff09c18d7a8590609eab4db82dfac3",
+      "original_sha256": "22a09f763878118d1fedfcd5a914010cbe25a737eb5fdbed0367f4839a878cbd",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/trajectory.csv",
+      "original_git_blob": "621004ee6212dba799692bad5a60be5373fc3958",
+      "original_sha256": "3acb3820e052b7fc686aa3a13ca5e4471b856b6d929c95456293e39c8f73ade0",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-lrv2-g50/unaffected-leaf-bitwise.json",
+      "original_git_blob": "b249ef7ed0995f045c07fbedf9f1a812dd64d468",
+      "original_sha256": "263ca461aadfac4d103b9125f4db73eaa0e4b8a051568afd93bca976e93a3ecb",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/all-models-event-results.csv",
+      "original_git_blob": "7c15d667a4c593092aeda822a123d876d8efbbdf",
+      "original_sha256": "118cbf17c88132c911ba6126f0581f6afc8306d375a79745efb758424fe59f65",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/all-models-signed-coefficients.csv",
+      "original_git_blob": "a124a4cf977b959958871e66a10909b095a4e3ea",
+      "original_sha256": "501dd16ead6b66cbddd36e3d7257068d843c48d6d6688b3134179eef031e0503",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/all-models-verification.json",
+      "original_git_blob": "2358a31833ddd1d8546ef7926897f448d62e2a68",
+      "original_sha256": "6e9f2ec6cddb36b65a7147b37e89be552566b4aba1360b708b6f6339eeca795b",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/all-models-waveform-results.csv",
+      "original_git_blob": "e3c69f5f4ca28bcd5f5e76e3d6fbac17dda289cf",
+      "original_sha256": "fcb02fe9d0b42ac5b3ef72ba5a9f55a0d4c21b008fde66cf4d16355cf406d816",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/independent-pcm-verification.json",
+      "original_git_blob": "04754fcb9c90841961c426ba305f08d3f3db1a02",
+      "original_sha256": "118f0ab946838f1cf5df3d4e077fc0da744e443937a377200dfde01120d77b2e",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/input-manifests/continuous/44100Hz/bass-tone-manifest.csv",
+      "original_git_blob": "3b59add3bd857278af37abb6bed82aa788e560ab",
+      "original_sha256": "56113c051d0e6f6dc0ef5fd65f17cd9a48901dd6702804a918b6b719990e77b3",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/input-manifests/impulses/44100Hz-slow/impulse-manifest.csv",
+      "original_git_blob": "e02f1b361c15039e2c8aaa28048c465d967e46a5",
+      "original_sha256": "a337b48d3a5f2525d8264f5fa7906fc728b27e2adbb8575b23b0aa9ad265abab",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/input-manifests/impulses/44100Hz/impulse-manifest.csv",
+      "original_git_blob": "2b6f9a7be23aa5de6533f5334bebfd5c4153c374",
+      "original_sha256": "eadfb21bef6873162ad8d243ef0a3b80581f49731026bcfcaa42c75d74c06111",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/input-manifests/impulses/48000Hz/impulse-manifest.csv",
+      "original_git_blob": "c47a0a7eb736017dcfe8980301c546ece21c3991",
+      "original_sha256": "44223ecd2d1e732e0021b6c830d96eb8c601e6929bd3c021fa746c9cd6f69477",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/input-manifests/impulses/96000Hz/impulse-manifest.csv",
+      "original_git_blob": "7e12d8f316c631ffe54ef61d0a555bc26739300b",
+      "original_sha256": "6240ce980c037792c0406f66c4460b3f29ebb66864fbea81d7a801232cc83d27",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/input-manifests/recording-manifest.csv",
+      "original_git_blob": "0188bd1746bfc902d4c6f57b3d18da7346e7292f",
+      "original_sha256": "552a7012f0e26dfedf381d7317d33768e6a5e2cc36927dd557b665db5f136ee6",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/input-manifests/stimulus-config.json",
+      "original_git_blob": "8398f7ff3311a38c77e5b32962bc87aa08f26da1",
+      "original_sha256": "084fe795fe7b4f0d1ef86b98fc12231b44b30bb04061558e0f4f5ec0e3d77087",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/input-verification.json",
+      "original_git_blob": "5af7621284f4b939bdbd0d66e743e1a00b957185",
+      "original_sha256": "2bbae1110bdefc21162f8e24ee94f1e9ae6be8c2aebc0e377d7f2821bac94f54",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/installer-audit-before.json",
+      "original_git_blob": "046b78275e05cf3807edee61cbe431de995eab04",
+      "original_sha256": "5abf969eff2ef652bde2944137b759f1acf214a53a8e26f43df540579c1f9a82",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/installer-withdrawal-verification.json",
+      "original_git_blob": "acf6428116098b587eba7d0708de0b1336d3a5ea",
+      "original_sha256": "d9db047123dd76c6bcd0ad63589f0e030ba220f95ebbf7cc1fc71e0813d064f1",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/installer-withdrawal.json",
+      "original_git_blob": "09d6be53cac24858bd802c27e7c6af4efaee7d16",
+      "original_sha256": "1762a6002874a7dae8479449fedfd18b73be482ba064d3b46745f3eade219b35",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/local-quarantined-bundles.json",
+      "original_git_blob": "4231df205cc63cfd73c71689f7f8cacaa6e72183",
+      "original_sha256": "9fa026095606d97902d7276595b85be0014af063c63ea645bc7e9a5d3676fb57",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/previous-evidence/Rec_B.zip",
+      "original_git_blob": "6a7e8e873fbafee919d8daac29d0e9aba57474a4",
+      "original_sha256": "912837eacf0ea011a58bd8b2a985d2221c7e81cbbe8db9a46d32e906553f06b6",
+      "kind": "archive"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/previous-evidence/kernel-model-fits.csv",
+      "original_git_blob": "8b486882c8b3207e1b55045f1b8a81504fadda82",
+      "original_sha256": "9f66bfce47c23aed23f6b1bdd9d7166e1b44142b30c30d19167c83a965bd8300",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/previous-evidence/reference-area.csv",
+      "original_git_blob": "e91f9b71c7dbf6af69ebd5a8af77dc2704d6eb29",
+      "original_sha256": "dc100cdc9b453b0477f3ecf1be63921d54b7bf8ab50e9cd04cacc2ac891e6689",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/previous-evidence/reference-arrivals.csv",
+      "original_git_blob": "9467b016418b13d3890c419ab85e44fac44a7342",
+      "original_sha256": "f80db4fcd5ae2f99c0576fdf66caa4719e873338062f3d7c07191ab2e0881449",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/previous-evidence/reference-kernels.csv",
+      "original_git_blob": "350ec16b341d8c76cf6af9d7e5008b4ab1cd028f",
+      "original_sha256": "841b0579d836e1af9b1eca0a5e3bbf03d26ef4933585b910c8f4f3069fd7a9a6",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/previous-evidence/reference-summary.json",
+      "original_git_blob": "972cacfe45756757fe841cb8015af55cfae8dd5c",
+      "original_sha256": "b2c5ce3b174863104d8ef60d5526e7eb93b434e2a24270bd00dd4ad9ac9a1069",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/previous-evidence/reference-waveform-fit.json",
+      "original_git_blob": "1b0d7f889f08b1afeb83b07372a8e460d2ba6ad7",
+      "original_sha256": "485c8fe22d2b00a0f86ba62784e08067a175ebbd9acc78fd5e42f81629b82764",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/previous-evidence/reference-waveform-models.csv",
+      "original_git_blob": "b1d5091569bfd0b460f606452e2cf75ce2d615b1",
+      "original_sha256": "c66ead531f68bb5ef33e9061f974ed2a4ed1517728513e57679fefb9d3f8c410",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/recording-manifest.csv",
+      "original_git_blob": "0188bd1746bfc902d4c6f57b3d18da7346e7292f",
+      "original_sha256": "552a7012f0e26dfedf381d7317d33768e6a5e2cc36927dd557b665db5f136ee6",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v0/reproduction-environment.json",
+      "original_git_blob": "976f6af1f1468df1e8d2295466f66036a987fbd6",
+      "original_sha256": "5e738b99782731811b256649c07f6dd10d8ed058da016eb310cdad39d56ead11",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/Rec_C.zip",
+      "original_git_blob": "b57af31cdfc80510ca0c9f740af49273e318d9cf",
+      "original_sha256": "84032f18b2368bae3bdc8685ad817c3d0d7abb95221046ff4a7a551bdb3c8ed0",
+      "kind": "archive"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/automation-safety-model.csv",
+      "original_git_blob": "441568befbe65f01112c4856226f88373baf3e84",
+      "original_sha256": "c10d5408d52ca6f0632c166dfb251e253a947cb18d4ff6d976e76ffc5fa2ac93",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/causal-and-slope-results.json",
+      "original_git_blob": "15e20d1ab2a0a032d6e5b134841d0f6c1ee208bc",
+      "original_sha256": "c62bd521dcbfef8f2568804597b156cc709dd6f2b3dec30e52cd28c180eb9ac8",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/guarded-control-results.json",
+      "original_git_blob": "c7ff824900d965ebac5c2803c859ce40f110baea",
+      "original_sha256": "ad3f0fddd6693d0bf578d496b4a30d4c8e64c225e765b34b3259858a5e6f49bd",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/model-pitch-summary.csv",
+      "original_git_blob": "4dd0ea4d0a38b63989376e0b5ea8613d936ac5a3",
+      "original_sha256": "a80907e2c1e9fafb8cd8bf5cec32dca57285d7b9a2d372d9804a4872ac22e82c",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/precision-controls.csv",
+      "original_git_blob": "8d717e97e40d678d5ef076a7b385b5465f59dd99",
+      "original_sha256": "093e33d4ecd27805055d6a0bc69a3645afe6dbe514921adf05b973b531395505",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-b-v1-centroids.csv",
+      "original_git_blob": "1a3edcf30e958037a6430299deac0f5fc1a628fe",
+      "original_sha256": "24ed103d57f568cc2d555b6e821db347f687fe63742521203065105c4fb09a9d",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-b-v1-waveform.csv",
+      "original_git_blob": "0b3bce3bcd580010b75f2e7456685af9756867f6",
+      "original_sha256": "fb91bba8ed740dfa76b5bedc0544f8cfb873758b2945a24e7ac2407bbb408e23",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-c-fingerprints.json",
+      "original_git_blob": "650b2bb01ee03d85504fcb5d9fb6d67610ffedc4",
+      "original_sha256": "44d7e709960ff7e0af47dd2de6165286f42c49542841f32297cd80cd0fc006a4",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-c-negative-controls.csv",
+      "original_git_blob": "b39fc309af0e7c69e9e312f85aca27af012b0b27",
+      "original_sha256": "99d925414a751ebbd475e123be5a5c6d3a2bcb1b7449a671019405b92785dcfa",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-c-signed-kernels.csv.gz",
+      "original_git_blob": "7e56bece542f9ff06d13bd58fe004471b3ba45c0",
+      "original_sha256": "b27b3f0c4c2902c44d98f2718668cb5e84f90c29ab8f6f79eff3fc9fa04ba986",
+      "kind": "csv.gz"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-c-v1-centroids.csv",
+      "original_git_blob": "0d214b322262800b347db745afa64fdc5bc7b152",
+      "original_sha256": "59ab7f8e6207ea866cad78482844840053fdd56fa0dc31abf909768e64dac73c",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-c-v1-waveform.csv",
+      "original_git_blob": "bb68e390838cd30b1e2e81f006b7f0d805deff52",
+      "original_sha256": "37289768e9e08e145a1cb81f08a0ab4ca21334bfc96d23333b9ee1e2c145e8da",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-c-verification.json",
+      "original_git_blob": "e726fca77d7ccf4443614aed63fc41c854ef2c7e",
+      "original_sha256": "ccab9cae0507b1c142e139431f8b1df18c7c6195f66d80019d9be1e668437354",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-d-bass.csv",
+      "original_git_blob": "99247a7340315d953722c9287035de920002f6c8",
+      "original_sha256": "52ba654fc3640a2c81ca7335d1206fe59e81cfea5a7bd38d84567068360464d0",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-d-centroids.csv",
+      "original_git_blob": "f604449f0f1ae2f9835ca25e452088334a56cb43",
+      "original_sha256": "efaf7e253264f6471060c870fc08663df391caf9cbc560ff433a766de1043daa",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-d-control-centroid-details.csv",
+      "original_git_blob": "17c743cc53929ade8f095449bb898683f1cb9e3c",
+      "original_sha256": "88e96a42272cfdf6a4bbfaed92447ed56b243d4ca15e5aa06714b8870426e918",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-d-control-centroids.csv",
+      "original_git_blob": "ba62cb9754bb65f2c0323fdf6e2c7fbb9c39f96b",
+      "original_sha256": "737a892cb7e57cc7a6e9ebfe806a73d901270b5bf9dd77f52195cbd899983e03",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-d-cycle-residual.csv",
+      "original_git_blob": "c110f7c82a2175e02e0cddb46f65774b335dc21c",
+      "original_sha256": "f6b3a8bbc3eccc682cf0e050c0b15c42f16aed5f4539a622e9a70c2b82af0e5e",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-d-fingerprints.json",
+      "original_git_blob": "42845995e167bf45c1220ab39a357a24daabe4b9",
+      "original_sha256": "8c251675d329e3ca6d0236aa87c0ae65fddf1c303a36cd37a6b0932f3fc9c88c",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-d-negative-controls.csv",
+      "original_git_blob": "34e59f43302896bbc09909476f3d0b7666808a71",
+      "original_sha256": "84a3e6cea7f9cae890cef077192a5aa76d6e6b7a690a4df288fc4a6bce446fb7",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-d-signed-kernels.csv.gz",
+      "original_git_blob": "03403a8178d70f01e58f69c435a811240fae7f9f",
+      "original_sha256": "d8af61b71433b3553744a75f2a2ddc784f23c80f44b7930877caaabb64dd9fd4",
+      "kind": "csv.gz"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-d-spectral-residual.csv",
+      "original_git_blob": "53c05dc47ef57d54f99b23445422d7b99621dec1",
+      "original_sha256": "e9dc0392e63db1e1ed7b112f7a1d26dc6a03541fb795dba3fee0fd63d9d0d213",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-d-verification.json",
+      "original_git_blob": "2a77a51439829e7037b19a5906a588450417dc34",
+      "original_sha256": "1e340ac2e82e860893db02acf7e3bb645eededb0c3c5df3aa069e0f7ff7cbaea",
+      "kind": "json"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/rec-d-waveform.csv",
+      "original_git_blob": "9d9cbd7eea92ef6f0c45f9794896a5bd4ccb9eb9",
+      "original_sha256": "c1985e0d25c41a67c58abf0989e62b051063a945c461297c7128e20e53525256",
+      "kind": "csv"
+    },
+    {
+      "path": "worklogs/chorus-reference-v2/reproduction-environment.json",
+      "original_git_blob": "2bec9d58e7510ddd25894cd3e056bca5123e821d",
+      "original_sha256": "51a1d8ce1f1610220d7b028826d4fd51c32c2c2bef9ab8f0534a1f36213f9c99",
+      "kind": "json"
+    }
+  ]
+}

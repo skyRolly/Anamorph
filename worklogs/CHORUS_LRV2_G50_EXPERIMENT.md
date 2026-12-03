@@ -21,7 +21,7 @@ The original user worktree's uncommitted changes are preserved.
 
 PRs #251–#253 remain open Draft historical references; #254/#255 remain closed
 and owner-rejected. The historical V0/V1/V2 evidence is retained unchanged;
-[model and Logic comparisons](LOGIC_CHORUS_V1_V2_INVESTIGATION.md) describe
+[model and external reference comparisons](CHORUS_REFERENCE_V1_V2_INVESTIGATION.md) describe
 black-box measurements, not Apple source-code identification. Strict Mid
 preservation conflicts with conventional Chorus in the existing implementation;
 this research exception does not resolve the production policy discrepancy.
@@ -49,7 +49,7 @@ a modulation phase. A rate/factor reconfiguration starts a new control/FIR
 segment; the existing engine performs its reset at the OS duck bottom. A
 prediction cannot anticipate an unseen future automation or reset boundary.
 It never mutates the true timeline. OS Off is the reference-fidelity condition;
-OS-on equivalence to Logic has not been established.
+OS-on equivalence to external reference has not been established.
 
 At Amount-zero's exact parked fixpoint the output is unchanged sample by
 sample while delay, modulation and FIR histories remain warm. The conventional
@@ -65,30 +65,30 @@ independent real-time and numerical platform gates remain necessary.
   verbatim. Its independent reference recurrence and cubic/FIR witness exercise
   four host rates, four OS factors, control steps, causality, guarded positive
   source-time motion, bounds, warm Amount-zero history and reset.
-- The [mutation witnesses](logic-lrv2-g50/mutation-results.json) reject an
+- The [mutation witnesses](chorus-lrv2-g50/mutation-results.json) reject an
   omitted guard, wrong filter weighting, duplicate real-state update, wrong OS
   base scaling, unreset control state and a forecast incorrectly committed to
   the real timeline. These are targeted leaf regressions, not a host gate.
-- The [module capture comparison](logic-lrv2-g50/stream-comparison.csv) covers
+- The [module capture comparison](chorus-lrv2-g50/stream-comparison.csv) covers
   the retained C/D stimulus recordings with the predeclared external capture
-  origin and an unaligned zero-origin comparison. It reports model and Logic
+  origin and an unaligned zero-origin comparison. It reports model and external reference
   residuals separately; it is **not yet a hosted-plugin comparison**. Dynamic
   module-vs-guarded-model residuals range approximately −119 to −151 dB;
   the −119 dB case reflects float representation of 10% Depth. The controlled
-  Logic residuals reproduce the prior model within rounding, e.g. S07 −36.48,
+  external reference residuals reproduce the prior model within rounding, e.g. S07 −36.48,
   V02 −67.61 and V05 −48.42 dB. Large raw unaligned errors illustrate host
   initialization sensitivity; no per-file fitted alignment is used.
-- [Dimensional leaf controls](logic-lrv2-g50/dimensional-leaf-bitwise.json):
+- [Dimensional leaf controls](chorus-lrv2-g50/dimensional-leaf-bitwise.json):
   four modes × four host rates × four OS factors match REF8 bit for bit under
   the same local GCC toolchain and stimulus. This does not replace full-engine
   Haas/Velvet/Dimensional, host, transition or cross-platform comparisons.
-- The [actual-control stress report](logic-lrv2-g50/control-metrics.csv) records
+- The [actual-control stress report](chorus-lrv2-g50/control-metrics.csv) records
   a deliberately abrupt 120 ms sine/control sequence at each rate/factor. The
   guard reaches its ±0.5 bound (minimum source increment 0.5, corresponding
   to up to 1200 cents), engages for a substantial part of that stress and
   catches up by its end. These are control diagnostics, not proof that
   automation sounds transparent or safe in every host.
-- The [local timing sample](logic-lrv2-g50/leaf-timing.csv) includes synthetic
+- The [local timing sample](chorus-lrv2-g50/leaf-timing.csv) includes synthetic
   input generation and concurrent build load. It is only a rough cost warning:
   the candidate performs materially more work than REF8, even while parked;
   this is not a representative plugin CPU budget or acceptance measurement.
@@ -145,7 +145,7 @@ was serialized by the plugin as the float `0.4999999701976776` Hz; displayed
 −67.23 dB residual versus an independent model using mathematical 0.5 Hz, but
 −144.24 dB versus the same guarded model using the physical Rate read directly
 from its serialized host state. This is a deterministic parameter-resolution
-control, not a fitted phase, timing or gain adjustment. Logic-reference
+control, not a fitted phase, timing or gain adjustment. external reference-reference
 residuals and the raw zero-origin results remain separate. These numbers are
 preliminary, from the earlier arithmetic-order build; the final-source hosted
 capture and all platform pre-install gates must still be rerun.
@@ -160,7 +160,7 @@ same setup and tolerances as the repository suite; this is not the native
 macOS or cross-platform gate. Local ASan/UBSan on the standalone LRV2 fixture
 also passed. The final candidate CI runs retain independent results.
 
-[Haas/Velvet leaf comparisons](logic-lrv2-g50/unaffected-leaf-bitwise.json)
+[Haas/Velvet leaf comparisons](chorus-lrv2-g50/unaffected-leaf-bitwise.json)
 match REF8 bit-for-bit under the same local compiler and four rates. Combined
 with the separately recorded four-mode Dimensional leaf comparisons, these
 are module-level evidence only; they do not replace same-toolchain host-level
@@ -175,30 +175,30 @@ A local Linux VST3 was built with GCC 14.2.0 and pinned JUCE commit
 `654bdbc7a9db0dae90849b44abe91f339e9f0768`. Its module SHA-256 is
 `8d730f4af528f68e21e943fa3517bf5ea7b83fa0df3506a3f9a29535986ec62b`.
 The build is an internal diagnostic, not an installable owner deliverable.
-[Hosted comparison data](logic-lrv2-g50/hosted-reference.csv) retain requested
+[Hosted comparison data](chorus-lrv2-g50/hosted-reference.csv) retain requested
 Rate, exact serialized Rate, controlled-origin and unaligned outputs separately;
-[per-band residuals](logic-lrv2-g50/hosted-residual-spectra.csv),
-[signed kernels](logic-lrv2-g50/hosted-signed-kernels.csv.gz),
-[kernel summary](logic-lrv2-g50/hosted-kernel-summary.csv) and
-[actual module trajectories](logic-lrv2-g50/trajectory.csv) with a
-[plot](logic-lrv2-g50/trajectory.png) are retained. At the state-observed
+[per-band residuals](chorus-lrv2-g50/hosted-residual-spectra.csv),
+[signed kernels](chorus-lrv2-g50/hosted-signed-kernels.csv.gz),
+[kernel summary](chorus-lrv2-g50/hosted-kernel-summary.csv) and
+[actual module trajectories](chorus-lrv2-g50/trajectory.csv) with a
+[plot](chorus-lrv2-g50/trajectory.png) are retained. At the state-observed
 Rate, hosted-vs-guarded-model residuals range −142.28 to −145.96 dB for the
-eight tested S/V captures. Controlled-origin hosted-vs-Logic residuals are
+eight tested S/V captures. Controlled-origin hosted-vs-external reference residuals are
 −49.47 dB for S03, −36.17 dB for S07, −67.37/−94.14 dB for V02/V03,
 −48.18/−73.17 dB for V05/V06, −82.16 dB for V08 and −79.78 dB for V10.
 The model is not a unique identification of Apple's implementation.
 
-The actual VST3 [bass-tone comparison](logic-lrv2-g50/hosted-bass.csv) retains
+The actual VST3 [bass-tone comparison](chorus-lrv2-g50/hosted-bass.csv) retains
 the owner's 0.5-second edge exclusions. At 60 Hz it measures −5.18084 dB
-stereo and −8.19837 dB mono versus Logic's −5.18085/−8.19839 dB in that
+stereo and −8.19837 dB mono versus external reference's −5.18085/−8.19839 dB in that
 particular capture and alignment. These are measurable reference responses,
 not proof of musical preference. The 398 signed channel kernels per rate give
 centroid RMS errors of 0.00257 samples at 48 kHz and 0.01215 samples at 96 kHz;
 their complete coefficients and relative kernel errors remain in the CSVs.
 
-A [host automation smoke](logic-lrv2-g50/hosted-safety.csv) kept outputs finite
+A [host automation smoke](chorus-lrv2-g50/hosted-safety.csv) kept outputs finite
 at four host rates and four settled OS selections. A separate
-[OS/state switching trace](logic-lrv2-g50/hosted-os-transitions.csv) found that
+[OS/state switching trace](chorus-lrv2-g50/hosted-os-transitions.csv) found that
 Pedalboard's reported latency lagged requested live state restores in both REF8
 and LRV2 by the same observed pattern. The existing processor delivers latency
 on its message thread; the trace alone does not establish whether this is host
@@ -209,9 +209,9 @@ verified pass. The two binaries in the trace and audition comparison used
 separately recorded compilers; they are not same-toolchain bitwise evidence.
 
 Actual-VST3 diagnostic and automation WAV packages, produced from synthetic
-material plus the owner's Logic V10 capture, are kept under the workspace's
+material plus the owner's external reference V10 capture, are kept under the workspace's
 `/workspace/scratch/lrv2-audition/`. Their manifests include the source and
 binary identities and both identical-setting and K-weighted power comparisons.
 They are audio evidence only and do not establish Level 5 acceptance. The
-[execution script](logic-lrv2-g50/hosted_audition.py) records the different
+[execution script](chorus-lrv2-g50/hosted_audition.py) records the different
 compiler provenance of the retained 14 ms/REF8 binaries and this local build.

@@ -12,7 +12,7 @@
  .../ADR-0003-oversampling-strategy.md              |   26 +-
  .../ADR-0077-chorus-temporal-fusion-voicing.md     |  208 +
  ...R-0078-nonshipping-dsp-experiment-governance.md |  245 ++
- .../ADR-0079-logic-inspired-chorus-research.md     |  146 +
+ .../ADR-0079-reference-inspired-chorus-research.md     |  146 +
  docs/architecture/design-decisions/ADR_INDEX.md    |    3 +
  docs/policies/AI_AGENT_POLICY.md                   |    8 +
  docs/policies/ARCHITECTURE_REVIEW_GATE.md          |   10 +
@@ -35,8 +35,8 @@
  worklogs/CHORUS_OWNER_EXPERIMENTS.md               |  494 +++
  worklogs/CHORUS_RESEARCH_AUTHORIZATION.md          |   85 +
  worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md   |  440 ++
- worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md     |  325 ++
- worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md       |  317 ++
+ worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md     |  325 ++
+ worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md       |  317 ++
  .../9ms-to-8ms-source.diff                         |    7 +
  worklogs/chorus-centre-candidates/COMPARISON.md    |  116 +
  worklogs/chorus-centre-candidates/README.md        |   99 +
@@ -203,50 +203,50 @@
  worklogs/chorus-temporal-fusion/validation.txt     |   32 +
  worklogs/chorus-temporal-fusion/vst3-identity.json |  157 +
  worklogs/chorus-temporal-fusion/vst3_host.py       |  108 +
- worklogs/logic-lrv2-g50/README.md                  |   66 +
- worklogs/logic-lrv2-g50/audition-SHA256SUMS.txt    |    5 +
- worklogs/logic-lrv2-g50/compare_dimensional.py     |   36 +
- worklogs/logic-lrv2-g50/compare_unaffected_leaf.py |   22 +
- worklogs/logic-lrv2-g50/control-metrics.csv        |   17 +
- worklogs/logic-lrv2-g50/control_metrics.cpp        |   29 +
- .../logic-lrv2-g50/dimensional-leaf-bitwise.json   |  458 ++
- worklogs/logic-lrv2-g50/hosted-bass.csv            |   17 +
- worklogs/logic-lrv2-g50/hosted-kernel-summary.csv  |  797 ++++
- worklogs/logic-lrv2-g50/hosted-os-transitions.csv  |   11 +
+ worklogs/chorus-lrv2-g50/README.md                  |   66 +
+ worklogs/chorus-lrv2-g50/audition-SHA256SUMS.txt    |    5 +
+ worklogs/chorus-lrv2-g50/compare_dimensional.py     |   36 +
+ worklogs/chorus-lrv2-g50/compare_unaffected_leaf.py |   22 +
+ worklogs/chorus-lrv2-g50/control-metrics.csv        |   17 +
+ worklogs/chorus-lrv2-g50/control_metrics.cpp        |   29 +
+ .../chorus-lrv2-g50/dimensional-leaf-bitwise.json   |  458 ++
+ worklogs/chorus-lrv2-g50/hosted-bass.csv            |   17 +
+ worklogs/chorus-lrv2-g50/hosted-kernel-summary.csv  |  797 ++++
+ worklogs/chorus-lrv2-g50/hosted-os-transitions.csv  |   11 +
  .../hosted-reference-preliminary.csv               |    9 +
- worklogs/logic-lrv2-g50/hosted-reference.csv       |    9 +
- .../logic-lrv2-g50/hosted-residual-spectra.csv     |   49 +
- worklogs/logic-lrv2-g50/hosted-safety.csv          |   17 +
- .../logic-lrv2-g50/hosted-signed-kernels.csv.gz    |  Bin 0 -> 105087 bytes
- worklogs/logic-lrv2-g50/hosted-switching.csv       |   10 +
- worklogs/logic-lrv2-g50/hosted_audition.py         |   92 +
- worklogs/logic-lrv2-g50/hosted_automation.py       |   49 +
- worklogs/logic-lrv2-g50/hosted_kernels.py          |   33 +
- worklogs/logic-lrv2-g50/hosted_os_transitions.py   |   36 +
- worklogs/logic-lrv2-g50/hosted_safety.py           |   79 +
- worklogs/logic-lrv2-g50/hosted_validation.py       |  102 +
- worklogs/logic-lrv2-g50/leaf-timing.csv            |   33 +
- worklogs/logic-lrv2-g50/leaf_benchmark.cpp         |   22 +
- worklogs/logic-lrv2-g50/leaf_test_driver.cpp       |   14 +
- worklogs/logic-lrv2-g50/measure_stream.py          |   68 +
- worklogs/logic-lrv2-g50/mutation-results.json      |   51 +
- worklogs/logic-lrv2-g50/mutation_witnesses.py      |   43 +
- worklogs/logic-lrv2-g50/stream-comparison.csv      |   24 +
- worklogs/logic-lrv2-g50/stream_render.cpp          |   59 +
- worklogs/logic-lrv2-g50/trajectory.cpp             |   13 +
- worklogs/logic-lrv2-g50/trajectory.csv             | 4001 ++++++++++++++++++
- worklogs/logic-lrv2-g50/trajectory.png             |  Bin 0 -> 81021 bytes
- .../logic-lrv2-g50/unaffected-leaf-bitwise.json    |   55 +
- worklogs/logic-lrv2-g50/unaffected_leaf.cpp        |   22 +
- worklogs/logic-reference-v0/.gitattributes         |    4 +
- worklogs/logic-reference-v0/INPUTS-README.md       |  118 +
- worklogs/logic-reference-v0/SHA256SUMS.txt         |   50 +
+ worklogs/chorus-lrv2-g50/hosted-reference.csv       |    9 +
+ .../chorus-lrv2-g50/hosted-residual-spectra.csv     |   49 +
+ worklogs/chorus-lrv2-g50/hosted-safety.csv          |   17 +
+ .../chorus-lrv2-g50/hosted-signed-kernels.csv.gz    |  Bin 0 -> 105087 bytes
+ worklogs/chorus-lrv2-g50/hosted-switching.csv       |   10 +
+ worklogs/chorus-lrv2-g50/hosted_audition.py         |   92 +
+ worklogs/chorus-lrv2-g50/hosted_automation.py       |   49 +
+ worklogs/chorus-lrv2-g50/hosted_kernels.py          |   33 +
+ worklogs/chorus-lrv2-g50/hosted_os_transitions.py   |   36 +
+ worklogs/chorus-lrv2-g50/hosted_safety.py           |   79 +
+ worklogs/chorus-lrv2-g50/hosted_validation.py       |  102 +
+ worklogs/chorus-lrv2-g50/leaf-timing.csv            |   33 +
+ worklogs/chorus-lrv2-g50/leaf_benchmark.cpp         |   22 +
+ worklogs/chorus-lrv2-g50/leaf_test_driver.cpp       |   14 +
+ worklogs/chorus-lrv2-g50/measure_stream.py          |   68 +
+ worklogs/chorus-lrv2-g50/mutation-results.json      |   51 +
+ worklogs/chorus-lrv2-g50/mutation_witnesses.py      |   43 +
+ worklogs/chorus-lrv2-g50/stream-comparison.csv      |   24 +
+ worklogs/chorus-lrv2-g50/stream_render.cpp          |   59 +
+ worklogs/chorus-lrv2-g50/trajectory.cpp             |   13 +
+ worklogs/chorus-lrv2-g50/trajectory.csv             | 4001 ++++++++++++++++++
+ worklogs/chorus-lrv2-g50/trajectory.png             |  Bin 0 -> 81021 bytes
+ .../chorus-lrv2-g50/unaffected-leaf-bitwise.json    |   55 +
+ worklogs/chorus-lrv2-g50/unaffected_leaf.cpp        |   22 +
+ worklogs/chorus-reference-v0/.gitattributes         |    4 +
+ worklogs/chorus-reference-v0/INPUTS-README.md       |  118 +
+ worklogs/chorus-reference-v0/SHA256SUMS.txt         |   50 +
  .../all-models-event-results.csv                   | 3781 +++++++++++++++++
  .../all-models-signed-coefficients.csv             | 2211 ++++++++++
  .../all-models-verification.json                   |  112 +
  .../all-models-waveform-results.csv                |  101 +
- worklogs/logic-reference-v0/analyze_v0.py          |  139 +
- worklogs/logic-reference-v0/generate_inputs.py     |  163 +
+ worklogs/chorus-reference-v0/analyze_v0.py          |  139 +
+ worklogs/chorus-reference-v0/generate_inputs.py     |  163 +
  .../independent-pcm-verification.json              |   80 +
  .../input-manifests/SHA256SUMS.txt                 |   31 +
  .../continuous/44100Hz/bass-tone-manifest.csv      |   17 +
@@ -256,87 +256,87 @@
  .../impulses/96000Hz/impulse-manifest.csv          |  200 +
  .../input-manifests/recording-manifest.csv         |    1 +
  .../input-manifests/stimulus-config.json           |   78 +
- .../logic-reference-v0/input-verification.json     |    5 +
- .../logic-reference-v0/installer-audit-before.json |  521 +++
+ .../chorus-reference-v0/input-verification.json     |    5 +
+ .../chorus-reference-v0/installer-audit-before.json |  521 +++
  .../installer-withdrawal-verification.json         |   58 +
- .../logic-reference-v0/installer-withdrawal.json   |  159 +
+ .../chorus-reference-v0/installer-withdrawal.json   |  159 +
  .../local-quarantined-bundles.json                 |   22 +
- worklogs/logic-reference-v0/logic_reference_v0.py  |   98 +
- worklogs/logic-reference-v0/package_research.py    |   27 +
- worklogs/logic-reference-v0/plot_results.py        |   30 +
+ worklogs/chorus-reference-v0/chorus_reference_v0.py  |   98 +
+ worklogs/chorus-reference-v0/package_research.py    |   27 +
+ worklogs/chorus-reference-v0/plot_results.py        |   30 +
  .../CHORUS_PHASE_III_INVESTIGATION.snapshot.txt    |  323 ++
  .../CHORUS_PHASE_II_INVESTIGATION.snapshot.txt     |  514 +++
  .../CHORUS_PHASE_IV_INVESTIGATION.snapshot.txt     |  354 ++
  .../previous-evidence/RECORDING_MANIFEST.md        |   24 +
- .../logic-reference-v0/previous-evidence/Rec_B.zip |  Bin 0 -> 70740 bytes
- .../previous-evidence/analyze_logic.py             |   89 +
- .../previous-evidence/fit_logic_waveforms.py       |   30 +
+ .../chorus-reference-v0/previous-evidence/Rec_B.zip |  Bin 0 -> 70740 bytes
+ .../previous-evidence/analyze_reference.py             |   89 +
+ .../previous-evidence/fit_reference_waveforms.py       |   30 +
  .../previous-evidence/interpolation_fit.py         |   50 +
  .../previous-evidence/kernel-model-fits.csv        |  161 +
- .../previous-evidence/logic-SHA256SUMS.txt         |   11 +
- .../previous-evidence/logic-area.csv               |    7 +
- .../previous-evidence/logic-arrivals.csv           |  379 ++
- .../previous-evidence/logic-kernels.csv            | 1930 +++++++++
- .../previous-evidence/logic-summary.json           |  274 ++
- .../previous-evidence/logic-waveform-fit.json      |   14 +
- .../previous-evidence/logic-waveform-models.csv    |   41 +
- .../previous-evidence/logic_theory.py              |   16 +
+ .../previous-evidence/reference-SHA256SUMS.txt         |   11 +
+ .../previous-evidence/reference-area.csv               |    7 +
+ .../previous-evidence/reference-arrivals.csv           |  379 ++
+ .../previous-evidence/reference-kernels.csv            | 1930 +++++++++
+ .../previous-evidence/reference-summary.json           |  274 ++
+ .../previous-evidence/reference-waveform-fit.json      |   14 +
+ .../previous-evidence/reference-waveform-models.csv    |   41 +
+ .../previous-evidence/reference_theory.py              |   16 +
  .../phase-ii-LITERATURE.snapshot.txt               |   28 +
  .../previous-evidence/phase-ii-README.snapshot.txt |  167 +
- worklogs/logic-reference-v0/recording-manifest.csv |    1 +
- worklogs/logic-reference-v0/replay-output.txt      |   36 +
+ worklogs/chorus-reference-v0/recording-manifest.csv |    1 +
+ worklogs/chorus-reference-v0/replay-output.txt      |   36 +
  .../reproduction-environment.json                  |   10 +
- .../logic-reference-v0/test_logic_reference_v0.py  |   33 +
- worklogs/logic-reference-v0/v0-kernel-examples.png |  Bin 0 -> 164029 bytes
- worklogs/logic-reference-v0/verify_inputs.py       |   54 +
- .../logic-reference-v0/verify_pcm_independent.py   |   40 +
- worklogs/logic-reference-v2/CANDIDATE_REVIEW.md    |  194 +
- .../logic-reference-v2/PROPOSED_POLICY_TEXT.md     |   66 +
- worklogs/logic-reference-v2/README.md              |   33 +
- worklogs/logic-reference-v2/Rec_C.zip              |  Bin 0 -> 571058 bytes
- worklogs/logic-reference-v2/SHA256SUMS.txt         |   48 +
- worklogs/logic-reference-v2/analyze_captures.py    |  193 +
- worklogs/logic-reference-v2/analyze_d.py           |  106 +
- .../logic-reference-v2/automation-safety-model.csv |   17 +
- worklogs/logic-reference-v2/automation_safety.py   |   55 +
+ .../chorus-reference-v0/test_chorus_reference_v0.py  |   33 +
+ worklogs/chorus-reference-v0/v0-kernel-examples.png |  Bin 0 -> 164029 bytes
+ worklogs/chorus-reference-v0/verify_inputs.py       |   54 +
+ .../chorus-reference-v0/verify_pcm_independent.py   |   40 +
+ worklogs/chorus-reference-v2/CANDIDATE_REVIEW.md    |  194 +
+ .../chorus-reference-v2/PROPOSED_POLICY_TEXT.md     |   66 +
+ worklogs/chorus-reference-v2/README.md              |   33 +
+ worklogs/chorus-reference-v2/Rec_C.zip              |  Bin 0 -> 571058 bytes
+ worklogs/chorus-reference-v2/SHA256SUMS.txt         |   48 +
+ worklogs/chorus-reference-v2/analyze_captures.py    |  193 +
+ worklogs/chorus-reference-v2/analyze_d.py           |  106 +
+ .../chorus-reference-v2/automation-safety-model.csv |   17 +
+ worklogs/chorus-reference-v2/automation_safety.py   |   55 +
  .../causal-and-slope-results.json                  |   83 +
- worklogs/logic-reference-v2/causal_probe.py        |   85 +
+ worklogs/chorus-reference-v2/causal_probe.py        |   85 +
  .../centroid_negative_controls.py                  |   41 +
- worklogs/logic-reference-v2/compare_d_kernels.py   |   28 +
- worklogs/logic-reference-v2/compare_kernels.py     |   38 +
+ worklogs/chorus-reference-v2/compare_d_kernels.py   |   28 +
+ worklogs/chorus-reference-v2/compare_kernels.py     |   38 +
  .../guarded-control-results.json                   |  392 ++
- worklogs/logic-reference-v2/guarded_control.py     |   87 +
- .../logic-reference-v2/logic-bass-response.png     |  Bin 0 -> 92439 bytes
- worklogs/logic-reference-v2/logic_reference_v12.py |   95 +
- .../logic-reference-v2/model-pitch-summary.csv     |   13 +
- worklogs/logic-reference-v2/package_research.py    |   38 +
- worklogs/logic-reference-v2/pitch_summary.py       |   26 +
- worklogs/logic-reference-v2/plot_cross_rate.py     |   41 +
- worklogs/logic-reference-v2/plot_trajectories.py   |   31 +
- worklogs/logic-reference-v2/precision-controls.csv |   51 +
- worklogs/logic-reference-v2/precision_controls.py  |   65 +
- worklogs/logic-reference-v2/rec-b-v1-centroids.csv |  378 ++
- worklogs/logic-reference-v2/rec-b-v1-waveform.csv  |   11 +
+ worklogs/chorus-reference-v2/guarded_control.py     |   87 +
+ .../chorus-reference-v2/reference-bass-response.png     |  Bin 0 -> 92439 bytes
+ worklogs/chorus-reference-v2/chorus_reference_v12.py |   95 +
+ .../chorus-reference-v2/model-pitch-summary.csv     |   13 +
+ worklogs/chorus-reference-v2/package_research.py    |   38 +
+ worklogs/chorus-reference-v2/pitch_summary.py       |   26 +
+ worklogs/chorus-reference-v2/plot_cross_rate.py     |   41 +
+ worklogs/chorus-reference-v2/plot_trajectories.py   |   31 +
+ worklogs/chorus-reference-v2/precision-controls.csv |   51 +
+ worklogs/chorus-reference-v2/precision_controls.py  |   65 +
+ worklogs/chorus-reference-v2/rec-b-v1-centroids.csv |  378 ++
+ worklogs/chorus-reference-v2/rec-b-v1-waveform.csv  |   11 +
  .../rec-c-delay-trajectories.png                   |  Bin 0 -> 465421 bytes
- .../logic-reference-v2/rec-c-fingerprints.json     |  165 +
- .../logic-reference-v2/rec-c-negative-controls.csv |   15 +
- .../logic-reference-v2/rec-c-signed-kernels.csv.gz |  Bin 0 -> 2395542 bytes
- worklogs/logic-reference-v2/rec-c-v1-centroids.csv | 4379 ++++++++++++++++++++
- worklogs/logic-reference-v2/rec-c-v1-waveform.csv  |   13 +
- .../logic-reference-v2/rec-c-verification.json     |   15 +
- worklogs/logic-reference-v2/rec-d-bass.csv         |   17 +
- worklogs/logic-reference-v2/rec-d-centroids.csv    | 2389 +++++++++++
+ .../chorus-reference-v2/rec-c-fingerprints.json     |  165 +
+ .../chorus-reference-v2/rec-c-negative-controls.csv |   15 +
+ .../chorus-reference-v2/rec-c-signed-kernels.csv.gz |  Bin 0 -> 2395542 bytes
+ worklogs/chorus-reference-v2/rec-c-v1-centroids.csv | 4379 ++++++++++++++++++++
+ worklogs/chorus-reference-v2/rec-c-v1-waveform.csv  |   13 +
+ .../chorus-reference-v2/rec-c-verification.json     |   15 +
+ worklogs/chorus-reference-v2/rec-d-bass.csv         |   17 +
+ worklogs/chorus-reference-v2/rec-d-centroids.csv    | 2389 +++++++++++
  .../rec-d-control-centroid-details.csv             | 3185 ++++++++++++++
- .../logic-reference-v2/rec-d-control-centroids.csv |    9 +
- .../logic-reference-v2/rec-d-cycle-residual.csv    |  257 ++
+ .../chorus-reference-v2/rec-d-control-centroids.csv |    9 +
+ .../chorus-reference-v2/rec-d-cycle-residual.csv    |  257 ++
  .../rec-d-delay-trajectories.png                   |  Bin 0 -> 305322 bytes
- .../logic-reference-v2/rec-d-fingerprints.json     |  185 +
- .../logic-reference-v2/rec-d-negative-controls.csv |   29 +
- .../logic-reference-v2/rec-d-signed-kernels.csv.gz |  Bin 0 -> 518487 bytes
- .../logic-reference-v2/rec-d-spectral-residual.csv |   61 +
- .../logic-reference-v2/rec-d-verification.json     |   34 +
- worklogs/logic-reference-v2/rec-d-waveform.csv     |   19 +
- worklogs/logic-reference-v2/regenerate_spectra.py  |   18 +
+ .../chorus-reference-v2/rec-d-fingerprints.json     |  185 +
+ .../chorus-reference-v2/rec-d-negative-controls.csv |   29 +
+ .../chorus-reference-v2/rec-d-signed-kernels.csv.gz |  Bin 0 -> 518487 bytes
+ .../chorus-reference-v2/rec-d-spectral-residual.csv |   61 +
+ .../chorus-reference-v2/rec-d-verification.json     |   34 +
+ worklogs/chorus-reference-v2/rec-d-waveform.csv     |   19 +
+ worklogs/chorus-reference-v2/regenerate_spectra.py  |   18 +
  .../reproduction-environment.json                  |   12 +
- worklogs/logic-reference-v2/test_reference.py      |   35 +
+ worklogs/chorus-reference-v2/test_reference.py      |   35 +
  341 files changed, 56752 insertions(+), 45 deletions(-)

@@ -1,8 +1,8 @@
-# Chorus Phase II — Logic reference, modulation and bass
+# Chorus Phase II — external reference reference, modulation and bass
 
 **Status:** research and nonshipping audition only; no production change selected.
 **Date:** 2026-12-02 UTC. **Owner recording parameter manifest:** confirmed in
-conversation on the same date; Logic version, D-Mode and instance routing remain
+conversation on the same date; external reference version, D-Mode and instance routing remain
 unrecorded. [Reproduction package](chorus-phase-ii/README.md) · [Literature](chorus-phase-ii/LITERATURE.md) · [Figures](chorus-phase-ii/phase-ii-comparisons.png) · [Proposed ADR-0077](https://github.com/skyRolly/Anamorph/blob/4a9a9fa9f8351fadc564aee501319d0347567f18/docs/architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
 
 ## Decision summary
@@ -10,12 +10,12 @@ unrecorded. [Reproduction package](chorus-phase-ii/README.md) · [Literature](ch
 The fixed-centre retunes improved the reported doubling but did not satisfy the
 owner. The owner prefers 8 ms slightly, still hears separate arrivals in both
 candidates, and reports low-frequency cancellation on some material. Their
-separate DAW comparison found Logic Chorus better on those two criteria, not
+separate DAW comparison found external reference Chorus better on those two criteria, not
 universally better. Exact DAW sources, routing and settings for that subjective
 comparison were not supplied. No Phase II design has been accepted.
 
 **The new measurements challenge the idea that linear Amount blending alone
-explains the difference.** Logic L10 equals the half dry, half wet L01/L06 sum
+explains the difference.** external reference L10 equals the half dry, half wet L01/L06 sum
 to 5.96e-8 maximum absolute error under this particular capture. The plugin's
 sampled wet arrival pattern is well explained at 0.5–1 Hz by a complementary
 triangle-like, intensity-dependent-delay model. The captures do not determine
@@ -87,7 +87,7 @@ trials, not a statistical preference population or proof of fusion. It is
 separate from the owner's unquantified DAW comparison. The owner has listened
 to 8/9; **final Level 5 acceptance for a Phase II solution remains Pending**.
 
-## Logic PCM and model [Verified for the supplied files]
+## external reference PCM and model [Verified for the supplied files]
 
 The retained [Rec_B.zip](chorus-phase-ii/Rec_B.zip) SHA-256 is
 `912837eacf0ea011a58bd8b2a985d2221c7e81cbbe8db9a46d32e906553f06b6`.
@@ -152,7 +152,7 @@ At 5 Hz the nominal model misses by 5.433 samples (~0.123 ms). Allowing an
 independent origin and excursion scale makes an aliased fit numerically close,
 but those extra parameters fit essentially two distinct channel arrivals; it
 cannot resolve whether the cause is phase, scaling, Rate dependence, smoothing,
-initialization or another trajectory. [Waveform fits](chorus-phase-ii/logic-waveform-models.csv)
+initialization or another trajectory. [Waveform fits](chorus-phase-ii/reference-waveform-models.csv)
 
 For ideal triangular delay, `|dτ/dt| = 4 f D` and an isolated impulse's area
 scales approximately as `1/(1−dτ/dt)`. At L06 the predicted low/high area
@@ -160,7 +160,7 @@ ratios are 0.98879/1.01147 and the measured ratios 0.98876/1.01189; at L09
 predicted 0.89817/1.12788 versus measured 0.88802/1.13139. Interpolation,
 quantization, fractional positions and behavior near turns can account for
 some differences; no extra amplitude-modulation stage is established.
-[All area controls](chorus-phase-ii/logic-area.csv)
+[All area controls](chorus-phase-ii/reference-area.csv)
 
 Six/seven-sample wet kernels include small negative coefficients. Generic
 linear, Catmull–Rom, cubic Lagrange and windowed-sinc fits were compared with
@@ -168,11 +168,11 @@ and without an additional generic three-point smoothing response. For these
 sampled kernels, cubic Lagrange plus the generic smoother has a median relative
 L2 error ~0.7% and maximum ~8.2%; this is **not** proof of Apple's method,
 and no coefficients are proposed for production copying. The fits omit
-several possible time-varying filtering/state explanations. [Raw kernels](chorus-phase-ii/logic-kernels.csv) · [Fit data](chorus-phase-ii/kernel-model-fits.csv)
+several possible time-varying filtering/state explanations. [Raw kernels](chorus-phase-ii/reference-kernels.csv) · [Fit data](chorus-phase-ii/kernel-model-fits.csv)
 
 The sampled L10 impulse windows also permit an impulse-spectrum **proxy**:
 at the captured phases the mono response is approximately −3.17 dB at 60 Hz
-and −13.25 dB at 125 Hz. [Raw phase windows](chorus-phase-ii/logic-sampled-impulse-spectrum.csv)
+and −13.25 dB at 125 Hz. [Raw phase windows](chorus-phase-ii/reference-sampled-impulse-spectrum.csv)
 These values show that this sampled configuration is not frequency-flat; they
 are not continuous-sine measurements, do not cover the full LFO cycle, and
 are not a matched-effect comparison with Anamorph.
@@ -328,8 +328,8 @@ full Cartesian product. The short-fixed family includes 6/3, 5/2.5, 4/2,
 dynamic model and a fixed4/max2 model both happen to have centre 4 ms and
 excursion 1 ms; their Depth trajectories differ elsewhere. These models use a
 true zero excursion at Depth 0, unlike the current ±1 ms residual. The
-Logic-inspired min 2.313/max 11.338/180° triangle has 50% Depth 2.313–13.651
-ms; it is a mathematical probe, not a Logic clone.
+Reference-inspired min 2.313/max 11.338/180° triangle has 50% Depth 2.313–13.651
+ms; it is a mathematical probe, not a external reference clone.
 
 For modulation rate constraints, a smooth `D/(1+(2πfD/.035)^4)^(1/4)`
 experiment caps the nominal sinusoidal LFO slope near 0.035. At 5 Hz, maximum
@@ -366,7 +366,7 @@ worse overall width or better fusion. [Width matching](chorus-phase-ii/width-mat
 | Difference HP100 | Strongest measured bass control: real 8 ms VST3 plus external filter improves 60 Hz mono from −9.58 to −0.98 dB in the specified case. | Transition-band boost, phase/group delay and reduced LF width. Additional state/history/smoothing and node placement enter the DSP graph: human Architecture Review / Hard Stop before production work; finite-state, real-time, Dimensional isolation and zero endpoint must be proven. |
 | Combined dynamic + phase180 + HP100 | Simultaneously improves two objective proxies in one modeled setting; useful as a *follow-up* after individual-factor listening. | More moving parts; several differences confound attribution. Shorter spread and higher mono level are not subjective acceptance. Width loss and all dynamic/filter governance risks remain. |
 | Short fixed centre / reduced excursion | Earlier attacks, but low excursion examples materially reduce RMS pitch. | Moving not removing nulls, potentially flanger-like tone and weak movement. Keep as comparison, do not preselect a constant. |
-| Interpolation / wet shaping | Kernel comparisons show high-frequency differences worth characterizing after the timing/bass issues. | Cannot remove the physical delayed arrival by itself. Allpass needs state/stability and changing taps; shared interpolation could alter Dimensional. No method identified from Logic PCM. |
+| Interpolation / wet shaping | Kernel comparisons show high-frequency differences worth characterizing after the timing/bass issues. | Cannot remove the physical delayed arrival by itself. Allpass needs state/stability and changing taps; shared interpolation could alter Dimensional. No method identified from external reference PCM. |
 | Rate-dependent excursion | Mathematical cap can limit large pitch deviations. | Audible Rate/Depth remapping; does not cover automated centre slope or the separate existing clock-precision issue. Scope and semantic review required. |
 
 Interpolation is a separate sound-quality axis. The current two-point linear
@@ -429,15 +429,15 @@ this study does not satisfy or amend them.
    width, flanging, tonal balance and preference. This Phase II package uses
    synthetic sounds only and supplies no human acceptance.
 
-Additional Logic recordings, if convenient: nonuniform impulse positions or
+Additional external reference recordings, if convenient: nonuniform impulse positions or
 ~20 Hz impulses with at least 25 ms response space, complete phases, explicit
 D-Mode/routing/version, 48/96 kHz, more Rate/Intensity values and continuous
 bass tones. They are useful but not prerequisites for Anamorph research.
 
 ## Execution and validation record
 
-- `python3 worklogs/chorus-phase-ii/analyze_logic.py`, `logic_theory.py`,
-  `logic_sampled_spectrum.py`, `fit_logic_waveforms.py`, `interpolation_fit.py`
+- `python3 worklogs/chorus-phase-ii/analyze_reference.py`, `reference_theory.py`,
+  `reference_sampled_spectrum.py`, `fit_reference_waveforms.py`, `interpolation_fit.py`
   and `decode_blind.py` produced the retained PCM, model and owner-response
   records. `host_bass.py`, `host_filter.py`, `measure_phase_plugins.py` and
   `measure_phase_cost.py` used the fingerprinted Linux VST3s; `prototypes.py`,
@@ -462,8 +462,8 @@ bass tones. They are useful but not prerequisites for Anamorph research.
 ## Limitations and owner decisions
 
 These PCM captures directly demonstrate a limited static response, gain law
-and sparse arrivals. They do not explain why the owner's real Logic test sounds
-better, identify proprietary implementation, or establish Logic bass behavior
+and sparse arrivals. They do not explain why the owner's real external reference test sounds
+better, identify proprietary implementation, or establish external reference bass behavior
 under continuous inputs. No human listening of the new files is asserted; no
 production CPU/memory acceptance or complete cross-platform regression
 has been performed. Two nonshipping phase-only Linux VST3 prototypes were

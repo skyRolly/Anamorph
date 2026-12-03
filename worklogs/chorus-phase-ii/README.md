@@ -8,9 +8,9 @@ Developer research evidence, not shipping code or Level 5 acceptance. See the
 ## Inputs and provenance
 
 - `Rec_B.zip` is the owner's original archive. Its SHA-256 and each enclosed
-  WAV hash are in `logic-SHA256SUMS.txt`. Each file is stereo 24-bit PCM,
+  WAV hash are in `reference-SHA256SUMS.txt`. Each file is stereo 24-bit PCM,
   44.1 kHz, 882,000 frames. The owner confirmed the L01–L10 settings table
-  in the request. Logic version, D-Mode and routing remain unknown.
+  in the request. external reference version, D-Mode and routing remain unknown.
 - `original-blind-key.csv` is the prior audition key. Its SHA-256 is
   `5ccbc57481b76049d2f6f82726691e010df6a9401f32f161f8a8162997221a44`.
   `decode_blind.py` produces `owner-blind-decoded.csv` without assigning a win
@@ -38,10 +38,10 @@ application or plugin is required. `prototypes.py` imports the unchanged Phase I
 `models.py` and `measure.py` in the adjacent directory.
 
 ```bash
-python3 worklogs/chorus-phase-ii/analyze_logic.py
-python3 worklogs/chorus-phase-ii/logic_theory.py
-python3 worklogs/chorus-phase-ii/logic_sampled_spectrum.py
-python3 worklogs/chorus-phase-ii/fit_logic_waveforms.py
+python3 worklogs/chorus-phase-ii/analyze_reference.py
+python3 worklogs/chorus-phase-ii/reference_theory.py
+python3 worklogs/chorus-phase-ii/reference_sampled_spectrum.py
+python3 worklogs/chorus-phase-ii/fit_reference_waveforms.py
 python3 worklogs/chorus-phase-ii/interpolation_fit.py
 python3 worklogs/chorus-phase-ii/decode_blind.py
 python3 worklogs/chorus-phase-ii/filter_response.py
@@ -86,9 +86,9 @@ required if a real DSP change is subsequently approved.
 
 ## Retained data
 
-- `logic-summary.json`, `logic-arrivals.csv`, `logic-kernels.csv`,
-  `logic-area.csv`, `logic-sampled-impulse-spectrum.csv`: decoded sparse PCM, including first event and truncated
-  final-window flags. `logic-waveform-fit.json`, `logic-waveform-models.csv`
+- `reference-summary.json`, `reference-arrivals.csv`, `reference-kernels.csv`,
+  `reference-area.csv`, `reference-sampled-impulse-spectrum.csv`: decoded sparse PCM, including first event and truncated
+  final-window flags. `reference-waveform-fit.json`, `reference-waveform-models.csv`
   and `kernel-model-fits.csv`: generic competing hypotheses, not identification.
 - `host-bass.csv`: 14/9/8 actual hosted results. `host-filter-bass.csv`:
   unchanged 8 ms host followed by offline difference or wet-only filtering.

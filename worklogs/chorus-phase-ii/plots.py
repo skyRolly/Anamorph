@@ -7,7 +7,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 R=Path(__file__).resolve().parent
 read=lambda name:list(csv.DictReader((R/name).open()))
-host=read('host-bass.csv'); filt=read('host-filter-bass.csv');imp=read('prototype-impulses.csv');aud=read('prototype-audio.csv');logic=read('logic-arrivals.csv')
+host=read('host-bass.csv'); filt=read('host-filter-bass.csv');imp=read('prototype-impulses.csv');aud=read('prototype-audio.csv');reference=read('reference-arrivals.csv')
 fig,axs=plt.subplots(2,2,figsize=(13,9),constrained_layout=True)
 ax=axs[0,0]
 for centre in ('14','9','8'):
@@ -23,7 +23,7 @@ for name in ('phase-90','phase-180','triangle-phase180','dynamic-min3-max6','dif
 ax.set(title='Offline models: two distinct proxies',xlabel='Keys-pluck Side/Mid (dB)',ylabel='Median impulse energy spread (ms)');ax.grid(True,alpha=.25)
 ax=axs[1,1]
 for name in ('L05','L06','L07','L08','L09'):
- v=[float(r['residual_samples']) for r in logic if r['file']==name and int(r['event'])>0 and r['complete']=='True' and r['residual_samples']];ax.bar(name,np.sqrt(np.mean(np.square(v))))
-ax.set(yscale='log',title='Logic sampled-arrival model residual',xlabel='Recording',ylabel='RMS residual (samples; log)');ax.grid(True,alpha=.25)
+ v=[float(r['residual_samples']) for r in reference if r['file']==name and int(r['event'])>0 and r['complete']=='True' and r['residual_samples']];ax.bar(name,np.sqrt(np.mean(np.square(v))))
+ax.set(yscale='log',title='external reference sampled-arrival model residual',xlabel='Recording',ylabel='RMS residual (samples; log)');ax.grid(True,alpha=.25)
 fig.suptitle('Chorus Phase II: measurements and model limits',fontsize=15)
 fig.savefig(R/'phase-ii-comparisons.png',dpi=150)

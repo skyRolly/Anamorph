@@ -52,7 +52,7 @@ Accepted ADR-0003's placement of linear stages is a separate placement question.
   plugin candidate. Its prior exact-head evidence is not repurposed as a pass
   for any proposed new candidate.
 - The [original investigation](CHORUS_TEMPORAL_FUSION_INVESTIGATION.md),
-  [Phase II record](CHORUS_PHASE_II_INVESTIGATION.md), Logic recordings,
+  [Phase II record](CHORUS_PHASE_II_INVESTIGATION.md), external reference recordings,
   literature and hashed Phase II raw measurements are preserved. Phase II
   first-order external-filter and dynamic models were never plugin changes.
   Phase II documented the review observations about matched Level Match

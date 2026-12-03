@@ -1,8 +1,8 @@
-# Owner-confirmed Logic recording settings
+# Owner-confirmed external reference recording settings
 
 The owner confirmed this table after the archive was supplied. All files are
 stereo 24-bit PCM, 44,100 Hz, 20 seconds, with repeated impulses. L01 is the
-dry reference. The archive does not independently record Logic version,
+dry reference. The archive does not independently record external reference version,
 D-Mode or routing; these remain unknown.
 
 | File | Rate (Hz) | Intensity (%) | Mix (%) |

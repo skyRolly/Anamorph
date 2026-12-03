@@ -20,7 +20,7 @@ D=[]
 for p in (45,90,135,180):D.append(design(f'phase-{p}',phase=p))
 D += [design('triangle-phase180',phase=180,wave='tri'),design('smoothed-triangle-phase180',phase=180,wave='smooth'),design('triangle-range',phase=90,wave='tri'),design('triangle-rms-matched',phase=90,wave='tri',max_d=6.774, mapping='rms-tri'),design('triangle-slope-matched',phase=90,wave='tri',max_d=0,mapping='slope-tri'),design('smoothed-triangle',phase=90,wave='smooth')]
 for ex in (1,2,3,4,6,8,11.338):D.append(design(f'dynamic-min3-max{ex:g}',mapping='dynamic',max_d=ex))
-D += [design('dynamic-min2-max6',mapping='dynamic',minimum=2,max_d=6),design('dynamic-min4-max6',mapping='dynamic',minimum=4,max_d=6),design('logic-inspired',mapping='dynamic',minimum=102000/44100,max_d=500000/44100,phase=180,wave='tri')]
+D += [design('dynamic-min2-max6',mapping='dynamic',minimum=2,max_d=6),design('dynamic-min4-max6',mapping='dynamic',minimum=4,max_d=6),design('reference-inspired',mapping='dynamic',minimum=102000/44100,max_d=500000/44100,phase=180,wave='tri')]
 for c,e in ((6,3),(5,2.5),(4,2),(3,1.5),(2.313,1)):
     D.append(design(f'fixed-{c:g}-exc{e:g}',centre=c,max_d=e,mapping='linear'))
 for f in (60,80,100,120,150,200):D.append(design(f'difference-hp{f}',hp=f,route='difference'))

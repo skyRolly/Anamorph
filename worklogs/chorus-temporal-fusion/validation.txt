@@ -27,6 +27,6 @@ Upstream main observed for check-docs: cd665d1cfe2af41a6eb4d544122147be4c9f19c8.
 The 07169286 baseline stayed checked out for documentation and DSP analysis.
 
 Full cross-platform CI and release/pluginval gates were outside this lab run.
-Real DAW, Logic Pro and acoustic listening: unperformed. Level 5 pending.
+Real DAW, native macOS reference host and acoustic listening: unperformed. Level 5 pending.
 
 Audition archive: 220 WAVs, SHA-256 86ad3c2e98cbf16b46ee7496f8fab9660844b9d83f11a2bef2f30ab456355eba

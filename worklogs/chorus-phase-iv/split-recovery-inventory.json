@@ -28,7 +28,7 @@
       "sha256": "418ac5ebda85a518eaa41f9a3c136a986e0bdb0b8366952ab90db8df9713c2ba"
     },
     {
-      "path": "chorus-phase-ii/analyze_logic.py",
+      "path": "chorus-phase-ii/analyze_reference.py",
       "bytes": 6187,
       "sha256": "049629c888c5d32c6059897980444cbb6591e165888ac6f55511c203f22b08f3"
     },
@@ -68,7 +68,7 @@
       "sha256": "31b7d73ab06ed13effd0bd1d9e537b0a17b3da76b1fb666b023e6594576e7e20"
     },
     {
-      "path": "chorus-phase-ii/fit_logic_waveforms.py",
+      "path": "chorus-phase-ii/fit_reference_waveforms.py",
       "bytes": 2033,
       "sha256": "2c2e4d09e9ac0c49c6e0fc40d28a69057d8429a243d6557eff1d3f7c90af4971"
     },
@@ -123,52 +123,52 @@
       "sha256": "9f66bfce47c23aed23f6b1bdd9d7166e1b44142b30c30d19167c83a965bd8300"
     },
     {
-      "path": "chorus-phase-ii/logic-SHA256SUMS.txt",
+      "path": "chorus-phase-ii/reference-SHA256SUMS.txt",
       "bytes": 816,
       "sha256": "391ba72b6df6abfd5c4f7a2003ddb28d817775a65ccbcfe401e36eb8719207d2"
     },
     {
-      "path": "chorus-phase-ii/logic-area.csv",
+      "path": "chorus-phase-ii/reference-area.csv",
       "bytes": 760,
       "sha256": "dc100cdc9b453b0477f3ecf1be63921d54b7bf8ab50e9cd04cacc2ac891e6689"
     },
     {
-      "path": "chorus-phase-ii/logic-arrivals.csv",
+      "path": "chorus-phase-ii/reference-arrivals.csv",
       "bytes": 38848,
       "sha256": "f80db4fcd5ae2f99c0576fdf66caa4719e873338062f3d7c07191ab2e0881449"
     },
     {
-      "path": "chorus-phase-ii/logic-kernels.csv",
+      "path": "chorus-phase-ii/reference-kernels.csv",
       "bytes": 65750,
       "sha256": "841b0579d836e1af9b1eca0a5e3bbf03d26ef4933585b910c8f4f3069fd7a9a6"
     },
     {
-      "path": "chorus-phase-ii/logic-sampled-impulse-spectrum.csv",
+      "path": "chorus-phase-ii/reference-sampled-impulse-spectrum.csv",
       "bytes": 28886,
       "sha256": "251a1e6d48027210754958d608dbb4cfd2bc785312c1267217888d4899fe9152"
     },
     {
-      "path": "chorus-phase-ii/logic-summary.json",
+      "path": "chorus-phase-ii/reference-summary.json",
       "bytes": 6966,
       "sha256": "b2c5ce3b174863104d8ef60d5526e7eb93b434e2a24270bd00dd4ad9ac9a1069"
     },
     {
-      "path": "chorus-phase-ii/logic-waveform-fit.json",
+      "path": "chorus-phase-ii/reference-waveform-fit.json",
       "bytes": 412,
       "sha256": "485c8fe22d2b00a0f86ba62784e08067a175ebbd9acc78fd5e42f81629b82764"
     },
     {
-      "path": "chorus-phase-ii/logic-waveform-models.csv",
+      "path": "chorus-phase-ii/reference-waveform-models.csv",
       "bytes": 2994,
       "sha256": "c66ead531f68bb5ef33e9061f974ed2a4ed1517728513e57679fefb9d3f8c410"
     },
     {
-      "path": "chorus-phase-ii/logic_sampled_spectrum.py",
+      "path": "chorus-phase-ii/reference_sampled_spectrum.py",
       "bytes": 1195,
       "sha256": "9ab1297b3bf60daa4249307455fcb9aadf1d5c5dac9b3f30e287791ab567010b"
     },
     {
-      "path": "chorus-phase-ii/logic_theory.py",
+      "path": "chorus-phase-ii/reference_theory.py",
       "bytes": 1098,
       "sha256": "a9e0ecb0936d43b2d846bd00efa79a2bf0bc60b9e2a395ec9707c42981ffb8fc"
     },

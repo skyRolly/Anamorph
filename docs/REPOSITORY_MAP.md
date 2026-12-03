@@ -418,5 +418,5 @@ The [0.10.2 second DSP audit archive](../worklogs/dsp-numerical-audit-0102/READM
 
 [Owner selection and split record](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
 indexes the preserved Phase I–IV reports, measurement tables, source scripts,
-Logic-reference models and experimental execution evidence. Research evidence
+external reference-reference models and experimental execution evidence. Research evidence
 is distinct from production behavior and its required architecture decision.

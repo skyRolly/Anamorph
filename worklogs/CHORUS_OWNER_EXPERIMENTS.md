@@ -205,7 +205,7 @@ Close the DAW, inventory all existing Anamorph AU/VST3 copies in both user and
 system scan locations, and preserve the original bundles and their hashes
 outside every scan path. Use a disposable project copy. Install only one
 candidate at a time in an isolated scan location where the host supports it;
-Logic's AU registry may require a user Components location, so ensure no second
+external reference's AU registry may require a user Components location, so ensure no second
 copy with the same identity is visible. Scan and verify the selected artifact,
 then remove it from scanning before trying another. Afterward restore the saved
 original, rescan, and compare its binary hash to the recorded original before
@@ -325,7 +325,7 @@ The existing `PluginProcessor.cpp` latency-delivery path and State test 22
 explicitly defer off-message-thread latency reporting to a timer, which is a
 possible explanation, but the Pedalboard call and message-thread schedule were
 not traced. Its immediate probe is not a reliable general latency oracle. The
-positive delayed-host and processor results do not prove behavior in Logic;
+positive delayed-host and processor results do not prove behavior in external reference;
 retain this unresolved host-timing observation for DAW review and do not use it
 to waive any mandatory gate. Scripts, both negative runs, the trace, audio
 control and raw matrix are retained in the evidence directory.
@@ -388,7 +388,7 @@ with SHA-256
 The AU/VST3 bundle identities match REF8, and the VST3 module metadata is
 byte-identical to the REF8 archive. These checks permit the reviewed
 nonshipping audition subject to the installation guidance; they do not prove
-Logic behavior, resolve the immediate Pedalboard timing observation, or grant
+external reference behavior, resolve the immediate Pedalboard timing observation, or grant
 production compatibility, architecture adoption or Level 5 acceptance.
 
 The CI workflow passes its run number as `ANAMORPH_BUILD_NUMBER`, which is

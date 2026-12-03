@@ -7,9 +7,9 @@ import numpy as np
 from scipy.io import wavfile
 from prototypes import D,SR,trajectory,render
 from models import k_power
-from analyze_logic import pcm24
+from analyze_reference import pcm24
 R=Path(__file__).resolve().parent
-meta=json.loads((R/'logic-summary.json').read_text())
+meta=json.loads((R/'reference-summary.json').read_text())
 assert meta['archive_sha256']=='912837eacf0ea011a58bd8b2a985d2221c7e81cbbe8db9a46d32e906553f06b6'
 assert meta['static_equal_pcm'] and meta['mix_max_abs_residual']==2**-24
 assert len(meta['events'])==21 and meta['events'][0]==1222
