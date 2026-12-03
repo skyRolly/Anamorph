@@ -1,6 +1,6 @@
 # ADR-0080 — Proposed production adoption and Chorus compatibility
 
-**Status:** Proposed — owner selected LRV2-G50; production architecture and migration await human review
+**Status:** Proposed — owner-directed direct replacement; qualified human production review pending
 
 **Date:** 2026-12-04 (Asia/Shanghai)
 
@@ -32,7 +32,106 @@ conflicts with conventional Chorus behavior; the experiment's independent
 channel blend also changes Mid/mono energy. ADR-0079 authorizes only research;
 it does not authorize production use or migration.
 
-## Problem
+## Owner decision — direct replacement; qualified production review pending
+
+The owner selected LRV2-G50 and explicitly rejected the dual-revision proposal
+retained below. Anamorph is in internal testing: annotated version tags exist,
+but the inspected GitHub Releases for those tags are unpublished drafts. The
+owner knowingly accepts that existing internal-tester sessions, presets, A/B
+slots and automation will render conventional Chorus differently. All stored
+values remain readable and use the new Chorus; no old-sound migration, legacy
+DSP mode, public selector, revision property or serialization field will be
+introduced. Plugin identity, public parameter IDs/ranges/defaults, preset and
+state schema, automation addressability, unaffected algorithms and host PDC
+remain unchanged. This is a decision about this specific transition, not an
+assertion that the product has no release tags.
+
+The previously proposed dual-revision material below is preserved only as
+historical context and is rejected; do not implement it. This owner decision
+records the selected direction and sound acceptance. It does not by itself
+assert that a qualified human has completed the production Architecture Review
+against this revised ADR, the affected policies, the final source and tests.
+This ADR remains Proposed and must not be applied as a binding policy amendment
+until that review is recorded and the ADR is Accepted under repository policy.
+
+### Exact bounded compatibility amendment proposed for review
+
+Add the following one-time subsection to Compatibility Policy, expressly
+amending the production exception for this transition only:
+
+> **One-time pre-public-release conventional Chorus replacement (ADR-0080).**
+> For the single owner-selected replacement of the prior conventional Chorus
+> by LRV2-G50, condition 2's requirement to preserve the old Chorus sound is
+> waived. Existing valid sessions, presets, A/B sound states and automation
+> continue to load their stored values and render with the new Chorus. The
+> Chorus-specific Depth interpretation and resulting automation audio may
+> therefore differ. This decision is available only for this named transition;
+> it is not the plugin-identity carve-out, a general pre-release migration
+> waiver, or permission for other sound or semantic changes. All existing
+> plugin identities, public parameter IDs, ranges and defaults, serialized
+> fields, preset schema, state readability, session restoration, automation
+> addressability and host-reported latency remain protected. The decision
+> requires this ADR's acceptance, the applicable Release Compatibility
+> Checklist and the qualified human Architecture Review; unrelated production
+> compatibility rules and release gates remain binding.
+
+The fact that these tags have unpublished Draft Releases is evidence for this
+explicit owner decision, not an automatic exception under the former policy.
+No new release, tag or published artifact is implied.
+
+### Exact bounded production DSP amendments proposed for review
+
+The following narrow wording amends ADR-0003 and the relevant DSP Policy
+oversampling invariant for conventional Chorus only:
+
+> The selected conventional Chorus may perform its centered three-point wet
+> reconstruction inside the existing Chorus oversampling region at the
+> working rate. Existing oversampling ownership, engagement, filters, other
+> linear-stage placement, graph order, latency, dry-path reconstruction and
+> transition ownership remain unchanged. This is not a general exemption for
+> linear stages within oversampling.
+
+The following narrows the existing Mid-preservation rule only for conventional
+Chorus:
+
+> Independently modulated Chorus channel delays and the linear Amount blend
+> may change Mid, mono-fold-down and frequency-dependent energy. Amount-zero
+> identity is still required at the module boundary. The existing input Mid
+> and Side preservation rules for other algorithms remain unchanged. This
+> decision records, rather than silently reinterprets, the prior discrepancy
+> between the documented policy and conventional Chorus behavior.
+
+A reviewer should also assess the already implemented independent-channel
+complementary triangular control, cubic interpolation, separate +/-0.5
+read-state guard, bounded `k <= 8` local FIR prediction, and one authoritative
+advancing timeline. The guard bounds source-time motion within continuous
+segments but does not guarantee inaudible automation. The previously measured
+192 kHz/8x zero-Amount hosted cost was about 14.87% of audio duration versus
+4.94% for REF8 in that setup; it is not a universal CPU budget. Native-host
+PDC timing and boundary prediction remain separately scoped validation
+questions.
+
+### Required verification and remaining decision
+
+On the final core head, verify old state/preset loading and same IDs/values,
+A/B and undo/redo, reset, automation, Amount-zero module identity, Mix-zero,
+latency/OS transitions, guard behavior and finite recovery. Compare unaffected
+Haas, Velvet Noise and all four Dimensional modes against a same-toolchain
+control. Run the full DSP/state, platform, AU/VST3 pluginval, ASan/UBSan,
+Valgrind, RealtimeSanitizer, TSan, packaging/signing/receipt and documentation
+gates. Preserve normal production artifact producer-consumer names and release
+checks only after the corresponding production policy is effective; no release
+or version bump follows. Optional macOS selection and co-installation jobs and
+host PDC checks must be evaluated under the actual release checklist, not
+reported as passed merely because older CI succeeded.
+
+The owner's audio-quality PASS and waiver of further blind A/B apply to the
+unchanged selected DSP. GUI and any other unattested manual requirements remain
+separate. A qualified human with DSP/audio context must review this exact
+one-time compatibility exception and the two production DSP amendments; the
+review and final validation must be recorded before acceptance or merge.
+
+## Original problem statement — historical; superseded by owner direction above
 
 Adopt the selected sound for genuinely new instances while preserving the
 render and automation of old saved sessions, presets and A/B slots. Maintain
@@ -41,7 +140,7 @@ rules and unaffected algorithms. A new serialized revision and the dual
 implementation are gated architecture changes: neither is implemented by this
 ADR or by the present lossless split.
 
-## Options
+## Original alternatives — historical
 
 1. Replace the 14 ms algorithm everywhere with LRV2-G50. Reject for production:
    old sessions and automation can sound different despite identical state bytes.
@@ -55,7 +154,7 @@ ADR or by the present lossless split.
    Not proposed: these expand user/host contracts or cannot reliably recover
    the original sound without a separately approved design.
 
-## Proposed decision for human review — not yet accepted
+## Rejected dual-revision proposal — historical only
 
 Authorize option 2 only after a qualified human reviews this concrete scope,
 the narrow policy/ADR wording below, serialization and transition semantics,
@@ -105,7 +204,7 @@ new public control, or production packaging change before that review.
   readers must accept the old form; an older plugin reading a new tagged sound
   cannot be assumed to reproduce LRV2-G50.
 
-## Production DSP and policy review required
+## Original production DSP and policy review discussion — historical
 
 The selected revision uses independent channel delays, complementary triangle
 modulation, a double phase, a one-pole reference state and separate ±0.5
@@ -150,7 +249,7 @@ REF8, not a native DAW budget. Audio-thread allocation, locks and I/O remain
 prohibited. Measured Logic sample-rate evidence covers 44.1, 48 and 96 kHz;
 other supported rates are extrapolations requiring safety validation.
 
-## Validation and integration plan
+## Original dual-revision validation plan — historical; do not implement
 
 1. Before implementation, accept or revise this ADR and approve the sound-tree
    representation, factory behavior, invalid/unknown revision handling,
@@ -184,7 +283,7 @@ other supported rates are extrapolations requiring safety validation.
    keeping every existing receipt, signing, installer, pluginval and validation
    gate. Do not enable production publication or create a release now.
 
-## Related code
+## Original related-code discussion — historical
 
 The DSP paths are `src/dsp/ChorusEngine.{h,cpp}` and
 `src/dsp/AnamorphEngine.cpp`; state capture and restore involve
@@ -193,7 +292,7 @@ The DSP paths are `src/dsp/ChorusEngine.{h,cpp}` and
 [parameter registry](../PARAMETER_REGISTRY.md) describe the current contracts.
 The proposed revision is not present in the production registry.
 
-## Consequences and evidence confidence
+## Original consequences and evidence confidence — historical
 
 - **Verified:** the shipped baseline, candidate source/CI identity, parameter
   registry and serialization shapes are inspectable in source and tests.
