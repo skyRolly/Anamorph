@@ -1,8 +1,22 @@
 # RELEASE_COMPATIBILITY_CHECKLIST.md
 
+## LRV2-G50 production disposition — 2026-12-04
+
+The owner selected LRV2-G50 and attests native Logic Pro audio quality PASS;
+further blind A/B is waived. **This production compatibility checklist is not
+passed.** The experiment changes the saved Chorus sound and Depth semantics,
+and unchanged parameter IDs and serialized bytes do not preserve playback.
+[Proposed ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+prepares a versioned sound-state/legacy-playback approach, including sessions,
+user and factory presets, automation, A/B and undo/redo. No migration or
+revision field is implemented or approved here. Qualified human Architecture
+Review, applicable policy/ADR decisions, all four compatibility exception
+conditions if an exception is sought, and the completed checklist remain
+required. GUI and other unattested platform work is separate from owner audio.
+
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
-## ADR-0077 parallel nonshipping Chorus candidates
+## Historical ADR-0077 parallel nonshipping Chorus candidates
 
 [Accepted ADR-0078](../architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
 authorizes four owner-reviewed nonshipping research configurations only. It

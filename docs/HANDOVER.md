@@ -1,30 +1,35 @@
 # HANDOVER.md
 
-**LRV2-G50 — research only:** The owner reviewed and accepted the bounded
-[ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
-implementation and policy amendments. The [execution record](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
-tracks candidate source, safeguards, validation and pending native audition.
-The separate reference model is in the [V1/V2 investigation](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md).
-The original 14 ms production, compatibility, Level 5 and release decisions
-are not changed by this nonshipping research authorization.
+**LRV2-G50 — selected sound, production review pending:** After extensive actual
+Logic Pro plugin testing, the owner selected LRV2-G50 and attested native audio
+quality **PASS**; further blind A/B is waived. The owner reports complete
+polarity-inverted cancellation in multiple configurations, without supplying
+their settings, measured residuals, software versions, format, OS factor,
+automation cases or tested artifact hashes. GUI and other unattested platform
+requirements remain separate. [The selection record](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
+preserves that scope. [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
+remains an Accepted research-only decision; [Proposed ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+prepares the separate legacy-playback and production Architecture Review.
+No production compatibility exception, migration, merge or release is approved.
+[Execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md) · [V1/V2 investigation](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
 
 **Prior Logic reference direction:** SIDE8-200 and SIDE4-200 were rejected;
 #254 and #255 remain closed unmerged. The [original evidence](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
 is preserved, including the superseded earlier review state. Installer
 containment and recurrence remain tracked in RISK-019.
 
-**Chorus research — owner-reviewed:** [ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+**Historical Chorus research — owner-reviewed:** [ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
 records the narrowly authorized REF8, SHORT4, SIDE8-200 and SIDE4-200 work.
 The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md)
 retains the single-Side-state amendment and mandatory pre-install gates.
 The [experimental execution record](../worklogs/CHORUS_OWNER_EXPERIMENTS.md)
-tracks the candidate commits, safety gates and private-build blocker.
-Production compatibility, ADR-0077, merge, release and Level 5 remain pending.
+tracks candidate commits, safety gates and the historical private-build blocker;
+the owner later approved a bounded public research hosting route. Production
+compatibility, Architecture Review, merge and release remain pending.
 
-**Conventional Chorus audition:** This is the 8 ms nonshipping candidate.
-The 9 ms sibling shares its source baseline. Production remains 14 ms.
-Final owner selection, audible compatibility, Architecture Review and
-Level 5 listening remain pending. [Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Actual hosted comparison and audition files](../worklogs/chorus-centre-candidates/README.md)
+**Historical conventional Chorus audition:** The fixed 8 ms and 9 ms candidates
+share a source baseline. Both and SHORT4 are superseded for selection; production
+main remains at 14 ms. [Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Hosted comparison and audition evidence](../worklogs/chorus-centre-candidates/README.md)
 
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 

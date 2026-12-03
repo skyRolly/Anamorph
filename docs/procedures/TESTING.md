@@ -2,7 +2,9 @@
 
 [Logic V1/V2](../../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md) adds standalone
 offline capture, negative-control, causal-filter and source-time probes. They
-exercise a proposed model, not a built plugin or any production validation gate.
+exercise the standalone model; they do not by themselves validate the plugin
+or any production gate. [Actual candidate evidence](../../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
+and the owner audio attestation are recorded separately.
 
 The nonshipping [Logic Chorus reference record](../../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
 documents standalone Python controls for its offline model, PCM decoder and
@@ -11,14 +13,14 @@ production validation gate or establish listening acceptance.
 
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
-## ADR-0077 nonshipping Chorus centre test
+## LRV2-G50 nonshipping Chorus test
 
-`AnamorphTests --chorus-centre` selects the same fixture that runs in the
-full DSP suite. A unity-wet affine input measures tap envelopes, quadrature
-and bounds after preroll. Five Depth values cover 44.1–192 kHz host rates,
-all four OS factors and 32–512-sample host blocks in representative pairs.
-A frozen leaf-only LFO separately checks direct and delayed amplitude at
-25%, 50%, and 75% Amount and the 8 ms candidate's wet arrival times.
+`AnamorphTests --chorus-centre` selects the LRV2-G50 fixture also run by the
+full DSP suite. It checks the independent guarded control recurrence, source
+progression and catch-up, causal cubic-read bounds, centered-FIR streaming,
+Amount-zero warm re-engagement, reset and block behavior across rates and OS
+factors. The older fixed-8-ms `tests/chorus_centre_tests.h` is retained as
+historical source; the current test entry point runs `lrv2_g50_tests::test()`.
 
 Test 69 (1i) uses a dedicated right-channel 175 Hz tone on the same seeded
 noise. The historical 250 Hz tone put the 9 ms Match measurement only 0.015 dB

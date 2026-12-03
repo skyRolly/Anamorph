@@ -1,5 +1,18 @@
 # DOCUMENTATION_COVERAGE.md
 
+## LRV2-G50 owner selection and production proposal — 2026-12-04
+
+The [selection and split evidence](../worklogs/CHORUS_SELECTION_AND_SPLIT.md),
+ADR-0077, ADR-0079, ADR index, README, repository map, Source of Truth, handover,
+Level-5 record and release checklist distinguish the owner's audio PASS from
+production compatibility and other unverified requirements. [Proposed ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+records the prospective versioned legacy-sound approach and narrow production
+policy questions; no migration or production exception is implemented. The
+DSP algorithm and graph references, test selector description and KI-038 now
+distinguish LRV2-G50 from the historical fixed-8-ms candidate and the still-open
+production-baseline issue. The
+earlier dated research entries below preserve their historical decision states.
+
 [Logic V1/V2 system identification](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
 and its `worklogs/logic-reference-v2/` evidence are classified as developer
 research in the repository map, Source of Truth, README and handover. Testing
@@ -19,7 +32,7 @@ The owner rejected the two Side-only Chorus research candidates after actual
 DAW listening; the superseding warning, artifact containment and preserved
 historical evidence are recorded in [the execution worklog](../worklogs/CHORUS_OWNER_EXPERIMENTS.md).
 
-[Owner-authorized Chorus experiment execution and gate evidence](../worklogs/CHORUS_OWNER_EXPERIMENTS.md) is a developer research record. ADR-0077 remains Proposed; production, compatibility and Level 5 acceptance remain pending.
+[Owner-authorized Chorus experiment execution and gate evidence](../worklogs/CHORUS_OWNER_EXPERIMENTS.md) is a developer research record. At that checkpoint, production, compatibility and Level 5 acceptance remained pending.
 
 ## Owner-reviewed nonshipping Chorus governance — 2026-12-02 UTC
 

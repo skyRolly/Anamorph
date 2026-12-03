@@ -1,5 +1,21 @@
 # LEVEL5_AUDITION.md
 
+## LRV2-G50 native audio — owner attestation, 2026-12-04
+
+The owner reports extensive actual-plugin testing inside Logic Pro, selects
+LRV2-G50 and attests **PASS** for its native Logic Pro audio quality. The owner
+also reports complete polarity-inverted cancellation against Logic's Chorus in
+multiple configurations and waives further blind A/B listening for this
+selected sound. Individual tested settings, residual levels, Logic/macOS
+versions, plugin format, OS factors, automation cases and tested artifact
+hashes were not supplied; none is inferred. This is an owner attestation,
+not agent-performed listening or a claim of universal bit identity.
+
+Audio acceptance carries forward when the selected DSP behavior remains
+unchanged. Separate GUI, platform, production compatibility and Architecture
+Review requirements remain to be verified. A later material audible change
+requires its own targeted acceptance decision. [Selection record](../../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
+
 ## 0.10.1 owner continuation — 2026-11-07 (Asia/Shanghai)
 
 The owner states that **Level-5 testing passed**, **all other applicable manual

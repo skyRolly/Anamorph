@@ -196,8 +196,9 @@ The full technical documentation lives in **[`docs/`](docs/)**:
 - **Test isolation:** [Linux State-suite execution evidence](worklogs/engineering-review/state-isolation-linux-2026-11-05.json) · [disconnect-control execution](worklogs/engineering-review/state-isolation-linux-2026-11-05-disconnect.json) (supporting engineering records) · [protected redirect review](worklogs/engineering-review/state-isolation-symlink-review.json)
 - **Multiband text input:** [focused investigation and regression evidence](worklogs/MULTIBAND_FREQUENCY_INPUT.md).
 - **Chorus temporal fusion:** [developer investigation and decisions](worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [measurement and replay evidence](worklogs/chorus-temporal-fusion/README.md) · [nonshipping candidate comparison](worklogs/chorus-centre-candidates/README.md) · [owner-reviewed research authorization](worklogs/CHORUS_RESEARCH_AUTHORIZATION.md) · [experimental execution record](worklogs/CHORUS_OWNER_EXPERIMENTS.md).
-- **Logic Chorus research:** [offline system identification and next capture plan](worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md); no new plugin implementation is approved.
+- **Logic Chorus research:** [offline system identification and historical capture plan](worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md); later research implementation is governed by ADR-0079.
 - **Logic V1/V2 and LRV2-G50:** [cross-rate and continuous validation](worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md) · [research candidate review](worklogs/logic-reference-v2/CANDIDATE_REVIEW.md) · [Accepted research-only ADR-0079](docs/architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md).
+- **Chorus production preparation:** [owner selection and evidence](worklogs/CHORUS_SELECTION_AND_SPLIT.md) · [Proposed ADR-0080](docs/architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md); production compatibility and Architecture Review remain open.
 
 The documentation falls into **four classes**, kept deliberately separate:
 

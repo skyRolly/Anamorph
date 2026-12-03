@@ -144,3 +144,20 @@ Accepted research decision is not production integration, a migration, a
 compatibility exception, a release, or Level 5 acceptance. Four production
 compatibility conditions and a separate production Architecture Review remain
 fully binding. Previous Side-only rejections and Proposed ADR-0077 persist.
+
+## Subsequent owner selection and audio attestation — 2026-12-04
+
+After extensive actual-plugin Logic Pro testing, the owner selected LRV2-G50
+and attested **PASS** for its native Logic Pro audio quality. The owner reports
+complete polarity-inverted cancellation against the Logic Chorus reference in
+multiple configurations; individual settings, residual levels, version,
+format, OS factor, automation details and tested artifact hashes were not
+supplied. No universal bit identity or proprietary implementation is inferred.
+The owner waived further blind A/B testing for this sound. Separate GUI and
+unattested platform requirements remain open.
+
+This later audio decision does not convert the Accepted research scope above
+into production Architecture Review, compatibility approval, migration,
+merge, or release authorization. [Proposed ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md)
+prepares those distinct decisions; [the selection record](../../../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
+retains the historical candidates and evidence.

@@ -39,6 +39,9 @@ review evidence. The recordings alone do not authorize implementation; the
 owner-reviewed ADR-0079 and bounded ADR-0078 amendment supply that authority
 for this nonshipping research worktree only. [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
 is Accepted for the owner-reviewed LRV2-G50 research candidate only; its bounded policy amendments do not change production rules.
+The owner later selected the sound and attested its Logic Pro audio quality;
+[Proposed ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+records the still-unapproved production compatibility and architecture proposal.
 
 The [Logic Chorus system-identification record](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
 and `worklogs/logic-reference-v0/` are supporting, nonshipping developer

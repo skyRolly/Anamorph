@@ -16,7 +16,9 @@ and `worklogs/logic-reference-v2/` hold independent capture fingerprints,
 offline models, comparisons and the retained review packet. The owner accepted
 the specific nonshipping [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
 scope. [LRV2-G50 execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
-is research only; no production algorithm is selected.
+is research evidence. The owner selected LRV2-G50 and attested its audio quality;
+[Proposed ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+prepares the separate production compatibility and Architecture Review.
 
 [Logic Chorus system identification](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
 and `worklogs/logic-reference-v0/` retain the owner rejection, input generator,

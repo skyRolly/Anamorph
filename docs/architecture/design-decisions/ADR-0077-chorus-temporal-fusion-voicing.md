@@ -1,6 +1,6 @@
 # ADR-0077 — Chorus temporal fusion voicing
 
-**Status:** Proposed — parallel nonshipping auditions authorized, final selection pending
+**Status:** Proposed — LRV2-G50 selected; production compatibility and Architecture Review pending
 **Date:** 2026-12-01 UTC
 **Investigated baseline:** `07169286357dee133e6e313cc4af9278047341fd`
 
@@ -206,3 +206,24 @@ artifact route. This ADR remains Proposed; the original 14 ms production
 algorithm, session compatibility, production Architecture Review, final
 selection and Level 5 acceptance remain unchanged. The earlier paragraphs
 retain their state at the time of those investigations.
+
+## Final owner selection — 2026-12-04 (Asia/Shanghai)
+
+The owner selected LRV2-G50 after extensive actual-plugin Logic Pro testing
+and attested that its native Logic Pro audio quality **PASS**es. The owner
+reported complete polarity-inverted cancellation against Logic's native
+Chorus in multiple tested configurations, without supplying individual settings,
+residual levels, Logic or macOS versions, plugin format, OS factor, automation
+cases, or tested artifact hashes. This is an owner observation, not a claim of
+universal bit identity or knowledge of Apple's implementation. Further blind
+A/B testing for this selected sound is waived. The audio component of Level 5
+is **PASS — owner-attested**; separate GUI and other unattested platform
+requirements are not thereby passed.
+
+The fixed 9 ms and 8 ms proposals and SHORT4 (#251–#253) are superseded as
+selection candidates. SIDE8-200 and SIDE4-200 (#254–#255) remain rejected and
+closed unmerged. Their evidence and the historical conclusions above remain
+unchanged. This selection is not production compatibility, architecture, merge,
+or release approval. [Proposed ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md)
+sets out the separate legacy-playback and production architecture decisions.
+[Owner selection and evidence](../../../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
