@@ -1,5 +1,11 @@
 # DOCUMENTATION_COVERAGE.md
 
+[Logic Chorus system identification](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+and its `worklogs/logic-reference-v0/` evidence are classified as developer
+research in the repository map, Source of Truth and README; handover and
+Proposed ADR-0077 record the current owner direction. The nonshipping installer
+recurrence is tracked separately in RISK-019; no production change is claimed.
+
 The owner rejected the two Side-only Chorus research candidates after actual
 DAW listening; the superseding warning, artifact containment and preserved
 historical evidence are recorded in [the execution worklog](../worklogs/CHORUS_OWNER_EXPERIMENTS.md).

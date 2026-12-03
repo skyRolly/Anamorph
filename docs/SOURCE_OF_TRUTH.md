@@ -33,6 +33,11 @@ records the owner-approved CI decision and verified runner evidence.
 
 ## Root-level contributor instructions
 
+The [Logic Chorus system-identification record](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+and `worklogs/logic-reference-v0/` are supporting, nonshipping developer
+evidence. They record owner-rejected Side candidates and an incomplete offline
+model; they do not authorize a plugin implementation or change compatibility.
+
 The [Multiband frequency input investigation](../worklogs/MULTIBAND_FREQUENCY_INPUT.md)
 records source behavior, alternatives and regression evidence for the focused text-entry
 correction. It is supporting developer evidence; Accepted ownership/lifetime ADRs remain binding.

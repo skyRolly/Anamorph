@@ -1,0 +1,112 @@
+{
+  "dataset": "Rec_B.zip",
+  "sample_rate": 44100,
+  "events": [
+    1222,
+    43053,
+    87153,
+    131253,
+    175353,
+    219453,
+    263553,
+    307653,
+    351753,
+    395853,
+    439953,
+    484053,
+    528153,
+    572253,
+    616353,
+    660453,
+    704553,
+    748653,
+    792753,
+    836853,
+    880953
+  ],
+  "zero_cases_identical": true,
+  "mix_max_abs_error": 5.960464477539063e-08,
+  "model_configurations": {
+    "V0_lagrange3_post": {
+      "sample_rate": 44100.0,
+      "minimum_ms": 2.312925170068027,
+      "full_range_ms": 22.675736961451246,
+      "phase_origin_seconds": 0.022675736961451247,
+      "interpolation": "lagrange3",
+      "smoothing": "post"
+    },
+    "V0_shared_phase_scale": {
+      "sample_rate": 44100.0,
+      "minimum_ms": 2.312925170068027,
+      "full_range_ms": 22.675300575816916,
+      "phase_origin_seconds": 0.02267246955944409,
+      "interpolation": "lagrange3",
+      "smoothing": "post"
+    },
+    "lagrange3_pre": {
+      "sample_rate": 44100.0,
+      "minimum_ms": 2.312925170068027,
+      "full_range_ms": 22.675736961451246,
+      "phase_origin_seconds": 0.022675736961451247,
+      "interpolation": "lagrange3",
+      "smoothing": "pre"
+    },
+    "catmull_pre": {
+      "sample_rate": 44100.0,
+      "minimum_ms": 2.312925170068027,
+      "full_range_ms": 22.675736961451246,
+      "phase_origin_seconds": 0.022675736961451247,
+      "interpolation": "catmull",
+      "smoothing": "pre"
+    },
+    "catmull_post": {
+      "sample_rate": 44100.0,
+      "minimum_ms": 2.312925170068027,
+      "full_range_ms": 22.675736961451246,
+      "phase_origin_seconds": 0.022675736961451247,
+      "interpolation": "catmull",
+      "smoothing": "post"
+    },
+    "lagrange5_pre": {
+      "sample_rate": 44100.0,
+      "minimum_ms": 2.312925170068027,
+      "full_range_ms": 22.675736961451246,
+      "phase_origin_seconds": 0.022675736961451247,
+      "interpolation": "lagrange5",
+      "smoothing": "pre"
+    },
+    "lagrange5_post": {
+      "sample_rate": 44100.0,
+      "minimum_ms": 2.312925170068027,
+      "full_range_ms": 22.675736961451246,
+      "phase_origin_seconds": 0.022675736961451247,
+      "interpolation": "lagrange5",
+      "smoothing": "post"
+    },
+    "linear_pre": {
+      "sample_rate": 44100.0,
+      "minimum_ms": 2.312925170068027,
+      "full_range_ms": 22.675736961451246,
+      "phase_origin_seconds": 0.022675736961451247,
+      "interpolation": "linear",
+      "smoothing": "pre"
+    },
+    "linear_post": {
+      "sample_rate": 44100.0,
+      "minimum_ms": 2.312925170068027,
+      "full_range_ms": 22.675736961451246,
+      "phase_origin_seconds": 0.022675736961451247,
+      "interpolation": "linear",
+      "smoothing": "post"
+    },
+    "bspline2_only": {
+      "sample_rate": 44100.0,
+      "minimum_ms": 2.312925170068027,
+      "full_range_ms": 22.675736961451246,
+      "phase_origin_seconds": 0.022675736961451247,
+      "interpolation": "bspline2",
+      "smoothing": "none"
+    }
+  },
+  "exclusions": "first event and incomplete windows excluded from steady, retained in full"
+}

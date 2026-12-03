@@ -1,0 +1,521 @@
+[
+  {
+    "branch": "experiment/chorus-centre-8ms",
+    "conclusion": "success",
+    "createdAt": "2026-12-02T10:32:26Z",
+    "databaseId": 46862197660,
+    "headSha": "4f1b15cd683561e8a76e58191abe8a46c080441e",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-8ms",
+    "conclusion": "success",
+    "createdAt": "2026-12-02T10:32:22Z",
+    "databaseId": 46862186596,
+    "headSha": "4f1b15cd683561e8a76e58191abe8a46c080441e",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": [
+      {
+        "id": 15598079289,
+        "name": "Anamorph-macOS-installer",
+        "expired": false,
+        "digest": "sha256:1e59f7f99ccbb6c6ba9d543559d6deae2f12e3898a6ac28c831d7792a83cd675",
+        "size": 17081089,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15598079289"
+      },
+      {
+        "id": 15595049624,
+        "name": "Anamorph-Windows-installer",
+        "expired": false,
+        "digest": "sha256:82b0f050ffa9a6dd9dffe57a5218558abcc8f0a831045b28b941fede4e6af96a",
+        "size": 6913859,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15595049624"
+      }
+    ]
+  },
+  {
+    "branch": "experiment/chorus-centre-8ms",
+    "conclusion": "success",
+    "createdAt": "2026-12-02T09:57:55Z",
+    "databaseId": 46856315391,
+    "headSha": "b4fbbbad3a81927156e363ea1e53ad5a21fb33fa",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-8ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T09:57:52Z",
+    "databaseId": 46856308179,
+    "headSha": "b4fbbbad3a81927156e363ea1e53ad5a21fb33fa",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-8ms",
+    "conclusion": "success",
+    "createdAt": "2026-12-01T12:45:44Z",
+    "databaseId": 46649359380,
+    "headSha": "17ca090ef84e8a8fa7631fd4c306fd1d9d2441b9",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-8ms",
+    "conclusion": "success",
+    "createdAt": "2026-12-01T12:45:40Z",
+    "databaseId": 46649348950,
+    "headSha": "17ca090ef84e8a8fa7631fd4c306fd1d9d2441b9",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": [
+      {
+        "id": 15492097485,
+        "name": "Anamorph-macOS-installer",
+        "expired": false,
+        "digest": "sha256:a54ba3c5b37420a83e2c9547a8cc5a732d83acc8f492576b7f1249059d2e99d6",
+        "size": 17081002,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15492097485"
+      },
+      {
+        "id": 15491921990,
+        "name": "Anamorph-Windows-installer",
+        "expired": false,
+        "digest": "sha256:ad8f5c2fb7f9632ac53e8ae38ea25baf9b2cb6d5d559ffe73fd7946c9dd94cd2",
+        "size": 6914282,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15491921990"
+      }
+    ]
+  },
+  {
+    "branch": "experiment/chorus-centre-8ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-01T12:40:53Z",
+    "databaseId": 46648548295,
+    "headSha": "4b2c73f916f1f82e150fc19589592fb5ab2aa777",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-8ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-01T12:40:49Z",
+    "databaseId": 46648537580,
+    "headSha": "4b2c73f916f1f82e150fc19589592fb5ab2aa777",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-8ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-01T12:38:32Z",
+    "databaseId": 46648149544,
+    "headSha": "e979b97473b150c97a44e04e0169a6fdb12b68ff",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-8ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-01T12:38:06Z",
+    "databaseId": 46648079243,
+    "headSha": "e979b97473b150c97a44e04e0169a6fdb12b68ff",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "success",
+    "createdAt": "2026-12-02T10:08:51Z",
+    "databaseId": 46858172337,
+    "headSha": "7a7780110d6277b1aee24b7105ce6a81ca4d215b",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "success",
+    "createdAt": "2026-12-02T10:08:50Z",
+    "databaseId": 46858168339,
+    "headSha": "7a7780110d6277b1aee24b7105ce6a81ca4d215b",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": [
+      {
+        "id": 15595006704,
+        "name": "Anamorph-macOS-installer",
+        "expired": false,
+        "digest": "sha256:33dc8998f5621c13fc4e1d57dd6a1176870d00016ae73ea5b99117c2a3277b1a",
+        "size": 17081122,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15595006704"
+      },
+      {
+        "id": 15594280988,
+        "name": "Anamorph-Windows-installer",
+        "expired": false,
+        "digest": "sha256:873a9ff5f79c645e018f3880ea1d4e63fd86a53b7e36ac8603dd5feb236b4f0b",
+        "size": 6914932,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15594280988"
+      }
+    ]
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T10:06:08Z",
+    "databaseId": 46857714117,
+    "headSha": "5bf246ae4bc010f4eb9e36ab8f73b23070269ccd",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T10:06:04Z",
+    "databaseId": 46857703784,
+    "headSha": "5bf246ae4bc010f4eb9e36ab8f73b23070269ccd",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "success",
+    "createdAt": "2026-12-01T13:00:47Z",
+    "databaseId": 46651918133,
+    "headSha": "21e5bfd631d31ab89687766ee5fe0d3ec9bf1a58",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "success",
+    "createdAt": "2026-12-01T13:00:42Z",
+    "databaseId": 46651901428,
+    "headSha": "21e5bfd631d31ab89687766ee5fe0d3ec9bf1a58",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": [
+      {
+        "id": 15493497418,
+        "name": "Anamorph-macOS-installer",
+        "expired": false,
+        "digest": "sha256:3966dc1fbebc0e475de8757a534bf05068cbbc89744a813e56137ae1e8b613db",
+        "size": 17081191,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15493497418"
+      },
+      {
+        "id": 15492282686,
+        "name": "Anamorph-Windows-installer",
+        "expired": false,
+        "digest": "sha256:31d1d97a5f8bd106fb2fa4812c73bf6cb47419e808b999d8a630913c6cf4eae1",
+        "size": 6914773,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15492282686"
+      }
+    ]
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-01T12:45:44Z",
+    "databaseId": 46649361312,
+    "headSha": "b0c34a0a147b5cb788d5ead4d591a452a97d776f",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-01T12:45:40Z",
+    "databaseId": 46649348899,
+    "headSha": "b0c34a0a147b5cb788d5ead4d591a452a97d776f",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-01T12:40:52Z",
+    "databaseId": 46648545120,
+    "headSha": "d700b1893a4bf5b9b6e6eb289933eb5225acc4b1",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-01T12:40:49Z",
+    "databaseId": 46648536315,
+    "headSha": "d700b1893a4bf5b9b6e6eb289933eb5225acc4b1",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-01T12:38:23Z",
+    "databaseId": 46648126037,
+    "headSha": "a73b9aefdd004d95ea7959ab6d1638783e27522e",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-centre-9ms",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-01T12:38:06Z",
+    "databaseId": 46648079716,
+    "headSha": "a73b9aefdd004d95ea7959ab6d1638783e27522e",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-short4",
+    "conclusion": "success",
+    "createdAt": "2026-12-02T22:27:07Z",
+    "databaseId": 46985089739,
+    "headSha": "d35582a892f478d7558d71de07d3fb775b444492",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-short4",
+    "conclusion": "success",
+    "createdAt": "2026-12-02T22:27:03Z",
+    "databaseId": 46985078189,
+    "headSha": "d35582a892f478d7558d71de07d3fb775b444492",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": [
+      {
+        "id": 15665821715,
+        "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS-installer",
+        "expired": false,
+        "digest": "sha256:4e66baa9a784b7e1fbb610ab7aaf0083950a414e5af6042e7d33528818f2764b",
+        "size": 17081055,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15665821715"
+      },
+      {
+        "id": 15664340658,
+        "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows-installer",
+        "expired": false,
+        "digest": "sha256:b1ace58fc07a6931e5aeb046e148ea3c9b2db828422137fe7168a82b55f22e5e",
+        "size": 6915293,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15664340658"
+      }
+    ]
+  },
+  {
+    "branch": "experiment/chorus-short4",
+    "conclusion": "failure",
+    "createdAt": "2026-12-02T22:02:48Z",
+    "databaseId": 46980852509,
+    "headSha": "38dc5923e362739f5caefe30dd9feb4a3c1d783d",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-short4",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T22:02:40Z",
+    "databaseId": 46980828598,
+    "headSha": "38dc5923e362739f5caefe30dd9feb4a3c1d783d",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-short4",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T21:54:49Z",
+    "databaseId": 46979445918,
+    "headSha": "b7e8523b721161ecb8c7a564f1db940b84649444",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-short4",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T21:54:13Z",
+    "databaseId": 46979342757,
+    "headSha": "b7e8523b721161ecb8c7a564f1db940b84649444",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-side8-200",
+    "conclusion": "success",
+    "createdAt": "2026-12-02T22:27:06Z",
+    "databaseId": 46985089349,
+    "headSha": "076c4a248ded0cf37ea6987cf89a67454f02860b",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-side8-200",
+    "conclusion": "success",
+    "createdAt": "2026-12-02T22:27:03Z",
+    "databaseId": 46985078606,
+    "headSha": "076c4a248ded0cf37ea6987cf89a67454f02860b",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": [
+      {
+        "id": 15667159150,
+        "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS-installer",
+        "expired": false,
+        "digest": "sha256:a3c35f8e6cd1def32a7f198c69010f8aea5746c6b5b2067e181790126f27d77b",
+        "size": 17084909,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15667159150"
+      },
+      {
+        "id": 15664661227,
+        "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows-installer",
+        "expired": false,
+        "digest": "sha256:f3a4267902f709048b715d5b9573c8e8ed158360314ee7e2082ccb40ae6498e8",
+        "size": 6914193,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15664661227"
+      }
+    ]
+  },
+  {
+    "branch": "experiment/chorus-side8-200",
+    "conclusion": "failure",
+    "createdAt": "2026-12-02T22:02:46Z",
+    "databaseId": 46980846056,
+    "headSha": "8e23dbdb387db3c83154f56a1bca777a73756dd7",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-side8-200",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T22:02:40Z",
+    "databaseId": 46980828811,
+    "headSha": "8e23dbdb387db3c83154f56a1bca777a73756dd7",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-side8-200",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T21:55:24Z",
+    "databaseId": 46979547661,
+    "headSha": "a3cb9280578788c45acdebe074a4aae013d456c9",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-side8-200",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T21:54:22Z",
+    "databaseId": 46979367371,
+    "headSha": "a3cb9280578788c45acdebe074a4aae013d456c9",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-side4-200",
+    "conclusion": "success",
+    "createdAt": "2026-12-02T22:29:52Z",
+    "databaseId": 46985549367,
+    "headSha": "70571bd44aff6103c55c28d223cddb0eb7692ce9",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-side4-200",
+    "conclusion": "success",
+    "createdAt": "2026-12-02T22:29:49Z",
+    "databaseId": 46985542015,
+    "headSha": "70571bd44aff6103c55c28d223cddb0eb7692ce9",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": [
+      {
+        "id": 15668951175,
+        "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS-installer",
+        "expired": false,
+        "digest": "sha256:0bc181b8efe56729cefed982d5cf4d4325120e848f4857d6b26b54d8b5fa9705",
+        "size": 17084893,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15668951175"
+      },
+      {
+        "id": 15665530102,
+        "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows-installer",
+        "expired": false,
+        "digest": "sha256:d19a9bf374541c4598b284d75c8579edfb7df0abbf7efc9a05a419ecbdfee63e",
+        "size": 6914132,
+        "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15665530102"
+      }
+    ]
+  },
+  {
+    "branch": "experiment/chorus-side4-200",
+    "conclusion": "failure",
+    "createdAt": "2026-12-02T22:02:48Z",
+    "databaseId": 46980852479,
+    "headSha": "81616ce40f12239593563de62d6535ec20218616",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-side4-200",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T22:02:41Z",
+    "databaseId": 46980829388,
+    "headSha": "81616ce40f12239593563de62d6535ec20218616",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-side4-200",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T21:55:41Z",
+    "databaseId": 46979595641,
+    "headSha": "a8192d7dcac46123625c4bbed4a23065212a25e5",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  },
+  {
+    "branch": "experiment/chorus-side4-200",
+    "conclusion": "cancelled",
+    "createdAt": "2026-12-02T21:54:22Z",
+    "databaseId": 46979367313,
+    "headSha": "a8192d7dcac46123625c4bbed4a23065212a25e5",
+    "status": "completed",
+    "workflowName": "Build & Validate",
+    "artifacts": []
+  }
+]

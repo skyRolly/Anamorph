@@ -11,6 +11,11 @@ records PR #231's measured Linux shipping/TSan runner correction, owner approval
 
 ## Top level
 
+[Logic Chorus system identification](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+and `worklogs/logic-reference-v0/` retain the owner rejection, input generator,
+offline model, capture checksums, timing and kernel comparisons. These are
+research evidence, not a production DSP change.
+
 Current engineering review follows `worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md`.
 NR-023 transport controls and NR-024 callback controls retain independent provenance:
 [`transport-arithmetic.json`](../worklogs/engineering-review/transport-arithmetic.json) and

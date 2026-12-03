@@ -1,5 +1,14 @@
 # HANDOVER.md
 
+**Logic Chorus reference research — current:** the owner rejected SIDE8-200
+and SIDE4-200 after DAW audition; #254 and #255 are closed unmerged. The
+[offline reference record](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+contains V0, capture inputs and outstanding measurements; no Logic-inspired
+plugin implementation is approved. The older private-build blocker below was
+superseded for the four named experiments by the owner-approved public-hosting
+amendment to ADR-0078; it is retained as historical text. Experimental
+installer containment and recurrence are tracked in RISK-019.
+
 **Chorus research — owner-reviewed:** [ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
 records the narrowly authorized REF8, SHORT4, SIDE8-200 and SIDE4-200 work.
 The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md)

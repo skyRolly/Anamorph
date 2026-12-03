@@ -1,5 +1,10 @@
 # TESTING.md
 
+The nonshipping [Logic Chorus reference record](../../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+documents standalone Python controls for its offline model, PCM decoder and
+generated input files. Those controls do not test the plugin, replace any
+production validation gate or establish listening acceptance.
+
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 ## ADR-0077 nonshipping Chorus centre test

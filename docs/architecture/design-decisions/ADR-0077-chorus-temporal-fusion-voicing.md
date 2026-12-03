@@ -175,3 +175,15 @@ true of ADR-0077 itself; the separate, human-reviewed authorization governs
 those isolated experiments. It is not a production compatibility exception or
 approval of an implementation, release, or Level 5 result. The 8 ms candidate
 continues as the research reference; production Chorus remains at 14 ms.
+
+## Subsequent owner listening and reference direction — 2026-12-03
+
+After DAW-hosted audition the owner rejected SIDE8-200 and SIDE4-200 because
+neither was sufficiently representative of conventional Chorus. PRs #254 and
+#255 were closed without merge; their results remain historical evidence. The
+owner now requests black-box Logic Chorus system identification, with D-Mode
+Off for new captures. The [offline reconstruction and capture plan](../../../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+record current evidence and limitations. This is not a production selection or
+authorization to implement a Logic-inspired plugin: ADR-0078's accepted scope
+does not include that topology. This ADR remains Proposed; compatibility,
+production Architecture Review and Level 5 acceptance remain pending.

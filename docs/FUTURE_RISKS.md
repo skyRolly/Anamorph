@@ -1,5 +1,21 @@
 # FUTURE_RISKS.md
 
+## RISK-019 — Research workflow reruns can recreate product-looking installers
+
+- **Medium, research-only; mechanism Verified, external copies Unverified.**
+  Some earlier Chorus experimental workflows labeled their Actions artifacts
+  nonshipping, but the enclosed installer names and packaging followed the
+  normal product pattern; older 8/9 ms artifacts lacked even that outer label.
+  The newer macOS warning was staged after package creation.
+  An extracted installer could therefore be mistaken for a supported update.
+- **Containment:** fourteen matching installer artifacts from the five
+  experimental branch histories were withdrawn and verified absent. Prior
+  downloads cannot be revoked, and old workflow reruns can regenerate them.
+  Existing Side candidates are owner-rejected and unsuitable for installation.
+  Correct labeling and containment before any future packaging rerun; no
+  recurrence fix or production impact is asserted here. See the [audit and
+  artifact fingerprints](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md#owner-decision-and-containment).
+
 ## RISK-018 — ScopeBuffer reusable plain payload can race with GUI reads
 
 - **Original exposure mitigated on main / unchanged historical 0.10.0 draft;
