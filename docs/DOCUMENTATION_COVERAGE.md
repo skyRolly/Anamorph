@@ -20031,3 +20031,11 @@ review. Historical benchmark data and owner audio acceptance are unchanged.
 README, dependency/build and compatibility status lines also distinguish the
 current main pin from the pending ADR-0076 review; dated 9.0.5 evidence remains
 historical. The 9.0.6 attribution re-verification remains open.
+
+## Chorus reference acquisition — 2026-12-04 UTC
+
+The [CI procedure](procedures/CI_CD.md), [testing procedure](procedures/TESTING.md)
+and [parked-path record](../worklogs/chorus-production-parked/README.md) now
+describe local-first verification and canonical-upstream fallback. Isolated
+Git routing and negative controls replace the earlier unconditional archive-tip
+requirement; the pinned oracle and historical measurements are unchanged.

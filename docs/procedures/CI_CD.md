@@ -8,12 +8,15 @@ The production receipt, signing, staging and release checks remain binding;
 their final-head results are not inferred from the research branch. The
 `source-lint` job runs `scripts/run-chorus-parked-gate.sh`: the parked-Chorus
 output/state comparison against the approved source, including mutation and
-work-counter controls. The gate explicitly
-fetches `archive/chorus-production-pre-parked-df4bcb8` and fails unless that
-branch still points to `df4bcb869ae0e920fdd64f1628eb794e7634b74a`; retain the
-branch without moving it, including after squash/rebase merge and topic-branch
-deletion. Same-job regressions also reject missing or moved archive refs and
-test evidence publication and missing CPU utilities. See the
+work-counter controls. The gate first verifies the pinned commit and both
+source blobs locally without a fetch. If they are unavailable, it fetches the
+commit from the canonical upstream, then tries the retained archive ref if
+necessary; it never assumes `origin` is upstream or accepts a different tip as
+the oracle. It fails closed if the exact commit or blobs remain unavailable.
+Retain `archive/chorus-production-pre-parked-df4bcb8` as the durable fallback
+after squash/rebase merge and topic-branch deletion. Same-job isolated Git
+fixtures cover local, fork, fallback and incorrect-reference paths; the job also
+tests evidence publication and missing CPU utilities. See the
 [reproduction record](../../worklogs/chorus-production-parked/README.md).
 Only the owner may perform the eventual merge; no release or tag is authorized.
 

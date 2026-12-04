@@ -21,19 +21,24 @@ Dimensional trajectories and active-path arithmetic remain in place.
 The approved source and header SHA-256 values are respectively
 `06f8ce5b998fc8ea20e5084fccd730b8d0ef6f5fc8eb8a67834df908bc8a19a2` and
 `f32c5036641f8ca0cc7081cf16625cb3de046a7cce006f20fa43dd07b27bbe9d`.
-The retained remote branch `archive/chorus-production-pre-parked-df4bcb8`
-must remain at the approved commit, even if the implementation PR is squashed,
-rebased or its topic branch is removed. In a checkout without that object:
+The retained upstream branch `archive/chorus-production-pre-parked-df4bcb8`
+keeps the approved commit reachable if the implementation PR is squashed,
+rebased or its topic branch is removed. Run the complete gate from the
+repository root:
 
 ```sh
-git fetch --no-tags origin '+refs/heads/archive/chorus-production-pre-parked-df4bcb8:refs/remotes/origin/archive/chorus-production-pre-parked-df4bcb8'
-test "$(git rev-parse refs/remotes/origin/archive/chorus-production-pre-parked-df4bcb8)" = 'df4bcb869ae0e920fdd64f1628eb794e7634b74a'
-python3 scripts/verify-chorus-parked.py
+bash scripts/run-chorus-parked-gate.sh
 ```
 
-CI's `scripts/run-chorus-parked-gate.sh` performs this explicit fetch and
-identity check before the full witness. Its same-job local-Git fixture checks
-that missing or moved archive refs stop the gate before the comparison.
+The gate verifies the exact commit and required source blobs locally first,
+without a network fetch. If they are missing or invalid, it fetches the pinned
+SHA from `https://github.com/skyRolly/Anamorph.git`, then tries the archive ref
+if needed. It verifies the pinned objects again and fails closed before the
+witness if they are unavailable; a fork's `origin` or a different archive tip
+is never used as the oracle. Local replacement refs and lazy object fetching
+are disabled for the check and verifier. Same-job isolated Git fixtures cover
+offline local use, fork routing, missing/moved refs, unavailable or incorrect
+upstream data, and missing or corrupt source objects.
 On 2026-12-04 UTC, a disposable single-branch checkout of main
 `248a8d3da015dbad53a4d72b1d7f58a58ecbff66` had neither the approved commit
 nor any topic-branch ref. After a local synthetic squash of the proposed tree,
