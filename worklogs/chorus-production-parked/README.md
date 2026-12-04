@@ -69,7 +69,9 @@ With Python, NumPy, SciPy and Pedalboard available, replay with
 `python3 worklogs/chorus-production-parked/hosted_compare.py --reference <approved-vst3> --candidate <optimized-vst3> --reference-source <sha> --candidate-source <sha> --output <new-json>`.
 The capture uses the research host helpers under `worklogs/chorus-lrv2-g50/`;
 the tested binaries and system libraries must be provided separately. Source
-and binary identities matter when comparing a future replay.
+and binary identities matter when comparing a future replay. The replay
+creates its JSON exclusively and rejects a path another run has claimed. The
+script checksum tracks the current replay helper; the captured JSON is unchanged.
 
 ## Counterbalanced compiled DSP timing
 
@@ -82,7 +84,8 @@ all 221,184 chronological observations. The summary retains median, P95, P99
 and maximum for every combination of 48/192 kHz, OS Off/8x respectively,
 64/128-sample host blocks, 1/2/4/8 serial instances and Amount 0/50/100%.
 Metadata records compiler, flags, CPU, affinity, environment, source hashes,
-seed and execution order. Validate the files with `sha256sum -c SHA256SUMS.txt`
+seed and execution order. If `lscpu` cannot start, the CPU field records that
+its details are unavailable. Validate the files with `sha256sum -c SHA256SUMS.txt`
 from this directory.
 
 One representative configuration (192 kHz, 8x, 128-sample blocks, eight

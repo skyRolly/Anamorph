@@ -20013,3 +20013,9 @@ and its raw timing/summary files are developer evidence. The Repository Map,
 Source of Truth and README classify and index them. The record supplies
 same-toolchain state/output witnesses, mutation controls and compiled timing;
 it does not claim host performance, PDC, GUI or production release acceptance.
+
+## Chorus evidence replay safeguards — 2026-12-04
+
+The [parked-path replay instructions](../worklogs/chorus-production-parked/README.md)
+document exclusive hosted JSON creation and the fallback for unavailable CPU metadata.
+The repository map reflects the JUCE 9.0.6 pin in `CMakeLists.txt`.

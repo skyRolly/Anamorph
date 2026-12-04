@@ -58,7 +58,7 @@ evidence lives in `worklogs/engineering-review/nr026-b2/`. No release is approve
 
 ```
 Anamorph/
-├── CMakeLists.txt          Build: JUCE FetchContent (9.0.5, pinned by commit SHA), AnamorphDSP INTERFACE lib,
+├── CMakeLists.txt          Build: JUCE FetchContent (9.0.6, pinned by commit SHA), AnamorphDSP INTERFACE lib,
 │                           AnamorphHardening flags (ADR-0021), plugin target
 │                           (VST3 [+AU on macOS] [+Standalone]), tests app.
 ├── README.md               Project façade (features, status, quick start, docs nav).

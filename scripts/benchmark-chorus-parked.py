@@ -95,13 +95,16 @@ def main():
         with gzip.GzipFile(filename='', mode='wb', fileobj=target, mtime=0) as dest:
             shutil.copyfileobj(source, dest)
     raw.unlink()
-    cpu = subprocess.run(['lscpu'], capture_output=True, text=True, check=False)
+    try:
+        cpu = subprocess.run(['lscpu'], capture_output=True, text=True, check=False).stdout
+    except OSError:
+        cpu = 'unavailable (could not start lscpu)'
     metadata = {
         'scope': 'Serial compiled ChorusEngine leaf calls on a shared machine; excludes plugin wrapper, host, oversampling filters and audio scheduling. Not a real-time callback or DAW deadline proof.',
         'reference_sources': {'REF8': REF8, 'APPROVED': APPROVED, 'OPTIMIZED': 'working-tree source hash below'},
         'source_sha256': source_hashes,
         'compiler': subprocess.check_output(compiler + ['--version'], text=True).splitlines()[0],
-        'flags': flags, 'platform': platform.platform(), 'cpu': cpu.stdout,
+        'flags': flags, 'platform': platform.platform(), 'cpu': cpu,
         'recorded_utc': datetime.now(timezone.utc).isoformat(),
         'cpu_affinity': sorted(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else None,
         'load_average_at_end': os.getloadavg() if hasattr(os, 'getloadavg') else None,

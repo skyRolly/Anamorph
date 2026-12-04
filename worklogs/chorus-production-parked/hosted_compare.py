@@ -79,5 +79,10 @@ result={'scope':'Same-toolchain Linux VST3 Pedalboard offline process calls, fix
         'baseline_binary_sha256':hashlib.sha256((old/'Contents/x86_64-linux/Anamorph.so').read_bytes()).hexdigest(),
         'candidate_binary_sha256':hashlib.sha256((new/'Contents/x86_64-linux/Anamorph.so').read_bytes()).hexdigest(),
         'rows':rows}
-args.output.write_text(json.dumps(result,indent=2)+'\n')
+payload = json.dumps(result,indent=2)+'\n'
+try:
+    with args.output.open('x', encoding='utf-8') as evidence:
+        evidence.write(payload)
+except FileExistsError:
+    raise SystemExit('refusing to overwrite existing evidence') from None
 print('HOSTED COMPARISON PASS',flush=True)
