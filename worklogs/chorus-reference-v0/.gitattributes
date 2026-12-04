@@ -1,0 +1,4 @@
+# Preserve captured CSV evidence and generator-produced manifests byte for byte.
+# csv.writer uses CRLF; permit that line ending while retaining whitespace checks.
+*.csv -text whitespace=cr-at-eol
+**/*.csv -text whitespace=cr-at-eol

@@ -1,0 +1,83 @@
+{
+  "causality_unbounded": {
+    "samples": 12000,
+    "max_abs_error": 0.0,
+    "wrong_trailing_filter_max_error": 0.13532562043938967,
+    "max_future_tap_relative_to_current": -100,
+    "conditions": "constant fs/base, no future reset; rate and depth step automation included"
+  },
+  "causality_separate_read_guard": {
+    "samples": 12000,
+    "max_abs_error": 0.0,
+    "wrong_trailing_filter_max_error": 0.13532562043938967,
+    "max_future_tap_relative_to_current": -100,
+    "conditions": "constant fs/base, no future reset; rate and depth step automation included"
+  },
+  "raw_model_startup_source_time": [
+    {
+      "fs": 44100,
+      "intensity": 0.5,
+      "initial_right_delay_step": 0.5,
+      "analytical_step": 0.5,
+      "min_source_time_step": 0.5,
+      "positive": true
+    },
+    {
+      "fs": 44100,
+      "intensity": 1.0,
+      "initial_right_delay_step": 1.0,
+      "analytical_step": 1.0,
+      "min_source_time_step": 0.0,
+      "positive": false
+    },
+    {
+      "fs": 48000,
+      "intensity": 0.5,
+      "initial_right_delay_step": 0.5442176870748341,
+      "analytical_step": 0.5442176870748299,
+      "min_source_time_step": 0.4557823129251659,
+      "positive": true
+    },
+    {
+      "fs": 48000,
+      "intensity": 1.0,
+      "initial_right_delay_step": 1.088435374149654,
+      "analytical_step": 1.0884353741496597,
+      "min_source_time_step": -0.08843537414965397,
+      "positive": false
+    },
+    {
+      "fs": 96000,
+      "intensity": 0.5,
+      "initial_right_delay_step": 1.0884353741496682,
+      "analytical_step": 1.0884353741496597,
+      "min_source_time_step": -0.08843537414966818,
+      "positive": false
+    },
+    {
+      "fs": 96000,
+      "intensity": 1.0,
+      "initial_right_delay_step": 2.176870748299308,
+      "analytical_step": 2.1768707482993195,
+      "min_source_time_step": -1.176870748299308,
+      "positive": false
+    },
+    {
+      "fs": 192000,
+      "intensity": 0.5,
+      "initial_right_delay_step": 2.1768707482993364,
+      "analytical_step": 2.1768707482993195,
+      "min_source_time_step": -1.1768707482993364,
+      "positive": false
+    },
+    {
+      "fs": 192000,
+      "intensity": 1.0,
+      "initial_right_delay_step": 4.353741496598616,
+      "analytical_step": 4.353741496598639,
+      "min_source_time_step": -3.353741496598616,
+      "positive": false
+    }
+  ],
+  "limitations": "Numerical offline control; no plugin, host, OS-transition, reset or listener validation."
+}

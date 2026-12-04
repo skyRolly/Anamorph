@@ -1,0 +1,104 @@
+{
+  "14": {
+    "energy_spread_ms": 7.046033332559779,
+    "late_energy_percent": 27.618131289063683,
+    "wet_energy_percent": 41.214619598198105,
+    "observed_tap_ms": [
+      10.520833333333332,
+      17.479166666666664
+    ],
+    "wet_lr_max_ms": 4.949747721354168,
+    "default_pitch_cents": [
+      -19.17857716002065,
+      18.968442991648256
+    ],
+    "extreme_pitch_cents": [
+      -361.6629092207723,
+      298.93614325647405
+    ],
+    "pitch_max_difference_from_14_cents": 0.0,
+    "centred_delay_max_difference_from_14_ms": 0.0,
+    "median_spectral_ripple_db": 15.858461107960315,
+    "side_mid_delta_range_db": [
+      0.0,
+      0.0
+    ],
+    "correlation_delta_range": [
+      0.0,
+      0.0
+    ],
+    "fold_down_level_delta_range_db": [
+      0.0,
+      0.0
+    ],
+    "cpu_ms": 15.453893
+  },
+  "9": {
+    "energy_spread_ms": 4.472805935582989,
+    "late_energy_percent": 8.551302302434749,
+    "wet_energy_percent": 39.94101147680882,
+    "observed_tap_ms": [
+      5.520833333333333,
+      12.479166666666666
+    ],
+    "wet_lr_max_ms": 4.949747721354167,
+    "default_pitch_cents": [
+      -19.17857716002065,
+      18.968442991648256
+    ],
+    "extreme_pitch_cents": [
+      -361.6629092207723,
+      298.93614325647405
+    ],
+    "pitch_max_difference_from_14_cents": 0.02169724527453809,
+    "centred_delay_max_difference_from_14_ms": 2.034505208570181e-05,
+    "median_spectral_ripple_db": 15.781841583738327,
+    "side_mid_delta_range_db": [
+      -0.12332153652393407,
+      0.7516149189771859
+    ],
+    "correlation_delta_range": [
+      -0.08901909557307391,
+      0.015239359947102515
+    ],
+    "fold_down_level_delta_range_db": [
+      -0.7700746383124883,
+      0.2717181948936056
+    ],
+    "cpu_ms": 15.2765625
+  },
+  "8": {
+    "energy_spread_ms": 4.149128526302951,
+    "late_energy_percent": 0.0,
+    "wet_energy_percent": 40.98510158972347,
+    "observed_tap_ms": [
+      4.520833333333333,
+      11.479166666666666
+    ],
+    "wet_lr_max_ms": 4.949747721354167,
+    "default_pitch_cents": [
+      -19.17857716002065,
+      18.968442991648256
+    ],
+    "extreme_pitch_cents": [
+      -361.6629092207723,
+      298.93614325647405
+    ],
+    "pitch_max_difference_from_14_cents": 0.02169724527453809,
+    "centred_delay_max_difference_from_14_ms": 2.034505208570181e-05,
+    "median_spectral_ripple_db": 15.826528441174275,
+    "side_mid_delta_range_db": [
+      -0.18267340492963424,
+      0.24357806291536832
+    ],
+    "correlation_delta_range": [
+      -0.031030473968876482,
+      0.020060421928545534
+    ],
+    "fold_down_level_delta_range_db": [
+      -0.32804238637982674,
+      0.2901045861241971
+    ],
+    "cpu_ms": 15.416062
+  }
+}

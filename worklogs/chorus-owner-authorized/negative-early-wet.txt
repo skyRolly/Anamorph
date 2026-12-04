@@ -1,0 +1,2 @@
+amount 1.0 without snap 0.498958319 with snap 0
+amount 0.7 without snap 0.349270821 with snap 0

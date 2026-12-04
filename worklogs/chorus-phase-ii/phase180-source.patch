@@ -1,0 +1,13 @@
+diff --git a/workspace/scratch/anamorph-chorus-candidates/8ms/src/dsp/ChorusEngine.cpp b/workspace/scratch/anamorph-chorus-phase2-build/source/src/dsp/ChorusEngine.cpp
+index e99941b4..961e7a6b 100644
+--- a/workspace/scratch/anamorph-chorus-candidates/8ms/src/dsp/ChorusEngine.cpp
++++ b/workspace/scratch/anamorph-chorus-phase2-build/source/src/dsp/ChorusEngine.cpp
+@@ -211,7 +211,7 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
+         {
+             // Chorus: single modulated tap, L/R LFOs 90 degrees apart for width.
+             const float dL = baseSamps + depthSamps * sinL;
+-            const float dR = baseSamps + depthSamps * sinR;
++            const float dR = baseSamps - depthSamps * sinL;
+             const float wetL = readFrac (bufL, writeL, dL);
+             const float wetR = readFrac (bufR, writeR, dR);
+             outL = left[n]  * (1.0f - wet) + wetL * wet;

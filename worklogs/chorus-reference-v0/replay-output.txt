@@ -1,0 +1,36 @@
+### analyze.log
+archive sha256 912837eacf0ea011a58bd8b2a985d2221c7e81cbbe8db9a46d32e906553f06b6 events 21 dry indices [ 1222 43053 87153] 880953
+L02=L03=L04 PCM: True L10 half mix max residual: 5.960464477539063e-08
+L02 n 40 arrivals(ms) [2.31293] rms 0.0 area [1. 1.]
+L03 n 40 arrivals(ms) [2.31293] rms 0.0 area [1. 1.]
+L04 n 40 arrivals(ms) [2.31293] rms 0.0 area [1. 1.]
+L05 n 40 arrivals(ms) [2.56154 7.76271] rms 0.000649 area [0.994205 1.005946]
+L06 n 40 arrivals(ms) [ 2.80737 13.27499] rms 0.001351 area [0.988756 1.011887]
+L07 n 38 arrivals(ms) [ 3.29084  3.29085 24.49084] rms 0.019822 area [0.97758  1.021884]
+L08 n 40 arrivals(ms) [ 3.29084  3.29085 12.8908  12.89081] rms 0.00796 area [0.97758  1.023233]
+L09 n 40 arrivals(ms) [6.6875  9.5901  9.59011] rms 5.433435 area [0.888023 1.131388]
+L10 n 40 arrivals(ms) [ 2.80737 13.27498 13.27499] rms 0.0014 area [0.988756 1.011887]
+L09 aliased fitted model {'origin_sample': 951.6836220887369, 'rate_hz': 4.999999995629807, 'excursion_scale_samples': 998.6967193328113, 'rms_samples': 0.00012602335267524226, 'note': 'Fit is aliased and does not establish a unique oscillator or rate.'}
+
+### theory.log
+L05 slope 0.005669 area predicted 0.994363 1.005701 measured 0.994205 1.005946
+L06 slope 0.011338 area predicted 0.988789 1.011468 measured 0.988756 1.011887
+L07 slope 0.022676 area predicted 0.977827 1.023202 measured 0.97758 1.021884
+L08 slope 0.022676 area predicted 0.977827 1.023202 measured 0.97758 1.023233
+L09 slope 0.113379 area predicted 0.898167 1.127877 measured 0.888023 1.131388
+L10 slope 0.011338 area predicted 0.988789 1.011468 measured 0.988756 1.011887
+static FIR [0.125 0.75 0.125] with gain 0dB at DC, -2.087 dB at 10k, -6.021 dB Nyquist
+
+### fit.log
+triangle {'origin_samples': 999.8559075714843, 'excursion_scale_samples': 999.980755393526, 'train_rms_samples': 0.008031504416973438, 'heldout_l09_rms_samples': 5.418845034489719}
+sine {'origin_samples': 3582.2496777755146, 'excursion_scale_samples': 995.7619890711973, 'train_rms_samples': 8.423022649327416, 'heldout_l09_rms_samples': 308.4009993528101}
+
+### interpolation.log
+linear 3tap False relative L2 median/max 0.11242818150800138 0.19838517437483583
+linear 3tap True relative L2 median/max 0.05636614694875253 0.09425345515622127
+cubic 3tap False relative L2 median/max 0.19312026949818467 0.27833146397092934
+cubic 3tap True relative L2 median/max 0.014270400250426016 0.10422303873057559
+lagrange3 3tap False relative L2 median/max 0.1753241268130622 0.2583172985508848
+lagrange3 3tap True relative L2 median/max 0.006946705287449884 0.08208272668761592
+lanczos3 3tap False relative L2 median/max 0.26053937674355265 0.3339575205676324
+lanczos3 3tap True relative L2 median/max 0.0494974270241056 0.1235106035642521

@@ -293,3 +293,5 @@ Developer evidence: [0.10.2 numerical and interaction audit](worklogs/dsp-numeri
 0.10.2 Mix-zero investigation: [Proposed ADR-0075](docs/architecture/design-decisions/ADR-0075-mix-zero-recovery-ownership.md) separates endpoint selection from recovery ownership; it approves no production change.
 
 N2-04 maintenance evidence: [conditioned dry history during self-heal](worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md).
+
+Developer research evidence: [Chorus owner selection and investigation split](worklogs/CHORUS_SELECTION_AND_SPLIT.md) indexes the preserved measurements and prior decisions. The selected LRV2-G50 remains an experimental candidate; production compatibility and integration are separate.

@@ -1,0 +1,22 @@
+[
+  {
+    "old_path": "/workspace/scratch/anamorph-chorus-owner-build/Anamorph-Chorus-SIDE8-200-Experimental-UNSUPPORTED-macOS.zip",
+    "quarantine_path": "/workspace/scratch/anamorph-chorus-owner-build/OWNER-REJECTED-DO-NOT-INSTALL/Anamorph-Chorus-SIDE8-200-Experimental-UNSUPPORTED-macOS.zip",
+    "sha256": "9e0d0dc9aea2b42878947f371695e41969049b190a60f67fff6eac0400a128cc"
+  },
+  {
+    "old_path": "/workspace/scratch/anamorph-chorus-owner-build/Anamorph-Chorus-SIDE4-200-Experimental-UNSUPPORTED-macOS.zip",
+    "quarantine_path": "/workspace/scratch/anamorph-chorus-owner-build/OWNER-REJECTED-DO-NOT-INSTALL/Anamorph-Chorus-SIDE4-200-Experimental-UNSUPPORTED-macOS.zip",
+    "sha256": "3bf1ec1aca13132839f35b78eb3cfcb5638d8eabc2db456bfe8dd53275364682"
+  },
+  {
+    "old_path": "/workspace/scratch/anamorph-chorus-owner-build/Anamorph-SIDE8-CI-UNVALIDATED-macOS.zip",
+    "quarantine_path": "/workspace/scratch/anamorph-chorus-owner-build/OWNER-REJECTED-DO-NOT-INSTALL/Anamorph-SIDE8-CI-UNVALIDATED-macOS.zip",
+    "sha256": "d8383454837a2059318b099e615239ada55aaa515054f17aa808b89be4df1d61"
+  },
+  {
+    "old_path": "/workspace/scratch/anamorph-chorus-owner-build/Anamorph-SIDE4-CI-UNVALIDATED-macOS.zip",
+    "quarantine_path": "/workspace/scratch/anamorph-chorus-owner-build/OWNER-REJECTED-DO-NOT-INSTALL/Anamorph-SIDE4-CI-UNVALIDATED-macOS.zip",
+    "sha256": "b33b626ce215acc9eaf87b074e844b731c52ee3887335ba1d1a2d2c426c0f28b"
+  }
+]

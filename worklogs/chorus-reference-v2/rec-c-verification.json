@@ -1,0 +1,15 @@
+{
+  "dry_source_bit_identical": true,
+  "input_count_left": 199,
+  "input_count_right": 199,
+  "first_event": 91575,
+  "origin": 90112,
+  "m05_m12_identical": true,
+  "m11_half_mix_max": 1.1641532182693481e-10,
+  "left_wet_crosstalk_peak": 0.0,
+  "right_wet_crosstalk_peak": 0.0,
+  "left_wet_equals_m05_left": true,
+  "right_wet_equals_m05_right": true,
+  "left_dry_is_expected": true,
+  "right_dry_is_expected": true
+}

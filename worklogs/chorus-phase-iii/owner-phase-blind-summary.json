@@ -1,0 +1,16 @@
+{
+  "key_sha256": "6b3bb139552eca96f35b8f05a8b6081b7ec9c5388846e4ff66ce6addf5ebbd2e",
+  "summary": {
+    "phase-45": {
+      "control-90": 3,
+      "phase-45": 2,
+      "control-90 or equal": 1
+    },
+    "phase-180": {
+      "phase-180": 3,
+      "control-90 or equal": 1,
+      "control-90": 2
+    }
+  },
+  "disclaimer": "One listener; no 45 versus 180 direct trials; ambiguous answers are not wins."
+}

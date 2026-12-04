@@ -1,0 +1,21 @@
+{
+  "host": "Pedalboard 0.9.22",
+  "sample_rate": 48000,
+  "block": 128,
+  "rate_hz": 0.5,
+  "window": "1s warmup + 4s analysis (two nominal cycles); Hilbert excludes 0.2s edges",
+  "latency_os_off": {
+    "ref8": 0,
+    "short4": 0,
+    "side8": 0,
+    "side4": 0
+  },
+  "binary_sha256": {
+    "ref8": "d5cdceed3f9bb0116037097121a15165990e1ba512036d02197ead71b5756370",
+    "short4": "dc018d4f4ac401dc271f4a4becc1da1434c10160a292cd322cad2808f5ba2df7",
+    "side8": "185ea1517af06d47fb59ec4b7fe45e96c179b77a6524d5ec517453f21cb53266",
+    "side4": "e120261134e839992ca429ad83191274f277b1676832903109f232392caca8a7"
+  },
+  "seconds": 293.1504218889968,
+  "note": "Actual nonshipping hosted VST3 measurements; not subjective acceptance; only OS Off and 48 kHz for this grid. Amount zero is the parked identity."
+}

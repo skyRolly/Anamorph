@@ -1,0 +1,159 @@
+{
+  "utc": "2026-12-03T02:44:43.314319+00:00",
+  "results": [
+    {
+      "branch": "experiment/chorus-centre-8ms",
+      "run": 46862186596,
+      "id": 15598079289,
+      "name": "Anamorph-macOS-installer",
+      "expired": false,
+      "digest": "sha256:1e59f7f99ccbb6c6ba9d543559d6deae2f12e3898a6ac28c831d7792a83cd675",
+      "size": 17081089,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15598079289",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-centre-8ms",
+      "run": 46862186596,
+      "id": 15595049624,
+      "name": "Anamorph-Windows-installer",
+      "expired": false,
+      "digest": "sha256:82b0f050ffa9a6dd9dffe57a5218558abcc8f0a831045b28b941fede4e6af96a",
+      "size": 6913859,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15595049624",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-centre-8ms",
+      "run": 46649348950,
+      "id": 15492097485,
+      "name": "Anamorph-macOS-installer",
+      "expired": false,
+      "digest": "sha256:a54ba3c5b37420a83e2c9547a8cc5a732d83acc8f492576b7f1249059d2e99d6",
+      "size": 17081002,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15492097485",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-centre-8ms",
+      "run": 46649348950,
+      "id": 15491921990,
+      "name": "Anamorph-Windows-installer",
+      "expired": false,
+      "digest": "sha256:ad8f5c2fb7f9632ac53e8ae38ea25baf9b2cb6d5d559ffe73fd7946c9dd94cd2",
+      "size": 6914282,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15491921990",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-centre-9ms",
+      "run": 46858168339,
+      "id": 15595006704,
+      "name": "Anamorph-macOS-installer",
+      "expired": false,
+      "digest": "sha256:33dc8998f5621c13fc4e1d57dd6a1176870d00016ae73ea5b99117c2a3277b1a",
+      "size": 17081122,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15595006704",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-centre-9ms",
+      "run": 46858168339,
+      "id": 15594280988,
+      "name": "Anamorph-Windows-installer",
+      "expired": false,
+      "digest": "sha256:873a9ff5f79c645e018f3880ea1d4e63fd86a53b7e36ac8603dd5feb236b4f0b",
+      "size": 6914932,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15594280988",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-centre-9ms",
+      "run": 46651901428,
+      "id": 15493497418,
+      "name": "Anamorph-macOS-installer",
+      "expired": false,
+      "digest": "sha256:3966dc1fbebc0e475de8757a534bf05068cbbc89744a813e56137ae1e8b613db",
+      "size": 17081191,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15493497418",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-centre-9ms",
+      "run": 46651901428,
+      "id": 15492282686,
+      "name": "Anamorph-Windows-installer",
+      "expired": false,
+      "digest": "sha256:31d1d97a5f8bd106fb2fa4812c73bf6cb47419e808b999d8a630913c6cf4eae1",
+      "size": 6914773,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15492282686",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-short4",
+      "run": 46985078189,
+      "id": 15665821715,
+      "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS-installer",
+      "expired": false,
+      "digest": "sha256:4e66baa9a784b7e1fbb610ab7aaf0083950a414e5af6042e7d33528818f2764b",
+      "size": 17081055,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15665821715",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-short4",
+      "run": 46985078189,
+      "id": 15664340658,
+      "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows-installer",
+      "expired": false,
+      "digest": "sha256:b1ace58fc07a6931e5aeb046e148ea3c9b2db828422137fe7168a82b55f22e5e",
+      "size": 6915293,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15664340658",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-side8-200",
+      "run": 46985078606,
+      "id": 15667159150,
+      "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS-installer",
+      "expired": false,
+      "digest": "sha256:a3c35f8e6cd1def32a7f198c69010f8aea5746c6b5b2067e181790126f27d77b",
+      "size": 17084909,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15667159150",
+      "result": "deleted previously: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-side8-200",
+      "run": 46985078606,
+      "id": 15664661227,
+      "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows-installer",
+      "expired": false,
+      "digest": "sha256:f3a4267902f709048b715d5b9573c8e8ed158360314ee7e2082ccb40ae6498e8",
+      "size": 6914193,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15664661227",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-side4-200",
+      "run": 46985542015,
+      "id": 15668951175,
+      "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS-installer",
+      "expired": false,
+      "digest": "sha256:0bc181b8efe56729cefed982d5cf4d4325120e848f4857d6b26b54d8b5fa9705",
+      "size": 17084893,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15668951175",
+      "result": "deleted: HTTP 204"
+    },
+    {
+      "branch": "experiment/chorus-side4-200",
+      "run": 46985542015,
+      "id": 15665530102,
+      "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows-installer",
+      "expired": false,
+      "digest": "sha256:d19a9bf374541c4598b284d75c8579edfb7df0abbf7efc9a05a419ecbdfee63e",
+      "size": 6914132,
+      "url": "https://api.github.com/repos/skyRolly/Anamorph/actions/artifacts/15665530102",
+      "result": "deleted: HTTP 204"
+    }
+  ]
+}

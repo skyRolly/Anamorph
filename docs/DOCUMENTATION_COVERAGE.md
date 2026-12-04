@@ -19895,3 +19895,13 @@ clone setup and fixture commits. Their independent CLI checks remain concurrent;
 no test or timeout was removed or relaxed.
 One local seeded-group observation took 15.6 seconds and ran 104 checks,
 including the fixture-byte and setup-lock assertions; it is not Windows timing.
+
+## Chorus research evidence split — 2026-12-04
+
+The [owner selection and split record](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
+and recovered Phase I–IV supporting evidence are developer documentation. The
+README, Source of Truth and Repository Map index them. The record distinguishes
+owner-attested native audio acceptance from the unapproved production
+compatibility strategy and retains original source and CI identities. No
+production DSP, serialization, policy or release behavior changes in this
+research-evidence tree.

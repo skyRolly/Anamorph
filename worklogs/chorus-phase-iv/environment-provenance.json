@@ -1,0 +1,31 @@
+{
+  "scope": "Offline research; no new plugin built. Existing modules are prior Phase III controls.",
+  "branch": "investigation/chorus-phase-ii",
+  "head": "99c92de3795babfdca0af67d80b9a22343de35bb",
+  "original_production_commit": "07169286357dee133e6e313cc4af9278047341fd",
+  "candidate_commits": {
+    "8ms": "4f1b15cd683561e8a76e58191abe8a46c080441e",
+    "9ms": "7a7780110d6277b1aee24b7105ce6a81ca4d215b"
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "matplotlib": "3.10.8",
+  "prior_vst3_modules": {
+    "14ms": {
+      "path": "/workspace/scratch/anamorph-chorus-candidates/builds/14ms/Anamorph.vst3/Contents/x86_64-linux/Anamorph.so",
+      "sha256": "d19ef8ced3cfbdfc2b5dcca9deac5f884de1ce18fe46a5a46129e2ee95b2cf45"
+    },
+    "9ms": {
+      "path": "/workspace/scratch/anamorph-chorus-candidates/builds/final-head-9ms/Anamorph.vst3/Contents/x86_64-linux/Anamorph.so",
+      "sha256": "eecdaa45c87d5982a6ba904a86c29350a35fec29953ee957a4f82502342b0687"
+    },
+    "8ms": {
+      "path": "/workspace/scratch/anamorph-chorus-candidates/builds/final-head-8ms/Anamorph.vst3/Contents/x86_64-linux/Anamorph.so",
+      "sha256": "e0452b7571a84cfc154d035a43f14f7a578ca51aa9d8a3ccbe69e938ecbccdcc"
+    }
+  },
+  "phase3_key_sha256": "61de3d8d9577cc7e2e6ba3d2c808a9f9dbbfb36c9ccda0107c12be3291c0a626",
+  "phase3_diagnostic_zip_sha256": "bf0b0174960c9b137c42124eb2adfadbce9f3e358335aa9a7d0297b9f063caec"
+}

@@ -1,0 +1,32 @@
+--- a/docs/architecture/design-decisions/ADR-0003-oversampling-strategy.md
++++ b/docs/architecture/design-decisions/ADR-0003-oversampling-strategy.md
+@@ -56,3 +56,15 @@
+ No stage moves, and the oversampling engagement, filters, clock and latency
+ decisions above are unchanged. The actual-engine regression also distinguishes
+ the three call sites and preserves their separate clock obligations.
++
++## Bounded nonshipping research clarification — ADR-0078
++
++An explicitly reviewed experiment under Accepted ADR-0078 may evaluate its
++specified causal frequency-selective operation inside conventional Chorus at
++the Chorus working rate, solely in the named nonshipping artifacts and within
++the reviewed bounds. This is a research-only deviation from the linear-stage
++placement rule; it does not amend the production oversampling topology, latency
++ownership, engagement, filter choice, or any other ADR-0003 production rule.
++An eventual production implementation requires its own Architecture Review
++and any required ADR decision. The scope, test and restoration restrictions of
++ADR-0078 apply.
+--- a/docs/policies/DSP_POLICY.md
++++ b/docs/policies/DSP_POLICY.md
+@@ -40,6 +40,11 @@
+    only weight a wrapped path that exists.
+    Evidence: AnamorphEngine.cpp `osActiveFor` / `osLatencyFor` / `osBlend`; Tests 52, 53 and 54.
+ 
++   **Bounded research only:** a specifically reviewed, Accepted ADR may permit
++   a named nonshipping Chorus filter experiment at the Chorus working rate
++   under ADR-0078's containment and validation restrictions. This does not
++   change the production linear-stage, oversampling or latency rule above.
++
+ 6. **Mono compatibility by construction.** Width/decorrelation modify only the Side; `L+R = 2·Mid`
+    always. Band-split stages are Linkwitz-Riley applied identically to L and R (allpass-flat Mid).
+    Evidence: MidSide.h:38-40; VelvetNoise.h:14-19; MultibandWidth.h:24-27.

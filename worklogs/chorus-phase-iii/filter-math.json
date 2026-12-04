@@ -1,0 +1,4 @@
+{
+  "complementary_linear_identity_max_abs": 3.1086244689504383e-15,
+  "scope": "zero-state identical filters in double precision only; not a deployed crossover implementation"
+}

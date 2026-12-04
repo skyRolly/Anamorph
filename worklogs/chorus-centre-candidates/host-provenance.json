@@ -1,0 +1,161 @@
+{
+  "host": "Spotify Pedalboard 0.9.22",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "sample_rate_hz": 48000,
+  "host_block_frames": 128,
+  "bus": "2->2 (dual-mono or stereo), primary LR, 0 dB Drive, Width 100%, OS Off, Multiband off",
+  "pulse_centres_s": [
+    0.27,
+    0.395,
+    0.52,
+    0.645,
+    0.77,
+    0.895,
+    1.02,
+    1.145,
+    1.27,
+    1.395,
+    1.52,
+    1.645,
+    1.77,
+    1.895,
+    2.02,
+    2.145
+  ],
+  "builds": {
+    "14": {
+      "Contents/Resources/moduleinfo.json": "bec2b3dbf01b47298f61d4316159883a7612da1d1f8cf8803aa5da43c0bed7ce",
+      "Contents/x86_64-linux/Anamorph.so": "d19ef8ced3cfbdfc2b5dcca9deac5f884de1ce18fe46a5a46129e2ee95b2cf45"
+    },
+    "9": {
+      "Contents/Resources/moduleinfo.json": "bec2b3dbf01b47298f61d4316159883a7612da1d1f8cf8803aa5da43c0bed7ce",
+      "Contents/x86_64-linux/Anamorph.so": "a74ed630e1057849ae78c8076998a55c9ba768e5bf2e9d557928f6bec9d4f389"
+    },
+    "8": {
+      "Contents/Resources/moduleinfo.json": "bec2b3dbf01b47298f61d4316159883a7612da1d1f8cf8803aa5da43c0bed7ce",
+      "Contents/x86_64-linux/Anamorph.so": "ae5b8287beee48db219232bf1cbafefe77f5a263fb76c7ce6866a4ea213a2ea0"
+    }
+  },
+  "endpoint_controls": {
+    "14": {
+      "default": {
+        "bit_exact_vs_14ms": true,
+        "max_abs_vs_input": 2.9802322387695312e-08
+      },
+      "amount_zero": {
+        "bit_exact_vs_14ms": true,
+        "max_abs_vs_input": 2.9802322387695312e-08
+      },
+      "mix_zero": {
+        "bit_exact_vs_14ms": true,
+        "max_abs_vs_input": 0.0
+      }
+    },
+    "9": {
+      "default": {
+        "bit_exact_vs_14ms": true,
+        "max_abs_vs_input": 2.9802322387695312e-08
+      },
+      "amount_zero": {
+        "bit_exact_vs_14ms": true,
+        "max_abs_vs_input": 2.9802322387695312e-08
+      },
+      "mix_zero": {
+        "bit_exact_vs_14ms": true,
+        "max_abs_vs_input": 0.0
+      }
+    },
+    "8": {
+      "default": {
+        "bit_exact_vs_14ms": true,
+        "max_abs_vs_input": 2.9802322387695312e-08
+      },
+      "amount_zero": {
+        "bit_exact_vs_14ms": true,
+        "max_abs_vs_input": 2.9802322387695312e-08
+      },
+      "mix_zero": {
+        "bit_exact_vs_14ms": true,
+        "max_abs_vs_input": 0.0
+      }
+    }
+  },
+  "cpu_process_ms_per_four_second_render": {
+    "14": {
+      "median": 15.453893,
+      "raw": [
+        15.175856,
+        17.511003,
+        16.867856,
+        17.062792,
+        17.663566,
+        13.119484,
+        14.988341,
+        15.276677,
+        14.175269,
+        13.589121,
+        18.873153,
+        15.732432,
+        14.369098,
+        15.414934,
+        13.691723,
+        15.560149,
+        15.492852,
+        16.552514
+      ]
+    },
+    "9": {
+      "median": 15.2765625,
+      "raw": [
+        15.309685,
+        13.293414,
+        15.790486,
+        15.398277,
+        17.061918,
+        15.159623,
+        14.022726,
+        14.060799,
+        16.150226,
+        16.514703,
+        15.600893,
+        13.715378,
+        14.27987,
+        14.390431,
+        13.06633,
+        16.460426,
+        15.372971,
+        15.24344
+      ]
+    },
+    "8": {
+      "median": 15.416062,
+      "raw": [
+        16.489134,
+        23.911939,
+        16.624299,
+        16.05514,
+        17.241283,
+        15.292959,
+        16.759174,
+        14.208181,
+        14.456124,
+        17.742536,
+        14.141482,
+        14.493864,
+        11.514118,
+        14.925147,
+        16.469128,
+        13.659524,
+        15.026959,
+        15.539165
+      ]
+    }
+  },
+  "chorus_leaf_delay_buffer_bytes": {
+    "44100": 131072,
+    "48000": 131072,
+    "96000": 262144,
+    "192000": 524288
+  }
+}

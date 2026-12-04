@@ -1,0 +1,167 @@
+[
+  {
+    "candidate": "SHORT4",
+    "source_commit": "d35582a892f478d7558d71de07d3fb775b444492",
+    "run": "46985078189",
+    "build_number": 2790,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS-installer",
+    "artifact_id": 15665821715,
+    "archive_digest": "sha256:4e66baa9a784b7e1fbb610ab7aaf0083950a414e5af6042e7d33528818f2764b",
+    "size_bytes": 17081055,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078189/artifacts/15665821715"
+  },
+  {
+    "candidate": "SHORT4",
+    "source_commit": "d35582a892f478d7558d71de07d3fb775b444492",
+    "run": "46985078189",
+    "build_number": 2790,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS",
+    "artifact_id": 15665279601,
+    "archive_digest": "sha256:8f2401d57131f4e3ec5abe7976f96e93ec3a5ec36cfca36e3687cc513a51e425",
+    "size_bytes": 17515588,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078189/artifacts/15665279601"
+  },
+  {
+    "candidate": "SHORT4",
+    "source_commit": "d35582a892f478d7558d71de07d3fb775b444492",
+    "run": "46985078189",
+    "build_number": 2790,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows-installer",
+    "artifact_id": 15664340658,
+    "archive_digest": "sha256:b1ace58fc07a6931e5aeb046e148ea3c9b2db828422137fe7168a82b55f22e5e",
+    "size_bytes": 6915293,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078189/artifacts/15664340658"
+  },
+  {
+    "candidate": "SHORT4",
+    "source_commit": "d35582a892f478d7558d71de07d3fb775b444492",
+    "run": "46985078189",
+    "build_number": 2790,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows",
+    "artifact_id": 15664335667,
+    "archive_digest": "sha256:90f6b2fded8993a85e95acef5b42c2c745071c0c4dc6867b8a77c7178cc72fb1",
+    "size_bytes": 7877859,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078189/artifacts/15664335667"
+  },
+  {
+    "candidate": "SHORT4",
+    "source_commit": "d35582a892f478d7558d71de07d3fb775b444492",
+    "run": "46985078189",
+    "build_number": 2790,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Linux",
+    "artifact_id": 15663598926,
+    "archive_digest": "sha256:aa3de0c6836e992110678acc72bd05c4e789496634fc03ea1c492168481309cd",
+    "size_bytes": 6066629,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078189/artifacts/15663598926"
+  },
+  {
+    "candidate": "SIDE8-200",
+    "source_commit": "076c4a248ded0cf37ea6987cf89a67454f02860b",
+    "run": "46985078606",
+    "build_number": 2791,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS",
+    "artifact_id": 15667580680,
+    "archive_digest": "sha256:d8383454837a2059318b099e615239ada55aaa515054f17aa808b89be4df1d61",
+    "size_bytes": 17520276,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078606/artifacts/15667580680"
+  },
+  {
+    "candidate": "SIDE8-200",
+    "source_commit": "076c4a248ded0cf37ea6987cf89a67454f02860b",
+    "run": "46985078606",
+    "build_number": 2791,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS-installer",
+    "artifact_id": 15667159150,
+    "archive_digest": "sha256:a3c35f8e6cd1def32a7f198c69010f8aea5746c6b5b2067e181790126f27d77b",
+    "size_bytes": 17084909,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078606/artifacts/15667159150"
+  },
+  {
+    "candidate": "SIDE8-200",
+    "source_commit": "076c4a248ded0cf37ea6987cf89a67454f02860b",
+    "run": "46985078606",
+    "build_number": 2791,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows",
+    "artifact_id": 15664870179,
+    "archive_digest": "sha256:ab986cac59f05951dc9709c8c202c08fa858ed295fae10b0f2cfd91f93dd39de",
+    "size_bytes": 7877887,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078606/artifacts/15664870179"
+  },
+  {
+    "candidate": "SIDE8-200",
+    "source_commit": "076c4a248ded0cf37ea6987cf89a67454f02860b",
+    "run": "46985078606",
+    "build_number": 2791,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows-installer",
+    "artifact_id": 15664661227,
+    "archive_digest": "sha256:f3a4267902f709048b715d5b9573c8e8ed158360314ee7e2082ccb40ae6498e8",
+    "size_bytes": 6914193,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078606/artifacts/15664661227"
+  },
+  {
+    "candidate": "SIDE8-200",
+    "source_commit": "076c4a248ded0cf37ea6987cf89a67454f02860b",
+    "run": "46985078606",
+    "build_number": 2791,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Linux",
+    "artifact_id": 15663071150,
+    "archive_digest": "sha256:7a2c5480f29a8abf6861caa95689373fa6397a76f3168e608c0bc34ed660501d",
+    "size_bytes": 6067590,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985078606/artifacts/15663071150"
+  },
+  {
+    "candidate": "SIDE4-200",
+    "source_commit": "70571bd44aff6103c55c28d223cddb0eb7692ce9",
+    "run": "46985542015",
+    "build_number": 2794,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS-installer",
+    "artifact_id": 15668951175,
+    "archive_digest": "sha256:0bc181b8efe56729cefed982d5cf4d4325120e848f4857d6b26b54d8b5fa9705",
+    "size_bytes": 17084893,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985542015/artifacts/15668951175"
+  },
+  {
+    "candidate": "SIDE4-200",
+    "source_commit": "70571bd44aff6103c55c28d223cddb0eb7692ce9",
+    "run": "46985542015",
+    "build_number": 2794,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-macOS",
+    "artifact_id": 15667832025,
+    "archive_digest": "sha256:b33b626ce215acc9eaf87b074e844b731c52ee3887335ba1d1a2d2c426c0f28b",
+    "size_bytes": 17520152,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985542015/artifacts/15667832025"
+  },
+  {
+    "candidate": "SIDE4-200",
+    "source_commit": "70571bd44aff6103c55c28d223cddb0eb7692ce9",
+    "run": "46985542015",
+    "build_number": 2794,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows-installer",
+    "artifact_id": 15665530102,
+    "archive_digest": "sha256:d19a9bf374541c4598b284d75c8579edfb7df0abbf7efc9a05a419ecbdfee63e",
+    "size_bytes": 6914132,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985542015/artifacts/15665530102"
+  },
+  {
+    "candidate": "SIDE4-200",
+    "source_commit": "70571bd44aff6103c55c28d223cddb0eb7692ce9",
+    "run": "46985542015",
+    "build_number": 2794,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Windows",
+    "artifact_id": 15663848930,
+    "archive_digest": "sha256:c8de32bf34229d5473cda2d4e9bc5037713191f0b70a9265da2b1986cc0eda12",
+    "size_bytes": 7877880,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985542015/artifacts/15663848930"
+  },
+  {
+    "candidate": "SIDE4-200",
+    "source_commit": "70571bd44aff6103c55c28d223cddb0eb7692ce9",
+    "run": "46985542015",
+    "build_number": 2794,
+    "name": "EXPERIMENTAL-NONSHIPPING-UNVALIDATED-Anamorph-Linux",
+    "artifact_id": 15662507829,
+    "archive_digest": "sha256:a33fcb355df6b7b7afceadc90cc2dddea945c962cb150a93c590b169536f4125",
+    "size_bytes": 6067591,
+    "url": "https://github.com/skyRolly/Anamorph/actions/runs/46985542015/artifacts/15662507829"
+  }
+]

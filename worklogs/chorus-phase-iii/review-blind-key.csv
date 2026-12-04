@@ -1,0 +1,25 @@
+file,source,variant,comparison
+trial-01/A.wav,percussion,hybrid-host-plus-offline-LF90,host-8ms vs hybrid-host-plus-offline-LF90
+trial-01/B.wav,percussion,host-8ms,host-8ms vs hybrid-host-plus-offline-LF90
+trial-02/A.wav,percussion,offline-DYN90,offline-model8 vs offline-DYN90
+trial-02/B.wav,percussion,offline-model8,offline-model8 vs offline-DYN90
+trial-03/A.wav,percussion,offline-COMB180,offline-COMB90 vs offline-COMB180
+trial-03/B.wav,percussion,offline-COMB90,offline-COMB90 vs offline-COMB180
+trial-04/A.wav,voice-like,host-8ms,host-8ms vs hybrid-host-plus-offline-LF90
+trial-04/B.wav,voice-like,hybrid-host-plus-offline-LF90,host-8ms vs hybrid-host-plus-offline-LF90
+trial-05/A.wav,voice-like,offline-model8,offline-model8 vs offline-DYN90
+trial-05/B.wav,voice-like,offline-DYN90,offline-model8 vs offline-DYN90
+trial-06/A.wav,voice-like,offline-COMB90,offline-COMB90 vs offline-COMB180
+trial-06/B.wav,voice-like,offline-COMB180,offline-COMB90 vs offline-COMB180
+trial-07/A.wav,kick-and-bass,hybrid-host-plus-offline-LF90,host-8ms vs hybrid-host-plus-offline-LF90
+trial-07/B.wav,kick-and-bass,host-8ms,host-8ms vs hybrid-host-plus-offline-LF90
+trial-08/A.wav,kick-and-bass,offline-model8,offline-model8 vs offline-DYN90
+trial-08/B.wav,kick-and-bass,offline-DYN90,offline-model8 vs offline-DYN90
+trial-09/A.wav,kick-and-bass,offline-COMB180,offline-COMB90 vs offline-COMB180
+trial-09/B.wav,kick-and-bass,offline-COMB90,offline-COMB90 vs offline-COMB180
+trial-10/A.wav,piano-like,hybrid-host-plus-offline-LF90,host-8ms vs hybrid-host-plus-offline-LF90
+trial-10/B.wav,piano-like,host-8ms,host-8ms vs hybrid-host-plus-offline-LF90
+trial-11/A.wav,piano-like,offline-model8,offline-model8 vs offline-DYN90
+trial-11/B.wav,piano-like,offline-DYN90,offline-model8 vs offline-DYN90
+trial-12/A.wav,piano-like,offline-COMB90,offline-COMB90 vs offline-COMB180
+trial-12/B.wav,piano-like,offline-COMB180,offline-COMB90 vs offline-COMB180

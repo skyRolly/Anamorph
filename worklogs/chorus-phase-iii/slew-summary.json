@@ -1,0 +1,29 @@
+{
+  "cases": 960,
+  "unbounded_control": {
+    "min_delay_ms": 3.0,
+    "max_delay_ms": 14.630730847447566,
+    "max_abs_slope": 1.1926130043570637,
+    "min_source_rate": -0.19261300435706374,
+    "reversed_steps": 85,
+    "bound_violations": "",
+    "max_pitch_down_cents": -10706.534446142876,
+    "max_pitch_up_cents": 29.527729488395046,
+    "rms_pitch_cents": 327.9004790240674,
+    "max_tracking_error_ms": 0.0,
+    "tail_rms_tracking_error_ms": 0.0,
+    "lr_max_ms": 8.485281357145876
+  },
+  "bounded_worst_slope": 0.20000000000118234,
+  "worst_positive_source_rate": 0.7999999999988177,
+  "total_bound_violations": 0,
+  "total_reversed_steps": 0,
+  "max_delay_range": [
+    3.0,
+    15.0
+  ],
+  "library_sha256": "7d6755573a6edf5e546cabbd4bcc5208a6eeda45dc98aabf8fede2f9578e7e34",
+  "python": "3.12.14",
+  "seconds": 19.781225342001562,
+  "scope": "Offline double-precision delay-control model only; not production, not a realtime or host-contract proof."
+}

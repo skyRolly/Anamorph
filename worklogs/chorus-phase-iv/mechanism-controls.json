@@ -1,0 +1,26 @@
+{
+  "first_order_lp_plus_hp_max_error": 1.9825487283453315e-14,
+  "first_order_blend_identity_max_error": 1.8318679906315083e-15,
+  "lr4_summed_crossover": [
+    -0.999999999999906,
+    5.531707514299319e-13
+  ],
+  "unsafe_half_blend_magnitude": 2.805533054878262e-13,
+  "side_example": {
+    "frequency_hz": 100,
+    "amount": 1,
+    "depth": 0.5,
+    "phase_deg": 0,
+    "input_mid": [
+      1,
+      0
+    ],
+    "input_side": [
+      0.5097104421469056,
+      -0.37032631318815284
+    ],
+    "original_side_mid_db": -4.012682275259527,
+    "output_side_abs": 0.0
+  },
+  "scope": "Frozen mathematical counterexamples only; LR4 half-blend is a deliberately naive topology, not Anamorph; Side input is deliberately constructed and valid."
+}

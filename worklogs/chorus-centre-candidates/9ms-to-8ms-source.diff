@@ -1,0 +1,7 @@
+diff --git a/src/dsp/ChorusEngine.cpp b/src/dsp/ChorusEngine.cpp
+index 934a2d73..e99941b4 100644
+--- a/src/dsp/ChorusEngine.cpp
++++ b/src/dsp/ChorusEngine.cpp
+@@ -59 +59 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
+-    const float baseMs   = isDim ? dimBaseMs  : 9.0f;
++    const float baseMs   = isDim ? dimBaseMs  : 8.0f;

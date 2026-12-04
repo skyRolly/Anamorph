@@ -1,0 +1,16 @@
+{
+  "host": "Pedalboard 0.9.22, 8 ms unmodified VST3 at Amount=100%",
+  "method": "Both filters external; host delivers wet, an offline envelope is applied before or after identical high-pass filters.",
+  "cutoff_hz": 100,
+  "order": 1,
+  "fs": 48000,
+  "amount_smoother": "double precision one-pole 10 ms, then explicit exact-zero segment",
+  "zero_samples": 14400,
+  "zero_identity_bit_exact": true,
+  "internal_vs_external_first100ms_rms": 0.0024473088150094033,
+  "internal_vs_external_first100ms_peak": 0.010535181629684386,
+  "warm_vs_cold_reengage_first100ms_rms": 0.0009831014910509205,
+  "warm_vs_cold_reengage_first100ms_peak": 0.007534887795802164,
+  "nan_propagation_control": "NaN in one generic IIR input poisoned that output state; other channel remained finite. This is not an Anamorph defect.",
+  "limitations": "No internal filter, plugin automation, oversampling, resets or audio-thread constraints were implemented or validated."
+}

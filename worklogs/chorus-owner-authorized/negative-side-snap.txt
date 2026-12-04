@@ -1,0 +1,6 @@
+side8
+amount 1.0 without-snap deviation 0.210030854 snapped-response activity 0.242681026
+amount 0.7 without-snap deviation 0.147021592 snapped-response activity 0.169876724
+side4
+amount 1.0 without-snap deviation 0.183990955 snapped-response activity 0.244816005
+amount 0.7 without-snap deviation 0.128793657 snapped-response activity 0.171371222
