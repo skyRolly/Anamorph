@@ -135,8 +135,13 @@ the requested settings and source hashes, and verify the expected counts:
 `3 × 48 × rounds × iterations` timing rows and 144 summary rows, each with
 `rounds × iterations` samples. Preserve an incomplete or uncertain directory
 separately and retry using a new, nonexistent output path. Do not overwrite
-historical evidence. For the retained historical files in this directory, use
-`sha256sum -c SHA256SUMS.txt` to check their recorded hashes.
+historical evidence. To check the retained historical files and their recorded
+hashes, run the following from the repository root:
+
+```sh
+cd worklogs/chorus-production-parked
+sha256sum -c SHA256SUMS.txt
+```
 The regression script also tests that missing `lscpu` leaves completed timing,
 summary and metadata files available. The historical REF8 input for this
 optional benchmark is retained on `experiment/chorus-centre-8ms` at
