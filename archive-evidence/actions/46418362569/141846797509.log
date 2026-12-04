@@ -1,0 +1,238 @@
+﻿2026-11-30T12:24:43.8824513Z Current runner version: '2.338.2'
+2026-11-30T12:24:43.8845770Z ##[group]Runner Image Provisioner
+2026-11-30T12:24:43.8846335Z Hosted Compute Agent
+2026-11-30T12:24:43.8846762Z Version: 20261111.635
+2026-11-30T12:24:43.8847142Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T12:24:43.8847609Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T12:24:43.8848000Z Worker ID: {61dd03b5-5030-45a4-bd23-640d167eea5b}
+2026-11-30T12:24:43.8848420Z Region: centralus
+2026-11-30T12:24:43.8848794Z Cloud: Azure
+2026-11-30T12:24:43.8849098Z ##[endgroup]
+2026-11-30T12:24:43.8849905Z ##[group]Operating System
+2026-11-30T12:24:43.8850286Z Microsoft Windows Server 2025
+2026-11-30T12:24:43.8850651Z 10.0.26100
+2026-11-30T12:24:43.8851026Z Datacenter
+2026-11-30T12:24:43.8851353Z ##[endgroup]
+2026-11-30T12:24:43.8851662Z ##[group]Runner Image
+2026-11-30T12:24:43.8852054Z Image: windows-2025-vs2026
+2026-11-30T12:24:43.8852445Z Version: 20261123.321.1
+2026-11-30T12:24:43.8853464Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+2026-11-30T12:24:43.8854399Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+2026-11-30T12:24:43.8854946Z ##[endgroup]
+2026-11-30T12:24:43.8855734Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T12:24:43.8856965Z Contents: read
+2026-11-30T12:24:43.8857275Z Metadata: read
+2026-11-30T12:24:43.8857600Z ##[endgroup]
+2026-11-30T12:24:43.8859093Z Secret source: Actions
+2026-11-30T12:24:43.8859767Z Cache mode: write
+2026-11-30T12:24:43.8860258Z Prepare workflow directory
+2026-11-30T12:24:43.9210337Z Prepare all required actions
+2026-11-30T12:24:43.9244198Z Getting action download info
+2026-11-30T12:24:44.1666565Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-30T12:24:44.3126504Z Complete job name: full-selftest (crlf)
+2026-11-30T12:24:44.4178366Z ##[group]Run if ($env:CHECKOUT_NEWLINE -eq 'crlf') { git config --global core.autocrlf true }
+2026-11-30T12:24:44.4179197Z [36;1mif ($env:CHECKOUT_NEWLINE -eq 'crlf') { git config --global core.autocrlf true }[0m
+2026-11-30T12:24:44.4179686Z [36;1melse { git config --global core.autocrlf false }[0m
+2026-11-30T12:24:44.4727399Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T12:24:44.4727985Z env:
+2026-11-30T12:24:44.4728209Z   CHECKOUT_NEWLINE: crlf
+2026-11-30T12:24:44.4728457Z   PYTHONUTF8: 0
+2026-11-30T12:24:44.4728690Z   PYTHONCOERCECLOCALE: 0
+2026-11-30T12:24:44.4728954Z   PYTHONIOENCODING: utf-8:strict
+2026-11-30T12:24:44.4729217Z ##[endgroup]
+2026-11-30T12:24:45.1475449Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-30T12:24:45.1475961Z with:
+2026-11-30T12:24:45.1476208Z   repository: skyRolly/Anamorph
+2026-11-30T12:24:45.1478572Z   token: ***
+2026-11-30T12:24:45.1478808Z   ssh-strict: true
+2026-11-30T12:24:45.1479050Z   ssh-user: git
+2026-11-30T12:24:45.1479313Z   persist-credentials: true
+2026-11-30T12:24:45.1479584Z   clean: true
+2026-11-30T12:24:45.1479827Z   sparse-checkout-cone-mode: true
+2026-11-30T12:24:45.1480121Z   fetch-depth: 1
+2026-11-30T12:24:45.1480357Z   fetch-tags: false
+2026-11-30T12:24:45.1480599Z   show-progress: true
+2026-11-30T12:24:45.1480845Z   lfs: false
+2026-11-30T12:24:45.1481069Z   submodules: false
+2026-11-30T12:24:45.1481328Z   set-safe-directory: true
+2026-11-30T12:24:45.1481623Z   allow-unsafe-pr-checkout: false
+2026-11-30T12:24:45.1481935Z env:
+2026-11-30T12:24:45.1482160Z   CHECKOUT_NEWLINE: crlf
+2026-11-30T12:24:45.1482416Z   PYTHONUTF8: 0
+2026-11-30T12:24:45.1482688Z   PYTHONCOERCECLOCALE: 0
+2026-11-30T12:24:45.1482958Z   PYTHONIOENCODING: utf-8:strict
+2026-11-30T12:24:45.1483238Z ##[endgroup]
+2026-11-30T12:24:45.2507008Z Syncing repository: skyRolly/Anamorph
+2026-11-30T12:24:45.2508317Z ##[group]Getting Git version info
+2026-11-30T12:24:45.2508662Z Working directory is 'D:\a\Anamorph\Anamorph'
+2026-11-30T12:24:45.2902049Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-30T12:24:45.3165762Z git version 2.56.1.windows.1
+2026-11-30T12:24:45.3201512Z ##[endgroup]
+2026-11-30T12:24:45.3209081Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\6f7f3dbe-eb70-4e91-a0c6-1aefd5427f91\.gitconfig'
+2026-11-30T12:24:45.3224596Z Temporarily overriding HOME='D:\a\_temp\6f7f3dbe-eb70-4e91-a0c6-1aefd5427f91' before making global git config changes
+2026-11-30T12:24:45.3225618Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T12:24:45.3231341Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Anamorph\Anamorph
+2026-11-30T12:24:45.3507183Z Deleting the contents of 'D:\a\Anamorph\Anamorph'
+2026-11-30T12:24:45.3510924Z ##[group]Determining repository object format
+2026-11-30T12:24:45.3512413Z ##[endgroup]
+2026-11-30T12:24:45.3513024Z ##[group]Initializing the repository
+2026-11-30T12:24:45.3519158Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\Anamorph\Anamorph
+2026-11-30T12:24:45.4095721Z Initialized empty Git repository in D:/a/Anamorph/Anamorph/.git/
+2026-11-30T12:24:45.4134890Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/skyRolly/Anamorph
+2026-11-30T12:24:45.4681448Z ##[endgroup]
+2026-11-30T12:24:45.4682013Z ##[group]Disabling automatic garbage collection
+2026-11-30T12:24:45.4687538Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-30T12:24:45.4979913Z ##[endgroup]
+2026-11-30T12:24:45.4980402Z ##[group]Setting up auth
+2026-11-30T12:24:45.4980787Z Removing SSH command configuration
+2026-11-30T12:24:45.4987934Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T12:24:45.5268185Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-30T12:24:46.7437754Z Removing HTTP extra header
+2026-11-30T12:24:46.7444942Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T12:24:46.7707869Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-30T12:24:47.1865186Z Removing includeIf entries pointing to credentials config files
+2026-11-30T12:24:47.1875165Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T12:24:47.2171423Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-30T12:24:47.6214660Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-f4129875-9162-4740-8cfa-6b2bfa422d8c.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-30T12:24:47.6482900Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Anamorph/Anamorph/.git.path D:\a\_temp\git-credentials-f4129875-9162-4740-8cfa-6b2bfa422d8c.config
+2026-11-30T12:24:47.6780735Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Anamorph/Anamorph/.git/worktrees/*.path D:\a\_temp\git-credentials-f4129875-9162-4740-8cfa-6b2bfa422d8c.config
+2026-11-30T12:24:47.7076979Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-f4129875-9162-4740-8cfa-6b2bfa422d8c.config
+2026-11-30T12:24:47.7335139Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-f4129875-9162-4740-8cfa-6b2bfa422d8c.config
+2026-11-30T12:24:47.7589064Z ##[endgroup]
+2026-11-30T12:24:47.7589332Z ##[group]Fetching the repository
+2026-11-30T12:24:47.7601333Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +14fed6a0943a01b743b70abe90eb2967ffd4b447:refs/remotes/origin/codex/pr248-scheduler-windows-20261130-1205
+2026-11-30T12:24:50.2187775Z From https://github.com/skyRolly/Anamorph
+2026-11-30T12:24:50.2188517Z  * [new ref]         14fed6a0943a01b743b70abe90eb2967ffd4b447 -> origin/codex/pr248-scheduler-windows-20261130-1205
+2026-11-30T12:24:50.2231242Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/codex/pr248-scheduler-windows-20261130-1205
+2026-11-30T12:24:50.2575473Z   origin/codex/pr248-scheduler-windows-20261130-1205
+2026-11-30T12:24:50.2612300Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/codex/pr248-scheduler-windows-20261130-1205
+2026-11-30T12:24:50.2892360Z 14fed6a0943a01b743b70abe90eb2967ffd4b447
+2026-11-30T12:24:50.2915716Z ##[endgroup]
+2026-11-30T12:24:50.2915956Z ##[group]Determining the checkout info
+2026-11-30T12:24:50.2916716Z ##[endgroup]
+2026-11-30T12:24:50.2922903Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-30T12:24:50.3323254Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-30T12:24:50.3603683Z ##[group]Checking out the ref
+2026-11-30T12:24:50.3610579Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B codex/pr248-scheduler-windows-20261130-1205 refs/remotes/origin/codex/pr248-scheduler-windows-20261130-1205
+2026-11-30T12:24:50.9803140Z Switched to a new branch 'codex/pr248-scheduler-windows-20261130-1205'
+2026-11-30T12:24:50.9851947Z branch 'codex/pr248-scheduler-windows-20261130-1205' set up to track 'origin/codex/pr248-scheduler-windows-20261130-1205'.
+2026-11-30T12:24:50.9943007Z ##[endgroup]
+2026-11-30T12:24:51.0345542Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-30T12:24:51.0623062Z 14fed6a0943a01b743b70abe90eb2967ffd4b447
+2026-11-30T12:24:51.0929894Z ##[group]Run git rev-parse HEAD
+2026-11-30T12:24:51.0930200Z [36;1mgit rev-parse HEAD[0m
+2026-11-30T12:24:51.0930334Z [36;1mgit rev-parse HEAD^[0m
+2026-11-30T12:24:51.0930563Z [36;1mgit ls-tree HEAD scripts/check-citations.py scripts/test-citation-integrity.py[0m
+2026-11-30T12:24:51.0930804Z [36;1mgit --version[0m
+2026-11-30T12:24:51.0930928Z [36;1mpython --version[0m
+2026-11-30T12:24:51.0931045Z [36;1mchcp[0m
+2026-11-30T12:24:51.0931144Z [36;1m@'[0m
+2026-11-30T12:24:51.0931288Z [36;1mimport hashlib, locale, os, pathlib, subprocess, sys[0m
+2026-11-30T12:24:51.0931590Z [36;1mprint('platform', sys.platform, 'utf8_mode', sys.flags.utf8_mode, 'locale', locale.getencoding())[0m
+2026-11-30T12:24:51.0931979Z [36;1mp = subprocess.Popen([sys.executable, '-c', 'import sys;print(sys.stdout.encoding, sys.stderr.encoding)'],[0m
+2026-11-30T12:24:51.0932312Z [36;1m                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)[0m
+2026-11-30T12:24:51.0932719Z [36;1mprint('implicit subprocess encoding', p.stdout.encoding, 'child streams', p.communicate()[0].strip(), 'exit', p.returncode)[0m
+2026-11-30T12:24:51.0933177Z [36;1mfor name in ('src/dsp/AnamorphEngine.cpp', 'docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md',[0m
+2026-11-30T12:24:51.0933595Z [36;1m             'scripts/check-citations.py', 'scripts/test-citation-integrity.py'):[0m
+2026-11-30T12:24:51.0933831Z [36;1m    data = pathlib.Path(name).read_bytes()[0m
+2026-11-30T12:24:51.0933997Z [36;1m    crlf = data.count(b'\r\n')[0m
+2026-11-30T12:24:51.0934155Z [36;1m    lone = data.count(b'\n') - crlf[0m
+2026-11-30T12:24:51.0934387Z [36;1m    print(name, 'CRLF', crlf, 'LF-only', lone, 'sha256', hashlib.sha256(data).hexdigest())[0m
+2026-11-30T12:24:51.0934848Z [36;1m    if os.environ['CHECKOUT_NEWLINE'] == 'crlf' and (not crlf or lone):[0m
+2026-11-30T12:24:51.0935086Z [36;1m        raise SystemExit('expected CRLF checkout bytes')[0m
+2026-11-30T12:24:51.0935536Z [36;1m    if os.environ['CHECKOUT_NEWLINE'] == 'lf' and (crlf or not lone):[0m
+2026-11-30T12:24:51.0935843Z [36;1m        raise SystemExit('expected LF checkout bytes')[0m
+2026-11-30T12:24:51.0936082Z [36;1m'@ | Set-Content -Encoding ascii "$env:RUNNER_TEMP/citation-env-probe.py"[0m
+2026-11-30T12:24:51.0936326Z [36;1mpython "$env:RUNNER_TEMP/citation-env-probe.py"[0m
+2026-11-30T12:24:51.0936524Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-30T12:24:51.1001959Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T12:24:51.1002163Z env:
+2026-11-30T12:24:51.1002283Z   CHECKOUT_NEWLINE: crlf
+2026-11-30T12:24:51.1002402Z   PYTHONUTF8: 0
+2026-11-30T12:24:51.1002514Z   PYTHONCOERCECLOCALE: 0
+2026-11-30T12:24:51.1002641Z   PYTHONIOENCODING: utf-8:strict
+2026-11-30T12:24:51.1002777Z ##[endgroup]
+2026-11-30T12:24:51.3159346Z 14fed6a0943a01b743b70abe90eb2967ffd4b447
+2026-11-30T12:24:51.3495992Z fatal: ambiguous argument 'HEAD^': unknown revision or path not in the working tree.
+2026-11-30T12:24:51.3496606Z HEAD^
+2026-11-30T12:24:51.3496888Z Use '--' to separate paths from revisions, like this:
+2026-11-30T12:24:51.3500174Z 'git <command> [<revision>...] -- [<file>...]'
+2026-11-30T12:24:51.3851827Z 100755 blob ac425b725c7b4da9511a8767e57fe4684b4cce3f	scripts/check-citations.py
+2026-11-30T12:24:51.3852375Z 100644 blob 84d600dde25d2d03ba71952171570afbe2cf7c04	scripts/test-citation-integrity.py
+2026-11-30T12:24:51.4129515Z git version 2.56.1.windows.1
+2026-11-30T12:24:51.5539525Z Python 3.12.10
+2026-11-30T12:24:51.5624329Z Active code page: 65001
+2026-11-30T12:24:52.5932215Z platform win32 utf8_mode 0 locale cp1252
+2026-11-30T12:24:52.5932875Z implicit subprocess encoding cp1252 child streams utf-8 utf-8 exit 0
+2026-11-30T12:24:52.5933668Z src/dsp/AnamorphEngine.cpp CRLF 2418 LF-only 0 sha256 a21ab2abc0a2cb017f8329c1ab2e08e85899545d1fa2b3fb78b8361cad87b15f
+2026-11-30T12:24:52.5936460Z docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md CRLF 42 LF-only 0 sha256 44b6efe4453428afabd5e954021557eb89832c9291a791ab8691af45cea0a921
+2026-11-30T12:24:52.5937302Z scripts/check-citations.py CRLF 4643 LF-only 0 sha256 dafbf9195cc8a6f5a524ce96642046cea1d97e717db1fd19d9cf56da40b72288
+2026-11-30T12:24:52.5937964Z scripts/test-citation-integrity.py CRLF 1147 LF-only 0 sha256 f4cfc1520490c113dcbac00d730bf3af803325c13e32f48010d8d4c0cb1570f8
+2026-11-30T12:24:52.6576418Z ##[group]Run python .github/scheduler-diagnostic/timed-selftest.py scripts/check-citations.py
+2026-11-30T12:24:52.6576851Z [36;1mpython .github/scheduler-diagnostic/timed-selftest.py scripts/check-citations.py[0m
+2026-11-30T12:24:52.6577123Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-30T12:24:52.6625504Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T12:24:52.6625716Z env:
+2026-11-30T12:24:52.6625848Z   CHECKOUT_NEWLINE: crlf
+2026-11-30T12:24:52.6625990Z   PYTHONUTF8: 0
+2026-11-30T12:24:52.6626104Z   PYTHONCOERCECLOCALE: 0
+2026-11-30T12:24:52.6626230Z   PYTHONIOENCODING: utf-8:strict
+2026-11-30T12:24:52.6626364Z ##[endgroup]
+2026-11-30T12:24:52.8915692Z UTC_START=2026-11-30T12:24:52.891186Z
+2026-11-30T12:34:37.8192872Z check-citations: isolated Git configuration controls passed.
+2026-11-30T12:34:37.8193279Z check-citations: repository-local Git isolation controls passed.
+2026-11-30T12:34:37.8193903Z check-citations: CLI locale control: locale=cp1252, subprocess=cp1252, utf8_mode=0, streams=utf-8/utf-8.
+2026-11-30T12:34:37.8194333Z check-citations: CLI fallback control: before=utf-8, after=ascii, utf8_mode=1, streams=utf-8/utf-8.
+2026-11-30T12:34:37.8194708Z check-citations: CLI gloss controls passed (eight clean, sixteen rejected).
+2026-11-30T12:34:37.8195022Z check-citations: Git stream controls executed (12 CLI cases).
+2026-11-30T12:34:37.8195296Z check-citations: lone-CR source repair controls executed.
+2026-11-30T12:34:37.8195842Z INTEGRITY_DRIVER_SECONDS=505.078 TIMEOUT_SECONDS=900
+2026-11-30T12:34:38.2007751Z check-citations: bounded scheduler controls passed.
+2026-11-30T12:34:38.2008273Z check-citations: platform-compatible pathspec fixture names passed.
+2026-11-30T12:34:38.2008716Z check-citations: selected path and pathspec controls passed.
+2026-11-30T12:34:38.2009160Z check-citations: byte-preserving repair and logical-line controls passed.
+2026-11-30T12:34:38.2010452Z check-citations: lf post-repair gloss controls passed.
+2026-11-30T12:34:38.2011057Z check-citations: crlf post-repair gloss controls passed.
+2026-11-30T12:34:38.2011826Z check-citations: reviewed-content transition CLI controls passed.
+2026-11-30T12:34:38.2012313Z check-citations: out-of-range source controls passed.
+2026-11-30T12:34:38.2012604Z check-citations: reviewed-baseline diagnostic CLI controls passed.
+2026-11-30T12:34:38.2012906Z check-citations: live-table fixture isolation controls passed.
+2026-11-30T12:34:38.2013219Z check-citations: immutable reviewed-content Git object controls passed.
+2026-11-30T12:34:38.2013542Z check-citations: integrity integration passed (1008 checks).
+2026-11-30T12:34:38.2013802Z check-citations: self-test passed (483 cases).
+2026-11-30T12:34:38.2014033Z COMPLETE_SELFTEST_SECONDS=585.296
+2026-11-30T12:34:38.2014275Z INTEGRITY_DRIVER_INVOCATIONS=1
+2026-11-30T12:34:38.3041622Z Post job cleanup.
+2026-11-30T12:34:38.4166088Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-30T12:34:38.4423197Z git version 2.56.1.windows.1
+2026-11-30T12:34:38.4463017Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\dc60bea8-ae2f-4864-897c-009db245f963\.gitconfig'
+2026-11-30T12:34:38.4476283Z Temporarily overriding HOME='D:\a\_temp\dc60bea8-ae2f-4864-897c-009db245f963' before making global git config changes
+2026-11-30T12:34:38.4476912Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T12:34:38.4483591Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Anamorph\Anamorph
+2026-11-30T12:34:38.4739485Z Removing SSH command configuration
+2026-11-30T12:34:38.4746239Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T12:34:38.5004313Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-30T12:34:39.3195538Z Removing HTTP extra header
+2026-11-30T12:34:39.3203258Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T12:34:39.3450619Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-30T12:34:39.7072708Z Removing includeIf entries pointing to credentials config files
+2026-11-30T12:34:39.7081655Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T12:34:39.7306000Z includeif.gitdir:D:/a/Anamorph/Anamorph/.git.path
+2026-11-30T12:34:39.7306457Z includeif.gitdir:D:/a/Anamorph/Anamorph/.git/worktrees/*.path
+2026-11-30T12:34:39.7306819Z includeif.gitdir:/github/workspace/.git.path
+2026-11-30T12:34:39.7307179Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-30T12:34:39.7335652Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Anamorph/Anamorph/.git.path
+2026-11-30T12:34:39.7557775Z D:\a\_temp\git-credentials-f4129875-9162-4740-8cfa-6b2bfa422d8c.config
+2026-11-30T12:34:39.7595046Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Anamorph/Anamorph/.git.path D\:\\a\\_temp\\git\-credentials\-f4129875\-9162\-4740\-8cfa\-6b2bfa422d8c\.config
+2026-11-30T12:34:39.7850862Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Anamorph/Anamorph/.git/worktrees/*.path
+2026-11-30T12:34:39.8078339Z D:\a\_temp\git-credentials-f4129875-9162-4740-8cfa-6b2bfa422d8c.config
+2026-11-30T12:34:39.8149675Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Anamorph/Anamorph/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-f4129875\-9162\-4740\-8cfa\-6b2bfa422d8c\.config
+2026-11-30T12:34:39.8416317Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-30T12:34:39.8636027Z /github/runner_temp/git-credentials-f4129875-9162-4740-8cfa-6b2bfa422d8c.config
+2026-11-30T12:34:39.8662072Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-f4129875\-9162\-4740\-8cfa\-6b2bfa422d8c\.config
+2026-11-30T12:34:39.8908538Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-30T12:34:39.9122565Z /github/runner_temp/git-credentials-f4129875-9162-4740-8cfa-6b2bfa422d8c.config
+2026-11-30T12:34:39.9151088Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-f4129875\-9162\-4740\-8cfa\-6b2bfa422d8c\.config
+2026-11-30T12:34:39.9389919Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-30T12:34:40.3156767Z Removing credentials config 'D:\a\_temp\git-credentials-f4129875-9162-4740-8cfa-6b2bfa422d8c.config'
+2026-11-30T12:34:40.3319097Z Cleaning up orphan processes

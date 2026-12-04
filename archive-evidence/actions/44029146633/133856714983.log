@@ -1,0 +1,201 @@
+﻿2026-11-17T06:10:51.0807079Z Current runner version: '2.338.2'
+2026-11-17T06:10:51.0827892Z ##[group]Runner Image Provisioner
+2026-11-17T06:10:51.0828677Z Hosted Compute Agent
+2026-11-17T06:10:51.0829156Z Version: 20261103.629
+2026-11-17T06:10:51.0829758Z Commit: 15dbd9ccb5dbf34fae002b6ed1a2670f52df37bc
+2026-11-17T06:10:51.0830373Z Build Date: 2026-11-03T17:26:59Z
+2026-11-17T06:10:51.0830966Z Worker ID: {5b49a870-4b92-4635-91ab-588f729da46b}
+2026-11-17T06:10:51.0831589Z Region: westus3
+2026-11-17T06:10:51.0832046Z Cloud: Azure
+2026-11-17T06:10:51.0832540Z ##[endgroup]
+2026-11-17T06:10:51.0833799Z ##[group]Operating System
+2026-11-17T06:10:51.0834306Z Ubuntu
+2026-11-17T06:10:51.0834884Z 26.04.1
+2026-11-17T06:10:51.0835306Z LTS
+2026-11-17T06:10:51.0835793Z ##[endgroup]
+2026-11-17T06:10:51.0836258Z ##[group]Runner Image
+2026-11-17T06:10:51.0836744Z Image: ubuntu-26.04
+2026-11-17T06:10:51.0837297Z Version: 20261111.196.1
+2026-11-17T06:10:51.0838324Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261111.196/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-17T06:10:51.0839598Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261111.196
+2026-11-17T06:10:51.0840372Z ##[endgroup]
+2026-11-17T06:10:51.0841369Z ##[group]GITHUB_TOKEN Permissions
+2026-11-17T06:10:51.0843407Z Contents: read
+2026-11-17T06:10:51.0843977Z Metadata: read
+2026-11-17T06:10:51.0844448Z ##[endgroup]
+2026-11-17T06:10:51.0846228Z Secret source: Actions
+2026-11-17T06:10:51.0847067Z Cache mode: write
+2026-11-17T06:10:51.0847652Z Prepare workflow directory
+2026-11-17T06:10:51.1162881Z Prepare all required actions
+2026-11-17T06:10:51.1208585Z Getting action download info
+2026-11-17T06:10:51.3965466Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-17T06:10:51.6566245Z Complete job name: docs
+2026-11-17T06:10:51.7334302Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-17T06:10:51.7335114Z with:
+2026-11-17T06:10:51.7335500Z   fetch-depth: 0
+2026-11-17T06:10:51.7335865Z   fetch-tags: true
+2026-11-17T06:10:51.7336249Z   repository: skyRolly/Anamorph
+2026-11-17T06:10:51.7339519Z   token: ***
+2026-11-17T06:10:51.7339887Z   ssh-strict: true
+2026-11-17T06:10:51.7340258Z   ssh-user: git
+2026-11-17T06:10:51.7340631Z   persist-credentials: true
+2026-11-17T06:10:51.7341037Z   clean: true
+2026-11-17T06:10:51.7341411Z   sparse-checkout-cone-mode: true
+2026-11-17T06:10:51.7341838Z   show-progress: true
+2026-11-17T06:10:51.7342207Z   lfs: false
+2026-11-17T06:10:51.7342555Z   submodules: false
+2026-11-17T06:10:51.7343044Z   set-safe-directory: true
+2026-11-17T06:10:51.7343464Z   allow-unsafe-pr-checkout: false
+2026-11-17T06:10:51.7344053Z env:
+2026-11-17T06:10:51.7344413Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-11-17T06:10:51.7344853Z   ANAMORPH_CLANG_VERSION: 22
+2026-11-17T06:10:51.7345296Z   ANAMORPH_GCC_VERSION: 16
+2026-11-17T06:10:51.7345690Z ##[endgroup]
+2026-11-17T06:10:51.9346791Z Syncing repository: skyRolly/Anamorph
+2026-11-17T06:10:51.9349641Z ##[group]Getting Git version info
+2026-11-17T06:10:51.9350574Z Working directory is '/home/runner/work/Anamorph/Anamorph'
+2026-11-17T06:10:51.9351896Z [command]/usr/bin/git version
+2026-11-17T06:10:51.9353588Z git version 2.56.1
+2026-11-17T06:10:51.9368687Z ##[endgroup]
+2026-11-17T06:10:51.9378694Z Temporarily overriding HOME='/home/runner/work/_temp/c88e0cd2-35a2-4fdb-8e45-653d72e9e4f2' before making global git config changes
+2026-11-17T06:10:51.9380585Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-17T06:10:51.9383856Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Anamorph/Anamorph
+2026-11-17T06:10:51.9885002Z Deleting the contents of '/home/runner/work/Anamorph/Anamorph'
+2026-11-17T06:10:51.9888221Z ##[group]Determining repository object format
+2026-11-17T06:10:51.9889902Z ##[endgroup]
+2026-11-17T06:10:51.9890994Z ##[group]Initializing the repository
+2026-11-17T06:10:51.9894848Z [command]/usr/bin/git init /home/runner/work/Anamorph/Anamorph
+2026-11-17T06:10:51.9984998Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-17T06:10:51.9986240Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-17T06:10:51.9987023Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-17T06:10:51.9987619Z hint: call:
+2026-11-17T06:10:51.9987955Z hint:
+2026-11-17T06:10:51.9988386Z hint: 	git config --global init.defaultBranch <name>
+2026-11-17T06:10:51.9989017Z hint:
+2026-11-17T06:10:51.9989734Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-17T06:10:51.9990852Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-17T06:10:51.9991769Z hint:
+2026-11-17T06:10:51.9992293Z hint: 	git branch -m <name>
+2026-11-17T06:10:51.9992894Z hint:
+2026-11-17T06:10:51.9993670Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-17T06:10:51.9994509Z Initialized empty Git repository in /home/runner/work/Anamorph/Anamorph/.git/
+2026-11-17T06:10:52.0002395Z [command]/usr/bin/git remote add origin https://github.com/skyRolly/Anamorph
+2026-11-17T06:10:52.0046582Z ##[endgroup]
+2026-11-17T06:10:52.0047572Z ##[group]Disabling automatic garbage collection
+2026-11-17T06:10:52.0049540Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-17T06:10:52.0079877Z ##[endgroup]
+2026-11-17T06:10:52.0081262Z ##[group]Setting up auth
+2026-11-17T06:10:52.0082132Z Removing SSH command configuration
+2026-11-17T06:10:52.0083813Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-17T06:10:52.0111974Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-17T06:10:52.0435441Z Removing HTTP extra header
+2026-11-17T06:10:52.0440178Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-17T06:10:52.0467430Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-17T06:10:52.0706535Z Removing includeIf entries pointing to credentials config files
+2026-11-17T06:10:52.0711833Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-17T06:10:52.0747434Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-17T06:10:52.0984818Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-27ec77cc-4427-4037-81bc-e705db8c4729.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-17T06:10:52.1053678Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Anamorph/Anamorph/.git.path /home/runner/work/_temp/git-credentials-27ec77cc-4427-4037-81bc-e705db8c4729.config
+2026-11-17T06:10:52.1296583Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Anamorph/Anamorph/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-27ec77cc-4427-4037-81bc-e705db8c4729.config
+2026-11-17T06:10:52.1754412Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-27ec77cc-4427-4037-81bc-e705db8c4729.config
+2026-11-17T06:10:52.2216881Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-27ec77cc-4427-4037-81bc-e705db8c4729.config
+2026-11-17T06:10:52.2248853Z ##[endgroup]
+2026-11-17T06:10:52.2249827Z ##[group]Fetching the repository
+2026-11-17T06:10:52.2256110Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-11-17T06:10:56.4194784Z From https://github.com/skyRolly/Anamorph
+2026-11-17T06:10:56.4196669Z  * [new branch]        codex/0102-final-integration -> origin/codex/0102-final-integration
+2026-11-17T06:10:56.4198216Z  * [new branch]        codex/0102-h4-decision  -> origin/codex/0102-h4-decision
+2026-11-17T06:10:56.4199740Z  * [new branch]        codex/0102-h4-integration-rehearsal -> origin/codex/0102-h4-integration-rehearsal
+2026-11-17T06:10:56.4201440Z  * [new branch]        codex/0102-h4-recovery-followup -> origin/codex/0102-h4-recovery-followup
+2026-11-17T06:10:56.4203877Z  * [new branch]        codex/0102-independent-integration-validation -> origin/codex/0102-independent-integration-validation
+2026-11-17T06:10:56.4206851Z  * [new branch]        codex/0102-independent-review-record -> origin/codex/0102-independent-review-record
+2026-11-17T06:10:56.4213776Z  * [new branch]        codex/0102-n2-04-final  -> origin/codex/0102-n2-04-final
+2026-11-17T06:10:56.4215327Z  * [new branch]        codex/0102-n2-04-prep   -> origin/codex/0102-n2-04-prep
+2026-11-17T06:10:56.4216599Z  * [new branch]        codex/0102-n2-04-research -> origin/codex/0102-n2-04-research
+2026-11-17T06:10:56.4218014Z  * [new branch]        codex/0102-n2-06-finite-wet -> origin/codex/0102-n2-06-finite-wet
+2026-11-17T06:10:56.4219436Z  * [new branch]        codex/0102-n2-07-drive  -> origin/codex/0102-n2-07-drive
+2026-11-17T06:10:56.4221340Z  * [new branch]        codex/0102-n2-controls  -> origin/codex/0102-n2-controls
+2026-11-17T06:10:56.4223275Z  * [new branch]        codex/0102-n2-endpoints -> origin/codex/0102-n2-endpoints
+2026-11-17T06:10:56.4224890Z  * [new branch]        codex/0102-n2-evidence  -> origin/codex/0102-n2-evidence
+2026-11-17T06:10:56.4226904Z  * [new branch]        codex/0102-n2-integration-validation -> origin/codex/0102-n2-integration-validation
+2026-11-17T06:10:56.4229486Z  * [new branch]        codex/0102-n205-recovery-decision -> origin/codex/0102-n205-recovery-decision
+2026-11-17T06:10:56.4232016Z  * [new branch]        codex/0102-numerical-integration-20261117 -> origin/codex/0102-numerical-integration-20261117
+2026-11-17T06:10:56.4236309Z  * [new branch]        codex/0102-numerical-integration-final -> origin/codex/0102-numerical-integration-final
+2026-11-17T06:10:56.4239837Z  * [new branch]        codex/0102-provenance-prototype -> origin/codex/0102-provenance-prototype
+2026-11-17T06:10:56.4242700Z  * [new branch]        codex/0102-review-closure-integration -> origin/codex/0102-review-closure-integration
+2026-11-17T06:10:56.4244799Z  * [new branch]        main                    -> origin/main
+2026-11-17T06:10:56.4246081Z  * [new tag]           0.10.0                  -> 0.10.0
+2026-11-17T06:10:56.4247397Z  * [new tag]           0.10.1                  -> 0.10.1
+2026-11-17T06:10:56.4248583Z  * [new tag]           0.9.9                   -> 0.9.9
+2026-11-17T06:10:56.4250541Z  * [new tag]           archive/recovery-0.10.0-draft-assets-20261031 -> archive/recovery-0.10.0-draft-assets-20261031
+2026-11-17T06:10:56.4254551Z [command]/usr/bin/git branch --list --remote origin/codex/0102-independent-review-record
+2026-11-17T06:10:56.4256315Z   origin/codex/0102-independent-review-record
+2026-11-17T06:10:56.4259114Z [command]/usr/bin/git rev-parse refs/remotes/origin/codex/0102-independent-review-record
+2026-11-17T06:10:56.4262819Z 79dc99a3008c7a09ac63eeb9f29250348222ee18
+2026-11-17T06:10:56.4267525Z ##[endgroup]
+2026-11-17T06:10:56.4268961Z ##[group]Determining the checkout info
+2026-11-17T06:10:56.4270675Z ##[endgroup]
+2026-11-17T06:10:56.4272156Z [command]/usr/bin/git sparse-checkout disable
+2026-11-17T06:10:56.4318986Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-17T06:10:56.4346676Z ##[group]Checking out the ref
+2026-11-17T06:10:56.4350014Z [command]/usr/bin/git checkout --progress --force -B codex/0102-independent-review-record refs/remotes/origin/codex/0102-independent-review-record
+2026-11-17T06:10:56.6452426Z Switched to a new branch 'codex/0102-independent-review-record'
+2026-11-17T06:10:56.6455951Z branch 'codex/0102-independent-review-record' set up to track 'origin/codex/0102-independent-review-record'.
+2026-11-17T06:10:56.6499221Z ##[endgroup]
+2026-11-17T06:10:56.6544600Z [command]/usr/bin/git log -1 --format=%H
+2026-11-17T06:10:56.6568223Z 79dc99a3008c7a09ac63eeb9f29250348222ee18
+2026-11-17T06:10:56.6751111Z ##[group]Run python3 scripts/check-docs.py --self-test
+2026-11-17T06:10:56.6751550Z [36;1mpython3 scripts/check-docs.py --self-test[0m
+2026-11-17T06:10:56.6751880Z [36;1mpython3 scripts/check-docs.py[0m
+2026-11-17T06:10:56.6800045Z shell: /usr/bin/bash -e {0}
+2026-11-17T06:10:56.6800318Z env:
+2026-11-17T06:10:56.6800539Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-11-17T06:10:56.6800810Z   ANAMORPH_CLANG_VERSION: 22
+2026-11-17T06:10:56.6801051Z   ANAMORPH_GCC_VERSION: 16
+2026-11-17T06:10:56.6801280Z ##[endgroup]
+2026-11-17T06:10:56.7032818Z /home/runner/work/Anamorph/Anamorph/scripts/check-docs.py:18: SyntaxWarning: "\s" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\s"? A raw string is also an option.
+2026-11-17T06:10:56.7034046Z   delimiter (the sibling's `\s{0,3}` matches a tab; four columns, so CommonMark calls it
+2026-11-17T06:10:56.7075967Z /home/runner/work/Anamorph/Anamorph/scripts/check-docs.py:2106: SyntaxWarning: "\[" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\["? A raw string is also an option.
+2026-11-17T06:10:56.7076803Z   f"`release.yml` cannot extract it (`^## \[`) and it does not terminate the "
+2026-11-17T06:11:00.9946593Z check-docs: self-test passed (700 cases).
+2026-11-17T06:11:01.0220925Z /home/runner/work/Anamorph/Anamorph/scripts/check-docs.py:18: SyntaxWarning: "\s" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\s"? A raw string is also an option.
+2026-11-17T06:11:01.0221766Z   delimiter (the sibling's `\s{0,3}` matches a tab; four columns, so CommonMark calls it
+2026-11-17T06:11:01.0276049Z /home/runner/work/Anamorph/Anamorph/scripts/check-docs.py:2106: SyntaxWarning: "\[" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\["? A raw string is also an option.
+2026-11-17T06:11:01.0276880Z   f"`release.yml` cannot extract it (`^## \[`) and it does not terminate the "
+2026-11-17T06:11:01.9386735Z /home/runner/work/Anamorph/Anamorph/worklogs/staged-integration-maintenance-0102/NUMERICAL_REASSESSMENT.md:7: broken relative link -> ../dsp-numerical-audit-0102/original/REPORT.md
+2026-11-17T06:11:01.9387816Z 
+2026-11-17T06:11:01.9387990Z check-docs: 1 finding(s) across 262 file(s).
+2026-11-17T06:11:01.9500314Z ##[error]Process completed with exit code 1.
+2026-11-17T06:11:01.9617194Z Post job cleanup.
+2026-11-17T06:11:02.0353632Z [command]/usr/bin/git version
+2026-11-17T06:11:02.0391080Z git version 2.56.1
+2026-11-17T06:11:02.0422550Z Temporarily overriding HOME='/home/runner/work/_temp/fc8762c6-1017-46cf-a0a8-12378b825605' before making global git config changes
+2026-11-17T06:11:02.0423491Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-17T06:11:02.0427222Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Anamorph/Anamorph
+2026-11-17T06:11:02.0460124Z Removing SSH command configuration
+2026-11-17T06:11:02.0465145Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-17T06:11:02.0499937Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-17T06:11:02.0773591Z Removing HTTP extra header
+2026-11-17T06:11:02.0774215Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-17T06:11:02.0810666Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-17T06:11:02.1085770Z Removing includeIf entries pointing to credentials config files
+2026-11-17T06:11:02.1092030Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-17T06:11:02.1115356Z includeif.gitdir:/home/runner/work/Anamorph/Anamorph/.git.path
+2026-11-17T06:11:02.1116036Z includeif.gitdir:/home/runner/work/Anamorph/Anamorph/.git/worktrees/*.path
+2026-11-17T06:11:02.1116587Z includeif.gitdir:/github/workspace/.git.path
+2026-11-17T06:11:02.1117084Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-17T06:11:02.1123148Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Anamorph/Anamorph/.git.path
+2026-11-17T06:11:02.1143644Z /home/runner/work/_temp/git-credentials-27ec77cc-4427-4037-81bc-e705db8c4729.config
+2026-11-17T06:11:02.1151112Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Anamorph/Anamorph/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-27ec77cc\-4427\-4037\-81bc\-e705db8c4729\.config
+2026-11-17T06:11:02.1183203Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Anamorph/Anamorph/.git/worktrees/*.path
+2026-11-17T06:11:02.1203908Z /home/runner/work/_temp/git-credentials-27ec77cc-4427-4037-81bc-e705db8c4729.config
+2026-11-17T06:11:02.1217416Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Anamorph/Anamorph/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-27ec77cc\-4427\-4037\-81bc\-e705db8c4729\.config
+2026-11-17T06:11:02.1245822Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-17T06:11:02.1266227Z /github/runner_temp/git-credentials-27ec77cc-4427-4037-81bc-e705db8c4729.config
+2026-11-17T06:11:02.1272064Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-27ec77cc\-4427\-4037\-81bc\-e705db8c4729\.config
+2026-11-17T06:11:02.1300205Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-17T06:11:02.1319724Z /github/runner_temp/git-credentials-27ec77cc-4427-4037-81bc-e705db8c4729.config
+2026-11-17T06:11:02.1325377Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-27ec77cc\-4427\-4037\-81bc\-e705db8c4729\.config
+2026-11-17T06:11:02.1355119Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-17T06:11:02.1595875Z Removing credentials config '/home/runner/work/_temp/git-credentials-27ec77cc-4427-4037-81bc-e705db8c4729.config'
+2026-11-17T06:11:02.1740932Z Cleaning up orphan processes

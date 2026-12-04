@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "repository": "skyRolly/Anamorph",
+  "classification": "historical nonshipping retention only; never merge to main",
+  "proposed_tag": "archive/validation-and-research-20261205",
+  "previous_archive": "b189d41a82c7616291e31e042fe15459d0230ee7",
+  "main_at_inventory": "2e47cdc6c2a7c1aca4f0475d7152251f68fd2f64",
+  "original_tips": {
+    "codex/pr248-content-windows-diagnostic-2026-11-29": "e554804a431eab92cbd0db362bb324995a4dea18",
+    "codex/pr248-legacy-windows-controls-2026-11-29": "506c38089552d9829154b7a18903bb8dfd942fb2",
+    "codex/pr248-scheduler-compare-20261130-1227": "6e452515a0c31937628511f5b56f3fbe988e21a1",
+    "codex/pr248-windows-citation-diagnostic-2026-11-29": "bab1905b4ced91041b6aa4b307ba3886991c15a1",
+    "codex/pr248-windows-diagnostic-20261130-094842": "5982bd082967cc2e31c64aff206bf68fe1da74ba",
+    "codex/pr248-windows-path-probe-2026-11-29": "12a7453d27e0bb827a17a642a3d47913c89b02cb",
+    "codex/pr248-windows-timing-20261130-094842": "32c1fdede56107db42639dc44fdc75a1fe48acec",
+    "codex/state-150-toolset-comparison": "070cbba0567d71a3282ee594c82c7a23447a3505",
+    "codex/0102-independent-integration-validation": "f2686cb5b0b3687a3e343340f2494f59961aa83a",
+    "codex/0102-n2-04-prep": "80b611a1a89c4494273f39e456902472dbd1a60e",
+    "codex/0102-n2-integration-validation": "7764df5c2d02eee7a11c475fcca93097f9559dee",
+    "codex/0102-numerical-integration-final": "6466b740a7263aa02ede5b5fb9414282fd86042e",
+    "codex/0102-review-closure-integration": "3669cf716b27de56dd125f29d0b2672598aebdc2",
+    "codex/pr248-r7-windows-20261130": "7abb9447c90df275d84dc602e9b23a13bf76b09f",
+    "codex/0102-n2-04-research": "1091fbd8f2f7bc0a4df84577b149dee0a1d859f9",
+    "codex/0102-independent-review-record": "79dc99a3008c7a09ac63eeb9f29250348222ee18",
+    "codex/0102-provenance-prototype": "af7d4059372e855b236b17b86ff167c204155358",
+    "experiment/chorus-audition-evidence": "74058de9bee5425a916348e8d7a0a2838a5cb29f",
+    "experiment/chorus-experiment-governance": "ad4e1f0de1813cfaa61dcebe5567d3f661ef49a1",
+    "experiment/chorus-owner-evidence": "8e3143ab7394b3d9f0bfbc179329392fe35b67e0"
+  },
+  "retained_branches": [
+    {
+      "branch": "main",
+      "sha": "2e47cdc6c2a7c1aca4f0475d7152251f68fd2f64",
+      "reason": "production line"
+    },
+    {
+      "branch": "archive/chorus-lrv2-g50-validated-4a9a9fa",
+      "sha": "4a9a9fa9f8351fadc564aee501319d0347567f18",
+      "reason": "documented immutable validated-source baseline"
+    },
+    {
+      "branch": "archive/chorus-production-pre-parked-df4bcb8",
+      "sha": "df4bcb869ae0e920fdd64f1628eb794e7634b74a",
+      "reason": "exact refs/heads fallback used by parked equivalence CI"
+    },
+    {
+      "branch": "codex/au-938-native-observer",
+      "sha": "1aa312496a330f9fb6c022e3e8d6b358b945e2d4",
+      "reason": "unresolved RISK-017"
+    },
+    {
+      "branch": "codex/rosetta-d01-comparison-2026-11-29",
+      "sha": "aa1c21263aee122ba1f654a0700caf8086131842",
+      "reason": "unresolved D-01 controlled comparison"
+    },
+    {
+      "branch": "codex/rosetta-d01-diagnostic-2026-11-29",
+      "sha": "3f685d8c17b6675df5e5257c3cdaf9af9a76989b",
+      "reason": "unresolved D-01 original diagnostic"
+    },
+    {
+      "branch": "codex/scope-r7-diagnostic-20261130",
+      "sha": "b4e0e8d1e998946358ca532782c9f303d3c92a3d",
+      "reason": "unresolved Scope R7"
+    },
+    {
+      "branch": "codex/0102-h4-recovery-followup",
+      "sha": "b6c1ca299cca7122a626cd312d21e2811c919a3c",
+      "reason": "H4 / ADR-0074 research remains open"
+    }
+  ],
+  "actions_logs": {
+    "representation": "decoded UTF-8 text returned by GitHub job-log endpoint; not original ZIP bytes or complete all-attempt CI history",
+    "records": [
+      {
+        "run_id": 46293151199,
+        "job_id": 141441070755,
+        "conclusion": "failure",
+        "git_blob_sha": "15805196ad311ac0f1df5d6af5928cb86edd3b9a",
+        "path": "archive-evidence/actions/46293151199/141441070755.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46293151199/job/141441070755"
+      },
+      {
+        "run_id": 46293903664,
+        "job_id": 141443427821,
+        "conclusion": "success",
+        "git_blob_sha": "f5232fb90a2de549cc52d9d33ebfff9c3251e282",
+        "path": "archive-evidence/actions/46293903664/141443427821.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46293903664/job/141443427821"
+      },
+      {
+        "run_id": 46307509507,
+        "job_id": 141486131305,
+        "conclusion": "success",
+        "git_blob_sha": "3424798e035e5e9f23d65e052ec0772890b7b286",
+        "path": "archive-evidence/actions/46307509507/141486131305.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46307509507/job/141486131305"
+      },
+      {
+        "run_id": 46307509507,
+        "job_id": 141486131586,
+        "conclusion": "success",
+        "git_blob_sha": "a8335c05608ce8e75ddb8eb5c1cd91aad2e42003",
+        "path": "archive-evidence/actions/46307509507/141486131586.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46307509507/job/141486131586"
+      },
+      {
+        "run_id": 46309349202,
+        "job_id": 141491962067,
+        "conclusion": "success",
+        "git_blob_sha": "92fcd900a8601c733cae996c087f2109921c2b50",
+        "path": "archive-evidence/actions/46309349202/141491962067.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46309349202/job/141491962067"
+      },
+      {
+        "run_id": 46309349202,
+        "job_id": 141491962333,
+        "conclusion": "success",
+        "git_blob_sha": "a66959835cda33a7e012463b3d4071994b5d69a3",
+        "path": "archive-evidence/actions/46309349202/141491962333.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46309349202/job/141491962333"
+      },
+      {
+        "run_id": 46314568362,
+        "job_id": 141508397180,
+        "conclusion": "success",
+        "git_blob_sha": "5e805b52fbf68c3c6fe4d12f316e2b280acb8c44",
+        "path": "archive-evidence/actions/46314568362/141508397180.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46314568362/job/141508397180"
+      },
+      {
+        "run_id": 46314568362,
+        "job_id": 141508397431,
+        "conclusion": "success",
+        "git_blob_sha": "7f3585fb9135adb881f00ade88cff7a32e94bb45",
+        "path": "archive-evidence/actions/46314568362/141508397431.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46314568362/job/141508397431"
+      },
+      {
+        "run_id": 46314577291,
+        "job_id": 141508427113,
+        "conclusion": "success",
+        "git_blob_sha": "94a6b0c080cd26e0421f8da21ea31f8df3dad687",
+        "path": "archive-evidence/actions/46314577291/141508427113.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46314577291/job/141508427113"
+      },
+      {
+        "run_id": 46314577291,
+        "job_id": 141508427333,
+        "conclusion": "success",
+        "git_blob_sha": "0c6e97c52ae8a99b0df44bba24b4b23ede1adc40",
+        "path": "archive-evidence/actions/46314577291/141508427333.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46314577291/job/141508427333"
+      },
+      {
+        "run_id": 46398251442,
+        "job_id": 141777698183,
+        "conclusion": "failure",
+        "git_blob_sha": "d752f3e1558e1475b90cb6be17b1368ad97bf610",
+        "path": "archive-evidence/actions/46398251442/141777698183.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46398251442/job/141777698183"
+      },
+      {
+        "run_id": 46398251442,
+        "job_id": 141777698723,
+        "conclusion": "success",
+        "git_blob_sha": "9a48a1e30fb10a960f6266096a6c6d86304c6693",
+        "path": "archive-evidence/actions/46398251442/141777698723.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46398251442/job/141777698723"
+      },
+      {
+        "run_id": 46402614166,
+        "job_id": 141792683608,
+        "conclusion": "success",
+        "git_blob_sha": "e4cae40ddbc07aafaf0c0a6eaaa18c2bd8d1a0f6",
+        "path": "archive-evidence/actions/46402614166/141792683608.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46402614166/job/141792683608"
+      },
+      {
+        "run_id": 46402614166,
+        "job_id": 141792684098,
+        "conclusion": "success",
+        "git_blob_sha": "fb802a3161a20b4c573ac65540c73b943be8823b",
+        "path": "archive-evidence/actions/46402614166/141792684098.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46402614166/job/141792684098"
+      },
+      {
+        "run_id": 46418362569,
+        "job_id": 141846796791,
+        "conclusion": "failure",
+        "git_blob_sha": "6e31cac2e276273cf20ecf5cb6538f2934b19f04",
+        "path": "archive-evidence/actions/46418362569/141846796791.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46418362569/job/141846796791"
+      },
+      {
+        "run_id": 46418362569,
+        "job_id": 141846797148,
+        "conclusion": "success",
+        "git_blob_sha": "2eb6487fafe8bf6c1cad9facec42563ba8830bef",
+        "path": "archive-evidence/actions/46418362569/141846797148.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46418362569/job/141846797148"
+      },
+      {
+        "run_id": 46418362569,
+        "job_id": 141846797509,
+        "conclusion": "success",
+        "git_blob_sha": "700dca199a07515effd6aaadcdd50dc025fb1c69",
+        "path": "archive-evidence/actions/46418362569/141846797509.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46418362569/job/141846797509"
+      },
+      {
+        "run_id": 46418746731,
+        "job_id": 141848109479,
+        "conclusion": "success",
+        "git_blob_sha": "24b8c190cc4e2ac52fcc9d13f2af1cabd736661f",
+        "path": "archive-evidence/actions/46418746731/141848109479.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46418746731/job/141848109479"
+      },
+      {
+        "run_id": 46476159941,
+        "job_id": 142050778481,
+        "conclusion": "success",
+        "git_blob_sha": "84eaacc3a3e5651e216107acc202db004bb493cd",
+        "path": "archive-evidence/actions/46476159941/142050778481.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46476159941/job/142050778481"
+      },
+      {
+        "run_id": 46476159941,
+        "job_id": 142050779166,
+        "conclusion": "success",
+        "git_blob_sha": "27d7f5b043ab799c4bd1194125579753f5dd5639",
+        "path": "archive-evidence/actions/46476159941/142050779166.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46476159941/job/142050779166"
+      },
+      {
+        "run_id": 46481869311,
+        "job_id": 142071066501,
+        "conclusion": "cancelled",
+        "git_blob_sha": "77fc322a9ae16d2d13c263751cd9c8e4440300d4",
+        "path": "archive-evidence/actions/46481869311/142071066501.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46481869311/job/142071066501"
+      },
+      {
+        "run_id": 46481869311,
+        "job_id": 142071067177,
+        "conclusion": "cancelled",
+        "git_blob_sha": "91f4abed51197ed0233cc122f211bec7d377d952",
+        "path": "archive-evidence/actions/46481869311/142071067177.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46481869311/job/142071067177"
+      },
+      {
+        "run_id": 46481991510,
+        "job_id": 142071498950,
+        "conclusion": "failure",
+        "git_blob_sha": "215de91729a36674878eaa64df81ac6d13169b1e",
+        "path": "archive-evidence/actions/46481991510/142071498950.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46481991510/job/142071498950"
+      },
+      {
+        "run_id": 46481991510,
+        "job_id": 142071498982,
+        "conclusion": "success",
+        "git_blob_sha": "c0567ffa27cc86e576de89d723f754422a53e070",
+        "path": "archive-evidence/actions/46481991510/142071498982.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46481991510/job/142071498982"
+      },
+      {
+        "run_id": 46485825451,
+        "job_id": 142085005791,
+        "conclusion": "success",
+        "git_blob_sha": "94c4cedb5a746207eaebeb5c6b760b3fe9c7aa62",
+        "path": "archive-evidence/actions/46485825451/142085005791.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46485825451/job/142085005791"
+      },
+      {
+        "run_id": 46485825451,
+        "job_id": 142085006274,
+        "conclusion": "failure",
+        "git_blob_sha": "8f62a3cd4e34cdcc709c24d9339099962b1dd4bb",
+        "path": "archive-evidence/actions/46485825451/142085006274.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46485825451/job/142085006274"
+      },
+      {
+        "run_id": 46488552660,
+        "job_id": 142094585931,
+        "conclusion": "success",
+        "git_blob_sha": "efeee5dba2b3e9d794c3607c8be5f11d88ac261d",
+        "path": "archive-evidence/actions/46488552660/142094585931.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46488552660/job/142094585931"
+      },
+      {
+        "run_id": 46488552660,
+        "job_id": 142094586377,
+        "conclusion": "success",
+        "git_blob_sha": "58a8427a784cc3e12275eb822ba52417f2a31b0e",
+        "path": "archive-evidence/actions/46488552660/142094586377.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46488552660/job/142094586377"
+      },
+      {
+        "run_id": 44029146633,
+        "job_id": 133856714983,
+        "conclusion": "failure",
+        "git_blob_sha": "2ffdbb340168143c20e6d73c2679c7e6677aad05",
+        "path": "archive-evidence/actions/44029146633/133856714983.log",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/44029146633/job/133856714983"
+      }
+    ]
+  },
+  "separate_artifacts": {
+    "note": "Seven previously downloaded and SHA-256 verified artifact ZIPs are separate from this Git archive; see prior CI evidence package. Git ancestry alone does not preserve Actions artifact storage.",
+    "artifact_ids": [
+      15377937638,
+      15378074416,
+      14780710560,
+      15328976835,
+      15328642269,
+      14972430714,
+      15406590505
+    ]
+  },
+  "cleanup_blockers": [
+    "Publish and independently verify an annotated non-release tag pointing to the final archive commit before deleting the archive branch.",
+    "Fix or preserve current-main live URLs to experiment/chorus-experiment-governance and experiment/chorus-owner-evidence before deleting those branch names.",
+    "Recheck exact original refs, active workflows, open PR bases/heads and required evidence retention before any deletion.",
+    "Do not rerun historical packaging or distribute old experimental binaries; owner superseded/rejected these experiments."
+  ],
+  "limitations": "No claim that unresolved historical research is fixed; source and evidence retention only. This inventory captures selected Windows diagnostics and the independent review docs failure, not all historical CI logs or local workspace outputs."
+}
