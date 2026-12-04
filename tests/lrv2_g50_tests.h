@@ -1,6 +1,6 @@
 #pragma once
 
-// Test-only witness for the reviewed nonshipping topology. The historical
+// Test-only witness for the reviewed LRV2-G50 topology. The historical
 // chorus_centre_tests.h remains intact as the REF8 fixture and is not valid for
 // this different, owner-approved topology.
 #include "dsp/ChorusEngine.h"
@@ -183,7 +183,8 @@ inline void test()
             parkedEngine.setAmount (0.0f); wetEngine.setAmount (1.0f);
             parkedEngine.snapToTargets(); wetEngine.snapToTargets();
             constexpr std::array<int, 9> sizes { 1, 7, 31, 64, 127, 256, 512, 1024, 2048 };
-            std::array<float, 2048> al {}, ar {}, bl {}, br {}, sourceL {}, sourceR {};
+            // Test scratch belongs on the heap, not in a large stack frame.
+            std::vector<float> al (2048), ar (2048), bl (2048), br (2048), sourceL (2048), sourceR (2048);
             for (int block = 0; block < 42; ++block)
             {
                 const float rate = block % 4 < 2 ? 0.05f : 5.0f;
