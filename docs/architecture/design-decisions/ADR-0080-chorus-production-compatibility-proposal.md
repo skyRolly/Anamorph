@@ -166,6 +166,15 @@ were bit-identical. The generated result JSON SHA-256 values were
 and `263ca461aadfac4d103b9125f4db73eaa0e4b8a051568afd93bca976e93a3ecb`.
 These are leaf comparisons, not new whole-host transition or PDC evidence.
 
+The prior automated review of archived candidate `4a9a9fa9…` reported four
+inconclusive scenarios. The research-artifact quarantine scenario lacked a
+failed-gate CI run; its production staging assumptions will be superseded by
+the reviewed packaging restoration. The zero-Depth kernel, reset/recall and
+automation/OS scenarios reported favorable isolated diagnostics but did not
+complete their pre-install-gated end-to-end conditions. The local full suites
+and seeded controls above add evidence; they do not retroactively turn those
+inconclusive scenarios into passes or establish native-host PDC behavior.
+
 ### Production packaging preparation
 
 A separate local-only preparation restores the ordinary build workflow from
