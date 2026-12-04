@@ -223,7 +223,9 @@ requirements are not thereby passed.
 The fixed 9 ms and 8 ms proposals and SHORT4 (#251–#253) are superseded as
 selection candidates. SIDE8-200 and SIDE4-200 (#254–#255) remain rejected and
 closed unmerged. Their evidence and the historical conclusions above remain
-unchanged. This selection is not production compatibility, architecture, merge,
-or release approval. [Proposed ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md)
-records the owner-directed direct replacement and proposed production architecture review.
+unchanged. The owner later authorized a direct replacement and merge after the
+applicable gates pass. The sound selection and that direction do not by
+themselves complete the production compatibility exception or qualified human
+Architecture Review, and do not authorize a release. [Proposed ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md)
+records the owner-directed replacement and proposed production review.
 [Owner selection and evidence](../../../worklogs/CHORUS_SELECTION_AND_SPLIT.md)

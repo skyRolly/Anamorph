@@ -161,3 +161,13 @@ into production Architecture Review, compatibility approval, migration,
 merge, or release authorization. [Proposed ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md)
 prepares those distinct decisions; [the selection record](../../../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
 retains the historical candidates and evidence.
+
+## Later owner production direction
+
+The owner subsequently chose direct replacement of the previous conventional
+Chorus and explicitly rejected a dual-revision migration. Existing stored
+values remain readable but may render with the new Chorus sound. The owner
+authorizes merge only after applicable gates pass, not release. [Proposed
+ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md) records the
+specific requested production exception and DSP amendments for qualified
+human review; this Accepted ADR-0079 remains a research-only decision.
