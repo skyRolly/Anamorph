@@ -198,9 +198,18 @@ control. Run the full DSP/state, platform, AU/VST3 pluginval, ASan/UBSan,
 Valgrind, RealtimeSanitizer, TSan, packaging/signing/receipt and documentation
 gates. Preserve normal production artifact producer-consumer names and release
 checks only after the corresponding production policy is effective; no release
-or version bump follows. Optional macOS selection and co-installation jobs and
-host PDC checks must be evaluated under the actual release checklist, not
-reported as passed merely because older CI succeeded.
+or version bump follows.
+
+The normal macOS production build requires the fresh default-full installed
+receipt gate and its liveness checks. Selected-component and two-product
+co-installation jobs are separately dispatched, selection-aware evidence;
+the standard build and release workflows do not require those optional jobs,
+and they were not run here. Do not claim either result from the default-full
+gate. Host PDC timing requires evidence within the release checklist's scope,
+not an inference from an older latency-reporting diagnostic. The checklist
+also treats host matrix, automation playback and session reload as manual
+items; the present sound attestation does not by itself complete those or
+unattested GUI/platform items.
 
 The owner's audio-quality PASS and waiver of further blind A/B apply to the
 unchanged selected DSP. GUI and any other unattested manual requirements remain
