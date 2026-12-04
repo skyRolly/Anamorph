@@ -123,6 +123,9 @@ block sizes, parameter changes, reset and snap. Both output files had SHA-256
 `4720906997e6705bef4554784b37d463dce22df13f9d82e08524c962077ba56d`.
 This checks the module on these inputs; it is not a host, latency, performance
 or platform certification.
+The engine implementation outside `ChorusEngine` remains byte-identical to the
+archived selected candidate; its existing test sources are unchanged except
+for test-access identifier spelling and the added standalone witness.
 
 With `/path/to/original` checked out at that candidate head, the witness is
 reproducible from the combined checkout:
