@@ -42,6 +42,35 @@ That witness covers Chorus and all four Dimensional modes, not all host paths.
 The local full DSP suite passed 5,788 checks, and the isolated full State suite
 passed 16,559 checks; these do not replace exact-head platform CI.
 
+## Same-toolchain hosted VST3 comparison
+
+The retained `hosted-comparison.json` contains 40 bit-identical Linux VST3
+output segments and matching reported latency values, using Pedalboard offline
+process calls and identical seeded input. The four tested pairs were 44.1 kHz /
+OS Off, 48 kHz / 2x, 96 kHz / 4x and 192 kHz / 8x. Each covers fresh parked
+processing, active Chorus, nonzero-to-zero settling, parked Rate/Depth edits,
+re-engagement, global Mix zero/restore, a Dimensional switch and return, and
+host reset. Blocks varied from 7 to 1024 samples; the direct module witness
+also covers single-sample blocks. This comparison uses fixed OS per case and
+does not establish concurrent OS-transition equivalence, native-host PDC or
+deadline behavior. Full-plugin guards and platform CI remain separate.
+
+Both binaries used GCC 14.2 Release and the same local JUCE checkout pinned to
+`654bdbc7a9db0dae90849b44abe91f339e9f0768`. The baseline product source at
+`14923ff673f2750df644ab91b4f731d770b0648e` matches the approved source;
+its CMake difference is a comment. The candidate product source is the
+optimized source recorded above. Exact binary SHA-256 values and segment
+hashes are in the JSON. The local linker produced the candidate shared object,
+which the host loaded, but its command session disconnected before the final
+bundle/manifest build status was observed. This is not a staged or installable
+artifact validation.
+
+With Python, NumPy, SciPy and Pedalboard available, replay with
+`python3 worklogs/chorus-production-parked/hosted_compare.py --reference <approved-vst3> --candidate <optimized-vst3> --reference-source <sha> --candidate-source <sha> --output <new-json>`.
+The capture uses the research host helpers under `worklogs/chorus-lrv2-g50/`;
+the tested binaries and system libraries must be provided separately. Source
+and binary identities matter when comparing a future replay.
+
 ## Counterbalanced compiled DSP timing
 
 Run `python3 scripts/benchmark-chorus-parked.py --output <new-empty-directory> --rounds 6 --iterations 256`.
