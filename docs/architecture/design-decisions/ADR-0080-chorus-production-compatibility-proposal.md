@@ -111,6 +111,19 @@ segments but does not guarantee inaudible automation. The previously measured
 PDC timing and boundary prediction remain separately scoped validation
 questions.
 
+### Same-toolchain refactor witness
+
+The standalone `tests/chorus_refactor_witness.cpp` compared the original
+selected module at `37db01bdde63794af003ee5215f3393c24cf59bd` with the
+neutral-named source and its unreachable conventional branch removed. GCC
+14.2, `-O2 -ffp-contract=off`, produced byte-identical output in 112 scenarios:
+four host rates (44.1/48/96/192 kHz), four OS factors (1/2/4/8), conventional
+Chorus, four Dimensional modes, an Amount-zero path and switching, with five
+block sizes, parameter changes, reset and snap. Both output files had SHA-256
+`4720906997e6705bef4554784b37d463dce22df13f9d82e08524c962077ba56d`.
+This checks the module on these inputs; it is not a host, latency, performance
+or platform certification.
+
 ### Required verification and remaining decision
 
 On the final core head, verify old state/preset loading and same IDs/values,
