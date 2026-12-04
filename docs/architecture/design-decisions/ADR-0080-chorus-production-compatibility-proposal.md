@@ -133,6 +133,13 @@ and `6077072294ae03ed720e35adeb432f2b763ed7b7cdb18db432cc6d60c0b327d2`.
 These tests exercised the prepared source, not a final merged commit; native,
 sanitizer, packaging and release checks are separate.
 
+In a temporary isolated copy of the renamed source, the existing sensitivity
+witness rejected all six seeded faults: missing read guard, wrong wet-filter
+order, duplicate live-state advancement, missing OS base scaling, reset that
+retains control state, and a forecast committed to the live timeline. The
+realtime source lint scanned 54 files with no violations. These controls do
+not replace runtime real-time sanitizers, host PDC tests or qualified review.
+
 ### Required verification and remaining decision
 
 On the final core head, verify old state/preset loading and same IDs/values,
