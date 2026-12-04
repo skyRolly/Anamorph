@@ -6,8 +6,11 @@ The [selection and split evidence](../worklogs/CHORUS_SELECTION_AND_SPLIT.md),
 ADR-0077, ADR-0079, ADR index, README, repository map, Source of Truth, handover,
 Level-5 record and release checklist distinguish the owner's audio PASS from
 production compatibility and other unverified requirements. [Proposed ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
-records the prospective versioned legacy-sound approach and narrow production
-policy questions; no migration or production exception is implemented. The
+records the owner-directed direct replacement and the proposed one-time
+production compatibility and DSP-policy amendments. The earlier versioned
+legacy-sound approach was rejected; no migration or production exception is
+implemented. `tests/chorus_refactor_witness.cpp` provides the bounded
+same-toolchain output comparison documented in ADR-0080. The
 DSP algorithm and graph references, test selector description and KI-038 now
 distinguish LRV2-G50 from the historical fixed-8-ms candidate and the still-open
 production-baseline issue. The

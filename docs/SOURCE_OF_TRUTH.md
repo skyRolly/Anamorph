@@ -41,7 +41,8 @@ for this nonshipping research worktree only. [ADR-0079](architecture/design-deci
 is Accepted for the owner-reviewed LRV2-G50 research candidate only; its bounded policy amendments do not change production rules.
 The owner later selected the sound and attested its audio quality in the native macOS DAW;
 [Proposed ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
-records the still-unapproved production compatibility and architecture proposal.
+records the owner-directed direct replacement and the one-time production
+compatibility and architecture amendments awaiting qualified human review.
 
 The [Reference Chorus system-identification record](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
 and `worklogs/chorus-reference-v0/` are supporting, nonshipping developer
