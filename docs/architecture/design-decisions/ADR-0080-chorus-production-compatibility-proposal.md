@@ -124,6 +124,20 @@ block sizes, parameter changes, reset and snap. Both output files had SHA-256
 This checks the module on these inputs; it is not a host, latency, performance
 or platform certification.
 
+With `/path/to/original` checked out at that candidate head, the witness is
+reproducible from the combined checkout:
+
+```sh
+c++ -std=c++17 -O2 -ffp-contract=off -I/path/to/original/src/dsp \
+  tests/chorus_refactor_witness.cpp /path/to/original/src/dsp/ChorusEngine.cpp -o /tmp/chorus-original
+c++ -std=c++17 -O2 -ffp-contract=off -Isrc/dsp \
+  tests/chorus_refactor_witness.cpp src/dsp/ChorusEngine.cpp -o /tmp/chorus-renamed
+/tmp/chorus-original /tmp/chorus-original.raw
+/tmp/chorus-renamed /tmp/chorus-renamed.raw
+cmp /tmp/chorus-original.raw /tmp/chorus-renamed.raw
+sha256sum /tmp/chorus-original.raw /tmp/chorus-renamed.raw
+```
+
 A fresh Linux Release build using GCC 14.2 and JUCE
 `654bdbc7a9db0dae90849b44abe91f339e9f0768` passed the full DSP suite
 (5,786 checks) and isolated state suite (16,559 checks). The tested
