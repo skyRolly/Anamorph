@@ -20020,6 +20020,8 @@ The [parked-path replay instructions](../worklogs/chorus-production-parked/READM
 document exclusive hosted JSON creation and the fallback for unavailable CPU metadata.
 They distinguish exclusive creation from atomic completion and require a
 verified complete result or a retry at a new path after interruption.
+The same distinction and row-count checks apply to new benchmark directories;
+the historical timing manifest is not replaced by a replay.
 The repository map reflects the JUCE 9.0.6 pin in `CMakeLists.txt`.
 
 ## Chorus parked-reference retention and evidence regressions — 2026-12-04

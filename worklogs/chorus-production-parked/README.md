@@ -117,7 +117,8 @@ missing-`lscpu` fixture rejected the previous uncaught exception as well.
 
 ## Counterbalanced compiled DSP timing
 
-Run `python3 scripts/benchmark-chorus-parked.py --output <new-empty-directory> --rounds 6 --iterations 256`.
+Run `python3 scripts/benchmark-chorus-parked.py --output <new-output-directory> --rounds 6 --iterations 256`;
+the output path must not already exist.
 The code builds the same leaf harness against historical REF8
 `4f1b15cd683561e8a76e58191abe8a46c080441e`, the approved source, and the
 optimized source. Six rounds use all order permutations and deterministically
@@ -127,8 +128,15 @@ and maximum for every combination of 48/192 kHz, OS Off/8x respectively,
 64/128-sample host blocks, 1/2/4/8 serial instances and Amount 0/50/100%.
 Metadata records compiler, flags, CPU, affinity, environment, source hashes,
 seed and execution order. If `lscpu` cannot start, the CPU field records that
-its details are unavailable. Validate the files with `sha256sum -c SHA256SUMS.txt`
-from this directory.
+its details are unavailable. An interrupted run can leave a partial output
+directory. Accept a replay only after a zero exit status and its `results:`
+message, then parse its metadata and compressed timing and summary files, check
+the requested settings and source hashes, and verify the expected counts:
+`3 × 48 × rounds × iterations` timing rows and 144 summary rows, each with
+`rounds × iterations` samples. Preserve an incomplete or uncertain directory
+separately and retry using a new, nonexistent output path. Do not overwrite
+historical evidence. For the retained historical files in this directory, use
+`sha256sum -c SHA256SUMS.txt` to check their recorded hashes.
 The regression script also tests that missing `lscpu` leaves completed timing,
 summary and metadata files available. The historical REF8 input for this
 optional benchmark is retained on `experiment/chorus-centre-8ms` at
