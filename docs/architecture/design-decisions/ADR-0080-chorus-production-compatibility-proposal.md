@@ -140,6 +140,19 @@ retains control state, and a forecast committed to the live timeline. The
 realtime source lint scanned 54 files with no violations. These controls do
 not replace runtime real-time sanitizers, host PDC tests or qualified review.
 
+### Production packaging preparation
+
+A separate local-only preparation restores the ordinary build workflow from
+main `cd665d1cfe2af41a6eb4d544122147be4c9f19c8`, removes the two temporary
+research staging scripts and preserves neutralized comments. Its executable
+workflow lines match that main baseline, and `release.yml` is byte-identical
+to main. Static checks found the three platform payload producers and both
+installer producers expected by the release workflow; the workflow-routing
+and macOS receipt-gate self-tests passed. This is preparation, not a final
+artifact or a substitute for testing extracted payloads and installer behavior
+on the eventual production head. It has not been applied to the public
+research branch, whose existing containment remains binding pending review.
+
 ### Required verification and remaining decision
 
 On the final core head, verify old state/preset loading and same IDs/values,
