@@ -205,7 +205,7 @@ Close the DAW, inventory all existing Anamorph AU/VST3 copies in both user and
 system scan locations, and preserve the original bundles and their hashes
 outside every scan path. Use a disposable project copy. Install only one
 candidate at a time in an isolated scan location where the host supports it;
-external reference's AU registry may require a user Components location, so ensure no second
+the native macOS AU registry may require a user Components location, so ensure no second
 copy with the same identity is visible. Scan and verify the selected artifact,
 then remove it from scanning before trying another. Afterward restore the saved
 original, rescan, and compare its binary hash to the recorded original before

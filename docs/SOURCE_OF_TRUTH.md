@@ -240,6 +240,6 @@ The [N2-04 conditioned-history record](../worklogs/N2_04_CONDITIONED_HISTORY_0.1
 ## Chorus research evidence classification
 
 The [Chorus selection and split record](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
-and its linked Phase I–IV, external reference-reference and execution materials are developer
+and its linked Phase I–IV, external reference and execution materials are developer
 research evidence. The owner's audio attestation and algorithm selection do not
 change production compatibility, architecture-review or release requirements.

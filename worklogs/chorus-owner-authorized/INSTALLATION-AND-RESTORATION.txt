@@ -8,7 +8,7 @@ approve production compatibility, a release, or Level 5 acceptance.
 Current run status, candidate fingerprints and wrapper checksums are recorded at:
 https://github.com/skyRolly/Anamorph/blob/experiment/chorus-owner-evidence/worklogs/CHORUS_OWNER_EXPERIMENTS.md
 
-1. Close external reference and any other DAW or plugin scanner. Work in disposable copies
+1. Close the native macOS reference host and any other DAW or plugin scanner. Work in disposable copies
    of projects; do not resave an important original session with these builds.
 2. Inventory every existing Anamorph AU and VST3 in both user and system scan
    locations. Save each original bundle outside every plugin scan path, and
@@ -21,7 +21,7 @@ https://github.com/skyRolly/Anamorph/blob/experiment/chorus-owner-evidence/workl
 4. Make sure only one same-identity Anamorph candidate is visible to the host.
    Install one candidate into the appropriate AU or VST3 scan location. Rescan
    in the host and verify the installed executable hash before auditioning.
-   external reference uses AU; other hosts may use VST3. Do not install several same-identity
+   The native macOS reference host uses AU; other hosts may use VST3. Do not install several same-identity
    candidates concurrently or rely on host display names to distinguish them.
    These CI bundles are ad-hoc signed and not Apple-notarized, so Gatekeeper
    may quarantine them. The enclosed CI INSTALL.txt describes quarantine

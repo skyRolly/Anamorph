@@ -1,4 +1,4 @@
-# external reference Chorus — behavioral reconstruction, first offline model
+# External reference Chorus — behavioral reconstruction, first offline model
 
 **Status:** offline research only. No new Anamorph DSP implementation or plugin
 build is authorized by this work. ADR-0077 remains Proposed. The owner has not

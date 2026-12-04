@@ -1,4 +1,4 @@
-# external reference Chorus measurement inputs — read before recording
+# External reference Chorus measurement inputs — read before recording
 
 These are deterministic research stimuli, not plugin installers. WAVs are
 32-bit floating point; no post-generation normalization or resampling was
@@ -25,8 +25,8 @@ synthetic, not a human or commercial recording.
    conversion, fades, region gain changes, or tempo-follow. Place sample 0 at a
    known project sample. Verify the waveform is not trimmed. Keep a copy of
    the untouched input manifest.
-2. Use one stereo audio track, stereo output and a single **native macOS reference host native
-   Chorus** instance with **D-Mode Off**; choose its stereo-to-stereo form for
+2. Use one stereo audio track, stereo output and a single **native Chorus**
+   instance in the macOS reference host with **D-Mode Off**; choose its stereo-to-stereo form for
    the main tests. No other channel, bus, master, EQ, limiter, spatial or
    dynamics effects; no sends, automation, metronome or gain compensation.
    Use unity track/bus/master gain and document pan/balance and pan law. Do not

@@ -145,7 +145,7 @@ was serialized by the plugin as the float `0.4999999701976776` Hz; displayed
 −67.23 dB residual versus an independent model using mathematical 0.5 Hz, but
 −144.24 dB versus the same guarded model using the physical Rate read directly
 from its serialized host state. This is a deterministic parameter-resolution
-control, not a fitted phase, timing or gain adjustment. external reference-reference
+control, not a fitted phase, timing or gain adjustment. External reference
 residuals and the raw zero-origin results remain separate. These numbers are
 preliminary, from the earlier arithmetic-order build; the final-source hosted
 capture and all platform pre-install gates must still be rerun.

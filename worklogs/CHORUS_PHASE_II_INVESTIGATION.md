@@ -1,4 +1,4 @@
-# Chorus Phase II — external reference reference, modulation and bass
+# Chorus Phase II — external reference, modulation and bass
 
 **Status:** research and nonshipping audition only; no production change selected.
 **Date:** 2026-12-02 UTC. **Owner recording parameter manifest:** confirmed in
@@ -87,7 +87,7 @@ trials, not a statistical preference population or proof of fusion. It is
 separate from the owner's unquantified DAW comparison. The owner has listened
 to 8/9; **final Level 5 acceptance for a Phase II solution remains Pending**.
 
-## external reference PCM and model [Verified for the supplied files]
+## External reference PCM and model [Verified for the supplied files]
 
 The retained [Rec_B.zip](chorus-phase-ii/Rec_B.zip) SHA-256 is
 `912837eacf0ea011a58bd8b2a985d2221c7e81cbbe8db9a46d32e906553f06b6`.
@@ -329,7 +329,7 @@ dynamic model and a fixed4/max2 model both happen to have centre 4 ms and
 excursion 1 ms; their Depth trajectories differ elsewhere. These models use a
 true zero excursion at Depth 0, unlike the current ±1 ms residual. The
 Reference-inspired min 2.313/max 11.338/180° triangle has 50% Depth 2.313–13.651
-ms; it is a mathematical probe, not a external reference clone.
+ms; it is a mathematical probe, not an external reference clone.
 
 For modulation rate constraints, a smooth `D/(1+(2πfD/.035)^4)^(1/4)`
 experiment caps the nominal sinusoidal LFO slope near 0.035. At 5 Hz, maximum

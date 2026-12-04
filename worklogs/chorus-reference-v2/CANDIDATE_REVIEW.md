@@ -64,7 +64,7 @@ the external reference transition has not been measured. A true zero Rate is out
 existing public range and is an offline reference case only. At settled Amount, Chorus
 uses `(1 − A)*input + A*wet`; global Mix and its dry reconstruction remain
 separate. The owner's sample-rate formula is tested at 44.1/48/96 kHz; its
-behavior at 192 kHz is a candidate extrapolation, not a external reference measurement.
+behavior at 192 kHz is a candidate extrapolation, not an external reference measurement.
 
 For `B = floor(100 * Fs / 44100) + 2` and
 `R = 1000 * Fs / 44100 * I`, use double-precision normalized phase `p`,

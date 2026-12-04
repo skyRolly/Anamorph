@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline external reference reference hypotheses; no Apple code or real-time plugin.
+"""Offline reference hypotheses; no Apple code or real-time plugin.
 
 V1 is the 44.1 kHz-only dense-capture model. V2 adds the *hypothesized* three-
 rate base/range scaling, whose truth must be verified with new recordings.

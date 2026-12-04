@@ -2,10 +2,10 @@
 
 ## Owner-attested audio decision — 2026-12-04
 
-The owner reports extensive actual-plugin testing in native macOS reference host, satisfaction with
+The owner reports extensive actual-plugin testing in the native macOS reference host, satisfaction with
 LRV2-G50's musical behavior, and complete polarity-inverted cancellation against
-the native external reference Chorus in multiple tested configurations. This is **PASS —
-owner-attested** for native native macOS reference host audio quality and the audio component of
+the external reference Chorus in multiple tested configurations. This is **PASS —
+owner-attested** for native macOS reference host audio quality and the audio component of
 Level 5 for the unchanged experimental DSP. No individual settings, residual
 levels, external reference/macOS versions, plugin formats, oversampling factors, automation
 cases or binary hashes were supplied with that attestation. It does not assert

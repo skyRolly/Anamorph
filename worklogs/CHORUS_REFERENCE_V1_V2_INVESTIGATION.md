@@ -1,4 +1,4 @@
-# external reference Chorus V1/V2 — dense and cross-rate system identification
+# External reference Chorus V1/V2 — dense and cross-rate system identification
 
 **Status:** offline research and a Proposed human-review packet only. No new
 plugin code, build, production change, compatibility exception, merge, release
