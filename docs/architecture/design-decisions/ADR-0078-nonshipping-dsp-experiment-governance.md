@@ -2,7 +2,7 @@
 
 **Status:** Accepted — owner-reviewed nonshipping research scope only; no production approval
 **Date:** 2026-12-02 UTC
-**Related:** [Proposed ADR-0077](ADR-0077-chorus-temporal-fusion-voicing.md),
+**Related:** [ADR-0077](ADR-0077-chorus-temporal-fusion-voicing.md),
 [Accepted ADR-0003](ADR-0003-oversampling-strategy.md),
 [owner-review evidence](../../../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md),
 [exact proposed policy text](../../../worklogs/chorus-phase-iv/PROPOSED_POLICY_TEXT.md)
@@ -14,7 +14,8 @@ existing 8/9 ms candidates and Phase III proxies. The intended experiments can
 change recalled Chorus sound, the meaning and automation of Depth, internal DSP
 nodes, and potentially placement of a linear filter in the oversampled Chorus
 region. They are not supported product updates and cannot establish production
-compatibility. ADR-0077 remains Proposed.
+compatibility. At this research decision ADR-0077 remained Proposed; its later
+production-voicing disposition is recorded by ADR-0080.
 
 At proposal time the [Compatibility Policy](../../policies/COMPATIBILITY_POLICY.md#the-contract)
 requires prior shipped sessions to reload with the same sound and prohibits

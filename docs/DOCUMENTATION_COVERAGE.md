@@ -20,10 +20,11 @@ DSP algorithm and graph references, test selector description and KI-038 now
 distinguish LRV2-G50 from the historical fixed-8-ms candidate and the still-open
 production-baseline issue. The
 earlier dated research entries below preserve their historical decision states.
-CI_CD and TESTING now explicitly distinguish the research branch's marked
-bundles and quarantined installers from the intended production artifact
-contract. ADR-0080 records the separate, unmeasured final-head parked-instance
-deadline margin and a proposed native measurement matrix.
+CI_CD and TESTING describe the restored production artifact contract and the
+parked-Chorus equivalence and mutation gates. DSP Algorithms, Signal Flow and
+the graph reference describe the approved bounded Chorus placement. ADR-0080
+retains the separate, unmeasured final-head native parked-instance deadline
+margin and a proposed native measurement matrix.
 
 [Chorus reference V1/V2 system identification](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
 and its `worklogs/chorus-reference-v2/` evidence are classified as developer
@@ -3215,7 +3216,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3944` and `.github/workflows/build.yml:4029`, this round being
+`.github/workflows/build.yml:3907` and `.github/workflows/build.yml:3992`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -18436,7 +18437,7 @@ in the stripped text, which is consumed at exactly one place, the regex inside `
 
 **Documentation drift found by the sweep, and corrected:** `docs/procedures/TESTING.md`'s
 `source-lint` row listed the portability, realtime and citation checkers as that job's local
-equivalent and omitted the dispatch lint, which `.github/workflows/build.yml:576-581` has run in
+equivalent and omitted the dispatch lint, which `.github/workflows/build.yml:579-584` has run in
 that job since round 27.
 
 ## 55th pass — 2026-09-17, round 35 (two review findings: a recursive notification's endpoint, and the timer door's lock order)
@@ -20004,3 +20005,11 @@ owner-attested native audio acceptance from the unapproved production
 compatibility strategy and retains original source and CI identities. No
 production DSP, serialization, policy or release behavior changes in this
 research-evidence tree.
+
+## Chorus parked-path production preparation — 2026-12-04
+
+The [parked-path worklog](../worklogs/chorus-production-parked/README.md)
+and its raw timing/summary files are developer evidence. The Repository Map,
+Source of Truth and README classify and index them. The record supplies
+same-toolchain state/output witnesses, mutation controls and compiled timing;
+it does not claim host performance, PDC, GUI or production release acceptance.

@@ -94,6 +94,7 @@ Anamorph/
 │                           chorus-phase-iv/ — updated single-state design and historical review evidence.
 │                           chorus-temporal-fusion/ — literature, replay probes and retained measurements.
 │                           chorus-centre-candidates/ — nonshipping hosted comparison and replay data.
+│                           chorus-production-parked/ — parked-path equivalence and raw timing evidence.
 │                           engineering-review/nr026-juce905.json — supporting NR-026
 │                           measurements and provenance, not an architecture decision.
 │                           engineering-review/nr026-repro/ — nonshipping probe sources,
@@ -443,3 +444,5 @@ The [0.10.2 second DSP audit archive](../worklogs/dsp-numerical-audit-0102/READM
 indexes the preserved Phase I–IV reports, measurement tables, source scripts,
 external reference models and experimental execution evidence. Research evidence
 is distinct from production behavior and its required architecture decision.
+The [parked-path evidence](../worklogs/chorus-production-parked/README.md)
+records the current implementation comparison and compiled timing limitations.

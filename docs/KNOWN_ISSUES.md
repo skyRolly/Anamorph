@@ -4,9 +4,10 @@
 In the 14 ms production baseline at neutral Mix=100%, the centre and linear Amount blend leave distinct direct
 and delayed arrivals, especially around 50%. The topology is present in the
 earliest implementation. Source and waveform evidence are Verified. The
-owner has since selected LRV2-G50 and attested its audio quality in the native
-macOS DAW. Production compatibility and integration remain unresolved, so
-this production-baseline issue remains open until adoption. [Investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [Selection](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
+owner has since selected LRV2-G50, attested its native DAW audio quality and
+approved the bounded production compatibility decision in ADR-0080. Final
+validation and owner-only integration remain open, so this production-baseline
+issue remains open until adoption. [Investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [Selection](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
 
 **KI-039 — Legacy Chorus LFO period is sensitive to float rounding at high working rates.**
 In the investigated 14/8 ms reference, at the 1.536 MHz working-rate equivalent
@@ -253,7 +254,7 @@ consequences, both still open:
   *System Settings → Privacy & Security → Open Anyway*.
 
 Notarization (RH-PR-3) closes both.
-- **Evidence [Verified]:** .github/workflows/build.yml:2611-2613 (`codesign --force --deep --sign -`,
+- **Evidence [Verified]:** .github/workflows/build.yml:2589-2591 (`codesign --force --deep --sign -`,
   no notarization); packaging/macos/INSTALL.txt:4-10 (ad-hoc, not notarized), :34-41 (the
   Gatekeeper approval for the .pkg), :61-65 (the zip-route `xattr` step).
   See `docs/procedures/PACKAGING.md`.

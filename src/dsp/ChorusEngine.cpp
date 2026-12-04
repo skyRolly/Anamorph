@@ -154,13 +154,18 @@ void ChorusEngine::processConventionalChorus (float* left, float* right, int num
         const float nowR = readCubic (bufR, writeR, 0, chorusBase + chorusControl.readR);
 
         tick (chorusControl); // the authoritative timeline advances exactly once
-        auto forecast = chorusControl;
-        for (int j = 1; j < chorusFactor; ++j)
-            tick (forecast); // bounded local prediction; never commits state
-        const float nextL = readCubic (bufL, writeL, chorusFactor, chorusBase + forecast.readL);
-        const float nextR = readCubic (bufR, writeR, chorusFactor, chorusBase + forecast.readR);
-        const float wetL = 0.125f * chorusWetL[(size_t) chorusWetIndex] + 0.75f * nowL + 0.125f * nextL;
-        const float wetR = 0.125f * chorusWetR[(size_t) chorusWetIndex] + 0.75f * nowR + 0.125f * nextR;
+        float wetL = 0.0f, wetR = 0.0f;
+        if (! parked)
+        {
+            auto forecast = chorusControl;
+            for (int j = 1; j < chorusFactor; ++j)
+                tick (forecast); // bounded local prediction; never commits state
+            const float nextL = readCubic (bufL, writeL, chorusFactor, chorusBase + forecast.readL);
+            const float nextR = readCubic (bufR, writeR, chorusFactor, chorusBase + forecast.readR);
+            wetL = 0.125f * chorusWetL[(size_t) chorusWetIndex] + 0.75f * nowL + 0.125f * nextL;
+            wetR = 0.125f * chorusWetR[(size_t) chorusWetIndex] + 0.75f * nowR + 0.125f * nextR;
+        }
+        // Current wet samples remain warm for the first non-parked block.
         chorusWetL[(size_t) chorusWetIndex] = nowL;
         chorusWetR[(size_t) chorusWetIndex] = nowR;
         if (++chorusWetIndex >= chorusFactor) chorusWetIndex = 0;

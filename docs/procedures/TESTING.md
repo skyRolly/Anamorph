@@ -1,13 +1,14 @@
 # TESTING.md
 
-The current LRV2-G50 research workflow conditionally uploads marked loose
-plugin bundles, retains separately gated `Anamorph-*-debug` artifacts, and
-builds/validates but does not upload Windows or macOS installers. Its artifact
-names do not satisfy the production release workflow. The intended production
-contract and the pending restoration are distinguished in
-[CI/CD](CI_CD.md#lrv2-g50-research-branch-artifact-containment) and
-[ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md);
-none of the production validation gates is waived.
+The owner-approved production workflow restores the normal platform and
+installer artifact contract; its exact-head packaging and native checks remain
+required. The parked-Chorus comparison, including six behavioral mutations and
+an instrumented unused-work control, runs in `source-lint` via
+`python3 scripts/verify-chorus-parked.py`. It compares every rendered sample
+and field-by-field persistent-state snapshots with immutable source
+`df4bcb869ae0e920fdd64f1628eb794e7634b74a`. See
+[CI/CD](CI_CD.md#chorus-production-preparation) and
+[ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md).
 
 [Chorus reference V1/V2](../../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md) adds standalone
 offline capture, negative-control, causal-filter and source-time probes. They

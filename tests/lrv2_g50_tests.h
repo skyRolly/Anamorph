@@ -20,6 +20,31 @@ struct ChorusResearchTestAccess
     static double q (const ChorusEngine& c, int ch) { return ch ? c.chorusControl.readR : c.chorusControl.readL; }
     static double base (const ChorusEngine& c) { return c.chorusBase; }
     static int size (const ChorusEngine& c) { return c.bufMask + 1; }
+    template <typename T> static bool bitsEqual (const T& a, const T& b)
+    {
+        return std::memcmp (&a, &b, sizeof a) == 0;
+    }
+    static bool sameWarmHistory (const ChorusEngine& a, const ChorusEngine& b)
+    {
+        return a.bufL.size() == b.bufL.size() && a.bufR.size() == b.bufR.size()
+            && std::memcmp (a.bufL.data(), b.bufL.data(), a.bufL.size() * sizeof (float)) == 0
+            && std::memcmp (a.bufR.data(), b.bufR.data(), a.bufR.size() * sizeof (float)) == 0
+            && a.bufMask == b.bufMask && a.writeL == b.writeL && a.writeR == b.writeR
+            && bitsEqual (a.phase, b.phase) && bitsEqual (a.currentDepth, b.currentDepth)
+            && a.snapDepthPending == b.snapDepthPending && a.voice == b.voice
+            && bitsEqual (a.rateHz, b.rateHz) && bitsEqual (a.depth, b.depth)
+            && bitsEqual (a.chorusControl.phase, b.chorusControl.phase)
+            && bitsEqual (a.chorusControl.stateL, b.chorusControl.stateL)
+            && bitsEqual (a.chorusControl.stateR, b.chorusControl.stateR)
+            && bitsEqual (a.chorusControl.readL, b.chorusControl.readL)
+            && bitsEqual (a.chorusControl.readR, b.chorusControl.readR)
+            && std::memcmp (a.chorusWetL.data(), b.chorusWetL.data(), a.chorusWetL.size() * sizeof (float)) == 0
+            && std::memcmp (a.chorusWetR.data(), b.chorusWetR.data(), a.chorusWetR.size() * sizeof (float)) == 0
+            && a.chorusWetIndex == b.chorusWetIndex && a.chorusFactor == b.chorusFactor
+            && bitsEqual (a.chorusHostRate, b.chorusHostRate)
+            && bitsEqual (a.chorusBase, b.chorusBase) && bitsEqual (a.chorusExtent, b.chorusExtent)
+            && bitsEqual (a.chorusAlpha, b.chorusAlpha) && bitsEqual (a.chorusPole, b.chorusPole);
+    }
 };
 }
 
@@ -143,6 +168,61 @@ inline void test()
         else warmExact = warmExact && sameFloat (al, bl) && sameFloat (ar, br);
     }
     check (parkedExact && warmExact, "LRV2-G50 Amount-zero is exact and re-engagement retains warm history");
+
+    // An always-wet twin is an independent warm-history oracle: both receive
+    // identical input and control changes, but only the zero-Amount engine can
+    // enter the parked branch. Compare the entire retained history before a
+    // snapped re-engagement, then compare the actual subsequent output bits.
+    bool historiesEqual = true, resumedEqual = true, zeroExact = true;
+    for (const double fs : { 44100.0, 48000.0, 88200.0, 96000.0, 176400.0, 192000.0 })
+        for (const int factor : { 1, 2, 4, 8 })
+        {
+            anamorph::ChorusEngine parkedEngine, wetEngine;
+            parkedEngine.prepare (fs * 8); wetEngine.prepare (fs * 8);
+            parkedEngine.setWorkingRate (fs * factor, fs); wetEngine.setWorkingRate (fs * factor, fs);
+            parkedEngine.setAmount (0.0f); wetEngine.setAmount (1.0f);
+            parkedEngine.snapToTargets(); wetEngine.snapToTargets();
+            constexpr std::array<int, 9> sizes { 1, 7, 31, 64, 127, 256, 512, 1024, 2048 };
+            std::array<float, 2048> al {}, ar {}, bl {}, br {}, sourceL {}, sourceR {};
+            for (int block = 0; block < 42; ++block)
+            {
+                const float rate = block % 4 < 2 ? 0.05f : 5.0f;
+                const float depth = (float) (block % 5) * 0.25f;
+                parkedEngine.setRate (rate); wetEngine.setRate (rate);
+                parkedEngine.setDepth (depth); wetEngine.setDepth (depth);
+                const int count = sizes[(size_t) block % sizes.size()];
+                for (int n = 0; n < count; ++n)
+                {
+                    sourceL[(size_t) n] = al[(size_t) n] = bl[(size_t) n] = 0.17f * std::sin ((float) (block * 512 + n) * 0.11f);
+                    sourceR[(size_t) n] = ar[(size_t) n] = br[(size_t) n] = 0.13f * std::cos ((float) (block * 512 + n) * 0.07f);
+                }
+                parkedEngine.processBlock (al.data(), ar.data(), count);
+                wetEngine.processBlock (bl.data(), br.data(), count);
+                for (int n = 0; n < count; ++n)
+                    zeroExact = zeroExact && sameFloat (al[(size_t) n], sourceL[(size_t) n])
+                                          && sameFloat (ar[(size_t) n], sourceR[(size_t) n]);
+            }
+            historiesEqual = historiesEqual && anamorph::ChorusResearchTestAccess::sameWarmHistory (parkedEngine, wetEngine);
+            parkedEngine.setAmount (0.75f); wetEngine.setAmount (0.75f);
+            parkedEngine.snapToTargets(); wetEngine.snapToTargets();
+            for (int block = 0; block < 8; ++block)
+            {
+                const int count = sizes[(size_t) block % sizes.size()];
+                for (int n = 0; n < count; ++n)
+                {
+                    al[(size_t) n] = bl[(size_t) n] = 0.1f * std::sin ((float) (block * 512 + n) * 0.09f);
+                    ar[(size_t) n] = br[(size_t) n] = 0.1f * std::cos ((float) (block * 512 + n) * 0.13f);
+                }
+                parkedEngine.processBlock (al.data(), ar.data(), count);
+                wetEngine.processBlock (bl.data(), br.data(), count);
+                for (int n = 0; n < count; ++n)
+                    resumedEqual = resumedEqual && sameFloat (al[(size_t) n], bl[(size_t) n])
+                                                && sameFloat (ar[(size_t) n], br[(size_t) n]);
+            }
+            historiesEqual = historiesEqual && anamorph::ChorusResearchTestAccess::sameWarmHistory (parkedEngine, wetEngine);
+        }
+    check (zeroExact && historiesEqual, "parked Chorus preserves exact input and full warm state across rates and OS");
+    check (resumedEqual, "parked Chorus re-engagement matches the continuously warm twin bit for bit");
 
     anamorph::ChorusEngine dirty, clean;
     auto arm = [] (anamorph::ChorusEngine& c)

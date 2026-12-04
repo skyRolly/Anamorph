@@ -1,5 +1,9 @@
 # PACKAGING.md
 
+The owner-approved Chorus integration restores the standard artifact contract
+described below. Exact-head platform packaging and receipt checks remain
+required; restoring CI uploads does not authorize a release or installation.
+
 ## macOS component identity validation
 
 `packaging/macos/build-pkg.sh` runs the identity self-test before inspecting the real

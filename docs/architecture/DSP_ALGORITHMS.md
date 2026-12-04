@@ -61,16 +61,19 @@ under another algorithm (Test 74 (5), State test 138 (H)).
 
 ## ChorusEngine — `src/dsp/ChorusEngine.{h,cpp}`
 
-**Conventional Chorus, LRV2-G50 research branch:** independent channel delay
+**Conventional Chorus, owner-approved LRV2-G50 candidate:** independent channel delay
 lines use complementary triangle targets, double phase and a one-pole reference
 state. A separate read state limits delay movement to ±0.5 working samples per
 working sample. OS-Off base and range are `floor(100*Fs/44100)+2` and
 `1000*Fs/44100*Depth` samples respectively; cubic Lagrange reads feed a
 centered `[0.125, 0.75, 0.125]` wet operation. The current wet blend is the
 linear `in*(1−wet) + tap*wet`. The bounded future term reads already available
-history using a local control forecast. The owner selected this sound; it is
-not yet approved for production compatibility or integration.
-[Research ADR-0079](design-decisions/ADR-0079-reference-inspired-chorus-research.md) · [Production proposal](design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+history using a local control forecast. At the existing Amount-zero fixpoint,
+the current wet samples, delay lines and live control continue to advance for
+warm re-engagement; unused future reads, forecast ticks and FIR sums are skipped.
+The owner approved the sound and bounded production architecture; final
+validation and owner-only merge remain open.
+[Research ADR-0079](design-decisions/ADR-0079-reference-inspired-chorus-research.md) · [Production ADR-0080](design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 
 **Dimensional:** the original sine/cosine quadrature recurrence and linear
 fractional-delay reads remain in this path. Two anti-phase taps per channel

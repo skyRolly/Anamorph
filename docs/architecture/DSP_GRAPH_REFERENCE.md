@@ -6,11 +6,12 @@ node may only be moved if **Can Reorder? = Yes** and the move preserves every in
 
 Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1397-2416 (`process`).
 
-The selected nonshipping LRV2-G50 Chorus remains in the same engine node and
-oversampling region, but adds the reviewed internal centered wet operation.
-Its placement deviation is research-only under [ADR-0079](design-decisions/ADR-0079-reference-inspired-chorus-research.md);
-production placement and compatibility remain proposed in
+The selected LRV2-G50 Chorus remains in the same engine node and oversampling
+region, with its internal centered wet operation. [ADR-0079](design-decisions/ADR-0079-reference-inspired-chorus-research.md)
+records the historical research authorization; the owner separately approved
+the bounded production placement and compatibility decision in
 [ADR-0080](design-decisions/ADR-0080-chorus-production-compatibility-proposal.md).
+The production branch remains unmerged and requires final validation.
 The branch-specific signal is recorded in
 [DSP Algorithms](DSP_ALGORITHMS.md#chorusengine--srcdspchorusenginehcpp).
 

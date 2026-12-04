@@ -31,8 +31,8 @@ including in entries written before 0.9.9 gave it that name.
   Chorus character. Existing sessions and presets retain their stored parameter
   values but use the new Chorus sound; there is no old-sound migration. Plugin
   identity, public parameter IDs and reported latency remain unchanged.
-  Evidence: PR #256; ADR-0080 (production review pending); owner-attested
-  native DAW audio validation. [Verified]
+  Evidence: PR #256; owner-reviewed ADR-0080; owner-attested native DAW audio
+  validation. Final engineering and release checks remain separate. [Verified]
 
 ### Fixed
 

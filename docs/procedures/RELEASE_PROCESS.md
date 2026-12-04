@@ -3,6 +3,10 @@
 Step-by-step release procedure. Binding preconditions are in `docs/policies/RELEASE_POLICY.md`;
 the hard compatibility gate is `RELEASE_COMPATIBILITY_CHECKLIST.md`.
 
+The Chorus integration restores the ordinary build-artifact inputs to this
+procedure, but does not authorize a release, tag, version bump or publication.
+Final-source packaging, compatibility and manual gates still apply.
+
 ## Pre-release checklist
 
 **0.10.1 draft:** the annotated `0.10.1` tag and unpublished draft were created from

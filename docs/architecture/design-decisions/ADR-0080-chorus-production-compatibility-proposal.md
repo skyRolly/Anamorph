@@ -31,6 +31,11 @@ performance, GUI, PDC, automation or platform gates. Agent-executed merging,
 auto-merge, release publication and tagging are prohibited; final merge belongs
 to the owner.
 
+The separately approved Amount-zero optimization and its output/state controls,
+mutation witnesses and compiled timing are recorded in the
+[parked-path worklog](../../../worklogs/chorus-production-parked/README.md).
+Those results do not satisfy the named-host performance or other manual gates.
+
 ## Context
 
 The owner selected LRV2-G50 after extensive actual-plugin testing in the native macOS DAW,

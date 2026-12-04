@@ -1,0 +1,80 @@
+# Conventional Chorus parked-path optimization evidence
+
+**Classification:** developer implementation and measurement evidence; not an
+architecture decision, host performance acceptance, or merge authorization.
+**Date:** 2026-12-04. The owner's production architecture review and unchanged
+musical-audio attestation are recorded in ADR-0080. Native performance, PDC,
+GUI, session reload and automation acceptance remain separate.
+
+## Scope and reproducibility
+
+The approved implementation is `df4bcb869ae0e920fdd64f1628eb794e7634b74a`.
+The changed source has SHA-256
+`af69385f3e73c605960e0ceee841141481159541332b51e0ca400150d87cae9c`
+(`src/dsp/ChorusEngine.cpp`); its header has SHA-256
+`f32c5036641f8ca0cc7081cf16625cb3de046a7cce006f20fa43dd07b27bbe9d`.
+The only new skipped work is local forecast construction and ticks, forecast
+cubic reads, and FIR arithmetic when the existing Amount-zero fixpoint parks
+an entire segment. Live state, current reads, input and wet histories, shared
+Dimensional trajectories and active-path arithmetic remain in place.
+
+Run `python3 scripts/verify-chorus-parked.py` from the repository root with the
+immutable approved commit available in Git. On GCC 14.2, its 12 sample rates
+(8–384 kHz) by four OS factors produced **328,805,664 identical bytes** of
+output and field-by-field persistent-state snapshots, SHA-256
+`644fb56cb004a57635df9f36361472f8eeaca6e6e29319e390ae98f1d906880a`.
+The varying 1–4096-sample blocks cover fresh and settled zero, extended parked
+histories, Rate/Depth changes, wet re-engagement, true nonzero-to-zero smoothing,
+snaps, reset, voice and working-rate changes, and nonfinite inputs/controls.
+The witness compares the module directly; it is not by itself a native-host
+PDC or whole-plugin proof. Its six intentionally broken variants must differ:
+frozen live control, cold wet history, cold delay history, frozen shared depth,
+early wet parking, and missing active forecast. An instrumented work witness
+also rejects the original unoptimized control and verifies that parked samples
+keep two current cubic reads and one authoritative control tick. It verifies
+that active and gliding samples retain the forecast work.
+
+The unchanged earlier 112-scenario `tests/chorus_refactor_witness.cpp` was also
+compiled against `37db01bdde63794af003ee5215f3393c24cf59bd` and the optimized
+source, yielding identical output SHA-256
+`4720906997e6705bef4554784b37d463dce22df13f9d82e08524c962077ba56d`.
+That witness covers Chorus and all four Dimensional modes, not all host paths.
+The local full DSP suite passed 5,788 checks, and the isolated full State suite
+passed 16,559 checks; these do not replace exact-head platform CI.
+
+## Counterbalanced compiled DSP timing
+
+Run `python3 scripts/benchmark-chorus-parked.py --output <new-empty-directory> --rounds 6 --iterations 256`.
+The code builds the same leaf harness against historical REF8
+`4f1b15cd683561e8a76e58191abe8a46c080441e`, the approved source, and the
+optimized source. Six rounds use all order permutations and deterministically
+shuffle the 48 configurations in each round. The attached compressed CSV retains
+all 221,184 chronological observations. The summary retains median, P95, P99
+and maximum for every combination of 48/192 kHz, OS Off/8x respectively,
+64/128-sample host blocks, 1/2/4/8 serial instances and Amount 0/50/100%.
+Metadata records compiler, flags, CPU, affinity, environment, source hashes,
+seed and execution order. Validate the files with `sha256sum -c SHA256SUMS.txt`
+from this directory.
+
+One representative configuration (192 kHz, 8x, 128-sample blocks, eight
+serial instances, Amount zero), in microseconds per measured block:
+
+| Implementation | Median | P95 | P99 | Maximum |
+|---|---:|---:|---:|---:|
+| REF8 | 39.39 | 62.43 | 126.31 | 393.53 |
+| Approved unoptimized | 522.14 | 916.50 | 3512.11 | 10647.13 |
+| Optimized | 172.64 | 278.32 | 1134.49 | 3631.76 |
+
+The optimized median is approximately 67% below the approved unoptimized
+median, but is still approximately 4.4 times REF8 in this one case. At 48 kHz,
+OS Off, 128 samples, one instance and Amount zero, medians were 0.65, 4.86 and
+2.72 microseconds respectively. Active-path stress-case medians remain roughly
+545–554 microseconds; the optimization does not claim to improve them.
+
+Measurements use a shared Linux Xeon Platinum 8573C and GCC 14.2; scheduling
+outliers are visible. This is serial offline wall-clock timing of ChorusEngine,
+excluding wrapper, oversampling filters and native host. It is **not** a native
+DAW callback, proof of a deadline miss or proof of deadline safety. The named-
+host final-binary performance requirement in ADR-0080 remains pending. The
+±0.5 read guard can still induce substantial pitch movement during abrupt
+control changes; a positive source-time bound does not establish transparency.

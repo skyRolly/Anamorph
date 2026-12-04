@@ -16,6 +16,10 @@ Agent-executed or automatic merging is prohibited even after gates pass; the
 owner retains final merge. No release is authorized.
 [Execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md) · [V1/V2 investigation](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
 
+The [parked-path record](../worklogs/chorus-production-parked/README.md)
+retains the unchanged-state/output comparison, mutation witnesses and compiled
+timings. Full native-host performance and exact-head CI remain separate gates.
+
 **Prior reference-processor direction:** SIDE8-200 and SIDE4-200 were rejected;
 #254 and #255 remain closed unmerged. The [original evidence](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
 is preserved, including the superseded earlier review state. Installer
@@ -27,8 +31,9 @@ The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md)
 retains the single-Side-state amendment and mandatory pre-install gates.
 The [experimental execution record](../worklogs/CHORUS_OWNER_EXPERIMENTS.md)
 tracks candidate commits, safety gates and the historical private-build blocker;
-the owner later approved a bounded public research hosting route. Production
-compatibility, Architecture Review, merge and release remain pending.
+the owner later approved a bounded public research hosting route. At that
+research checkpoint production approval, merge and release were still pending;
+the later production Architecture Review is recorded separately in ADR-0080.
 
 **Historical conventional Chorus audition:** The fixed 8 ms and 9 ms candidates
 share a source baseline. Both and SHORT4 are superseded for selection; production
@@ -44,7 +49,7 @@ review with those inputs stable; the editor-key fix is independent. Main
 `cd665d1c` already includes the JUCE 9.0.6 upgrade via PR #250, so the older
 9.0.6 candidate line below is historical, not current-version evidence.
 
-**JUCE 9.0.6 candidate:** [proposed ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+**JUCE 9.0.6 governance discrepancy:** Main already pins 9.0.6, while [ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) remains Proposed pending its own human Architecture Review and native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5; resolve this independently of the Chorus PR.
 
 **0.10.1 unpublished draft — 2026-11-07 UTC:** annotated tag `0.10.1` points to
 `8a0bdbc0e1beb48988fe73e0aca193c2d8d1d18c`; [Release 437502618](https://github.com/skyRolly/Anamorph/releases/tag/untagged-83cae18fbcf2649340f4)

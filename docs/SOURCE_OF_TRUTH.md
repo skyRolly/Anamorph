@@ -230,7 +230,9 @@ Native fixtures are in `scripts/fixtures/macos-receipts`;
 The [JUCE 9.0.5 investigation](../worklogs/JUCE905_UPGRADE_REVIEW.md) and
 `worklogs/juce905-review/` ledgers are supporting evidence for **Accepted ADR-0071**.
 The owner approved this ADR on 2026-11-04 (“approve ADR / dont merge PR”).
-Main pins 9.0.5 after PR #213; native/Level-5 acceptance is owner-attested, distinct from source-bound automated evidence.
+PR #213 pinned 9.0.5, whose native/Level-5 acceptance is owner-attested.
+Current main pins 9.0.6; ADR-0076 remains Proposed pending its own human
+Architecture Review. The 9.0.5 attestation does not approve the newer pin.
 
 The [post-B2 integration record](../worklogs/engineering-review/post-b2-integration.json) is supporting execution data for main `2b256e90`: compiler/source/binary identities, path witnesses and raw component outcomes. The owner's separate #222 authorization supplies merge authority; measurement does not. At that checkpoint #220 had merged only into the #219 parent, not main; the roadmap's opening register records subsequent integration.
 
@@ -256,8 +258,9 @@ The [Chorus temporal fusion investigation](../worklogs/CHORUS_TEMPORAL_FUSION_IN
 and its [replay evidence](../worklogs/chorus-temporal-fusion/README.md) and
 [literature register](../worklogs/chorus-temporal-fusion/LITERATURE.md) are developer
 worklog records. [ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
-is Proposed and covers the owner-authorized nonshipping auditions. Use the
-measured branch results for the scope of implementation and validation evidence.
+records the owner-authorized nonshipping auditions and is superseded for
+production voicing by owner-Accepted ADR-0080. Use the measured branch results
+only for their stated implementation and validation scope.
 
 [ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
 is Accepted for the owner's named nonshipping Chorus experiments in the
@@ -276,5 +279,11 @@ The [N2-04 conditioned-history record](../worklogs/N2_04_CONDITIONED_HISTORY_0.1
 
 The [Chorus selection and split record](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
 and its linked Phase I–IV, external reference and execution materials are developer
-research evidence. The owner's audio attestation and algorithm selection do not
-change production compatibility, architecture-review or release requirements.
+research evidence. The owner's audio attestation alone does not change production
+compatibility, architecture-review or release requirements. The later, explicit
+production Architecture Review is recorded in Accepted ADR-0080; implementation
+validation and the release checklist remain separate.
+
+The [parked-path record](../worklogs/chorus-production-parked/README.md) and
+its checksummed raw timing files are developer evidence, not native performance
+acceptance or a policy decision. ADR-0080 owns the production architecture.
