@@ -14,7 +14,7 @@
 #           mode       : deterministic (default) | randomise
 #           format     : vst3 (default) | au   -- `au` is macOS-only. The AU is
 #                        the only format that exists on exactly one platform, and
-#                        it is the ONLY format Logic and GarageBand load, so
+#                        it is the ONLY format the native macOS AU host and GarageBand load, so
 #                        validating the VST3 alone left the format most of this
 #                        product's macOS users actually run entirely ungated. On
 #                        a non-Darwin host `au` is an ERROR rather than a silent

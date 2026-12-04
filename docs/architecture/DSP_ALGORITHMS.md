@@ -70,7 +70,7 @@ centered `[0.125, 0.75, 0.125]` wet operation. The current wet blend is the
 linear `in*(1−wet) + tap*wet`. The bounded future term reads already available
 history using a local control forecast. The owner selected this sound; it is
 not yet approved for production compatibility or integration.
-[Research ADR-0079](design-decisions/ADR-0079-logic-inspired-chorus-research.md) · [Production proposal](design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+[Research ADR-0079](design-decisions/ADR-0079-reference-inspired-chorus-research.md) · [Production proposal](design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 
 **Dimensional:** the original sine/cosine quadrature recurrence and linear
 fractional-delay reads remain in this path. Two anti-phase taps per channel

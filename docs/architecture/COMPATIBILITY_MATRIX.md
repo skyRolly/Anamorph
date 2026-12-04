@@ -1,5 +1,10 @@
 # COMPATIBILITY_MATRIX.md
 
+**Owner-attested candidate audio:** The owner reports extensive native macOS
+DAW testing and accepts the LRV2-G50 Chorus sound. The individual host version,
+plugin format, settings and artifact identity were not supplied. The broader
+historical host/format matrix below remains scoped to its recorded evidence.
+
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 **JUCE 9.0.5 human acceptance: PASS — owner-attested**, recorded 2026-11-04
@@ -33,7 +38,7 @@ and `procedures/LEVEL5_AUDITION.md`.
 | Format | Status | Evidence |
 |---|---|---|
 | **VST3** | **Verified** | Built on Linux/Windows/macOS; primary target; pluginval gate. CMakeLists.txt:414; build.yml all jobs |
-| **AU (Audio Unit)** | **Verified (build + conformance)** / **Unverified (host)** | Built on macOS as `.component` (universal) and, since 0.9.4, put through the same blocking pluginval gate as the VST3 (both modes ×3, against the packaged bundle, after an install into `~/Library/Audio/Plug-Ins/Components/` + `AudioComponentRegistrar` restart) — and, since the `macos-intel` job, through that same gate a second time against a thin `x86_64` build on **native Intel** hardware. Still unverified against a *real* host: pluginval loads the AU through JUCE's `AudioUnitPluginFormat`, so Logic/GarageBand loading is not tested in repo, and `auval` is not run (`docs/procedures/CI_CD.md` §"Known coverage limits"). CMakeLists.txt:415-417; .github/workflows/build.yml:2279 (the `macos` job header) |
+| **AU (Audio Unit)** | **Verified (build + conformance)** / **Unverified (host)** | Built on macOS as `.component` (universal) and, since 0.9.4, put through the same blocking pluginval gate as the VST3 (both modes ×3, against the packaged bundle, after an install into `~/Library/Audio/Plug-Ins/Components/` + `AudioComponentRegistrar` restart) — and, since the `macos-intel` job, through that same gate a second time against a thin `x86_64` build on **native Intel** hardware. Still unverified against a *real* host: pluginval loads the AU through JUCE's `AudioUnitPluginFormat`, so the native macOS AU host/GarageBand loading is not tested in repo, and `auval` is not run (`docs/procedures/CI_CD.md` §"Known coverage limits"). CMakeLists.txt:415-417; .github/workflows/build.yml:2279 (the `macos` job header) |
 | **Standalone** | **Verified** | Built on all three OSes. CMakeLists.txt:418-420 |
 | **AAX** | **Not Supported** | Out of scope: needs an Avid account + PACE/iLok signing. docs/policies/COMPATIBILITY_POLICY.md. (DSP core is wrapper-agnostic, so a future AAX wrapper is low-cost, but it is explicitly not built today.) |
 
@@ -107,7 +112,7 @@ rows above run at is `ANAMORPH_PLUGINVAL_STRICTNESS` in `.github/workflows/build
 | Host | Status | Note |
 |---|---|---|
 | REAPER | **Unverified** | Referenced for its parameter-listing behaviour (drove the 0.8.4 InternalState design) and as the suggested audition host; not a tested compatibility claim. docs/procedures/TESTING.md; src/InternalState.h:18-21 |
-| Ableton Live, Logic Pro, GarageBand, Cubase, Pro Tools, Studio One, Bitwig, etc. | **Unverified** | No evidence in repo. AU build targets Logic/GarageBand but host-load is untested here. |
+| Ableton Live, the native macOS AU host, GarageBand, Cubase, Pro Tools, Studio One, Bitwig, etc. | **Unverified** | No evidence in repo. AU build targets the native macOS AU host/GarageBand but host-load is untested here. |
 
 `TODO: populate a real-DAW host matrix from manual validation (requires a machine with audio +
 display; see TESTING.md "What cannot be verified headlessly"). Do not mark any host Verified

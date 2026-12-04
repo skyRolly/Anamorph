@@ -60,12 +60,12 @@ B) Manual installation (zip) / 手动安装(zip 包)
      * VST3  (REAPER, Ableton, Cubase, Bitwig, ...):
            sudo mkdir -p /Library/Audio/Plug-Ins/VST3 /Library/Audio/Plug-Ins/Components
            sudo cp -R "Anamorph.vst3"      /Library/Audio/Plug-Ins/VST3/
-     * AU / Audio Unit  (Logic Pro, GarageBand, and also REAPER/Ableton):
+     * AU / Audio Unit  (the native macOS AU host, GarageBand, and also REAPER/Ableton):
            sudo cp -R "Anamorph.component" /Library/Audio/Plug-Ins/Components/
      * Standalone / 独立版:
            sudo cp -R "Anamorph.app"       /Applications/
 
-     Logic Pro 和 GarageBand 只认 AU(.component),不认 VST3 —— 用 Logic 的话装 AU。
+     macOS 原生 AU 宿主与 GarageBand 使用 AU (.component)；使用这些宿主时请安装 AU。
 
   2) Remove the quarantine flag / 去掉隔离标记  (REQUIRED / 必须):
 
@@ -76,9 +76,9 @@ B) Manual installation (zip) / 手动安装(zip 包)
 --------------------------------------------------------------------
 Rescan in your DAW / 在 DAW 里重新扫描插件
 --------------------------------------------------------------------
-  * Logic Pro: it runs AU validation on launch. To check from Terminal:
+  * The native macOS AU host: it runs AU validation on launch. To check from Terminal:
         auval -v aufx Anmr RTec
-    (type=aufx, subtype=Anmr, manufacturer=RTec). "PASS" means Logic will see it.
+    (type=aufx, subtype=Anmr, manufacturer=RTec). "PASS" confirms AU validation; rescan in the host to use it.
   * REAPER: Preferences > Plug-ins > VST/AU > Re-scan.
 
 --------------------------------------------------------------------

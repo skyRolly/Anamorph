@@ -1,6 +1,6 @@
 # FUTURE_RISKS.md
 
-## RISK-020 — Unguarded Logic-reference model can reverse source-time reads
+## RISK-020 — Unguarded reference-processor model can reverse source-time reads
 
 - **Research candidate only; mathematical counterexample Verified, current
   production defect not asserted.** With initially zero one-pole states and
@@ -11,7 +11,7 @@
   trajectory and preserves the selected captured outputs, but changes abrupt
   automation in a diagnostic model. No plugin implementation, listening
   acceptance or production exception is implied. A human must review the
-  [candidate packet](../worklogs/logic-reference-v2/CANDIDATE_REVIEW.md)
+  [candidate packet](../worklogs/chorus-reference-v2/CANDIDATE_REVIEW.md)
   and its automation, reset, OS and numerical gates before implementation.
 
 ## RISK-019 — Research workflow reruns can recreate product-looking installers
@@ -28,7 +28,7 @@
   Existing Side candidates are owner-rejected and unsuitable for installation.
   Correct labeling and containment before any future packaging rerun; no
   recurrence fix or production impact is asserted here. See the [audit and
-  artifact fingerprints](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md#owner-decision-and-containment).
+  artifact fingerprints](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md#owner-decision-and-containment).
 
 ## RISK-018 — ScopeBuffer reusable plain payload can race with GUI reads
 

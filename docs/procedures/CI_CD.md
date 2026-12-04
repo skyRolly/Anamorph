@@ -1106,9 +1106,9 @@ at 60 minutes, and nothing in the lane was weakened or skipped to fit it.
    `tests` + `package` and never on pluginval, so a validation-only failure still yields a beta
    artifact.
    **macOS also validates the AU**, at the same strictness, in the same two modes, ×3 each. It is the
-   one format that exists on exactly one platform and the only one Logic and GarageBand load, and
+   one format that exists on exactly one platform and the only one the native macOS AU host and GarageBand load, and
    until this landed the gate ran against the VST3 alone on all three OSes — so the AU shipped to
-   Logic users having passed no automated validation at all. The `.component` is **installed** into
+   the native macOS AU host users having passed no automated validation at all. The `.component` is **installed** into
    `~/Library/Audio/Plug-Ins/Components` first (and `AudioComponentRegistrar` killed to force a
    re-scan) because macOS resolves Audio Units through the AudioComponent registry, which only knows
    about bundles under a Components directory: a `.component` outside one can report zero plugin

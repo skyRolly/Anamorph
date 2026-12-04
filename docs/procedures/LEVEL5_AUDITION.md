@@ -2,11 +2,11 @@
 
 ## LRV2-G50 native audio — owner attestation, 2026-12-04
 
-The owner reports extensive actual-plugin testing inside Logic Pro, selects
-LRV2-G50 and attests **PASS** for its native Logic Pro audio quality. The owner
-also reports complete polarity-inverted cancellation against Logic's Chorus in
+The owner reports extensive actual-plugin testing in the native macOS DAW, selects
+LRV2-G50 and attests **PASS** for its audio quality in the native macOS DAW. The owner
+also reports complete polarity-inverted cancellation against the external reference Chorus in
 multiple configurations and waives further blind A/B listening for this
-selected sound. Individual tested settings, residual levels, Logic/macOS
+selected sound. Individual tested settings, residual levels, reference-host/macOS
 versions, plugin format, OS factors, automation cases and tested artifact
 hashes were not supplied; none is inferred. This is an owner attestation,
 not agent-performed listening or a claim of universal bit identity.

@@ -155,7 +155,7 @@ env:
 # `package`; Windows validates the build tree, so `build` is the producer there.
 #
 # ON macOS THE AU IS VALIDATED TOO, and only there -- it is the one format that
-# exists on exactly one platform, and it is the only format Logic and GarageBand
+# exists on exactly one platform, and it is the only format the native macOS AU host and GarageBand
 # load. Until this job existed the release gate ran against the VST3 alone on all
 # three OSes, so the format most of this product's macOS users actually run
 # shipped having passed no automated validation at all.
@@ -2744,9 +2744,9 @@ jobs:
         run: ./scripts/run-pluginval.sh ${{ env.ANAMORPH_PLUGINVAL_STRICTNESS }} randomise vst3
 
       # THE AU IS VALIDATED TOO, and only here -- it is the one format that
-      # exists on exactly one platform, and the ONLY one Logic and GarageBand
+      # exists on exactly one platform, and the ONLY one the native macOS AU host and GarageBand
       # load. Before this the release gate ran against the VST3 alone on all
-      # three OSes, so the AU shipped to Logic users having passed no automated
+      # three OSes, so the AU shipped to the native macOS AU host users having passed no automated
       # validation at all, on a build where `lipo -archs` output was printed
       # rather than asserted. Same strictness (the env block above is still the
       # only copy), same two modes, same 3 consecutive passes -- an AU that only

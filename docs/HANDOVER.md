@@ -1,23 +1,23 @@
 # HANDOVER.md
 
 **LRV2-G50 — selected sound, production review pending:** After extensive actual
-Logic Pro plugin testing, the owner selected LRV2-G50 and attested native audio
+native macOS DAW plugin testing, the owner selected LRV2-G50 and attested native audio
 quality **PASS**; further blind A/B is waived. The owner reports complete
 polarity-inverted cancellation in multiple configurations, without supplying
 their settings, measured residuals, software versions, format, OS factor,
 automation cases or tested artifact hashes. GUI and other unattested platform
 requirements remain separate. [The selection record](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
-preserves that scope. [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
+preserves that scope. [ADR-0079](architecture/design-decisions/ADR-0079-reference-inspired-chorus-research.md)
 remains an Accepted research-only decision; [Proposed ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 records the owner-directed direct replacement and the proposed narrow production
 compatibility exception. The prior dual-revision plan was explicitly rejected.
 Qualified human production Architecture Review and the release checklist remain
 pending; the owner permits merge only after applicable gates pass. No release
 is authorized.
-[Execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md) · [V1/V2 investigation](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
+[Execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md) · [V1/V2 investigation](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
 
-**Prior Logic reference direction:** SIDE8-200 and SIDE4-200 were rejected;
-#254 and #255 remain closed unmerged. The [original evidence](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+**Prior reference-processor direction:** SIDE8-200 and SIDE4-200 were rejected;
+#254 and #255 remain closed unmerged. The [original evidence](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
 is preserved, including the superseded earlier review state. Installer
 containment and recurrence remain tracked in RISK-019.
 

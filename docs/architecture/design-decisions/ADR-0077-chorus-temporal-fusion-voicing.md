@@ -181,18 +181,18 @@ continues as the research reference; production Chorus remains at 14 ms.
 After DAW-hosted audition the owner rejected SIDE8-200 and SIDE4-200 because
 neither was sufficiently representative of conventional Chorus. PRs #254 and
 #255 were closed without merge; their results remain historical evidence. The
-owner now requests black-box Logic Chorus system identification, with D-Mode
-Off for new captures. The [offline reconstruction and capture plan](../../../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+owner now requests black-box reference Chorus system identification, with D-Mode
+Off for new captures. The [offline reconstruction and capture plan](../../../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
 record current evidence and limitations. This is not a production selection or
-authorization to implement a Logic-inspired plugin: ADR-0078's accepted scope
+authorization to implement a Reference-inspired plugin: ADR-0078's accepted scope
 does not include that topology. This ADR remains Proposed; compatibility,
 production Architecture Review and Level 5 acceptance remain pending.
 
 ## V1/V2 reference evidence — 2026-12-03
 
-The [new cross-rate and continuous-signal investigation](../../../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
+The [new cross-rate and continuous-signal investigation](../../../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
 supports an independently implemented behavioral model and identifies a
-startup read-trajectory risk. The [candidate review packet](../../../worklogs/logic-reference-v2/CANDIDATE_REVIEW.md)
+startup read-trajectory risk. The [candidate review packet](../../../worklogs/chorus-reference-v2/CANDIDATE_REVIEW.md)
 is Proposed only. ADR-0078 did not authorize this new topology; no production
 decision, compatibility exception, implementation or Level 5 acceptance is
 inferred from the measurements. This ADR remains Proposed.
@@ -200,7 +200,7 @@ inferred from the measurements. This ADR remains Proposed.
 ## Owner research implementation decision — 2026-12-04
 
 The owner subsequently reviewed and accepted the single nonshipping LRV2-G50
-scope in [ADR-0079](ADR-0079-logic-inspired-chorus-research.md), including its
+scope in [ADR-0079](ADR-0079-reference-inspired-chorus-research.md), including its
 research-only ADR-0003 placement and Mid departures and controlled public
 artifact route. This ADR remains Proposed; the original 14 ms production
 algorithm, session compatibility, production Architecture Review, final
@@ -209,11 +209,11 @@ retain their state at the time of those investigations.
 
 ## Final owner selection — 2026-12-04 (Asia/Shanghai)
 
-The owner selected LRV2-G50 after extensive actual-plugin Logic Pro testing
-and attested that its native Logic Pro audio quality **PASS**es. The owner
-reported complete polarity-inverted cancellation against Logic's native
+The owner selected LRV2-G50 after extensive actual-plugin testing in the native macOS DAW
+and attested that its audio quality in the native macOS DAW **PASS**es. The owner
+reported complete polarity-inverted cancellation against the external reference
 Chorus in multiple tested configurations, without supplying individual settings,
-residual levels, Logic or macOS versions, plugin format, OS factor, automation
+residual levels, reference-host or macOS versions, plugin format, OS factor, automation
 cases, or tested artifact hashes. This is an owner observation, not a claim of
 universal bit identity or knowledge of Apple's implementation. Further blind
 A/B testing for this selected sound is waived. The audio component of Level 5
@@ -225,5 +225,5 @@ selection candidates. SIDE8-200 and SIDE4-200 (#254–#255) remain rejected and
 closed unmerged. Their evidence and the historical conclusions above remain
 unchanged. This selection is not production compatibility, architecture, merge,
 or release approval. [Proposed ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md)
-sets out the separate legacy-playback and production architecture decisions.
+records the owner-directed direct replacement and proposed production architecture review.
 [Owner selection and evidence](../../../worklogs/CHORUS_SELECTION_AND_SPLIT.md)

@@ -5,7 +5,7 @@
 **Date:** 2026-12-04 (Asia/Shanghai)
 
 **Related:** [ADR-0077](ADR-0077-chorus-temporal-fusion-voicing.md),
-[Accepted research ADR-0079](ADR-0079-logic-inspired-chorus-research.md),
+[Accepted research ADR-0079](ADR-0079-reference-inspired-chorus-research.md),
 [ADR-0003](ADR-0003-oversampling-strategy.md),
 [Compatibility Policy](../../policies/COMPATIBILITY_POLICY.md),
 [release checklist](../../procedures/RELEASE_COMPATIBILITY_CHECKLIST.md),
@@ -13,11 +13,11 @@
 
 ## Context
 
-The owner selected LRV2-G50 after extensive actual-plugin Logic Pro testing,
+The owner selected LRV2-G50 after extensive actual-plugin testing in the native macOS DAW,
 attested its musical audio quality as PASS and reported complete
-polarity-inverted cancellation with Logic's native Chorus in multiple tested
+polarity-inverted cancellation with the external reference Chorus in multiple tested
 configurations. Further blind A/B listening is waived. Individual settings,
-residual levels, Logic/macOS versions, plugin formats, OS factors, automation
+residual levels, reference-host/macOS versions, plugin formats, OS factors, automation
 cases and tested artifact hashes were not supplied. This does not establish
 universal bit identity or reveal Apple's implementation. The audio component
 of Level 5 is owner-attested for the unchanged experiment; GUI/OpenGL and other
@@ -124,6 +124,15 @@ block sizes, parameter changes, reset and snap. Both output files had SHA-256
 This checks the module on these inputs; it is not a host, latency, performance
 or platform certification.
 
+A fresh Linux Release build using GCC 14.2 and JUCE
+`654bdbc7a9db0dae90849b44abe91f339e9f0768` passed the full DSP suite
+(5,786 checks) and isolated state suite (16,559 checks). The tested
+`AnamorphTests` and `AnamorphStateTests` executable SHA-256 values were
+`2d3438f0aba22bcb17a0e931623b95f61302788638a9243c23c90b26794ed785`
+and `6077072294ae03ed720e35adeb432f2b763ed7b7cdb18db432cc6d60c0b327d2`.
+These tests exercised the prepared source, not a final merged commit; native,
+sanitizer, packaging and release checks are separate.
+
 ### Required verification and remaining decision
 
 On the final core head, verify old state/preset loading and same IDs/values,
@@ -222,12 +231,12 @@ new public control, or production packaging change before that review.
 The selected revision uses independent channel delays, complementary triangle
 modulation, a double phase, a one-pole reference state and separate ±0.5
 working-sample read-state guard, cubic Lagrange interpolation, the centered
-three-point wet operation and linear Amount blend. OS Off is the measured Logic
-reference. At oversampling factor `k`, the reviewed research implementation
+three-point wet operation and linear Amount blend. OS Off is the measured reference-processor
+response. At oversampling factor `k`, the reviewed research implementation
 scales host-derived base/range, uses `1-pow(0.999,1/k)`, predicts at most `k`
 working samples using local copies and spaces wet taps by `k`. It must retain
 one authoritative advancing timeline through OS transitions. This is not a
-claim of exact Logic behavior when oversampling is enabled.
+claim of exact reference-processor behavior when oversampling is enabled.
 
 For review, the narrow **proposed** production wording is:
 
@@ -259,7 +268,7 @@ catch-up, finite recovery, boundary prediction, resets and OS switches. Warm
 zero-Amount history increases CPU; the prior hosted 192 kHz/8x zero-Amount
 measurement was approximately 14.87% of audio duration versus 4.94% for
 REF8, not a native DAW budget. Audio-thread allocation, locks and I/O remain
-prohibited. Measured Logic sample-rate evidence covers 44.1, 48 and 96 kHz;
+prohibited. Measured reference-processor sample-rate evidence covers 44.1, 48 and 96 kHz;
 other supported rates are extrapolations requiring safety validation.
 
 ## Original dual-revision validation plan — historical; do not implement
@@ -313,7 +322,7 @@ The proposed revision is not present in the production registry.
 - **Partially Verified:** hosted and model comparisons, same-toolchain
   unaffected-voice checks, guard witnesses and preliminary cost measurements
   cover their recorded stimuli, not every host or automation condition.
-- **Owner-attested:** selected LRV2-G50 native Logic audio quality and the
+- **Owner-attested:** selected LRV2-G50 audio quality in the native macOS DAW and the
   reported multiple-configuration null observations; details not supplied are
   not inferred. This is a human audio decision, not a measured residual table.
 - **Unverified:** the proposed serialization/property mechanics, legacy

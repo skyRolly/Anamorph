@@ -110,7 +110,7 @@ identities and original/P1 human attestations with their scope. The earlier
   quality needs a DAW — see `docs/procedures/TESTING.md`).
 
 ## Supported platforms & formats
-- **Formats:** VST3 (all platforms), **AU** (macOS, for Logic/GarageBand), Standalone.
+- **Formats:** VST3 (all platforms), **AU** (macOS, for Audio Units hosts), Standalone.
   **AAX is not supported**.
 - **Platforms:** Linux x86-64, Windows x86-64, macOS universal (arm64 + x86_64).
 - **I/O:** stereo→stereo and mono→stereo (output is always stereo; **mono→mono is not supported**).
@@ -196,8 +196,8 @@ The full technical documentation lives in **[`docs/`](docs/)**:
 - **Test isolation:** [Linux State-suite execution evidence](worklogs/engineering-review/state-isolation-linux-2026-11-05.json) · [disconnect-control execution](worklogs/engineering-review/state-isolation-linux-2026-11-05-disconnect.json) (supporting engineering records) · [protected redirect review](worklogs/engineering-review/state-isolation-symlink-review.json)
 - **Multiband text input:** [focused investigation and regression evidence](worklogs/MULTIBAND_FREQUENCY_INPUT.md).
 - **Chorus temporal fusion:** [developer investigation and decisions](worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [measurement and replay evidence](worklogs/chorus-temporal-fusion/README.md) · [nonshipping candidate comparison](worklogs/chorus-centre-candidates/README.md) · [owner-reviewed research authorization](worklogs/CHORUS_RESEARCH_AUTHORIZATION.md) · [experimental execution record](worklogs/CHORUS_OWNER_EXPERIMENTS.md).
-- **Logic Chorus research:** [offline system identification and historical capture plan](worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md); later research implementation is governed by ADR-0079.
-- **Logic V1/V2 and LRV2-G50:** [cross-rate and continuous validation](worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md) · [research candidate review](worklogs/logic-reference-v2/CANDIDATE_REVIEW.md) · [Accepted research-only ADR-0079](docs/architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md).
+- **Reference Chorus research:** [offline system identification and historical capture plan](worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md); later research implementation is governed by ADR-0079.
+- **Chorus reference V1/V2 and LRV2-G50:** [cross-rate and continuous validation](worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md) · [research candidate review](worklogs/chorus-reference-v2/CANDIDATE_REVIEW.md) · [Accepted research-only ADR-0079](docs/architecture/design-decisions/ADR-0079-reference-inspired-chorus-research.md).
 - **Chorus production preparation:** [owner selection and evidence](worklogs/CHORUS_SELECTION_AND_SPLIT.md) · [Proposed ADR-0080](docs/architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md); production compatibility and Architecture Review remain open.
 
 The documentation falls into **four classes**, kept deliberately separate:

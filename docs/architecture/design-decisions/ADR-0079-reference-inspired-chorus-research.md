@@ -1,4 +1,4 @@
-# ADR-0079 — Logic-inspired Chorus nonshipping research scope
+# ADR-0079 — Reference-inspired Chorus nonshipping research scope
 
 **Status:** Accepted — owner-reviewed, bounded LRV2-G50 nonshipping research only
 
@@ -7,8 +7,8 @@
 **Related:** [Proposed ADR-0077](ADR-0077-chorus-temporal-fusion-voicing.md),
 [Accepted ADR-0078](ADR-0078-nonshipping-dsp-experiment-governance.md),
 [Accepted ADR-0003](ADR-0003-oversampling-strategy.md),
-[candidate review packet](../../../worklogs/logic-reference-v2/CANDIDATE_REVIEW.md),
-[proposed policy text](../../../worklogs/logic-reference-v2/PROPOSED_POLICY_TEXT.md).
+[candidate review packet](../../../worklogs/chorus-reference-v2/CANDIDATE_REVIEW.md),
+[proposed policy text](../../../worklogs/chorus-reference-v2/PROPOSED_POLICY_TEXT.md).
 
 ## Context and problem
 
@@ -36,7 +36,7 @@ named research candidates, not this topology.
 ## Original proposed decision — historical review record
 
 Propose option 2, scoped exactly to `LRV2-G50` in the
-[candidate review packet](../../../worklogs/logic-reference-v2/CANDIDATE_REVIEW.md):
+[candidate review packet](../../../worklogs/chorus-reference-v2/CANDIDATE_REVIEW.md):
 conventional Chorus only; independent channel delay, complementary triangle,
 fixed host-rate one-pole, empirically scaled delay, cubic Lagrange, centered
 three-point wet response and linear Amount blend. A separately slewed read
@@ -64,7 +64,7 @@ installer, changed plugin identity, release, auto-merge or production merge.
 Disposable sessions, sequential scans, backup and verified restoration remain
 mandatory. Native AU/VST3, pluginval, DSP/state, sanitizers, real-time,
 numerical, transition, unaffected-voice and latency gates must independently
-pass before owner installation. Logic fidelity and Level 5 remain separate.
+pass before owner installation. Reference-processor fidelity and Level 5 remain separate.
 
 The provisional oversampling substep and lookahead forecast do not prove
 equivalence at automation, reset or rate transitions. The 0.5 guard assures
@@ -85,7 +85,7 @@ placement, latency or release rule is changed by this proposal.
 
 ## Evidence and confidence
 
-- **Verified, scoped:** [Rec_B/C/D model, fingerprints and negative controls](../../../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md),
+- **Verified, scoped:** [Rec_B/C/D model, fingerprints and negative controls](../../../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md),
   including full waveform, cross-rate and continuous-signal comparisons.
 - **Partially Verified:** causal-filter and guarded-read offline probes under
   their stated conditions; model agreement does not prove implementation
@@ -147,9 +147,9 @@ fully binding. Previous Side-only rejections and Proposed ADR-0077 persist.
 
 ## Subsequent owner selection and audio attestation — 2026-12-04
 
-After extensive actual-plugin Logic Pro testing, the owner selected LRV2-G50
-and attested **PASS** for its native Logic Pro audio quality. The owner reports
-complete polarity-inverted cancellation against the Logic Chorus reference in
+After extensive actual-plugin testing in the native macOS DAW, the owner selected LRV2-G50
+and attested **PASS** for its audio quality in the native macOS DAW. The owner reports
+complete polarity-inverted cancellation against the external reference Chorus in
 multiple configurations; individual settings, residual levels, version,
 format, OS factor, automation details and tested artifact hashes were not
 supplied. No universal bit identity or proprietary implementation is inferred.

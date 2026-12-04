@@ -40,7 +40,7 @@ Repository Governance Policy. Test acceptance levels and the release gate.
   translation layer — and the no-denormal invariant in particular depends on the hardware flush bits
   (MXCSR on x86_64, FPCR on arm64), not on the source.
 - **pluginval must pass in BOTH modes on ALL THREE platforms** (Linux, Windows, macOS) and, on
-  macOS, **for BOTH formats** (VST3 **and** AU — the AU is the only format Logic and GarageBand
+  macOS, **for BOTH formats** (VST3 **and** AU — the AU is the only format the native macOS AU host and GarageBand
   load, and it exists on exactly one platform) **on both macOS execution environments** (the
   Apple Silicon job and the native Intel job — same strictness, same two modes, same three passes
   in each; an architecture is not gated by a job that only compiles for it). Each mode runs as

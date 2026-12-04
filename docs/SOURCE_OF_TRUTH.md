@@ -33,18 +33,18 @@ records the owner-approved CI decision and verified runner evidence.
 
 ## Root-level contributor instructions
 
-The [Logic Chorus V1/V2 investigation](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
-and `worklogs/logic-reference-v2/` are supporting offline measurement and
+The [Reference Chorus V1/V2 investigation](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
+and `worklogs/chorus-reference-v2/` are supporting offline measurement and
 review evidence. The recordings alone do not authorize implementation; the
 owner-reviewed ADR-0079 and bounded ADR-0078 amendment supply that authority
-for this nonshipping research worktree only. [ADR-0079](architecture/design-decisions/ADR-0079-logic-inspired-chorus-research.md)
+for this nonshipping research worktree only. [ADR-0079](architecture/design-decisions/ADR-0079-reference-inspired-chorus-research.md)
 is Accepted for the owner-reviewed LRV2-G50 research candidate only; its bounded policy amendments do not change production rules.
-The owner later selected the sound and attested its Logic Pro audio quality;
+The owner later selected the sound and attested its audio quality in the native macOS DAW;
 [Proposed ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 records the still-unapproved production compatibility and architecture proposal.
 
-The [Logic Chorus system-identification record](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
-and `worklogs/logic-reference-v0/` are supporting, nonshipping developer
+The [Reference Chorus system-identification record](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
+and `worklogs/chorus-reference-v0/` are supporting, nonshipping developer
 evidence. They record owner-rejected Side candidates and an incomplete offline
 model; they do not authorize a plugin implementation or change compatibility.
 

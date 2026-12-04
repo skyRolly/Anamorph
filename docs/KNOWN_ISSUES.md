@@ -4,9 +4,9 @@
 In the 14 ms production baseline at neutral Mix=100%, the centre and linear Amount blend leave distinct direct
 and delayed arrivals, especially around 50%. The topology is present in the
 earliest implementation. Source and waveform evidence are Verified. The
-owner has since selected LRV2-G50 and attested its native Logic Pro audio
-quality; production compatibility and integration remain unresolved, so this
-production-baseline issue remains open. [Investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [Selection](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
+owner has since selected LRV2-G50 and attested its audio quality in the native
+macOS DAW. Production compatibility and integration remain unresolved, so
+this production-baseline issue remains open until adoption. [Investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [Selection](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
 
 **KI-039 — Legacy Chorus LFO period is sensitive to float rounding at high working rates.**
 In the investigated 14/8 ms reference, at the 1.536 MHz working-rate equivalent
@@ -268,7 +268,7 @@ repository.
 
 ## KI-004 — No automated DAW/host-compatibility testing
 There is no in-repo test matrix across real DAWs; pluginval is the only conformance proxy. Host
-behaviour (Ableton/Logic/Cubase/Reaper/Pro Tools/...) is therefore **Unverified**.
+behaviour (Ableton/the native macOS AU host/Cubase/Reaper/Pro Tools/...) is therefore **Unverified**.
 - **Evidence [Verified]:** docs/architecture/COMPATIBILITY_MATRIX.md (hosts Unverified); docs/procedures/TESTING.md ("What cannot be verified headlessly").
   Enforced as a manual line item in `docs/procedures/RELEASE_COMPATIBILITY_CHECKLIST.md`.
 
@@ -634,7 +634,7 @@ frozen from 0.9.1 onward (`docs/policies/COMPATIBILITY_POLICY.md` — the ADR-00
 only one granted).
 
 - **What a tester sees:** the plug-in slot in an old session shows as missing/unavailable; on
-  macOS, Logic and GarageBand no longer list the old AU until the new one is scanned.
+  macOS, the native macOS AU host and GarageBand no longer list the old AU until the new one is scanned.
 - **Workaround:** re-insert Anamorph on the track and re-load the preset (or re-dial the
   settings). If the plug-in does not appear at all, force a plug-in rescan and clear any
   failed-scan/blocklist entry.

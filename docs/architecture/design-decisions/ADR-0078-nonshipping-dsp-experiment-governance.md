@@ -111,7 +111,7 @@ records screening limitations; the [SIDE8/4-200 topology and state proposal](../
 is a reviewable but at-risk option, not a demonstrated solution. The reviewer
 must approve the actual LF topology and location before plugin code; the
 table's name alone is not a topology approval. No 180° phase-only campaign,
-Logic emulation, public parameter, plugin identity change, serialization field,
+reference-processor emulation, public parameter, plugin identity change, serialization field,
 reported latency change, independent oscillator fix, Dimensional change or
 policy-Mid discrepancy resolution is included.
 

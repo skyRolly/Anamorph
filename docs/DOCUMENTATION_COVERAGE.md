@@ -13,8 +13,8 @@ distinguish LRV2-G50 from the historical fixed-8-ms candidate and the still-open
 production-baseline issue. The
 earlier dated research entries below preserve their historical decision states.
 
-[Logic V1/V2 system identification](../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md)
-and its `worklogs/logic-reference-v2/` evidence are classified as developer
+[Chorus reference V1/V2 system identification](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
+and its `worklogs/chorus-reference-v2/` evidence are classified as developer
 research in the repository map, Source of Truth, README and handover. Testing
 documents its offline controls. ADR-0077 remains Proposed; the owner accepted
 the bounded LRV2-G50 research scope in ADR-0079. Its implementation evidence
@@ -22,8 +22,8 @@ is classified in [the LRV2-G50 worklog](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.m
 the map, handover and testing records; no production acceptance is implied. RISK-020 records the
 model's bounded-read issue without attributing it to current production.
 
-[Logic Chorus system identification](../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
-and its `worklogs/logic-reference-v0/` evidence are classified as developer
+[Reference Chorus system identification](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
+and its `worklogs/chorus-reference-v0/` evidence are classified as developer
 research in the repository map, Source of Truth and README; handover and
 Proposed ADR-0077 record the current owner direction. The nonshipping installer
 recurrence is tracked separately in RISK-019; no production change is claimed.
@@ -5331,7 +5331,7 @@ wrong the tree was without them.
    with `CI_CD.md` §"Known coverage limits" as the record of the pluginval-not-`auval` residual.
    `COMPATIBILITY_MATRIX.md`'s AU row was the last carrier of the old picture and moved from
    **Verified (build)** to **Verified (build + conformance)** — its "Unverified (host)" half stays,
-   because pluginval loads the AU through JUCE's `AudioUnitPluginFormat`, which is not Logic.
+   because pluginval loads the AU through JUCE's `AudioUnitPluginFormat`, which is not the native macOS AU host.
    KI-014's own evidence anchors are retired with it rather than re-anchored: the claim they
    supported (`run-pluginval.sh` finds only `Anamorph.vst3`) is no longer in the script.
 

@@ -45,7 +45,7 @@ system a step applies to, or which host a setting lives in.
 | Mark | Owner | Why it appears | Where the mark is used in this repo |
 |---|---|---|---|
 | **VST**, **VST 3** | Steinberg Media Technologies GmbH | Anamorph builds a VST3 plug-in | `THIRD_PARTY_LICENSES.md` §3 |
-| **Audio Units** / **AU**, **macOS**, **Logic Pro**, **GarageBand**, **Apple Silicon**, **Rosetta**, **Gatekeeper** | Apple Inc. | the macOS AU build, install steps and the notarization notes | `docs/user/INSTALLATION.md`, `docs/architecture/COMPATIBILITY_MATRIX.md` |
+| **Audio Units** / **AU**, **macOS**, **GarageBand**, **Apple Silicon**, **Rosetta**, **Gatekeeper** | Apple Inc. | the macOS AU build, install steps and the notarization notes | `docs/user/INSTALLATION.md`, `docs/architecture/COMPATIBILITY_MATRIX.md` |
 | **Windows**, **SmartScreen** | Microsoft Corporation | the Windows build and its unsigned-installer warning | `docs/user/INSTALLATION.md`, `packaging/windows/INSTALL.txt` |
 | **JUCE** | Raw Material Software Limited | the framework Anamorph is built with | `THIRD_PARTY_LICENSES.md` §1 |
 | **AAX**, **Pro Tools** | Avid Technology, Inc. | AAX is named to state it is **Not Supported**; Pro Tools is named in the list of hosts with no in-repo test evidence | `docs/policies/COMPATIBILITY_POLICY.md`; `docs/architecture/COMPATIBILITY_MATRIX.md:14,40` |

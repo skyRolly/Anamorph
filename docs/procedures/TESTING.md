@@ -1,12 +1,12 @@
 # TESTING.md
 
-[Logic V1/V2](../../worklogs/LOGIC_CHORUS_V1_V2_INVESTIGATION.md) adds standalone
+[Chorus reference V1/V2](../../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md) adds standalone
 offline capture, negative-control, causal-filter and source-time probes. They
 exercise the standalone model; they do not by themselves validate the plugin
 or any production gate. [Actual candidate evidence](../../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
 and the owner audio attestation are recorded separately.
 
-The nonshipping [Logic Chorus reference record](../../worklogs/LOGIC_CHORUS_SYSTEM_IDENTIFICATION.md)
+The nonshipping [Reference Chorus research record](../../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
 documents standalone Python controls for its offline model, PCM decoder and
 generated input files. Those controls do not test the plugin, replace any
 production validation gate or establish listening acceptance.
@@ -6532,7 +6532,7 @@ shuffles test order, so the two flags are independent.
 
 **The third argument is the format**: `vst3` (default) or `au`. `au` is macOS-only and **errors**
 (exit 2) on any other host rather than skipping — a gate that quietly does nothing is worse than no
-gate. The AU is the only format Logic and GarageBand load, and it is validated in CI on macOS in both
+gate. The AU is the only format the native macOS AU host and GarageBand load, and it is validated in CI on macOS in both
 modes ×3, exactly like the VST3. macOS resolves Audio Units through the **AudioComponent registry**,
 which only knows about bundles under a `Components` directory, so a freshly built, never-installed
 `.component` can report *zero plugin types* however correct it is. Install it first — CI copies it to
@@ -7203,7 +7203,7 @@ rather than deleted, because a gap that was real and is now covered is worth bei
 
 - ~~**The AU is never validated automatically.**~~ **CLOSED.** The macOS job now runs the full
   pluginval gate against `Anamorph.component` as well as `Anamorph.vst3` — same strictness, both
-  modes, ×3 each — so the build Logic Pro and GarageBand load passes the same format-conformance
+  modes, ×3 each — so the build the native macOS AU host and GarageBand load passes the same format-conformance
   gate as the VST3. The registry problem this entry described is solved the way it predicted: an
   install step copies the bundle into `~/Library/Audio/Plug-Ins/Components/` and forces a
   refresh (`killall -9 AudioComponentRegistrar`) before validation, and

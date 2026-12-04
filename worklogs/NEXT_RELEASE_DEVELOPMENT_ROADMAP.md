@@ -2349,7 +2349,7 @@ unverified; broad real-machine approval of NR-002 does not mark them passed.
 - **Impact/risk:** host-specific recall, PDC, UI keyboard and closed-editor lifecycle failures can
   evade a conformance host. No specific untested DAW is asserted broken.
 - **Approach/order:** after the Linux pilot NR-002, select supported host/OS versions with the
-  owner. Start with REAPER VST3 and Logic/GarageBand AU access, then other claimed hosts; include
+  owner. Start with REAPER VST3 and the native macOS AU host/GarageBand AU access, then other claimed hosts; include
   Standalone audio-device/reopen behavior. Capture mono→stereo, bypass/PDC/OS changes, offline
   render, save/reload/AB, automation, reset, editor close/reopen and teardown.
 - **Acceptance/tests:** per-host scenario outcomes and artifact/source retained; unsupported

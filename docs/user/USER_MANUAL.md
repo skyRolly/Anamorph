@@ -108,12 +108,12 @@ network connections and needs no account or activation.
 | Ableton Live | *Preferences → Plug-Ins → Rescan* |
 | Cubase / Nuendo | *Studio → VST Plug-in Manager → Rescan All* |
 | FL Studio | *Plugin Manager → Find installed plugins* |
-| Logic Pro / GarageBand | validates AUs automatically on launch |
+| The native macOS AU host / GarageBand | validates AUs automatically on launch |
 | Bitwig | *Settings → Locations → Plug-in Locations* |
 | Ardour | *Preferences → Plugins → Scan for Plugins* |
 
 Anamorph is **64-bit only**, and it is an audio **effect** — look under effects/audio FX,
-not instruments. On macOS, Logic Pro and GarageBand load the **AU** (`.component`); every
+not instruments. On macOS, the native macOS AU host and GarageBand load the **AU** (`.component`); every
 other DAW uses the **VST3**.
 
 ### 2.3 Load it on a track
@@ -529,7 +529,7 @@ Work through these in order:
 
 1. **Rescan.** Most hosts only look on demand — see the table in
    [§2.2](#22-first-launch). This alone fixes most cases.
-2. **Right format?** Logic Pro and GarageBand load **AU only** (`Anamorph.component`);
+2. **Right format?** the native macOS AU host and GarageBand load **AU only** (`Anamorph.component`);
    everything else uses the **VST3**. Anamorph is 64-bit only and will not appear in a
    32-bit host.
 3. **Right place?** Check the install location for your platform in the

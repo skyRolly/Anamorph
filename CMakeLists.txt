@@ -409,7 +409,7 @@ target_sources(AnamorphDSP INTERFACE
 # ----------------------------------------------------------------------------
 #  The plugin
 # ----------------------------------------------------------------------------
-# VST3 everywhere; AU additionally on macOS (Logic/GarageBand only load AU).
+# VST3 everywhere; AU additionally on macOS for Audio Units hosts.
 # AU can only be built on a Mac, which is why it ships via the macOS CI job.
 set(ANAMORPH_FORMATS VST3)
 if(APPLE)
