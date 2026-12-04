@@ -102,7 +102,14 @@ The capture uses the research host helpers under `worklogs/chorus-lrv2-g50/`;
 the tested binaries and system libraries must be provided separately. Source
 and binary identities matter when comparing a future replay. The replay
 creates its JSON exclusively and rejects a path another run has claimed. The
-script checksum tracks the current replay helper; the captured JSON is unchanged.
+exclusive create does not make the entire write atomic: an interrupted or
+failed write can leave an incomplete file at the final path. Accept a replay
+only after a zero exit status and the `HOSTED COMPARISON PASS` message, and
+verify that the JSON parses, contains the expected 40 rows and correct source
+and binary fingerprints, and reports matching outputs and latency. Preserve
+any incomplete or uncertain file separately and retry at a new unused output
+path; never overwrite it or treat it as completed evidence. The script checksum
+tracks the current replay helper; the captured JSON is unchanged.
 `python3 scripts/test-chorus-review-regressions.py` tests the JSON format and a
 competing writer that creates the output after the initial existence check.
 The new fixture rejected the previous overwriting implementation; its
