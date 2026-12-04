@@ -320,9 +320,25 @@
   },
   "cleanup_blockers": [
     "Publish and independently verify an annotated non-release tag pointing to the final archive commit before deleting the archive branch.",
-    "Fix or preserve current-main live URLs to experiment/chorus-experiment-governance and experiment/chorus-owner-evidence before deleting those branch names.",
+    "Create and verify both same-name non-release compatibility tags before deleting either experiment branch, or retain those branches. Verify the referenced files resolve at the preserved tag and recheck after deletion. Do not edit checksum-bound research records simply to reduce branch count.",
     "Recheck exact original refs, active workflows, open PR bases/heads and required evidence retention before any deletion.",
     "Do not rerun historical packaging or distribute old experimental binaries; owner superseded/rejected these experiments."
   ],
-  "limitations": "No claim that unresolved historical research is fixed; source and evidence retention only. This inventory captures selected Windows diagnostics and the independent review docs failure, not all historical CI logs or local workspace outputs."
+  "limitations": "No claim that unresolved historical research is fixed; source and evidence retention only. This inventory captures selected Windows diagnostics and the independent review docs failure, not all historical CI logs or local workspace outputs.",
+  "compatibility_tag_aliases": {
+    "experiment/chorus-experiment-governance": {
+      "target": "ad4e1f0de1813cfaa61dcebe5567d3f661ef49a1",
+      "referenced_by": [
+        "worklogs/CHORUS_OWNER_EXPERIMENTS.md"
+      ]
+    },
+    "experiment/chorus-owner-evidence": {
+      "target": "8e3143ab7394b3d9f0bfbc179329392fe35b67e0",
+      "referenced_by": [
+        "worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md",
+        "worklogs/chorus-owner-authorized/INSTALLATION-AND-RESTORATION.txt"
+      ]
+    }
+  },
+  "compatibility_tag_rationale": "Preserve GitHub symbolic historical source URLs at exactly the same original commits without rewriting three checksum-covered research records (SPLIT_EVIDENCE_SHA256SUMS.txt and the owner-authorized SHA256SUMS.txt). These are non-release URL aliases, not independent archive collections. All three tag target trees were checked: Release push trigger is numeric x.y.z, and Build & Validate push trigger is branches-only. No tag has been published by the connector."
 }
