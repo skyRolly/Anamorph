@@ -1,6 +1,6 @@
 # HANDOVER.md
 
-**LRV2-G50 — selected sound, production review pending:** After extensive actual
+**LRV2-G50 — selected sound and owner-approved production architecture:** After extensive actual
 native macOS DAW plugin testing, the owner selected LRV2-G50 and attested native audio
 quality **PASS**; further blind A/B is waived. The owner reports complete
 polarity-inverted cancellation in multiple configurations, without supplying
@@ -8,12 +8,12 @@ their settings, measured residuals, software versions, format, OS factor,
 automation cases or tested artifact hashes. GUI and other unattested platform
 requirements remain separate. [The selection record](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
 preserves that scope. [ADR-0079](architecture/design-decisions/ADR-0079-reference-inspired-chorus-research.md)
-remains an Accepted research-only decision; [Proposed ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
-records the owner-directed direct replacement and the proposed narrow production
-compatibility exception. The prior dual-revision plan was explicitly rejected.
-Qualified human production Architecture Review and the release checklist remain
-pending; the owner permits merge only after applicable gates pass. No release
-is authorized.
+remains an Accepted research-only decision; [Accepted ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+records the owner's production Architecture Review, direct replacement and narrow
+one-time compatibility exception. The prior dual-revision plan was rejected.
+Implementation, exact-head checks and the release checklist remain pending.
+Agent-executed or automatic merging is prohibited even after gates pass; the
+owner retains final merge. No release is authorized.
 [Execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md) · [V1/V2 investigation](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
 
 **Prior reference-processor direction:** SIDE8-200 and SIDE4-200 were rejected;
@@ -32,7 +32,7 @@ compatibility, Architecture Review, merge and release remain pending.
 
 **Historical conventional Chorus audition:** The fixed 8 ms and 9 ms candidates
 share a source baseline. Both and SHORT4 are superseded for selection; production
-main remains at 14 ms. [Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Hosted comparison and audition evidence](../worklogs/chorus-centre-candidates/README.md)
+main remains at 14 ms. [Superseded ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Hosted comparison and audition evidence](../worklogs/chorus-centre-candidates/README.md)
 
 **Future work after Chorus integration (separate tasks):** (1) propose and
 review changing the Chorus Depth default from 50% to 10%; (2) upgrade JUCE

@@ -1,8 +1,12 @@
 # ADR-0077 — Chorus temporal fusion voicing
 
-**Status:** Proposed — LRV2-G50 selected; production compatibility and Architecture Review pending
+**Status:** Superseded for production voicing by [Accepted ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md); historical research retained
 **Date:** 2026-12-01 UTC
 **Investigated baseline:** `07169286357dee133e6e313cc4af9278047341fd`
+
+The owner approved the direct LRV2-G50 production direction in ADR-0080 on
+2026-12-04. The fixed-delay proposals below remain historical; independent
+findings and unresolved validation are not erased by that decision.
 
 **Research continuation:** [ADR-0078](ADR-0078-nonshipping-dsp-experiment-governance.md)
 records the owner's later approval of four bounded nonshipping experiments.
@@ -220,12 +224,16 @@ A/B testing for this selected sound is waived. The audio component of Level 5
 is **PASS — owner-attested**; separate GUI and other unattested platform
 requirements are not thereby passed.
 
-The fixed 9 ms and 8 ms proposals and SHORT4 (#251–#253) are superseded as
+At the historical selection checkpoint, the fixed 9 ms and 8 ms proposals and SHORT4 (#251–#253) were superseded as
 selection candidates. SIDE8-200 and SIDE4-200 (#254–#255) remain rejected and
 closed unmerged. Their evidence and the historical conclusions above remain
 unchanged. The owner later authorized a direct replacement and merge after the
 applicable gates pass. The sound selection and that direction do not by
 themselves complete the production compatibility exception or qualified human
 Architecture Review, and do not authorize a release. [Proposed ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md)
-records the owner-directed replacement and proposed production review.
+recorded the owner-directed replacement and proposed production review.
 [Owner selection and evidence](../../../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
+
+The later owner Architecture Review accepted ADR-0080. The owner's current
+instruction prohibits agent-executed or automatic merging even after validation;
+the owner retains the final merge decision.

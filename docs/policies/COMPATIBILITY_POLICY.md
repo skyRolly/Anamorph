@@ -72,8 +72,9 @@ of the following are true:
    listening, merge, release or any other production decision.
 
 For production, the original same-sound contract and the four conditions in
-`The only exception` remain fully binding. A successful research audition is
-not a production compatibility exception and supplies no migration path.
+`The only exception` remain binding, subject only to the expressly bounded
+ADR-0080 transition below. A successful research audition is not by itself a
+production compatibility exception and supplies no migration path.
 
 ## The only exception
 
@@ -84,6 +85,23 @@ A prohibited change may proceed **only if all** of the following are satisfied:
    identity carve-out below for the one case where no such plan can exist, and
 3. the **Release Compatibility Checklist** passes (`procedures/RELEASE_COMPATIBILITY_CHECKLIST.md`), and
 4. the change clears the **Architecture Review Gate** (human review).
+
+### One-time pre-public-release conventional Chorus replacement (ADR-0080)
+
+For the single owner-selected replacement of the prior conventional Chorus by
+LRV2-G50, condition 2's requirement to preserve the old Chorus sound is waived.
+Existing valid sessions, presets, A/B sound states and automation continue to
+load their stored values and render with the new Chorus. The Chorus-specific
+Depth interpretation and resulting automation audio may therefore differ.
+This decision is available only for this named transition; it is not the
+plugin-identity carve-out, a general pre-release migration waiver, or permission
+for other sound or semantic changes. All existing plugin identities, public
+parameter IDs, ranges and defaults, serialized fields, preset schema, state
+readability, session restoration, automation addressability and host-reported
+latency remain protected. The decision requires ADR-0080's acceptance, the
+applicable Release Compatibility Checklist and the qualified human Architecture
+Review; unrelated production compatibility rules and release gates remain
+binding.
 
 The reference precedent is the 0.8.4 move of view params out of the APVTS, done with
 `InternalState::migrateFromLegacyApvts` (ADR-0010).

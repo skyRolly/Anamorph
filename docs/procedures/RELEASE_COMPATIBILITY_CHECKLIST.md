@@ -8,14 +8,14 @@ proposal and accepts the changed conventional Chorus sound for existing
 internal-tester sessions, presets, A/B states and automation. Their stored
 parameter values and readable state, public IDs, identity and host latency
 must remain intact. No legacy mode, new revision property or old-sound
-migration is authorized. [Proposed ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
-records the exact bounded compatibility and DSP-policy amendments for review.
+migration is authorized. [Accepted ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+records the owner's human review and exact bounded compatibility and DSP-policy amendments.
 
-**This production compatibility checklist is not passed.** Qualified human
-Architecture Review, acceptance of the one-time policy/ADR exception,
-state/session/preset and automation validation, applicable native and CI gates,
-and the completed release checklist remain required. The audio attestation
-does not establish separate GUI, PDC or platform requirements.
+**This production compatibility checklist is not passed.** The Architecture
+Review and bounded decision are owner-approved; state/session/preset and
+automation validation, applicable native and CI gates, and the completed
+release checklist remain required. The audio attestation does not establish
+separate GUI, PDC or platform requirements. Final merge is owner-only.
 
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 

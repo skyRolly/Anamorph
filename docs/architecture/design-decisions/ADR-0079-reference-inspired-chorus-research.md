@@ -4,6 +4,10 @@
 
 **Date:** 2026-12-03
 
+**Later decision:** [ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md)
+records the owner's separate production Architecture Review. This ADR remains
+the Accepted, bounded historical research authorization.
+
 **Related:** [Proposed ADR-0077](ADR-0077-chorus-temporal-fusion-voicing.md),
 [Accepted ADR-0078](ADR-0078-nonshipping-dsp-experiment-governance.md),
 [Accepted ADR-0003](ADR-0003-oversampling-strategy.md),
@@ -158,8 +162,8 @@ unattested platform requirements remain open.
 
 This later audio decision does not convert the Accepted research scope above
 into production Architecture Review, compatibility approval, migration,
-merge, or release authorization. [Proposed ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md)
-prepares those distinct decisions; [the selection record](../../../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
+merge, or release authorization. [ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md)
+later records the separate owner-reviewed production decision; [the selection record](../../../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
 retains the historical candidates and evidence.
 
 ## Later owner production direction

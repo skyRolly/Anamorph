@@ -1,12 +1,17 @@
 # DOCUMENTATION_COVERAGE.md
 
-## LRV2-G50 owner selection and production proposal — 2026-12-04
+## LRV2-G50 owner selection and production review — 2026-12-04
+
+The owner accepted ADR-0080's bounded production Architecture Review and the
+exact policy amendments. ADR-0077 is superseded for production voicing;
+ADR-0079 remains the historical Accepted research decision. The checklist,
+final-head engineering validation and owner-only merge remain separate.
 
 The [selection and split evidence](../worklogs/CHORUS_SELECTION_AND_SPLIT.md),
 ADR-0077, ADR-0079, ADR index, README, repository map, Source of Truth, handover,
 Level-5 record and release checklist distinguish the owner's audio PASS from
-production compatibility and other unverified requirements. [Proposed ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
-records the owner-directed direct replacement and the proposed one-time
+other unverified requirements. [Accepted ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+records the owner-reviewed direct replacement and the bounded one-time
 production compatibility and DSP-policy amendments. The earlier versioned
 legacy-sound approach was rejected; no migration or production exception is
 implemented. `tests/chorus_refactor_witness.cpp` provides the bounded
@@ -23,10 +28,10 @@ deadline margin and a proposed native measurement matrix.
 [Chorus reference V1/V2 system identification](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
 and its `worklogs/chorus-reference-v2/` evidence are classified as developer
 research in the repository map, Source of Truth, README and handover. Testing
-documents its offline controls. ADR-0077 remains Proposed; the owner accepted
-the bounded LRV2-G50 research scope in ADR-0079. Its implementation evidence
+documents its offline controls. ADR-0077's fixed-delay proposals are now
+superseded for production; the owner accepted the bounded research scope in ADR-0079. Its implementation evidence
 is classified in [the LRV2-G50 worklog](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md),
-the map, handover and testing records; no production acceptance is implied. RISK-020 records the
+the map, handover and testing records; ADR-0079 itself is research-only. RISK-020 records the
 model's bounded-read issue without attributing it to current production.
 
 [Reference Chorus system identification](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)

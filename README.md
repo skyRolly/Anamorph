@@ -198,7 +198,7 @@ The full technical documentation lives in **[`docs/`](docs/)**:
 - **Chorus temporal fusion:** [developer investigation and decisions](worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [measurement and replay evidence](worklogs/chorus-temporal-fusion/README.md) · [nonshipping candidate comparison](worklogs/chorus-centre-candidates/README.md) · [owner-reviewed research authorization](worklogs/CHORUS_RESEARCH_AUTHORIZATION.md) · [experimental execution record](worklogs/CHORUS_OWNER_EXPERIMENTS.md).
 - **Reference Chorus research:** [offline system identification and historical capture plan](worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md); later research implementation is governed by ADR-0079.
 - **Chorus reference V1/V2 and LRV2-G50:** [cross-rate and continuous validation](worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md) · [research candidate review](worklogs/chorus-reference-v2/CANDIDATE_REVIEW.md) · [Accepted research-only ADR-0079](docs/architecture/design-decisions/ADR-0079-reference-inspired-chorus-research.md).
-- **Chorus production preparation:** [owner selection and evidence](worklogs/CHORUS_SELECTION_AND_SPLIT.md) · [Proposed ADR-0080](docs/architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md); production compatibility and Architecture Review remain open.
+- **Chorus production preparation:** [owner selection and evidence](worklogs/CHORUS_SELECTION_AND_SPLIT.md) · [Accepted ADR-0080](docs/architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md); implementation and final validation remain open, and final merge is owner-only.
 
 The documentation falls into **four classes**, kept deliberately separate:
 

@@ -80,3 +80,12 @@ production linear-stage placement. Existing oversampling ownership,
 engagement, filters, dry reconstruction, reported latency and transition
 contracts remain binding. Production adoption requires its own decision and
 Architecture Review.
+
+## Conventional Chorus production placement amendment — ADR-0080
+
+The selected conventional Chorus may perform its centered three-point wet
+reconstruction inside the existing Chorus oversampling region at the working
+rate. Existing oversampling ownership, engagement, filters, other linear-stage
+placement, graph order, latency, dry-path reconstruction and transition
+ownership remain unchanged. This is not a general exemption for linear stages
+within oversampling. The bounded research record above remains historical.

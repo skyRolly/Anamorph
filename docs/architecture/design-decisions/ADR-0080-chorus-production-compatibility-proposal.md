@@ -1,6 +1,6 @@
-# ADR-0080 — Proposed production adoption and Chorus compatibility
+# ADR-0080 — Production adoption and Chorus compatibility
 
-**Status:** Proposed — owner-directed direct replacement; qualified human production review pending
+**Status:** Accepted — owner-reviewed production architecture; implementation and validation pending
 
 **Date:** 2026-12-04 (Asia/Shanghai)
 
@@ -10,6 +10,26 @@
 [Compatibility Policy](../../policies/COMPATIBILITY_POLICY.md),
 [release checklist](../../procedures/RELEASE_COMPATIBILITY_CHECKLIST.md),
 [owner selection and evidence](../../../worklogs/CHORUS_SELECTION_AND_SPLIT.md).
+
+## Owner Architecture Review — 2026-12-04
+
+The owner explicitly reviewed and approved this production architecture at
+`df4bcb869ae0e920fdd64f1628eb794e7634b74a`, including the exact one-time
+compatibility, Chorus wet-reconstruction placement and Mid/mono amendments in
+the reviewed policy patch with SHA-256
+`802802d7fc0ddccc1dff399b37fb3476a8e87d14fc697844d1044185dbfdeefe`.
+This is the owner's human Architecture Review, not an automated or inferred
+review. The approved direct replacement has no legacy algorithm, revision
+property, additional serialized field or old-sound migration.
+
+The owner also approved the separately reviewed production packaging proposal
+and a behavior-preserving parked-path optimization, subject to the specified
+equivalence and engineering validation. The owner-attested audio PASS and
+waiver of further blind listening remain valid for proven unchanged DSP
+behavior. Architecture approval does not pass the release checklist, native
+performance, GUI, PDC, automation or platform gates. Agent-executed merging,
+auto-merge, release publication and tagging are prohibited; final merge belongs
+to the owner.
 
 ## Context
 
@@ -32,7 +52,7 @@ conflicts with conventional Chorus behavior; the experiment's independent
 channel blend also changes Mid/mono energy. ADR-0079 authorizes only research;
 it does not authorize production use or migration.
 
-## Owner decision — direct replacement; qualified production review pending
+## Historical owner direction before the production review
 
 The owner selected LRV2-G50 and explicitly rejected the dual-revision proposal
 retained below. Anamorph is in internal testing: annotated version tags exist,
@@ -51,10 +71,10 @@ historical context and is rejected; do not implement it. This owner decision
 records the selected direction and sound acceptance. It does not by itself
 assert that a qualified human has completed the production Architecture Review
 against this revised ADR, the affected policies, the final source and tests.
-This ADR remains Proposed and must not be applied as a binding policy amendment
-until that review is recorded and the ADR is Accepted under repository policy.
+At that checkpoint the ADR remained Proposed pending the subsequent owner
+Architecture Review recorded above.
 
-### Exact bounded compatibility amendment proposed for review
+### Reviewed bounded compatibility amendment
 
 Add the following one-time subsection to Compatibility Policy, expressly
 amending the production exception for this transition only:
@@ -79,7 +99,7 @@ The fact that these tags have unpublished Draft Releases is evidence for this
 explicit owner decision, not an automatic exception under the former policy.
 No new release, tag or published artifact is implied.
 
-### Exact bounded production DSP amendments proposed for review
+### Reviewed bounded production DSP amendments
 
 The following narrow wording amends ADR-0003 and the relevant DSP Policy
 oversampling invariant for conventional Chorus only:
@@ -196,8 +216,8 @@ to main. Static checks found the three platform payload producers and both
 installer producers expected by the release workflow; the workflow-routing
 and macOS receipt-gate self-tests passed. This is preparation, not a final
 artifact or a substitute for testing extracted payloads and installer behavior
-on the eventual production head. It has not been applied to the public
-research branch, whose existing containment remains binding pending review.
+on the eventual production head. At that checkpoint it had not yet been
+applied; the later owner approval is recorded above.
 
 ### Required verification and remaining decision
 
@@ -224,9 +244,9 @@ unattested GUI/platform items.
 
 The owner's audio-quality PASS and waiver of further blind A/B apply to the
 unchanged selected DSP. GUI and any other unattested manual requirements remain
-separate. A qualified human with DSP/audio context must review this exact
-one-time compatibility exception and the two production DSP amendments; the
-review and final validation must be recorded before acceptance or merge.
+separate. The owner has completed the production Architecture Review recorded
+above; final validation and the compatibility checklist remain open. Only the
+owner may perform the eventual merge.
 
 ## Original problem statement — historical; superseded by owner direction above
 
@@ -403,4 +423,5 @@ The proposed revision is not present in the production registry.
 - **Unverified:** the proposed serialization/property mechanics, legacy
   same-sound migration, factory policy, real-host PDC timing at every transition,
   GUI/manual platform requirements and the production release checklist.
-  This ADR is Proposed and does not authorize merge, tag, release or publication.
+  At that historical checkpoint this ADR was Proposed; the later acceptance above
+  does not authorize an agent merge, tag, release or publication.
