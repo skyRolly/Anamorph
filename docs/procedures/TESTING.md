@@ -6,7 +6,9 @@ required. The parked-Chorus comparison, including six behavioral mutations and
 an instrumented unused-work control, runs in `source-lint` via
 `python3 scripts/verify-chorus-parked.py`. It compares every rendered sample
 and field-by-field persistent-state snapshots with immutable source
-`df4bcb869ae0e920fdd64f1628eb794e7634b74a`. The gate verifies that commit and
+`df4bcb869ae0e920fdd64f1628eb794e7634b74a`. The gate and its isolated Git
+fixtures require Git 2.45 or newer to disable promisor-remote lazy fetching.
+The gate verifies that commit and
 its two source blobs locally first; if needed, it fetches from canonical
 upstream, with the retained archive ref as a fallback. It fails before the
 comparison if the pinned objects cannot be verified. The command
@@ -14,7 +16,8 @@ comparison if the pinned objects cannot be verified. The command
 missing-`lscpu` result path and a competing writer arriving after the hosted
 replay's initial check. Isolated Git fixtures verify offline local use, fork
 routing, canonical fallback, missing or corrupt objects and wrong-reference
-rejection, including liveness controls. See
+rejection, including independently mismatched source/header digests and
+their bypass mutants. See
 [CI/CD](CI_CD.md#chorus-production-preparation) and
 [ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md).
 

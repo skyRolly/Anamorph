@@ -20039,3 +20039,5 @@ and [parked-path record](../worklogs/chorus-production-parked/README.md) now
 describe local-first verification and canonical-upstream fallback. Isolated
 Git routing and negative controls replace the earlier unconditional archive-tip
 requirement; the pinned oracle and historical measurements are unchanged.
+The gate requires Git 2.45 or newer for the no-lazy-fetch safeguard and checks
+each readable source blob's pinned digest independently in regression fixtures.

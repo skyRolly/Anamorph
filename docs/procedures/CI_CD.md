@@ -8,7 +8,9 @@ The production receipt, signing, staging and release checks remain binding;
 their final-head results are not inferred from the research branch. The
 `source-lint` job runs `scripts/run-chorus-parked-gate.sh`: the parked-Chorus
 output/state comparison against the approved source, including mutation and
-work-counter controls. The gate first verifies the pinned commit and both
+work-counter controls. The gate requires Git 2.45 or newer and fails early on
+older versions, which cannot reliably disable promisor-remote lazy fetching.
+The gate first verifies the pinned commit and both
 source blobs locally without a fetch. If they are unavailable, it fetches the
 commit from the canonical upstream, then tries the retained archive ref if
 necessary; it never assumes `origin` is upstream or accepts a different tip as

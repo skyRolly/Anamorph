@@ -24,7 +24,9 @@ The approved source and header SHA-256 values are respectively
 The retained upstream branch `archive/chorus-production-pre-parked-df4bcb8`
 keeps the approved commit reachable if the implementation PR is squashed,
 rebased or its topic branch is removed. Run the complete gate from the
-repository root:
+repository root with Git 2.45 or newer. The gate rejects older or unrecognized
+versions before the fixtures or verifier, because the no-lazy-fetch safeguard
+is not available in older Git:
 
 ```sh
 bash scripts/run-chorus-parked-gate.sh
@@ -39,6 +41,9 @@ is never used as the oracle. Local replacement refs and lazy object fetching
 are disabled for the check and verifier. Same-job isolated Git fixtures cover
 offline local use, fork routing, missing/moved refs, unavailable or incorrect
 upstream data, and missing or corrupt source objects.
+The fixtures independently mismatch each readable source blob's expected
+digest and exercise corresponding bypass mutants; they also check the Git
+version preflight. Their synthetic object IDs do not replace the real pins.
 On 2026-12-04 UTC, a disposable single-branch checkout of main
 `248a8d3da015dbad53a4d72b1d7f58a58ecbff66` had neither the approved commit
 nor any topic-branch ref. After a local synthetic squash of the proposed tree,

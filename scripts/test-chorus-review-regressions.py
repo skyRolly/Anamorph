@@ -93,6 +93,8 @@ class EvidenceRegressions(unittest.TestCase):
             fake_python.chmod(0o755)
             git_wrapper = binaries / 'git'
             git_wrapper.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$CHORUS_GIT_LOG"\n'
+                                   'if [ "$1" = --version ] && [ -n "${CHORUS_GIT_VERSION:-}" ]; then\n'
+                                   '  printf "%s\\n" "$CHORUS_GIT_VERSION"; exit 0\nfi\n'
                                    'if [ "$1" = fetch ] && [ -n "${CHORUS_DENY_SHA:-}" ]; then\n'
                                    '  for last do :; done\n'
                                    '  if [ "$last" = "$CHORUS_DENY_SHA" ]; then echo "fixture: direct SHA refused" >&2; exit 1; fi\n'
@@ -117,17 +119,19 @@ class EvidenceRegressions(unittest.TestCase):
                     git(repo, *config, 'commit', '--quiet', '-m', 'synthetic squash')
                 return repo
 
-            def run_gate(repo, revision=good, gate_source=None, deny_direct=False):
+            def run_gate(repo, revision=good, gate_source=None, deny_direct=False,
+                         expected_source=source_blob, expected_header=header_blob, git_version=''):
                 text = gate_text if gate_source is None else gate_source
-                text = text.replace(APPROVED_SHA, revision).replace(APPROVED_SOURCE, source_blob).replace(APPROVED_HEADER, header_blob)
+                text = text.replace(APPROVED_SHA, revision).replace(APPROVED_SOURCE, expected_source).replace(APPROVED_HEADER, expected_header)
                 gate = repo / 'fixture-gate.sh'; gate.write_text(text)
                 calls, trace, internal_trace = repo / 'calls', repo / 'git-trace', repo / 'git-internal-trace'
                 calls.unlink(missing_ok=True); trace.unlink(missing_ok=True); internal_trace.unlink(missing_ok=True)
                 invocation_env = dict(run_env, CHORUS_GATE_LOG=str(calls), CHORUS_GIT_LOG=str(trace),
-                                      CHORUS_DENY_SHA=revision if deny_direct else '', GIT_TRACE=str(internal_trace))
+                                      CHORUS_DENY_SHA=revision if deny_direct else '', GIT_TRACE=str(internal_trace),
+                                      CHORUS_GIT_VERSION=git_version)
                 result = subprocess.run(['bash', str(gate)], cwd=repo, env=invocation_env, capture_output=True, text=True)
                 fetches = [x for x in trace.read_text().splitlines() if x.startswith('fetch ')] if trace.exists() else []
-                return result, calls.read_text().splitlines(), fetches
+                return result, calls.read_text().splitlines() if calls.exists() else [], fetches
 
             def expect_success(repo, *, fetch, deny_direct=False):
                 result, calls, fetches = run_gate(repo, deny_direct=deny_direct)
@@ -138,14 +142,29 @@ class EvidenceRegressions(unittest.TestCase):
                     self.assertTrue(all(CANONICAL in command and ' origin ' not in f' {command} ' for command in fetches), fetches)
                 return fetches
 
-            def expect_failure(repo, *, revision=good):
-                result, calls, fetches = run_gate(repo, revision=revision)
+            def expect_failure(repo, *, revision=good, **kwargs):
+                result, calls, fetches = run_gate(repo, revision=revision, **kwargs)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn('unavailable or invalid', result.stderr)
                 self.assertEqual(calls, ['scripts/test-chorus-review-regressions.py'])
                 self.assertTrue(fetches)
                 self.assertTrue(all(CANONICAL in command and ' origin ' not in f' {command} ' for command in fetches), fetches)
                 return fetches
+
+            # Refuse unsupported Git before even running the same-job fixtures:
+            # old Git can ignore GIT_NO_LAZY_FETCH on a partial clone.
+            version_case = client('git-version', empty, unavailable, seed=(good_repo, good))
+            for version in ('git version 2.44.9', 'unrecognized version'):
+                with self.subTest(git_version=version):
+                    result, calls, fetches = run_gate(version_case, git_version=version)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn('requires Git 2.45 or newer', result.stderr)
+                    self.assertEqual(calls, [])
+                    self.assertEqual(fetches, [])
+            result, calls, fetches = run_gate(version_case, git_version='git version 2.45.0')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(calls[-1], 'scripts/verify-chorus-parked.py')
+            self.assertEqual(fetches, [])
 
             # Each local case works with network protocols disabled and no
             # fetch invocation, even when the archive is missing or moved.
@@ -220,6 +239,26 @@ class EvidenceRegressions(unittest.TestCase):
             path = corrupt / '.git/objects' / header_blob[:2] / header_blob[2:]
             path.parent.mkdir(exist_ok=True); path.write_bytes(b'corrupt object')
             expect_failure(corrupt)
+
+            # Both objects are readable and the commit is right; perturb only
+            # one expected digest at a time. Each comparison must fail closed.
+            incorrect_blob = git(bad_repo, 'rev-parse', f'{bad}:{cpp}').stdout.strip()
+            self.assertNotIn(incorrect_blob, (source_blob, header_blob))
+            for name, kwargs in [('source-digest-mismatch', {'expected_source': incorrect_blob}),
+                                 ('header-digest-mismatch', {'expected_header': incorrect_blob})]:
+                with self.subTest(name=name):
+                    repo = client(name, empty, unavailable, seed=(good_repo, good))
+                    for spec in (good, f'{good}:{cpp}', f'{good}:{header}'):
+                        self.assertEqual(git(repo, 'cat-file', '-e', spec, check=False).returncode, 0)
+                    expect_failure(repo, **kwargs)
+
+                    check = ('[[ "${actual}" == "${approved_source}" ]] || return 1'
+                             if 'expected_source' in kwargs else '[[ "${actual}" == "${approved_header}" ]]')
+                    self.assertEqual(gate_text.count(check), 1)
+                    mutant = gate_text.replace(check, ': # deliberate digest-bypass mutant', 1)
+                    result, calls, _ = run_gate(repo, gate_source=mutant, **kwargs)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn('scripts/verify-chorus-parked.py', calls)
 
             # Liveness controls: the previous origin-only gate fails a valid
             # local case; bypassing identity reaches the verifier on a bad ref.
