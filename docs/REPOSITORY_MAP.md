@@ -11,6 +11,22 @@ records PR #231's measured Linux shipping/TSan runner correction, owner approval
 
 ## Top level
 
+[Reference Chorus V1/V2 investigation](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
+and `worklogs/chorus-reference-v2/` hold independent capture fingerprints,
+offline models, comparisons and the retained review packet. The owner accepted
+the specific nonshipping [ADR-0079](architecture/design-decisions/ADR-0079-reference-inspired-chorus-research.md)
+scope. [LRV2-G50 execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
+is research evidence. The owner selected LRV2-G50 and attested its audio quality;
+[Accepted ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+records the owner's separate production compatibility and Architecture Review.
+`tests/chorus_refactor_witness.cpp` provides a same-toolchain comparison of
+the selected module before and after neutral naming and dead-branch removal.
+
+[Reference Chorus system identification](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
+and `worklogs/chorus-reference-v0/` retain the owner rejection, input generator,
+offline model, capture checksums, timing and kernel comparisons. These are
+research evidence, not a production DSP change.
+
 Current engineering review follows `worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md`.
 NR-023 transport controls and NR-024 callback controls retain independent provenance:
 [`transport-arithmetic.json`](../worklogs/engineering-review/transport-arithmetic.json) and
@@ -42,7 +58,7 @@ evidence lives in `worklogs/engineering-review/nr026-b2/`. No release is approve
 
 ```
 Anamorph/
-├── CMakeLists.txt          Build: JUCE FetchContent (9.0.5, pinned by commit SHA), AnamorphDSP INTERFACE lib,
+├── CMakeLists.txt          Build: JUCE FetchContent (9.0.6, pinned by commit SHA), AnamorphDSP INTERFACE lib,
 │                           AnamorphHardening flags (ADR-0021), plugin target
 │                           (VST3 [+AU on macOS] [+Standalone]), tests app.
 ├── README.md               Project façade (features, status, quick start, docs nav).
@@ -71,6 +87,14 @@ Anamorph/
 ├── worklogs/               Current forward execution register: NEXT_RELEASE_DEVELOPMENT_ROADMAP.md;
 │                           release execution/history: RELEASE_READINESS_0.10.0.md.
 │                           MULTIBAND_FREQUENCY_INPUT.md — focused text-entry/animation investigation.
+│                           CHORUS_TEMPORAL_FUSION_INVESTIGATION.md — Chorus evidence and proposals.
+│                           CHORUS_RESEARCH_AUTHORIZATION.md — owner-reviewed nonshipping scope and provenance.
+│                           CHORUS_OWNER_EXPERIMENTS.md — candidate implementation and gate evidence.
+│                           chorus-owner-authorized/ — reproducible controlled research measurements.
+│                           chorus-phase-iv/ — updated single-state design and historical review evidence.
+│                           chorus-temporal-fusion/ — literature, replay probes and retained measurements.
+│                           chorus-centre-candidates/ — nonshipping hosted comparison and replay data.
+│                           chorus-production-parked/ — parked-path equivalence and raw timing evidence.
 │                           engineering-review/nr026-juce905.json — supporting NR-026
 │                           measurements and provenance, not an architecture decision.
 │                           engineering-review/nr026-repro/ — nonshipping probe sources,
@@ -269,8 +293,10 @@ Its 2026-10-29 fallback amendment adds `cmake/MacIcon.cmake` and
 
 ## `docs/` — documentation library
 
-The current JUCE upgrade decision is `docs/architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md`;
-its execution record is `worklogs/JUCE905_UPGRADE_REVIEW.md`. The JUCE904 and ADR-0060 records retain their dated 9.0.4/9.0.3 evidence.
+The historical 9.0.5 decision is `docs/architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md`;
+its execution record is `worklogs/JUCE905_UPGRADE_REVIEW.md`. Main now pins 9.0.6;
+ADR-0076 remains Proposed pending its separate review. The JUCE904 and ADR-0060
+records retain their dated 9.0.4/9.0.3 evidence.
 
 ```
 docs/
@@ -420,3 +446,5 @@ The [0.10.2 second DSP audit archive](../worklogs/dsp-numerical-audit-0102/READM
 indexes the preserved Phase I–IV reports, measurement tables, source scripts,
 external reference models and experimental execution evidence. Research evidence
 is distinct from production behavior and its required architecture decision.
+The [parked-path evidence](../worklogs/chorus-production-parked/README.md)
+records the current implementation comparison and compiled timing limitations.

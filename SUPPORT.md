@@ -92,7 +92,7 @@ All six are required.
 |---|---|---|
 | 1 | **Anamorph version *and* build number** | Click the **ANAMORPH** title to open the About screen: `Version x.y.z   build N`. Both matter — the build number identifies the exact CI run the binary came from. |
 | 2 | **Operating system and version** | e.g. Windows 11 24H2, macOS 15.3, Ubuntu 24.04. On macOS also say **Apple Silicon or Intel**, and whether the host runs natively or under Rosetta — some issues appear in only one. |
-| 3 | **DAW / host and version** | e.g. REAPER 7.22, Ableton Live 12.1, Logic Pro 11.1. Most confirmed issues are host-specific, so the exact version matters. Say "Standalone" if you are not in a host. |
+| 3 | **DAW / host and version** | e.g. REAPER 7.22, Ableton Live 12.1. Most confirmed issues are host-specific, so the exact version matters. Say "Standalone" if you are not in a host. |
 | 4 | **Plug-in format** | VST3, AU (macOS only), or the Standalone application. |
 | 5 | **Reproduction steps** | The shortest sequence that shows it, **starting from a freshly inserted instance**, plus what you expected instead. If it needs a specific preset or session, say which. |
 | 6 | **Logs / screenshots, where applicable** | See §5 — Anamorph writes no log file. For anything visual, attach a screenshot or a short screen recording; for a crash, attach the host's crash report if you have one. |

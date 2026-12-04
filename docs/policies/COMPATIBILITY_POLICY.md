@@ -6,9 +6,12 @@ subsets) and the latency contract.
 
 ## The contract
 
-A user's saved session — in any host, from any prior shipped version — must reload to the same
-sound, with automation and presets intact. The following are **absolutely prohibited** unless an
-exception (below) is satisfied:
+A user's saved session — in any host, from any prior shipped version — must reload in every
+subsequent supported production build to the same sound, with automation and presets intact.
+The following changes are **absolutely prohibited** in production unless the only production
+exception below is satisfied. They are also prohibited in nonshipping research builds except
+for the explicitly limited semantic and automation departures in the controlled-research rule
+below; no research build is a supported production update.
 
 | Prohibited change | Why it breaks the field |
 |---|---|
@@ -20,6 +23,59 @@ exception (below) is satisfied:
 | **Automation behaviour change** | Recorded automation plays back differently. |
 | **Plugin identity change** (`PLUGIN_MANUFACTURER_CODE`, `PLUGIN_CODE`, `PRODUCT_NAME`) | The host cannot find the plug-in at all: the manufacturer code is the AU component's manufacturer field, and JUCE derives the VST3 class UID from all three. The session reports the plug-in as missing. |
 
+## Controlled nonshipping DSP research
+
+An explicitly scoped research artifact may depart from the same-sound rule and
+from host-visible parameter-semantic and automation behavior only when **all**
+of the following are true:
+
+1. An Accepted ADR or accepted, explicitly bounded amendment records the
+   experimental topology, permitted parameter/automation differences,
+   immutable baseline, audience, containment, validation and restoration plan.
+   A human reviewer with DSP/audio context approves that scope and the
+   applicable Architecture Review Gate before implementation. Owner intent,
+   a draft ADR, branch isolation and passing tests are not that approval.
+2. The build is isolated and unmistakably identified externally as nonshipping;
+   source, dependency/toolchain and artifact fingerprints are retained. It is
+   provided only to the explicitly authorized owner or reviewers through a
+   controlled private route for audition, never as a supported update or release.
+   **Specific accepted amendment:** for the owner-authorized REF8, SHORT4,
+   SIDE8-200 and SIDE4-200 research under ADR-0078 only, the owner has approved
+   public experimental branches, Draft PRs, GitHub Actions and explicitly
+   labeled nonshipping artifacts in `skyRolly/Anamorph`. This hosting exception
+   changes no validation, installation, production or release requirement.
+   **Specific bounded amendment:** for the single LRV2-G50 nonshipping
+   experiment specified in Accepted ADR-0079, public experimental source,
+   a Draft PR and distinctly labeled, unsupported loose-file GitHub Actions
+   archives in `skyRolly/Anamorph` are permitted for owner/reviewer audition.
+   No production-named installers may be distributed. All other controlled
+   research, identity, provenance, pre-install, disposable-session and
+   restoration requirements remain binding. This is not a production
+   compatibility exception, merge, release or Level 5 approval.
+   No merge, release tag, release publication, auto-merge or alteration of a
+   distributed production binary follows from this rule.
+3. It preserves plugin identity, parameter IDs, serialized fields, preset
+   schema and host-reported latency. It is never claimed to render existing
+   sessions compatibly. Valuable original sessions are not opened or overwritten
+   with it; audition uses disposable project copies. Before installation, the
+   prior binary is backed up outside scan paths. Only one candidate per format
+   is scanned at a time; the prior verified binary is restored and rescanned
+   before ordinary sessions are opened.
+4. The reviewer-approved pre-install safety and validation plan passes, including
+   relevant real-time and numerical checks. Failures, missing checks and platform
+   limitations remain explicit and prevent installation when a required gate
+   is unsatisfied. Existing production tests and tolerances are not weakened.
+5. The authorization covers only the reviewed research scope. An additional
+   gated change or Accepted ADR conflict outside that scope requires the normal
+   new human review. A research approval does not accept a production ADR,
+   session-migration plan, Release Compatibility Checklist, owner Level 5
+   listening, merge, release or any other production decision.
+
+For production, the original same-sound contract and the four conditions in
+`The only exception` remain binding, subject only to the expressly bounded
+ADR-0080 transition below. A successful research audition is not by itself a
+production compatibility exception and supplies no migration path.
+
 ## The only exception
 
 A prohibited change may proceed **only if all** of the following are satisfied:
@@ -29,6 +85,23 @@ A prohibited change may proceed **only if all** of the following are satisfied:
    identity carve-out below for the one case where no such plan can exist, and
 3. the **Release Compatibility Checklist** passes (`procedures/RELEASE_COMPATIBILITY_CHECKLIST.md`), and
 4. the change clears the **Architecture Review Gate** (human review).
+
+### One-time pre-public-release conventional Chorus replacement (ADR-0080)
+
+For the single owner-selected replacement of the prior conventional Chorus by
+LRV2-G50, condition 2's requirement to preserve the old Chorus sound is waived.
+Existing valid sessions, presets, A/B sound states and automation continue to
+load their stored values and render with the new Chorus. The Chorus-specific
+Depth interpretation and resulting automation audio may therefore differ.
+This decision is available only for this named transition; it is not the
+plugin-identity carve-out, a general pre-release migration waiver, or permission
+for other sound or semantic changes. All existing plugin identities, public
+parameter IDs, ranges and defaults, serialized fields, preset schema, state
+readability, session restoration, automation addressability and host-reported
+latency remain protected. The decision requires ADR-0080's acceptance, the
+applicable Release Compatibility Checklist and the qualified human Architecture
+Review; unrelated production compatibility rules and release gates remain
+binding.
 
 The reference precedent is the 0.8.4 move of view params out of the APVTS, done with
 `InternalState::migrateFromLegacyApvts` (ADR-0010).

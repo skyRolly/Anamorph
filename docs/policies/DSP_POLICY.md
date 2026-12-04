@@ -8,7 +8,7 @@ architecture docs, and the ADRs. These must hold across releases.
 1. **The signal chain is strictly serial, in this fixed order** (see `SIGNAL_FLOW.md`):
    Input conditioning → Effect engine (Drive → algorithm → global Width → Multiband) →
    Dry/Wet Mix → Mono Maker → Output stage → Band Solo monitor → metering.
-   Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1268-1885.
+   Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1695-2290.
 
 2. **Mono Maker runs post-Mix, in place.** It collapses the lows of the *mixed* signal so the
    low end is mono at any Mix amount. (ADR-0006) Evidence: AnamorphEngine.cpp:761-766; test
@@ -40,9 +40,46 @@ architecture docs, and the ADRs. These must hold across releases.
    only weight a wrapped path that exists.
    Evidence: AnamorphEngine.cpp `osActiveFor` / `osLatencyFor` / `osBlend`; Tests 52, 53 and 54.
 
+   **Bounded research only:** Accepted ADR-0078 permits the reviewed SIDE8-200
+   and SIDE4-200 nonshipping experiments to use one shared 200 Hz first-order
+   Side high-pass at the Chorus working rate, under its containment and
+   validation restrictions. This does not
+   change the production linear-stage, oversampling or latency rule above.
+
+   **Bounded research only:** Accepted ADR-0079 permits the LRV2-G50
+   conventional-Chorus experiment to evaluate its reviewed centered
+   three-point wet operation at the existing Chorus working rate, within
+   the ADR's source, state, guard, OS, validation and artifact restrictions.
+   This is limited to that nonshipping artifact and does not change the
+   production linear-stage, oversampling, latency or signal-order rules.
+
+   **Production amendment — ADR-0080:** The selected conventional Chorus may
+   perform its centered three-point wet reconstruction inside the existing
+   Chorus oversampling region at the working rate. Existing oversampling
+   ownership, engagement, filters, other linear-stage placement, graph order,
+   latency, dry-path reconstruction and transition ownership remain unchanged.
+   This is not a general exemption for linear stages within oversampling.
+
 6. **Mono compatibility by construction.** Width/decorrelation modify only the Side; `L+R = 2·Mid`
    always. Band-split stages are Linkwitz-Riley applied identically to L and R (allpass-flat Mid).
    Evidence: MidSide.h:38-40; VelvetNoise.h:14-19; MultibandWidth.h:24-27.
+
+   **Bounded research only:** For the single nonshipping LRV2-G50
+   conventional-Chorus experiment, the reviewed independent-channel modulated
+   delay and linear Amount blend may produce changes to Mid, mono-fold-down
+   and frequency-dependent energy. Strict input-Mid preservation is not an
+   acceptance requirement for this explicitly bounded experiment. This
+   exception does not change the production Mid-preservation policy, authorize
+   other algorithms to depart from that policy, or resolve the pre-existing
+   production Chorus discrepancy.
+
+   **Production amendment — ADR-0080:** Independently modulated conventional
+   Chorus channel delays and the linear Amount blend may change Mid,
+   mono-fold-down and frequency-dependent energy. Amount-zero identity remains
+   required at the module boundary. The existing input Mid and Side preservation
+   rules for other algorithms remain unchanged. This records, rather than
+   silently reinterprets, the prior discrepancy between the documented policy
+   and conventional Chorus behavior.
 
 7. **The dry path is delay-compensated and phase-matched** to the wet (A(dry)); `Mix=0` is a
    bit-exact null. (ADR-0005) Evidence: AnamorphEngine.cpp:726-759; test `testMultibandMonoCompat`.

@@ -23,6 +23,17 @@ including in entries written before 0.9.9 gave it that name.
 
 ## [Unreleased]
 
+### Changed
+
+- **Conventional Chorus redesigned.** The new implementation uses smoothed
+  complementary triangular modulation, intensity-dependent delay trajectories,
+  cubic interpolation and centered wet reconstruction for a more cohesive
+  Chorus character. Existing sessions and presets retain their stored parameter
+  values but use the new Chorus sound; there is no old-sound migration. Plugin
+  identity, public parameter IDs and reported latency remain unchanged.
+  Evidence: PR #256; owner-reviewed ADR-0080; owner-attested native DAW audio
+  validation. Final engineering and release checks remain separate. [Verified]
+
 ### Fixed
 
 - **Valid conditioned dry history survives processed-output self-healing.**
@@ -1166,7 +1177,7 @@ including in entries written before 0.9.9 gave it that name.
   `worklogs/LEGACY_AB_SLOT_BASELINE_0.9.7.md`). [Verified]
 - **A project reopened from your DAW's own thread can no longer come up playing the sound of the
   session it replaced, and an autosave can no longer capture a preset half-loaded.** Two closely
-  related fixes to how a session restore arriving from your DAW's own thread — Logic's autosave path,
+  related fixes to how a session restore arriving from your DAW's own thread — the native macOS AU host's autosave path,
   and several VST3 hosts — is ordered against everything else. First, a restore used to load its
   sound and only *then* declare itself the newest; if the plug-in was still finishing an older
   restore at that instant, the older one could put its own sound back over the newer one, for up to
@@ -1180,7 +1191,7 @@ including in entries written before 0.9.9 gave it that name.
   Evidence: PR #137. [Verified]
 - **A session change arriving mid-swap can no longer leave you hearing two sounds at once.**
   Loading a preset, switching A/B, or undoing sets every sound control in turn, and your DAW can
-  replace the whole session from its own thread while that is happening — Logic's autosave does, and
+  replace the whole session from its own thread while that is happening — the native macOS AU host's autosave does, and
   so do several VST3 hosts. The two used to write over each other, so what you heard afterwards was
   part one session and part the other: not a glitch during the change, but a **settled** sound that
   belonged to neither, held until the plug-in noticed and repaired it up to a twentieth of a second
@@ -1193,7 +1204,7 @@ including in entries written before 0.9.9 gave it that name.
   Evidence: PR #137. [Verified]
 - **The A/B button and the preset arrows can no longer be swallowed by a session change.** "The other
   slot" and "the next preset" are worked out from where you are, and your DAW can replace the whole
-  session from its own thread at any moment — Logic's autosave does, and so do several VST3 hosts.
+  session from its own thread at any moment — the native macOS AU host's autosave does, and so do several VST3 hosts.
   If one arrived in the instant between the plug-in working out where to go and going there, the
   destination described the session that had just been replaced: pressing A/B could do **nothing at
   all** (when the arriving session was already on the slot you were heading for), and Next/Previous
@@ -1206,7 +1217,7 @@ including in entries written before 0.9.9 gave it that name.
 - **An older session's modified-star no longer goes out after you edit it.** Sessions written before
   0.6 — and, since 0.9.2, any session saved while the A/B slot you were on had no preset name —
   record no "clean" reference of their own, so the plug-in works one out from the sound the session
-  restored. When your DAW restores such a session from its own thread (Logic's autosave does this,
+  restored. When your DAW restores such a session from its own thread (the native macOS AU host's autosave does this,
   and so do several VST3 hosts), the plug-in adopts it a moment later on its UI thread; anything you
   changed in between used to be folded into that reference, so your edit was treated as part of the
   session and the modified-star stayed off. The reference is now taken from the session's own stored
@@ -1239,7 +1250,7 @@ including in entries written before 0.9.9 gave it that name.
   Oversampling on, are all unchanged. Regression coverage: DSP test 54.
   Evidence: PR #135. [Verified]
 - **A DAW that saves or restores the plug-in's state from a background thread can no longer corrupt
-  the preset name, the A/B slots or the undo history.** Some hosts do exactly that — Logic's and
+  the preset name, the A/B slots or the undo history.** Some hosts do exactly that — the native macOS AU host's and
   GarageBand's autosave on the AU, and any host that ignores the VST3 rule that state calls belong on
   its UI thread — and until now the plug-in's own bookkeeping (which preset is loaded and whether it
   has been edited, the two A/B slots and which is live, the undo history, the Settings) was written by
@@ -1860,7 +1871,7 @@ including in entries written before 0.9.9 gave it that name.
   knob beneath it went from fully lit to fully dark, and with a preset library large enough to make
   the preset menu tall, so did the A/B control under that. Evidence: PR #117 / commit `06804e8`. [Verified]
 - **The macOS Audio Unit is now covered by the release gate.** `Anamorph.component` — the build
-  Logic Pro and GarageBand load, and the only format they load — previously shipped having passed
+  the native macOS AU host and GarageBand load, and the only format they load — previously shipped having passed
   **no automated format-conformance validation at all**: the gate located and validated
   `Anamorph.vst3` on all three platforms and nothing else. The macOS job now runs pluginval against
   the AU as well, at the same strictness, in both modes, three consecutive passes each. It is
@@ -2034,7 +2045,7 @@ including in entries written before 0.9.9 gave it that name.
   change:** it is the AU component's manufacturer field and it feeds the VST3 class UID, so a
   session saved with any earlier build **reports Anamorph as missing** instead of loading it.
   Re-insert the plug-in and re-load your preset; saved parameter state, preset files and the
-  install locations are unaffected, and the DSP is bit-identical to 0.9.0. On macOS, Logic
+  install locations are unaffected, and the DSP is bit-identical to 0.9.0. On macOS, the native host
   re-scans the AU under the new identity and `auval` becomes `auval -v aufx Anmr RTec`.
   Recorded as **ADR-0023** (which also adds the plugin-identity carve-out to
   `COMPATIBILITY_POLICY.md` condition 2); the disruption is tracked as **KI-016**.

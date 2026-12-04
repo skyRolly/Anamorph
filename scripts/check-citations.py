@@ -323,6 +323,11 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
+    # ADR-0079 research passes the host rate at the Chorus call inside these
+    # formerly broad spans. The re-aimed ranges identify input conditioning and
+    # the actual signal-chain body; the policy itself remains unchanged.
+    ("docs/SOURCE_OF_TRUTH.md", "src/dsp/AnamorphEngine.cpp:1157-1888", "src/dsp/AnamorphEngine.cpp:1695-1701"): "applyInputConditioning",
+    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1268-1885", "src/dsp/AnamorphEngine.cpp:1695-2290"): "applyInputConditioning",
     # JUCE 9.0.6 citation-only edits change comments within the cited processor
     # span. Re-aim the API evidence to the class declaration through A/B API.
     ("docs/architecture/API_REFERENCE.md", "src/PluginProcessor.h:25-592", "src/PluginProcessor.h:23-605"): "class AnamorphAudioProcessor",

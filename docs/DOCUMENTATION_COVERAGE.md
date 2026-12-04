@@ -1,5 +1,74 @@
 # DOCUMENTATION_COVERAGE.md
 
+## LRV2-G50 owner selection and production review — 2026-12-04
+
+The owner accepted ADR-0080's bounded production Architecture Review and the
+exact policy amendments. ADR-0077 is superseded for production voicing;
+ADR-0079 remains the historical Accepted research decision. The checklist,
+final-head engineering validation and owner-only merge remain separate.
+
+The [selection and split evidence](../worklogs/CHORUS_SELECTION_AND_SPLIT.md),
+ADR-0077, ADR-0079, ADR index, README, repository map, Source of Truth, handover,
+Level-5 record and release checklist distinguish the owner's audio PASS from
+other unverified requirements. [Accepted ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+records the owner-reviewed direct replacement and the bounded one-time
+production compatibility and DSP-policy amendments. The earlier versioned
+legacy-sound approach was rejected; no migration or production exception is
+implemented. `tests/chorus_refactor_witness.cpp` provides the bounded
+same-toolchain output comparison documented in ADR-0080. The
+DSP algorithm and graph references, test selector description and KI-038 now
+distinguish LRV2-G50 from the historical fixed-8-ms candidate and the still-open
+production-baseline issue. The
+earlier dated research entries below preserve their historical decision states.
+CI_CD and TESTING describe the restored production artifact contract and the
+parked-Chorus equivalence and mutation gates. DSP Algorithms, Signal Flow and
+the graph reference describe the approved bounded Chorus placement. ADR-0080
+retains the separate, unmeasured final-head native parked-instance deadline
+margin and a proposed native measurement matrix.
+
+[Chorus reference V1/V2 system identification](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
+and its `worklogs/chorus-reference-v2/` evidence are classified as developer
+research in the repository map, Source of Truth, README and handover. Testing
+documents its offline controls. ADR-0077's fixed-delay proposals are now
+superseded for production; the owner accepted the bounded research scope in ADR-0079. Its implementation evidence
+is classified in [the LRV2-G50 worklog](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md),
+the map, handover and testing records; ADR-0079 itself is research-only. RISK-020 records the
+model's bounded-read issue without attributing it to current production.
+
+[Reference Chorus system identification](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
+and its `worklogs/chorus-reference-v0/` evidence are classified as developer
+research in the repository map, Source of Truth and README; handover and
+Proposed ADR-0077 record the current owner direction. The nonshipping installer
+recurrence is tracked separately in RISK-019; no production change is claimed.
+
+The owner rejected the two Side-only Chorus research candidates after actual
+DAW listening; the superseding warning, artifact containment and preserved
+historical evidence are recorded in [the execution worklog](../worklogs/CHORUS_OWNER_EXPERIMENTS.md).
+
+[Owner-authorized Chorus experiment execution and gate evidence](../worklogs/CHORUS_OWNER_EXPERIMENTS.md) is a developer research record. At that checkpoint, production, compatibility and Level 5 acceptance remained pending.
+
+## Owner-reviewed nonshipping Chorus governance — 2026-12-02 UTC
+
+[ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+records the owner's specific human review and accepted research-only policy
+amendments, including the named ADR-0003 deviation and single-Side-state
+design. The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md),
+source-of-truth guide, repository map, README, ADR index, handover and release
+compatibility checklist are synchronized. No production implementation,
+release, compatibility exception or Level 5 acceptance is implied.
+Corrected the pre-existing Chorus evidence README link from ADR-0076 to the
+actual ADR-0077 and refreshed only that README's checksum; the existing raw
+evidence remains unchanged.
+
+## Chorus parallel candidate evidence — 2026-12-02 UTC
+
+The shared [measurement record](../worklogs/chorus-centre-candidates/README.md)
+contains actual hosted 14/9/8 ms captures, reproducible source, checksummed raw
+observations and validation logs. ADR-0077, the investigation, Handover,
+repository map, Source of Truth and README now link that evidence. The
+nonshipping builds and listening files are retained separately. Production
+compatibility, final selection, Architecture Review and Level 5 remain pending.
+
 ## JUCE 9.0.6 candidate — 2026-12-01 UTC
 
 Proposed ADR-0076 is registered in ADR_INDEX and classified in the repository map,
@@ -9,6 +78,37 @@ remain pending. Existing codec, identity and compatibility contracts remain in f
 Added the required ADR review fields and dependency compliance-log entry.
 Scoped attribution claims to their verified 9.0.5 build and identified the tested CI head;
 the 9.0.6 per-object audit and final-head CI remain open.
+
+## ADR-0077 nonshipping 8 ms candidate
+
+The experimental conventional centre is recorded in DSP_ALGORITHMS, the
+new fixture in TESTING, and the shared selection and compatibility state
+in ADR-0077, the Handover and the release checklist. DSP_GRAPH_REFERENCE
+records the shared node placement. The production CHANGELOG retains its scope.
+[Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+
+## ADR-0077 parallel nonshipping Chorus candidates
+
+The decision index and release compatibility checklist record the revised
+owner authorization. The earlier 9 ms selection and production hard stop
+remain in the investigation history. ADR-0077 uses the next available number
+on current main. The JUCE upgrade retains ADR-0076.
+[Proposed ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+
+## ADR-0077 historical owner selection and compatibility hard stop — 2026-12-01 UTC
+
+The investigation records the earlier owner selection of 9 ms and the
+compatibility hard stop. The investigation now records the current source, the nominal retune
+ranges and the eight-item pre-implementation checklist disposition. The
+release checklist links to that disposition. Production behavior still
+matches the investigation baseline. Level 5 remains Pending.
+[ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Investigation checkpoint](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md#owner-selection-and-implementation-checkpoint--2026-12-01-utc)
+
+## Chorus temporal fusion investigation — 2026-12-01 UTC
+
+- Developer worklog, literature and executable evidence registered in the Repository Map, Source of Truth and README. [Investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [Literature register](../worklogs/chorus-temporal-fusion/LITERATURE.md) · [Replay package](../worklogs/chorus-temporal-fusion/README.md)
+- Proposed ADR-0077 is registered in the decision index. KI-038 and KI-039 record original delayed-attack behavior and the separate high-working-rate LFO clock witness. The worklog records Mid policy and descriptive drift for owner review.
+- The offline probes are supporting developer records outside the production test targets. No production, registry, signal flow, latency or state change triggers a descriptive behavior update. Level 5, implementation approval and compatibility strategy remain pending.
 
 ## ADR-0073 owner approval recording — 2026-11-09 (Asia/Shanghai)
 
@@ -1625,7 +1725,7 @@ the same file carries both the defect and its remedy.) So none of the three park
 a user turns its control down. Measured: `HaasProcessor` stalls at `1.17487956e-35` and
 `ChorusEngine` at `5.63638313e-36` **at 48 kHz** — Velvet's and Haas's coefficients are compile-time
 constants so their stall is rate-independent, while Chorus's `wSmooth` is `1/(0.01·sr)`
-(`src/dsp/ChorusEngine.cpp:80`) so its stall scales with the rate, reaching `2.25593495e-35` at
+([historical baseline](https://github.com/skyRolly/Anamorph/blob/cd665d1cfe2af41a6eb4d544122147be4c9f19c8/src/dsp/ChorusEngine.cpp#L80)) so its stall scales with the rate, reaching `2.25593495e-35` at
 192 kHz — and the missed park costs +203 % and +370 % of the parked module
 at 48 kHz / 128 — for Velvet, +752 % at 48 kHz / 32 and +2,372 % at 192 kHz / 32, because a stalled
 amount above zero also satisfies the H5 gather gate and puts the engine on its most expensive path.
@@ -3116,7 +3216,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3904` and `.github/workflows/build.yml:3989`, this round being
+`.github/workflows/build.yml:3907` and `.github/workflows/build.yml:3992`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -3150,7 +3250,7 @@ silence is being read.
 
 **Read off the workflow, not off the review.** The report asserted that
 `check-clang-warnings.py` and `check-gcc-warnings.py` "self-test in one job and gate in another".
-They do not — `check-clang-warnings.py` self-tests at `.github/workflows/build.yml:814` and gates at
+They do not — `check-clang-warnings.py` self-tests at `.github/workflows/build.yml:817` and gates at
 `:944`, both in one job; `check-gcc-warnings.py` self-tests at `:2530` and gates at `:2551`,
 both in `linux-lto-tests`. All seven pairs are same-job. (The Clang pair was in `linux-clang` when
 this round ran; ADR-0030 folded that job into `linux`, moving both lines together and leaving the
@@ -5244,7 +5344,7 @@ wrong the tree was without them.
    with `CI_CD.md` §"Known coverage limits" as the record of the pluginval-not-`auval` residual.
    `COMPATIBILITY_MATRIX.md`'s AU row was the last carrier of the old picture and moved from
    **Verified (build)** to **Verified (build + conformance)** — its "Unverified (host)" half stays,
-   because pluginval loads the AU through JUCE's `AudioUnitPluginFormat`, which is not Logic.
+   because pluginval loads the AU through JUCE's `AudioUnitPluginFormat`, which is not the native macOS AU host.
    KI-014's own evidence anchors are retired with it rather than re-anchored: the claim they
    supported (`run-pluginval.sh` finds only `Anamorph.vst3`) is no longer in the script.
 
@@ -16105,7 +16205,7 @@ copy, which only the owner specifies (`AI_AGENT_POLICY.md` C8). Reported for the
 - `ChorusEngine.h`, `USER_MANUAL.md` and the 0.9.0 keynote script described the voice inconsistently with one
   another. All three now describe the algorithm itself.
 - `USER_MANUAL.md` called the four voicings progressively "slower"; `ChorusEngine::setDimMode` raises the rate from
-  0.40 to 0.75 Hz across them. Corrected to "wider and deeper" (`src/dsp/ChorusEngine.cpp:38-41`).
+  0.40 to 0.75 Hz across them. Corrected to "wider and deeper" (`src/dsp/ChorusEngine.cpp:77-80`).
 - `DSP_ALGORITHMS.md` cited `.cpp:129-141` for the dual-tap branch, which sits at `.cpp:196-209`. Re-aimed.
 - The snapshot writer's header (`tests/state_tests.cpp`) says a regeneration needs an ADR, while
   PARAMETER_COMPATIBILITY_POLICY rule 2 and ADR-0002 allow a display-name change without one. Not changed.
@@ -18337,7 +18437,7 @@ in the stripped text, which is consumed at exactly one place, the regex inside `
 
 **Documentation drift found by the sweep, and corrected:** `docs/procedures/TESTING.md`'s
 `source-lint` row listed the portability, realtime and citation checkers as that job's local
-equivalent and omitted the dispatch lint, which `.github/workflows/build.yml:576-581` has run in
+equivalent and omitted the dispatch lint, which `.github/workflows/build.yml:579-584` has run in
 that job since round 27.
 
 ## 55th pass — 2026-09-17, round 35 (two review findings: a recursive notification's endpoint, and the timer door's lock order)
@@ -19905,3 +20005,43 @@ owner-attested native audio acceptance from the unapproved production
 compatibility strategy and retains original source and CI identities. No
 production DSP, serialization, policy or release behavior changes in this
 research-evidence tree.
+
+## Chorus parked-path production preparation — 2026-12-04
+
+The [parked-path worklog](../worklogs/chorus-production-parked/README.md)
+and its raw timing/summary files are developer evidence. The Repository Map,
+Source of Truth and README classify and index them. The record supplies
+same-toolchain state/output witnesses, mutation controls and compiled timing;
+it does not claim host performance, PDC, GUI or production release acceptance.
+
+## Chorus evidence replay safeguards — 2026-12-04
+
+The [parked-path replay instructions](../worklogs/chorus-production-parked/README.md)
+document exclusive hosted JSON creation and the fallback for unavailable CPU metadata.
+They distinguish exclusive creation from atomic completion and require a
+verified complete result or a retry at a new path after interruption.
+The same distinction and row-count checks apply to new benchmark directories;
+the historical timing manifest is not replaced by a replay.
+The repository map reflects the JUCE 9.0.6 pin in `CMakeLists.txt`.
+
+## Chorus parked-reference retention and evidence regressions — 2026-12-04
+
+The [parked-path record](../worklogs/chorus-production-parked/README.md),
+[testing procedure](procedures/TESTING.md) and [CI procedure](procedures/CI_CD.md)
+describe the exact retained comparison branch, explicit CI fetch, and the
+missing-CPU-utility and competing-writer regressions. The current JUCE status
+lines reflect main's 9.0.6 pin while retaining the separate Proposed ADR-0076
+review. Historical benchmark data and owner audio acceptance are unchanged.
+README, dependency/build and compatibility status lines also distinguish the
+current main pin from the pending ADR-0076 review; dated 9.0.5 evidence remains
+historical. The 9.0.6 attribution re-verification remains open.
+
+## Chorus reference acquisition — 2026-12-04 UTC
+
+The [CI procedure](procedures/CI_CD.md), [testing procedure](procedures/TESTING.md)
+and [parked-path record](../worklogs/chorus-production-parked/README.md) now
+describe local-first verification and canonical-upstream fallback. Isolated
+Git routing and negative controls replace the earlier unconditional archive-tip
+requirement; the pinned oracle and historical measurements are unchanged.
+The gate requires Git 2.45 or newer for the no-lazy-fetch safeguard and checks
+each readable source blob's pinned digest independently in regression fixtures.

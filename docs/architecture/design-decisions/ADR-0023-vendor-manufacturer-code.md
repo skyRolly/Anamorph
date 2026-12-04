@@ -122,7 +122,7 @@ Per `ADR_POLICY.md` rule 5, a Policy change is enacted by an ADR, which is what 
 
 - **Sessions saved with any pre-0.9.1 build report Anamorph as missing.** Recovery: re-insert the
   plug-in and re-load the preset, or re-dial the settings. Recorded for testers as **KI-016**.
-- **Logic/GarageBand users must let the AU be re-scanned**; the old component identity disappears
+- **The native macOS AU host/GarageBand users must let the AU be re-scanned**; the old component identity disappears
   and the new one appears. `auval` is now `auval -v aufx Anmr RTec`.
 - **Automation lanes and presets are unaffected in themselves** — parameter IDs and the state
   schema are untouched — but a lane belongs to a plug-in *instance*, so it is lost with the

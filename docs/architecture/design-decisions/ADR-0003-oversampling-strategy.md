@@ -39,7 +39,7 @@ latency never changes mid-block; an OS-path change is routed through the duck.
 ## Related code
 - `src/dsp/AnamorphEngine.cpp:29-40` (engagement), `:57-71` (IIR + integer latency)
 - `:293-329` (latched OS + latency), `:494-509` (OS-path change routed through duck)
-- `src/dsp/ChorusEngine.cpp:14-19` (buffers sized for max rate)
+- `src/dsp/ChorusEngine.cpp:15-20` (buffers sized for max rate)
 
 Evidence [Verified]:
 - Source: src/dsp/AnamorphEngine.cpp:29-40, 79-93, 905-948
@@ -56,3 +56,36 @@ The settled, smoothing and oversampled held-envelope paths use the same rule.
 No stage moves, and the oversampling engagement, filters, clock and latency
 decisions above are unchanged. The actual-engine regression also distinguishes
 the three call sites and preserves their separate clock obligations.
+
+## Bounded nonshipping research clarification — ADR-0078
+
+The owner's reviewed SIDE8-200 and SIDE4-200 nonshipping experiments under
+Accepted ADR-0078 may evaluate one shared 200 Hz first-order Side high-pass
+operation inside conventional Chorus at the Chorus working rate, solely in
+those named research artifacts and within the reviewed bounds. This is a
+research-only deviation from the linear-stage
+placement rule; it does not amend the production oversampling topology, latency
+ownership, engagement, filter choice, or any other ADR-0003 production rule.
+An eventual production implementation requires its own Architecture Review
+and any required ADR decision. The scope, test and restoration restrictions of
+ADR-0078 apply.
+
+## LRV2-G50 bounded research amendment — 2026-12-04
+
+For the single LRV2-G50 nonshipping candidate, the owner's human review
+recorded in Accepted ADR-0079 permits the described three-point wet operation
+inside conventional Chorus at its existing working rate. This is a bounded
+research-only deviation, not a general interpretation or amendment of
+production linear-stage placement. Existing oversampling ownership,
+engagement, filters, dry reconstruction, reported latency and transition
+contracts remain binding. Production adoption requires its own decision and
+Architecture Review.
+
+## Conventional Chorus production placement amendment — ADR-0080
+
+The selected conventional Chorus may perform its centered three-point wet
+reconstruction inside the existing Chorus oversampling region at the working
+rate. Existing oversampling ownership, engagement, filters, other linear-stage
+placement, graph order, latency, dry-path reconstruction and transition
+ownership remain unchanged. This is not a general exemption for linear stages
+within oversampling. The bounded research record above remains historical.

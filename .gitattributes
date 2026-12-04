@@ -27,3 +27,5 @@ worklogs/chorus-temporal-fusion/** -text
 worklogs/chorus-lrv2-g50/** -text
 worklogs/chorus-reference-v0/** -text
 worklogs/chorus-reference-v2/** -text
+# Retained timing CSV/JSON and their checksum manifest must survive CRLF checkout.
+worklogs/chorus-production-parked/** -text

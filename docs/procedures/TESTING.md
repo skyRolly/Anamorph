@@ -1,6 +1,55 @@
 # TESTING.md
 
-**JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+The owner-approved production workflow restores the normal platform and
+installer artifact contract; its exact-head packaging and native checks remain
+required. The parked-Chorus comparison, including six behavioral mutations and
+an instrumented unused-work control, runs in `source-lint` via
+`python3 scripts/verify-chorus-parked.py`. It compares every rendered sample
+and field-by-field persistent-state snapshots with immutable source
+`df4bcb869ae0e920fdd64f1628eb794e7634b74a`. The gate and its isolated Git
+fixtures require Git 2.45 or newer to disable promisor-remote lazy fetching.
+The gate verifies that commit and
+its two source blobs locally first; if needed, it fetches from canonical
+upstream, with the retained archive ref as a fallback. It fails before the
+comparison if the pinned objects cannot be verified. The command
+`python3 scripts/test-chorus-review-regressions.py` exercises the
+missing-`lscpu` result path and a competing writer arriving after the hosted
+replay's initial check. Isolated Git fixtures verify offline local use, fork
+routing, canonical fallback, missing or corrupt objects and wrong-reference
+rejection, including independently mismatched source/header digests and
+their bypass mutants. See
+[CI/CD](CI_CD.md#chorus-production-preparation) and
+[ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md).
+
+[Chorus reference V1/V2](../../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md) adds standalone
+offline capture, negative-control, causal-filter and source-time probes. They
+exercise the standalone model; they do not by themselves validate the plugin
+or any production gate. [Actual candidate evidence](../../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
+and the owner audio attestation are recorded separately.
+
+The nonshipping [Reference Chorus research record](../../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
+documents standalone Python controls for its offline model, PCM decoder and
+generated input files. Those controls do not test the plugin, replace any
+production validation gate or establish listening acceptance.
+
+**JUCE 9.0.6:** Current main pins this version; [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) still awaits its human Architecture Review and applicable native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+
+## LRV2-G50 nonshipping Chorus test
+
+`AnamorphTests --chorus-centre` selects the LRV2-G50 fixture also run by the
+full DSP suite. It checks the independent guarded control recurrence, source
+progression and catch-up, causal cubic-read bounds, centered-FIR streaming,
+Amount-zero warm re-engagement, reset and block behavior across rates and OS
+factors. The older fixed-8-ms `tests/chorus_centre_tests.h` is retained as
+historical source; the current test entry point runs `lrv2_g50_tests::test()`.
+
+Test 69 (1i) uses a dedicated right-channel 175 Hz tone on the same seeded
+noise. The historical 250 Hz tone put the 9 ms Match measurement only 0.015 dB
+behind the fresh state, and the stale-result premise requires 0.3 dB. The 175 Hz
+control measured 4.46 / 4.10 / 3.65 dB behind at 14 / 9 / 8 ms. Pre-edit movement
+remained below 0.004 dB in this calibration. The re-prepare, flush and bitwise
+restore assertions and all thresholds retain their original meaning. Other
+Test 69 legs still use their original programme.
 
 ## Drive finite endpoint (N2-07)
 
@@ -6504,7 +6553,7 @@ shuffles test order, so the two flags are independent.
 
 **The third argument is the format**: `vst3` (default) or `au`. `au` is macOS-only and **errors**
 (exit 2) on any other host rather than skipping — a gate that quietly does nothing is worse than no
-gate. The AU is the only format Logic and GarageBand load, and it is validated in CI on macOS in both
+gate. The AU is the only format the native macOS AU host and GarageBand load, and it is validated in CI on macOS in both
 modes ×3, exactly like the VST3. macOS resolves Audio Units through the **AudioComponent registry**,
 which only knows about bundles under a `Components` directory, so a freshly built, never-installed
 `.component` can report *zero plugin types* however correct it is. Install it first — CI copies it to
@@ -7175,7 +7224,7 @@ rather than deleted, because a gap that was real and is now covered is worth bei
 
 - ~~**The AU is never validated automatically.**~~ **CLOSED.** The macOS job now runs the full
   pluginval gate against `Anamorph.component` as well as `Anamorph.vst3` — same strictness, both
-  modes, ×3 each — so the build Logic Pro and GarageBand load passes the same format-conformance
+  modes, ×3 each — so the build the native macOS AU host and GarageBand load passes the same format-conformance
   gate as the VST3. The registry problem this entry described is solved the way it predicted: an
   install step copies the bundle into `~/Library/Audio/Plug-Ins/Components/` and forces a
   refresh (`killall -9 AudioComponentRegistrar`) before validation, and
@@ -8095,3 +8144,12 @@ The test's private-state access uses explicitly typed friend declarations so
 the same regression compiles under MSVC as well as GCC and Clang. The wrapped
 comparison uses distinct local names so the GCC and Clang warning gates remain
 active without a baseline exception.
+
+## LRV2-G50 nonshipping research regression
+
+[The experimental worklog](../../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
+records the replacement topology-specific fixture, reference/model comparison,
+mutation controls and pre-install gates. The historical REF8 centre fixture
+remains in the tree but does not assert the intentionally different LRV2
+topology. A passing leaf fixture or research authorization is not native
+format, host, compatibility, production or Level 5 acceptance.

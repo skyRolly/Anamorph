@@ -1,6 +1,11 @@
 # COMPATIBILITY_MATRIX.md
 
-**JUCE 9.0.6 candidate:** [proposed ADR-0076](design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+**Owner-attested candidate audio:** The owner reports extensive native macOS
+DAW testing and accepts the LRV2-G50 Chorus sound. The individual host version,
+plugin format, settings and artifact identity were not supplied. The broader
+historical host/format matrix below remains scoped to its recorded evidence.
+
+**JUCE 9.0.6:** Current main pins this version; [proposed ADR-0076](design-decisions/ADR-0076-juce-9.0.6-upgrade.md) still awaits its human Architecture Review and applicable native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 **JUCE 9.0.5 human acceptance: PASS — owner-attested**, recorded 2026-11-04
 (Asia/Shanghai). Level-5 listening and native/manual acceptance are complete for this upgrade;
@@ -9,7 +14,7 @@ Exact tested payload/environment details were not supplied; see the [reconciliat
 PR #213 is merged; no release publication is authorized.
 
 JUCE 9.0.5 implementation is approved under ADR-0071 (owner: “approve ADR / dont merge PR”,
-2026-11-04). The integrated main branch selects `d60b7a78030661574a615b586d9325ba7a7fa7dd`;
+2026-11-04). Main at that integration selected `d60b7a78030661574a615b586d9325ba7a7fa7dd`;
 [Automated validation and the new owner-attested human PASS](../../worklogs/JUCE905_UPGRADE_REVIEW.md)
 are distinct evidence: automated results name tested sources; exact owner-tested payload binding
 was not supplied.
@@ -33,7 +38,7 @@ and `procedures/LEVEL5_AUDITION.md`.
 | Format | Status | Evidence |
 |---|---|---|
 | **VST3** | **Verified** | Built on Linux/Windows/macOS; primary target; pluginval gate. CMakeLists.txt:414; build.yml all jobs |
-| **AU (Audio Unit)** | **Verified (build + conformance)** / **Unverified (host)** | Built on macOS as `.component` (universal) and, since 0.9.4, put through the same blocking pluginval gate as the VST3 (both modes ×3, against the packaged bundle, after an install into `~/Library/Audio/Plug-Ins/Components/` + `AudioComponentRegistrar` restart) — and, since the `macos-intel` job, through that same gate a second time against a thin `x86_64` build on **native Intel** hardware. Still unverified against a *real* host: pluginval loads the AU through JUCE's `AudioUnitPluginFormat`, so Logic/GarageBand loading is not tested in repo, and `auval` is not run (`docs/procedures/CI_CD.md` §"Known coverage limits"). CMakeLists.txt:415-417; .github/workflows/build.yml:2254 (the `macos` job header) |
+| **AU (Audio Unit)** | **Verified (build + conformance)** / **Unverified (host)** | Built on macOS as `.component` (universal) and, since 0.9.4, put through the same blocking pluginval gate as the VST3 (both modes ×3, against the packaged bundle, after an install into `~/Library/Audio/Plug-Ins/Components/` + `AudioComponentRegistrar` restart) — and, since the `macos-intel` job, through that same gate a second time against a thin `x86_64` build on **native Intel** hardware. Still unverified against a *real* host: pluginval loads the AU through JUCE's `AudioUnitPluginFormat`, so the native macOS AU host/GarageBand loading is not tested in repo, and `auval` is not run (`docs/procedures/CI_CD.md` §"Known coverage limits"). CMakeLists.txt:415-417; .github/workflows/build.yml:2257 (the `macos` job header) |
 | **Standalone** | **Verified** | Built on all three OSes. CMakeLists.txt:418-420 |
 | **AAX** | **Not Supported** | Out of scope: needs an Avid account + PACE/iLok signing. docs/policies/COMPATIBILITY_POLICY.md. (DSP core is wrapper-agnostic, so a future AAX wrapper is low-cost, but it is explicitly not built today.) |
 
@@ -44,7 +49,7 @@ and `procedures/LEVEL5_AUDITION.md`.
 | **Linux x86-64** | **Verified (blocking gate)**, above a **declared ABI floor** *and* a **declared ISA floor** (Haswell 2013 / Excavator 2015 — ADR-0031) | CI builds VST3+Standalone; headless pluginval at the configured strictness (deterministic ×3 + randomise ×3) under xvfb — **blocking**. The shipped binaries' glibc/libstdc++ floor is asserted on every push against the exact stripped bytes (`scripts/check-linux-abi.py`, which holds the number; this table deliberately quotes none). Distributions **below** that floor are not supported: the dynamic loader refuses the library before any of this project's code runs. `.github/workflows/build.yml` |
 | **Windows x86-64** | **Verified (blocking gate)**, above the **declared ISA floor** (Haswell 2013 / Excavator 2015 — ADR-0032, `/arch:AVX2` at non-contracting `/fp:precise`), asserted per push by the ≥ 14.30 toolset gate and the blocking `windows-avx2-ab` A/B | MSVC build; pluginval at the configured strictness, deterministic ×3 + randomise ×3 — **blocking** (`run-pluginval.ps1`, no `continue-on-error`). `.github/workflows/build.yml` |
 | **macOS universal (arm64 + x86_64)** | **Verified (blocking gate)**; the `x86_64` slice is above a **declared ISA floor** (Haswell 2013 / Excavator 2015 — ADR-0031), the `arm64` slice above none | `CMAKE_OSX_ARCHITECTURES="arm64;x86_64"`, `lipo` verifies both slices; pluginval at the configured strictness, both modes ×3 — **blocking**. `.github/workflows/build.yml` |
-| **macOS x86_64 on native Intel silicon** | **Verified (blocking gate)** | Distinct from the row above, which is built and validated on an **Apple Silicon** runner and executes its x86_64 slice only under **Rosetta 2** (translated onto arm64 hardware). The `macos-intel` job builds thin `x86_64` on `macos-15-intel` and runs both self-test suites plus the full pluginval gate (VST3 and AU, both modes ×3) on a real Intel CPU, after asserting `uname -m == x86_64` and `sysctl.proc_translated == 0`. It ships nothing — the shipped bundle is still the universal one. .github/workflows/build.yml:3112 (the `macos-intel` job header), .github/workflows/build.yml:2887-2943 (its rationale block) |
+| **macOS x86_64 on native Intel silicon** | **Verified (blocking gate)** | Distinct from the row above, which is built and validated on an **Apple Silicon** runner and executes its x86_64 slice only under **Rosetta 2** (translated onto arm64 hardware). The `macos-intel` job builds thin `x86_64` on `macos-15-intel` and runs both self-test suites plus the full pluginval gate (VST3 and AU, both modes ×3) on a real Intel CPU, after asserting `uname -m == x86_64` and `sysctl.proc_translated == 0`. It ships nothing — the shipped bundle is still the universal one. .github/workflows/build.yml:3115 (the `macos-intel` job header), .github/workflows/build.yml:2890-2946 (its rationale block) |
 | **Linux arm64** | **Not Supported** | Deliberate exclusion, recorded per the platform-coverage audit (R-3): no CI job, no shipped artifact, no promise anywhere in the repository — the only Linux-aarch64 execution on record is the A7-5E qemu-user *experiment*, an instrument run inside a worklog. Not "unverified": out of scope by decision, the same taxonomy as AAX. Were it ever adopted, the ADR-0031 guards already behave correctly (the x86-64 regex fails, no x86 flags are applied, the build lands at AArch64 base ISA with FMLA contraction live — the macOS arm64 posture). worklogs/performance/PERF_AUDIT_PLATFORM_COVERAGE.md §7 |
 | **Windows arm64** | **Not Supported** | Deliberate exclusion, recorded per the platform-coverage audit (R-3): no ARM64 toolchain or cross target exists in any workflow, and the packaging text ships one x64-only Windows artifact. worklogs/performance/PERF_AUDIT_PLATFORM_COVERAGE.md §7 |
 
@@ -107,7 +112,7 @@ rows above run at is `ANAMORPH_PLUGINVAL_STRICTNESS` in `.github/workflows/build
 | Host | Status | Note |
 |---|---|---|
 | REAPER | **Unverified** | Referenced for its parameter-listing behaviour (drove the 0.8.4 InternalState design) and as the suggested audition host; not a tested compatibility claim. docs/procedures/TESTING.md; src/InternalState.h:18-21 |
-| Ableton Live, Logic Pro, GarageBand, Cubase, Pro Tools, Studio One, Bitwig, etc. | **Unverified** | No evidence in repo. AU build targets Logic/GarageBand but host-load is untested here. |
+| Ableton Live, the native macOS AU host, GarageBand, Cubase, Pro Tools, Studio One, Bitwig, etc. | **Unverified** | No evidence in repo. AU build targets the native macOS AU host/GarageBand but host-load is untested here. |
 
 `TODO: populate a real-DAW host matrix from manual validation (requires a machine with audio +
 display; see TESTING.md "What cannot be verified headlessly"). Do not mark any host Verified

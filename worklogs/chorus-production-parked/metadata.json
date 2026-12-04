@@ -1,0 +1,103 @@
+{
+  "scope": "Serial compiled ChorusEngine leaf calls on a shared machine; excludes plugin wrapper, host, oversampling filters and audio scheduling. Not a real-time callback or DAW deadline proof.",
+  "reference_sources": {
+    "REF8": "4f1b15cd683561e8a76e58191abe8a46c080441e",
+    "APPROVED": "df4bcb869ae0e920fdd64f1628eb794e7634b74a",
+    "OPTIMIZED": "working-tree source hash below"
+  },
+  "source_sha256": {
+    "REF8": {
+      "source": "d4bd63ea842c273eb8ef6d17da7538a18cf1e2ece33a4b21b1b9fab7ae9a9d7e",
+      "header": "ffa15e2543a24dbdfcc3723c82ad3caae7084dfcfea557f5df471da6215ad918"
+    },
+    "APPROVED": {
+      "source": "06f8ce5b998fc8ea20e5084fccd730b8d0ef6f5fc8eb8a67834df908bc8a19a2",
+      "header": "f32c5036641f8ca0cc7081cf16625cb3de046a7cce006f20fa43dd07b27bbe9d"
+    },
+    "OPTIMIZED": {
+      "source": "af69385f3e73c605960e0ceee841141481159541332b51e0ca400150d87cae9c",
+      "header": "f32c5036641f8ca0cc7081cf16625cb3de046a7cce006f20fa43dd07b27bbe9d"
+    }
+  },
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-std=c++17",
+    "-O3",
+    "-ffp-contract=off",
+    "-march=haswell"
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 57 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  3\nOn-line CPU(s) list:                     0-2\nVendor ID:                               GenuineIntel\nModel name:                              INTEL(R) XEON(R) PLATINUM 8573C\nCPU family:                              6\nModel:                                   207\nThread(s) per core:                      1\nCore(s) per socket:                      3\nSocket(s):                               1\nStepping:                                2\nBogoMIPS:                                4599.99\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm arch_capabilities\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               96 KiB (2 instances)\nL1i cache:                               64 KiB (2 instances)\nL2 cache:                                4 MiB (2 instances)\nL3 cache:                                260 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-2\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Vulnerable\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Vulnerable\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\nVulnerability Spectre v2:                Vulnerable; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Vulnerable\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Vulnerable\nVulnerability Vmscape:                   Not affected\n",
+  "recorded_utc": "2026-12-04T02:27:14.975112+00:00",
+  "cpu_affinity": [
+    0,
+    1,
+    2
+  ],
+  "load_average_at_end": [
+    1.08740234375,
+    1.6328125,
+    1.2724609375
+  ],
+  "git_head_at_measurement": "d02ae61db56d071baaddea7175f544ec9c6c3c49",
+  "rounds": 6,
+  "iterations_per_case_per_round": 256,
+  "orders": [
+    [
+      "REF8",
+      "APPROVED",
+      "OPTIMIZED"
+    ],
+    [
+      "REF8",
+      "OPTIMIZED",
+      "APPROVED"
+    ],
+    [
+      "APPROVED",
+      "REF8",
+      "OPTIMIZED"
+    ],
+    [
+      "APPROVED",
+      "OPTIMIZED",
+      "REF8"
+    ],
+    [
+      "OPTIMIZED",
+      "REF8",
+      "APPROVED"
+    ],
+    [
+      "OPTIMIZED",
+      "APPROVED",
+      "REF8"
+    ]
+  ],
+  "case_shuffle_seed": 483011,
+  "sample_rates_and_factors": [
+    [
+      48000,
+      1
+    ],
+    [
+      192000,
+      8
+    ]
+  ],
+  "block_sizes": [
+    64,
+    128
+  ],
+  "instance_counts": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "amount_percent": [
+    0,
+    50,
+    100
+  ]
+}

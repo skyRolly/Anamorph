@@ -1,5 +1,9 @@
 # PACKAGING.md
 
+The owner-approved Chorus integration restores the standard artifact contract
+described below. Exact-head platform packaging and receipt checks remain
+required; restoring CI uploads does not authorize a release or installation.
+
 ## macOS component identity validation
 
 `packaging/macos/build-pkg.sh` runs the identity self-test before inspecting the real
@@ -184,7 +188,7 @@ sudo cp -R "Anamorph.component" /Library/Audio/Plug-Ins/Components/
 sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/VST3/Anamorph.vst3
 sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/Components/Anamorph.component
 ```
-Logic Pro / GarageBand load **AU only** (`.component`); VST3 hosts use the `.vst3`.
+the native macOS AU host / GarageBand load **AU only** (`.component`); VST3 hosts use the `.vst3`.
 The `xattr` step is the **zip route only** — payloads written by the `.pkg` installer carry no
 quarantine attribute. Evidence [Verified]: packaging/macos/INSTALL.txt:47-65 (manual route),
 :27-28 (no quarantine via the installer).

@@ -33,6 +33,23 @@ records the owner-approved CI decision and verified runner evidence.
 
 ## Root-level contributor instructions
 
+The [Reference Chorus V1/V2 investigation](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
+and `worklogs/chorus-reference-v2/` are supporting offline measurement and
+review evidence. The recordings alone do not authorize implementation; the
+owner-reviewed ADR-0079 and bounded ADR-0078 amendment supply that authority
+for this nonshipping research worktree only. [ADR-0079](architecture/design-decisions/ADR-0079-reference-inspired-chorus-research.md)
+is Accepted for the owner-reviewed LRV2-G50 research candidate only; its bounded policy amendments do not change production rules.
+The owner later selected the sound and attested its audio quality in the native macOS DAW;
+[Accepted ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+records the owner's production Architecture Review, direct replacement and
+bounded compatibility and DSP amendments. Implementation, final validation
+and the owner-only merge remain separate.
+
+The [Reference Chorus system-identification record](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
+and `worklogs/chorus-reference-v0/` are supporting, nonshipping developer
+evidence. They record owner-rejected Side candidates and an incomplete offline
+model; they do not authorize a plugin implementation or change compatibility.
+
 The [Multiband frequency input investigation](../worklogs/MULTIBAND_FREQUENCY_INPUT.md)
 records source behavior, alternatives and regression evidence for the focused text-entry
 correction. It is supporting developer evidence; Accepted ownership/lifetime ADRs remain binding.
@@ -178,7 +195,7 @@ If documentation and source code disagree:
 
 ```
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.cpp:1157-1888
+- Source: src/dsp/AnamorphEngine.cpp:1695-1701
 - Test:   tests/dsp_tests.cpp :: testNoClicksAcrossTransitions
 - Commit: 6a24b82
 ```
@@ -213,7 +230,9 @@ Native fixtures are in `scripts/fixtures/macos-receipts`;
 The [JUCE 9.0.5 investigation](../worklogs/JUCE905_UPGRADE_REVIEW.md) and
 `worklogs/juce905-review/` ledgers are supporting evidence for **Accepted ADR-0071**.
 The owner approved this ADR on 2026-11-04 (“approve ADR / dont merge PR”).
-Main pins 9.0.5 after PR #213; native/Level-5 acceptance is owner-attested, distinct from source-bound automated evidence.
+PR #213 pinned 9.0.5, whose native/Level-5 acceptance is owner-attested.
+Current main pins 9.0.6; ADR-0076 remains Proposed pending its own human
+Architecture Review. The 9.0.5 attestation does not approve the newer pin.
 
 The [post-B2 integration record](../worklogs/engineering-review/post-b2-integration.json) is supporting execution data for main `2b256e90`: compiler/source/binary identities, path witnesses and raw component outcomes. The owner's separate #222 authorization supplies merge authority; measurement does not. At that checkpoint #220 had merged only into the #219 parent, not main; the roadmap's opening register records subsequent integration.
 
@@ -235,11 +254,36 @@ The [independent H4 recovery follow-up](https://github.com/skyRolly/Anamorph/blo
 
 [ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) is a Proposed developer decision for the JUCE upgrade. It does not supersede the Accepted pin decision without human Architecture Review.
 
+The [Chorus temporal fusion investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md)
+and its [replay evidence](../worklogs/chorus-temporal-fusion/README.md) and
+[literature register](../worklogs/chorus-temporal-fusion/LITERATURE.md) are developer
+worklog records. [ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md)
+records the owner-authorized nonshipping auditions and is superseded for
+production voicing by owner-Accepted ADR-0080. Use the measured branch results
+only for their stated implementation and validation scope.
+
+[ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)
+is Accepted for the owner's named nonshipping Chorus experiments in the
+research worktree. The [authorization record](../worklogs/CHORUS_RESEARCH_AUTHORIZATION.md)
+does not approve production compatibility, integration or Level 5. The
+[execution record](../worklogs/CHORUS_OWNER_EXPERIMENTS.md) is supporting
+research evidence, not an accepted production design.
+
+The [Chorus candidate comparison](../worklogs/chorus-centre-candidates/README.md)
+retains developer measurements and audition provenance. It does not confer
+owner listening acceptance or production compatibility approval.
+
 The [N2-04 conditioned-history record](../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md) is supporting implementation and regression evidence. N2-04 was integrated through PR #243; its earlier provisional results do not establish release acceptance.
 
 ## Chorus research evidence classification
 
 The [Chorus selection and split record](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
 and its linked Phase I–IV, external reference and execution materials are developer
-research evidence. The owner's audio attestation and algorithm selection do not
-change production compatibility, architecture-review or release requirements.
+research evidence. The owner's audio attestation alone does not change production
+compatibility, architecture-review or release requirements. The later, explicit
+production Architecture Review is recorded in Accepted ADR-0080; implementation
+validation and the release checklist remain separate.
+
+The [parked-path record](../worklogs/chorus-production-parked/README.md) and
+its checksummed raw timing files are developer evidence, not native performance
+acceptance or a policy decision. ADR-0080 owns the production architecture.

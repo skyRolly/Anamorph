@@ -4,6 +4,10 @@ The absolute processing order inside `AnamorphEngine::process` and the invariant
 order guarantees. Reorder constraints are formalised in `DSP_GRAPH_REFERENCE.md`; the
 order itself is a binding invariant (`docs/policies/DSP_POLICY.md`).
 
+The owner-approved conventional Chorus performs its centered wet reconstruction
+inside the existing Chorus oversampling region under ADR-0080. This does not
+move the surrounding nodes or alter oversampling ownership or latency.
+
 Evidence [Verified] for the entire chain:
 - Source: src/dsp/AnamorphEngine.cpp:1397-2416 (`process`)
 - Source: src/dsp/AnamorphEngine.h:23-42 (chain header comment)

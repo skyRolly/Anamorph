@@ -96,7 +96,7 @@ body:
       description: >
         Several known issues are host-specific, so the exact version matters. Put "n/a" if you
         are using the Standalone application.
-      placeholder: "REAPER 7.22 / Ableton Live 12.1 / Logic Pro 11.1"
+      placeholder: "REAPER 7.22 / Ableton Live 12.1"
     validations:
       required: true
 

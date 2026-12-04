@@ -1,4 +1,4 @@
-**9.0.6 candidate:** default pin `654bdbc7a9db0dae90849b44abe91f339e9f0768`; human Architecture Review and native acceptance remain pending ([proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md)). Reset both cached JUCE fields when upgrading.
+**JUCE 9.0.6:** current main's default pin is `654bdbc7a9db0dae90849b44abe91f339e9f0768`; human Architecture Review and applicable native acceptance remain pending ([proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md)). Reset both cached JUCE fields when upgrading.
 
 # BUILD.md
 

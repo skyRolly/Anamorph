@@ -9823,7 +9823,8 @@ static void testLevelMatchKeptResultIsTheAppliedGainFromTheFirstBlock()
 //  PROGRAMMES (48 kHz / 256): N, the suite's noise (L = v, R = 0.6 v + 0.2 w; seed 6901); T = 0.3 N plus a 250 Hz tone
 //  of amplitude 0.5 on R, the channel Haas delays, for the module fields white noise cannot tell apart (on N, Haas
 //  Delay 12 -> 30 ms, Velvet Density 0.5 -> 0.15, Chorus Depth 0.5 -> 0 and Mono Maker Freq 120 -> 500 Hz each moved
-//  the match 0.015 dB at most; on T 6.54 / 0.62 / 2.04 / 1.95 dB). A = Haas, Amount 0.5, Width 1.0, Drive 8, Level
+//  the match 0.015 dB at most; on T at 14 ms 6.54 / 0.62 / 2.04 / 1.95 dB). Programme C for (1i) uses 175 Hz.
+//  A = Haas, Amount 0.5, Width 1.0, Drive 8, Level
 //  Match on (the review's configuration) unless stated. The edit comes after 5.5 s on A: at 3 s the published value is
 //  still gliding 0.04-0.07 dB per 0.5 s from the Drive-8 predict floor on the measure's 0.9 s coefficient.
 //
@@ -9831,8 +9832,9 @@ static void testLevelMatchKeptResultIsTheAppliedGainFromTheFirstBlock()
 //   (1) IMMEDIATE edits, re-prepared with B primed. Live, one block later: (1a) Drive 8 -> 12 (the predict fires), (1b)
 //       Drive 8 -> 2, (1c) Mix 1 -> 0.5 (exact predict inputs); (1d) Width 1.0 -> 2.0 (the review's case), (1e) Amount
 //       0.5 -> 1.0, (1f) Input Balance 0 -> +0.8 (relative-tolerance controls); guarded module fields under their module:
-//       on T (1g) Haas Delay 12 -> 30 ms, (1h) Velvet Density 0.5 -> 0.15, (1i) Chorus Depth 0.5 -> 0 (Chorus at 5 Hz:
-//       at 0.5 Hz its sweep moves the published value ~0.1 dB per 0.5 s on T), (1l) Mono Maker Freq 120 -> 500 Hz; on
+//       on T (1g) Haas Delay 12 -> 30 ms, (1h) Velvet Density 0.5 -> 0.15, (1l) Mono Maker Freq 120 -> 500 Hz;
+//       on C (1i) Chorus Depth 0.5 -> 0, Chorus at 5 Hz (at 0.5 Hz its sweep had moved the published value
+//       ~0.1 dB per 0.5 s on the original T control). On
 //       N (1j) Multiband band-4 width 1 -> 2, (1k) split 3, 3 -> 10 kHz with band 4 at width 2; (1m) Polarity L at
 //       Width 0.5 (a discrete field on the live path; at Width 1 it moves no loudness); (1n) Drive 8 -> 12 with Level
 //       Match OFF. Through the switch machine: (1o) Algorithm Haas -> Velvet (an ordinary duck; right after its
@@ -9947,7 +9949,7 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult()
     // white noise cannot tell apart (a comb, a decorrelator, a chorus sweep, a low mono band): N at 0.3 plus a
     // 250 Hz tone of amplitude 0.5 on R, the channel Haas delays.
     const int nN = E + 9 * sec, nT = E + sec;
-    std::vector<float> progN ((size_t) nN * blk), progT ((size_t) nT * blk);
+    std::vector<float> progN ((size_t) nN * blk), progT ((size_t) nT * blk), progC ((size_t) nT * blk);
     {
         juce::Random rng (6901);
         for (size_t i = 0; i < progN.size(); i += 2)
@@ -9961,8 +9963,21 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult()
             progT[i]     = 0.3f * progN[i];
             progT[i + 1] = 0.3f * progN[i + 1]
                          + 0.5f * (float) std::sin (2.0 * juce::MathConstants<double>::pi * 250.0 * (double) (i / 2) / sr);
+            // At 9 ms the 250 Hz tone barely moves the steady Match result
+            // when Depth changes. Programme C resolves the 0.3 dB stale
+            // premise across all three centres and keeps the other T legs intact.
+            progC[i] = progT[i];
+            progC[i + 1] = 0.3f * progN[i + 1]
+                         + 0.5f * (float) std::sin (2.0 * juce::MathConstants<double>::pi * 175.0 * (double) (i / 2) / sr);
         }
     }
+    const auto programmeFor = [&] (bool tone, Algorithm algorithm)
+    {
+        if (! tone)
+            return &progN;
+
+        return algorithm == Algorithm::Chorus ? &progC : &progT;
+    };
 
     struct Lane
     {
@@ -10075,7 +10090,7 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult()
         f.ln = std::make_unique<Lane>();
         const Params pb = f.b;
         f.ln->snapAt = [pb] (int) { return pb; };
-        f.ln->src = f.tone ? &progT : &progN;
+        f.ln->src = programmeFor (f.tone, pb.algorithm);
         f.ln->cap = f.len;
         if (f.recEdit) { f.ln->recFrom = E; f.ln->recTo = E + 1; }
         run (*f.ln);
@@ -10173,7 +10188,7 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult()
             auto ln = std::make_unique<Lane>();
             ln->snapAt = side == 0 ? lvSnap : rsSnap;
             ln->ev = evs;
-            ln->src = tone ? &progT : &progN;
+            ln->src = programmeFor (tone, fresh[(size_t) fr].b.algorithm);
             ln->rp = rp; ln->rp2 = rp + H; ln->cap = rp + H + 1;
             ln->recFrom = editAt; ln->recTo = rp + H;
             ln->silentFrom = silFrom; ln->silentTo = silTo;
@@ -10235,7 +10250,7 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult()
     immediate ("(1f) Input Balance 0 -> +0.8", base, freshB (fBal), base, Route::live, false, fBal);
     immediate ("(1g) Haas Delay 12 -> 30 ms, Haas (programme T)", base, freshB (fHd), base, Route::live, true, fHd);
     immediate ("(1h) Velvet Density 0.5 -> 0.15, Velvet (T)", velvetT, freshB (fVd), velvetT, Route::live, true, fVd);
-    immediate ("(1i) Chorus Depth 0.5 -> 0, Chorus at 5 Hz (T)", chorusT, freshB (fCd), chorusT, Route::live, true, fCd);
+    immediate ("(1i) Chorus Depth 0.5 -> 0, Chorus at 5 Hz (C)", chorusT, freshB (fCd), chorusT, Route::live, true, fCd);
     immediate ("(1j) Multiband band-4 width 1 -> 2", mbOn, mbW2, mbOn, Route::live, false, fMbw);
     immediate ("(1k) Multiband split 3, 3 -> 10 kHz (band 4 at width 2)", mbW2, freshB (fMbx), mbW2, Route::live, false,
                fMbx);
@@ -14796,6 +14811,8 @@ static void testBypassExactEndpoints()
 
 #include "n2_drive_endpoint_tests.h"
 
+#include "lrv2_g50_tests.h"
+
 int main (int argc, char* argv[])
 {
     if (argc > 1 && std::strcmp(argv[1], "--n2-controls") == 0) { testCrossfadedControlsDuringOrdinaryDuck(); std::printf("%d checks, %d failures\n",checks,failures); return failures==0?0:1; }
@@ -14811,6 +14828,13 @@ int main (int argc, char* argv[])
     // point it happened, on every platform, without a `stdbuf` wrapper the Windows job
     // cannot use anyway.
     std::setvbuf (stdout, nullptr, _IONBF, 0);
+
+    if (argc > 1 && std::strcmp (argv[1], "--chorus-centre") == 0)
+    {
+        lrv2_g50_tests::test();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
 
     if (argc > 1 && std::strcmp (argv[1], "--n204-conditioned-history") == 0)
     {
@@ -14888,6 +14912,7 @@ int main (int argc, char* argv[])
                      "NaN/Inf/denormal invariant is NOT asserted in this run (NaN and Inf "
                      "still are). Set only by the valgrind step; unset it for a full gate.\n");
 
+    lrv2_g50_tests::test();
     testMidSideRoundTrip();
     testNoBadSamples();
     testBypassNullAndLatency();

@@ -1,6 +1,28 @@
 # CI_CD.md
 
-**JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+## Chorus production preparation
+
+The owner-approved [ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
+restores the standard platform payload and installer producer contract below.
+The production receipt, signing, staging and release checks remain binding;
+their final-head results are not inferred from the research branch. The
+`source-lint` job runs `scripts/run-chorus-parked-gate.sh`: the parked-Chorus
+output/state comparison against the approved source, including mutation and
+work-counter controls. The gate requires Git 2.45 or newer and fails early on
+older versions, which cannot reliably disable promisor-remote lazy fetching.
+The gate first verifies the pinned commit and both
+source blobs locally without a fetch. If they are unavailable, it fetches the
+commit from the canonical upstream, then tries the retained archive ref if
+necessary; it never assumes `origin` is upstream or accepts a different tip as
+the oracle. It fails closed if the exact commit or blobs remain unavailable.
+Retain `archive/chorus-production-pre-parked-df4bcb8` as the durable fallback
+after squash/rebase merge and topic-branch deletion. Same-job isolated Git
+fixtures cover local, fork, fallback and incorrect-reference paths; the job also
+tests evidence publication and missing CPU utilities. See the
+[reproduction record](../../worklogs/chorus-production-parked/README.md).
+Only the owner may perform the eventual merge; no release or tag is authorized.
+
+**JUCE 9.0.6:** Current main pins this version; [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) still awaits its human Architecture Review and applicable native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 ## Linux runner rollout correction (PR #231, 2026-11-08 UTC)
 
@@ -1106,9 +1128,9 @@ at 60 minutes, and nothing in the lane was weakened or skipped to fit it.
    `tests` + `package` and never on pluginval, so a validation-only failure still yields a beta
    artifact.
    **macOS also validates the AU**, at the same strictness, in the same two modes, ×3 each. It is the
-   one format that exists on exactly one platform and the only one Logic and GarageBand load, and
+   one format that exists on exactly one platform and the only one the native macOS AU host and GarageBand load, and
    until this landed the gate ran against the VST3 alone on all three OSes — so the AU shipped to
-   Logic users having passed no automated validation at all. The `.component` is **installed** into
+   the native macOS AU host users having passed no automated validation at all. The `.component` is **installed** into
    `~/Library/Audio/Plug-Ins/Components` first (and `AudioComponentRegistrar` killed to force a
    re-scan) because macOS resolves Audio Units through the AudioComponent registry, which only knows
    about bundles under a Components directory: a `.component` outside one can report zero plugin

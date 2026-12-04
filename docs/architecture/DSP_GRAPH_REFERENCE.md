@@ -5,6 +5,16 @@ node may only be moved if **Can Reorder? = Yes** and the move preserves every in
 `SIGNAL_FLOW.md`. Any "No" reorder requires an ADR + Architecture Review.
 
 Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1397-2416 (`process`).
+
+The selected LRV2-G50 Chorus remains in the same engine node and oversampling
+region, with its internal centered wet operation. [ADR-0079](design-decisions/ADR-0079-reference-inspired-chorus-research.md)
+records the historical research authorization; the owner separately approved
+the bounded production placement and compatibility decision in
+[ADR-0080](design-decisions/ADR-0080-chorus-production-compatibility-proposal.md).
+The production branch remains unmerged and requires final validation.
+The branch-specific signal is recorded in
+[DSP Algorithms](DSP_ALGORITHMS.md#chorusengine--srcdspchorusenginehcpp).
+
 ## Topology table
 
 | # | Node | Input depends on | Output feeds | Can Reorder? | Rationale / ADR |

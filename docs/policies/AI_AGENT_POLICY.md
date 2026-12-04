@@ -47,6 +47,14 @@ of:
 These map one-to-one to the `ARCHITECTURE_REVIEW_GATE.md` items. A passing build/test/pluginval
 does **not** clear a Hard Stop — only human review does.
 
+For controlled nonshipping research, the agent must first stop at any detected
+gate or Accepted ADR conflict and obtain a human review covering the specific
+proposed experiment. It may continue only after the approved ADR and any
+necessary policy amendment are effective and only within the recorded scope.
+An authorization limited to research does not clear a production gate; an
+out-of-scope change or new conflict causes a new hard stop. A Proposed ADR,
+isolated branch or automated validation alone does not clear the stop.
+
 ## Inherited operational constraints (from `AGENTS.md`)
 
 The repository's `AGENTS.md` operational constraints (no background tasks / no PR-webhook

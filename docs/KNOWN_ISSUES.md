@@ -1,5 +1,23 @@
 # KNOWN_ISSUES.md
 
+**KI-038 — Conventional Chorus exposes delayed attack groups at intermediate Amount.**
+In the 14 ms production baseline at neutral Mix=100%, the centre and linear Amount blend leave distinct direct
+and delayed arrivals, especially around 50%. The topology is present in the
+earliest implementation. Source and waveform evidence are Verified. The
+owner has since selected LRV2-G50, attested its native DAW audio quality and
+approved the bounded production compatibility decision in ADR-0080. Final
+validation and owner-only integration remain open, so this production-baseline
+issue remains open until adoption. [Investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [Selection](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
+
+**KI-039 — Legacy Chorus LFO period is sensitive to float rounding at high working rates.**
+In the investigated 14/8 ms reference, at the 1.536 MHz working-rate equivalent
+of 192 kHz with 8× OS, a leaf probe measured about 0.484 Hz over its observation
+window for 0.5 Hz set Rate. The carried float phase and double per-block
+recurrence also differ slightly at some block boundaries. This finding is not
+automatically attributed to LRV2-G50's separate double phase; subjective
+severity and Dimensional scope remain pending.
+[Clock analysis and controls](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md#pitch-continuity-and-automation)
+
 KI-034 is resolved through #209 at `0d395366`; see INC-023.
 KI-033 is resolved on main through #208 at `a78b733`; see INC-022 in
 [POSTMORTEMS.md](POSTMORTEMS.md). The unchanged draft retains the old callbacks.
@@ -236,7 +254,7 @@ consequences, both still open:
   *System Settings → Privacy & Security → Open Anyway*.
 
 Notarization (RH-PR-3) closes both.
-- **Evidence [Verified]:** .github/workflows/build.yml:2586-2588 (`codesign --force --deep --sign -`,
+- **Evidence [Verified]:** .github/workflows/build.yml:2589-2591 (`codesign --force --deep --sign -`,
   no notarization); packaging/macos/INSTALL.txt:4-10 (ad-hoc, not notarized), :34-41 (the
   Gatekeeper approval for the .pkg), :61-65 (the zip-route `xattr` step).
   See `docs/procedures/PACKAGING.md`.
@@ -251,7 +269,7 @@ repository.
 
 ## KI-004 — No automated DAW/host-compatibility testing
 There is no in-repo test matrix across real DAWs; pluginval is the only conformance proxy. Host
-behaviour (Ableton/Logic/Cubase/Reaper/Pro Tools/...) is therefore **Unverified**.
+behaviour (Ableton/the native macOS AU host/Cubase/Reaper/Pro Tools/...) is therefore **Unverified**.
 - **Evidence [Verified]:** docs/architecture/COMPATIBILITY_MATRIX.md (hosts Unverified); docs/procedures/TESTING.md ("What cannot be verified headlessly").
   Enforced as a manual line item in `docs/procedures/RELEASE_COMPATIBILITY_CHECKLIST.md`.
 
@@ -617,7 +635,7 @@ frozen from 0.9.1 onward (`docs/policies/COMPATIBILITY_POLICY.md` — the ADR-00
 only one granted).
 
 - **What a tester sees:** the plug-in slot in an old session shows as missing/unavailable; on
-  macOS, Logic and GarageBand no longer list the old AU until the new one is scanned.
+  macOS, the native macOS AU host and GarageBand no longer list the old AU until the new one is scanned.
 - **Workaround:** re-insert Anamorph on the track and re-load the preset (or re-dial the
   settings). If the plug-in does not appear at all, force a plug-in rescan and clear any
   failed-scan/blocklist entry.

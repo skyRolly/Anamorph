@@ -124,7 +124,7 @@ cat > "$WORK/distribution.xml" <<EOF
         <pkg-ref id="tech.rolly.anamorph.vst3"/>
     </choice>
     <choice id="au" title="AU Plug-in" start_selected="true"
-            description="Installs Anamorph.component into /Library/Audio/Plug-Ins/Components (Logic Pro, GarageBand, ...).">
+            description="Installs Anamorph.component into /Library/Audio/Plug-Ins/Components (the native macOS AU host, GarageBand, ...).">
         <pkg-ref id="tech.rolly.anamorph.au"/>
     </choice>
     <choice id="app" title="Standalone Application" start_selected="true"
