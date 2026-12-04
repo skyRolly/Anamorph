@@ -500,7 +500,7 @@ jobs:
         run: python3 scripts/test-workflow-routing.py --report workflow-routing.json
 
       - name: Chorus parked output, state and work equivalence
-        run: python3 scripts/verify-chorus-parked.py
+        run: bash scripts/run-chorus-parked-gate.sh
 
       - name: Customer release-note content liveness
         run: python3 scripts/check-release-notes.py --self-test

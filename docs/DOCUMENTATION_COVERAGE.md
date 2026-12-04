@@ -20019,3 +20019,12 @@ it does not claim host performance, PDC, GUI or production release acceptance.
 The [parked-path replay instructions](../worklogs/chorus-production-parked/README.md)
 document exclusive hosted JSON creation and the fallback for unavailable CPU metadata.
 The repository map reflects the JUCE 9.0.6 pin in `CMakeLists.txt`.
+
+## Chorus parked-reference retention and evidence regressions — 2026-12-04
+
+The [parked-path record](../worklogs/chorus-production-parked/README.md),
+[testing procedure](procedures/TESTING.md) and [CI procedure](procedures/CI_CD.md)
+describe the exact retained comparison branch, explicit CI fetch, and the
+missing-CPU-utility and competing-writer regressions. The current JUCE status
+lines reflect main's 9.0.6 pin while retaining the separate Proposed ADR-0076
+review. Historical benchmark data and owner audio acceptance are unchanged.

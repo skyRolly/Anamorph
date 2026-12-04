@@ -6,7 +6,12 @@ required. The parked-Chorus comparison, including six behavioral mutations and
 an instrumented unused-work control, runs in `source-lint` via
 `python3 scripts/verify-chorus-parked.py`. It compares every rendered sample
 and field-by-field persistent-state snapshots with immutable source
-`df4bcb869ae0e920fdd64f1628eb794e7634b74a`. See
+`df4bcb869ae0e920fdd64f1628eb794e7634b74a`. CI explicitly fetches and verifies
+the retained `archive/chorus-production-pre-parked-df4bcb8` branch before the
+comparison. `python3 scripts/test-chorus-review-regressions.py` exercises the
+missing-`lscpu` result path and a competing writer arriving after the hosted
+replay's initial check. A local-Git fixture also proves the gate stops before
+the comparison if the archive ref is missing or moved. See
 [CI/CD](CI_CD.md#chorus-production-preparation) and
 [ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md).
 
@@ -21,7 +26,7 @@ documents standalone Python controls for its offline model, PCM decoder and
 generated input files. Those controls do not test the plugin, replace any
 production validation gate or establish listening acceptance.
 
-**JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+**JUCE 9.0.6:** Current main pins this version; [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) still awaits its human Architecture Review and applicable native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 ## LRV2-G50 nonshipping Chorus test
 

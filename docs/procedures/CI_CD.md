@@ -6,11 +6,18 @@ The owner-approved [ADR-0080](../architecture/design-decisions/ADR-0080-chorus-p
 restores the standard platform payload and installer producer contract below.
 The production receipt, signing, staging and release checks remain binding;
 their final-head results are not inferred from the research branch. The
-`source-lint` job also runs the parked-Chorus output/state comparison against
-the immutable approved source, including mutation and work-counter controls.
+`source-lint` job runs `scripts/run-chorus-parked-gate.sh`: the parked-Chorus
+output/state comparison against the approved source, including mutation and
+work-counter controls. The gate explicitly
+fetches `archive/chorus-production-pre-parked-df4bcb8` and fails unless that
+branch still points to `df4bcb869ae0e920fdd64f1628eb794e7634b74a`; retain the
+branch without moving it, including after squash/rebase merge and topic-branch
+deletion. Same-job regressions also reject missing or moved archive refs and
+test evidence publication and missing CPU utilities. See the
+[reproduction record](../../worklogs/chorus-production-parked/README.md).
 Only the owner may perform the eventual merge; no release or tag is authorized.
 
-**JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+**JUCE 9.0.6:** Current main pins this version; [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) still awaits its human Architecture Review and applicable native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 ## Linux runner rollout correction (PR #231, 2026-11-08 UTC)
 

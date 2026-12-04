@@ -18,8 +18,29 @@ cubic reads, and FIR arithmetic when the existing Amount-zero fixpoint parks
 an entire segment. Live state, current reads, input and wet histories, shared
 Dimensional trajectories and active-path arithmetic remain in place.
 
-Run `python3 scripts/verify-chorus-parked.py` from the repository root with the
-immutable approved commit available in Git. On GCC 14.2, its 12 sample rates
+The approved source and header SHA-256 values are respectively
+`06f8ce5b998fc8ea20e5084fccd730b8d0ef6f5fc8eb8a67834df908bc8a19a2` and
+`f32c5036641f8ca0cc7081cf16625cb3de046a7cce006f20fa43dd07b27bbe9d`.
+The retained remote branch `archive/chorus-production-pre-parked-df4bcb8`
+must remain at the approved commit, even if the implementation PR is squashed,
+rebased or its topic branch is removed. In a checkout without that object:
+
+```sh
+git fetch --no-tags origin '+refs/heads/archive/chorus-production-pre-parked-df4bcb8:refs/remotes/origin/archive/chorus-production-pre-parked-df4bcb8'
+test "$(git rev-parse refs/remotes/origin/archive/chorus-production-pre-parked-df4bcb8)" = 'df4bcb869ae0e920fdd64f1628eb794e7634b74a'
+python3 scripts/verify-chorus-parked.py
+```
+
+CI's `scripts/run-chorus-parked-gate.sh` performs this explicit fetch and
+identity check before the full witness. Its same-job local-Git fixture checks
+that missing or moved archive refs stop the gate before the comparison.
+On 2026-12-04 UTC, a disposable single-branch checkout of main
+`248a8d3da015dbad53a4d72b1d7f58a58ecbff66` had neither the approved commit
+nor any topic-branch ref. After a local synthetic squash of the proposed tree,
+the gate fetched only the retained archive ref and passed the full witness,
+including all six mutation controls. This simulates a post-merge checkout; it
+is not a merge or a claim about a future checkout's network availability.
+On GCC 14.2, its 12 sample rates
 (8–384 kHz) by four OS factors produced **328,805,664 identical bytes** of
 output and field-by-field persistent-state snapshots, SHA-256
 `644fb56cb004a57635df9f36361472f8eeaca6e6e29319e390ae98f1d906880a`.
@@ -72,6 +93,10 @@ the tested binaries and system libraries must be provided separately. Source
 and binary identities matter when comparing a future replay. The replay
 creates its JSON exclusively and rejects a path another run has claimed. The
 script checksum tracks the current replay helper; the captured JSON is unchanged.
+`python3 scripts/test-chorus-review-regressions.py` tests the JSON format and a
+competing writer that creates the output after the initial existence check.
+The new fixture rejected the previous overwriting implementation; its
+missing-`lscpu` fixture rejected the previous uncaught exception as well.
 
 ## Counterbalanced compiled DSP timing
 
@@ -87,6 +112,10 @@ Metadata records compiler, flags, CPU, affinity, environment, source hashes,
 seed and execution order. If `lscpu` cannot start, the CPU field records that
 its details are unavailable. Validate the files with `sha256sum -c SHA256SUMS.txt`
 from this directory.
+The regression script also tests that missing `lscpu` leaves completed timing,
+summary and metadata files available. The historical REF8 input for this
+optional benchmark is retained on `experiment/chorus-centre-8ms` at
+`4f1b15cd683561e8a76e58191abe8a46c080441e`.
 
 One representative configuration (192 kHz, 8x, 128-sample blocks, eight
 serial instances, Amount zero), in microseconds per measured block:
