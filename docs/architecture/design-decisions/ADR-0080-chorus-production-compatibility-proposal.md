@@ -140,6 +140,15 @@ retains control state, and a forecast committed to the live timeline. The
 realtime source lint scanned 54 files with no violations. These controls do
 not replace runtime real-time sanitizers, host PDC tests or qualified review.
 
+The retained leaf comparison scripts were rerun in a disposable directory
+against REF8 `4f1b15cd683561e8a76e58191abe8a46c080441e` with the same GCC
+14.2 flags. All 64 Dimensional comparisons (four modes, four rates and four
+OS factors) and eight Haas/Velvet comparisons (two algorithms, four rates)
+were bit-identical. The generated result JSON SHA-256 values were
+`5e48f8a4ea0d34950c8d9dc60707df522b65a262528a27e27a8d543b8b6a7edc`
+and `263ca461aadfac4d103b9125f4db73eaa0e4b8a051568afd93bca976e93a3ecb`.
+These are leaf comparisons, not new whole-host transition or PDC evidence.
+
 ### Production packaging preparation
 
 A separate local-only preparation restores the ordinary build workflow from
