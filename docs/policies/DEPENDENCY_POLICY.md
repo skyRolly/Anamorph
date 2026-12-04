@@ -1,8 +1,8 @@
 # DEPENDENCY_POLICY.md
 
-**Candidate 9.0.6:** this branch pins `654bdbc7a9db0dae90849b44abe91f339e9f0768`; human Architecture Review and native/Level-5 acceptance are pending under [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md). Historical 9.0.5 approvals apply only to that version.
+**JUCE 9.0.6:** current main pins `654bdbc7a9db0dae90849b44abe91f339e9f0768`; human Architecture Review and applicable native/Level-5 acceptance remain pending under [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md). Historical 9.0.5 approvals apply only to that version.
 
-**Integration — 2026-11-04:** owner-authorized [PR #213](https://github.com/skyRolly/Anamorph/pull/213) merged as `18a51df773d8701004fe86e85df820fdf6949f2d`; its tree equals approved head `520537e849b3f42a4300d55acc652a354d360025`. ADR-0071 remains **Accepted**. `main` pins JUCE **9.0.5** at `d60b7a78030661574a615b586d9325ba7a7fa7dd`. Level-5 listening and native/manual acceptance are **PASS — owner-attested**; execution date, exact payload and environment were not supplied. No new release is authorized.
+**Integration — 2026-11-04:** owner-authorized [PR #213](https://github.com/skyRolly/Anamorph/pull/213) merged as `18a51df773d8701004fe86e85df820fdf6949f2d`; its tree equals approved head `520537e849b3f42a4300d55acc652a354d360025`. ADR-0071 remains **Accepted**. At that integration, `main` pinned JUCE **9.0.5** at `d60b7a78030661574a615b586d9325ba7a7fa7dd`. Level-5 listening and native/manual acceptance are **PASS — owner-attested**; execution date, exact payload and environment were not supplied. No new release is authorized.
 
 Source-bound automated evidence and the actual post-merge CI links are in the upgrade worklog.
 

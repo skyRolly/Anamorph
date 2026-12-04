@@ -176,7 +176,7 @@ only the nonlinear stages. Full detail: `docs/architecture/`.
 
 ## Documentation
 
-The 9.0.6 candidate is recorded in [proposed ADR-0076](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md); human Architecture Review and native/Level-5 acceptance are pending.
+Current main pins JUCE 9.0.6. [Proposed ADR-0076](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) still awaits its human Architecture Review and applicable native/Level-5 acceptance.
 
 The [JUCE 9.0.5 review packet](worklogs/JUCE905_UPGRADE_REVIEW.md) supports
 [Accepted ADR-0071](docs/architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md).

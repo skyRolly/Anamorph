@@ -17,7 +17,7 @@ automation validation, applicable native and CI gates, and the completed
 release checklist remain required. The audio attestation does not establish
 separate GUI, PDC or platform requirements. Final merge is owner-only.
 
-**JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+**JUCE 9.0.6:** Current main pins this version; [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) still awaits its human Architecture Review and applicable native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 ## Historical ADR-0077 parallel nonshipping Chorus candidates
 

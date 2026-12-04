@@ -20028,3 +20028,6 @@ describe the exact retained comparison branch, explicit CI fetch, and the
 missing-CPU-utility and competing-writer regressions. The current JUCE status
 lines reflect main's 9.0.6 pin while retaining the separate Proposed ADR-0076
 review. Historical benchmark data and owner audio acceptance are unchanged.
+README, dependency/build and compatibility status lines also distinguish the
+current main pin from the pending ADR-0076 review; dated 9.0.5 evidence remains
+historical. The 9.0.6 attribution re-verification remains open.

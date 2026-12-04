@@ -5,7 +5,7 @@ DAW testing and accepts the LRV2-G50 Chorus sound. The individual host version,
 plugin format, settings and artifact identity were not supplied. The broader
 historical host/format matrix below remains scoped to its recorded evidence.
 
-**JUCE 9.0.6 candidate:** [proposed ADR-0076](design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+**JUCE 9.0.6:** Current main pins this version; [proposed ADR-0076](design-decisions/ADR-0076-juce-9.0.6-upgrade.md) still awaits its human Architecture Review and applicable native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 **JUCE 9.0.5 human acceptance: PASS — owner-attested**, recorded 2026-11-04
 (Asia/Shanghai). Level-5 listening and native/manual acceptance are complete for this upgrade;
@@ -14,7 +14,7 @@ Exact tested payload/environment details were not supplied; see the [reconciliat
 PR #213 is merged; no release publication is authorized.
 
 JUCE 9.0.5 implementation is approved under ADR-0071 (owner: “approve ADR / dont merge PR”,
-2026-11-04). The integrated main branch selects `d60b7a78030661574a615b586d9325ba7a7fa7dd`;
+2026-11-04). Main at that integration selected `d60b7a78030661574a615b586d9325ba7a7fa7dd`;
 [Automated validation and the new owner-attested human PASS](../../worklogs/JUCE905_UPGRADE_REVIEW.md)
 are distinct evidence: automated results name tested sources; exact owner-tested payload binding
 was not supplied.
