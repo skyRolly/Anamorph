@@ -111,6 +111,17 @@ segments but does not guarantee inaudible automation. The previously measured
 PDC timing and boundary prediction remain separately scoped validation
 questions.
 
+The final-head parked-instance deadline margin remains unmeasured. Before
+production adoption, a qualified reviewer should assess actual callback timing
+and dropouts on a named target machine at 192 kHz/8x and representative instance
+counts, with a normal-rate control. A suggested starting matrix is 1, 2, 4 and
+8 instances at 64/128-sample blocks, after Amount-zero settling, with identical
+input and host conditions for the selected and prior algorithms. Record the
+binary hashes, host, CPU, power mode, buffer size, timing distribution, maximum
+observed load and dropouts; distinguish host overhead and scheduler effects from
+plugin cost. The matrix is a review proposal, not an approved universal deadline
+threshold, and a shared-runner wall-time ratio cannot prove native DAW safety.
+
 ### Same-toolchain refactor witness
 
 The standalone `tests/chorus_refactor_witness.cpp` compared the original

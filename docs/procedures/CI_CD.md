@@ -1,5 +1,18 @@
 # CI_CD.md
 
+## LRV2-G50 research-branch artifact containment
+
+On the current nonshipping Chorus branch, the generic production-artifact
+description below is the intended production contract, not the active upload
+behavior. The platform jobs conditionally upload loose bundles named
+`LRV2-G50-EXPERIMENTAL-NONSHIPPING-UNVALIDATED-{Linux,Windows,macOS}`.
+Windows and macOS installers are still built and validated, but their upload
+steps are quarantined; no installer is exported. The independently gated
+`Anamorph-*-debug` artifacts remain. Reusing this workflow from `release.yml`
+does not supply the ordinary payload and installer names that release expects.
+Production restoration requires the pending review and final-head validation
+in [ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md).
+
 **JUCE 9.0.6 candidate:** [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) awaits human Architecture Review and new native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
 
 ## Linux runner rollout correction (PR #231, 2026-11-08 UTC)

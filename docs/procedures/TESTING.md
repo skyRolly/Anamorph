@@ -1,5 +1,14 @@
 # TESTING.md
 
+The current LRV2-G50 research workflow conditionally uploads marked loose
+plugin bundles, retains separately gated `Anamorph-*-debug` artifacts, and
+builds/validates but does not upload Windows or macOS installers. Its artifact
+names do not satisfy the production release workflow. The intended production
+contract and the pending restoration are distinguished in
+[CI/CD](CI_CD.md#lrv2-g50-research-branch-artifact-containment) and
+[ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md);
+none of the production validation gates is waived.
+
 [Chorus reference V1/V2](../../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md) adds standalone
 offline capture, negative-control, causal-filter and source-time probes. They
 exercise the standalone model; they do not by themselves validate the plugin

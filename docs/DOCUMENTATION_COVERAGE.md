@@ -15,6 +15,10 @@ DSP algorithm and graph references, test selector description and KI-038 now
 distinguish LRV2-G50 from the historical fixed-8-ms candidate and the still-open
 production-baseline issue. The
 earlier dated research entries below preserve their historical decision states.
+CI_CD and TESTING now explicitly distinguish the research branch's marked
+bundles and quarantined installers from the intended production artifact
+contract. ADR-0080 records the separate, unmeasured final-head parked-instance
+deadline margin and a proposed native measurement matrix.
 
 [Chorus reference V1/V2 system identification](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
 and its `worklogs/chorus-reference-v2/` evidence are classified as developer
