@@ -56,7 +56,10 @@ Build the driver by replacing the State entry-point object
 `ninja -C build -t commands AnamorphStateTests`. Use separate object and
 executable paths. Run the resulting driver twice on the private display,
 with `return` and `keypad`. The retained implementation suppresses both
-synthetic pairs. Removing only `&& ! isReturnHeld()` from the release check
+synthetic pairs. The driver uses the display's existing repeat interval.
+Add `--abort-held` after either key argument to force an exit while the key
+is held and verify that teardown releases it. Removing only
+`&& ! isReturnHeld()` from the release check
 in a diagnostic copy of the editor causes each split pair to write one
 preset and publish one metadata update. No shipping file contains that
 mutation.
@@ -76,9 +79,10 @@ establish freshness for both sequences.
 The existing helper opens its own display only when the dialog arms. It
 loads the existing X11 runtime dynamically. Missing entry points or a
 failed display open fall back to JUCE's cache. Unmapped keycodes are ignored.
-A query failure would be indistinguishable from all-up in the current
-zero-initialized buffer, and no such failure was reproduced on the supported
-test path. The dialog owns the state on the message thread. Closing the
+A hypothetical return without populated data would look like all-up in the
+current zero-initialized buffer. The tested Debian Xlib binary returns 1
+after copying the server reply. No ordinary returned failure was reproduced.
+The dialog owns the state on the message thread. Closing the
 dialog, releasing the guard or destroying the editor tears down the display;
 the library outlives its close call. The helper does not own the host
 connection. The follow-up changes no production key path.

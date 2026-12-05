@@ -33,23 +33,33 @@ using namespace editor_return_key_tests;
 class SplitRepeat final : private juce::Timer, private juce::KeyListener
 {
 public:
-    explicit SplitRepeat (unsigned long symbol) : keysym (symbol)
+    SplitRepeat (unsigned long symbol, bool stopAfterOpeningPress)
+        : keysym (symbol), abortHeld (stopAfterOpeningPress)
     {
         require (x.display != nullptr && observer != nullptr, "test display");
-        require (x.setRepeatRate (x.display, XkbUseCoreKbd, 5000, 80) != 0,
-                 "leave automatic repeats outside the isolated control");
         host.open (x);
     }
 
     ~SplitRepeat() override
     {
         if (field != nullptr) field->removeKeyListener (this);
+        if (openingKeyDown)
+        {
+            try
+            {
+                x.key (keysym, 0);
+                const bool stillDown = x.isDown (keysym);
+                std::printf ("opening_key_after_cleanup=%d\n", stillDown);
+                check (! stillDown, "probe cleanup released its physical opening key");
+            }
+            catch (const std::exception& error) { check (false, error.what()); }
+        }
         if (observer != nullptr) X11::symbol<decltype (XCloseDisplay)> (x.xlib, "XCloseDisplay") (observer);
     }
 
     void run()
     {
-        startTimer (100);
+        startTimer (50);
         juce::MessageManager::getInstance()->runDispatchLoop();
     }
 
@@ -110,7 +120,9 @@ private:
                     return;
                 case 2:
                     x.key (keysym, 1);
+                    openingKeyDown = true;
                     require (x.isDown (keysym), "opening key physically held");
+                    if (abortHeld) throw std::runtime_error ("controlled failure with the opening key physically held");
                     return;
                 case 3:
                     field = find<juce::TextEditor> (host.editor(), [] (auto& f) { return f.hasKeyboardFocus (false); });
@@ -133,7 +145,6 @@ private:
                                  releases, presses, physicalAtRelease, physicalAtPress, saved, host.metadata - before);
                     check (! saved && host.metadata == before && field != nullptr && field->hasKeyboardFocus (false),
                            "a separated repeat pair must leave the Save field open without writing a preset");
-                    x.key (keysym, 0);
                     break;
                 }
             }
@@ -148,19 +159,23 @@ private:
     Display* observer = X11::symbol<decltype (XOpenDisplay)> (x.xlib, "XOpenDisplay") (nullptr);
     juce::Component::SafePointer<juce::TextEditor> field;
     const unsigned long keysym;
+    const bool abortHeld;
     int step = 0, releases = 0, presses = 0, before = 0;
-    bool physicalAtRelease = false, physicalAtPress = false;
+    bool physicalAtRelease = false, physicalAtPress = false, openingKeyDown = false;
 };
 
 int main (int argc, char** argv)
 {
-    const std::string_view key = argc == 2 ? argv[1] : "";
+    if (argc < 2 || argc > 3) return 2;
+    const std::string_view key = argv[1];
+    const bool abortHeld = argc == 3;
     if (key != "return" && key != "keypad") return 2;
+    if (abortHeld && std::string_view (argv[2]) != "--abort-held") return 2;
     juce::ScopedJuceInitialiser_GUI gui;
     juce::TemporaryFile folder;
     if (! folder.getFile().createDirectory().wasOk()) return 2;
     anamorph::PresetManager::setTestPresetDirectory (folder.getFile());
-    try { SplitRepeat probe (key == "return" ? XK_Return : XK_KP_Enter); probe.run(); }
+    try { SplitRepeat probe (key == "return" ? XK_Return : XK_KP_Enter, abortHeld); probe.run(); }
     catch (const std::runtime_error& e) { check (false, e.what()); }
     folder.getFile().deleteRecursively();
     return failures == 0 ? 0 : 1;
