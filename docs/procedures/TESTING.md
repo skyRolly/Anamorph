@@ -922,7 +922,9 @@ active-slot clamp guard, using a `check(cond, "what")` harness, covering: MS
 round-trip (bit-exact), transparent default, true-bypass null + latency match, Mono Maker
 (post-Mix), Multiband mono-compat, Solo band selectivity + transparency, Level Match
 (unity/no-ratchet/silence-freeze/mix-coupling/multiband-unity), crossover automation safety,
-NaN recovery, four click-free crossfade tests (transitions, bypass, multiband enable,
+meter NaN recovery and finite-square overflow recovery (Test 19), including finite
+RMS publication, continued recovery, held peak and clip feedback, and the unaffected
+channel; four click-free crossfade tests (transitions, bypass, multiband enable,
 solo+multiband-enable), the dry-align gate comb regression (`testDryAlignGateRecomb`,
 Wave 2 / H4: aggregate mono RMS through a Mix dip after a gated full-wet stretch;
 this default-crossover noise case does not establish worst-frequency/sample-level reconstruction), the split-movement regression
