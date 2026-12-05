@@ -6967,7 +6967,7 @@ static void testBandRiseDuringDragKeepsUncapturedSplits()
     auto& apvts = proc.getAPVTS();
 
     // ADVANCED BEFORE THE EDITOR IS BUILT. PluginEditor::resized lays the imager out
-    // only under `if (advanced && ! multiBar.isEmpty())` (src/PluginEditor.cpp:2715),
+    // only under `if (advanced && ! multiBar.isEmpty())` (src/PluginEditor.cpp:2719),
     // and `advanced` is read from the toggle at construction -- so an editor built in
     // Simple mode leaves the imager 0x0 and every hit test below would answer about
     // nothing. Setting the parameter first is also what a user's session does.
@@ -45948,6 +45948,7 @@ static int runBulkSwapStress (int trials, int stallUs)
 #include "editor_restore_lifetime_tests.h"
 #include "knob_lifetime_tests.h"
 #include "multiband_frequency_tests.h"
+#include "editor_return_key_tests.h"
 
 #include "n2_processor_control_tests.h"
 #include "chorus_depth_default_tests.h"
@@ -46005,6 +46006,15 @@ int main (int argc, char* argv[])
 
     juce::ScopedJuceInitialiser_GUI juceInit; // MessageManager for APVTS/processor on this thread
     if (argc>1 && std::strcmp(argv[1],"--n2-controls")==0) {testProcessorCrossfadedControlsDuringDuck();std::printf("%d checks, %d failures\n",checks,failures);return failures==0?0:1;}
+
+   #if JUCE_LINUX
+    if (argc > 1 && std::strcmp (argv[1], "--editor-return-key-probe") == 0)
+    {
+        editor_return_key_tests::run();
+        std::printf ("%d checks, %d failure(s)\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
+   #endif
 
     if (argc > 1 && std::strcmp (argv[1], "--multiband-frequency-probe") == 0)
     {

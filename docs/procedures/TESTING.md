@@ -7043,6 +7043,40 @@ exactly when the raw SARIF is most worth keeping.
 | pluginval: `CRASHED …` / `crashed …` | a signal death (exit ≥ 128), or one pluginval trapped itself (macOS: exit 9 + `pluginval received …, exiting immediately`) | on Linux the known X11 host flake, retried 3× and then a failure; elsewhere it fails at once (`scripts/run-pluginval.sh:140-228`, `run_one_pass`, `classify_pass_exit`) |
 | `AnamorphTests`/`AnamorphStateTests` `not found` | not built yet | run `scripts/build.sh` first (`scripts/run-tests.sh:51-73`) |
 
+## Editor Return and keypad Enter
+
+The Linux build runs a separate native X11 test in Xvfb with the existing
+State executable:
+
+```sh
+xvfb-run -a -s "-screen 0 1600x1200x24" ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+```
+
+The test uses XTest (`libXtst.so.6`) to send real Return and keypad Enter
+events, clicks, focus changes and repeat to JUCE's native peer. It sets the
+repeat rate on its isolated Xvfb display and checks
+initial, Tab, mouse and restored focus; closed and open menus; options,
+buttons, toggles and hyperlinks; numeric and frequency entry; Save Preset
+and Escape; and another instance closing its popup. A listener verifies key
+delivery to the focused dropdown after selection or Escape. Separate checks
+exercise Alt+Down opening the focused dropdown, Ctrl+Shift+Space activating a
+focused toggle, and unmodified Space reaching the containing window. It disables the test
+link's URL and counts the action. Effect counters track parameter writes,
+gestures, Settings state, undo, preset loads and commands. Existing component
+and lifetime tests still run in the ordinary State suite.
+
+For native DAW validation, open the final AU or VST3 in a disposable project
+with two instances. In each editor mode, try both Enter keys after opening,
+Tabbing, clicking each action category, closing About or Settings, and
+confirming or cancelling a menu. The editor should stay idle. Then try both
+Enter keys while a knob number, Multiband frequency, Preset menu,
+Oversampling menu or Save Preset name is active. Verify a single edit,
+selection or save, followed by no effect from repeats. Check Escape, Tab,
+arrow navigation, Ctrl+Shift+Space on a focused button, Alt/Option+Down on a focused
+dropdown, the host's transport shortcut, and the platform screen
+reader's explicit press action. Close and reopen while an editor or menu is
+active. This host dispatch and assistive-device validation remains a manual gate.
+
 ## Gaps in the automated coverage (known, deliberate)
 
 **Current surface reconciliation — 2026-11-06 (Asia/Shanghai).** The harness now directly delivers component mouse/Wheel/drag/key and TextEditor events (`tests/state_tests.cpp:7-10`); the B2 tests execute real value/gesture/history/reopening paths (`tests/knob_lifetime_tests.h:125-179`). State154–158 and the selected displayed popup probe also provide specific callback surfaces. A blanket claim that all GUI interaction or lifetime has no automated surface is obsolete; B2 uses ordinary regression tests, not ADR-0025's exception.

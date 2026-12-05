@@ -709,16 +709,52 @@ private:
     std::unique_ptr<anamorph::gui::StereoMeter> balanceMeter, corrMeter;
     std::unique_ptr<anamorph::gui::LevelMeter>  levelMeter;
 
+    // Focus alone is not a confirmation. Open menus and active text editors
+    // handle their own keys before these idle controls can receive them.
+    template <class Button>
+    struct ActionButton : Button
+    {
+        using Button::Button;
+
+        bool keyPressed (const juce::KeyPress& key) override
+        {
+            if (key.isKeyCode (juce::KeyPress::returnKey))
+                return this->isEnabled(); // keep Button's existing event consumption
+
+            const juce::KeyPress press (juce::KeyPress::spaceKey,
+                                        juce::ModifierKeys::ctrlModifier | juce::ModifierKeys::shiftModifier, 0);
+            if (key == press && this->isEnabled() && this->hasKeyboardFocus (false))
+            {
+                this->triggerClick();
+                return true;
+            }
+            return Button::keyPressed (key);
+        }
+    };
+
+    struct SelectionBox : juce::ComboBox
+    {
+        bool keyPressed (const juce::KeyPress& key) override
+        {
+            const juce::KeyPress open (juce::KeyPress::downKey, juce::ModifierKeys::altModifier, 0);
+            // Use JUCE's existing deferred, duplicate-guarded menu activation path.
+            if (key == open && isEnabled() && hasKeyboardFocus (false))
+                return juce::ComboBox::keyPressed (juce::KeyPress (juce::KeyPress::returnKey));
+
+            return key == juce::KeyPress::returnKey || juce::ComboBox::keyPressed (key);
+        }
+    };
+
     // Top bar
-    juce::TextButton   titleButton;
+    ActionButton<juce::TextButton> titleButton;
     ABControl          abControl;
-    juce::TextButton   copyButton { "Copy" };
-    juce::TextButton   settingsButton { "Settings" };
-    juce::TextButton   undoButton, redoButton;
-    juce::ToggleButton metersToggle, advancedToggle, bypassToggle;
+    ActionButton<juce::TextButton> copyButton { "Copy" };
+    ActionButton<juce::TextButton> settingsButton { "Settings" };
+    ActionButton<juce::TextButton> undoButton, redoButton;
+    ActionButton<juce::ToggleButton> metersToggle, advancedToggle, bypassToggle;
 
     // Preset browser (F2): ‹ name ›, the name opens the preset menu.
-    juce::TextButton   presetPrev, presetNext, presetName;
+    ActionButton<juce::TextButton> presetPrev, presetNext, presetName;
 
     // Knob: a slider that resets to its default on a clean double-click OR an
     // Option/Alt-click (#6 / 0.6.7 #21). onSweep lets the editor play the eased
@@ -1153,8 +1189,8 @@ private:
         // `Rotary` -- the angle-steered style -- is NOT one of them: its mapping is not affine in
         // the cursor, so a constant pixel shift is not a constant value shift and this returns a
         // zero offset for it. That is recorded rather than guarded because it is unreachable in this
-        // editor: `setSliderStyle` is called three times in `src/` (`src/PluginEditor.cpp:577`,
-        // `src/PluginEditor.cpp:728`, `src/PluginEditor.cpp:868`) and none names `Rotary`. The assertion notices if a
+        // editor: `setSliderStyle` is called three times in `src/` (`src/PluginEditor.cpp:581`,
+        // `src/PluginEditor.cpp:732`, `src/PluginEditor.cpp:872`) and none names `Rotary`. The assertion notices if a
         // fourth call ever did.
         [[nodiscard]] juce::Point<float> wheelDragShift() const
         {
@@ -1417,7 +1453,7 @@ private:
     };
 
     // WIDEN module
-    juce::ComboBox algorithmBox, haasSideBox, dimModeBox;
+    SelectionBox algorithmBox, haasSideBox, dimModeBox;
     juce::Label    algorithmLabel, algoOptLabel; // algoOptLabel captions the side/voicing combo (#9)
     Knob driveK, amountK, widthK;
     juce::Label  driveL, amountL, widthL;
@@ -1428,37 +1464,37 @@ private:
     juce::Label  outputModuleLabel;
     Knob mixK, outputK, outBalanceK;
     juce::Label  mixL, outputL, outBalanceL;
-    juce::ToggleButton autoMatchToggle;
-    juce::TextButton   applyGainButton { "Apply" };
+    ActionButton<juce::ToggleButton> autoMatchToggle;
+    ActionButton<juce::TextButton> applyGainButton { "Apply" };
     juce::Label        matchReadout;
 
     // MONO MAKER (slim bar, inside the Output module)
-    juce::ToggleButton monoMakerToggle;
+    ActionButton<juce::ToggleButton> monoMakerToggle;
     Knob monoFreqK;  juce::Label monoFreqL;
 
     // INPUT module (advanced)
-    juce::ComboBox channelModeBox, soloBox;
+    SelectionBox channelModeBox, soloBox;
     juce::Label    channelModeLabel, soloLabel, inputModuleLabel;
-    juce::ToggleButton monoToggle, swapToggle, msToggle, polLToggle, polRToggle;
+    ActionButton<juce::ToggleButton> monoToggle, swapToggle, msToggle, polLToggle, polRToggle;
     Knob balanceK; juce::Label balanceL;
 
     // IMAGER module (advanced): drag-to-split spectral band editor replaces the
     // rotary multiband (4 bands, FFT spectrum, draggable crossovers + widths).
     juce::Label  multibandLabel;
-    juce::ToggleButton mbEnableToggle;
+    ActionButton<juce::ToggleButton> mbEnableToggle;
     std::unique_ptr<anamorph::gui::SpectrumImager> imager;
     Knob scopePersistK; juce::Label scopePersistL;
 
     // Overlays
     DimLayer dimOverlay;
     Backdrop aboutBackdrop, settingsBackdrop;
-    juce::HyperlinkButton aboutLink { "www.rolly.tech", juce::URL ("https://www.rolly.tech") }; // #4
+    ActionButton<juce::HyperlinkButton> aboutLink { "www.rolly.tech", juce::URL ("https://www.rolly.tech") }; // #4
 
     // Settings controls
-    juce::ComboBox oversampleBox;  juce::Label oversampleLabel;
-    juce::ComboBox uiScaleBox;     juce::Label uiScaleLabel; // XS..XL window scale (F4)
-    juce::ToggleButton tooltipsToggle;
-    juce::ToggleButton animToggle;  // micro-animation switch (F3)
+    SelectionBox oversampleBox;  juce::Label oversampleLabel;
+    SelectionBox uiScaleBox;     juce::Label uiScaleLabel; // XS..XL window scale (F4)
+    ActionButton<juce::ToggleButton> tooltipsToggle;
+    ActionButton<juce::ToggleButton> animToggle;  // micro-animation switch (F3)
     juce::Label settingsTitle;
     juce::Label persistLabel;   // Persistence moved into Settings as a bar (#21)
 
@@ -1466,7 +1502,7 @@ private:
     Backdrop savePresetBackdrop;
     juce::Label      saveTitle;
     juce::TextEditor saveNameEditor;
-    juce::TextButton saveOkButton { "Save" }, saveCancelButton { "Cancel" };
+    ActionButton<juce::TextButton> saveOkButton { "Save" }, saveCancelButton { "Cancel" };
     // ADR-0036 ROUND 28b (Devin R405-406). WHICH SAVE ATTEMPT THE DIALOG IN FRONT OF THE USER
     // BELONGS TO, and it is not the same question as "does the editor still exist".
     //

@@ -1,0 +1,585 @@
+#pragma once
+
+#if JUCE_LINUX
+#include <X11/extensions/XKB.h>
+#include <X11/keysym.h>
+#include <stdexcept>
+#include <tuple>
+
+namespace editor_return_key_tests
+{
+// Load the X11/XTest entry points only in this explicit test. The product and
+// the portable State suite do not acquire a new link or display dependency.
+struct X11
+{
+    struct Display;
+    juce::DynamicLibrary xlib { "libX11.so.6" };
+    juce::DynamicLibrary xtest { "libXtst.so.6" };
+
+    template<class Fn>
+    static Fn* symbol (juce::DynamicLibrary& lib, const char* name)
+    {
+        auto* p = lib.getFunction (name);
+        if (p == nullptr) throw std::runtime_error (name);
+        return reinterpret_cast<Fn*> (p);
+    }
+
+    int (*close) (Display*) = symbol<int (Display*)> (xlib, "XCloseDisplay");
+    int (*flush) (Display*) = symbol<int (Display*)> (xlib, "XFlush");
+    int (*focusWindow) (Display*, unsigned long, int, unsigned long)
+        = symbol<int (Display*, unsigned long, int, unsigned long)> (xlib, "XSetInputFocus");
+    unsigned char (*translate) (Display*, unsigned long)
+        = symbol<unsigned char (Display*, unsigned long)> (xlib, "XKeysymToKeycode");
+    int (*setRepeatRate) (Display*, unsigned int, unsigned int, unsigned int)
+        = symbol<int (Display*, unsigned int, unsigned int, unsigned int)> (xlib, "XkbSetAutoRepeatRate");
+    int (*keyEvent) (Display*, unsigned int, int, unsigned long)
+        = symbol<int (Display*, unsigned int, int, unsigned long)> (xtest, "XTestFakeKeyEvent");
+    int (*buttonEvent) (Display*, unsigned int, int, unsigned long)
+        = symbol<int (Display*, unsigned int, int, unsigned long)> (xtest, "XTestFakeButtonEvent");
+    int (*motion) (Display*, int, int, int, unsigned long)
+        = symbol<int (Display*, int, int, int, unsigned long)> (xtest, "XTestFakeMotionEvent");
+    Display* display = symbol<Display* (const char*)> (xlib, "XOpenDisplay") (nullptr);
+
+    ~X11() { if (display != nullptr) close (display); }
+
+    void focus (juce::Component& window)
+    {
+        focusWindow (display, static_cast<unsigned long> (reinterpret_cast<std::uintptr_t> (
+                       window.getPeer()->getNativeHandle())), 2 /* RevertToParent */, 0);
+        flush (display);
+    }
+
+    void key (unsigned long keysym, int down)
+    {
+        const auto code = translate (display, keysym);
+        if (code == 0 || keyEvent (display, code, down, 0) == 0) throw std::runtime_error ("XTest key injection");
+        flush (display);
+    }
+
+    void tap (unsigned long keysym) { key (keysym, 1); key (keysym, 0); }
+
+    void click (juce::Point<int> screen)
+    {
+        if (motion (display, -1, screen.x, screen.y, 0) == 0
+            || buttonEvent (display, 1, 1, 0) == 0 || buttonEvent (display, 1, 0, 0) == 0)
+            throw std::runtime_error ("XTest click injection");
+        flush (display);
+    }
+};
+
+template<typename T, class Match>
+static T* find (juce::Component& root, const Match& matches, bool visible = true)
+{
+    if (auto* c = dynamic_cast<T*> (&root); c != nullptr && (! visible || c->isShowing()) && matches (*c))
+        return c;
+    for (auto* child : root.getChildren())
+        if (auto* found = find<T> (*child, matches, visible)) return found;
+    return nullptr;
+}
+
+struct Events final : juce::AudioProcessorParameter::Listener, juce::Button::Listener
+{
+    int writes = 0, gestures = 0, clicks = 0;
+    void parameterValueChanged (int, float) override { ++writes; }
+    void parameterGestureChanged (int, bool) override { ++gestures; }
+    void buttonClicked (juce::Button*) override { ++clicks; }
+
+    void listen (juce::Component& root, bool attach)
+    {
+        if (auto* b = dynamic_cast<juce::Button*> (&root))
+        {
+            if (attach) b->addListener (this); else b->removeListener (this);
+        }
+        for (auto* child : root.getChildren()) listen (*child, attach);
+    }
+};
+
+struct NativeWindow
+{
+    std::unique_ptr<AnamorphAudioProcessor> proc { std::make_unique<AnamorphAudioProcessor>() };
+    Events events;
+    juce::DocumentWindow window { "Anamorph Return regression", juce::Colours::black, 0 };
+    int loads = 0, metadata = 0;
+
+    NativeWindow()
+    {
+        for (auto* p : proc->getParameters()) p->addListener (&events);
+        auto& pm = proc->getPresets();
+        pm.onLoaded = [this, old = pm.onLoaded] { ++loads; if (old) old(); };
+        pm.onMetaChanged = [this, old = pm.onMetaChanged] { ++metadata; if (old) old(); };
+        proc->prepareToPlay (48000.0, 128);
+    }
+
+    ~NativeWindow()
+    {
+        close();
+        for (auto* p : proc->getParameters()) p->removeListener (&events);
+        proc->releaseResources();
+    }
+
+    juce::AudioProcessorEditor& editor() { return *static_cast<juce::AudioProcessorEditor*> (window.getContentComponent()); }
+
+    void open (X11& x)
+    {
+        window.setUsingNativeTitleBar (true);
+        window.setContentOwned (proc->createEditor(), true);
+        events.listen (editor(), true);
+        window.setTopLeftPosition (64, 48);
+        window.setVisible (true);
+        window.toFront (true);
+        x.focus (window);
+    }
+
+    void close()
+    {
+        if (window.getContentComponent() != nullptr)
+        {
+            events.listen (editor(), false);
+            proc->editorBeingDeleted (&editor());
+            window.clearContentComponent();
+        }
+        window.setVisible (false);
+    }
+
+    float raw (const char* id) const { return proc->getAPVTS().getRawParameterValue (id)->load(); }
+    void set (const char* id, float v) const
+    {
+        auto* param = proc->getAPVTS().getParameter (id);
+        param->setValueNotifyingHost (param->convertTo0to1 (v));
+    }
+
+    auto effects() const
+    {
+        return std::tuple (events.writes, events.gestures, events.clicks, loads, metadata,
+                           proc->getInternal().generation(), proc->abActiveSlot(), proc->canUndo(), proc->canRedo());
+    }
+};
+
+class Fixture final : private juce::Timer
+{
+public:
+    void run()
+    {
+        require (x.display != nullptr, "native X11 display");
+        primary.open (x);
+        makeSteps();
+        startTimer (160);
+        juce::MessageManager::getInstance()->runDispatchLoop();
+        check (completed, "Return: all native peer scenarios ran");
+    }
+
+private:
+    struct KeyWitness final : juce::KeyListener
+    {
+        explicit KeyWitness (int code) : keyCode (code) {}
+        int keyCode;
+        int deliveries = 0;
+        bool keyPressed (const juce::KeyPress& key, juce::Component*) override
+        {
+            if (key.isKeyCode (keyCode)) ++deliveries;
+            return false;
+        }
+    };
+
+    X11 x;
+    KeyWitness returnDelivery { juce::KeyPress::returnKey };
+    KeyWitness transportDelivery { juce::KeyPress::spaceKey };
+    NativeWindow primary;
+    std::unique_ptr<NativeWindow> second;
+    std::vector<std::function<void()>> steps;
+    std::size_t next = 0;
+    bool completed = false;
+    decltype (primary.effects()) before {};
+    int expectedWrites = 0, expectedGestures = 0, expectedLoads = 0, expectedMeta = 0;
+
+    static void require (bool ok, const char* label)
+    {
+        check (ok, label);
+        if (! ok) throw std::runtime_error (label);
+    }
+
+    template<class T, class Match>
+    T& get (const Match& matches, const char* label, bool visible = true)
+    {
+        auto* c = find<T> (primary.editor(), matches, visible);
+        if (c == nullptr) require (false, label);
+        return *c;
+    }
+
+    auto& button (const char* name)
+    {
+        return get<juce::Button> ([name] (auto& b) { return b.getButtonText() == name; }, name);
+    }
+
+    auto& byId (const char* id)
+    {
+        return get<juce::Component> ([id] (auto& c) { return c.getComponentID() == id; }, id);
+    }
+
+    auto& combo (const char* item)
+    {
+        return get<juce::ComboBox> ([item] (auto& c) {
+            for (int i = 0; i < c.getNumItems(); ++i) if (c.getItemText (i) == item) return true;
+            return false;
+        }, item);
+    }
+
+    bool about() { return find<juce::HyperlinkButton> (primary.editor(), [] (auto&) { return true; }) != nullptr; }
+    bool settings() { return find<juce::Button> (primary.editor(), [] (auto& b) { return b.getButtonText() == "Tooltips"; }) != nullptr; }
+    static bool modal() { return juce::Component::getNumCurrentlyModalComponents() != 0; }
+
+    void click (juce::Component& c) { x.click (c.localPointToGlobal (c.getLocalBounds().getCentre())); }
+    void dismissOverlay() { x.click (primary.editor().localPointToGlobal (juce::Point<int> { 4, primary.editor().getHeight() / 2 })); }
+    void remember() { before = primary.effects(); }
+    void expectIdle (const char* label, bool menuOpen = false)
+    {
+        // The active scope, editor overlays and preset callbacks are checked
+        // separately below. State, command, gesture and click counts must stay put.
+        require (primary.effects() == before && modal() == menuOpen, label);
+    }
+
+    void finish()
+    {
+        stopTimer();
+        juce::MessageManager::getInstance()->stopDispatchLoop();
+    }
+
+    void timerCallback() override
+    {
+        try
+        {
+            if (next < steps.size()) steps[next++]();
+            else { completed = true; finish(); }
+        }
+        catch (const std::exception& e)
+        {
+            std::printf ("Return native step %zu: %s\n", next, e.what());
+            finish();
+        }
+    }
+
+    void makeSteps()
+    {
+        const auto step = [this] (auto fn) { steps.emplace_back (std::move (fn)); };
+        const auto tap = [this, step] (unsigned long key) { step ([this, key] { x.tap (key); }); };
+        const auto idle = [this, step, tap] (const char* label, unsigned long key = XK_Return)
+        {
+            step ([this] { remember(); });
+            tap (key);
+            step ([this, label] { expectIdle (label); });
+        };
+        const auto clickName = [this, step] (const char* name) { step ([this, name] { click (button (name)); }); };
+        const auto clickId = [this, step] (const char* id) { step ([this, id] { click (byId (id)); }); };
+        const auto focusName = [this, step] (const char* name) { step ([this, name] { button (name).grabKeyboardFocus(); }); };
+        const auto checkMenu = [step] { step ([] { require (modal(), "Return control: actual popup opened"); }); };
+        const auto afterMenu = [step] { step ([] { require (! modal(), "Return: menu closed"); }); };
+        const auto closedCombo = [this, step, tap] (const char* item, const char* label, unsigned long key)
+        {
+            step ([this, item] {
+                auto& box = combo (item);
+                require (box.hasKeyboardFocus (false), "Return control: focus restored to the closed dropdown");
+                returnDelivery.deliveries = 0;
+                box.addKeyListener (&returnDelivery);
+                remember();
+            });
+            tap (key);
+            step ([this, item, label] {
+                combo (item).removeKeyListener (&returnDelivery);
+                require (returnDelivery.deliveries == 1, "Return control: key delivered to the closed dropdown");
+                expectIdle (label);
+            });
+        };
+
+        step ([this] { primary.editor().grabKeyboardFocus(); });
+        step ([this] {
+            require (byId ("ghost").hasKeyboardFocus (false), "Return control: editor handoff selects the title");
+            remember();
+        });
+        tap (XK_Return);
+        step ([this] {
+            require (! about(), "Return: initially focused title must not open About");
+            expectIdle ("Return: initial focus has no click or write");
+        });
+
+        tap (XK_Tab);
+        step ([this] { require (! byId ("ghost").hasKeyboardFocus (false), "Return control: Tab moves focus"); });
+        idle ("Return: Tab navigation grants no activation");
+        step ([this] { x.key (XK_Shift_L, 1); x.tap (XK_Tab); x.key (XK_Shift_L, 0); });
+        idle ("Return: Shift+Tab navigation grants no activation");
+
+        clickId ("ghost");
+        step ([this] {
+            require (about(), "Return control: mouse opens About");
+            auto& link = get<juce::HyperlinkButton> ([] (auto&) { return true; }, "About link");
+            const juce::URL empty;
+            require (! empty.isWellFormed(), "Return control: browser URL is disabled");
+            link.setURL (empty);
+            click (link);
+        });
+        step ([this] {
+            auto& link = get<juce::HyperlinkButton> ([] (auto&) { return true; }, "About link");
+            require (link.hasKeyboardFocus (false), "Return control: the clicked hyperlink owns focus");
+        });
+        idle ("Return: keypad Enter does not dispatch the About link", XK_KP_Enter);
+        step ([this] {
+            auto& link = get<juce::HyperlinkButton> ([] (auto&) { return true; }, "About link");
+            expectedMeta = primary.events.clicks + 1;
+            require (link.getAccessibilityHandler()->getActions().invoke (juce::AccessibilityActionType::press),
+                     "Return: the focused hyperlink retains its explicit accessibility press action");
+        });
+        step ([this] { require (primary.events.clicks == expectedMeta, "Return: accessibility press dispatches once");
+                       dismissOverlay(); });
+        idle ("Return: closing About cannot reactivate a control");
+
+        clickName ("Settings");
+        step ([this] { require (settings(), "Return control: mouse opens Settings"); });
+        for (const char* name : { "Tooltips", "UI Animations" })
+        {
+            clickName (name);
+            clickName (name); // mouse click on an already focused control
+            step ([this, name] { require (button (name).hasKeyboardFocus (false), name); });
+            idle (name, XK_KP_Enter);
+        }
+        step ([this] {
+            combo ("4x").grabKeyboardFocus();
+            remember();
+            x.key (XK_Alt_L, 1);
+            x.tap (XK_Down);
+            x.key (XK_Alt_L, 0);
+        });
+        checkMenu();
+        step ([this] { expectIdle ("Alt+Down opens Oversampling without a parameter edit", true); });
+        tap (XK_Down);
+        tap (XK_Down);
+        tap (XK_KP_Enter);
+        step ([this] { require (! modal() && primary.proc->getInternal().oversampleIndex() == 1, "Return: Oversampling confirms 2x"); });
+        closedCombo ("4x", "Return: closed Oversampling box stays closed", XK_Return);
+        step ([this] { dismissOverlay(); });
+        idle ("Return: closing Settings does not open either overlay");
+        step ([this] { require (! settings() && ! about(), "Return: overlays remain closed"); });
+
+        for (const char* id : { "metersicon", "bypass" })
+        {
+            clickId (id);
+            step ([this, id] { require (byId (id).hasKeyboardFocus (false), id); });
+            idle (id);
+        }
+        step ([this] {
+            primary.window.addKeyListener (&transportDelivery);
+            remember();
+        });
+        tap (XK_space);
+        step ([this] {
+            primary.window.removeKeyListener (&transportDelivery);
+            require (transportDelivery.deliveries == 1, "Unmodified Space is forwarded past the focused Bypass control");
+            expectIdle ("Unmodified Space does not toggle Bypass");
+        });
+        step ([this] {
+            require (byId ("bypass").hasKeyboardFocus (false) && primary.raw (pid::bypass) > .5f,
+                     "Keyboard activation control: Bypass owns focus and is engaged");
+            expectedWrites = primary.events.writes + 1;
+            expectedGestures = primary.events.gestures + 2;
+            x.key (XK_Control_L, 1);
+            x.key (XK_Shift_L, 1);
+            x.tap (XK_space);
+            x.key (XK_Shift_L, 0);
+            x.key (XK_Control_L, 0);
+        });
+        step ([this] {
+            require (primary.raw (pid::bypass) < .5f && primary.events.writes == expectedWrites
+                     && primary.events.gestures == expectedGestures, "Ctrl+Shift+Space toggles focused Bypass once");
+        });
+        clickName ("Adv");
+        step ([this] { require (primary.raw (pid::advancedMode) > .5f, "Return control: Advanced is active"); });
+        idle ("Return: Advanced toggle remains unchanged");
+        clickName ("On");
+        idle ("Return: Multiband toggle remains unchanged");
+        clickName ("Apply Gain");
+        idle ("Return: Apply Gain does not repeat");
+        for (const char* name : { "Copy", "↺", "↻", "‹", "›" })
+        {
+            focusName (name);
+            idle (name);
+        }
+
+        step ([this] {
+            auto& ab = get<juce::Component> ([] (auto& c) {
+                auto* tip = dynamic_cast<juce::TooltipClient*> (&c);
+                return tip != nullptr && tip->getTooltip() == "A/B Compare";
+            }, "A/B");
+            click (ab);
+        });
+        idle ("Return: A/B does not toggle a second time");
+
+        // Open the custom preset popup and observe a single production load.
+        clickId ("presetname");
+        checkMenu();
+        step ([this] { expectedLoads = primary.loads + 1; x.tap (XK_Down); x.tap (XK_Down); });
+        tap (XK_Return);
+        step ([this] {
+            require (! modal() && primary.loads == expectedLoads
+                && primary.proc->getPresets().currentName() == "Gentle Width", "Return: custom preset menu loads once");
+        });
+        idle ("Return: a completed preset menu stays closed");
+
+        step ([this] {
+            click (combo ("Chorus"));
+            expectedWrites = primary.events.writes + 1;
+            expectedGestures = primary.events.gestures + 2;
+        });
+        checkMenu();
+        tap (XK_Down);
+        tap (XK_Return);
+        step ([this] {
+            require (! modal() && primary.raw (pid::algorithm) < .5f && primary.events.writes == expectedWrites
+                     && primary.events.gestures == expectedGestures, "Return: Widen Algorithm changes once in one gesture");
+        });
+        closedCombo ("Chorus", "Return: a completed Widen Algorithm dropdown stays closed", XK_Return);
+
+        step ([this] { click (combo ("Chorus")); });
+        checkMenu();
+        tap (XK_Escape);
+        afterMenu();
+        closedCombo ("Chorus", "Return: an escaped dropdown stays closed", XK_KP_Enter);
+
+        // Enter through the native peer; opening the inline field here uses the
+        // same production Label callback as the mouse route.
+        step ([this] { primary.set (pid::algorithm, 2.f); });
+        step ([this] {
+            auto& knob = get<juce::Slider> ([] (auto& s) { return s.getTitle() == "Depth"; }, "Depth knob");
+            auto* label = find<juce::Label> (knob, [] (auto&) { return true; });
+            require (label != nullptr, "Return control: slider value label");
+            label->showEditor();
+            auto* field = label->getCurrentTextEditor();
+            require (field != nullptr && field->hasKeyboardFocus (false), "Return control: numeric field owns focus");
+            field->setText ("37");
+            expectedWrites = primary.events.writes + 1;
+            expectedGestures = primary.events.gestures + 2;
+        });
+        tap (XK_KP_Enter);
+        step ([this] {
+            require (! modal() && std::abs (primary.raw (pid::chorusDepth) - .37f) < 1.e-6f
+                     && primary.events.writes == expectedWrites && primary.events.gestures == expectedGestures,
+                     "Return: numeric edit commits exactly once");
+        });
+        idle ("Return: a completed numeric edit opens no overlay");
+
+        step ([this] { primary.set (pid::advancedMode, 1.f); primary.set (pid::mbBands, 2.f); });
+        step ([this] {
+            using Imager = anamorph::gui::SpectrumImager;
+            using Visual = anamorph::gui::ScopeVisualTestAccess;
+            auto& imager = get<Imager> ([] (auto&) { return true; }, "Multiband imager");
+            const auto point = Visual::chip (imager, 0).getCentre();
+            const auto now = juce::Time::getCurrentTime();
+            imager.mouseDoubleClick ({ juce::Desktop::getInstance().getMainMouseSource(),
+                                        point, juce::ModifierKeys::leftButtonModifier,
+                                        1.f, 0.f, 0.f, 0.f, 0.f, &imager, &imager, now, point, now, 2, false });
+            auto* field = find<juce::TextEditor> (imager, [] (auto&) { return true; });
+            require (field != nullptr && field->hasKeyboardFocus (false), "Return control: frequency editor owns focus");
+            field->setText ("300");
+            expectedWrites = primary.events.writes + 1;
+            expectedGestures = primary.events.gestures + 2;
+        });
+        tap (XK_Return);
+        step ([this] {
+            require (std::abs (primary.raw (pid::mbFreqLow) - 300.f) < .002f
+                     && primary.events.writes == expectedWrites && primary.events.gestures == expectedGestures,
+                     "Return: Multiband frequency edit commits exactly once");
+        });
+        idle ("Return: a completed frequency edit opens no overlay");
+        step ([this] { primary.set (pid::advancedMode, 0.f); });
+
+        // The preset menu owns the opening path for the Save name overlay.
+        const auto openSave = [this, clickId, checkMenu, step, tap] (const char* name)
+        {
+            clickId ("presetname");
+            checkMenu();
+            step ([this] {
+                for (int i = 0; i <= primary.proc->getPresets().entries().size(); ++i) x.tap (XK_Down);
+            });
+            tap (XK_Return);
+            step ([this, name] {
+                auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "Save name field");
+                field.setText (name);
+                expectedMeta = primary.metadata + 1;
+            });
+        };
+        openSave ("Return native save");
+        step ([this] { x.tap (XK_Return); x.tap (XK_KP_Enter); }); // two confirmations already queued
+        step ([this] {
+            const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Return native save.anamorph");
+            require (file.existsAsFile() && primary.metadata == expectedMeta
+                     && find<juce::TextEditor> (primary.editor(), [] (auto&) { return true; }) == nullptr,
+                     "Return: the active Save Preset name confirms exactly one save");
+        });
+        idle ("Return: after saving there is no additional command or file write");
+        openSave ("Return cancelled save");
+        tap (XK_Escape);
+        idle ("Return: cancelling the name field cannot later save it");
+        step ([] {
+            require (! anamorph::PresetManager::presetDirectory().getChildFile ("Return cancelled save.anamorph").existsAsFile(),
+                     "Return: Escape cancelled the save");
+        });
+
+        // Hold the native key long enough for X11 auto-repeat to start.
+        step ([this] {
+            require (x.setRepeatRate (x.display, XkbUseCoreKbd, 250, 80) != 0,
+                     "Return control: set repeat timings on the Xvfb keyboard");
+            auto& title = byId ("ghost");
+            returnDelivery.deliveries = 0;
+            title.addKeyListener (&returnDelivery);
+            title.grabKeyboardFocus();
+            remember();
+            x.key (XK_Return, 1);
+        });
+        for (int i = 0; i < 5; ++i) step ([] {});
+        step ([this] {
+            x.key (XK_Return, 0);
+            byId ("ghost").removeKeyListener (&returnDelivery);
+            require (returnDelivery.deliveries > 1, "Return control: X11 autorepeat reached the focused action");
+            expectIdle ("Return: holding Return on a focused action stays idle");
+        });
+
+        // A second peer can own an open popup, without changing the first.
+        step ([this] { remember(); second = std::make_unique<NativeWindow>(); second->open (x); });
+        step ([this] { second->editor().grabKeyboardFocus(); });
+        tap (XK_Return);
+        step ([this] {
+            require (find<juce::HyperlinkButton> (second->editor(), [] (auto&) { return true; }) == nullptr,
+                     "Return: other instance also stays idle after editor focus");
+            auto* trigger = find<juce::Component> (second->editor(), [] (auto& c) { return c.getComponentID() == "presetname"; });
+            require (trigger != nullptr, "Return control: second editor preset trigger");
+            click (*trigger);
+        });
+        checkMenu();
+        step ([this] { second.reset(); x.focus (primary.window); });
+        afterMenu();
+        step ([this] { expectIdle ("Return: destroying a live menu does not affect the first instance"); });
+        step ([this] { primary.close(); primary.open (x); });
+        step ([this] { primary.editor().grabKeyboardFocus(); });
+        idle ("Return: reopening the editor does not reactivate a retained control", XK_KP_Enter);
+
+        // Destroy the editor while a field is open. A fresh window for the
+        // same processor must still be usable and must receive no old action.
+        step ([this] {
+            auto& knob = get<juce::Slider> ([] (auto& s) { return s.getTitle() == "Depth"; }, "Reopened Depth knob");
+            auto* label = find<juce::Label> (knob, [] (auto&) { return true; });
+            require (label != nullptr, "Return control: reopened numeric label");
+            label->showEditor();
+            require (label->getCurrentTextEditor() != nullptr, "Return control: closing with active text editor");
+            primary.close();
+            primary.open (x);
+        });
+        step ([this] { primary.editor().grabKeyboardFocus(); });
+        idle ("Return: closing with an active text field leaves no stale edit");
+    }
+};
+
+static void run()
+{
+    std::printf ("Editor Return and keypad Enter: native X11 routing\n");
+    try { Fixture fixture; fixture.run(); }
+    catch (const std::exception& e) { check (false, e.what()); }
+}
+} // namespace editor_return_key_tests
+#endif

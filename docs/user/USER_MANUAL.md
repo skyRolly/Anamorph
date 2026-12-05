@@ -433,8 +433,12 @@ something that is no longer there, so it disappears from the menu on the next re
 
 ### 7.2 Saving and managing
 
-"Save Preset…" opens a name dialog (Return saves, Esc cancels). Saving over an existing
-name overwrites it silently. User presets are plain XML files with the `.anamorph`
+"Save Preset…" opens a name dialog (Return saves, Esc cancels). Return and keypad Enter
+also confirm active value edits and items in menus that are already open. An idle control
+keeps its focus without performing an action on Return. With keyboard focus on a button
+or toggle, press Ctrl+Shift+Space to activate it. Use Alt+Down (Option+Down on macOS)
+to open a focused dropdown, or Ctrl+Shift+Space on the Preset name button to open its menu.
+Saving over an existing name overwrites it silently. User presets are plain XML files with the `.anamorph`
 extension, stored per user:
 
 | OS | Folder |

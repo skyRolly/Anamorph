@@ -429,6 +429,10 @@ AnamorphAudioProcessorEditor::AnamorphAudioProcessorEditor (AnamorphAudioProcess
     // identity check.
     saveOkButton.onClick = [this]
     {
+        // Return posts a button click. An earlier queued confirmation may have
+        // already completed and hidden the dialog before a repeat gets here.
+        if (! savePresetBackdrop.isVisible()) return;
+
         const auto attempt = ++nextSaveAttempt;
         saveAttempt = attempt;
         setSavePending (true);
