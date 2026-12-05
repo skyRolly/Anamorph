@@ -460,17 +460,19 @@ substance next changes rather than on every version bump.
 
 ## Operational status — current
 
-Product version is 0.10.0; remote `main` is `b0a063d2` and uses JUCE 9.0.5.
-The current unpublished draft is ID `429760301`, with 11 assets and annotated
-tag object `1190e455` peeling to `4c136881`. It predates the integrated fixes
-and JUCE upgrade. The [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
-is the execution register; the [release assessment](../worklogs/RELEASE_READINESS_0.10.0.md)
-records remaining risks, human acceptance, commercial and provisioning gates.
+Product version is 0.10.1. The baseline for this handover is main at `2e47cdc6`,
+which includes PR #256 and pins JUCE 9.0.6. The unpublished 0.10.1 draft and
+remaining validation are recorded above. The [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
+is the execution register.
 
 ## Historical operational status — earlier 0.10.0 replacement
 
 The following table is a dated historical snapshot. Its former draft ID, tag,
 current-version, blocker and roadmap claims are superseded by the current records above.
+At a subsequent 0.10.0 checkpoint, main was `b0a063d2` with JUCE 9.0.5.
+Unpublished draft `429760301` had 11 assets and annotated tag object `1190e455`
+peeling to `4c136881`. The [0.10.0 release assessment](../worklogs/RELEASE_READINESS_0.10.0.md)
+retains the validation and open gates for that checkpoint.
 
 | Field | Value |
 |---|---|
@@ -489,7 +491,7 @@ current-version, blocker and roadmap claims are superseded by the current record
 
 | Dependency | Pin | Version-lock reason |
 |---|---|---|
-| **JUCE** | **9.0.6** — immutable commit `654bdbc7a9db0dae90849b44abe91f339e9f0768` (proposed ADR-0076) | Candidate only; Architecture Review, platform validation and Level-5 acceptance are pending. Historical 9.0.5 evidence does not approve this version. |
+| **JUCE** | **9.0.6** — immutable commit `654bdbc7a9db0dae90849b44abe91f339e9f0768` (proposed ADR-0076) | Integrated pin. ADR-0076's Architecture Review and native/Level-5 acceptance remain pending. |
 | **C++ standard** | C++23 (`CMakeLists.txt:16-18`, ADR-0027) | Raising it is a build-contract change (Build System → Architecture Review Gate). Raised 17 → 23 in the 0.9.4 cycle: engine output proven bit-identical, one missing `<algorithm>` include fixed. On MSVC, C++23 arrives as `/std:c++latest` — see ADR-0027 §Consequences. |
 | **pluginval** | `v1.0.4`, release archives and executables SHA-256 pinned in `scripts/pluginval-release.json` | The conformance gate (strictness 10). Both platform wrappers use `scripts/acquire-pluginval.py`, which verifies archive, executable and cached inventory integrity. |
 | Linux system libs | distro (`scripts/setup-linux.sh`) | ALSA/JACK/X11/FreeType/GTK/WebKit/mesa/xvfb for headless build + validation. |
