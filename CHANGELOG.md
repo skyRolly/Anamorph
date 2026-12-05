@@ -41,6 +41,10 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **The Level Meter RMS readout recovers after extreme input.** A finite
+  sample whose square overflows no longer leaves the held RMS value stuck.
+  Evidence: commit `9742a6849c6a88f6ea1abec01cf0e2111d59a38a`, DSP Test 19. [Verified]
+
 - **Return and keypad Enter confirm active edits and open menus.** Pressing
   either key after closing a menu or edit no longer opens About, repeats
   a button or toggle, or reopens a dropdown. The Save Preset name field
