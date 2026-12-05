@@ -1189,8 +1189,8 @@ private:
         // `Rotary` -- the angle-steered style -- is NOT one of them: its mapping is not affine in
         // the cursor, so a constant pixel shift is not a constant value shift and this returns a
         // zero offset for it. That is recorded rather than guarded because it is unreachable in this
-        // editor: `setSliderStyle` is called three times in `src/` (`src/PluginEditor.cpp:581`,
-        // `src/PluginEditor.cpp:732`, `src/PluginEditor.cpp:872`) and none names `Rotary`. The assertion notices if a
+        // editor: `setSliderStyle` is called three times in `src/` (`src/PluginEditor.cpp:586`,
+        // `src/PluginEditor.cpp:737`, `src/PluginEditor.cpp:877`) and none names `Rotary`. The assertion notices if a
         // fourth call ever did.
         [[nodiscard]] juce::Point<float> wheelDragShift() const
         {

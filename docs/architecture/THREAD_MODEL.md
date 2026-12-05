@@ -17,7 +17,7 @@ are in `docs/policies/THREADING_POLICY.md` and `docs/policies/REALTIME_AUDIO_POL
 
 Evidence [Verified]:
 - Source: src/PluginProcessor.cpp:410-504 (`processBlock`), :392 `ScopedNoDenormals`
-- Source: src/PluginEditor.cpp:816 (24 Hz timer), src/PluginEditor.cpp:819-826 (VBlank), :306-320 (OpenGL gate)
+- Source: src/PluginEditor.cpp:821 (24 Hz timer), src/PluginEditor.cpp:824-831 (VBlank), :306-320 (OpenGL gate)
 - Source: src/gui/Vectorscope.h:23 ("Nothing is ever drawn on the audio thread")
 
 ## OpenGL platform gate (0.8.5)
@@ -37,8 +37,8 @@ therefore render the editor (including the vectorscope) **CPU-side** via the nor
 path — visually identical. macOS/Windows keep GPU compositing.
 
 Evidence [Verified]:
-- Source: src/PluginEditor.cpp:307-321 (gate + rationale comment)
-- Source: src/PluginEditor.cpp:2073-2074 (`triggerRepaint` guarded by `isAttached()`)
+- Source: src/PluginEditor.cpp:312-326 (gate + rationale comment)
+- Source: src/PluginEditor.cpp:2078-2079 (`triggerRepaint` guarded by `isAttached()`)
 - Partially Verified (history): CHANGELOG.md [0.8.5]; commit c924ff8
 - See `design-decisions/ADR-0011-linux-x11-cpu-render.md` for the decision record.
 
@@ -46,8 +46,8 @@ Evidence [Verified]:
 
 | Mechanism | Rate | Work | Source |
 |---|---|---|---|
-| `VBlankAttachment meterVBlank` | per display frame (dt clamped ≤ 0.05 s) | meter-reveal + micro-anims easing | src/PluginEditor.cpp:819-825 |
-| Editor `juce::Timer` | 24 Hz | view-state sync, preset display, `pollUndoCoalesce()`, undo/redo enable, match-gain readout | src/PluginEditor.cpp:816, 1561-1750 |
+| `VBlankAttachment meterVBlank` | per display frame (dt clamped ≤ 0.05 s) | meter-reveal + micro-anims easing | src/PluginEditor.cpp:824-830 |
+| Editor `juce::Timer` | 24 Hz | view-state sync, preset display, `pollUndoCoalesce()`, undo/redo enable, match-gain readout | src/PluginEditor.cpp:821, 1566-1755 |
 | `Vectorscope` `FrameClock` | display-rate, capped ~120 Hz | `repaint()` | Vectorscope.cpp; FrameClock.h |
 | `LevelMeter` `FrameClock` | display-rate, capped ~120 Hz (shown only) | `repaint()` | LevelMeter.cpp; FrameClock.h |
 | `StereoMeter` `FrameClock` | display-rate, capped ~120 Hz (shown only) | dt-corrected smooth + `repaint()` | CorrelationMeter.cpp; FrameClock.h |
@@ -63,7 +63,7 @@ re-expressed in `dt` form so its time constant is display-independent. The idle
 gates (S1/S2/S3, H15) and the once-per-block audio-side ballistics are unchanged.
 
 Editor destructor order (matters): release VBlank → `stopTimer()` → `openGLContext.detach()`
-(the VBlank lambda captures `this`). Source: src/PluginEditor.cpp:836-838.
+(the VBlank lambda captures `this`). Source: src/PluginEditor.cpp:841-843.
 
 ## Restore completion and latency reentry (0.10.0 / ADR-0068)
 

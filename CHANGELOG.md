@@ -41,6 +41,10 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **Save Preset waits for a fresh confirmation when opened with a held Return
+  or keypad Enter.** Release the key and press it again to confirm the name.
+  Evidence: commit `1191d6d07fbabb57780e37ced5ffe1ddd2a0862d`, native X11 Return regression. [Verified]
+
 - **Return and keypad Enter confirm active edits and open menus.** Pressing
   either key after closing a menu or edit no longer opens About, repeats
   a button or toggle, or reopens a dropdown. The Save Preset name field
@@ -3043,7 +3047,7 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 - Linux editor crash under rapid open/close (OpenGL/X11 `XEmbedComponent` use-after-free): the
-  editor now renders CPU-side on Linux/BSD (visually identical). Evidence: commit `c924ff8`. [Partially Verified] / code [Verified] (`src/PluginEditor.cpp:247-257`).
+  editor now renders CPU-side on Linux/BSD (visually identical). Evidence: commit `c924ff8`. [Partially Verified] / code [Verified] (`src/PluginEditor.cpp:252-262`).
 
 ## [0.8.4] — 2026-06-27
 

@@ -7057,8 +7057,11 @@ events, clicks, focus changes and repeat to JUCE's native peer. It sets the
 repeat rate on its isolated Xvfb display and checks
 initial, Tab, mouse and restored focus; closed and open menus; options,
 buttons, toggles and hyperlinks; numeric and frequency entry; Save Preset
-and Escape; and another instance closing its popup. A listener verifies key
-delivery to the focused dropdown after selection or Escape. Separate checks
+and Escape; and another instance closing its popup. The held-key case verifies
+that repeat actually reaches the newly opened Save name field without creating a
+preset or dispatching a command. After key release, a fresh press saves exactly
+once. Both keys are covered. A listener verifies key delivery to the focused
+dropdown after selection or Escape. Separate checks
 exercise Alt+Down opening the focused dropdown, Ctrl+Shift+Space activating a
 focused toggle, and unmodified Space reaching the containing window. It disables the test
 link's URL and counts the action. Effect counters track parameter writes,
@@ -7071,7 +7074,9 @@ Tabbing, clicking each action category, closing About or Settings, and
 confirming or cancelling a menu. The editor should stay idle. Then try both
 Enter keys while a knob number, Multiband frequency, Preset menu,
 Oversampling menu or Save Preset name is active. Verify a single edit,
-selection or save, followed by no effect from repeats. Check Escape, Tab,
+selection or save, followed by no effect from repeats. Hold each key to select
+Save Preset in the open menu. The name field should stay open through repeat and
+save only after a fresh confirmation or mouse activation of Save. Check Escape, Tab,
 arrow navigation, Ctrl+Shift+Space on a focused button, Alt/Option+Down on a focused
 dropdown, the host's transport shortcut, and the platform screen
 reader's explicit press action. Close and reopen while an editor or menu is
