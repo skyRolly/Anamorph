@@ -47,6 +47,14 @@ historical evidence are recorded in [the execution worklog](../worklogs/CHORUS_O
 
 [Owner-authorized Chorus experiment execution and gate evidence](../worklogs/CHORUS_OWNER_EXPERIMENTS.md) is a developer research record. At that checkpoint, production, compatibility and Level 5 acceptance remained pending.
 
+## Editor Return and keypad Enter
+
+The editor's action buttons and closed ComboBoxes handle idle Return at the
+focused control. Numeric inputs, open menus and Save Preset retain their
+own confirmation paths. The [native test procedure](procedures/TESTING.md#editor-return-and-keypad-enter)
+records regression coverage, limitations and manual host checks. The user
+manual documents the confirmation contexts.
+
 ## Owner-reviewed nonshipping Chorus governance — 2026-12-02 UTC
 
 [ADR-0078](architecture/design-decisions/ADR-0078-nonshipping-dsp-experiment-governance.md)

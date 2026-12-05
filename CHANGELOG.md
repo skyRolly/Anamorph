@@ -36,6 +36,12 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **Return and keypad Enter confirm active edits and open menus.** Pressing
+  either key after closing a menu or edit no longer opens About, repeats
+  a button or toggle, or reopens a dropdown. The Save Preset name field
+  still submits on Return.
+  Evidence: commit `1696ac68355d96f0012602e6c8ec427c0d497fa8`; native X11 Return regression. [Verified]
+
 - **Valid conditioned dry history survives processed-output self-healing.**
   An unrelated invalid processed sample no longer clears finite delayed dry
   samples; invalid conditioned history is still replaced with zero.

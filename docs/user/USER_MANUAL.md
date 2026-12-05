@@ -433,7 +433,9 @@ something that is no longer there, so it disappears from the menu on the next re
 
 ### 7.2 Saving and managing
 
-"Save Preset…" opens a name dialog (Return saves, Esc cancels). Saving over an existing
+"Save Preset…" opens a name dialog (Return saves, Esc cancels). Return and keypad Enter
+also confirm active value edits and items in menus that are already open. An idle control
+keeps its focus without performing an action on Return. Saving over an existing
 name overwrites it silently. User presets are plain XML files with the `.anamorph`
 extension, stored per user:
 
