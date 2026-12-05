@@ -8,6 +8,8 @@ Dimensional clock finding. The temporal-fusion worklog appends the new clock
 and Amount measurements with source, checksums and reproduction commands.
 Historical results and manual or human Architecture Review requirements are
 preserved, including Proposed ADR-0076.
+KI-019 was moved to Postmortems after checking the pinned X11 FocusOut handler
+and observing the expected focus and popup transition on the controlled peer.
 
 ## Chorus post-integration status and default review — 2026-12-05 (Asia/Shanghai)
 
