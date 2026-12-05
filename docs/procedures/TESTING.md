@@ -7059,14 +7059,22 @@ initial, Tab, mouse and restored focus; closed and open menus; options,
 buttons, toggles and hyperlinks; numeric and frequency entry; Save Preset
 and Escape; and another instance closing its popup. The held-key case verifies
 that repeat actually reaches the newly opened Save name field without creating a
-preset or dispatching a command. After key release, a fresh press saves exactly
-once. Both keys are covered. A listener verifies key delivery to the focused
+preset or dispatching a command. After a dispatched release, a later fresh press
+saves exactly once. Both keys are covered. A listener verifies key delivery to the focused
 dropdown after selection or Escape. Separate checks
 exercise Alt+Down opening the focused dropdown, Ctrl+Shift+Space activating a
 focused toggle, and unmodified Space reaching the containing window. It disables the test
 link's URL and counts the action. Effect counters track parameter writes,
 gestures, Settings state, undo, preset loads and commands. Existing component
 and lifetime tests still run in the ordinary State suite.
+
+The separate `--editor-return-key-queue-probe` option checks the reported X11
+dispatch backlog. Both a physical release and a new physical press reach the
+server before JUCE can dispatch either. All four same-key and cross-key
+combinations currently miss the new confirmation. This remains an opt-in
+failure witness while the held-repeat gate above continues to run in CI.
+[Native schedule, controls and review boundary](../../worklogs/save-preset-return/README.md).
+
 
 For native DAW validation, open the final AU or VST3 in a disposable project
 with two instances. In each editor mode, try both Enter keys after opening,

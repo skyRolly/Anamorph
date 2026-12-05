@@ -76,7 +76,7 @@ Evidence [Verified]:
 - **No worker/background threads** (FFT runs on the GUI thread).
 
 Evidence [Verified]:
-- Source: src/PluginEditor.cpp:284-298 (OpenGL platform gate)
+- Source: src/PluginEditor.cpp:313-327 (`openGLContext.attachTo`)
 - Source: src/dsp/ScopeBuffer.h (`pushImpl` / `copyAt`, Accepted ADR-0070)
 - Source: src/PluginProcessor.cpp:412 (`juce::ScopedNoDenormals`)
 

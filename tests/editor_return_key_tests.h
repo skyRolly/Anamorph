@@ -26,6 +26,8 @@ struct X11
 
     int (*close) (Display*) = symbol<int (Display*)> (xlib, "XCloseDisplay");
     int (*flush) (Display*) = symbol<int (Display*)> (xlib, "XFlush");
+    int (*sync) (Display*, int) = symbol<int (Display*, int)> (xlib, "XSync");
+    int (*queryKeys) (Display*, char*) = symbol<int (Display*, char*)> (xlib, "XQueryKeymap");
     int (*focusWindow) (Display*, unsigned long, int, unsigned long)
         = symbol<int (Display*, unsigned long, int, unsigned long)> (xlib, "XSetInputFocus");
     unsigned char (*translate) (Display*, unsigned long)
@@ -49,11 +51,19 @@ struct X11
         flush (display);
     }
 
-    void key (unsigned long keysym, int down)
+    void key (unsigned long keysym, int down, unsigned long serverDelayMs = 0)
     {
         const auto code = translate (display, keysym);
-        if (code == 0 || keyEvent (display, code, down, 0) == 0) throw std::runtime_error ("XTest key injection");
+        if (code == 0 || keyEvent (display, code, down, serverDelayMs) == 0) throw std::runtime_error ("XTest key injection");
         flush (display);
+    }
+
+    bool isDown (unsigned long keysym) const
+    {
+        char keys[32] {};
+        const auto code = translate (display, keysym);
+        if (code == 0 || queryKeys (display, keys) == 0) throw std::runtime_error ("XQueryKeymap");
+        return (static_cast<unsigned char> (keys[code / 8]) & (1u << (code % 8))) != 0;
     }
 
     void tap (unsigned long keysym) { key (keysym, 1); key (keysym, 0); }
@@ -158,6 +168,8 @@ struct NativeWindow
 class Fixture final : private juce::Timer
 {
 public:
+    explicit Fixture (bool checkQueuedHandoff) : queuedHandoff (checkQueuedHandoff) {}
+
     void run()
     {
         require (x.display != nullptr, "native X11 display");
@@ -174,9 +186,15 @@ private:
         explicit KeyWitness (int code) : keyCode (code) {}
         int keyCode;
         int deliveries = 0;
+        int releases = 0;
         bool keyPressed (const juce::KeyPress& key, juce::Component*) override
         {
             if (key.isKeyCode (keyCode)) ++deliveries;
+            return false;
+        }
+        bool keyStateChanged (bool isDown, juce::Component*) override
+        {
+            if (! isDown) ++releases;
             return false;
         }
     };
@@ -189,6 +207,7 @@ private:
     juce::Component::SafePointer<juce::TextEditor> heldSaveField;
     std::vector<std::function<void()>> steps;
     std::size_t next = 0;
+    const bool queuedHandoff;
     bool completed = false;
     decltype (primary.effects()) before {};
     int expectedWrites = 0, expectedGestures = 0, expectedLoads = 0, expectedMeta = 0;
@@ -612,13 +631,169 @@ private:
         });
         step ([this] { primary.editor().grabKeyboardFocus(); });
         idle ("Return: closing with an active text field leaves no stale edit");
+
+        if (queuedHandoff)
+        {
+            step ([this] {
+                require (x.setRepeatRate (x.display, XkbUseCoreKbd, 3000, 80) != 0,
+                         "Return control: keep native repeat outside the queued physical-pair step");
+            });
+            for (const auto openingKey : confirmKeys)
+                for (const auto freshKey : confirmKeys)
+                {
+                    selectSave();
+                    addQueuedSaveSteps (openingKey, freshKey);
+                }
+
+            const auto heldDialog = [this, selectSave, step] (unsigned long key, const char* name)
+            {
+                selectSave();
+                step ([this, key] { x.key (key, 1); });
+                step ([this, name] {
+                    auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "Held Save name field");
+                    heldSaveField = &field;
+                    field.setText (name);
+                    remember();
+                    expectedMeta = primary.metadata + 1;
+                });
+            };
+            const auto savedOnce = [this, step] (const char* name)
+            {
+                step ([this, name] {
+                    const auto file = anamorph::PresetManager::presetDirectory().getChildFile (juce::String (name) + ".anamorph");
+                    require (file.existsAsFile() && primary.metadata == expectedMeta
+                             && heldSaveField != nullptr && ! heldSaveField->isShowing(),
+                             "Return control: deliberate confirmation writes one preset with one metadata update");
+                });
+            };
+
+            heldDialog (XK_Return, "Overlapping Enter control");
+            step ([this] { x.key (XK_KP_Enter, 1); });
+            step ([this] {
+                require (x.isDown (XK_Return) && x.isDown (XK_KP_Enter)
+                         && heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false),
+                         "Return control: overlap reached the held dialog with both keys down");
+                expectIdle ("Return control: overlapping held keys do not submit the Save name");
+                x.key (XK_KP_Enter, 0);
+                x.key (XK_Return, 0);
+            });
+            tap (XK_KP_Enter);
+            savedOnce ("Overlapping Enter control");
+
+            heldDialog (XK_KP_Enter, "Focus handoff control");
+            step ([this] {
+                second = std::make_unique<NativeWindow>();
+                second->open (x);
+                second->window.setTopLeftPosition (950, 48);
+                x.focus (second->window);
+            });
+            step ([this] {
+                require (heldSaveField != nullptr && ! heldSaveField->hasKeyboardFocus (false),
+                         "Return control: the Save field lost focus to the second editor");
+                x.key (XK_KP_Enter, 0);
+            });
+            step ([this] {
+                require (heldSaveField != nullptr, "Return control: the first Save field survives focus loss");
+                x.focus (primary.window);
+                click (*heldSaveField);
+            });
+            step ([this] {
+                require (heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false) && second->metadata == 0,
+                         "Return control: the first Save field regained focus without a second-instance operation");
+                expectIdle ("Return control: focus restoration does not submit Save Preset");
+            });
+            tap (XK_KP_Enter);
+            savedOnce ("Focus handoff control");
+            step ([this] { second.reset(); });
+
+            heldDialog (XK_Return, "Mouse Save control");
+            clickName ("Save");
+            savedOnce ("Mouse Save control");
+            step ([this] { x.key (XK_Return, 0); });
+
+            heldDialog (XK_KP_Enter, "Destroy held Save control");
+            step ([this] {
+                primary.close();
+                x.key (XK_KP_Enter, 0);
+                require (heldSaveField == nullptr && primary.metadata + 1 == expectedMeta,
+                         "Return control: destruction releases the name field without saving");
+                primary.open (x);
+            });
+            step ([this] {
+                const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Destroy held Save control.anamorph");
+                require (! file.existsAsFile() && find<juce::TextEditor> (primary.editor(), [] (auto&) { return true; }) == nullptr,
+                         "Return control: reopen carries no old Save dialog or preset");
+            });
+        }
+    }
+
+    void addQueuedSaveSteps (unsigned long openingKey, unsigned long freshKey)
+    {
+        const auto name = "Queued Save " + juce::String (openingKey) + "-" + juce::String (freshKey);
+        const auto file = anamorph::PresetManager::presetDirectory().getChildFile (name + ".anamorph");
+        steps.emplace_back ([this, openingKey] {
+            x.key (openingKey, 1);
+            require (x.isDown (openingKey), "Return control: opening key is physically down on the X server");
+        });
+        steps.emplace_back ([this, name, file] {
+            auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "Save name field");
+            heldSaveField = &field;
+            require (! modal() && ! file.existsAsFile(), "Return control: the opening press only opened the Save field");
+            field.setText (name);
+            field.moveCaretToEnd();
+            remember();
+            x.tap (XK_space);
+        });
+        steps.emplace_back ([this, name] {
+            require (heldSaveField != nullptr && heldSaveField->getText() == name + " ",
+                     "Return control: Space inserts text while the opening key is held");
+            x.tap (XK_BackSpace);
+        });
+        steps.emplace_back ([this, openingKey, freshKey, name] {
+            require (heldSaveField != nullptr && heldSaveField->getText() == name && heldSaveField->hasKeyboardFocus (false),
+                     "Return control: unrelated releases leave the focused name field usable");
+            expectIdle ("Return control: editing the field while armed sends no Save command");
+            returnDelivery.deliveries = returnDelivery.releases = 0;
+            heldSaveField->addKeyListener (&returnDelivery);
+            x.key (openingKey, 0);
+            require (! x.isDown (openingKey), "Return control: the X server observed a genuine release");
+            // Give the press a distinct server timestamp. Both events reach
+            // the X server inside this message-thread callback, before JUCE
+            // can dispatch either. Leave the fresh key physically down.
+            x.key (freshKey, 1, 10);
+            x.sync (x.display, 0);
+            require (x.isDown (freshKey) && returnDelivery.releases == 0 && returnDelivery.deliveries == 0,
+                     "Return control: fresh press reached the server before editor dispatch");
+        });
+        steps.emplace_back ([this, openingKey, freshKey, file] {
+            x.key (freshKey, 0);
+            if (heldSaveField != nullptr) heldSaveField->removeKeyListener (&returnDelivery);
+            const auto [writes, gestures, clicks, loads, metadata, generation, slot, undo, redo] = before;
+            require (returnDelivery.releases == 1 && returnDelivery.deliveries == 1,
+                     "Return control: the queued physical release and fresh press reached the Save field");
+            const bool saved = file.existsAsFile();
+            std::printf ("queued_save opening=%s fresh=%s releases=%d presses=%d wrote=%d metadata_delta=%d\n",
+                         openingKey == XK_Return ? "Return" : "keypad Enter",
+                         freshKey == XK_Return ? "Return" : "keypad Enter", returnDelivery.releases,
+                         returnDelivery.deliveries, saved, primary.metadata - metadata);
+            check (saved && primary.metadata == metadata + 1
+                   && heldSaveField != nullptr && ! heldSaveField->isShowing(),
+                   "Return: queued physical release and fresh press save exactly once");
+            require (primary.events.writes == writes && primary.events.gestures == gestures
+                     && primary.events.clicks == clicks && primary.loads == loads && primary.proc->getInternal().generation() == generation
+                     && primary.proc->abActiveSlot() == slot && primary.proc->canUndo() == undo
+                     && primary.proc->canRedo() == redo,
+                     "Return: queued confirmation issues no unrelated action or parameter edit");
+            // Finish the other permutations even when this case fails.
+            if (heldSaveField != nullptr && heldSaveField->isShowing()) x.tap (XK_Escape);
+        });
     }
 };
 
-static void run()
+static void run (bool queuedHandoff = false)
 {
     std::printf ("Editor Return and keypad Enter: native X11 routing\n");
-    try { Fixture fixture; fixture.run(); }
+    try { Fixture fixture (queuedHandoff); fixture.run(); }
     catch (const std::exception& e) { check (false, e.what()); }
 }
 } // namespace editor_return_key_tests

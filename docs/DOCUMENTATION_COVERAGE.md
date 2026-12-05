@@ -5,7 +5,8 @@
 The native X11 Return fixture uses real auto-repeat to open Save Preset with
 each Enter key. It verifies that repeat reaches the new field, no save command
 or file write occurs, and a fresh press saves exactly once. TESTING records the
-added native-host procedure. Unreleased records the user-visible correction.
+added native-host procedure and the separate queued-press diagnostic.
+Unreleased records the held-key correction and its X11 dispatch limitation.
 
 ## Chorus post-integration status and default review — 2026-12-05 (Asia/Shanghai)
 
@@ -2353,7 +2354,7 @@ accounts for all four observed controls. The box is placed `h + 8` above the cur
 (`AnamorphLookAndFeel::getTooltipBounds`, `src/gui/LookAndFeel.cpp:1228-1237`), so its top edge is a
 **tip-dependent** offset above the pointer, and the Settings rows are at editor-local
 `oversampleBox` 274–297, `uiScaleBox` 331–354, `scopePersistK` 387–411, `tooltipsToggle` 423–449,
-`animToggle` 455–481 (`src/PluginEditor.cpp:2676-2701`). Taking each control's centre and
+`animToggle` 455–481 ([historical Settings layout](https://github.com/skyRolly/Anamorph/blob/643cca24ddb23f00a5c564f8e047be81ec59ff4e/src/PluginEditor.cpp#L2513-L2536)). Taking each control's centre and
 subtracting `h + 8` for a two-line tip lands inside **Oversampling** from UI Scale, inside **UI
 Scale** from Vectorscope Persist, on or within a pixel or two of **Tooltips** from UI Animations,
 and — from Oversampling — on `settingsTitle` (221–241), a plain `juce::Label` that never had
@@ -2824,7 +2825,7 @@ document already uses for its five other source anchors.
 same untracked class" was a count of what that pass happened to look at, not a search — three more
 sat in `KNOWN_ISSUES.md` alone, and one of them is the worse kind. **KI-009's `focusSaveNameField`
 citation was mis-aimed, then mechanically carried.** At the merge base it read
-`src/PluginEditor.cpp:1801-1809`, which was the `rIn`/`rOut`/`rAct`/`rOn`/`rPos` easing block in
+[the old editor anchor at lines 1736–1744](https://github.com/skyRolly/Anamorph/blob/643cca24ddb23f00a5c564f8e047be81ec59ff4e/docs/DOCUMENTATION_COVERAGE.md#L1428-L1432), which was the `rIn`/`rOut`/`rAct`/`rOn`/`rPos` easing block in
 `stepMicroAnims` — not that function at all — and `--fix` moved it to `:1567-1575`, the same easing
 block after this change's insertions. Faithful, and still wrong. `focusSaveNameField` is at
 **`:1984-1992`**, and the two untracked references beside it were mis-aimed the same way: the
@@ -2863,7 +2864,7 @@ something these rounds created, and closing it is its own change.
 
 **A third review pass found the same carried-mistake class in `PRIVACY.md`, and this one needed a
 declaration.** The row saying the Presets folder is created when the **Load Preset** dialog opens
-cited `src/PluginEditor.cpp:1758` at the merge base — the S11 generation pre-gate comment inside
+cited [line 1693 in the original record](https://github.com/skyRolly/Anamorph/blob/643cca24ddb23f00a5c564f8e047be81ec59ff4e/docs/DOCUMENTATION_COVERAGE.md#L1466-L1470) at the merge base — the S11 generation pre-gate comment inside
 `stepMicroAnims`, about 383 lines short of the `:1838` that `dir.createDirectory()` sat on there.
 `--fix` carried it to `:1524`, still the same comment. Corrected to **`:1916`**, and written the way
 the checker's own header says new citations should be — with the symbol spelled beside the number
@@ -9976,7 +9977,7 @@ every identifier are immutable by policy.
 
 **Drift.** Two pre-existing errors in the ※ footnote this change had to extend, both reported
 before being touched, both aimed at UI Scale rather than at the renamed control. (1) The footnote's
-label anchor `src/PluginEditor.cpp:699` pointed at `aboutLink.setFont` in `origin/main` and at
+label anchor [at line 653 in the original record](https://github.com/skyRolly/Anamorph/blob/643cca24ddb23f00a5c564f8e047be81ec59ff4e/docs/DOCUMENTATION_COVERAGE.md#L8575-L8585) pointed at `aboutLink.setFont` in `origin/main` and at
 `aboutBackdrop.onDismiss` here — an anchor already aimed wrong when the citation gate adopted it,
 which is the blind spot `check-citations.py`'s own header describes: the base-text test cannot see
 an anchor that was wrong at the base. (2) `src/InternalState.h:123` cited

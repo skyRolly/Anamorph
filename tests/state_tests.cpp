@@ -46008,9 +46008,10 @@ int main (int argc, char* argv[])
     if (argc>1 && std::strcmp(argv[1],"--n2-controls")==0) {testProcessorCrossfadedControlsDuringDuck();std::printf("%d checks, %d failures\n",checks,failures);return failures==0?0:1;}
 
    #if JUCE_LINUX
-    if (argc > 1 && std::strcmp (argv[1], "--editor-return-key-probe") == 0)
+    if (argc > 1 && (std::strcmp (argv[1], "--editor-return-key-probe") == 0
+                  || std::strcmp (argv[1], "--editor-return-key-queue-probe") == 0))
     {
-        editor_return_key_tests::run();
+        editor_return_key_tests::run (std::strcmp (argv[1], "--editor-return-key-queue-probe") == 0);
         std::printf ("%d checks, %d failure(s)\n", checks, failures);
         return failures == 0 ? 0 : 1;
     }

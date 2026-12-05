@@ -325,6 +325,9 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 DELIBERATE_REAIMS = {
     # The Save Preset dialog now tracks release of the key that opened it.
     ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2409-2433", "src/PluginEditor.cpp:2513-2537"): "showSavePreset (bool show)",
+    # The earlier OpenGL citation described popup code.
+    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293", "src/PluginEditor.cpp:313-327"): "openGLContext.attachTo",
+    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:284-298", "src/PluginEditor.cpp:313-327"): "openGLContext.attachTo",
     # The About link now uses an editor-local action control. Its URL is unchanged.
     ('EULA.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1491"): "aboutLink {",
     ('PRIVACY.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1491"): "aboutLink {",
