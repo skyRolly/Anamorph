@@ -25,6 +25,11 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Changed
 
+- **Chorus Depth defaults to 10%.** This applies to new instances, resets,
+  inherited factory values and readable states with missing or unusable Depth.
+  Valid stored values and the factory preset voicings are preserved.
+  Evidence: commit `98196664bdcc9e96502e70124f943bcb9908b631`; ADR-0081; Chorus Depth State regression. [Verified]
+
 - **Conventional Chorus redesigned.** The new implementation uses smoothed
   complementary triangular modulation, intensity-dependent delay trajectories,
   cubic interpolation and centered wet reconstruction for a more cohesive

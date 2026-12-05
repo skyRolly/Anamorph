@@ -10,7 +10,9 @@ Subset of `COMPATIBILITY_POLICY.md`. Governs the host parameter surface and auto
 2. **Display names may change.** Renaming the user-facing name is allowed (e.g. `Haas Side` →
    `Haas Focus`, ID `haasSide` unchanged). Update `PARAMETER_REGISTRY.md` + `CHANGELOG.md`.
 3. **Ranges, defaults, and choice orderings of host-visible params are semantic.** Changing them
-   in a way that alters recall or automation playback requires an ADR.
+   in a way that alters recall or automation playback requires an ADR. ADR-0081
+   records the unified Chorus Depth default of 10%, including recovery when a
+   readable saved sound has no usable Depth.
 4. **`kVersion` is bumped only on a deliberate parameter-set change**, so hosts re-scan automation.
 5. **Automation-flag changes** (`withAutomatable`) are allowed but must be recorded — note that
    `withAutomatable(false)` does **not** hide a param in all hosts (REAPER); true hiding means
@@ -23,7 +25,7 @@ Subset of `COMPATIBILITY_POLICY.md`. Governs the host parameter surface and auto
 - `[ ] Parameter IDs unchanged` (diff the registry).
 - `[ ] Automation playback verified`.
 
-Evidence [Verified]: src/PluginParameters.cpp:133, 180-336; src/PluginParameters.h:66-89.
+Evidence [Verified]: src/PluginParameters.cpp:133, 192-337; src/PluginParameters.h:66-89.
 
 ## Enforcement
 

@@ -1,5 +1,17 @@
 # TESTING.md
 
+### Chorus Depth default and persisted recovery
+
+The State suite runs `chorus_depth_default_tests::run()`. Select only this
+coverage with `AnamorphStateTests --chorus-depth-default-probe`. It verifies the
+registered default and both knob reset gestures, the ten factory presets, A/B,
+undo/redo, modern and legacy restore, existing and new user files, saved repaired
+values, exact usable Depth and notification counts. A 50% processor control
+covers unaffected algorithms and switches at OS Off and 4×. The test feeds a
+deterministic stereo signal through the real processor at 48 kHz. Native
+host metadata, recall and automation acceptance are verified separately under
+[ADR-0081](../architecture/design-decisions/ADR-0081-chorus-depth-default.md).
+
 The owner-approved production workflow restores the normal platform and
 installer artifact contract; its exact-head packaging and native checks remain
 required. The parked-Chorus comparison, including six behavioral mutations and

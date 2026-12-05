@@ -251,8 +251,8 @@ One knob slot changes with the algorithm:
   (Left/Right — the side the image leans toward; the *other* channel gets the delay).
 - **Velvet Noise** → **Density** (0 … 100 %; host parameter *Velvet Density*) — how many of
   the sparse noise taps are active.
-- **Chorus** → **Rate** (0.05 … 5 Hz) and **Depth** (0 … 100 %); host parameters *Chorus
-  Rate* / *Chorus Depth*.
+- **Chorus** → **Rate** (0.05 … 5 Hz) and **Depth** (0 … 100 %, default 10%). Host
+  parameters: *Chorus Rate* and *Chorus Depth*. Saved usable Depth values are retained.
 - **Dimensional** → **STYLE** selector (Subtle / Classic / Wide / Lush — progressively wider
   and deeper voicings).
 

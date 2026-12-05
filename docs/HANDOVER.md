@@ -11,14 +11,15 @@ preserves that scope. [ADR-0079](architecture/design-decisions/ADR-0079-referenc
 remains an Accepted research-only decision; [Accepted ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 records the owner's production Architecture Review, direct replacement and narrow
 one-time compatibility exception. The prior dual-revision plan was rejected.
-Implementation, exact-head checks and the release checklist remain pending.
-Agent-executed or automatic merging is prohibited even after gates pass; the
-owner retains final merge. No release is authorized.
+PR #256 integrated the implementation into main at `2e47cdc6`. The reviewed-head
+and merged-main Build & Validate and merged-main CodeQL and MSVC analysis passed.
+Final binary manual validation and the release checklist remain pending. The
+owner retains final merge for follow-up work.
 [Execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md) · [V1/V2 investigation](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
 
 The [parked-path record](../worklogs/chorus-production-parked/README.md)
 retains the unchanged-state/output comparison, mutation witnesses and compiled
-timings. Full native-host performance and exact-head CI remain separate gates.
+timings. Final binary performance in a named native host remains pending.
 
 **Prior reference-processor direction:** SIDE8-200 and SIDE4-200 were rejected;
 #254 and #255 remain closed unmerged. The [original evidence](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
@@ -36,18 +37,22 @@ research checkpoint production approval, merge and release were still pending;
 the later production Architecture Review is recorded separately in ADR-0080.
 
 **Historical conventional Chorus audition:** The fixed 8 ms and 9 ms candidates
-share a source baseline. Both and SHORT4 are superseded for selection; production
-main remains at 14 ms. [Superseded ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Hosted comparison and audition evidence](../worklogs/chorus-centre-candidates/README.md)
+share a source baseline. Both and SHORT4 are superseded for selection. The
+14 ms implementation was the baseline at that checkpoint. [Superseded ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Hosted comparison and audition evidence](../worklogs/chorus-centre-candidates/README.md)
 
-**Future work after Chorus integration (separate tasks):** (1) propose and
-review changing the Chorus Depth default from 50% to 10%; (2) upgrade JUCE
-in both Anamorph and Anabasis, after confirming each current pin; (3) review
-factory presets against the new Chorus and change only those needing it;
-(4) correct Return/Enter behavior in the editor. No item is implemented here.
-A practical sequence is default and dependency decisions first, then preset
-review with those inputs stable; the editor-key fix is independent. Main
-`cd665d1c` already includes the JUCE 9.0.6 upgrade via PR #250, so the older
-9.0.6 candidate line below is historical, not current-version evidence.
+**Chorus Depth follow-up:** [Accepted ADR-0081](architecture/design-decisions/ADR-0081-chorus-depth-default.md)
+approves a single 10% default, including recovery for a readable payload with no
+usable Depth. Explicit stored values are preserved. The owner completed the factory
+review and retained all voicings. The 48 kHz processor comparison measured median
+impulse spread of 5.95 to 2.26 ms in Vocal Air and 7.04 to 4.46 ms in Tape Chorus.
+Tape Chorus's frequency-dependent bass changes did not justify retuning it. Vocal Air
+and Tape Chorus keep their explicit 28% and 50% Depth. The eight non-Chorus presets
+keep their original voicing and inherit the inactive new default. This is the
+factory disposition for the Depth PR.
+
+Return/Enter behavior is a separate workstream. A future JUCE upgrade for Anamorph
+and Anabasis requires its own pin review. PR #250 already integrated JUCE 9.0.6
+before the Chorus replacement.
 
 **JUCE 9.0.6 governance discrepancy:** Main already pins 9.0.6, while [ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) remains Proposed pending its own human Architecture Review and native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5; resolve this independently of the Chorus PR.
 
@@ -455,17 +460,19 @@ substance next changes rather than on every version bump.
 
 ## Operational status — current
 
-Product version is 0.10.0; remote `main` is `b0a063d2` and uses JUCE 9.0.5.
-The current unpublished draft is ID `429760301`, with 11 assets and annotated
-tag object `1190e455` peeling to `4c136881`. It predates the integrated fixes
-and JUCE upgrade. The [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
-is the execution register; the [release assessment](../worklogs/RELEASE_READINESS_0.10.0.md)
-records remaining risks, human acceptance, commercial and provisioning gates.
+Product version is 0.10.1. The baseline for this handover is main at `2e47cdc6`,
+which includes PR #256 and pins JUCE 9.0.6. The unpublished 0.10.1 draft and
+remaining validation are recorded above. The [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
+is the execution register.
 
 ## Historical operational status — earlier 0.10.0 replacement
 
 The following table is a dated historical snapshot. Its former draft ID, tag,
 current-version, blocker and roadmap claims are superseded by the current records above.
+At a subsequent 0.10.0 checkpoint, main was `b0a063d2` with JUCE 9.0.5.
+Unpublished draft `429760301` had 11 assets and annotated tag object `1190e455`
+peeling to `4c136881`. The [0.10.0 release assessment](../worklogs/RELEASE_READINESS_0.10.0.md)
+retains the validation and open gates for that checkpoint.
 
 | Field | Value |
 |---|---|
@@ -484,7 +491,7 @@ current-version, blocker and roadmap claims are superseded by the current record
 
 | Dependency | Pin | Version-lock reason |
 |---|---|---|
-| **JUCE** | **9.0.6** — immutable commit `654bdbc7a9db0dae90849b44abe91f339e9f0768` (proposed ADR-0076) | Candidate only; Architecture Review, platform validation and Level-5 acceptance are pending. Historical 9.0.5 evidence does not approve this version. |
+| **JUCE** | **9.0.6** — immutable commit `654bdbc7a9db0dae90849b44abe91f339e9f0768` (proposed ADR-0076) | Integrated pin. ADR-0076's Architecture Review and native/Level-5 acceptance remain pending. |
 | **C++ standard** | C++23 (`CMakeLists.txt:16-18`, ADR-0027) | Raising it is a build-contract change (Build System → Architecture Review Gate). Raised 17 → 23 in the 0.9.4 cycle: engine output proven bit-identical, one missing `<algorithm>` include fixed. On MSVC, C++23 arrives as `/std:c++latest` — see ADR-0027 §Consequences. |
 | **pluginval** | `v1.0.4`, release archives and executables SHA-256 pinned in `scripts/pluginval-release.json` | The conformance gate (strictness 10). Both platform wrappers use `scripts/acquire-pluginval.py`, which verifies archive, executable and cached inventory integrity. |
 | Linux system libs | distro (`scripts/setup-linux.sh`) | ALSA/JACK/X11/FreeType/GTK/WebKit/mesa/xvfb for headless build + validation. |

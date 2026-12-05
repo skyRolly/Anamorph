@@ -198,11 +198,13 @@ The full technical documentation lives in **[`docs/`](docs/)**:
 - **Chorus temporal fusion:** [developer investigation and decisions](worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [measurement and replay evidence](worklogs/chorus-temporal-fusion/README.md) · [nonshipping candidate comparison](worklogs/chorus-centre-candidates/README.md) · [owner-reviewed research authorization](worklogs/CHORUS_RESEARCH_AUTHORIZATION.md) · [experimental execution record](worklogs/CHORUS_OWNER_EXPERIMENTS.md).
 - **Reference Chorus research:** [offline system identification and historical capture plan](worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md); later research implementation is governed by ADR-0079.
 - **Chorus reference V1/V2 and LRV2-G50:** [cross-rate and continuous validation](worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md) · [research candidate review](worklogs/chorus-reference-v2/CANDIDATE_REVIEW.md) · [Accepted research-only ADR-0079](docs/architecture/design-decisions/ADR-0079-reference-inspired-chorus-research.md).
-- **Chorus production preparation:** [owner selection and evidence](worklogs/CHORUS_SELECTION_AND_SPLIT.md) · [parked-path validation](worklogs/chorus-production-parked/README.md) · [Accepted ADR-0080](docs/architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md); implementation and final validation remain open, and final merge is owner-only.
+- **Chorus production integration:** [owner selection and evidence](worklogs/CHORUS_SELECTION_AND_SPLIT.md) · [parked-path validation](worklogs/chorus-production-parked/README.md) · [Accepted ADR-0080](docs/architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md). PR #256 is on main. Manual and release validation remain open.
 
 The documentation falls into **four classes**, kept deliberately separate:
 
 Proposed [ADR-0076](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) is developer documentation; it awaits human Architecture Review.
+
+Accepted [ADR-0081](docs/architecture/design-decisions/ADR-0081-chorus-depth-default.md) records the owner-approved 10% Chorus Depth default and its recovered-state behavior.
 
 [Accepted ADR-0073](docs/architecture/design-decisions/ADR-0073-linux-ci-environments.md)
 records the owner-approved Linux shipping/TSan environment decision; the Architecture Review Gate is approved and cleared.
@@ -298,4 +300,4 @@ Developer evidence: [0.10.2 numerical and interaction audit](worklogs/dsp-numeri
 
 N2-04 maintenance evidence: [conditioned dry history during self-heal](worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md).
 
-Developer research evidence: [Chorus owner selection and investigation split](worklogs/CHORUS_SELECTION_AND_SPLIT.md) indexes preserved measurements and prior decisions. ADR-0080 separately records the approved production architecture; integration and validation remain open.
+Developer research evidence: [Chorus owner selection and investigation split](worklogs/CHORUS_SELECTION_AND_SPLIT.md) indexes preserved measurements and prior decisions. ADR-0080 records the production architecture integrated in PR #256 and the outstanding manual and release validation.

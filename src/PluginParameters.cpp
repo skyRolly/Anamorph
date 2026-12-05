@@ -271,7 +271,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createAnamorphLayout()
     floatParam (pid::velvetDensity, "Velvet Density", { 0.0f, 1.0f, 0.001f }, 0.5f, pct, pctFrom);
     floatParam (pid::chorusRate, "Chorus Rate", NormalisableRange<float> { 0.05f, 5.0f, 0.001f, 0.4f }, 0.5f,
                 [] (float v, int) { return juce::String (v, 2) + " Hz"; }, hzFrom);
-    floatParam (pid::chorusDepth, "Chorus Depth", { 0.0f, 1.0f, 0.001f }, 0.5f, pct, pctFrom);
+    floatParam (pid::chorusDepth, "Chorus Depth", { 0.0f, 1.0f, 0.001f }, 0.1f, pct, pctFrom);
     // Friendly Dimensional voicing names (#14); long descriptions live in tooltips.
     layout.add (std::make_unique<RawChoice> (ParameterID { pid::dimMode, kVersion },
         "Dimensional Style", StringArray { "Subtle", "Classic", "Wide", "Lush" }, 1));

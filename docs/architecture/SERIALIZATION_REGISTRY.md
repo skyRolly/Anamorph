@@ -159,6 +159,12 @@ all three cases apart, and the `raw`→`value` fallback is unchanged.
 
 Source: src/PluginProcessor.cpp `getStateInformation` / `setStateInformation` / `reassertParameters`.
 
+**Chorus Depth (ADR-0081):** A valid session-shaped payload continues to resolve a
+usable `raw`, then a usable plain `value`, then the registered default. A readable
+user preset still reads plain `value`. If those rules reach the Chorus Depth default,
+it is now 10%. A stored usable 50% remains 50%. This changes no field, validation rule,
+repair order or A/B reseeding behavior.
+
 ### The user **preset file** carries this same tree, and its ROOT is the acceptance test
 
 A `.anamorph` preset file is `apvts.copyState().createXml()` — an `<ANAMORPH>` root with the same

@@ -52,7 +52,7 @@ value for exact state round-trip (ADR-0013); the DSP/host text still see the sna
 | `haasSide` | Haas Focus ‖ | C | Left (0) | Left/Right | yes | yes | yes |
 | `velvetDensity` | Velvet Density | F | 0.5 | 0..1 | yes | yes | yes |
 | `chorusRate` | Chorus Rate | F | 0.5 | 0.05..5 Hz (skew 0.4) | yes | yes | yes |
-| `chorusDepth` | Chorus Depth | F | 0.5 | 0..1 | yes | yes | yes |
+| `chorusDepth` | Chorus Depth | F | 0.1 | 0..1 | yes | yes | yes |
 | `dimMode` | Dimensional Style § | C | Classic (1) | Subtle/Classic/Wide/Lush | yes | yes | yes |
 | `width` | Width | F | 1.0 | 0..2 | yes | yes | yes |
 | `mbEnable` | Multiband Enable | B | **true** ¶ | — | yes | yes | yes |
@@ -75,7 +75,7 @@ value for exact state round-trip (ADR-0013); the DSP/host text still see the sna
 | `bypass` | Bypass | B | false | — | yes (host bypass) | yes | yes ◊ |
 | `advancedMode` | Advanced Mode | B | false | — | yes | **no** ◊◊ | yes |
 
-36 APVTS parameters. Evidence [Verified]: src/PluginParameters.cpp:192-336 (`createAnamorphLayout`).
+36 APVTS parameters. Evidence [Verified]: src/PluginParameters.cpp:192-337 (`createAnamorphLayout`).
 
 Footnotes:
 - **‡** `mbBands`/`mbSolo` are now **fully automatable and visible** in the host's automation list
