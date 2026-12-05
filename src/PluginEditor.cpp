@@ -2,6 +2,11 @@
 #include "gui/PhysicalMouseButtons.h"
 #include <cmath>
 #include <cstring>
+#if JUCE_LINUX
+ #include <X11/Xlib.h>
+ #include <X11/keysym.h>
+ #undef KeyPress // X11's event constant collides with juce::KeyPress.
+#endif
 
 using namespace anamorph::gui;
 
@@ -2406,6 +2411,105 @@ void AnamorphAudioProcessorEditor::showLoadPreset()
         });
 }
 
+#if JUCE_LINUX
+// X11 can deliver an auto-repeat release before JUCE sees the paired press.
+// Query physical state on a separate connection. The host's connection and
+// repeat settings are untouched, and no other editor shares this state.
+struct AnamorphAudioProcessorEditor::SaveNameEditor::X11ReturnKeys
+{
+    X11ReturnKeys()
+    {
+        auto open = reinterpret_cast<decltype (&XOpenDisplay)> (x11.getFunction ("XOpenDisplay"));
+        if (open == nullptr || close == nullptr || query == nullptr || translate == nullptr)
+            return;
+
+        display = open (nullptr);
+        if (display != nullptr)
+        {
+            enter = translate (display, XK_Return);
+            keypadEnter = translate (display, XK_KP_Enter);
+        }
+    }
+
+    ~X11ReturnKeys() { if (display != nullptr) close (display); }
+
+    bool isHeld() const
+    {
+        char keys[32] {};
+        query (display, keys);
+        const auto down = [&keys] (unsigned int key) {
+            return key != 0 && (static_cast<unsigned char> (keys[key / 8]) & (1u << (key % 8))) != 0;
+        };
+        return down (enter) || down (keypadEnter);
+    }
+
+    juce::DynamicLibrary x11 { "libX11.so.6" };
+    decltype (&XCloseDisplay) close = reinterpret_cast<decltype (close)> (x11.getFunction ("XCloseDisplay"));
+    decltype (&XQueryKeymap) query = reinterpret_cast<decltype (query)> (x11.getFunction ("XQueryKeymap"));
+    decltype (&XKeysymToKeycode) translate = reinterpret_cast<decltype (translate)> (x11.getFunction ("XKeysymToKeycode"));
+    Display* display = nullptr;
+    KeyCode enter = 0, keypadEnter = 0;
+};
+#endif
+
+AnamorphAudioProcessorEditor::SaveNameEditor::SaveNameEditor() = default;
+AnamorphAudioProcessorEditor::SaveNameEditor::~SaveNameEditor() = default;
+
+bool AnamorphAudioProcessorEditor::SaveNameEditor::isReturnHeld() const
+{
+   #if JUCE_LINUX
+    // JUCE maps keypad Enter presses to Return, but its X11 state query takes the keysym.
+    if (x11ReturnKeys != nullptr && x11ReturnKeys->display != nullptr)
+        return x11ReturnKeys->isHeld();
+    if (juce::KeyPress::isKeyCurrentlyDown (XK_KP_Enter))
+        return true;
+   #endif
+    return juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey);
+}
+
+void AnamorphAudioProcessorEditor::SaveNameEditor::beginConfirmation()
+{
+    // The open menu may have used this same physical press to select Save Preset.
+    waitingForReturnRelease = isReturnHeld();
+   #if JUCE_LINUX
+    if (waitingForReturnRelease)
+        x11ReturnKeys = std::make_unique<X11ReturnKeys>();
+   #endif
+}
+
+void AnamorphAudioProcessorEditor::SaveNameEditor::endConfirmation()
+{
+    waitingForReturnRelease = false;
+   #if JUCE_LINUX
+    x11ReturnKeys.reset();
+   #endif
+}
+
+bool AnamorphAudioProcessorEditor::SaveNameEditor::keyPressed (const juce::KeyPress& key)
+{
+    if (waitingForReturnRelease && key.isKeyCode (juce::KeyPress::returnKey))
+        return true;
+
+    return juce::TextEditor::keyPressed (key);
+}
+
+bool AnamorphAudioProcessorEditor::SaveNameEditor::keyStateChanged (bool isKeyDown)
+{
+    if (waitingForReturnRelease && ! isKeyDown && ! isReturnHeld())
+        endConfirmation();
+
+    return juce::TextEditor::keyStateChanged (isKeyDown);
+}
+
+void AnamorphAudioProcessorEditor::SaveNameEditor::focusGained (FocusChangeType cause)
+{
+    // Focus transfer may complete after the opening key was released.
+    if (waitingForReturnRelease && ! isReturnHeld())
+        endConfirmation();
+
+    juce::TextEditor::focusGained (cause);
+}
+
 void AnamorphAudioProcessorEditor::showSavePreset (bool show)
 {
     // ROUND 28b (R405-406): EVERY show and EVERY hide ends the UI association with whatever save
@@ -2414,6 +2518,10 @@ void AnamorphAudioProcessorEditor::showSavePreset (bool show)
     // write is NOT cancelled -- that is the owner's ruling, and the completion still runs; it
     // simply no longer owns the dialog.
     saveAttempt = 0;
+    if (show)
+        saveNameEditor.beginConfirmation();
+    else
+        saveNameEditor.endConfirmation();
     savePresetBackdrop.setVisible (show);
     if (show)
     {

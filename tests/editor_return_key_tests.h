@@ -186,6 +186,7 @@ private:
     KeyWitness transportDelivery { juce::KeyPress::spaceKey };
     NativeWindow primary;
     std::unique_ptr<NativeWindow> second;
+    juce::Component::SafePointer<juce::TextEditor> heldSaveField;
     std::vector<std::function<void()>> steps;
     std::size_t next = 0;
     bool completed = false;
@@ -490,13 +491,17 @@ private:
         step ([this] { primary.set (pid::advancedMode, 0.f); });
 
         // The preset menu owns the opening path for the Save name overlay.
-        const auto openSave = [this, clickId, checkMenu, step, tap] (const char* name)
+        const auto selectSave = [this, clickId, checkMenu, step]
         {
             clickId ("presetname");
             checkMenu();
             step ([this] {
                 for (int i = 0; i <= primary.proc->getPresets().entries().size(); ++i) x.tap (XK_Down);
             });
+        };
+        const auto openSave = [this, selectSave, step, tap] (const char* name)
+        {
+            selectSave();
             tap (XK_Return);
             step ([this, name] {
                 auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "Save name field");
@@ -521,10 +526,45 @@ private:
                      "Return: Escape cancelled the save");
         });
 
-        // Hold the native key long enough for X11 auto-repeat to start.
         step ([this] {
             require (x.setRepeatRate (x.display, XkbUseCoreKbd, 250, 80) != 0,
                      "Return control: set repeat timings on the Xvfb keyboard");
+        });
+        const unsigned long confirmKeys[] { XK_Return, XK_KP_Enter };
+        for (const auto key : confirmKeys)
+        {
+            const juce::String name = key == XK_Return ? "Held Return save" : "Held keypad Enter save";
+            const auto file = anamorph::PresetManager::presetDirectory().getChildFile (name + ".anamorph");
+            selectSave();
+            step ([this, key] { x.key (key, 1); });
+            step ([this, name] {
+                auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "Save name field");
+                heldSaveField = &field;
+                returnDelivery.deliveries = 0;
+                field.addKeyListener (&returnDelivery);
+                field.setText (name);
+                remember();
+            });
+            for (int i = 0; i < 4; ++i) step ([] {});
+            step ([this, key, file] {
+                x.key (key, 0);
+                if (heldSaveField != nullptr) heldSaveField->removeKeyListener (&returnDelivery);
+                require (returnDelivery.deliveries > 0, "Return control: autorepeat reached the newly opened name field");
+                require (! file.existsAsFile() && heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false),
+                         "Return: holding the menu key does not submit the new Save name field");
+                expectIdle ("Return: holding the menu key issues no Save command");
+                expectedMeta = primary.metadata + 1;
+            });
+            tap (key);
+            step ([this, file] {
+                require (file.existsAsFile() && primary.metadata == expectedMeta
+                         && heldSaveField != nullptr && ! heldSaveField->isShowing(),
+                         "Return: a fresh press after release saves exactly once");
+            });
+        }
+
+        // Hold the native key long enough for X11 auto-repeat to start.
+        step ([this] {
             auto& title = byId ("ghost");
             returnDelivery.deliveries = 0;
             title.addKeyListener (&returnDelivery);

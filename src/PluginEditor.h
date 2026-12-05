@@ -1499,9 +1499,28 @@ private:
     juce::Label persistLabel;   // Persistence moved into Settings as a bar (#21)
 
     // Save-preset overlay (F2) + the OS Load chooser (#3)
+    struct SaveNameEditor : juce::TextEditor
+    {
+        SaveNameEditor();
+        ~SaveNameEditor() override;
+        void beginConfirmation();
+        void endConfirmation();
+        bool keyPressed (const juce::KeyPress&) override;
+        bool keyStateChanged (bool isKeyDown) override;
+        void focusGained (FocusChangeType) override;
+
+    private:
+        bool isReturnHeld() const;
+        bool waitingForReturnRelease = false;
+       #if JUCE_LINUX
+        struct X11ReturnKeys;
+        std::unique_ptr<X11ReturnKeys> x11ReturnKeys;
+       #endif
+    };
+
     Backdrop savePresetBackdrop;
     juce::Label      saveTitle;
-    juce::TextEditor saveNameEditor;
+    SaveNameEditor   saveNameEditor;
     ActionButton<juce::TextButton> saveOkButton { "Save" }, saveCancelButton { "Cancel" };
     // ADR-0036 ROUND 28b (Devin R405-406). WHICH SAVE ATTEMPT THE DIALOG IN FRONT OF THE USER
     // BELONGS TO, and it is not the same question as "does the editor still exist".
