@@ -18,6 +18,9 @@ The path names in those records describe the original disposable checkout
 and its local tool directories. The original log read back a cleared latch
 and closed popup before teardown. Its final assertion was after teardown,
 and the printed pointer check used an intended destination.
+The historical helper's optional donor-object mode did not authenticate
+the donor's build flags or source state. Use the replay below for new
+evidence with a single configured build and a recorded cleanliness check.
 
 ## Strengthened execution
 
@@ -54,7 +57,6 @@ Run these commands from the exact clean Anamorph baseline.
 cmake -S . -B "$scratch/build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DANAMORPH_BUILD_TESTS=ON \
   -DANAMORPH_JUCE_PATH="$juce"
-cmake --build "$scratch/build" --target AnamorphStateTests
 (cd "$evidence" && sha256sum -c SHA256SUMS)
 python3 "$evidence/replay.py" "$scratch/build" "$scratch/focus"
 xvfb-run -a -s '-screen 0 2200x1200x24' "$scratch/focus"
@@ -62,7 +64,12 @@ xvfb-run -a -s '-screen 0 2200x1200x24' "$scratch/focus" --stale-foreground-cont
 ```
 
 The first run exits 0. The second exits 1 with the two named failures.
-The portable helper relinks the existing State test objects using the
-generated build commands and records its own arguments next to the
-executable. Pass `--original` to compile the historical probe instead and
-invoke that executable with `external-focus`.
+Use a fresh CMake build directory configured from the clean, pinned
+checkouts. The helper rejects tracked edits in either checkout and
+successfully builds the State target with Ninja before extracting its link
+command. This refreshes stale objects after an ordinary tracked edit is
+restored. Build objects must come from this configured build.
+The helper records arguments using the full executable name, so outputs
+named `focus.normal` and `focus.original` use separate records and objects.
+Pass `--original` to compile the historical probe instead and invoke that
+executable with `external-focus`.

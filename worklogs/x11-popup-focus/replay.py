@@ -30,28 +30,39 @@ if git(root, "rev-parse", "HEAD") != BASELINE or git(root, "status", "--porcelai
     parser.error("build from the exact clean baseline")
 if cmake_value("CMAKE_BUILD_TYPE") != "Release":
     parser.error("use the documented Release configuration")
-if git(Path(cmake_value("ANAMORPH_JUCE_PATH")), "rev-parse", "HEAD") != JUCE:
-    parser.error("use the exact pinned JUCE checkout via ANAMORPH_JUCE_PATH")
+juce = Path(cmake_value("ANAMORPH_JUCE_PATH"))
+if git(juce, "rev-parse", "HEAD") != JUCE or git(juce, "status", "--porcelain", "--untracked-files=no"):
+    parser.error("use the exact clean pinned JUCE checkout via ANAMORPH_JUCE_PATH")
+
+target = "AnamorphStateTests"
+ninja = [cmake_value("CMAKE_MAKE_PROGRAM"), "-C", str(build)]
+build_state = [*ninja, target]
+subprocess.run(build_state, check=True)
 
 entries = json.loads((build / "compile_commands.json").read_text())
 entry = next(e for e in entries if e["file"] == str(root / "tests/state_tests.cpp"))
 command = shlex.split(entry["command"])
 old_object = command[command.index("-o") + 1]
-new_object = out.with_suffix(".main.o")
+new_object = out.with_name(out.name + ".main.o")
+record = out.with_name(out.name + ".commands.json")
+if out.exists() or new_object.exists():
+    parser.error("choose an unused output name")
 evidence = Path(__file__).resolve().parent
 source = evidence / ("original/GuiFocus.cpp" if args.original else "followup/FocusedPopup.cpp")
 command[command.index("-o") + 1] = str(new_object)
 command[command.index("-c") + 1] = str(source)
 command.extend(("-O2", "-iquote", str(root / "tests")))
 
-commands = subprocess.check_output([cmake_value("CMAKE_MAKE_PROGRAM"), "-C", str(build),
-                                    "-t", "commands", "AnamorphStateTests"], text=True)
+commands = subprocess.check_output([*ninja, "-t", "commands", target], text=True)
 link = next(shlex.split(part) for line in reversed(commands.splitlines()) for part in line.split(" && ")
             if " -o AnamorphStateTests_artefacts/" in part)
 link[link.index(old_object)] = str(new_object)
 link[link.index("-o") + 1] = str(out)
 link = [arg for arg in link if not arg.startswith("-Wl,--dependency-file=")]
 
-out.with_suffix(".commands.json").write_text(json.dumps([command, link], indent=2) + "\n")
+with record.open("x") as stream:
+    json.dump({"baseline": BASELINE, "juce": JUCE, "state_build": build_state,
+               "invocations": [command, link]}, stream, indent=2)
+    stream.write("\n")
 subprocess.run(command, cwd=build, check=True)
 subprocess.run(link, cwd=build, check=True)
