@@ -2437,7 +2437,7 @@ struct AnamorphAudioProcessorEditor::SaveNameEditor::X11ReturnKeys
     {
         char keys[32] {};
         query (display, keys);
-        const auto down = [&keys] (unsigned int key) {
+        const auto down = [&keys] (KeyCode key) {
             return key != 0 && (static_cast<unsigned char> (keys[key / 8]) & (1u << (key % 8))) != 0;
         };
         return down (enter) || down (keypadEnter);
