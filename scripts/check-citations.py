@@ -848,7 +848,12 @@ DELIBERATE_REAIMS = {
      'src/PluginParameters.cpp:270'): 'Haas Focus',
     ('docs/policies/PARAMETER_COMPATIBILITY_POLICY.md',
      'src/PluginParameters.cpp:14, 123-212',
-     'src/PluginParameters.cpp:133, 180-336'): 'ParameterID',
+     'src/PluginParameters.cpp:133, 192-337'): 'ParameterID',
+    # ADR-0081 changes the declared default inside these registry spans.
+    ('docs/architecture/PARAMETER_REFERENCE.md', "src/PluginParameters.cpp:192-336", "src/PluginParameters.cpp:192-337"): "createAnamorphLayout",
+    ('docs/architecture/PARAMETER_REGISTRY.md', "src/PluginParameters.cpp:192-336", "src/PluginParameters.cpp:192-337"): "createAnamorphLayout",
+    ("docs/policies/PARAMETER_COMPATIBILITY_POLICY.md", "src/PluginParameters.cpp:133, 180-336",
+     "src/PluginParameters.cpp:133, 192-337"): "ParameterID",
 }
 
 # Lines whose CONTENT is expected to change on its own schedule, keyed by the

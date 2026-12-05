@@ -25,7 +25,7 @@ Subset of `COMPATIBILITY_POLICY.md`. Governs the host parameter surface and auto
 - `[ ] Parameter IDs unchanged` (diff the registry).
 - `[ ] Automation playback verified`.
 
-Evidence [Verified]: src/PluginParameters.cpp:133, 180-336; src/PluginParameters.h:66-89.
+Evidence [Verified]: src/PluginParameters.cpp:133, 192-337; src/PluginParameters.h:66-89.
 
 ## Enforcement
 

@@ -2,7 +2,7 @@
 
 Purpose, behaviour, and UI mapping of each parameter. IDs, types, defaults, and ranges are in
 `PARAMETER_REGISTRY.md` (the compatibility ledger). This document describes *what each control
-does*. Evidence: src/PluginParameters.cpp:192-336 (`createAnamorphLayout`), :350-437 (`toEngine`),
+does*. Evidence: src/PluginParameters.cpp:192-337 (`createAnamorphLayout`), :350-437 (`toEngine`),
 src/dsp/AnamorphEngine.cpp (application).
 
 ## Advanced-mode gating

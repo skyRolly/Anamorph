@@ -75,7 +75,7 @@ value for exact state round-trip (ADR-0013); the DSP/host text still see the sna
 | `bypass` | Bypass | B | false | — | yes (host bypass) | yes | yes ◊ |
 | `advancedMode` | Advanced Mode | B | false | — | yes | **no** ◊◊ | yes |
 
-36 APVTS parameters. Evidence [Verified]: src/PluginParameters.cpp:192-336 (`createAnamorphLayout`).
+36 APVTS parameters. Evidence [Verified]: src/PluginParameters.cpp:192-337 (`createAnamorphLayout`).
 
 Footnotes:
 - **‡** `mbBands`/`mbSolo` are now **fully automatable and visible** in the host's automation list

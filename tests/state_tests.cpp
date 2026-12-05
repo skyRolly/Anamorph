@@ -46006,13 +46006,6 @@ int main (int argc, char* argv[])
     juce::ScopedJuceInitialiser_GUI juceInit; // MessageManager for APVTS/processor on this thread
     if (argc>1 && std::strcmp(argv[1],"--n2-controls")==0) {testProcessorCrossfadedControlsDuringDuck();std::printf("%d checks, %d failures\n",checks,failures);return failures==0?0:1;}
 
-    if (argc > 1 && std::strcmp (argv[1], "--chorus-depth-default-probe") == 0)
-    {
-        chorus_depth_default_tests::run();
-        std::printf ("%d checks, %d failure(s)\n", checks, failures);
-        return failures == 0 ? 0 : 1;
-    }
-
     if (argc > 1 && std::strcmp (argv[1], "--multiband-frequency-probe") == 0)
     {
         multiband_frequency_tests::test (true);
@@ -46342,6 +46335,13 @@ int main (int argc, char* argv[])
 
     if (argc > 1 && std::strcmp (argv[1], "--bulk-swap-stress") == 0)
         return runBulkSwapStress (argc > 2 ? std::atoi (argv[2]) : 20, argc > 3 ? std::atoi (argv[3]) : 0);
+
+    if (argc > 1 && std::strcmp (argv[1], "--chorus-depth-default-probe") == 0)
+    {
+        chorus_depth_default_tests::run();
+        std::printf ("%d checks, %d failure(s)\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
 
     const bool writeSnapshot = argc > 1 && std::strcmp (argv[1], "--write-snapshot") == 0;
 
