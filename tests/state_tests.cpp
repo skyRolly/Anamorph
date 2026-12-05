@@ -45948,6 +45948,7 @@ static int runBulkSwapStress (int trials, int stallUs)
 #include "editor_restore_lifetime_tests.h"
 #include "knob_lifetime_tests.h"
 #include "multiband_frequency_tests.h"
+#include "editor_return_key_tests.h"
 
 #include "n2_processor_control_tests.h"
 
@@ -46004,6 +46005,15 @@ int main (int argc, char* argv[])
 
     juce::ScopedJuceInitialiser_GUI juceInit; // MessageManager for APVTS/processor on this thread
     if (argc>1 && std::strcmp(argv[1],"--n2-controls")==0) {testProcessorCrossfadedControlsDuringDuck();std::printf("%d checks, %d failures\n",checks,failures);return failures==0?0:1;}
+
+   #if JUCE_LINUX
+    if (argc > 1 && std::strcmp (argv[1], "--editor-return-key-probe") == 0)
+    {
+        editor_return_key_tests::run();
+        std::printf ("%d checks, %d failure(s)\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
+   #endif
 
     if (argc > 1 && std::strcmp (argv[1], "--multiband-frequency-probe") == 0)
     {
