@@ -324,10 +324,10 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
     # The About link now uses an editor-local action control. Its URL is unchanged.
-    ('EULA.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1478"): "aboutLink {",
-    ('PRIVACY.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1478"): "aboutLink {",
-    ('TRADEMARKS.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1478"): "aboutLink {",
-    ('docs/DOCUMENTATION_COVERAGE.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1478"): "aboutLink {",
+    ('EULA.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1491"): "aboutLink {",
+    ('PRIVACY.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1491"): "aboutLink {",
+    ('TRADEMARKS.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1491"): "aboutLink {",
+    ('docs/DOCUMENTATION_COVERAGE.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1491"): "aboutLink {",
     # ADR-0079 research passes the host rate at the Chorus call inside these
     # formerly broad spans. The re-aimed ranges identify input conditioning and
     # the actual signal-chain body; the policy itself remains unchanged.

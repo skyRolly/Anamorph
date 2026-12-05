@@ -1,6 +1,7 @@
 #pragma once
 
 #if JUCE_LINUX
+#include <X11/extensions/XKB.h>
 #include <X11/keysym.h>
 #include <stdexcept>
 #include <tuple>
@@ -29,6 +30,8 @@ struct X11
         = symbol<int (Display*, unsigned long, int, unsigned long)> (xlib, "XSetInputFocus");
     unsigned char (*translate) (Display*, unsigned long)
         = symbol<unsigned char (Display*, unsigned long)> (xlib, "XKeysymToKeycode");
+    int (*setRepeatRate) (Display*, unsigned int, unsigned int, unsigned int)
+        = symbol<int (Display*, unsigned int, unsigned int, unsigned int)> (xlib, "XkbSetAutoRepeatRate");
     int (*keyEvent) (Display*, unsigned int, int, unsigned long)
         = symbol<int (Display*, unsigned int, int, unsigned long)> (xtest, "XTestFakeKeyEvent");
     int (*buttonEvent) (Display*, unsigned int, int, unsigned long)
@@ -166,18 +169,21 @@ public:
     }
 
 private:
-    struct RepeatWitness final : juce::KeyListener
+    struct KeyWitness final : juce::KeyListener
     {
+        explicit KeyWitness (int code) : keyCode (code) {}
+        int keyCode;
         int deliveries = 0;
         bool keyPressed (const juce::KeyPress& key, juce::Component*) override
         {
-            if (key.isKeyCode (juce::KeyPress::returnKey)) ++deliveries;
+            if (key.isKeyCode (keyCode)) ++deliveries;
             return false;
         }
     };
 
     X11 x;
-    RepeatWitness heldReturn;
+    KeyWitness returnDelivery { juce::KeyPress::returnKey };
+    KeyWitness transportDelivery { juce::KeyPress::spaceKey };
     NativeWindow primary;
     std::unique_ptr<NativeWindow> second;
     std::vector<std::function<void()>> steps;
@@ -267,6 +273,22 @@ private:
         const auto focusName = [this, step] (const char* name) { step ([this, name] { button (name).grabKeyboardFocus(); }); };
         const auto checkMenu = [step] { step ([] { require (modal(), "Return control: actual popup opened"); }); };
         const auto afterMenu = [step] { step ([] { require (! modal(), "Return: menu closed"); }); };
+        const auto closedCombo = [this, step, tap] (const char* item, const char* label, unsigned long key)
+        {
+            step ([this, item] {
+                auto& box = combo (item);
+                require (box.hasKeyboardFocus (false), "Return control: focus restored to the closed dropdown");
+                returnDelivery.deliveries = 0;
+                box.addKeyListener (&returnDelivery);
+                remember();
+            });
+            tap (key);
+            step ([this, item, label] {
+                combo (item).removeKeyListener (&returnDelivery);
+                require (returnDelivery.deliveries == 1, "Return control: key delivered to the closed dropdown");
+                expectIdle (label);
+            });
+        };
 
         step ([this] { primary.editor().grabKeyboardFocus(); });
         step ([this] {
@@ -318,13 +340,20 @@ private:
             step ([this, name] { require (button (name).hasKeyboardFocus (false), name); });
             idle (name, XK_KP_Enter);
         }
-        step ([this] { click (combo ("4x")); });
+        step ([this] {
+            combo ("4x").grabKeyboardFocus();
+            remember();
+            x.key (XK_Alt_L, 1);
+            x.tap (XK_Down);
+            x.key (XK_Alt_L, 0);
+        });
         checkMenu();
+        step ([this] { expectIdle ("Alt+Down opens Oversampling without a parameter edit", true); });
         tap (XK_Down);
         tap (XK_Down);
         tap (XK_KP_Enter);
         step ([this] { require (! modal() && primary.proc->getInternal().oversampleIndex() == 1, "Return: Oversampling confirms 2x"); });
-        idle ("Return: closed Oversampling box stays closed");
+        closedCombo ("4x", "Return: closed Oversampling box stays closed", XK_Return);
         step ([this] { dismissOverlay(); });
         idle ("Return: closing Settings does not open either overlay");
         step ([this] { require (! settings() && ! about(), "Return: overlays remain closed"); });
@@ -335,6 +364,31 @@ private:
             step ([this, id] { require (byId (id).hasKeyboardFocus (false), id); });
             idle (id);
         }
+        step ([this] {
+            primary.window.addKeyListener (&transportDelivery);
+            remember();
+        });
+        tap (XK_space);
+        step ([this] {
+            primary.window.removeKeyListener (&transportDelivery);
+            require (transportDelivery.deliveries == 1, "Unmodified Space is forwarded past the focused Bypass control");
+            expectIdle ("Unmodified Space does not toggle Bypass");
+        });
+        step ([this] {
+            require (byId ("bypass").hasKeyboardFocus (false) && primary.raw (pid::bypass) > .5f,
+                     "Keyboard activation control: Bypass owns focus and is engaged");
+            expectedWrites = primary.events.writes + 1;
+            expectedGestures = primary.events.gestures + 2;
+            x.key (XK_Control_L, 1);
+            x.key (XK_Shift_L, 1);
+            x.tap (XK_space);
+            x.key (XK_Shift_L, 0);
+            x.key (XK_Control_L, 0);
+        });
+        step ([this] {
+            require (primary.raw (pid::bypass) < .5f && primary.events.writes == expectedWrites
+                     && primary.events.gestures == expectedGestures, "Ctrl+Shift+Space toggles focused Bypass once");
+        });
         clickName ("Adv");
         step ([this] { require (primary.raw (pid::advancedMode) > .5f, "Return control: Advanced is active"); });
         idle ("Return: Advanced toggle remains unchanged");
@@ -380,13 +434,13 @@ private:
             require (! modal() && primary.raw (pid::algorithm) < .5f && primary.events.writes == expectedWrites
                      && primary.events.gestures == expectedGestures, "Return: Widen Algorithm changes once in one gesture");
         });
-        idle ("Return: a completed Widen Algorithm dropdown stays closed");
+        closedCombo ("Chorus", "Return: a completed Widen Algorithm dropdown stays closed", XK_Return);
 
         step ([this] { click (combo ("Chorus")); });
         checkMenu();
         tap (XK_Escape);
         afterMenu();
-        idle ("Return: an escaped dropdown stays closed");
+        closedCombo ("Chorus", "Return: an escaped dropdown stays closed", XK_KP_Enter);
 
         // Enter through the native peer; opening the inline field here uses the
         // same production Label callback as the mouse route.
@@ -469,8 +523,11 @@ private:
 
         // Hold the native key long enough for X11 auto-repeat to start.
         step ([this] {
+            require (x.setRepeatRate (x.display, XkbUseCoreKbd, 250, 80) != 0,
+                     "Return control: set repeat timings on the Xvfb keyboard");
             auto& title = byId ("ghost");
-            title.addKeyListener (&heldReturn);
+            returnDelivery.deliveries = 0;
+            title.addKeyListener (&returnDelivery);
             title.grabKeyboardFocus();
             remember();
             x.key (XK_Return, 1);
@@ -478,8 +535,8 @@ private:
         for (int i = 0; i < 5; ++i) step ([] {});
         step ([this] {
             x.key (XK_Return, 0);
-            byId ("ghost").removeKeyListener (&heldReturn);
-            require (heldReturn.deliveries > 1, "Return control: X11 autorepeat reached the focused action");
+            byId ("ghost").removeKeyListener (&returnDelivery);
+            require (returnDelivery.deliveries > 1, "Return control: X11 autorepeat reached the focused action");
             expectIdle ("Return: holding Return on a focused action stays idle");
         });
 

@@ -720,6 +720,14 @@ private:
         {
             if (key.isKeyCode (juce::KeyPress::returnKey))
                 return this->isEnabled(); // keep Button's existing event consumption
+
+            const juce::KeyPress press (juce::KeyPress::spaceKey,
+                                        juce::ModifierKeys::ctrlModifier | juce::ModifierKeys::shiftModifier, 0);
+            if (key == press && this->isEnabled() && this->hasKeyboardFocus (false))
+            {
+                this->triggerClick();
+                return true;
+            }
             return Button::keyPressed (key);
         }
     };
@@ -728,6 +736,11 @@ private:
     {
         bool keyPressed (const juce::KeyPress& key) override
         {
+            const juce::KeyPress open (juce::KeyPress::downKey, juce::ModifierKeys::altModifier, 0);
+            // Use JUCE's existing deferred, duplicate-guarded menu activation path.
+            if (key == open && isEnabled() && hasKeyboardFocus (false))
+                return juce::ComboBox::keyPressed (juce::KeyPress (juce::KeyPress::returnKey));
+
             return key == juce::KeyPress::returnKey || juce::ComboBox::keyPressed (key);
         }
     };

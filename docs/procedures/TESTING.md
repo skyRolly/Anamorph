@@ -7041,10 +7041,14 @@ xvfb-run -a -s "-screen 0 1600x1200x24" ./build/AnamorphStateTests_artefacts/Rel
 ```
 
 The test uses XTest (`libXtst.so.6`) to send real Return and keypad Enter
-events, clicks, focus changes and repeat to JUCE's native peer. It checks
+events, clicks, focus changes and repeat to JUCE's native peer. It sets the
+repeat rate on its isolated Xvfb display and checks
 initial, Tab, mouse and restored focus; closed and open menus; options,
 buttons, toggles and hyperlinks; numeric and frequency entry; Save Preset
-and Escape; and another instance closing its popup. It disables the test
+and Escape; and another instance closing its popup. A listener verifies key
+delivery to the focused dropdown after selection or Escape. Separate checks
+exercise Alt+Down opening the focused dropdown, Ctrl+Shift+Space activating a
+focused toggle, and unmodified Space reaching the containing window. It disables the test
 link's URL and counts the action. Effect counters track parameter writes,
 gestures, Settings state, undo, preset loads and commands. Existing component
 and lifetime tests still run in the ordinary State suite.
@@ -7056,7 +7060,8 @@ confirming or cancelling a menu. The editor should stay idle. Then try both
 Enter keys while a knob number, Multiband frequency, Preset menu,
 Oversampling menu or Save Preset name is active. Verify a single edit,
 selection or save, followed by no effect from repeats. Check Escape, Tab,
-arrow navigation, the host's transport shortcut, and the platform screen
+arrow navigation, Ctrl+Shift+Space on a focused button, Alt/Option+Down on a focused
+dropdown, the host's transport shortcut, and the platform screen
 reader's explicit press action. Close and reopen while an editor or menu is
 active. This host dispatch and assistive-device validation remains a manual gate.
 
