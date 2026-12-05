@@ -42,8 +42,11 @@ is Accepted for the owner-reviewed LRV2-G50 research candidate only; its bounded
 The owner later selected the sound and attested its audio quality in the native macOS DAW;
 [Accepted ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 records the owner's production Architecture Review, direct replacement and
-bounded compatibility and DSP amendments. Implementation, final validation
-and the owner-only merge remain separate.
+bounded compatibility and DSP amendments. PR #256 is integrated on main at
+`2e47cdc6`. Final binary manual validation and the release checklist remain open.
+
+Accepted [ADR-0081](architecture/design-decisions/ADR-0081-chorus-depth-default.md)
+is the separate developer decision record for the Chorus Depth default and persisted fallback.
 
 The [Reference Chorus system-identification record](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
 and `worklogs/chorus-reference-v0/` are supporting, nonshipping developer
@@ -281,8 +284,8 @@ The [Chorus selection and split record](../worklogs/CHORUS_SELECTION_AND_SPLIT.m
 and its linked Phase I–IV, external reference and execution materials are developer
 research evidence. The owner's audio attestation alone does not change production
 compatibility, architecture-review or release requirements. The later, explicit
-production Architecture Review is recorded in Accepted ADR-0080; implementation
-validation and the release checklist remain separate.
+production Architecture Review is recorded in Accepted ADR-0080. Its integration record
+distinguishes passing automated checks from pending manual validation and the release checklist.
 
 The [parked-path record](../worklogs/chorus-production-parked/README.md) and
 its checksummed raw timing files are developer evidence, not native performance

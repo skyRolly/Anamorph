@@ -73,7 +73,7 @@ of the following are true:
 
 For production, the original same-sound contract and the four conditions in
 `The only exception` remain binding, subject only to the expressly bounded
-ADR-0080 transition below. A successful research audition is not by itself a
+ADR-0080 and ADR-0081 decisions below. A successful research audition is not by itself a
 production compatibility exception and supplies no migration path.
 
 ## The only exception
@@ -105,6 +105,18 @@ binding.
 
 The reference precedent is the 0.8.4 move of view params out of the APVTS, done with
 `InternalState::migrateFromLegacyApvts` (ADR-0010).
+
+### Conventional Chorus Depth default and persisted recovery (ADR-0081)
+
+For the single change to the registered Chorus Depth default from 50% to 10%, the
+owner accepts changed recovery for readable old sessions, presets and slots that
+lack a usable Depth. They continue to use their existing read paths and resolve to
+the current registered default. The same-sound requirement in condition 2 is
+qualified only for this missing or unusable Depth value. Usable stored values,
+all other read and refusal rules, parameter and plugin identities, and automation
+addressability remain protected. The Accepted ADR-0081, human Architecture Review
+and applicable Release Compatibility Checklist remain required. The decision grants
+no general default-change, migration or identity exception.
 
 ### Carve-out: plugin-identity changes (condition 2)
 

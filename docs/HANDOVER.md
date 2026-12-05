@@ -11,14 +11,15 @@ preserves that scope. [ADR-0079](architecture/design-decisions/ADR-0079-referenc
 remains an Accepted research-only decision; [Accepted ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 records the owner's production Architecture Review, direct replacement and narrow
 one-time compatibility exception. The prior dual-revision plan was rejected.
-Implementation, exact-head checks and the release checklist remain pending.
-Agent-executed or automatic merging is prohibited even after gates pass; the
-owner retains final merge. No release is authorized.
+PR #256 integrated the implementation into main at `2e47cdc6`. The reviewed-head
+and merged-main Build & Validate and merged-main CodeQL and MSVC analysis passed.
+Final binary manual validation and the release checklist remain pending. The
+owner retains final merge for follow-up work.
 [Execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md) · [V1/V2 investigation](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
 
 The [parked-path record](../worklogs/chorus-production-parked/README.md)
 retains the unchanged-state/output comparison, mutation witnesses and compiled
-timings. Full native-host performance and exact-head CI remain separate gates.
+timings. Final binary performance in a named native host remains pending.
 
 **Prior reference-processor direction:** SIDE8-200 and SIDE4-200 were rejected;
 #254 and #255 remain closed unmerged. The [original evidence](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
@@ -36,18 +37,22 @@ research checkpoint production approval, merge and release were still pending;
 the later production Architecture Review is recorded separately in ADR-0080.
 
 **Historical conventional Chorus audition:** The fixed 8 ms and 9 ms candidates
-share a source baseline. Both and SHORT4 are superseded for selection; production
-main remains at 14 ms. [Superseded ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Hosted comparison and audition evidence](../worklogs/chorus-centre-candidates/README.md)
+share a source baseline. Both and SHORT4 are superseded for selection. The
+14 ms implementation was the baseline at that checkpoint. [Superseded ADR-0077](architecture/design-decisions/ADR-0077-chorus-temporal-fusion-voicing.md) · [Hosted comparison and audition evidence](../worklogs/chorus-centre-candidates/README.md)
 
-**Future work after Chorus integration (separate tasks):** (1) propose and
-review changing the Chorus Depth default from 50% to 10%; (2) upgrade JUCE
-in both Anamorph and Anabasis, after confirming each current pin; (3) review
-factory presets against the new Chorus and change only those needing it;
-(4) correct Return/Enter behavior in the editor. No item is implemented here.
-A practical sequence is default and dependency decisions first, then preset
-review with those inputs stable; the editor-key fix is independent. Main
-`cd665d1c` already includes the JUCE 9.0.6 upgrade via PR #250, so the older
-9.0.6 candidate line below is historical, not current-version evidence.
+**Chorus Depth follow-up:** [Accepted ADR-0081](architecture/design-decisions/ADR-0081-chorus-depth-default.md)
+approves a single 10% default, including recovery for a readable payload with no
+usable Depth. Explicit stored values are preserved. The owner completed the factory
+review and retained all voicings. The 48 kHz processor comparison measured median
+impulse spread of 5.95 to 2.26 ms in Vocal Air and 7.04 to 4.46 ms in Tape Chorus.
+Tape Chorus's frequency-dependent bass changes did not justify retuning it. Vocal Air
+and Tape Chorus keep their explicit 28% and 50% Depth. The eight non-Chorus presets
+keep their original voicing and inherit the inactive new default. This is the
+factory disposition for the Depth PR.
+
+Return/Enter behavior is a separate workstream. A future JUCE upgrade for Anamorph
+and Anabasis requires its own pin review. PR #250 already integrated JUCE 9.0.6
+before the Chorus replacement.
 
 **JUCE 9.0.6 governance discrepancy:** Main already pins 9.0.6, while [ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) remains Proposed pending its own human Architecture Review and native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5; resolve this independently of the Chorus PR.
 

@@ -11,13 +11,23 @@ must remain intact. No legacy mode, new revision property or old-sound
 migration is authorized. [Accepted ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 records the owner's human review and exact bounded compatibility and DSP-policy amendments.
 
-**This production compatibility checklist is not passed.** The Architecture
-Review and bounded decision are owner-approved; state/session/preset and
-automation validation, applicable native and CI gates, and the completed
-release checklist remain required. The audio attestation does not establish
-separate GUI, PDC or platform requirements. Final merge is owner-only.
+**Release compatibility remains open.** The owner approved the Architecture Review
+and the bounded decision. PR #256 is on main at `2e47cdc6`, with passing automated
+Build & Validate, CodeQL and MSVC analysis. Named-host performance, native PDC,
+session and preset recall, automation playback, GUI, and applicable manual
+platform checks remain open. The audio attestation retains its original scope.
 
 **JUCE 9.0.6:** Current main pins this version; [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) still awaits its human Architecture Review and applicable native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+
+## Chorus Depth default change (ADR-0081)
+
+Human Architecture Review approved the unified 10% default and its narrowly scoped
+effect on partial or damaged state. Check the final binary and target hosts before
+closing this checklist. Load a prior session with explicit 50%, a readable state with
+no usable Depth, a saved user preset, and both A/B slots. Verify the host default shows
+10%, restored explicit values and automation remain addressable, and old payloads
+reach 10% only when existing rules select the fallback. Check VST3/AU and any host that
+suppresses or caches default parameter metadata. Applicable manual checks remain open.
 
 ## Historical ADR-0077 parallel nonshipping Chorus candidates
 

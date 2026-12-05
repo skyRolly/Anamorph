@@ -37,7 +37,7 @@ Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1050-1128, :614-617.
 | `haasDelay` | Haas precedence delay 1..35 ms. |
 | `haasSide` (Haas Focus) | The *perceived* side (precedence): the opposite channel is delayed. |
 | `velvetDensity` | Velvet-noise diffusion character (active-tap count). |
-| `chorusRate` / `chorusDepth` | Chorus LFO rate (Hz) / depth. |
+| `chorusRate` / `chorusDepth` | Chorus LFO rate (Hz) / Depth (default 10%). |
 | `dimMode` (Dimensional Style) | Dimensional voicing: Subtle/Classic/Wide/Lush → engine modes 1..4. Read only by the Dimensional algorithm, so a move made under any other algorithm is adopted without a transition duck (ADR-0004, Correction of 2026-09-21). |
 | `width` | Global MS width: 0 = mono, 1.0 = identity, 2 = wide. |
 

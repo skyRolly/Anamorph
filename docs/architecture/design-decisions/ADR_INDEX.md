@@ -82,7 +82,8 @@ Status values: Proposed · Accepted · Deprecated · Superseded.
 | [ADR-0077](ADR-0077-chorus-temporal-fusion-voicing.md) | Conventional Chorus temporal fusion | **Superseded for production voicing by ADR-0080** | Fixed-delay and rejected Side-only evidence remain historical. |
 | [ADR-0078](ADR-0078-nonshipping-dsp-experiment-governance.md) | Controlled nonshipping DSP experiment governance | **Accepted — owner-reviewed research scope** | Four historical Chorus experiments and the single ADR-0079 LRV2-G50 scope; production compatibility, merge, release and Level 5 remain separate. |
 | [ADR-0079](ADR-0079-reference-inspired-chorus-research.md) | Reference-inspired Chorus nonshipping research scope | **Accepted — owner-reviewed, nonshipping LRV2-G50 only** | Guard, OS/FIR option and scoped policy amendments; later audio PASS owner-attested, production approval separate. |
-| [ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md) | LRV2-G50 production architecture and direct replacement | **Accepted — owner Architecture Review 2026-12-04** | The bounded Chorus-only policy amendments are approved; implementation, release checklist and other validation remain open. Final merge is owner-only. |
+| [ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md) | LRV2-G50 production architecture and direct replacement | **Accepted — integrated via #256** | The owner-approved topology is on main at `2e47cdc6`. Manual validation and the release checklist remain open. |
+| [ADR-0081](ADR-0081-chorus-depth-default.md) | Unified Chorus Depth default and persisted fallback | **Accepted — owner Architecture Review 2026-12-05** | The owner approved 10% for existing default-resolution paths, retaining all usable stored values. Release verification remains open. |
 
 ## Owner approval reconciliation — record updated 2026-10-24
 

@@ -1,6 +1,6 @@
 # ADR-0080 — Production adoption and Chorus compatibility
 
-**Status:** Accepted — owner-reviewed production architecture; implementation and validation pending
+**Status:** Accepted — integrated through PR #256. Final binary manual validation and release checklist remain open.
 
 **Date:** 2026-12-04 (Asia/Shanghai)
 
@@ -430,3 +430,18 @@ The proposed revision is not present in the production registry.
   GUI/manual platform requirements and the production release checklist.
   At that historical checkpoint this ADR was Proposed; the later acceptance above
   does not authorize an agent merge, tag, release or publication.
+
+## Main integration — 2026-12-05 (Asia/Shanghai)
+
+[PR #256](https://github.com/skyRolly/Anamorph/pull/256) merged at
+`2e47cdc6c2a7c1aca4f0475d7152251f68fd2f64` from reviewed head
+`df5cfe4ccd29359ee2a94163e876a6150de020be`. Six inline threads were resolved.
+Build & Validate passed on the [reviewed head](https://github.com/skyRolly/Anamorph/actions/runs/47419098545)
+and [merged main](https://github.com/skyRolly/Anamorph/actions/runs/47428722128).
+[CodeQL](https://github.com/skyRolly/Anamorph/actions/runs/47428722278) and
+[MSVC analysis](https://github.com/skyRolly/Anamorph/actions/runs/47428722255) also passed on that main commit.
+The optional component-selection and two-product co-installation jobs were skipped in the merged-main run.
+
+The owner audio attestation retains its original scope. The named-host final binary performance check,
+real-host PDC, session and preset recall, automation playback, GUI/OpenGL and applicable platform
+checks still require recorded manual evidence. The release compatibility checklist remains open.

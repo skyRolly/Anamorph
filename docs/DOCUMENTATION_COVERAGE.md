@@ -1,5 +1,14 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Chorus post-integration status and default review — 2026-12-05 (Asia/Shanghai)
+
+The handover, README, repository map, Source of Truth, ADR-0080/index and release
+checklist distinguish PR #256's verified main integration and automated results
+from pending manual and release validation. The dated research and audition
+records retain their original scope. Accepted ADR-0081 adds a developer decision
+record, linked from the ADR index, handover, README, repository map and Source of
+Truth. The parameter registry, snapshot and changelog record the implemented 10% default.
+
 ## LRV2-G50 owner selection and production review — 2026-12-04
 
 The owner accepted ADR-0080's bounded production Architecture Review and the

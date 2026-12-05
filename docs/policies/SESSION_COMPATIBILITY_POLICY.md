@@ -56,6 +56,14 @@ Subset of `COMPATIBILITY_POLICY.md`. Governs state serialization
    for `abEnsureInit()` to re-seed. Nothing else about acceptance changed — see
    `SERIALIZATION_REGISTRY.md` for the shapes host state still takes and the reason.
 
+### Chorus Depth recovery (ADR-0081)
+
+The registered default is 10% for recovered Chorus Depth in readable states that
+lack a usable value. This specific owner decision preserves the previous restore
+rules, including session `raw` precedence, preset plain-value interpretation and
+refusal of invalid documents. A usable explicit 50% still restores as 50%. See the
+scope and release verification in [ADR-0081](../architecture/design-decisions/ADR-0081-chorus-depth-default.md).
+
 ## Required verification before release
 
 - `[ ] Session reload verified` (save in version N−1, load in version N — sound identical).

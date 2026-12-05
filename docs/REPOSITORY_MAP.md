@@ -19,8 +19,11 @@ scope. [LRV2-G50 execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md)
 is research evidence. The owner selected LRV2-G50 and attested its audio quality;
 [Accepted ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 records the owner's separate production compatibility and Architecture Review.
+PR #256 integrated the implementation on main at `2e47cdc6`. Manual validation and the release checklist are open.
 `tests/chorus_refactor_witness.cpp` provides a same-toolchain comparison of
 the selected module before and after neutral naming and dead-branch removal.
+Accepted [ADR-0081](architecture/design-decisions/ADR-0081-chorus-depth-default.md)
+records the separate Chorus Depth default and persisted-fallback review.
 
 [Reference Chorus system identification](../worklogs/CHORUS_REFERENCE_SYSTEM_IDENTIFICATION.md)
 and `worklogs/chorus-reference-v0/` retain the owner rejection, input generator,
