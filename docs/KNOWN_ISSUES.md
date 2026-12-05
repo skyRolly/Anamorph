@@ -1,22 +1,15 @@
 # KNOWN_ISSUES.md
 
-**KI-038 — Conventional Chorus exposes delayed attack groups at intermediate Amount.**
-In the 14 ms production baseline at neutral Mix=100%, the centre and linear Amount blend leave distinct direct
-and delayed arrivals, especially around 50%. The topology is present in the
-earliest implementation. Source and waveform evidence are Verified. The
-owner has since selected LRV2-G50, attested its native DAW audio quality and
-approved the bounded production compatibility decision in ADR-0080. Final
-validation and owner-only integration remain open, so this production-baseline
-issue remains open until adoption. [Investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [Selection](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
-
-**KI-039 — Legacy Chorus LFO period is sensitive to float rounding at high working rates.**
-In the investigated 14/8 ms reference, at the 1.536 MHz working-rate equivalent
-of 192 kHz with 8× OS, a leaf probe measured about 0.484 Hz over its observation
-window for 0.5 Hz set Rate. The carried float phase and double per-block
-recurrence also differ slightly at some block boundaries. This finding is not
-automatically attributed to LRV2-G50's separate double phase; subjective
-severity and Dimensional scope remain pending.
-[Clock analysis and controls](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md#pitch-continuity-and-automation)
+**KI-039 — Dimensional's carried float LFO phase drifts and changes with block partitioning.**
+At a 1.536 MHz working rate (192 kHz with 8x OS), the four measured eight-period
+averages for Subtle, Classic, Wide and Lush were 0.383802, 0.479311, 0.635066
+and 0.737673 Hz. Classic's nominal rate is 0.50 Hz. The double in-block
+oscillator is seeded from the carried float phase at each block, which also
+changes output under different partitions. The current conventional-Chorus
+voice uses a separate double phase. Data cover the isolated DSP at six host
+rates and four factors. Native audibility and any change to Dimensional's
+sound require separate evaluation.
+[Current clock measurements and reproduction](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md#independent-clock-recheck-2026-12-05-utc)
 
 KI-034 is resolved through #209 at `0d395366`; see INC-023.
 KI-033 is resolved on main through #208 at `a78b733`; see INC-022 in

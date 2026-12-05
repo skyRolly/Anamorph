@@ -1,5 +1,16 @@
 # POSTMORTEMS.md
 
+## KI-038 disposition - 2026-12-05 UTC
+
+The reported separated attacks at intermediate Amount were measured on the
+retired fixed-14-ms conventional Chorus. PR #256 integrated the owner-selected
+LRV2-G50 design at `2e47cdc6`. ADR-0080 records the production decision and
+the owner's native audio-quality acceptance. The replacement still mixes a
+direct path with modulated delayed audio, so its response can contain delayed
+energy. Final-binary manual validation remains a separate requirement.
+[Historical measurements](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) and
+[owner decision](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md).
+
 Incident review library. Every incident is reconstructed from **repository evidence only**
 (commits, the CHANGELOG, tests, current code) — no invented events. Dates are the **fix commit**
 dates (Verified from git); affected versions before the first annotated **0.9.9** tag are from

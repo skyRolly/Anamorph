@@ -1,5 +1,14 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
+
+Known Issues, Postmortems and Handover now separate the integrated conventional
+Chorus replacement and the Return/Enter and Depth follow-ups from the current
+Dimensional clock finding. The temporal-fusion worklog appends the new clock
+and Amount measurements with source, checksums and reproduction commands.
+Historical results and manual or human Architecture Review requirements are
+preserved, including Proposed ADR-0076.
+
 ## Chorus post-integration status and default review — 2026-12-05 (Asia/Shanghai)
 
 The handover, README, repository map, Source of Truth, ADR-0080/index and release
