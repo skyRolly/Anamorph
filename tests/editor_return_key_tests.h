@@ -516,7 +516,7 @@ private:
         openSave ("Return cancelled save");
         tap (XK_Escape);
         idle ("Return: cancelling the name field cannot later save it");
-        step ([this] {
+        step ([] {
             require (! anamorph::PresetManager::presetDirectory().getChildFile ("Return cancelled save.anamorph").existsAsFile(),
                      "Return: Escape cancelled the save");
         });
