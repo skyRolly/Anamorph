@@ -453,7 +453,9 @@ oscillator from that phase at each block start. The probe observes the carried
 state in the production leaf on both sides of the first wrap. The measured
 phase after eight complete periods is checked against an independent float
 recurrence, with a double-precision clock as the reference. It also compares
-actual samples across fixed and variable processing partitions.
+actual samples across fixed and variable processing partitions. Equal sample
+counts leave the carried float phase bit-identical. The changed timing of
+double-oscillator reseeds explains the partition-dependent rendered samples.
 
 | Mode at 192 kHz and 8x OS | Nominal Hz | First period, working samples | Eight-period average Hz | Relative error |
 |---|---:|---:|---:|---:|
@@ -473,7 +475,10 @@ the target. In both voices, the 0-to-100% ramp settled at 0.999542236 after
 116,321 working samples (75.73 ms) at 1.536 MHz, while a separate administrative
 snap reached exactly 1.0. Upward and downward interior targets had smaller
 rounding residue; the zero-Amount output identity and warm-history route were
-exercised separately. The positive fixed point is a measured limitation of
+exercised separately. The snap witness copies the ordinary plateau and proves
+the positive full-Amount plateau differs from the target before snapping.
+The output reference still uses a separate exact-coefficient copy. The
+positive fixed point is a measured limitation of
 float exponential smoothing. This probe establishes no audible defect or
 positive-Amount exact-endpoint requirement.
 
@@ -492,6 +497,25 @@ cd worklogs/chorus-temporal-fusion/current-clock
 sha256sum -c SHA256SUMS
 cmp /tmp/anamorph-chorus-timing.csv chorus-timing.csv
 ```
+
+The 804 CSV lines match the [original probe and measurements at the first review head](https://github.com/skyRolly/Anamorph/tree/4cceb5eb2c8454dfcc8299a907ee52d2ec9a1e5c/worklogs/chorus-temporal-fusion/current-clock)
+byte for byte. To test snap sensitivity, copy `ChorusEngine.cpp` and
+`ChorusEngine.h` to a temporary `dsp/` directory. Remove only
+`currentWet = amount;` from `snapToTargets()` in the copied header.
+Build the diagnostic against that copy, placing the temporary parent before
+the repository include paths, as in this command from the repository root.
+
+```sh
+c++ -std=c++23 -O3 -DNDEBUG -march=haswell -ffp-contract=off \
+  -I"$scratch" -Isrc/dsp worklogs/chorus-temporal-fusion/current-clock/ChorusTiming.cpp \
+  "$scratch/dsp/ChorusEngine.cpp" -o "$scratch/chorus-no-snap"
+"$scratch/chorus-no-snap" chorus
+"$scratch/chorus-no-snap" dimensional
+```
+
+Both focused negative controls exit 1 at the public snap check. With the
+unchanged header both exit 0. The earlier probe ran to completion without the
+assignment because its snap test started at the exact target.
 
 A unified double-precision Dimensional phase and increment is a candidate
 for separate compatibility and human Architecture Review. Validation should

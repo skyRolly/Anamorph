@@ -1,11 +1,12 @@
 # KNOWN_ISSUES.md
 
-**KI-039 — Dimensional's carried float LFO phase drifts and changes with block partitioning.**
+**KI-039 — Dimensional's float LFO clock drifts, and its output depends on block partitioning.**
 At a 1.536 MHz working rate (192 kHz with 8x OS), the four measured eight-period
 averages for Subtle, Classic, Wide and Lush were 0.383802, 0.479311, 0.635066
 and 0.737673 Hz. Classic's nominal rate is 0.50 Hz. The double in-block
-oscillator is seeded from the carried float phase at each block, which also
-changes output under different partitions. The current conventional-Chorus
+oscillator reseeds from the carried float phase at each block. The carried
+phase is bit-identical after equal sample counts in the partition comparison.
+Different reseeding schedules change rendered samples. The current conventional-Chorus
 voice uses a separate double phase. Data cover the isolated DSP at six host
 rates and four factors. Native audibility and any change to Dimensional's
 sound require separate evaluation.

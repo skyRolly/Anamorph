@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <numbers>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 #include <xmmintrin.h>
 
@@ -227,8 +228,12 @@ static void wetRows (int host, int factor, bool dim, bool variable)
             }
         }
         verify (equal (plateau, Observe::wet (e)), "coefficient stays at the fixed point");
-        exact.snapToTargets();
-        verify (equal (Observe::wet (exact), target), "public snap lands exactly at target");
+        if (equal (target, 1.f))
+            verify (! equal (plateau, target), "ordinary full-Amount plateau differs from the target");
+        Engine unsnapped = e;
+        verify (equal (Observe::wet (unsnapped), plateau), "snap witness starts at the ordinary plateau");
+        unsnapped.snapToTargets();
+        verify (equal (Observe::wet (unsnapped), target), "public snap changes the ordinary plateau to the target");
         std::printf ("amount,%d,%d,%s,%d,%.9g,%.9g,%.9g,%d,%.9g,%.9g,%.9g\n", host, factor, dim ? "dimensional" : "chorus",
                      variable, double (target), double (plateau), 1. - plateau, n, 1000. * n / fs,
                      peak, reference > 0 ? 10 * std::log10 (ss / reference) : 0.);
@@ -239,9 +244,23 @@ static void wetRows (int host, int factor, bool dim, bool variable)
     verify (equal (Observe::wet (e), 0.f), "re-prepare clears persistent amount");
 }
 
-int main()
+int main (int argc, char** argv)
 {
     _mm_setcsr (_mm_getcsr() | 0x8040); // match product scoped FTZ/DAZ in this standalone x86 witness
+    if (argc == 2)
+    {
+        const std::string_view voice (argv[1]);
+        if (voice != "chorus" && voice != "dimensional")
+            return 2;
+        try { wetRows (44100, 1, voice == "dimensional", false); }
+        catch (const std::exception& error)
+        {
+            std::fprintf (stderr, "%s snap control: %s\n", argv[1], error.what());
+            return 1;
+        }
+        return 0;
+    }
+    if (argc != 1) return 2;
     for (int host : hostRates) for (int k : factors)
     {
         for (int mode = 1; mode <= 4; ++mode)
