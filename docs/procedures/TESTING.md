@@ -3526,17 +3526,17 @@ mutation-tested — its fix reverted in isolation makes it fail, 42 alongside 37
     this line is the `ulimit -s 1024` guard step, not the alert.
   - **DO NOT FIX — `C26495` x 7, and the 2026-09-07 justification for them was WRONG.** That entry
     said the structs are "aggregate-initialised at every construction site". Two of the three sites
-    are not: `Scenario scenarios[2];` (`tests/dsp_tests.cpp:1658`) and `Case c;` (:5787) are
+    are not: `Scenario scenarios[2];` (`tests/dsp_tests.cpp:1658`) and `Case c;` (:14230) are
     DEFAULT-initialised, which does leave `const char* name` and `double minRatio` indeterminate.
     The correct evidence is that every member default-initialisation leaves indeterminate is
     assigned before the first read — checked member by member for both elements of `scenarios` and
-    for every `mk()` call. The third site, `Case cases[4] {}` (:1733), IS value-initialised **and is
+    for every `mk()` call. The third site, `Case cases[4] {}` (:1780), IS value-initialised **and is
     still flagged four times**, which proves the rule is about the DECLARATION having no
     default member initialisers, not about any site — so writing `{}` at the other two would change
     no alert while changing test code for a dashboard.
   - **DO NOT FIX — `C26498` x 4 and the JUCE `C26495`.** The four are `con.5` style suggestions to
-    mark four `const float` locals `constexpr` (`tests/dsp_tests.cpp:3817`, :3930,
-    `tests/state_tests.cpp:19312`, :18381); identical values either way, no defect, test-only. The
+    mark four `const float` locals `constexpr` (`tests/dsp_tests.cpp:3817`, :3977,
+    `tests/state_tests.cpp:19312`, :19313); identical values either way, no defect, test-only. The
     JUCE one is `juce_audio_plugin_client_VST3.cpp:1826`, third-party, reachable by neither
     `ignoredIncludePaths` nor `ignoredTargetPaths` because that translation unit compiles INTO
     `Anamorph_VST3` — already documented in `msvc.yml` and accepted under `DEPENDENCY_POLICY.md`.
