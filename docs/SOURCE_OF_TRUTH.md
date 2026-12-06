@@ -234,7 +234,7 @@ The [JUCE 9.0.5 investigation](../worklogs/JUCE905_UPGRADE_REVIEW.md) and
 `worklogs/juce905-review/` ledgers are supporting evidence for **Accepted ADR-0071**.
 The owner approved this ADR on 2026-11-04 (“approve ADR / dont merge PR”).
 PR #213 pinned 9.0.5, whose native/Level-5 acceptance is owner-attested.
-Current main pins 9.0.6; ADR-0076 remains Proposed pending its own human
+Current main pins 9.0.6 and HD-10 selects its retention. ADR-0076 still records the outstanding
 Architecture Review. The 9.0.5 attestation does not approve the newer pin.
 
 The [post-B2 integration record](../worklogs/engineering-review/post-b2-integration.json) is supporting execution data for main `2b256e90`: compiler/source/binary identities, path witnesses and raw component outcomes. The owner's separate #222 authorization supplies merge authority; measurement does not. At that checkpoint #220 had merged only into the #219 parent, not main; the roadmap's opening register records subsequent integration.
@@ -255,7 +255,7 @@ The [independent H4 recovery follow-up](https://github.com/skyRolly/Anamorph/blo
 
 [ADR-0075](architecture/design-decisions/ADR-0075-mix-zero-recovery-ownership.md) is a Proposed N2-05 recovery decision. Its diagnostic evidence does not change Accepted ADR-0009 or authorize a production detection boundary.
 
-[ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) is a Proposed developer decision for the JUCE upgrade. It does not supersede the Accepted pin decision without human Architecture Review.
+[ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) records HD-10 and the separate qualified and native verification still required for full acceptance.
 
 The [Chorus temporal fusion investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md)
 and its [replay evidence](../worklogs/chorus-temporal-fusion/README.md) and

@@ -298,7 +298,7 @@ Its 2026-10-29 fallback amendment adds `cmake/MacIcon.cmake` and
 
 The historical 9.0.5 decision is `docs/architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md`;
 its execution record is `worklogs/JUCE905_UPGRADE_REVIEW.md`. Main now pins 9.0.6;
-ADR-0076 remains Proposed pending its separate review. The JUCE904 and ADR-0060
+HD-10 retains it. ADR-0076 still tracks separate qualified and native verification. The JUCE904 and ADR-0060
 records retain their dated 9.0.4/9.0.3 evidence.
 
 ```

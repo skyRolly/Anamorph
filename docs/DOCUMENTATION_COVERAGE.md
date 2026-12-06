@@ -1,5 +1,10 @@
 # DOCUMENTATION_COVERAGE.md
 
+## JUCE 9.0.6 retention - 2026-12-06 UTC
+
+ADR-0076 and the developer records record HD-10, the new automated
+comparison and the remaining qualified and native verification.
+
 ## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
 
 Known Issues, Postmortems and Handover now separate the integrated conventional
