@@ -26,7 +26,7 @@ serialization; keep the diff minimal; keep the pin immutable.
 - `ANAMORPH_JUCE_TAG` → **`e18f7f506c0b96f2c738a0bcd7fe6467a5005ad8`** (the commit of upstream
   tag `9.0.1`, verified via `git ls-remote` **and** by the fetched tree's own checkout log
   "JUCE version 9.0.1"); `ANAMORPH_JUCE_VERSION` → **`9.0.1`**. Both are printed by the configure
-  banner (`CMakeLists.txt:70-72, 81-89`). GitHub still serves shallow fetch-by-SHA, so
+  banner (`CMakeLists.txt:70-72, 83-101`). GitHub still serves shallow fetch-by-SHA, so
   `GIT_SHALLOW` is retained.
 - **No C++ source change, and no build-dependency change.** Neither 9.0.1 breaking change has
   project exposure, and no JUCE module Anamorph uses changed its declared `linuxPackages` /

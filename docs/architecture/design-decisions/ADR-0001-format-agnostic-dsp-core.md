@@ -28,7 +28,7 @@ the plugin wrapper. The engine "knows nothing about parameter IDs or hosts."
 ## Related code
 - `src/dsp/EngineParameters.h:3-17`, `src/dsp/AnamorphEngine.h:40-41`
 - `src/PluginParameters.cpp:388-475` (`toEngine`)
-- `CMakeLists.txt:396-407` (INTERFACE lib), `:452-461` (tests link the core)
+- `CMakeLists.txt:407-418` (INTERFACE lib), `:452-461` (tests link the core)
 
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.h:40-41; src/dsp/EngineParameters.h:3-17; CMakeLists.txt:396-407
+- Source: src/dsp/AnamorphEngine.h:40-41; src/dsp/EngineParameters.h:3-17; CMakeLists.txt:407-418

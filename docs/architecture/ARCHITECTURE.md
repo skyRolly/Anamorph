@@ -29,7 +29,7 @@ near-zero-cost addition.
 Evidence [Verified]:
 - Source: src/dsp/AnamorphEngine.h:40-41 ("Knows nothing about JUCE's plugin wrapper / APVTS")
 - Source: src/dsp/EngineParameters.h:3-17 (POD decoupling rationale)
-- Source: CMakeLists.txt:396-407 (`AnamorphDSP` INTERFACE library, depends only on juce_dsp)
+- Source: CMakeLists.txt:407-418 (`AnamorphDSP` INTERFACE library, depends only on juce_dsp)
 
 ## 2. The decoupling boundary: `EngineParameters`
 
@@ -76,7 +76,7 @@ Evidence [Verified]:
 - **No worker/background threads** (FFT runs on the GUI thread).
 
 Evidence [Verified]:
-- Source: src/PluginEditor.cpp:279-293 (OpenGL platform gate)
+- Source: src/PluginEditor.cpp:307-321 (`openGLContext.attachTo`)
 - Source: src/dsp/ScopeBuffer.h (`pushImpl` / `copyAt`, Accepted ADR-0070)
 - Source: src/PluginProcessor.cpp:412 (`juce::ScopedNoDenormals`)
 

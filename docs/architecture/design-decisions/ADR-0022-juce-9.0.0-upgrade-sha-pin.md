@@ -27,7 +27,7 @@ serialization; keep the diff minimal; and make the pin immutable/reproducible.
 - `ANAMORPH_JUCE_TAG` → **`f8f8864172464b9adf9eba6101e1f784838d1597`** (the commit of upstream
   tag `9.0.0`, verified via `git ls-remote` + checkout log "JUCE version 9.0.0"); the new
   `ANAMORPH_JUCE_VERSION="9.0.0"` cache variable carries the human-readable version and both are
-  printed by the configure banner (`CMakeLists.txt:70-72, 81-89`). GitHub serves shallow
+  printed by the configure banner (`CMakeLists.txt:70-72, 83-101`). GitHub serves shallow
   fetch-by-SHA (verified), so `GIT_SHALLOW` is retained.
 - `scripts/setup-linux.sh` adds **`libegl-dev`**: JUCE 9 creates Linux GL contexts via **EGL
   instead of GLX** (module metadata `linuxPackages: egl gl`), so EGL is a Linux build dependency

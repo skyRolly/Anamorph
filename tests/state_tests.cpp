@@ -6967,7 +6967,7 @@ static void testBandRiseDuringDragKeepsUncapturedSplits()
     auto& apvts = proc.getAPVTS();
 
     // ADVANCED BEFORE THE EDITOR IS BUILT. PluginEditor::resized lays the imager out
-    // only under `if (advanced && ! multiBar.isEmpty())` (src/PluginEditor.cpp:2719),
+    // only under `if (advanced && ! multiBar.isEmpty())` (src/PluginEditor.cpp:2771),
     // and `advanced` is read from the toggle at construction -- so an editor built in
     // Simple mode leaves the imager 0x0 and every hit test below would answer about
     // nothing. Setting the parameter first is also what a user's session does.
@@ -30050,7 +30050,7 @@ static void testARefusedPressEstablishesNothing()
     //      continuation must still match its own reference.
     {
         // `ABControl` is a private nested type, so it is found by the tooltip the editor gives it
-        // (`src/PluginEditor.cpp:356`) -- and the two negative casts state what makes it the case
+        // (`src/PluginEditor.cpp:355`) -- and the two negative casts state what makes it the case
         // §5 asks about: it is neither a `juce::Slider` nor a `WheelDragOwner`, so it holds no drag
         // state and never calls `claimDragWheel`.
         juce::Component* ab = nullptr;
@@ -46008,9 +46008,10 @@ int main (int argc, char* argv[])
     if (argc>1 && std::strcmp(argv[1],"--n2-controls")==0) {testProcessorCrossfadedControlsDuringDuck();std::printf("%d checks, %d failures\n",checks,failures);return failures==0?0:1;}
 
    #if JUCE_LINUX
-    if (argc > 1 && std::strcmp (argv[1], "--editor-return-key-probe") == 0)
+    if (argc > 1 && (std::strcmp (argv[1], "--editor-return-key-probe") == 0
+                  || std::strcmp (argv[1], "--editor-return-key-queue-probe") == 0))
     {
-        editor_return_key_tests::run();
+        editor_return_key_tests::run (std::strcmp (argv[1], "--editor-return-key-queue-probe") == 0);
         std::printf ("%d checks, %d failure(s)\n", checks, failures);
         return failures == 0 ? 0 : 1;
     }

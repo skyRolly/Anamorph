@@ -235,7 +235,7 @@ env:
 # compilation (75%) and 468 CPU-seconds of LTO link (25%), and the compilation
 # is almost all JUCE: 9k lines of first-party source against a framework that
 # every one of the three JUCE-linking targets compiles separately. JUCE is
-# pin-locked to an immutable commit (CMakeLists.txt:83-89, ADR-0022/0026), so
+# pin-locked to an immutable commit (CMakeLists.txt:89-101, ADR-0022/0026), so
 # that 75% is byte-identical from run to run and recompiling it every push is
 # the single largest piece of avoidable work in this pipeline.
 #
@@ -957,8 +957,10 @@ jobs:
         run: xvfb-run -a ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --gui-restore-lifetime-probe popup-live
 
       - name: Return and keypad Enter through native X11
-        run: xvfb-run -a -s "-screen 0 1600x1200x24" ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
-
+        id: native_x11_keys
+        run: |
+          python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+          python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-queue-probe
       # WINDOWS-PARITY STACK GUARD (D-2 round 13). Linux and macOS give the main
       # thread 8 MB; Windows gives a console EXE 1 MB. `AnamorphAudioProcessor` is
       # ~138 kB, and a compiler gives each of a function's sibling-scope locals its
@@ -976,7 +978,7 @@ jobs:
       # premise that "the DSP suite holds no processors". That is true only of
       # `AnamorphAudioProcessor` -- which `AnamorphTests` genuinely cannot construct,
       # since it compiles `tests/dsp_tests.cpp` alone and never the plugin sources
-      # (CMakeLists.txt:545-547) -- and it is the wrong test. What overflows a frame is
+      # (CMakeLists.txt:556-558) -- and it is the wrong test. What overflows a frame is
       # a large object, not that particular one, and `dsp_tests.cpp` declares
       # `anamorph::AnamorphEngine engine;` as an automatic in dozens of tests
       # (:119, :189, :268, :304 ...). Measured with `g++ -fstack-usage` on the exact
@@ -1250,7 +1252,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload Linux artifacts
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.stage.outcome == 'success' && steps.plugin_install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.native_x11_keys.outcome == 'success' && steps.stage.outcome == 'success' && steps.plugin_install.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Anamorph-Linux

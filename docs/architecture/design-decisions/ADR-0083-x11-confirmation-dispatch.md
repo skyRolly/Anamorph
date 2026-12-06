@@ -1,0 +1,86 @@
+# ADR-0083 - Ordered X11 Save Preset confirmation
+
+**Status:** Accepted engineering scope under owner decision HD-12 (2026-12-06 UTC). Qualified review and native acceptance remain open.
+
+## Context and problem
+
+The pinned JUCE component receives a normalized Return press and a separate
+boolean key-state notification. A live X11 keymap query cannot establish the
+ordering or origin of those notifications. The queued physical re-press
+fixture loses four genuine confirmations. A second X11 observer also sees
+events ahead of the name editor's preceding text input.
+
+## Options
+
+Keep the conservative snapshot guard, submit from a secondary observer, or
+classify confirmation events in the existing JUCE dispatch that delivers the
+editor key. The first leaves the functional failure. The second would give a
+different event queue ownership of the save transaction.
+
+## Decision
+
+Keep JUCE 9.0.6 upstream commit `654bdbc7a9db0dae90849b44abe91f339e9f0768`.
+Authorize a reproducibly applied X11-only extension for ordered Return and
+keypad Enter metadata on the existing focused-component dispatch. An
+unclassifiable native event cannot submit a preset. Preserve unrelated
+components, the existing submission transaction and the host's connection
+and repeat settings. No thread or input interception is introduced. This
+narrowly amends the earlier restriction in HD-01. HD-02 and HD-03 retain
+their fail-closed and private-test-display requirements.
+
+## Consequences
+
+Distinguish the upstream base from the patched effective dependency in
+builds and evidence. Retain the physical and synthetic repeat controls, both
+key identities, pre-dispatch text, focus and transaction checks. Remove the
+extra production Xlib connection if ordered dispatch covers its role.
+
+## Related code
+
+`src/PluginEditor.cpp`, `tests/editor_return_key_tests.h` and
+`worklogs/save-preset-return/SplitRepeat.cpp`.
+
+## Evidence + confidence
+
+The original native-peer fixtures verify the four missed physical presses
+and establish the observer ordering limitation. The approved extension still
+requires final-head review and verification in supported hosts.
+
+## Effective Linux dependency
+
+The local patch is `cmake/patches/juce-9.0.6-ordered-x11.patch`, SHA-256
+`58a72c28f96644358bccd10e852e2245f197e2bde1c8fd9f0dac3e23470549b7`.
+`cmake/PrepareJuceX11.cmake` archives the exact verified Git tree into the
+build directory, applies the patch there and records both identities.
+Reconfiguration verifies the receipt and the applied patch. The fetched
+checkout remains pristine. The existing ADR-0071 provenance rejection
+still follows dependency configuration and precedes product creation.
+The effective directory ends in `juce-src` so the existing vendor-only
+UBSan rule continues to cover the same dependency sources after preparation.
+First-party instrumentation and the sanitizer ignorelist retain their scope.
+An explicit Linux checkout at the pinned commit must be clean. The same
+build-owned patch is applied to it. Commit intentional comparison edits on
+an alternative revision to build those bytes directly. Non-Linux builds
+and explicit alternative revisions retain their original source. Linux
+comparisons without the native dispatch receipt cannot authorize keyboard
+Save from an unclassified event.
+
+The opt-in metadata is scoped to the original `KeyPress` object during
+existing peer dispatch. The state distinguishes observed native keycodes
+before JUCE normalizes the two Return keys. Held, overlapping, synthetic,
+unknown and same-millisecond release/press cases cannot confirm. A later
+separate release and press reaches the normal focused text editor and
+Save transaction. Mapping notifications refresh the symbol interpretation
+while preserving physical state indexed by keycode. A successful lookup of
+the current key and an absent counterpart permit its ordered release and
+press on a single-confirmation-key mapping. This code does not change repeat settings or submit from
+an independent observer. The redundant dialog-owned Xlib connection is gone.
+
+The [earlier review patch](https://github.com/skyRolly/Anamorph/blob/b0f44b7d24a0284c34ab646b0a4215907c95406e/cmake/patches/juce-9.0.6-ordered-x11.patch)
+had SHA-256 `499005b2736623bfeddde6efab3186feb9c606eaf01cd168735397f425525d52`.
+Its separate receipt identifies the earlier native replay.
+
+To restore the original implementation, build the prior topic revision in
+its own clean build directory using the same upstream pin. Restoring that
+revision also restores its recorded queued-event limitation. Preserve the
+patched and unpatched build receipts as separate artifacts.

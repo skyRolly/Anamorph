@@ -7051,21 +7051,36 @@ The Linux build runs a separate native X11 test in Xvfb with the existing
 State executable:
 
 ```sh
-xvfb-run -a -s "-screen 0 1600x1200x24" ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-queue-probe
 ```
 
-The test uses XTest (`libXtst.so.6`) to send real Return and keypad Enter
+The launcher owns the authenticated private Xvfb and temporary storage. The
+fixture verifies the X server socket's peer before enabling XTest
+(`libXtst.so.6`) to send real Return and keypad Enter
 events, clicks, focus changes and repeat to JUCE's native peer. It sets the
 repeat rate on its isolated Xvfb display and checks
 initial, Tab, mouse and restored focus; closed and open menus; options,
 buttons, toggles and hyperlinks; numeric and frequency entry; Save Preset
-and Escape; and another instance closing its popup. A listener verifies key
-delivery to the focused dropdown after selection or Escape. Separate checks
+and Escape; and another instance closing its popup. The held-key case verifies
+that repeat actually reaches the newly opened Save name field without creating a
+preset or dispatching a command. After a dispatched release, a later fresh press
+saves exactly once. Both keys are covered. A listener verifies key delivery to the focused
+dropdown after selection or Escape. Separate checks
 exercise Alt+Down opening the focused dropdown, Ctrl+Shift+Space activating a
 focused toggle, and unmodified Space reaching the containing window. It disables the test
 link's URL and counts the action. Effect counters track parameter writes,
 gestures, Settings state, undo, preset loads and commands. Existing component
 and lifetime tests still run in the ordinary State suite.
+
+The Linux CI step runs both commands as blocking checks. In the queued probe,
+a physical release and new press reach the server before JUCE dispatches
+either event. All four same-key and alternating combinations must save once,
+with one metadata update. The earlier physical-state snapshot guard missed
+all four confirmations. The ordered X11 dispatch now classifies the queued
+events in the focused field.
+[Native schedule, controls and review boundary](../../worklogs/save-preset-return/README.md).
+
 
 For native DAW validation, open the final AU or VST3 in a disposable project
 with two instances. In each editor mode, try both Enter keys after opening,
@@ -7073,7 +7088,9 @@ Tabbing, clicking each action category, closing About or Settings, and
 confirming or cancelling a menu. The editor should stay idle. Then try both
 Enter keys while a knob number, Multiband frequency, Preset menu,
 Oversampling menu or Save Preset name is active. Verify a single edit,
-selection or save, followed by no effect from repeats. Check Escape, Tab,
+selection or save, followed by no effect from repeats. Hold each key to select
+Save Preset in the open menu. The name field should stay open through repeat and
+save only after a fresh confirmation or mouse activation of Save. Check Escape, Tab,
 arrow navigation, Ctrl+Shift+Space on a focused button, Alt/Option+Down on a focused
 dropdown, the host's transport shortcut, and the platform screen
 reader's explicit press action. Close and reopen while an editor or menu is
@@ -7285,7 +7302,7 @@ rather than deleted, because a gap that was real and is now covered is worth bei
   hand does not leave a plug-in behind in your real `~/Library`. One thing this deliberately did
   **not** do, so the remaining scope is not overstated:
   - It uses **pluginval**, not Apple's `auval` (`auval -v aufx Anmr RTec`, matching the
-    `PLUGIN_CODE` / `PLUGIN_MANUFACTURER_CODE` in `CMakeLists.txt:425-426`). pluginval hosts the AU
+    `PLUGIN_CODE` / `PLUGIN_MANUFACTURER_CODE` in `CMakeLists.txt:436-437`). pluginval hosts the AU
     through JUCE's `AudioUnitPluginFormat`, which is the same resolution path a JUCE-hosted DAW
     takes and the same test set the other two platforms are held to; `auval` is Apple's own
     conformance tool and tests things pluginval does not. Adding it is a further step, not a
