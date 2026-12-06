@@ -324,8 +324,6 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
     # ADR-0083: pinned and effective JUCE source configuration.
-    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293",
-     "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
     ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:246",
      "src/PluginEditor.cpp:246-247"): "bRect",
     ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:247",
@@ -346,8 +344,8 @@ DELIBERATE_REAIMS = {
     ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2513-2537", "src/PluginEditor.cpp:2455-2481"): "showSavePreset (bool show)",
     ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2530-2554", "src/PluginEditor.cpp:2455-2481"): "showSavePreset (bool show)",
     # The earlier OpenGL citation described popup code.
-    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293", "src/PluginEditor.cpp:313-327"): "openGLContext.attachTo",
-    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:284-298", "src/PluginEditor.cpp:313-327"): "openGLContext.attachTo",
+    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
+    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:284-298", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
     # Follow the level meter's publication path after the RMS recovery edit.
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:150-241", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:157-270", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
