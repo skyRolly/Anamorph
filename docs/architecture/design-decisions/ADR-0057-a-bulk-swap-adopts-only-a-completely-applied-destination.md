@@ -60,7 +60,7 @@ live through the ~6 ms fade-out. Every block, `processBlock` reads the parameter
 (`e49a90e:src/dsp/AnamorphEngine.cpp:743`). On every block of the fade-out the engine records that snapshot
 (`pendingP = np`, `e49a90e:src/dsp/AnamorphEngine.cpp:826`). At the bottom it adopts the last one
 (`p = pendingP`, `e49a90e:src/dsp/AnamorphEngine.cpp:1317`) and judges the destination's A/B Level-Match record
-against it (`e49a90e:src/dsp/AnamorphEngine.cpp:1407`). A host reset adopts it too
+against it (`e49a90e:src/dsp/AnamorphEngine.cpp:1408`). A host reset adopts it too
 (`e49a90e:src/dsp/AnamorphEngine.cpp:240`), and the prime of `prepareToPlay` adopts its own snapshot wholesale
 (`e49a90e:src/dsp/AnamorphEngine.h:123`).
 

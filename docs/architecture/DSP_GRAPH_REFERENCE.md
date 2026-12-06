@@ -4,7 +4,7 @@ Node dependency topology of the serial DSP chain. Purpose: prevent unsafe reorde
 node may only be moved if **Can Reorder? = Yes** and the move preserves every invariant in
 `SIGNAL_FLOW.md`. Any "No" reorder requires an ADR + Architecture Review.
 
-Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1420-2499 (`process`).
+Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1421-2508 (`process`).
 
 The selected LRV2-G50 Chorus remains in the same engine node and oversampling
 region, with its internal centered wet operation. [ADR-0079](design-decisions/ADR-0079-reference-inspired-chorus-research.md)

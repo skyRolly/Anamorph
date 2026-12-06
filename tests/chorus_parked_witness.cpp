@@ -83,6 +83,13 @@ static bool render (anamorph::ChorusEngine& engine, std::FILE* file, int samples
         {
             left[0] = std::numeric_limits<float>::quiet_NaN();
             right[0] = std::numeric_limits<float>::infinity();
+
+#ifdef ANAMORPH_WITNESS_CONDITIONED_INGRESS
+            // In production the engine rejects these malformed raw inputs
+            // before they reach the delay. The unchecked historic leaf trace
+            // still runs separately with both original implementations.
+            left[0] = right[0] = 0.0f;
+#endif
         }
         engine.processBlock (left.data(), right.data(), count);
         if (std::fwrite (left.data(), sizeof (float), (std::size_t) count, file) != (std::size_t) count

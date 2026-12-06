@@ -181,7 +181,9 @@ state. Finite-operand interpolation overflow remains separate under HD-16.
 Measure alignment and history independently before shipping the correction.
 Qualified final-head review and native host PDC verification remain open.
 
-### Channel-isolated candidate
+### Channel-isolated candidate at the previous review
+
+Source checkpoint `485b80ceaae00a126d54b5d835f11ec1530e75e8`.
 
 Each selected factor owns two mono instances of the pinned JUCE IIR
 oversampler with the original maximum quality and integer-latency options.
@@ -224,3 +226,50 @@ shared-reset deficit in the original stereo owner at a fixed block size.
 The full DSP suite includes Test 65, the invalid-Dry re-prepare controls
 and the new exact-endpoint and selective-history checks. Actual named-host
 PDC, performance and native acceptance are separate.
+
+## Owner decisions HD-21 through HD-23 - 2026-12-06 UTC
+
+[ADR-0074](ADR-0074-h4-dry-state-reentry.md) owns recursive aligned-Dry
+recovery, including the first lost sample and the repaired-block re-entry
+reference. This endpoint candidate depends on that owner. A disposable
+combination can verify the dependency before it is integrated.
+
+Validate retained Chorus state where the algorithm stores or consumes it.
+Record an invalid interval even if a parked Amount or the Mix endpoint
+keeps the selected output finite. Substitute only the proven invalid
+samples. Preserve the peer history and modulation trajectories.
+
+Record conditioned-input silence separately from measurement validity.
+On the first audible block with Match already enabled, a contained Wet
+fault can reject the interval while a trustworthy finite retained result
+still lands the applied gain. If that result is unavailable, the landing
+is abandoned at the boundary and normal gain smoothing resumes on valid
+measurement. Gain-only engage keeps its separate existing rule.
+
+### Retained-state candidate evidence
+
+The Chorus delay writers contain invalid values before storage. The
+interpolators check only the taps they read and replace invalid slots
+before using them in the interpolation. Conventional Chorus also
+checks its retained reconstruction history and contains an unrepresentable
+cubic result before it enters that history. A contained fault reaches
+Measure through the same nonlinear invocation at base and working rates.
+The parked output still selects its original input. Dimensional checks
+its taps on consumption because its parked path performs no tap reads.
+
+The retained-state tests inject a bad slot separately in each lane and
+check both voices at base rate and with an engaged 4x wrapper. They verify
+the slot is preserved until its first read, the replacement is finite,
+the peer delay remains byte-identical, and the affected observation is
+rejected while Mix zero selects exact Dry. The full Wet width regression
+rejects finite silent Wet. The already-enabled Match edge is tested with
+and without a confirmed retained result, independently of gain-only
+engage. These are controlled faults and do not establish ordinary host
+input reachability or native host acceptance.
+
+The parked verifier retains the full historical malformed-input leaf
+trace and runs the same complete comparison against the current candidate
+at the engine's conditioned ingress, including the six mutations and
+work-equivalence control. The separate retained-state tests exercise the
+intentional exceptional recovery rather than expecting its historical
+invalid values to recur.

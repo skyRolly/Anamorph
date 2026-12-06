@@ -14,6 +14,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 'df4bcb869ae0e920fdd64f1628eb794e7634b74a'
+PRE_RECOVERY = 'bd12eaad0d42240395f7fce86c705ee8e7d691fc'
 
 
 def replace_once(text, before, after, label):
@@ -25,18 +26,22 @@ def replace_once(text, before, after, label):
 def instrument(text):
     text = replace_once(text, 'namespace anamorph\n{',
         'namespace anamorph\n{\nextern int chorusWitnessCubicReads;\nextern int chorusWitnessTickCalls;', 'namespace')
-    text = replace_once(text, 'int ahead, double delaySamps) const noexcept\n{',
-        'int ahead, double delaySamps) const noexcept\n{\n    ++chorusWitnessCubicReads;', 'cubic counter')
+    signature = 'int ahead, double delaySamps'
+    if 'double delaySamps, bool& fault) const noexcept' in text:
+        signature += ', bool& fault'
+    signature += ') const noexcept\n{'
+    text = replace_once(text, signature, signature + '\n    ++chorusWitnessCubicReads;', 'cubic counter')
     return replace_once(text,
         'const auto tick = [this, extent, phaseStep, safeRate] (ChorusControl& ctl) noexcept\n    {',
         'const auto tick = [this, extent, phaseStep, safeRate] (ChorusControl& ctl) noexcept\n    {\n        ++chorusWitnessTickCalls;',
         'tick counter')
 
 
-def compile_one(source, header_dir, witness, output):
+def compile_one(source, header_dir, witness, output, *, conditioned_ingress=False):
     compiler = shlex.split(os.environ.get('CXX', 'c++'))
-    subprocess.run(compiler + ['-std=c++17', '-O2', '-ffp-contract=off', '-I', str(header_dir),
-                               str(witness), str(source), '-o', str(output)], check=True)
+    flags = ['-DANAMORPH_WITNESS_CONDITIONED_INGRESS'] if conditioned_ingress else []
+    subprocess.run(compiler + ['-std=c++17', '-O2', '-ffp-contract=off', '-I', str(header_dir)]
+                   + flags + [str(witness), str(source), '-o', str(output)], check=True)
 
 
 def digest(path):
@@ -76,8 +81,8 @@ def main():
             'if (! parked) { chorusWetL[(size_t) chorusWetIndex] = nowL; chorusWetR[(size_t) chorusWetIndex] = nowR; }',
             'wet history'),
         'cold delay history': lambda s: replace_once(s,
-            'bufL[(size_t) writeL] = left[n];\n        bufR[(size_t) writeR] = right[n];\n        const float nowL = readCubic',
-            'if (! parked) { bufL[(size_t) writeL] = left[n]; bufR[(size_t) writeR] = right[n]; }\n        const float nowL = readCubic',
+            'bufL[(size_t) writeL] = finiteHistorySample (left[n], fault);\n        bufR[(size_t) writeR] = finiteHistorySample (right[n], fault);\n        const float nowL = readCubic',
+            'if (! parked) { bufL[(size_t) writeL] = finiteHistorySample (left[n], fault); bufR[(size_t) writeR] = finiteHistorySample (right[n], fault); }\n        const float nowL = readCubic',
             'delay history'),
         'frozen shared depth': lambda s: replace_once(s,
             'currentDepth += smooth * (oldDepthTarget - currentDepth);',
@@ -94,9 +99,31 @@ def main():
         old_dir = tmp / 'approved'; old_dir.mkdir()
         (old_dir / 'ChorusEngine.h').write_text(header)
         (old_dir / 'ChorusEngine.cpp').write_text(old)
+        # Preserve the original raw-leaf trace including deliberately
+        # malformed ingress. The live comparison below uses the production
+        # ingress boundary. DSP tests exercise the intentional fault handling
+        # at the live write, read and measurement boundaries.
+        history = tmp / 'historical'; history.mkdir()
+        for name in ('ChorusEngine.cpp', 'ChorusEngine.h'):
+            (history / name).write_bytes(subprocess.check_output(
+                ['git', 'show', f'{PRE_RECOVERY}:src/dsp/{name}'], cwd=ROOT))
+        old_hist, new_hist = tmp / 'approved-historical', tmp / 'optimized-historical'
+        compile_one(old_dir / 'ChorusEngine.cpp', old_dir, witness, old_hist)
+        compile_one(history / 'ChorusEngine.cpp', history, witness, new_hist)
+        raw_reference, raw_optimized = tmp / 'approved-raw.bin', tmp / 'optimized-raw.bin'
+        trace_args = ['--fast'] if args.quick else []
+        subprocess.run([str(old_hist), str(raw_reference), *trace_args], check=True)
+        subprocess.run([str(new_hist), str(raw_optimized), *trace_args], check=True)
+        if not same_bytes(raw_reference, raw_optimized):
+            raise RuntimeError('historical parked output/state comparison failed')
+        print(f'historical output/state: {raw_reference.stat().st_size} bytes; SHA-256 {digest(raw_reference)}',
+              flush=True)
+        raw_reference.unlink()
+        raw_optimized.unlink()
+
         old_exe, new_exe = tmp / 'approved-test', tmp / 'current-test'
-        compile_one(old_dir / 'ChorusEngine.cpp', old_dir, witness, old_exe)
-        compile_one(ROOT / 'src/dsp/ChorusEngine.cpp', ROOT / 'src/dsp', witness, new_exe)
+        compile_one(old_dir / 'ChorusEngine.cpp', old_dir, witness, old_exe, conditioned_ingress=True)
+        compile_one(ROOT / 'src/dsp/ChorusEngine.cpp', ROOT / 'src/dsp', witness, new_exe, conditioned_ingress=True)
         old_fast, new_fast = tmp / 'approved-fast.bin', tmp / 'current-fast.bin'
         subprocess.run([str(old_exe), str(old_fast), '--fast'], check=True)
         subprocess.run([str(new_exe), str(new_fast), '--fast'], check=True)
@@ -106,7 +133,7 @@ def main():
         for name, mutate in mutations.items():
             source = tmp / 'mutant.cpp'; source.write_text(mutate(current))
             binary = tmp / 'mutant-test'; data = tmp / 'mutant.bin'
-            compile_one(source, ROOT / 'src/dsp', witness, binary)
+            compile_one(source, ROOT / 'src/dsp', witness, binary, conditioned_ingress=True)
             result = subprocess.run([str(binary), str(data), '--fast'])
             if result.returncode != 0:
                 raise RuntimeError(f'mutation did not finish its comparison trace: {name} ({result.returncode})')

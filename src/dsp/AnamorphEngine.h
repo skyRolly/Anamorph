@@ -288,7 +288,7 @@ private:
     // number of times per BLOCK by either path, so the two carry the same drive ramp
     // at the same wall-clock instant and can be mixed. At 1 (every other caller) the
     // loop is the original one, unchanged and bit-identical.
-    void processNonlinearRegion (float* L, float* R, int n, double rate,
+    bool processNonlinearRegion (float* L, float* R, int n, double rate,
                                  bool runMod = true, int envStride = 1) noexcept;
     LaneOversampling* currentOversampler() noexcept;
 

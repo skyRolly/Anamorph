@@ -1021,7 +1021,7 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
             //     block N    : change the band count   -> duck opens, flag = false
             //     block N+1  : change the algorithm    -> pendingP retargeted
             // -- reached the silent bottom, adopted the new algorithm with
-            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1494) and skipped `haas/velvet/chorus.reset()`
+            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1495) and skipped `haas/velvet/chorus.reset()`
             // because the flag still described the FIRST change. The incoming
             // algorithm then started on the outgoing one's delay-line and LFO
             // state. Measured, 400 Hz through an 18 ms Haas line at 48 kHz:
@@ -1289,7 +1289,7 @@ static inline float driveTanh (float x) noexcept
     return juce::jlimit (-1.0f, 1.0f, x * (num / den));
 }
 
-void AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double rate,
+bool AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double rate,
                                              bool runMod, int envStride) noexcept
 {
     // Run the drive maths while Drive is engaged OR while the blend is still
@@ -1375,8 +1375,9 @@ void AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double r
     if (runMod && isModAlgorithm (p.algorithm))
     {
         chorus.setWorkingRate (rate, sr);
-        chorus.processBlock (L, R, n);
+        return chorus.processBlock (L, R, n);
     }
+    return false;
 }
 
 // Scan the exponent without branching over ordinary audio. Scrubbing to zero
@@ -1853,11 +1854,9 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     const auto driveEntry = driveSmooth;
     const auto blendEntry = driveBlendSmooth;
 
-    if (baseAudible)
-        processNonlinearRegion (L, R, n, sr, ! osBlending);
+    bool invalidWetInterval = baseAudible && processNonlinearRegion (L, R, n, sr, ! osBlending);
 
     // ---- wrapped path -------------------------------------------------------
-    bool invalidWetInterval = false;
     if (wrapAudible)
     {
         // Rewind to the same entry state the base-rate path started from. With
@@ -1879,7 +1878,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             auto* upR = osBlock[1].getChannelPointer (0);
             bool leftFilterFault = scrubWetOutput (upL, workingSamples);
             bool rightFilterFault = scrubWetOutput (upR, workingSamples);
-            processNonlinearRegion (upL, upR, workingSamples, sr * factor,
+            invalidWetInterval |= processNonlinearRegion (upL, upR, workingSamples, sr * factor,
                                     true, osBlending ? (int) factor : 1);
             const bool leftRegionFault = scrubWetOutput (upL, workingSamples);
             const bool rightRegionFault = scrubWetOutput (upR, workingSamples);
@@ -1888,9 +1887,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             rightFilterFault |= scrubWetOutput (wR, n);
             if (leftFilterFault) [[unlikely]] os->resetLane (0);
             if (rightFilterFault) [[unlikely]] os->resetLane (1);
-            if ((leftRegionFault || rightRegionFault) && isModAlgorithm (p.algorithm)) [[unlikely]]
-                chorus.repairInvalidWetState();
-            invalidWetInterval = leftFilterFault || rightFilterFault || leftRegionFault || rightRegionFault;
+            invalidWetInterval |= leftFilterFault || rightFilterFault || leftRegionFault || rightRegionFault;
         }
     }
 
@@ -2060,7 +2057,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             case Algorithm::Haas: haas.repairInvalidWetState(); break;
             case Algorithm::Velvet: velvet.repairInvalidWetState(); break;
             case Algorithm::Chorus:
-            case Algorithm::Dimensional: chorus.repairInvalidWetState(); break;
+            case Algorithm::Dimensional: break; // delay and FIR history are checked in Chorus
         }
         invalidWetInterval = true;
         if (fullWetIdle)
@@ -2269,8 +2266,20 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         if (std::isfinite (inSq))
         {
             const bool inSilentNow = inSq < 1.0e-6 * (double) juce::jmax (1, n); // ~ -60 dBFS mean-square
-            if (measureValid && prevInputSilent && ! inSilentNow && p.autoGainMatch)
-                matchGainSmooth.setCurrentAndTargetValue (matchTarget);
+            if (prevInputSilent && ! inSilentNow && p.autoGainMatch)
+            {
+                if (measureValid)
+                    matchGainSmooth.setCurrentAndTargetValue (matchTarget);
+                else if (! invalidDryReference && loudness.isResultMeasured() && std::isfinite (publishedMatch)
+                         && ! hasNonFiniteWet (L, n) && ! hasNonFiniteWet (R, n))
+                {
+                    const float retainedGain = juce::Decibels::decibelsToGain (publishedMatch);
+                    if (std::isfinite (retainedGain) && retainedGain > 0.0f)
+                        matchGainSmooth.setCurrentAndTargetValue (retainedGain);
+                }
+                // If neither result is trustworthy, abandon this landing. The
+                // next valid measurement steers the existing smoother.
+            }
             prevInputSilent = inSilentNow;
         }
     }

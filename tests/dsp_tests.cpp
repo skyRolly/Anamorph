@@ -15027,6 +15027,7 @@ int main (int argc, char* argv[])
     n2_endpoint_tests::test();
     n2_mix_endpoint_tests::test();
     n2_mix_endpoint_tests::selectDryAndRecoverWet();
+    n2_mix_endpoint_tests::retainedChorusAndMatch();
     n2_drive_endpoint_tests::test();
     testBypassExactEndpoints();
     testBypassFiniteEndpointOverflow();

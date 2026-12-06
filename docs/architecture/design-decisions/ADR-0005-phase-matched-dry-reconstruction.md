@@ -80,11 +80,11 @@ control; it fails against the pre-correction engine on 20 of its 22 checks.
 - Cost: a second crossover bank running in lockstep.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:168-182` (dry bank), `:104-123` (lockstep glide)
-- `src/dsp/AnamorphEngine.cpp:1930-2049` (A(dry) production), `:726-759` (smoothstep Mix)
+- `src/dsp/MultibandWidth.cpp:261-286` (Dry reconstruction), `src/dsp/MultibandWidth.cpp:375-382, 390-395` (fading and settled calls)
+- `src/dsp/AnamorphEngine.cpp:1927-2046` (A(dry) production), `:726-759` (smoothstep Mix)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:168-182; src/dsp/AnamorphEngine.cpp:1930-2049
+- Source: src/dsp/MultibandWidth.cpp:261-286 and src/dsp/AnamorphEngine.cpp:1927-2046
 - Tests: testMultibandMonoCompat, testMultibandUnityMatch, testMultibandEnableDrySourceNoStep
 - History [Partially Verified]: CHANGELOG.md [0.7.5]-[0.7.0] (0.7.2)
 

@@ -1847,7 +1847,7 @@ Correlation 3.4 % vs 3.8 %. Two independent harnesses two rounds apart agreeing 
 
 **Two prices quoted for the first time, both maintainer decisions and neither reopened here.** A
 host-bypassed instance costs **101 % of an active one** (85.1M vs 84.0M Ir/s) because the Issue-2
-contract at `src/dsp/AnamorphEngine.cpp:1639-1645` keeps Measure + Predict running while bypassed, and
+contract at `src/dsp/AnamorphEngine.cpp:1640-1646` keeps Measure + Predict running while bypassed, and
 `loudness.process()` is handed the *processed* signal (`:1137`). And **59.3 % of the transparent idle
 floor is metering and loudness analysis**, running with Level Match off and with no editor in
 existence. W3-7 and W3-8 rejected gating those for reasons that still hold; what was missing was the
@@ -3344,7 +3344,7 @@ No other approval is claimed by this entry.
 (`src/dsp/AnamorphEngine.cpp:236-244`) — so by the time the counters were armed the switch was over,
 `switchState` was `Normal`, and the `setParameters (p)` inside the armed region hit the steady-state
 no-change gate every time. The whole structural half of a switch lives in the adopt block
-(`src/dsp/AnamorphEngine.cpp:1463-1604`: algorithm tails cleared, the three oversamplers and the
+(`src/dsp/AnamorphEngine.cpp:1464-1605`: algorithm tails cleared, the three oversamplers and the
 chorus reset on an oversampling-path change, the crossover cleared on a topology change) and it runs
 inside `process()`, at the silent bottom of the duck. So 3,840 armed calls proved the audio path
 allocation-free while nothing was changing, and `REALTIME_SAFETY_AUDIT.md` presented that gate as
@@ -3455,7 +3455,7 @@ the self-heal block and restating the leaf-layer `-Werror=function-effects` gate
 liveness evidence to name the mechanism the tree actually ran. At sign-off, the
 re-aim to `14422edb:src/dsp/AnamorphEngine.cpp:1269-1313` was declared in
 `DELIBERATE_REAIMS` and checked against `Defensive NaN / Inf self-heal`.
-The current live range is `src/dsp/AnamorphEngine.cpp:2372-2439`. Ordinary
+The current live range is `src/dsp/AnamorphEngine.cpp:2381-2448`. Ordinary
 citation mapping tracks its line identity against the selected base; there is
 no current declaration for this audit citation, and semantic ownership still
 requires direct source review.
@@ -16256,7 +16256,7 @@ copy, which only the owner specifies (`AI_AGENT_POLICY.md` C8). Reported for the
 - `ChorusEngine.h`, `USER_MANUAL.md` and the 0.9.0 keynote script described the voice inconsistently with one
   another. All three now describe the algorithm itself.
 - `USER_MANUAL.md` called the four voicings progressively "slower"; `ChorusEngine::setDimMode` raises the rate from
-  0.40 to 0.75 Hz across them. Corrected to "wider and deeper" (`src/dsp/ChorusEngine.cpp:88-91`).
+  0.40 to 0.75 Hz across them. Corrected to "wider and deeper" (`src/dsp/ChorusEngine.cpp:79-82`).
 - `DSP_ALGORITHMS.md` cited `.cpp:129-141` for the dual-tap branch, which sits at `.cpp:196-209`. Re-aimed.
 - The snapshot writer's header (`tests/state_tests.cpp`) says a regeneration needs an ADR, while
   PARAMETER_COMPATIBILITY_POLICY rule 2 and ADR-0002 allow a display-name change without one. Not changed.

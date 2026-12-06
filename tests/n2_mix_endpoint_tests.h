@@ -19,6 +19,15 @@ struct CurrentOversampler
     using type = anamorph::LaneOversampling* (Engine::*)() noexcept;
     friend type member(CurrentOversampler);
 };
+using Chorus = anamorph::ChorusEngine;
+struct Modulation { using type = Chorus Engine::*; friend type member (Modulation); };
+struct Matcher { using type = anamorph::LoudnessMatch Engine::*; friend type member (Matcher); };
+struct LeftDelay { using type = std::vector<float> Chorus::*; friend type member (LeftDelay); };
+struct RightDelay { using type = std::vector<float> Chorus::*; friend type member (RightDelay); };
+struct LeftCursor { using type = int Chorus::*; friend type member (LeftCursor); };
+struct RightCursor { using type = int Chorus::*; friend type member (RightCursor); };
+struct DelayMask { using type = int Chorus::*; friend type member (DelayMask); };
+struct ChorusBase { using type = double Chorus::*; friend type member (ChorusBase); };
 template<class Tag, typename Tag::type Ptr> struct Access { friend typename Tag::type member(Tag) { return Ptr; } };
 template struct Access<Mix, &Engine::mixSmooth>;
 template struct Access<Dry, &Engine::dryDelayBuffer>;
@@ -27,6 +36,14 @@ template struct Access<OS, &Engine::osRunning>;
 template struct Access<InputSilent, &Engine::prevInputSilent>;
 template struct Access<AppliedMatch, &Engine::matchGainSmooth>;
 template struct Access<CurrentOversampler, &Engine::currentOversampler>;
+template struct Access<Modulation, &Engine::chorus>;
+template struct Access<Matcher, &Engine::loudness>;
+template struct Access<LeftDelay, &Chorus::bufL>;
+template struct Access<RightDelay, &Chorus::bufR>;
+template struct Access<LeftCursor, &Chorus::writeL>;
+template struct Access<RightCursor, &Chorus::writeR>;
+template struct Access<DelayMask, &Chorus::bufMask>;
+template struct Access<ChorusBase, &Chorus::chorusBase>;
 
 static bool bits(float a,float b) { return std::memcmp(&a,&b,sizeof a)==0; }
 static uint32_t randomState=0x81c31ab5u;
@@ -408,7 +425,7 @@ static void selectDryAndRecoverWet()
     p.autoGainMatch = false;
     p.oversample = Factor::Off;
     p.driveDb = 0.f;
-    p.mix = .5f;
+    p.mix = 1.f;
     p.mbEnable = true;
     for (int bands : { 1, 3 })
     {
@@ -424,14 +441,178 @@ static void selectDryAndRecoverWet()
             }
             subject->process (audio);
         };
+        const auto restoredWet = [&] {
+            for (int lane : { 0, 1 })
+            {
+                const auto* samples = audio.getReadPointer (lane);
+                if (! std::all_of (samples, samples + block, [] (float sample) { return std::isfinite (sample); })
+                    || audio.getMagnitude (lane, 0, block) <= .02f)
+                    return false;
+            }
+            return true;
+        };
         p.mbWidthLow = std::numeric_limits<float>::quiet_NaN();
         subject->setParameters (p);
         tick();
+        check (! restoredWet(), "N2-05 premise: the malformed width suppresses the fully Wet output");
         p.mbWidthLow = 1.f;
         subject->setParameters (p);
         for (int b = 0; b < 12; ++b) tick();
-        check (audio.getMagnitude (0, 0, block) > .02f && audio.getMagnitude (1, 0, block) > .02f,
-               "N2-05: a valid direct-engine width resumes Wet after a malformed target");
+        check (restoredWet(), "N2-05: both finite Wet lanes resume after restoring the width target");
+        audio.clear();
+        check (! restoredWet(), "N2-05 control: finite silent Wet would fail the recovery oracle");
+    }
+}
+
+static void retainedChorusAndMatch()
+{
+    std::puts ("N2-05: retained Chorus history and already-enabled Match landing");
+    using Algorithm = anamorph::Algorithm;
+    using Factor = anamorph::OversampleFactor;
+    constexpr int block = 64;
+    constexpr float retainedDb = -6.f;
+    const float retainedGain = juce::Decibels::decibelsToGain (retainedDb);
+    juce::AudioBuffer<float> audio (2, block), peerAudio (2, block);
+    const auto fill = [] (juce::AudioBuffer<float>& b) {
+        for (int i = 0; i < block; ++i)
+        {
+            b.setSample (0, i, .125f * std::cos (.0625f * static_cast<float> (i)));
+            b.setSample (1, i, -.25f * std::cos (.09375f * static_cast<float> (i)));
+        }
+    };
+
+    for (auto voice : { Algorithm::Chorus, Algorithm::Dimensional })
+        for (auto factor : { Factor::Off, Factor::x4 })
+            for (int lane : { 0, 1 })
+            {
+                anamorph::EngineParameters p;
+                p.algorithm = voice;
+                p.algoAmount = 0.f;
+                p.chorusDepth = 0.f;
+                p.dimMode = 2;
+                p.oversample = factor;
+                // Keep the wrapper engaged even while modulation is parked.
+                p.driveDb = factor == Factor::Off ? 0.f : 3.f;
+                p.mix = 0.f;
+                auto subject = std::make_unique<Engine>();
+                auto peer = std::make_unique<Engine>();
+                for (auto* e : { subject.get(), peer.get() })
+                {
+                    e->primeParameters (p);
+                    e->prepare (48000., block);
+                }
+                const auto render = [&] {
+                    fill (audio);
+                    fill (peerAudio);
+                    subject->process (audio);
+                    peer->process (peerAudio);
+                };
+                for (int i = 0; i < 4; ++i) render();
+
+                auto& chorus = subject.get()->*member (Modulation {});
+                auto& peerChorus = peer.get()->*member (Modulation {});
+                const auto activeDelay = lane == 0 ? member (LeftDelay {}) : member (RightDelay {});
+                const auto otherDelay = lane == 0 ? member (RightDelay {}) : member (LeftDelay {});
+                const auto write = lane == 0 ? member (LeftCursor {}) : member (RightCursor {});
+                const auto mask = chorus.*member (DelayMask {});
+                const int scale = factor == Factor::Off ? 1 : 4;
+                const bool conventional = voice == Algorithm::Chorus;
+                const int offset = conventional ? static_cast<int> (chorus.*member (ChorusBase {})) - (block + 8) * scale
+                                                : (576 - block - 8) * scale;
+                const auto slot = static_cast<size_t> (((chorus.*write) - offset) & mask);
+                (chorus.*activeDelay)[slot] = std::numeric_limits<float>::infinity();
+                render();
+                check ((subject.get()->*member (OS {})) == (factor != Factor::Off),
+                       "N2-05 premise: the intended base or oversampled path is active");
+                check (! std::isfinite ((chorus.*activeDelay)[slot]),
+                       "N2-05: unconsumed delay storage is not scanned on an ordinary block");
+                if (! conventional)
+                {
+                    p.algoAmount = .7f;
+                    subject->setParameters (p);
+                    peer->setParameters (p);
+                }
+                auto& match = subject.get()->*member (Matcher {});
+                bool repaired = false, rejected = false, exactDry = true;
+                for (int blockIndex = 0; blockIndex < 5; ++blockIndex)
+                {
+                    match.setDisplayedGainDb (retainedDb, true);
+                    render();
+                    for (int channel : { 0, 1 })
+                        exactDry &= std::memcmp (audio.getReadPointer (channel), peerAudio.getReadPointer (channel),
+                                                 block * sizeof (float)) == 0;
+                    if (std::isfinite ((chorus.*activeDelay)[slot]))
+                    {
+                        repaired = true;
+                        rejected = bits (match.getMatchGainDb(), retainedDb);
+                        break;
+                    }
+                }
+                std::printf ("  voice=%d factor=%d lane=%d repaired=%d measurement-held=%d\n",
+                             static_cast<int> (voice), scale, lane, int (repaired), int (rejected));
+                check (repaired && bits ((chorus.*activeDelay)[slot], 0.f),
+                       "N2-05: the consumed bad delay slot receives its finite replacement");
+                check (exactDry && rejected, "N2-05: the hidden Wet fault rejects Measure while Mix zero selects exact Dry");
+                check (std::memcmp ((chorus.*otherDelay).data(), (peerChorus.*otherDelay).data(),
+                                    (chorus.*otherDelay).size() * sizeof (float)) == 0,
+                       "N2-05: the healthy modulation delay retains its complete history");
+                p.algoAmount = .7f;
+                p.mix = .8f;
+                subject->setParameters (p);
+                peer->setParameters (p);
+                bool finite = true;
+                for (int i = 0; i < 24; ++i)
+                {
+                    render();
+                    for (int channel : { 0, 1 })
+                    {
+                        const auto* samples = audio.getReadPointer (channel);
+                        finite &= std::all_of (samples, samples + block, [] (float x) { return std::isfinite (x); });
+                    }
+                }
+                check (finite, "N2-05: Amount and Mix can re-engage after retained-state recovery");
+            }
+
+    for (bool trustworthy : { true, false })
+    {
+        anamorph::EngineParameters p;
+        p.algorithm = Algorithm::Chorus;
+        p.chorusDepth = 0.f;
+        p.algoAmount = 0.f;
+        p.mix = 0.f;
+        p.autoGainMatch = true;
+        auto engine = std::make_unique<Engine>();
+        engine->primeParameters (p);
+        engine->prepare (48000., block);
+        auto& match = engine.get()->*member (Matcher {});
+        auto& gain = engine.get()->*member (AppliedMatch {});
+        auto& chorus = engine.get()->*member (Modulation {});
+        for (int repeat = 0; repeat < 2; ++repeat)
+        {
+            audio.clear();
+            engine->process (audio);
+            gain.setCurrentAndTargetValue (1.f);
+            match.setDisplayedGainDb (retainedDb, trustworthy);
+            check ((engine.get()->*member (InputSilent {})) && match.isResultMeasured() == trustworthy,
+                   "N2-05 premise: already-enabled Match observed silence and the retained-result provenance is known");
+            const int slot = ((chorus.*member (LeftCursor {})) - static_cast<int> (chorus.*member (ChorusBase {})))
+                & (chorus.*member (DelayMask {}));
+            (chorus.*member (LeftDelay {}))[static_cast<size_t> (slot)] = std::numeric_limits<float>::infinity();
+            fill (audio);
+            engine->process (audio);
+            const float expectedGain = trustworthy ? retainedGain : 1.f;
+            check (bits (match.getMatchGainDb(), retainedDb) && ! (engine.get()->*member (InputSilent {})),
+                   "N2-05: the first audible input is observed even when Wet invalidates measurement");
+            check (bits (gain.getCurrentValue(), expectedGain) && bits (audio.getSample (0, 0), .125f * expectedGain),
+                   "N2-05: Match lands only on a verified retained result at the audible edge");
+            fill (audio);
+            engine->process (audio);
+            check (! (engine.get()->*member (InputSilent {}))
+                    && (trustworthy || ! bits (gain.getCurrentValue(), retainedGain)),
+                   "N2-05: continuous audio does not replay a skipped landing");
+            if (repeat == 0)
+                engine->prepare (48000., block);
+        }
     }
 }
 

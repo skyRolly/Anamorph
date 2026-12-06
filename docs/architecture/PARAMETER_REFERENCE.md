@@ -41,7 +41,7 @@ Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1049-1127, :614-617.
 | `dimMode` (Dimensional Style) | Dimensional voicing: Subtle/Classic/Wide/Lush → engine modes 1..4. Read only by the Dimensional algorithm, so a move made under any other algorithm is adopted without a transition duck (ADR-0004, Correction of 2026-09-21). |
 | `width` | Global MS width: 0 = mono, 1.0 = identity, 2 = wide. |
 
-Evidence [Verified]: src/dsp/AnamorphEngine.cpp:948-1045, :442-469, :648-653; src/PluginParameters.cpp:309.
+Evidence [Verified]: src/dsp/AnamorphEngine.cpp:948-1056, :442-469, :648-653; src/PluginParameters.cpp:309.
 
 ## Multiband (Advanced)
 
@@ -82,7 +82,7 @@ parameter text conversion); src/gui/SpectrumImager.cpp (`commitFreqEditor`, `pai
 | `outputBalance` | Whole-plugin output balance (signed %). |
 | `autoGainMatch` (Level Match) | Real-time BS.1770 loudness match for fair A/B. "Apply" locks the measured gain into Output Gain. |
 
-Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1621-1699; src/PluginProcessor.cpp:507-573 (`applyAutoGain`).
+Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1622-1700; src/PluginProcessor.cpp:507-573 (`applyAutoGain`).
 
 ## Bypass / view
 
