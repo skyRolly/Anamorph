@@ -76,7 +76,27 @@ On the private display, injecting an incorrect PID into the second
 socket query rejected both probes before key injection. The result is a
 fault-injection control. The server and its authentication were unchanged.
 
-## Decision boundary
+## Ordered-dispatch candidate
+
+[ADR-0083](../../docs/architecture/design-decisions/ADR-0083-x11-confirmation-dispatch.md)
+records HD-12, the exact upstream and patch identities, and the build and
+rollback procedures. The snapshot and observer experiments below are
+historical controls. The candidate classifies ordered native events on
+the existing focused-component dispatch and has no separate production
+Xlib connection for Save Preset.
+
+The private launcher owns both XDG config and data roots as well as the
+Xvfb connection. The native executable also binds its own temporary preset
+root explicitly. The stale-repeat replay queues an unrelated F6 release,
+an authenticated server auto-repeat and the physical opening-key release
+before JUCE dispatch. Use `--stale-repeat`, `--observe-order` or
+`--alternate-confirm` with either key. The positive order modes require
+one metadata update and the exact filename after the queued Space and
+letter edit. The split replay and synthetic unknown-provenance control
+require no write. Mouse Save remains available.
+
+
+## Historical snapshot and observer decision boundary
 
 Owner decisions on 2026-12-06 UTC authorize a component-scoped ordered
 confirmation source (HD-01), explicit handling of indeterminate physical
@@ -129,7 +149,7 @@ production correction remains blocked on a supported dispatch identity.
 The four genuine queued probes remain failing controls, and the guard
 continues to prevent speculative saves.
 
-The standalone replay's `--unknown-state` option expects an unavailable
+The historical `--unknown-state` replay expected an unavailable
 production key-state result. For the failure-injection executable, change
 only the query's first status check to return the unavailable branch in a
 diagnostic copy of the editor (leave the probe's real server query intact).

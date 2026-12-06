@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Ordered X11 Save confirmation - 2026-12-06 UTC
+
+ADR-0083 records the bounded native dispatch extension and dependency
+receipt. The native key test separates the intended Save action from
+unrelated actions and keeps both queued release and re-press controls.
+The worklog retains the original failing history and the private replays.
+
+
 ## Held Return at the Save Preset handoff - 2026-12-05 UTC
 
 The native X11 Return fixture uses real auto-repeat to open Save Preset with
@@ -1625,7 +1633,7 @@ after. The fix is one shared `anchor_still_right()` used by both paths, so the t
 again; the duplication was the defect, not a symptom of it.
 
 **Proven not to have widened anything.** With the count mismatch AND a seeded drift on a
-*neighbouring* line of the same file (`CMakeLists.txt:428`, cited alongside `:14` in `TRADEMARKS.md`),
+*neighbouring* line of the same file (`CMakeLists.txt:439`, cited alongside `:14` in `TRADEMARKS.md`),
 the run still fails on that path — so the exemption still covers one declared line and nothing else.
 Self-test 131 → 135 cases: three behavioural cases driving `anchor_still_right` directly on synthetic
 sources (excused when the anchor did not move; a neighbouring line still compared; a MOVED anchor not
@@ -2899,7 +2907,7 @@ half that survives the next shift.
 **Unlike the `KNOWN_ISSUES.md` five, this one is caught by the gate, which is why it is declared.**
 `PRIVACY.md` still has exactly one `src/PluginEditor.cpp` citation, so the pair IS compared, the
 re-aim reads as drift, and `--fix` **reverted the correction on the first run** — measured, not
-predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2378"): "createDirectory"` is therefore added to
+predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2372"): "createDirectory"` is therefore added to
 `DELIBERATE_REAIMS`. It is not an inert exemption: `verify_reaim_targets` resolves the anchor against
 the live file every run, and mutating the substring to a value the code does not contain makes the
 run fail with `::error::` and exit 2 — checked by doing it, then reverting. A declaration turns the
@@ -2976,7 +2984,7 @@ two that do not are `titleButton` and `aboutLink`, and neither can produce the r
     `false`. So the control has no hover visual at all, registered or not; the argument the review
     traces never reaches a pixel.
   * **`aboutLink` has a live fallback but cannot be occluded by a menu.** It is the *only* child of
-    `aboutBackdrop` (`src/PluginEditor.cpp:705`), so it is on screen only while the About overlay
+    `aboutBackdrop` (`src/PluginEditor.cpp:699`), so it is on screen only while the About overlay
     is. The editor's only menu-openers are `presetName.onClick` (`:350`) and the combo drop-downs —
     all of them outside that overlay and covered by it while it is up, with `Backdrop::mouseDown`
     eating the click. No pop-up menu can be open while `aboutLink` is visible.
@@ -3266,7 +3274,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3910` and `.github/workflows/build.yml:3995`, this round being
+`.github/workflows/build.yml:3912` and `.github/workflows/build.yml:3997`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -3318,7 +3326,7 @@ subject, and the second is a stale COUNT rather than the placement claim.
 
 **The CI-target report was investigated and required no change.** It read the visible diff as adding
 only three `option()` declarations and asked whether `AnamorphFuzzState`, `AnamorphBench` and
-`AnamorphDspDump` resolve to anything. They do: `CMakeLists.txt:631-652`, `:560-577` and `:597-623`
+`AnamorphDspDump` resolve to anything. They do: `CMakeLists.txt:642-663`, `:560-577` and `:597-623`
 define them, the last including the target-scoped `-fsanitize=fuzzer` the workflow comment relies
 on. Verified by building rather than by reading — all three configure and compile from the same
 option and compiler flags CI passes (JUCE supplied from the already-fetched checkout rather than
@@ -3637,7 +3645,7 @@ way and deliberately left — `CODE_STYLE.md:10` and `TESTING_POLICY.md:9` cite 
 be exhaustive.
 
 **The continuation gap is left open deliberately.** Bringing these under the gate means the
-comma-list spelling (`CMakeLists.txt:499-500, 549-553, 594-598`), which the tool does accept — but
+comma-list spelling (`CMakeLists.txt:510-511, 560-564, 605-609`), which the tool does accept — but
 each continuation here carries its own annotation naming *which* line it is (`:162`
 (`-Wl,-dead_strip`, Apple), `:108` (`/OPT:REF`, MSVC)), and the comma-list form has nowhere to put
 them. Widening the recogniser to follow continuations is a change to the gate's scope rather than to
@@ -4393,7 +4401,7 @@ happened. Another sits two lines from a sibling reference in the *same* historic
 already been protected, so a `--fix` would have rewritten half a paired record and frozen the other
 half. The discriminator that survives: **is the number the subject of the sentence, or a pointer to a
 thing?** Exactly one `CMakeLists.txt` citation in this document is the latter — "*it is*
-`CMakeLists.txt:556-565`", present tense, where re-anchoring preserves truth — and it is deliberately
+`CMakeLists.txt:567-576`", present tense, where re-anchoring preserves truth — and it is deliberately
 left live so the gate still demonstrably checks real evidence here.
 
 Verified by mutation rather than by reading: a line inserted into `CMakeLists.txt` above all of them,
@@ -4418,7 +4426,7 @@ Review found two anchors the previous round missed, both below its insertion poi
 to the new gate for the same reason: they are spelled as **bare continuations**
 (`` `path/to/file:188-199` … `:292-301` ``), which the parser only recognises in the
 `path:a,b,c` form. `ADR-0001`'s "tests link the core" pointed at `juce::juce_opengl` inside the
-*plugin*'s link block; it is `CMakeLists.txt:556-565`. `BUILD.md`'s compile-definition list cited
+*plugin*'s link block; it is `CMakeLists.txt:567-576`. `BUILD.md`'s compile-definition list cited
 `:277-284` while listing `ANAMORPH_BUILD_NUMBER` — a definition that range no longer contains, since
 scoping moved it to `:274-275`; widened to `:274-284`, deliberately as **one** anchor, because a
 citation whose anchor *count* changes lands in the "review by hand" branch no declaration can excuse.
@@ -5600,8 +5608,8 @@ spells out the conversion the compiler was already performing:
 
 | Site | Before | After |
 |---|---|---|
-| `src/PluginEditor.cpp:251` | `roundToInt (inner.getWidth() * 0.40f)` | `roundToInt ((float) inner.getWidth() * 0.40f)` |
-| `src/PluginEditor.cpp:252` | `roundToInt (getWidth() * 0.40f)` | `roundToInt ((float) getWidth() * 0.40f)` |
+| `src/PluginEditor.cpp:245` | `roundToInt (inner.getWidth() * 0.40f)` | `roundToInt ((float) inner.getWidth() * 0.40f)` |
+| `src/PluginEditor.cpp:246-247` | `roundToInt (getWidth() * 0.40f)` | `roundToInt ((float) getWidth() * 0.40f)` |
 | `src/gui/LookAndFeel.cpp:483` | `x0 + k * (barW + gap)` | `x0 + (float) k * (barW + gap)` |
 | `src/dsp/VelvetNoise.cpp:30` | `std::round (m * cell + …)` | `std::round ((float) m * cell + …)` |
 
@@ -5683,7 +5691,7 @@ macOS job, not assumed. Linux and Windows were unaffected and green in the same 
 the two runs, normalised, gives 15 → 19 distinct sites and 108 → 126 instances: nothing
 disappeared, no category changed, and the whole delta is
 **`-Wimplicit-int-float-conversion` at four pre-existing sites** —
-`src/PluginEditor.cpp:251, 252` (`getWidth() * 0.40f`), `src/gui/LookAndFeel.cpp:483`
+`src/PluginEditor.cpp:245, 246` (`getWidth() * 0.40f`), `src/gui/LookAndFeel.cpp:483`
 (`k * (barW + gap)`) and `src/dsp/VelvetNoise.cpp:30` (`m * cell`), each an `int` widened inside a
 float expression. **Recorded, not fixed here** — the source was unchanged by this change, so these
 were new diagnostics on old code, and Level 1 is not part of the `TESTING_POLICY` hard release
@@ -7959,7 +7967,7 @@ is_declared_reaim(D, C, B)  -> True    # and the reverse
 
 **And the second gate did not catch it.** `verify_reaim_targets` resolves the declared anchor and
 requires its token, which usually turns the stale case red — but on `docs/REPOSITORY_MAP.md`'s
-`CMakeLists.txt:115-385`, a 270-line span, the token stays inside the span through almost any edit.
+`CMakeLists.txt:126-396`, a 270-line span, the token stays inside the span through almost any edit.
 So `114-384 → 120-390` was excused **and** the aim-check passed: real drift suppressed with no output
 at all. That is the case that makes this a defect rather than a message-quality problem.
 
@@ -10008,7 +10016,7 @@ which is the blind spot `check-citations.py`'s own header describes: the base-te
 an anchor that was wrong at the base. (2) `src/InternalState.h:123` cited
 `return stored; // already a real boolean`, inside `repairedValue`, while the sentence it supports
 says "the pre-0.8.4 legacy APVTS id `uiScale` its migration reads" — so the line it means is the
-migration's own write. Re-aimed onto `uiScaleLabel` (`src/PluginEditor.cpp:728`) and onto the
+migration's own write. Re-aimed onto `uiScaleLabel` (`src/PluginEditor.cpp:722`) and onto the
 legacy write (`src/InternalState.h:302`), which makes the UI Scale bullet the same shape as the
 new one beside it. No `DELIBERATE_REAIMS` declaration was needed: the gate accepts both against
 `origin/main` and against the round-18 head, because restructuring the footnote changed the
@@ -10163,7 +10171,7 @@ round. `check-docs` 120 files clean, `check-citations` 415 anchors clean against
 the round-1 head, `preflight.sh` exit 0 (state 2439 / 0, DSP 396 / 0).
 
 **Drift found while auditing, corrected here:** `RELEASE_PROCESS.md`'s Versioning section cited
-`CMakeLists.txt:307-332` for the versioning comment and `ANAMORPH_BUILD_NUMBER`; those lines are the
+`CMakeLists.txt:318-343` for the versioning comment and `ANAMORPH_BUILD_NUMBER`; those lines are the
 LTO linker options. The real anchors are `:467-469` and `:492`, `:495`. The citation gate could not
 see it — `origin/main` carries the same stale text, so there was nothing to drift from.
 
@@ -11406,7 +11414,7 @@ allocator/deallocator pair closed. Tests are not edited for a dashboard.
 **One CI control was widened, because its exclusion rested on a false premise.** The Windows-parity
 stack guard (`.github/workflows/build.yml`) ran the state suite alone, justified by "the DSP suite
 holds no processors". True of `AnamorphAudioProcessor` — `AnamorphTests` compiles
-`tests/dsp_tests.cpp` alone (CMakeLists.txt:545-547) — and the wrong test: `dsp_tests.cpp` declares
+`tests/dsp_tests.cpp` alone (CMakeLists.txt:556-558) — and the wrong test: `dsp_tests.cpp` declares
 `anamorph::AnamorphEngine engine;` as an automatic in dozens of tests (:119, :189, :268, :304 …), at
 28% of the reserve. The step now runs both binaries; both were verified green under
 `ulimit -s 1024` first, so this arms a tripwire rather than introducing a failure.
@@ -14349,7 +14357,7 @@ fails three pre-existing legs (86 Z2, Z5, Z6).
 
 **And the round's own push went red, which is recorded rather than quietly amended away.** The new
 callback's lambda parameter was named `p`, which shadows the editor constructor's own
-`AnamorphAudioProcessor& p` (`src/PluginEditor.cpp:263`) -- caught by BOTH pinned gates, clang-22 as
+`AnamorphAudioProcessor& p` (`src/PluginEditor.cpp:257`) -- caught by BOTH pinned gates, clang-22 as
 `-Wshadow-uncaptured-local` and gcc-16 as plain `-Wshadow`, and by neither of the two neighbouring
 lambdas, which avoid it by naming their parameters `wheelParam` and `owned`. Renamed to `refused`.
 

@@ -235,7 +235,7 @@ env:
 # compilation (75%) and 468 CPU-seconds of LTO link (25%), and the compilation
 # is almost all JUCE: 9k lines of first-party source against a framework that
 # every one of the three JUCE-linking targets compiles separately. JUCE is
-# pin-locked to an immutable commit (CMakeLists.txt:83-89, ADR-0022/0026), so
+# pin-locked to an immutable commit (CMakeLists.txt:89-101, ADR-0022/0026), so
 # that 75% is byte-identical from run to run and recompiling it every push is
 # the single largest piece of avoidable work in this pipeline.
 #
@@ -957,7 +957,9 @@ jobs:
         run: xvfb-run -a ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --gui-restore-lifetime-probe popup-live
 
       - name: Return and keypad Enter through native X11
-        run: python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+        run: |
+          python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+          python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-queue-probe
 
       # WINDOWS-PARITY STACK GUARD (D-2 round 13). Linux and macOS give the main
       # thread 8 MB; Windows gives a console EXE 1 MB. `AnamorphAudioProcessor` is
@@ -976,7 +978,7 @@ jobs:
       # premise that "the DSP suite holds no processors". That is true only of
       # `AnamorphAudioProcessor` -- which `AnamorphTests` genuinely cannot construct,
       # since it compiles `tests/dsp_tests.cpp` alone and never the plugin sources
-      # (CMakeLists.txt:545-547) -- and it is the wrong test. What overflows a frame is
+      # (CMakeLists.txt:556-558) -- and it is the wrong test. What overflows a frame is
       # a large object, not that particular one, and `dsp_tests.cpp` declares
       # `anamorph::AnamorphEngine engine;` as an automatic in dozens of tests
       # (:119, :189, :268, :304 ...). Measured with `g++ -fstack-usage` on the exact

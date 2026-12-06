@@ -2,12 +2,6 @@
 #include "gui/PhysicalMouseButtons.h"
 #include <cmath>
 #include <cstring>
-#if JUCE_LINUX
- #include <X11/Xlib.h>
- #include <X11/keysym.h>
- #undef KeyPress // X11's event constant collides with juce::KeyPress.
-#endif
-
 using namespace anamorph::gui;
 
 // Tooltips read terser without a trailing full stop (#3). Applied centrally so
@@ -2411,108 +2405,39 @@ void AnamorphAudioProcessorEditor::showLoadPreset()
         });
 }
 
-#if JUCE_LINUX
-// X11 can deliver an auto-repeat release before JUCE sees the paired press.
-// Query physical state on a separate connection. The host's connection and
-// repeat settings are untouched, and no other editor shares this state.
-struct AnamorphAudioProcessorEditor::SaveNameEditor::X11ReturnKeys
+bool AnamorphAudioProcessorEditor::SaveNameEditor::keyPressed (const juce::KeyPress& key)
 {
-    X11ReturnKeys()
+    if (key.isKeyCode (juce::KeyPress::returnKey))
     {
-        auto open = reinterpret_cast<decltype (&XOpenDisplay)> (x11.getFunction ("XOpenDisplay"));
-        if (open == nullptr || close == nullptr || query == nullptr || translate == nullptr)
-            return;
-
-        display = open (nullptr);
-        if (display != nullptr)
-        {
-            enter = translate (display, XK_Return);
-            keypadEnter = translate (display, XK_KP_Enter);
-        }
+       #if defined (JUCE_ANAMORPH_ORDERED_X11_CONFIRMATION)
+        // Use the same dispatch that delivers text edits. Synthetic or ambiguous
+        // events cannot authorize a write, and mouse Save remains independent.
+        if (key.getX11Confirmation() != juce::KeyPress::X11Confirmation::fresh)
+            return true;
+       #elif JUCE_LINUX
+        return true; // An explicit unpatched comparison build has no provenance.
+       #else
+        if (waitingForReturnRelease)
+            return true;
+       #endif
     }
-
-    ~X11ReturnKeys() { if (display != nullptr) close (display); }
-
-    ReturnState read() const
-    {
-        if (display == nullptr)
-            return ReturnState::unavailable;
-
-        char keys[32] {};
-        if (query (display, keys) != 1)
-            return ReturnState::unavailable;
-
-        const auto down = [&keys] (KeyCode key) {
-            return key != 0 && (static_cast<unsigned char> (keys[key / 8]) & (1u << (key % 8))) != 0;
-        };
-        if (down (enter) || down (keypadEnter))
-            return ReturnState::pressed;
-
-        return enter != 0 && keypadEnter != 0 && enter != keypadEnter
-             ? ReturnState::released : ReturnState::unavailable;
-    }
-
-    juce::DynamicLibrary x11 { "libX11.so.6" };
-    decltype (&XCloseDisplay) close = reinterpret_cast<decltype (close)> (x11.getFunction ("XCloseDisplay"));
-    decltype (&XQueryKeymap) query = reinterpret_cast<decltype (query)> (x11.getFunction ("XQueryKeymap"));
-    decltype (&XKeysymToKeycode) translate = reinterpret_cast<decltype (translate)> (x11.getFunction ("XKeysymToKeycode"));
-    Display* display = nullptr;
-    KeyCode enter = 0, keypadEnter = 0;
-};
-#endif
-
-AnamorphAudioProcessorEditor::SaveNameEditor::SaveNameEditor() = default;
-AnamorphAudioProcessorEditor::SaveNameEditor::~SaveNameEditor() = default;
-
-AnamorphAudioProcessorEditor::SaveNameEditor::ReturnState
-AnamorphAudioProcessorEditor::SaveNameEditor::readReturnState() const
-{
-   #if JUCE_LINUX
-    const auto physical = x11ReturnKeys != nullptr ? x11ReturnKeys->read() : ReturnState::unavailable;
-    if (physical != ReturnState::unavailable)
-        return physical;
-
-    // A cached press can strengthen the guard. A cached up bit does not prove release.
-    if (juce::KeyPress::isKeyCurrentlyDown (XK_KP_Enter)
-        || juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey))
-        return ReturnState::pressed;
-    return ReturnState::unavailable;
-   #else
-    return juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey)
-         ? ReturnState::pressed : ReturnState::released;
-   #endif
+    return juce::TextEditor::keyPressed (key);
 }
 
+#if ! JUCE_LINUX
 void AnamorphAudioProcessorEditor::SaveNameEditor::beginConfirmation()
 {
-    // The open menu may have used this same physical press to select Save Preset.
-   #if JUCE_LINUX
-    x11ReturnKeys = std::make_unique<X11ReturnKeys>();
-   #endif
-    waitingForReturnRelease = readReturnState() != ReturnState::released;
-    if (! waitingForReturnRelease)
-        endConfirmation();
+    waitingForReturnRelease = juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey);
 }
 
 void AnamorphAudioProcessorEditor::SaveNameEditor::endConfirmation()
 {
     waitingForReturnRelease = false;
-   #if JUCE_LINUX
-    x11ReturnKeys.reset();
-   #endif
-}
-
-bool AnamorphAudioProcessorEditor::SaveNameEditor::keyPressed (const juce::KeyPress& key)
-{
-    if (waitingForReturnRelease && key.isKeyCode (juce::KeyPress::returnKey))
-        return true;
-
-    return juce::TextEditor::keyPressed (key);
 }
 
 bool AnamorphAudioProcessorEditor::SaveNameEditor::keyStateChanged (bool isKeyDown)
 {
-    if (waitingForReturnRelease && ! isKeyDown && readReturnState() == ReturnState::released)
+    if (waitingForReturnRelease && ! isKeyDown && ! juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey))
         endConfirmation();
 
     return juce::TextEditor::keyStateChanged (isKeyDown);
@@ -2520,12 +2445,12 @@ bool AnamorphAudioProcessorEditor::SaveNameEditor::keyStateChanged (bool isKeyDo
 
 void AnamorphAudioProcessorEditor::SaveNameEditor::focusGained (FocusChangeType cause)
 {
-    // Focus transfer may complete after the opening key was released.
-    if (waitingForReturnRelease && readReturnState() == ReturnState::released)
+    if (waitingForReturnRelease && ! juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey))
         endConfirmation();
 
     juce::TextEditor::focusGained (cause);
 }
+#endif
 
 void AnamorphAudioProcessorEditor::showSavePreset (bool show)
 {
@@ -2535,10 +2460,12 @@ void AnamorphAudioProcessorEditor::showSavePreset (bool show)
     // write is NOT cancelled -- that is the owner's ruling, and the completion still runs; it
     // simply no longer owns the dialog.
     saveAttempt = 0;
+   #if ! JUCE_LINUX
     if (show)
         saveNameEditor.beginConfirmation();
     else
         saveNameEditor.endConfirmation();
+   #endif
     savePresetBackdrop.setVisible (show);
     if (show)
     {

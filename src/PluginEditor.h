@@ -1189,8 +1189,8 @@ private:
         // `Rotary` -- the angle-steered style -- is NOT one of them: its mapping is not affine in
         // the cursor, so a constant pixel shift is not a constant value shift and this returns a
         // zero offset for it. That is recorded rather than guarded because it is unreachable in this
-        // editor: `setSliderStyle` is called three times in `src/` (`src/PluginEditor.cpp:586`,
-        // `src/PluginEditor.cpp:737`, `src/PluginEditor.cpp:877`) and none names `Rotary`. The assertion notices if a
+        // editor: `setSliderStyle` is called three times in `src/` (`src/PluginEditor.cpp:580`,
+        // `src/PluginEditor.cpp:731`, `src/PluginEditor.cpp:871`) and none names `Rotary`. The assertion notices if a
         // fourth call ever did.
         [[nodiscard]] juce::Point<float> wheelDragShift() const
         {
@@ -1501,21 +1501,15 @@ private:
     // Save-preset overlay (F2) + the OS Load chooser (#3)
     struct SaveNameEditor : juce::TextEditor
     {
-        SaveNameEditor();
-        ~SaveNameEditor() override;
+        bool keyPressed (const juce::KeyPress&) override;
+       #if ! JUCE_LINUX
         void beginConfirmation();
         void endConfirmation();
-        bool keyPressed (const juce::KeyPress&) override;
         bool keyStateChanged (bool isKeyDown) override;
         void focusGained (FocusChangeType) override;
 
     private:
-        enum class ReturnState { pressed, released, unavailable };
-        ReturnState readReturnState() const;
         bool waitingForReturnRelease = false;
-       #if JUCE_LINUX
-        struct X11ReturnKeys;
-        std::unique_ptr<X11ReturnKeys> x11ReturnKeys;
        #endif
     };
 

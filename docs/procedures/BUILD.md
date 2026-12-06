@@ -108,11 +108,11 @@ Evidence [Verified]: `cmake/CheckJuceCache.cmake`, included before FetchContent 
 
 | Option | Default | Effect |
 |---|---|---|
-| `ANAMORPH_BUILD_TESTS` | ON | Build the `AnamorphTests` + `AnamorphStateTests` console apps (CMakeLists.txt:27, 544) |
-| `ANAMORPH_BUILD_STANDALONE` | ON | Add the Standalone target (CMakeLists.txt:28, 418-420) |
-| `ANAMORPH_JUCE_PATH` | "" | Use a local JUCE checkout instead of fetching (CMakeLists.txt:66, 77-79) |
+| `ANAMORPH_BUILD_TESTS` | ON | Build the `AnamorphTests` + `AnamorphStateTests` console apps (CMakeLists.txt:27, 555) |
+| `ANAMORPH_BUILD_STANDALONE` | ON | Add the Standalone target (CMakeLists.txt:28, 429-431) |
+| `ANAMORPH_JUCE_PATH` | "" | Use a local JUCE checkout instead of fetching (CMakeLists.txt:66, 78-81) |
 | `ANAMORPH_JUCE_TAG` | `654bdbc…` (= tag 9.0.6) — CMakeLists.txt:71 (`654bdbc`) | JUCE git rev to fetch when no local path; `ANAMORPH_JUCE_VERSION` carries the readable version — CMakeLists.txt:70-72 (`9.0.6`) |
-| `ANAMORPH_BUILD_NUMBER` | 0 | CI build/dev number shown in the About box (CMakeLists.txt:472) |
+| `ANAMORPH_BUILD_NUMBER` | 0 | CI build/dev number shown in the About box (CMakeLists.txt:483) |
 
 Offline build (no network) with a local JUCE:
 ```bash
@@ -122,7 +122,7 @@ cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DANAMORPH_JUCE_PATH=/path/to
 ## Formats produced
 
 `VST3` everywhere; `+ AU` additionally on macOS; `+ Standalone` when `ANAMORPH_BUILD_STANDALONE`
-is ON. Evidence [Verified]: CMakeLists.txt:414-420.
+is ON. Evidence [Verified]: CMakeLists.txt:425-431.
 
 ## Artifact paths
 
@@ -208,7 +208,7 @@ through 9.0.1 and defaults it to 1 from 9.0.2, so without the pin every shipped 
 an MP3 decoder the product never calls. ADR-0054 carries the reasoning; the five other targets
 (`AnamorphTests`, `AnamorphStateTests`, `AnamorphBench`, `AnamorphDspDump`, `AnamorphFuzzState`)
 carry the same definition so no build configuration disagrees with the shipped one.
-Evidence [Verified]: CMakeLists.txt:494-523 (the `Anamorph` block, `JUCE_USE_MP3AUDIOFORMAT=0` at
+Evidence [Verified]: CMakeLists.txt:505-534 (the `Anamorph` block, `JUCE_USE_MP3AUDIOFORMAT=0` at
 :506), :547, :592, :634, :677, :720 (the other five targets).
 
 `JUCE_USE_OPUS=0` and `JUCE_USE_WEBP=0` joined at the JUCE 9.0.3 bump for the same reason from the
@@ -218,7 +218,7 @@ Without the pins every shipped binary would compile both, and neither is read or
 in the product. The new `juce_audio_formats_opus*.c` and `juce_graphics_libwebp_*.c` translation
 units are still compiled (JUCE's module build globs every top-level source) but emit no code: one
 hidden placeholder symbol per Opus unit, none at all per WebP unit. ADR-0060 carries the reasoning;
-the same five targets carry both definitions. Evidence [Verified]: CMakeLists.txt:518-519 and the
+the same five targets carry both definitions. Evidence [Verified]: CMakeLists.txt:529-530 and the
 two lines after `JUCE_USE_MP3AUDIOFORMAT=0` in each of the other five targets.
 
 ## Product namespace (ADR-0063)

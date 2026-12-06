@@ -323,9 +323,28 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
+    # ADR-0083: pinned and effective JUCE source configuration.
+    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293",
+     "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
+    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:246",
+     "src/PluginEditor.cpp:246-247"): "bRect",
+    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:247",
+     "src/PluginEditor.cpp:246-247"): "bRect",
+    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:251",
+     "src/PluginEditor.cpp:246-247"): "bRect",
+    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:252",
+     "src/PluginEditor.cpp:246-247"): "bRect",
+    (".github/workflows/build.yml", "CMakeLists.txt:83-89", "CMakeLists.txt:89-101"): "GIT_TAG",
+    ("docs/procedures/CI_CD.md", "CMakeLists.txt:83-89", "CMakeLists.txt:89-101"): "GIT_TAG",
+    ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 77-79", "CMakeLists.txt:66, 78-81"): "ANAMORPH_JUCE_PATH",
+    ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 83-101"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 83-101"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 81-89", "CMakeLists.txt:67-72, 83-101"): "ANAMORPH_JUCE_TAG",
+    ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 83-101"): "ANAMORPH_JUCE_TAG",
     # The Save Preset dialog now tracks release of the key that opened it.
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2409-2433", "src/PluginEditor.cpp:2530-2554"): "showSavePreset (bool show)",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2513-2537", "src/PluginEditor.cpp:2530-2554"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2409-2433", "src/PluginEditor.cpp:2455-2481"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2513-2537", "src/PluginEditor.cpp:2455-2481"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2530-2554", "src/PluginEditor.cpp:2455-2481"): "showSavePreset (bool show)",
     # The earlier OpenGL citation described popup code.
     ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293", "src/PluginEditor.cpp:313-327"): "openGLContext.attachTo",
     ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:284-298", "src/PluginEditor.cpp:313-327"): "openGLContext.attachTo",

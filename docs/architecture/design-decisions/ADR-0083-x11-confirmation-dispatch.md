@@ -45,3 +45,29 @@ extra production Xlib connection if ordered dispatch covers its role.
 The original native-peer fixtures verify the four missed physical presses
 and establish the observer ordering limitation. The approved extension still
 requires final-head review and verification in supported hosts.
+
+## Effective Linux dependency
+
+The local patch is `cmake/patches/juce-9.0.6-ordered-x11.patch`, SHA-256
+`499005b2736623bfeddde6efab3186feb9c606eaf01cd168735397f425525d52`.
+`cmake/PrepareJuceX11.cmake` archives the exact verified Git tree into the
+build directory, applies the patch there and records both identities.
+Reconfiguration verifies the receipt and the applied patch. The fetched
+checkout remains pristine. The existing ADR-0071 provenance rejection
+still follows dependency configuration and precedes product creation.
+Non-Linux builds and explicit alternative dependency comparisons retain
+their original source. Linux comparisons without the native dispatch
+receipt cannot authorize keyboard Save from an unclassified event.
+
+The opt-in metadata is scoped to the original `KeyPress` object during
+existing peer dispatch. The state distinguishes observed native keycodes
+before JUCE normalizes the two Return keys. Held, overlapping, synthetic,
+unknown and same-millisecond release/press cases cannot confirm. A later
+separate release and press reaches the normal focused text editor and
+Save transaction. This code does not change repeat settings or submit from
+an independent observer. The redundant dialog-owned Xlib connection is gone.
+
+To restore the original implementation, build the prior topic revision in
+its own clean build directory using the same upstream pin. Restoring that
+revision also restores its recorded queued-event limitation. Preserve the
+patched and unpatched build receipts as separate artifacts.

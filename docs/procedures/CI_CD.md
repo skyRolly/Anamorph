@@ -75,8 +75,9 @@ identify corrected-head CI. PR #213 merged as `18a51df773d8701004fe86e85df820fdf
 The Linux native keyboard job runs the existing Return and keypad Enter
 fixture through `scripts/run-x11-key-probe.py`. The launcher owns Xvfb and
 temporary preset storage. The test checks the Unix connection's peer
-before it sends input. The same launcher runs the optional queued
-confirmation and split-repeat diagnostics.
+before it sends input. The same job runs the queued physical-confirmation matrix. The split-repeat
+and stale-repeat replays use the same launcher and its isolated config, data
+and test preset roots.
 
 ## Restore callback positive popup control
 
@@ -806,7 +807,7 @@ toolchain, so the move took the macOS compiler with it — **AppleClang
 15.0.0.15000309 (Xcode 15.4) → 21.0.0.21000101 (Xcode 26.6)**, image `macos-26-arm64`
 `20260728.0273.1`. `CMAKE_OSX_DEPLOYMENT_TARGET=10.13` is still accepted and both slices still
 build. One measured consequence: AppleClang 21 raised
-**`-Wimplicit-int-float-conversion` at four pre-existing sites** — `src/PluginEditor.cpp:251, 252`,
+**`-Wimplicit-int-float-conversion` at four pre-existing sites** — `src/PluginEditor.cpp:245, 246`,
 `src/gui/LookAndFeel.cpp:483` and `src/dsp/VelvetNoise.cpp:30`, each an `int` widened inside a
 float expression (108 → 126 warning instances on that first job). No warning disappeared and no
 other category appeared. **All four were then fixed** in the follow-up change: each `int` operand
@@ -836,7 +837,7 @@ SHAs).
 **1409 CPU-seconds of compilation (75%) and 468 of LTO link (25%)**, and the compilation is
 overwhelmingly JUCE: ~9k lines of first-party source against a framework that each of the three
 JUCE-linking targets compiles separately. JUCE is pinned to an immutable commit
-(`CMakeLists.txt:83-89`, ADR-0022/ADR-0026), so that 75% is byte-identical from run to run.
+(`CMakeLists.txt:89-101`, ADR-0022/ADR-0026), so that 75% is byte-identical from run to run.
 Measured on 4 cores — the runner's core count — the same build with a warm cache is **7m41s → 3m40s
 (−52%)**, at **137 direct hits / 6 misses**, and the residual is the LTO link, which no compiler
 cache touches. The then-separate `linux-clang` configuration, measured the same way against the **then-pinned Clang
@@ -1875,7 +1876,7 @@ processors on the heap (`docs/procedures/TESTING.md`). Both suites additionally 
 
 **Both suites, since 2026-09-07.** The step used to run the state suite alone, justified by "the DSP
 suite holds no processors". That is true only of `AnamorphAudioProcessor` — `AnamorphTests` compiles
-`tests/dsp_tests.cpp` and nothing else (CMakeLists.txt:545-547), so it cannot construct one — and it
+`tests/dsp_tests.cpp` and nothing else (CMakeLists.txt:556-558), so it cannot construct one — and it
 is the wrong test: what overflows a frame is a large automatic, not that particular class, and
 `dsp_tests.cpp` declares `anamorph::AnamorphEngine engine;` as a local in dozens of tests
 (:119, :189, :268, :304 …). Measured with `g++ -fstack-usage` on ninja's own compile line, the DSP
@@ -1987,7 +1988,7 @@ across its scenario scopes — 16 `Rig`s at 768 bytes (GCC's `sizeof`), 17 talli
 snapshots sum to about 14.4 KB at GCC's type sizes, and MSVC's own type sizes and the temporaries make up
 the rest; GCC lets the disjoint scopes share their slots. Re-audited before merge (2026-09-27): the test runs on
 the main thread and starts no thread, `tests/state_tests.cpp` is compiled into `AnamorphStateTests` only
-(`CMakeLists.txt:585`), never into the plug-in, and even the /analyze figure is 1.8 % of the Windows
+(`CMakeLists.txt:596`), never into the plug-in, and even the /analyze figure is 1.8 % of the Windows
 main thread's 1 MiB, where the `windows` job runs the suite natively. Every claim that
 moved did so by an exact multiple of the objects' growth: **88 bytes** per `AnamorphAudioProcessor` in
 `state_tests.cpp` (the new `onSoundApplied` `std::function`, 64 bytes on MSVC; the bulk swap's two `int`s;

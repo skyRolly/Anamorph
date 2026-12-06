@@ -157,11 +157,11 @@ did not observe (constraint C2/C7).
 
 ## Related code
 
-- `CMakeLists.txt:425` (`PLUGIN_MANUFACTURER_CODE RTec`), `CMakeLists.txt:426`
+- `CMakeLists.txt:436` (`PLUGIN_MANUFACTURER_CODE RTec`), `CMakeLists.txt:437`
   (`PLUGIN_CODE`, unchanged by this ADR), `:14` (version 0.9.1)
 
 Evidence [Verified (code) / Unverified (host behaviour)]:
-- Source: CMakeLists.txt:423-428
+- Source: CMakeLists.txt:434-439
 - Changelog: `[0.9.1]`
 - Known issue: `docs/KNOWN_ISSUES.md` KI-016
 - Policy: `docs/policies/COMPATIBILITY_POLICY.md` (the exception this ADR satisfies),

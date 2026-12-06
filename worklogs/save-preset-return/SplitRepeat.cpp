@@ -2,7 +2,9 @@
 #include "PluginEditor.h"
 
 #include <cstdio>
+#include <chrono>
 #include <memory>
+#include <poll.h>
 #include <stdexcept>
 #include <string_view>
 
@@ -37,7 +39,8 @@ class SplitRepeat final : private juce::Timer, private juce::KeyListener
 public:
     SplitRepeat (unsigned long symbol, std::string_view mode)
         : keysym (symbol), abortHeld (mode == "--abort-held"), unknownState (mode == "--unknown-state"),
-          observeOrder (mode == "--observe-order")
+          observeOrder (mode == "--observe-order" || mode == "--alternate-confirm"),
+          staleRepeat (mode == "--stale-repeat"), alternate (mode == "--alternate-confirm")
     {
         require (x.isPrivateDisplay(), "XTest requires scripts/run-x11-key-probe.py and its private Xvfb connection");
         host.open (x);
@@ -52,6 +55,11 @@ public:
     ~SplitRepeat() override
     {
         if (field != nullptr) field->removeKeyListener (this);
+        if (unrelatedKeyDown)
+        {
+            try { x.key (XK_F6, 0); }
+            catch (const std::exception& error) { check (false, error.what()); }
+        }
         if (openingKeyDown)
         {
             try
@@ -61,6 +69,11 @@ public:
                 std::printf ("opening_key_after_cleanup=%d\n", stillDown);
                 check (! stillDown, "probe cleanup released its physical opening key");
             }
+            catch (const std::exception& error) { check (false, error.what()); }
+        }
+        if (freshKeyDown)
+        {
+            try { x.key (freshKeyDown, 0); }
             catch (const std::exception& error) { check (false, error.what()); }
         }
         if (observer != nullptr) X11::symbol<decltype (XCloseDisplay)> (x.xlib, "XCloseDisplay") (observer);
@@ -89,6 +102,8 @@ private:
     {
         if (key.isKeyCode (juce::KeyPress::returnKey) && presses++ == 0)
             physicalAtPress = x.isDown (keysym);
+        else if (observeOrder && (key.getTextCharacter() == ' ' || key.getTextCharacter() == 'x'))
+            deliveredText += juce::String::charToString (key.getTextCharacter());
         return false;
     }
 
@@ -122,19 +137,24 @@ private:
 
         field->moveCaretToEnd();
         x.tap (XK_space);
+        x.tap (XK_x);
         x.key (keysym, 0);
         require (! x.isDown (keysym), "physical release before fresh press");
-        x.key (keysym, 1, 2);
-        require (x.isDown (keysym), "fresh press before message-thread dispatch");
+        openingKeyDown = false;
+        freshKeyDown = alternate ? (keysym == XK_Return ? XK_KP_Enter : XK_Return) : keysym;
+        x.key (freshKeyDown, 1, 10);
+        require (x.isDown (freshKeyDown), "fresh press before message-thread dispatch");
         sync (observer, False);
 
         const auto pending = X11::symbol<decltype (XPending)> (x.xlib, "XPending");
         const auto next = X11::symbol<decltype (XNextEvent)> (x.xlib, "XNextEvent");
         const auto space = x.translate (x.display, XK_space);
-        const auto confirm = x.translate (x.display, keysym);
-        const int kinds[] { pressEvent, KeyRelease, KeyRelease, pressEvent };
-        const unsigned int codes[] { space, space, confirm, confirm };
-        for (int i = 0; i < 4; ++i)
+        const auto letter = x.translate (x.display, XK_x);
+        const auto openKeycode = x.translate (x.display, keysym);
+        const auto freshKeycode = x.translate (x.display, freshKeyDown);
+        const int kinds[] { pressEvent, KeyRelease, pressEvent, KeyRelease, KeyRelease, pressEvent };
+        const unsigned int codes[] { space, space, letter, letter, openKeycode, freshKeycode };
+        for (int i = 0; i < 6; ++i)
         {
             XEvent event {};
             require (pending (observer) > 0, "observer received the native event");
@@ -143,7 +163,58 @@ private:
                      "window-scoped observer received authentic ordered key transitions");
         }
         require (field->getText() == "Split repeat", "native observer is ahead of the preceding text edit");
-        std::puts ("observer=space-down,space-up,confirm-up,confirm-down field_edit_dispatched=0");
+        std::puts ("observer=space-down,space-up,letter-down,letter-up,confirm-up,confirm-down field_edit_dispatched=0");
+    }
+
+    void queueStaleRepeat()
+    {
+        const auto window = static_cast<Window> (reinterpret_cast<std::uintptr_t> (host.window.getPeer()->getNativeHandle()));
+        X11::symbol<decltype (XSelectInput)> (x.xlib, "XSelectInput") (observer, window, KeyPressMask | KeyReleaseMask);
+        X11::symbol<decltype (XSync)> (x.xlib, "XSync") (observer, False);
+        const auto pending = X11::symbol<decltype (XPending)> (x.xlib, "XPending");
+        const auto next = X11::symbol<decltype (XNextEvent)> (x.xlib, "XNextEvent");
+        const auto connection = X11::symbol<decltype (XConnectionNumber)> (x.xlib, "XConnectionNumber");
+        const auto unrelated = x.translate (x.display, XK_F6);
+        const auto confirm = x.translate (x.display, keysym);
+        field->moveCaretToEnd();
+        // Releasing a different already-held key preserves the server's repeat
+        // source. Pressing a new character here would retarget that source.
+        x.key (XK_F6, 0);
+        unrelatedKeyDown = false;
+        bool unrelatedReleased = false;
+        Time repeatRelease = 0;
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds (3);
+        while (std::chrono::steady_clock::now() < deadline)
+        {
+            if (pending (observer) == 0)
+            {
+                pollfd source { connection (observer), POLLIN, 0 };
+                require (poll (&source, 1, 100) >= 0, "wait for actual server repeat");
+                continue;
+            }
+
+            XEvent event {};
+            next (observer, &event);
+            if (event.xkey.send_event || (event.type != KeyRelease && event.type != pressEvent))
+                continue;
+            if (event.type == KeyRelease && event.xkey.keycode == unrelated)
+                unrelatedReleased = true;
+            if (! unrelatedReleased || event.xkey.keycode != confirm)
+                continue;
+            if (event.type == KeyRelease)
+                repeatRelease = event.xkey.time;
+            else if (repeatRelease != 0 && repeatRelease == event.xkey.time)
+            {
+                require (x.isDown (keysym), "original key is physically held when Xvfb repeats it");
+                x.key (keysym, 0);
+                require (! x.isDown (keysym), "server released the opener before JUCE could dispatch");
+                openingKeyDown = false;
+                require (field->getText() == "Split repeat", "queued text has not dispatched yet");
+                std::puts ("observer=unrelated-up,legacy-repeat-pair,opener-now-up");
+                return;
+            }
+        }
+        require (false, "actual legacy repeat followed the unrelated release within the controlled dispatch window");
     }
 
     void timerCallback() override
@@ -164,6 +235,11 @@ private:
                     for (int i = 0; i <= host.proc->getPresets().entries().size(); ++i) x.tap (XK_Down);
                     return;
                 case 2:
+                    if (staleRepeat)
+                    {
+                        x.key (XK_F6, 1);
+                        unrelatedKeyDown = true;
+                    }
                     x.key (keysym, 1);
                     openingKeyDown = true;
                     require (x.isDown (keysym), "opening key physically held");
@@ -177,6 +253,8 @@ private:
                     before = host.metadata;
                     if (observeOrder)
                         observeNativeQueue();
+                    else if (staleRepeat)
+                        queueStaleRepeat();
                     else if (unknownState)
                     {
                         x.key (keysym, 0);
@@ -186,16 +264,18 @@ private:
                         sendRepeatEvent (KeyRelease);
                     return;
                 case 4:
+                    if (staleRepeat)
+                    {
+                        x.sync (x.display, False);
+                        return;
+                    }
                     if (observeOrder)
                     {
-                        check (field != nullptr && field->getText() == "Split repeat "
-                                   && presses == 1 && releases >= 1 && before == host.metadata,
-                               "JUCE later delivers the edit and held-guarded confirmation");
-                        break;
+                        return;
                     }
                     if (unknownState)
                     {
-                        x.tap (keysym);
+                        sendRepeatEvent (pressEvent);
                         return;
                     }
                     require (releases == 1 && presses == 0 && physicalAtRelease,
@@ -204,6 +284,32 @@ private:
                     return;
                 case 5:
                 {
+                    if (observeOrder)
+                    {
+                        const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat x.anamorph");
+                        const bool correct = file.existsAsFile() && host.proc->getPresets().currentName() == "Split repeat x";
+                        std::printf ("ordered_edit wrote_exact_name=%d presses=%d metadata_delta=%d name=%s field_keys=[%s]\n",
+                                     correct, presses, host.metadata - before,
+                                     host.proc->getPresets().currentName().toRawUTF8(), deliveredText.toRawUTF8());
+                        check (correct && presses == 1 && host.metadata == before + 1
+                               && ! anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile(),
+                               "one fresh confirmation saves the preceding dispatched edits");
+                        break;
+                    }
+                    if (staleRepeat)
+                    {
+                        const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph");
+                        const auto text = field != nullptr ? field->getText() : juce::String {};
+                        std::printf ("stale_repeat releases=%d presses=%d key_down=%d file=%d metadata_delta=%d text=%s\n",
+                                     releases, presses, x.isDown (keysym), file.existsAsFile(), host.metadata - before,
+                                     text.toRawUTF8());
+                        check (releases >= 2 && presses >= 1 && ! physicalAtRelease && ! physicalAtPress,
+                               "an earlier unrelated release and native repeat reached the field after the opener was up");
+                        check (! file.existsAsFile() && host.metadata == before && field != nullptr
+                                   && field->hasKeyboardFocus (false) && text == "Split repeat",
+                               "queued repeat must preserve the preceding edit without saving");
+                        break;
+                    }
                     const bool saved = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile();
                     if (unknownState)
                     {
@@ -242,9 +348,11 @@ private:
     Display* observer = nullptr;
     juce::Component::SafePointer<juce::TextEditor> field;
     const unsigned long keysym;
-    const bool abortHeld, unknownState, observeOrder;
+    juce::String deliveredText;
+    const bool abortHeld, unknownState, observeOrder, staleRepeat, alternate;
+    unsigned long freshKeyDown = 0;
     int step = 0, releases = 0, presses = 0, before = 0;
-    bool physicalAtRelease = false, physicalAtPress = false, openingKeyDown = false;
+    bool physicalAtRelease = false, physicalAtPress = false, openingKeyDown = false, unrelatedKeyDown = false;
 };
 
 int main (int argc, char** argv)
@@ -253,7 +361,8 @@ int main (int argc, char** argv)
     const std::string_view key = argv[1];
     const std::string_view mode = argc == 3 ? argv[2] : "";
     if (key != "return" && key != "keypad") return 2;
-    if (argc == 3 && mode != "--abort-held" && mode != "--unknown-state" && mode != "--observe-order") return 2;
+    if (argc == 3 && mode != "--abort-held" && mode != "--unknown-state" && mode != "--observe-order"
+        && mode != "--stale-repeat" && mode != "--alternate-confirm") return 2;
     juce::ScopedJuceInitialiser_GUI gui;
     juce::TemporaryFile folder;
     if (! folder.getFile().createDirectory().wasOk()) return 2;

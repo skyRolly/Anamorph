@@ -45,6 +45,7 @@ def run(command):
                     raise RuntimeError(f"Private Xvfb did not allocate a display: {server_errors.read()}")
                 env = dict(os.environ, DISPLAY=":" + display.decode("ascii").strip(),
                            XAUTHORITY=str(auth), TMPDIR=directory, XDG_DATA_HOME=directory,
+                           XDG_CONFIG_HOME=directory,
                            ANAMORPH_TEST_XVFB_PID=str(server.pid))
                 return subprocess.run(command, env=env, timeout=120, check=False).returncode
             finally:

@@ -31,11 +31,11 @@ keep the pin immutable.
   `9.0.2`, read with `git ls-remote --tags` and corroborated by the fetched tree's own
   `project(JUCE VERSION 9.0.2 …)` and by `JUCE_BUILDNUMBER 2` in
   `modules/juce_core/system/juce_StandardHeader.h:44`); `ANAMORPH_JUCE_VERSION` → **`9.0.2`**.
-  Both are printed by the configure banner (`CMakeLists.txt:67-72, 81-89`). The tag is a
+  Both are printed by the configure banner (`CMakeLists.txt:67-72, 83-101`). The tag is a
   **lightweight** tag, so the ref and the commit are the same object and there is no peeling step.
   GitHub still serves shallow fetch-by-SHA, so `GIT_SHALLOW` is retained.
 - **`JUCE_USE_MP3AUDIOFORMAT=0` is now pinned explicitly**, on all six targets that carry the
-  `JUCE_*` contract (`CMakeLists.txt:509, 550, 595, 637, 680, 723`). This is the ONE build change
+  `JUCE_*` contract (`CMakeLists.txt:520, 561, 606, 648, 691, 734`). This is the ONE build change
   the bump requires, and it is a change that **preserves** the shipped configuration rather than
   altering it — see *The one flag that had to be pinned*.
 - **No C++ source change.** The single 9.0.2 breaking change has no project exposure, and the two
@@ -57,7 +57,7 @@ and `tests/` by name:
 |---|---|
 | `AudioDeviceSelectorComponent::getMidiInputSelectorListBox` removed | **None.** The symbol appears nowhere in `src/` or `tests/`. Anamorph builds no device-selector UI of its own; the Standalone wrapper's is JUCE's. |
 | `OpenGLImageType::create()` now honours `Image::SingleChannel` | **None.** `OpenGLImageType` and `getFrameBufferFrom` appear nowhere in the tree. |
-| `OpenGLContext::setImageCacheSize()` now counts bytes, not pixels (default raised 8 MB → 32 MB so behaviour is unchanged) | **None.** Anamorph's whole use of the class is `setContinuousRepainting`, `attachTo`, `detach`, `isAttached` and `triggerRepaint` (`src/PluginEditor.cpp:312, 326, 843, 2078-2079`); it never sets a cache size, so it takes the unchanged default. |
+| `OpenGLContext::setImageCacheSize()` now counts bytes, not pixels (default raised 8 MB → 32 MB so behaviour is unchanged) | **None.** Anamorph's whole use of the class is `setContinuousRepainting`, `attachTo`, `detach`, `isAttached` and `triggerRepaint` (`src/PluginEditor.cpp:306, 320, 837, 2072-2073`); it never sets a cache size, so it takes the unchanged default. |
 
 ## The one flag that had to be pinned
 

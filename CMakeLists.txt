@@ -71,23 +71,34 @@ set(ANAMORPH_JUCE_VERSION "9.0.6" CACHE STRING "Human-readable JUCE version of t
 set(ANAMORPH_JUCE_TAG  "654bdbc7a9db0dae90849b44abe91f339e9f0768" CACHE STRING
     "JUCE git rev to fetch when no local path is given (commit SHA of tag ${ANAMORPH_JUCE_VERSION})")
 include(cmake/CheckJuceCache.cmake)
+include(cmake/PrepareJuceX11.cmake)
 # ----------------------------------------------------------------------------
 #  Bring in JUCE
 # ----------------------------------------------------------------------------
 if(ANAMORPH_JUCE_PATH)
     message(STATUS "Anamorph: using local JUCE at ${ANAMORPH_JUCE_PATH}")
-    add_subdirectory(${ANAMORPH_JUCE_PATH} ${CMAKE_BINARY_DIR}/JUCE)
+    anamorph_prepare_juce_x11("${ANAMORPH_JUCE_PATH}" _anamorph_juce_source)
+    add_subdirectory("${_anamorph_juce_source}" "${CMAKE_BINARY_DIR}/JUCE")
 else()
     include(FetchContent)
     message(STATUS "Anamorph: requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG}); resolving via FetchContent")
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        # Populate the upstream tree. Configure its build-owned patched copy below.
+        set(_anamorph_juce_populate_only SOURCE_SUBDIR anamorph-deferred-configuration)
+    endif()
     FetchContent_Declare(
         JUCE
+        ${_anamorph_juce_populate_only}
         GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
         GIT_TAG        ${ANAMORPH_JUCE_TAG}
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(JUCE)
-    include(cmake/VerifyJuceSource.cmake) # Post-configuration provenance; not a pre-execution trust gate.
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        anamorph_prepare_juce_x11("${juce_SOURCE_DIR}" _anamorph_juce_source)
+        add_subdirectory("${_anamorph_juce_source}" "${juce_BINARY_DIR}")
+    endif()
+    include(cmake/VerifyJuceSource.cmake) # Post-configuration provenance under ADR-0071.
 endif()
 
 # ----------------------------------------------------------------------------

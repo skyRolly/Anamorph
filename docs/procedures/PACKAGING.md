@@ -154,12 +154,12 @@ Evidence [Verified]: build.yml (stage/upload steps per job).
 
 | Field | Value | Source |
 |---|---|---|
-| Company | RollyTech | CMakeLists.txt:423 |
-| Bundle ID | `tech.rolly.anamorph` | CMakeLists.txt:424 |
-| Manufacturer code | `RTec` | CMakeLists.txt:425 — vendor-wide, shared by every RollyTech plug-in; was `Anmf` before 0.9.1 (ADR-0023) |
-| Plugin code | `Anmr` | CMakeLists.txt:426 |
-| Product name | Anamorph | CMakeLists.txt:428 |
-| VST3 categories | Fx, Spatial, Stereo | CMakeLists.txt:437 |
+| Company | RollyTech | CMakeLists.txt:434 |
+| Bundle ID | `tech.rolly.anamorph` | CMakeLists.txt:435 |
+| Manufacturer code | `RTec` | CMakeLists.txt:436 — vendor-wide, shared by every RollyTech plug-in; was `Anmf` before 0.9.1 (ADR-0023) |
+| Plugin code | `Anmr` | CMakeLists.txt:437 |
+| Product name | Anamorph | CMakeLists.txt:439 |
+| VST3 categories | Fx, Spatial, Stereo | CMakeLists.txt:448 |
 
 AU validation (macOS): `auval -v aufx Anmr RTec` (type=`aufx`, subtype=`Anmr`, manufacturer=`RTec`).
 Evidence [Verified]: packaging/macos/INSTALL.txt:70-72.

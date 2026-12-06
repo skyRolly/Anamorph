@@ -120,10 +120,14 @@ static T* find (juce::Component& root, const Match& matches, bool visible = true
 
 struct Events final : juce::AudioProcessorParameter::Listener, juce::Button::Listener
 {
-    int writes = 0, gestures = 0, clicks = 0;
+    int writes = 0, gestures = 0, clicks = 0, saveClicks = 0;
     void parameterValueChanged (int, float) override { ++writes; }
     void parameterGestureChanged (int, bool) override { ++gestures; }
-    void buttonClicked (juce::Button*) override { ++clicks; }
+    void buttonClicked (juce::Button* button) override
+    {
+        ++clicks;
+        if (button->getButtonText() == "Save") ++saveClicks;
+    }
 
     void listen (juce::Component& root, bool attach)
     {
@@ -600,6 +604,11 @@ private:
                 x.key (key, 0);
                 if (heldSaveField != nullptr) heldSaveField->removeKeyListener (&returnDelivery);
                 require (returnDelivery.deliveries > 0, "Return control: autorepeat reached the newly opened name field");
+                if (file.existsAsFile() || heldSaveField == nullptr || ! heldSaveField->hasKeyboardFocus (false))
+                    std::fprintf (stderr, "Held %lu field visible=%d focused=%d wrote=%d native_presses=%d\n", key,
+                                  heldSaveField != nullptr && heldSaveField->isShowing(),
+                                  heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false),
+                                  file.existsAsFile(), returnDelivery.deliveries);
                 require (! file.existsAsFile() && heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false),
                          "Return: holding the menu key does not submit the new Save name field");
                 expectIdle ("Return: holding the menu key issues no Save command");
@@ -758,6 +767,8 @@ private:
         }
     }
 
+    int queuedSaveClicks = 0;
+
     void addQueuedSaveSteps (unsigned long openingKey, unsigned long freshKey)
     {
         const auto name = "Queued Save " + juce::String (openingKey) + "-" + juce::String (freshKey);
@@ -773,9 +784,15 @@ private:
             field.setText (name);
             field.moveCaretToEnd();
             remember();
+            queuedSaveClicks = primary.events.saveClicks;
             x.tap (XK_space);
         });
         steps.emplace_back ([this, name] {
+            if (heldSaveField == nullptr || heldSaveField->getText() != name + " ")
+                std::fprintf (stderr, "Expected a Space edit after %s. Field text=%s visible=%d focused=%d metadata=%d\n",
+                              name.toRawUTF8(), heldSaveField != nullptr ? heldSaveField->getText().toRawUTF8() : "<destroyed>",
+                              heldSaveField != nullptr && heldSaveField->isShowing(),
+                              heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false), primary.metadata);
             require (heldSaveField != nullptr && heldSaveField->getText() == name + " ",
                      "Return control: Space inserts text while the opening key is held");
             x.tap (XK_BackSpace);
@@ -807,11 +824,12 @@ private:
                          openingKey == XK_Return ? "Return" : "keypad Enter",
                          freshKey == XK_Return ? "Return" : "keypad Enter", returnDelivery.releases,
                          returnDelivery.deliveries, saved, primary.metadata - metadata);
-            check (saved && primary.metadata == metadata + 1
+            const int saveClicks = primary.events.saveClicks - queuedSaveClicks;
+            check (saved && primary.metadata == metadata + 1 && saveClicks == 1
                    && heldSaveField != nullptr && ! heldSaveField->isShowing(),
                    "Return: queued physical release and fresh press save exactly once");
             require (primary.events.writes == writes && primary.events.gestures == gestures
-                     && primary.events.clicks == clicks && primary.loads == loads && primary.proc->getInternal().generation() == generation
+                     && primary.events.clicks - clicks == saveClicks && primary.loads == loads && primary.proc->getInternal().generation() == generation
                      && primary.proc->abActiveSlot() == slot && primary.proc->canUndo() == undo
                      && primary.proc->canRedo() == redo,
                      "Return: queued confirmation issues no unrelated action or parameter edit");
