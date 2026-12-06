@@ -161,3 +161,19 @@ requirement for arbitrary invalid wrapped state. It destroys valid
 opposite-lane history in the selected probe. A selective recovery design
 that also preserves Level Match remains necessary before a product
 candidate can be proposed. The owner's HD-06 decision remains effective.
+
+## HD-13 selective oversampling ownership - 2026-12-06 UTC
+
+The owner authorizes separate mono JUCE histories for the two Wet lanes.
+Use the same pinned filters, factors, quality and integer-latency setup.
+Feed their upsampled buffers into one existing nonlinear stereo invocation.
+Reported latency, stereo coupling, process order, and shared control clocks
+must match the production stereo wrapper on ordinary input. Allocate both
+owners during prepare and keep the existing factor and path transition rules.
+
+At the Wet/Mix boundary track invalid Wet independently of exact Mix-zero
+selection. Recover demonstrated invalid lanes without touching valid peers.
+Skip invalid measurement intervals while preserving valid Level Match
+state. Finite-operand interpolation overflow remains separate under HD-16.
+Measure alignment and history independently before shipping the correction.
+Qualified final-head review and native host PDC verification remain open.
