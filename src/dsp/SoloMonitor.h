@@ -67,6 +67,8 @@ public:
     bool  isSettledCold() const noexcept       { return ! running; }
 
 private:
+    friend struct LR4ExceptionalTestAccess;
+
     // One crossover bank (flat-state LR4Xover, H6). Cutoff changes use the same
     // strategy as the Multiband (0.8.10 final, full rationale in
     // MultibandWidth.h): continuous movement is a slew-limited smoother -- per

@@ -35,6 +35,16 @@ struct LR4ExceptionalTestAccess
 
     static bool fading (const MultibandWidth& filter) { return filter.fading; }
 
+    static void invalidateMonitorBank (SoloMonitor& monitor, bool incoming, bool invalidCutoff)
+    {
+        auto& bad = monitor.bank[incoming ? 1 - monitor.active : monitor.active];
+        if (invalidCutoff)
+            bad.f[0] = std::numeric_limits<float>::quiet_NaN();
+        invalidateCoefficients (bad.x[0]);
+    }
+
+    static bool fading (const SoloMonitor& monitor) { return monitor.fading; }
+
     static std::array<float, 3> coefficients (const LR4Xover& filter)
     {
         return { filter.g, filter.R2, filter.h };
@@ -202,6 +212,44 @@ static void test()
         Access::invalidateBank (a, duringFade);
         for (int i = 0; i < 8; ++i)
             check (processBank (a) == processBank (b), "N2-08: valid target restores split and allpass coefficients in both lanes");
+    }
+
+    for (const bool duringFade : { false, true })
+    {
+        anamorph::SoloMonitor a, b;
+        for (auto* monitor : { &a, &b })
+        {
+            monitor->prepare (48000., 128);
+            monitor->setBandCount (3);
+            monitor->setCrossovers (1000.f, 4000.f, 8000.f);
+            monitor->reset();
+        }
+        const auto listen = [] (anamorph::SoloMonitor& monitor, int block) {
+            std::array<float, 128> left {}, right {};
+            for (int n = 0; n < 128; ++n)
+            {
+                const auto sample = static_cast<float> (128 * block + n);
+                left[static_cast<size_t> (n)] = .125f * std::sin (.12f * sample);
+                right[static_cast<size_t> (n)] = .25f * std::cos (.17f * sample);
+            }
+            monitor.process (left.data(), right.data(), 1, int (left.size()));
+            return std::array { left, right };
+        };
+        for (int i = 0; i < 8; ++i) { listen (a, i); listen (b, i); }
+        if (duringFade)
+        {
+            for (auto* monitor : { &a, &b })
+            {
+                monitor->setCrossovers (3200.f, 4000.f, 8000.f);
+                listen (*monitor, 8);
+            }
+            check (Access::fading (a) && Access::fading (b), "N2-08: Solo Monitor has an incoming bank to corrupt");
+        }
+        Access::invalidateMonitorBank (a, false, ! duringFade);
+        if (duringFade)
+            Access::invalidateMonitorBank (a, true, false);
+        for (int i = 9; i < 17; ++i)
+            check (listen (a, i) == listen (b, i), "N2-08: Solo Monitor restores coefficients without changing either integrator history or the fade");
     }
 }
 }

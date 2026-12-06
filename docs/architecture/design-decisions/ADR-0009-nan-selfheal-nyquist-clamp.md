@@ -245,9 +245,13 @@ proves all checked output and state values finite when an exponent bit is
 missing. Otherwise it checks every value separately, so a combination of
 finite exponent fields cannot trigger a false reset. The Multiband cutoff
 owner can repair an invalid coefficient set while retaining finite
-integrators and the existing target order. The injected coefficient cases
-establish recovery in the active and incoming bank. They do not establish
-that ordinary host automation reaches invalid coefficients.
+integrators and the existing target order. Solo Monitor checks each consumed
+bank before processing. It rebuilds invalid coefficients at that bank's
+existing finite cutoff, using the valid target when the cutoff itself was
+lost. The rebuild preserves the integrators and any in-flight fade. The
+injected coefficient cases establish recovery in the active and incoming
+banks of both processors. Ordinary host automation has no demonstrated route
+to the injected state.
 
 The standalone H4 owner must integrate first. The disposable explicit
 fault handoff exceeded the HD-15 ceilings at all three settled band counts
