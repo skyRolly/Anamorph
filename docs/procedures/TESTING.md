@@ -8039,8 +8039,9 @@ Post-B2 combined-source verification at `6dcf93f0`: Linux GCC14 executes 945 DSP
 `enable_interior_tests::test` compares both polarities, ordinary finite
 values, extreme opposing operands and the exact endpoints. It observes
 the aligned Dry stage during Enable and Disable at 48 kHz with OS Off
-and 4x. Isolated invalid-delay replacement and recurring Dry faults belong to the
-separate H4 recovery checks under ADR-0074. The previous slot test remains
+and 4x. The current suite in this branch covers Enable arithmetic only.
+Isolated invalid-delay replacement and recurring Dry faults are covered in
+the separate H4 candidate in PR #263. The previous slot test remains
 review evidence at `ee9f01c89788460c2ec7052f63817590dd263fb0`.
 The extreme processor witness still logs zeros from the distinct
 downstream Mix dry-source expression. The shared-kernel test exercises
