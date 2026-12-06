@@ -32,6 +32,7 @@ public:
 
     void prepare (double maxWorkingRate);
     void reset();
+    void repairInvalidWetState() noexcept;
 
     // See HaasProcessor::snapToTargets -- same contract, same reason (ER-DSP-09).
     // Two-part, because the two smoothed values are not both knowable here: the

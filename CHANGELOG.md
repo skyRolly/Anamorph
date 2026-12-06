@@ -41,6 +41,11 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **Mix at 0% preserves valid Dry audio during a Wet processing fault.**
+  Wet processing and recovery continue. Selective recovery preserves the
+  healthy oversampler lane in a Wet-only fault. Evidence: PR #265; ADR-0075;
+  the N2-05 DSP regression. [Verified]
+
 - **The Level Meter RMS readout recovers after extreme input.** A finite
   sample whose square overflows no longer leaves the held RMS value stuck.
   The meter retains the RMS clip indication when a positive overflow reaches

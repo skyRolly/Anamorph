@@ -29,6 +29,7 @@ class VelvetNoise
 public:
     void prepare (double sampleRate, int maxBlockSize, unsigned seed = 0x1234abcdU);
     void reset();
+    void repairInvalidWetState() noexcept;
 
     // See HaasProcessor::snapToTargets -- same contract, same reason. prepare()
     // below calls this at its end, so the two can never disagree about what

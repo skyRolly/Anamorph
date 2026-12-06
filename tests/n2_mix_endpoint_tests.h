@@ -12,9 +12,11 @@ struct Mix { using type = juce::SmoothedValue<float> Engine::*; friend type memb
 struct Dry { using type = juce::AudioBuffer<float> Engine::*; friend type member(Dry); };
 struct Write { using type = int Engine::*; friend type member(Write); };
 struct OS { using type = bool Engine::*; friend type member(OS); };
+struct InputSilent { using type = bool Engine::*; friend type member(InputSilent); };
+struct AppliedMatch { using type = juce::SmoothedValue<float> Engine::*; friend type member(AppliedMatch); };
 struct CurrentOversampler
 {
-    using type = juce::dsp::Oversampling<float>* (Engine::*)() noexcept;
+    using type = anamorph::LaneOversampling* (Engine::*)() noexcept;
     friend type member(CurrentOversampler);
 };
 template<class Tag, typename Tag::type Ptr> struct Access { friend typename Tag::type member(Tag) { return Ptr; } };
@@ -22,6 +24,8 @@ template struct Access<Mix, &Engine::mixSmooth>;
 template struct Access<Dry, &Engine::dryDelayBuffer>;
 template struct Access<Write, &Engine::dryDelayWrite>;
 template struct Access<OS, &Engine::osRunning>;
+template struct Access<InputSilent, &Engine::prevInputSilent>;
+template struct Access<AppliedMatch, &Engine::matchGainSmooth>;
 template struct Access<CurrentOversampler, &Engine::currentOversampler>;
 
 static bool bits(float a,float b) { return std::memcmp(&a,&b,sizeof a)==0; }
@@ -221,4 +225,214 @@ static void test()
     std::printf("  endpoint/interior/ramp/clock mismatches %d/%d/%d/%d; discriminating legacy samples %d\n",
                 endpointBad,interiorBad,rampBad,clockBad,legacyDifferent);
 }
+
+static void selectDryAndRecoverWet()
+{
+    std::puts ("N2-05: exact Mix-zero Dry and independently repaired Wet history");
+    juce::ScopedNoDenormals noDenormals;
+    using A = anamorph::Algorithm;
+    using Factor = anamorph::OversampleFactor;
+    constexpr int block = 64;
+    anamorph::EngineParameters p;
+    p.algorithm = A::Haas;
+    p.algoAmount = 0.f;
+    p.mix = 0.f;
+    p.width = 2.f;
+    p.oversample = Factor::Off;
+    auto extreme = std::make_unique<Engine>();
+    extreme->primeParameters (p);
+    extreme->prepare (48000., block);
+    juce::AudioBuffer<float> audio (2, block);
+    for (const float sign : { -1.f, 1.f })
+    {
+        for (int i = 0; i < block; ++i)
+        {
+            audio.setSample (0, i, sign * 2.0e38f);
+            audio.setSample (1, i, sign * 2.0e38f);
+        }
+        extreme->process (audio);
+        bool exact = true;
+        for (int i = 0; i < block; ++i)
+            exact &= bits (audio.getSample (0, i), sign * 2.0e38f)
+                  && bits (audio.getSample (1, i), sign * 2.0e38f);
+        check (exact, "N2-05: invalid arithmetic on the Wet path preserves independently valid Dry");
+    }
+
+    p.width = 1.f;
+    p.driveDb = 6.f;
+    for (const auto factor : { Factor::x2, Factor::x4, Factor::x8 })
+        for (const size_t faultLane : { 0u, 1u })
+        {
+            p.oversample = factor;
+            auto recovering = std::make_unique<Engine>();
+            auto good = std::make_unique<Engine>();
+            juce::AudioBuffer<float> twin (2, block);
+            for (auto* e : { recovering.get(), good.get() })
+            {
+                e->primeParameters (p);
+                e->prepare (48000., block);
+            }
+            const auto fill = [] (juce::AudioBuffer<float>& buffer) {
+                for (int i = 0; i < block; ++i)
+                {
+                    buffer.setSample (0, i, .125f);
+                    buffer.setSample (1, i, -.25f);
+                }
+            };
+            for (int i = 0; i < 12; ++i)
+            {
+                fill (audio);
+                fill (twin);
+                recovering->process (audio);
+                good->process (twin);
+            }
+            check (recovering.get()->*member (OS {}), "N2-05: the authoritative engine path engages oversampling");
+            auto* faultyOs = (recovering.get()->*member (CurrentOversampler {}))();
+            auto* goodOs = (good.get()->*member (CurrentOversampler {}))();
+            fill (audio);
+            fill (twin);
+            // Inject in a prepared Wet filter only, with an independent twin
+            // seeing identical clocks and valid opposite-lane samples.
+            // Place the nonfinite input at the final sample so the held
+            // downsampling and integer-delay history crosses the boundary.
+            audio.setSample (int (faultLane), block - 1, std::numeric_limits<float>::infinity());
+            auto blockA = juce::dsp::AudioBlock<float> (audio);
+            auto blockB = juce::dsp::AudioBlock<float> (twin);
+            auto bad = faultyOs->processSamplesUp (blockA);
+            goodOs->processSamplesUp (blockB);
+            check (! std::isfinite (bad[faultLane].getChannelPointer (0)[bad[0].getNumSamples() - 1]),
+                   "N2-05: controlled corruption reached the prepared oversampler history");
+            faultyOs->processSamplesDown (blockA);
+            goodOs->processSamplesDown (blockB);
+            fill (audio);
+            fill (twin);
+            recovering->process (audio);
+            good->process (twin);
+            for (int lane : { 0, 1 })
+                check (std::memcmp (audio.getReadPointer (lane), twin.getReadPointer (lane), block * sizeof (float)) == 0,
+                       "N2-05: both delayed Dry lanes are exact at the Mix-zero endpoint");
+
+            fill (audio);
+            fill (twin);
+            auto recovered = faultyOs->processSamplesUp (blockA);
+            auto healthy = goodOs->processSamplesUp (blockB);
+            const size_t opposite = 1 - faultLane;
+            const auto n = recovered[0].getNumSamples();
+            const auto* repaired = recovered[faultLane].getChannelPointer (0);
+            const auto* peer = recovered[opposite].getChannelPointer (0);
+            check (std::all_of (repaired, repaired + n, [] (float x) { return std::isfinite (x); }),
+                   "N2-05: Mix zero repairs the affected Wet recursion before re-entry");
+            check (std::memcmp (peer, healthy[opposite].getChannelPointer (0), n * sizeof (float)) == 0,
+                   "N2-05: the unaffected upsampler history retains its exact continuation");
+            // Equalize the working inputs for a distinct downsampler-history comparison.
+            std::copy_n (healthy[opposite].getChannelPointer (0), n, recovered[opposite].getChannelPointer (0));
+            faultyOs->processSamplesDown (blockA);
+            goodOs->processSamplesDown (blockB);
+            const auto* recoveredOutput = audio.getReadPointer (int (faultLane));
+            check (std::all_of (recoveredOutput, recoveredOutput + block, [] (float x) { return std::isfinite (x); }),
+                   "N2-05: affected downsampler output is finite after selective repair");
+            check (std::memcmp (audio.getReadPointer (int (opposite)), twin.getReadPointer (int (opposite)),
+                                block * sizeof (float)) == 0,
+                   "N2-05: the unaffected downsampler history retains its exact continuation");
+        }
+
+    // A Wet-only fault must not hide the only silent input interval from Match.
+    p.autoGainMatch = true;
+    p.oversample = Factor::x4;
+    auto match = std::make_unique<Engine>();
+    match->primeParameters (p);
+    match->prepare (48000., block);
+    for (int b = 0; b < 12; ++b)
+    {
+        for (int i = 0; i < block; ++i)
+        {
+            audio.setSample (0, i, .125f);
+            audio.setSample (1, i, -.25f);
+        }
+        match->process (audio);
+    }
+    check (! (match.get()->*member (InputSilent {})), "N2-05: Match previously observed audible input");
+    auto* poisoned = (match.get()->*member (CurrentOversampler {}))();
+    audio.clear();
+    audio.setSample (0, block - 1, std::numeric_limits<float>::infinity());
+    auto wet = juce::dsp::AudioBlock<float> (audio);
+    auto working = poisoned->processSamplesUp (wet);
+    check (! std::isfinite (working[0].getChannelPointer (0)[working[0].getNumSamples() - 1]),
+           "N2-05: injected Wet fault reaches the filter before the silent interval");
+    poisoned->processSamplesDown (wet);
+    audio.clear();
+    match->process (audio);
+    check (match.get()->*member (InputSilent {}), "N2-05: finite conditioned silence survives a rejected Wet measurement");
+
+    p.autoGainMatch = false;
+    p.mix = 1.f;
+    auto engage = std::make_unique<Engine>();
+    engage->primeParameters (p);
+    engage->prepare (48000., block);
+    int position = 0;
+    const auto audible = [&] {
+        for (int i = 0; i < block; ++i, ++position)
+        {
+            const auto x = static_cast<float> (position);
+            audio.setSample (0, i, .125f * std::sin (.057f * x));
+            audio.setSample (1, i, .25f * std::sin (.091f * x));
+        }
+    };
+    for (int b = 0; b < 1024; ++b)
+    {
+        audible();
+        engage->process (audio);
+    }
+    const float knownGain = engage->getMatchGainDb();
+    check (std::isfinite (knownGain) && std::abs (knownGain) > .25f,
+           "N2-05: the gain-only switch has a finite non-unity published result to land on");
+    p.autoGainMatch = true;
+    engage->setParameters (p);
+    for (int b = 0; b < 12 && ! engage->getAdoptedParameters().autoGainMatch; ++b)
+    {
+        auto* os = (engage.get()->*member (CurrentOversampler {}))();
+        audio.clear();
+        audio.setSample (0, block - 1, std::numeric_limits<float>::infinity());
+        auto lanes = juce::dsp::AudioBlock<float> (audio);
+        os->processSamplesUp (lanes);
+        os->processSamplesDown (lanes);
+        audible();
+        engage->process (audio);
+    }
+    check (engage->getAdoptedParameters().autoGainMatch && bits (engage->getMatchGainDb(), knownGain),
+           "N2-05: gain-only Match adopts without publishing a new measurement on the rejected interval");
+    check (bits ((engage.get()->*member (AppliedMatch {})).getCurrentValue(), juce::Decibels::decibelsToGain (knownGain)),
+           "N2-05: gain-only Match lands on the retained reading when the bottom measurement is rejected");
+
+    // Direct-engine malformed width is separate from registered host defaults.
+    p.autoGainMatch = false;
+    p.oversample = Factor::Off;
+    p.driveDb = 0.f;
+    p.mix = .5f;
+    p.mbEnable = true;
+    for (int bands : { 1, 3 })
+    {
+        p.mbBands = bands;
+        auto subject = std::make_unique<Engine>();
+        subject->primeParameters (p);
+        subject->prepare (48000., block);
+        const auto tick = [&] {
+            for (int i = 0; i < block; ++i)
+            {
+                audio.setSample (0, i, .125f * std::sin (.0625f * static_cast<float> (i)));
+                audio.setSample (1, i, .25f * std::cos (.0625f * static_cast<float> (i)));
+            }
+            subject->process (audio);
+        };
+        p.mbWidthLow = std::numeric_limits<float>::quiet_NaN();
+        subject->setParameters (p);
+        tick();
+        p.mbWidthLow = 1.f;
+        subject->setParameters (p);
+        for (int b = 0; b < 12; ++b) tick();
+        check (audio.getMagnitude (0, 0, block) > .02f && audio.getMagnitude (1, 0, block) > .02f,
+               "N2-05: a valid direct-engine width resumes Wet after a malformed target");
+    }
+}
+
 }

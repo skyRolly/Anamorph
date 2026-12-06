@@ -1,8 +1,6 @@
 # ADR-0075 — Mix-zero output selection and recovery ownership
 
-**Status:** Proposed. No new detection boundary, recovery algorithm or
-production change is accepted by this document. ADR-0009 remains Accepted and
-ADR-0074 remains Proposed.
+**Status:** Accepted architecture scope under owner decision HD-06 (2026-12-06 UTC). Recovery feasibility and candidate verification remain open.
 
 ## Context
 
@@ -67,7 +65,7 @@ or decide how much measurement state may be preserved.
    witness: it changes Wet state continuity and potentially Measure behavior.
    A different proposal would require its own architecture review.
 
-## Decision
+## Historical proposed decision
 
 **Pending.** No option is approved for production. Recommend a bounded
 comparison of option 2 and a precisely specified earlier-boundary alternative
@@ -136,3 +134,93 @@ preservation, repeated recovery, reset/re-prepare, allocation or cost. The
 result advances the comparison; it does not select option 2 or establish an
 accepted recovery contract. Actual post-integration main still needs its own
 source identity and validation.
+
+## Owner decision HD-06 - 2026-12-06 UTC
+
+Exact Mix zero selects independently valid latency-aligned Dry. Keep
+processing Wet and observe it at the existing Wet/Mix boundary before output
+selection can hide a fault. Arithmetic overflow of the difference from
+two finite operands is distinct from invalid Wet samples or demonstrated
+invalid Wet state. Use state-aware checks where the current output cannot
+establish the validity of state that will be used later.
+
+Preserve independently valid histories and recover only the demonstrated
+invalid state where technically possible. Preserve the existing latency-aligned
+Level Match reference. The Multiband path measures reconstructed `A(dry)` when
+it is available. The clean Dry sample selected at Mix zero is an output
+endpoint. Preserve the existing clean-reference shortcut conditions under
+ADR-0074. Reject invalid observations and retain valid gain and measurement
+state. Find a demonstrated recovery owner before shipping the
+endpoint change. This decision introduces no latency, parameter, thread
+ownership or serialization change.
+
+### Candidate feasibility result
+
+Fresh current-source checks separate finite subtraction overflow from
+invalid Wet samples. A diagnostic selector restores the exact Dry samples.
+The [pinned oversampler ownership probe](../../../worklogs/dsp-numerical-audit-0102/README.md#mix-zero-recovery-ownership-after-hd-06---2026-12-06-utc)
+shows why current public JUCE reset cannot meet the selective recovery
+requirement for arbitrary invalid wrapped state. It destroys valid
+opposite-lane history in the selected probe. A selective recovery design
+that also preserves Level Match remains necessary before a product
+candidate can be proposed. The owner's HD-06 decision remains effective.
+
+## HD-13 selective oversampling ownership - 2026-12-06 UTC
+
+The owner authorizes separate mono JUCE histories for the two Wet lanes.
+Use the same pinned filters, factors, quality and integer-latency setup.
+Feed their upsampled buffers into one existing nonlinear stereo invocation.
+Reported latency, stereo coupling, process order, and shared control clocks
+must match the production stereo wrapper on ordinary input. Allocate both
+owners during prepare and keep the existing factor and path transition rules.
+
+At the Wet/Mix boundary track invalid Wet independently of exact Mix-zero
+selection. Recover demonstrated invalid lanes without touching valid peers.
+Skip invalid measurement intervals while preserving valid Level Match
+state. Finite-operand interpolation overflow remains separate under HD-16.
+Measure alignment and history independently before shipping the correction.
+Qualified final-head review and native host PDC verification remain open.
+
+### Channel-isolated candidate
+
+Each selected factor owns two mono instances of the pinned JUCE IIR
+oversampler with the original maximum quality and integer-latency options.
+Both lanes enter one existing stereo nonlinear call and share its control
+clock. An invalid upsampled or downsampled lane resets only its own filter
+instance. Finite samples and history in the peer filter are retained.
+Invalid oversampling work-rate samples are contained before the next
+processing stage. On an observed Wet fault the candidate inspects the active
+delay and recursive state and clears invalid values. A valid output block
+alone does not establish the state-aware requirement above. Verification of
+newly invalid retained Wet state before its next consumption remains open.
+An injected invalid parked Chorus delay slot left a non-finite wet history
+value while the Mix-zero endpoint stayed finite. That probe demonstrates the
+uncovered state boundary. It does not establish ordinary-input reachability.
+
+Mix zero selects valid latency-aligned clean Dry exactly, independently of
+Wet validation. Finite opposing Mix operands use wider arithmetic only if
+their ordinary difference overflows. The separate clean-to-aligned Dry
+arithmetic and recursive aligned Dry recovery remain under ADR-0074.
+Exact Mix zero can keep invalid aligned Dry from reaching the final-output
+guard. The standalone candidate rejects that reference. A known-good joined
+H4 recovery owner is required before production integration. A finite burst
+at 48 kHz in the standalone candidate left 1,280 invalid aligned Left samples
+while its selected Left output remained finite throughout that tail.
+
+A rejected measurement interval does not update the matcher. A Wet-only
+fault with a valid Dry reference preserves the published result and its
+evidence. The existing gain-only landing can use that finite retained
+reading. Conditioned input still records finite silence and the next valid
+audible interval can snap the applied gain. If invalid Dry reaches the existing final-output recovery, that
+path clears the matcher for re-prepare and can discard the preceding result.
+This is the distinct, inherited invalid-Dry recovery contract in ADR-0009.
+
+The [independent lane test](../../../worklogs/dsp-numerical-audit-0102/n205_lane_parity.cpp)
+compares the former stereo and new mono filter
+outputs at 2x, 4x and 8x, including resets and variable sizes. It compares
+peer downsamplers only after presenting identical working-rate samples.
+The earlier `n205_oversampler_ownership.cpp` replay instead demonstrates the
+shared-reset deficit in the original stereo owner at a fixed block size.
+The full DSP suite includes Test 65, the invalid-Dry re-prepare controls
+and the new exact-endpoint and selective-history checks. Actual named-host
+PDC, performance and native acceptance are separate.

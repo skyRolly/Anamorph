@@ -27,7 +27,7 @@ plugin wrapper, APVTS, parameter IDs, or any host**. This is what makes an AU/AA
 near-zero-cost addition.
 
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.h:40-41 ("Knows nothing about JUCE's plugin wrapper / APVTS")
+- Source: src/dsp/AnamorphEngine.h:41-42 ("Knows nothing about JUCE's plugin wrapper / APVTS")
 - Source: src/dsp/EngineParameters.h:3-17 (POD decoupling rationale)
 - Source: CMakeLists.txt:396-407 (`AnamorphDSP` INTERFACE library, depends only on juce_dsp)
 

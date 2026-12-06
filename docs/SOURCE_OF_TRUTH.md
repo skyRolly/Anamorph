@@ -198,7 +198,7 @@ If documentation and source code disagree:
 
 ```
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.cpp:1695-1701
+- Source: src/dsp/AnamorphEngine.cpp:1718-1724
 - Test:   tests/dsp_tests.cpp :: testNoClicksAcrossTransitions
 - Commit: 6a24b82
 ```
@@ -253,7 +253,9 @@ new H4, topology, numerical-interior or merge approval.
 
 The [independent H4 recovery follow-up](https://github.com/skyRolly/Anamorph/blob/6982e81bd2c4e6f08bb56a40bc8b86bbb0dc9db6/worklogs/h4-decision-checkpoint-0102/followup/H4_RECOVERY_POLICY_2026-11-15.md) is supporting nonshipping evidence; it neither accepts ADR-0074 nor approves a production recovery policy.
 
-[ADR-0075](architecture/design-decisions/ADR-0075-mix-zero-recovery-ownership.md) is a Proposed N2-05 recovery decision. Its diagnostic evidence does not change Accepted ADR-0009 or authorize a production detection boundary.
+[ADR-0075](architecture/design-decisions/ADR-0075-mix-zero-recovery-ownership.md)
+records HD-06's approved Mix-zero and Wet fault-observation boundaries.
+Candidate recovery and integration remain open.
 
 [ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) is a Proposed developer decision for the JUCE upgrade. It does not supersede the Accepted pin decision without human Architecture Review.
 

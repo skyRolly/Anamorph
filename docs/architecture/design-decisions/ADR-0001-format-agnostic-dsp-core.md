@@ -26,9 +26,9 @@ the plugin wrapper. The engine "knows nothing about parameter IDs or hosts."
 - Cost: every parameter must be marshalled through `EngineParameters` and `toEngine`.
 
 ## Related code
-- `src/dsp/EngineParameters.h:3-17`, `src/dsp/AnamorphEngine.h:40-41`
+- `src/dsp/EngineParameters.h:3-17`, `src/dsp/AnamorphEngine.h:41-42`
 - `src/PluginParameters.cpp:388-475` (`toEngine`)
 - `CMakeLists.txt:396-407` (INTERFACE lib), `:452-461` (tests link the core)
 
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.h:40-41; src/dsp/EngineParameters.h:3-17; CMakeLists.txt:396-407
+- Source: src/dsp/AnamorphEngine.h:41-42; src/dsp/EngineParameters.h:3-17; CMakeLists.txt:396-407
