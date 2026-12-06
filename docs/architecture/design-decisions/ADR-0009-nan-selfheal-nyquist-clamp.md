@@ -213,3 +213,15 @@ replaces an existing bounded clear on the exceptional path. Prepare and host
 reset semantics, stage order, latency and the accepted decision above do not
 change. The [focused record](../../../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md)
 distinguishes original-clear and unsafe-unconditional-retention controls.
+
+
+## LR4 exceptional arithmetic - HD-07, 2026-12-06 UTC
+
+The owner approved wider arithmetic for LR4 split and dedicated allpass
+only when finite valid input/state overflows the ordinary float path.
+The JUCE-equivalent ordinary arithmetic remains the contract. Validate
+both outputs and all consumed next states before committing recovered
+values. An unrepresentable result or invalid state uses affected-lane
+finite-output recovery. An independent lane retains its filter state.
+Latency, graph and dependences keep their existing contracts. Candidate
+verification remains separate.

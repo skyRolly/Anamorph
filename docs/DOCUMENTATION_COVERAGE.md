@@ -1,5 +1,9 @@
 # DOCUMENTATION_COVERAGE.md
 
+## LR4 exceptional arithmetic - 2026-12-06 UTC
+
+ADR-0009 records HD-07 and keeps ordinary LR4 equivalence in scope.
+
 ## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
 
 Known Issues, Postmortems and Handover now separate the integrated conventional
