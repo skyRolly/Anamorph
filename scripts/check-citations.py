@@ -324,7 +324,8 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
     # Follow the level meter's publication path after the RMS recovery edit.
-    ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:150-241", "src/dsp/LevelMeters.h:157-270"): "void publishAll() noexcept",
+    ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:150-241", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
+    ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:157-270", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
     # The About link now uses an editor-local action control. Its URL is unchanged.
     ('EULA.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1491"): "aboutLink {",
     ('PRIVACY.md', "src/PluginEditor.h:1455", "src/PluginEditor.h:1491"): "aboutLink {",
