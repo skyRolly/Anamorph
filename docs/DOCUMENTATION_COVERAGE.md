@@ -1,5 +1,9 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Multiband Enable interior arithmetic - 2026-12-06 UTC
+
+ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
+
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 
 The DSP algorithm reference and Test 19 distinguish a finite input whose square

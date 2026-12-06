@@ -1,5 +1,10 @@
 # DSP_ALGORITHMS.md
 
+The shared Multiband Enable kernel widens its arithmetic only when the
+interior float difference overflows with finite operands. The Dry
+reconstruction and downstream Mix issues have their own recovery owner
+in ADR-0074. See ADR-0009 HD-08.
+
 Mathematical/implementation reference for each DSP module. Interfaces are in
 `API_REFERENCE.md`; chain order in `SIGNAL_FLOW.md`; invariants enforced in
 `docs/policies/DSP_POLICY.md`. All entries Verified against the cited source.
