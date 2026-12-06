@@ -54,15 +54,16 @@ struct LR4ExceptionalTestAccess
     }
 
     template <typename Monitor>
-    static void loseCutoff (Monitor& owner, bool incoming, int split, bool loseFilterMetadata)
+    static void loseCutoff (Monitor& owner, bool incoming, int split,
+                            bool loseFilterMetadata, bool finiteWrongCutoff)
     {
         auto& selected = selectedBank (owner, incoming);
-        selected.f[split] = std::numeric_limits<float>::quiet_NaN();
+        const float wrongCutoff = split == 0 ? 3600.0f : 3000.0f;
+        selected.f[split] = finiteWrongCutoff ? wrongCutoff : std::numeric_limits<float>::quiet_NaN();
         if (loseFilterMetadata)
-        {
-            selected.x[split].cutoffFrequency = std::numeric_limits<float>::infinity();
+            selected.x[split].cutoffFrequency = finiteWrongCutoff ? wrongCutoff : std::numeric_limits<float>::infinity();
+        if (loseFilterMetadata || finiteWrongCutoff)
             invalidateCoefficients (selected.x[split]);
-        }
     }
 
     static std::array<float, 3> coefficients (const LR4Xover& filter)
@@ -129,14 +130,17 @@ static void checkOrderedRecovery()
         return std::array { left, right, dryLeft, dryRight };
     };
 
-    for (int scenario : { 0, 1, 2 })
+    enum class MetadataFault { missingBank, missingBoth, wrongBank, wrongBoth };
+    for (int scenario : { 0, 1, 2, 3 })
         for (int damage : { 0, 1 })
-            for (bool loseFilterMetadata : { false, true })
+            for (auto fault : { MetadataFault::missingBank, MetadataFault::missingBoth,
+                                MetadataFault::wrongBank, MetadataFault::wrongBoth })
             {
                 auto subject = std::make_unique<BankOwner>();
                 auto reference = std::make_unique<BankOwner>();
                 const bool fading = scenario != 0;
                 const bool incoming = scenario == 2;
+                const bool withGlide = scenario == 3;
                 for (auto* owner : { subject.get(), reference.get() })
                 {
                     owner->prepare (48000., 512);
@@ -146,6 +150,11 @@ static void checkOrderedRecovery()
                     process (*owner, 64);
                     if (fading)
                     {
+                        if (withGlide)
+                        {
+                            owner->setCrossovers (300.f, 4200.f, 8100.f);
+                            process (*owner, 127);
+                        }
                         owner->setCrossovers (3200.f, 4000.f, 8000.f);
                         process (*owner, 64);
                     }
@@ -155,8 +164,13 @@ static void checkOrderedRecovery()
                 check (Access::fading (*subject) == fading, "N2-08 premise: expected active and incoming bank identities");
                 auto& bad = Access::selectedBank (*subject, incoming);
                 auto& good = Access::selectedBank (*reference, incoming);
+                if (withGlide)
+                    check (good.f[0] > 250.f && good.f[1] > 4000.f,
+                           "N2-08 premise: the outgoing bank holds its last gliding cutoff vector");
                 const auto before = Access::state (bad.x[damage], 0);
-                Access::loseCutoff (*subject, incoming, damage, loseFilterMetadata);
+                const bool finiteWrongCutoff = fault == MetadataFault::wrongBank || fault == MetadataFault::wrongBoth;
+                const bool loseFilterMetadata = fault == MetadataFault::missingBoth || fault == MetadataFault::wrongBoth;
+                Access::loseCutoff (*subject, incoming, damage, loseFilterMetadata, finiteWrongCutoff);
                 process (*subject, 0);
                 process (*reference, 0);
                 check (juce::exactlyEqual (bad.f[0], good.f[0]) && juce::exactlyEqual (bad.f[1], good.f[1])
@@ -165,6 +179,18 @@ static void checkOrderedRecovery()
                 check (Access::state (bad.x[damage], 0) == before
                        && Access::coefficients (bad.x[damage]) == Access::coefficients (good.x[damage]),
                        "N2-08: coherent repair retains integrators and matching split coefficients");
+                if constexpr (std::is_same_v<BankOwner, anamorph::MultibandWidth>)
+                {
+                    for (int i : { 0, 1 })
+                        check (Access::coefficients (bad.x[i]) == Access::coefficients (bad.dx[i])
+                               && Access::state (bad.dx[i], 0) == Access::state (good.dx[i], 0),
+                               "N2-08: Dry twins share the repaired split cutoff and retain valid state");
+                    check (Access::coefficients (bad.x[1]) == Access::coefficients (bad.ax[1])
+                           && Access::coefficients (bad.ax[1]) == Access::coefficients (bad.dax[1])
+                           && Access::state (bad.ax[1], 1) == Access::state (good.ax[1], 1)
+                           && Access::state (bad.dax[1], 1) == Access::state (good.dax[1], 1),
+                           "N2-08: both compensation twins share the authoritative cutoff and retain valid state");
+                }
                 bool exact = true;
                 for (int size : { 127, 512, 63, 512 })
                     exact &= process (*subject, size) == process (*reference, size)

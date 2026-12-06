@@ -262,12 +262,13 @@ visible. These are matched offline instruction counts.
 ### Coherent bank recovery (HD-24 and HD-25, 2026-12-06 UTC)
 
 Multiband Width and Solo Monitor recover cutoff metadata as a complete bank.
-Use the bank's own coherent split configuration when it remains available.
-If that configuration is lost, prefer that bank's last valid latched
-configuration. Validate bounds, ordering and separation before accepting a
-complete replacement. Repair coefficient-only faults at the existing cutoff
-and preserve valid integrators. Preserve active and incoming bank identities
-and the existing transition timing.
+Each bank retains its own last completed cutoff vector, including the last
+glide before a fade. If live metadata, split metadata and that record disagree,
+prefer the bank's last coherent vector. Validate bounds, ordering and
+separation before accepting a complete replacement. Restore the split and
+its Dry and compensation companions from the same cutoff, preserving valid
+integrators. Repair coefficient-only faults at the existing cutoff. Preserve
+active and incoming bank identities and the existing transition timing.
 
 The wider LR4 candidate remains deferred. Qualification requires both the
 standalone H4 repaired-block oracle and all three published instruction

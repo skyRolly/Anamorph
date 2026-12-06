@@ -414,6 +414,8 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
                 runDry (bank[active], dryInL[n], dryInR[n], dryOutL[n], dryOutR[n]);
         }
     }
+    auto& completed = bank[active];
+    std::copy_n (completed.f, crossovers, completed.latched);
 }
 
 } // namespace anamorph

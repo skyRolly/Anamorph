@@ -294,6 +294,8 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
             runBank (bank[active], inL, inR, pg, g, left[n], right[n]);
         }
     }
+    auto& completed = bank[active];
+    std::copy_n (completed.f, crossovers, completed.latched);
 }
 
 } // namespace anamorph
