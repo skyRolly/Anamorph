@@ -88,8 +88,8 @@ def main():
             'currentDepth += smooth * (oldDepthTarget - currentDepth);',
             'if (! parked) currentDepth += smooth * (oldDepthTarget - currentDepth);', 'shared depth'),
         'early wet parking': lambda s: replace_once(s,
-            'const bool parked = ! (std::abs (amount) > 0.0f)\n                     && (std::equal_to<float>{} (nextWet, currentWet) || ! (std::abs (currentWet) > 0.0f));',
-            'const bool parked = ! (std::abs (amount) > 0.0f);', 'fixpoint guard'),
+            'const bool parked = ! (std::abs (wetTarget) > 0.0f)\n                     && (std::equal_to<float>{} (nextWet, currentWet) || ! (std::abs (currentWet) > 0.0f));',
+            'const bool parked = ! (std::abs (wetTarget) > 0.0f);', 'fixpoint guard'),
         'missing active forecast': lambda s: replace_once(s,
             'if (! parked)\n        {\n            auto forecast = chorusControl;',
             'if (false && ! parked)\n        {\n            auto forecast = chorusControl;', 'active forecast'),
@@ -101,7 +101,7 @@ def main():
         (old_dir / 'ChorusEngine.cpp').write_text(old)
         # Preserve the original raw-leaf trace including deliberately
         # malformed ingress. The live comparison below uses the production
-        # ingress boundary. DSP tests exercise the intentional fault handling
+        # ingress and registered controls. DSP tests exercise the intentional fault handling
         # at the live write, read and measurement boundaries.
         history = tmp / 'historical'; history.mkdir()
         for name in ('ChorusEngine.cpp', 'ChorusEngine.h'):

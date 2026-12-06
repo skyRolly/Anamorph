@@ -57,7 +57,7 @@ private:
     inline float readFrac (std::vector<float>& line, int writeIdx, float delaySamps, bool& fault) const noexcept;
     float readCubic (std::vector<float>& line, int writeIdx,
                      int ahead, double delaySamps, bool& fault) const noexcept;
-    bool processConventionalChorus (float* left, float* right, int numSamples) noexcept;
+    bool processConventionalChorus (float* left, float* right, int numSamples, float wetTarget, bool fault) noexcept;
 
     double maxRate    = 352800.0;
     double workingRate = 44100.0;

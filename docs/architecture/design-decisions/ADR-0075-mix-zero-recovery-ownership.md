@@ -259,17 +259,22 @@ its taps on consumption because its parked path performs no tap reads.
 
 The retained-state tests inject a bad slot separately in each lane and
 check both voices at base rate and with an engaged 4x wrapper. They verify
-the slot is preserved until its first read, the replacement is finite,
-the peer delay remains byte-identical, and the affected observation is
-rejected while Mix zero selects exact Dry. The full Wet width regression
+that the slot stays invalid through the initial block, which skips a
+global scan. The slot later becomes finite, the peer delay remains
+byte-identical, and Measure rejects the affected observation while Mix
+zero selects exact Dry. The full Wet width regression
 rejects finite silent Wet. The already-enabled Match edge is tested with
 and without a confirmed retained result, independently of gain-only
 engage. These are controlled faults and do not establish ordinary host
 input reachability or native host acceptance.
 
+A malformed direct Amount target now holds the last finite wet coefficient
+in either voice. A previously invalid smoother coefficient restarts from
+zero. The fault is reported independently of the selected output. Both
+direct-engine controls resume Wet after setting a finite target and retain
+the independently checked delay trajectory.
+
 The parked verifier retains the full historical malformed-input leaf
-trace and runs the same complete comparison against the current candidate
-at the engine's conditioned ingress, including the six mutations and
-work-equivalence control. The separate retained-state tests exercise the
-intentional exceptional recovery rather than expecting its historical
-invalid values to recur.
+trace. The live candidate comparison uses conditioned audio ingress and
+the registered Amount default, including the six mutations and the work
+control. The separate retained-state tests cover exceptional recovery.

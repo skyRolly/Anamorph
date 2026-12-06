@@ -616,4 +616,53 @@ static void retainedChorusAndMatch()
     }
 }
 
+static void amountRecovery()
+{
+    constexpr int block = 64;
+    constexpr float wet = .7f;
+    for (auto voice : { anamorph::Algorithm::Chorus, anamorph::Algorithm::Dimensional })
+    {
+        anamorph::EngineParameters p;
+        p.algorithm = voice;
+        p.algoAmount = wet;
+        p.mix = 1.f;
+        auto engine = std::make_unique<Engine>();
+        auto reference = std::make_unique<Engine>();
+        for (auto* e : { engine.get(), reference.get() })
+        {
+            e->primeParameters (p);
+            e->prepare (48000., block);
+        }
+        juce::AudioBuffer<float> observed (2, block), expected (2, block);
+        const auto render = [&] {
+            for (int i = 0; i < block; ++i)
+            {
+                observed.setSample (0, i, .125f * std::cos (.031f * static_cast<float> (i)));
+                observed.setSample (1, i, .25f * std::sin (.071f * static_cast<float> (i)));
+            }
+            expected.makeCopyOf (observed);
+            engine->process (observed);
+            reference->process (expected);
+        };
+        for (int i = 0; i < 16; ++i) render();
+        p.algoAmount = std::numeric_limits<float>::quiet_NaN();
+        engine->setParameters (p);
+        render();
+        check (std::isnan (engine->getAdoptedParameters().algoAmount),
+               "N2-05 premise: the direct engine admitted a malformed Amount target");
+        p.algoAmount = wet;
+        engine->setParameters (p);
+        bool matches = true;
+        for (int i = 0; i < 16; ++i)
+        {
+            render();
+            for (int lane : { 0, 1 })
+                matches &= observed.getMagnitude (lane, 0, block) > .02f
+                    && std::memcmp (observed.getReadPointer (lane), expected.getReadPointer (lane),
+                                    block * sizeof (float)) == 0;
+        }
+        check (matches, "N2-05: a valid Amount restores both Wet lanes with their retained history");
+    }
+}
+
 }

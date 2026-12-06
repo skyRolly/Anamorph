@@ -142,9 +142,9 @@ float ChorusEngine::readCubic (std::vector<float>& line, int writeIdx,
     return finiteHistorySample ((float) (a * x0 + b * x1 + c * x2 + d * x3), fault);
 }
 
-bool ChorusEngine::processConventionalChorus (float* left, float* right, int numSamples) noexcept
+bool ChorusEngine::processConventionalChorus (float* left, float* right, int numSamples,
+                                              float wetTarget, bool fault) noexcept
 {
-    bool fault = false;
     // One block-constant snapshot; the host cannot supply future automation.
     const double safeRate = std::isfinite (rateHz) ? std::max (0.0, std::min (5.0, (double) rateHz)) : 0.0;
     const double safeDepth = std::isfinite (depth) ? std::max (0.0, std::min (1.0, (double) depth)) : 0.0;
@@ -158,8 +158,8 @@ bool ChorusEngine::processConventionalChorus (float* left, float* right, int num
         currentDepth = oldDepthTarget;
         snapDepthPending = false;
     }
-    const float nextWet = currentWet + smooth * (amount - currentWet);
-    const bool parked = ! (std::abs (amount) > 0.0f)
+    const float nextWet = currentWet + smooth * (wetTarget - currentWet);
+    const bool parked = ! (std::abs (wetTarget) > 0.0f)
                      && (std::equal_to<float>{} (nextWet, currentWet) || ! (std::abs (currentWet) > 0.0f));
 
     const auto tick = [this, extent, phaseStep, safeRate] (ChorusControl& ctl) noexcept
@@ -178,7 +178,7 @@ bool ChorusEngine::processConventionalChorus (float* left, float* right, int num
 
     for (int n = 0; n < numSamples; ++n)
     {
-        if (! parked) currentWet += smooth * (amount - currentWet);
+        if (! parked) currentWet += smooth * (wetTarget - currentWet);
         // Retain the historical shared trajectory for later Dimensional use.
         currentDepth += smooth * (oldDepthTarget - currentDepth);
         bufL[(size_t) writeL] = finiteHistorySample (left[n], fault);
@@ -221,10 +221,13 @@ bool ChorusEngine::processConventionalChorus (float* left, float* right, int num
 
 bool ChorusEngine::processBlock (float* left, float* right, int numSamples) noexcept
 {
+    // Registered parameters are repaired upstream. A malformed direct target
+    // still must not poison the retained smoother or a later valid block.
+    bool fault = ! std::isfinite (amount);
+    currentWet = finiteHistorySample (currentWet, fault);
+    const float wetTarget = std::isfinite (amount) ? amount : currentWet;
     if (voice == Voice::Chorus)
-        return processConventionalChorus (left, right, numSamples);
-
-    bool fault = false;
+        return processConventionalChorus (left, right, numSamples, wetTarget, fault);
 
     // Conventional Chorus has returned above; the remaining path is Dimensional.
     const float baseMs = dimBaseMs;
@@ -234,8 +237,7 @@ bool ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
     const float baseSamps      = baseMs  * 0.001f * (float) workingRate;
     const float depthSampsTarget = depthMs * 0.001f * (float) workingRate;
     const float phaseInc       = rate / (float) workingRate;
-    // amount 0 == identity for BOTH voices (spec feedback #3).
-    const float wetTarget = amount;
+    // A settled zero Amount preserves input identity in both voices.
 
     // A prepare-time snap that could not be completed until the working rate was
     // known (ER-DSP-09): land the depth on its target before any smoothing runs,
