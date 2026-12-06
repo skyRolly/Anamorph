@@ -41,6 +41,10 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **Multiband retains phase-aligned Dry history at full Mix.** Lowering Mix
+  after sustained Wet processing no longer starts from stale crossover state.
+  Evidence: commit `2c08012d024b2affa38e109919de3164c3cf7055`; ADR-0074 and the H4 warm-state DSP regression. [Verified]
+
 - **Return and keypad Enter confirm active edits and open menus.** Pressing
   either key after closing a menu or edit no longer opens About, repeats
   a button or toggle, or reopens a dropdown. The Save Preset name field
