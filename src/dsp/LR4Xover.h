@@ -1,7 +1,10 @@
 #pragma once
 
 #include <juce_dsp/juce_dsp.h>
+#include <bit>
 #include <cmath>
+#include <cstdint>
+#include <limits>
 
 namespace anamorph
 {
@@ -15,8 +18,8 @@ namespace anamorph
 //  derivation in update() and the TPT ladder in processSample() reproduce the
 //  JUCE implementation expression-for-expression -- including which products
 //  round in float and which sums run in double -- so the output is
-//  BIT-IDENTICAL to the JUCE filter for every input and cutoff sequence.
-//  The only change is the state storage: four flat per-channel floats instead
+//  BIT-IDENTICAL to the JUCE filter while the float output and state are finite.
+//  State storage uses four flat per-channel floats instead
 //  of four heap-allocated std::vectors (whose per-sample indexing was measured
 //  at 4.5-7 % of every multiband/solo row in the Round-2 attribution).
 //
@@ -28,6 +31,19 @@ namespace anamorph
 class LR4Xover
 {
 public:
+    enum class Fault { valid, widerRecovered, invalidInput, invalidCoefficients, stateLost };
+
+    bool coefficientsAreFinite() const noexcept
+    {
+        return allFinite (g, R2, h, cutoffFrequency) && std::isfinite (sampleRate);
+    }
+
+    void restoreCoefficients (double rate, float cutoff) noexcept
+    {
+        sampleRate = rate;
+        setCutoffFrequency (cutoff);
+    }
+
     void prepare (double newSampleRate) noexcept
     {
         sampleRate = newSampleRate;
@@ -80,26 +96,35 @@ public:
 
     // Low/high split, one channel (0 or 1). Identical arithmetic to
     // juce::dsp::LinkwitzRileyFilter<float>::processSample (in, low, high).
-    void processSample (int channel, float inputValue, float& outputLow, float& outputHigh) noexcept
+    void processSample (int channel, float inputValue, float& outputLow, float& outputHigh, Fault* fault = nullptr) noexcept
     {
         auto yH = (inputValue - (R2 + g) * s1[channel] - s2[channel]) * h;
 
         auto yB = g * yH + s1[channel];
-        s1[channel] = g * yH + yB;
+        const auto next1 = g * yH + yB;
 
         auto yL = g * yB + s2[channel];
-        s2[channel] = g * yB + yL;
+        const auto next2 = g * yB + yL;
 
         auto yH2 = (yL - (R2 + g) * s3[channel] - s4[channel]) * h;
 
         auto yB2 = g * yH2 + s3[channel];
-        s3[channel] = g * yH2 + yB2;
+        const auto next3 = g * yH2 + yB2;
 
         auto yL2 = g * yB2 + s4[channel];
-        s4[channel] = g * yB2 + yL2;
+        const auto next4 = g * yB2 + yL2;
 
         outputLow  = yL2;
         outputHigh = yL - R2 * yB + yH - yL2;
+        if (! allFinite (next1, next2, next3, next4, outputLow, outputHigh)) [[unlikely]]
+        {
+            recover<true> (channel, inputValue, outputLow, outputHigh, fault);
+            return;
+        }
+        s1[channel] = next1;
+        s2[channel] = next2;
+        s3[channel] = next3;
+        s4[channel] = next4;
     }
 
     // 2nd-order allpass at the crossover, one channel -- Wave 3 (the 0.8.10
@@ -116,20 +141,109 @@ public:
     // and a bank that mixes processSample and processSampleAllpass on the SAME
     // instance would desync -- the Multiband uses dedicated ax/dax instances
     // that only ever call this.
-    float processSampleAllpass (int channel, float inputValue) noexcept
+    float processSampleAllpass (int channel, float inputValue, Fault* fault = nullptr) noexcept
     {
         auto yH = (inputValue - (R2 + g) * s1[channel] - s2[channel]) * h;
 
         auto yB = g * yH + s1[channel];
-        s1[channel] = g * yH + yB;
+        const auto next1 = g * yH + yB;
 
         auto yL = g * yB + s2[channel];
-        s2[channel] = g * yB + yL;
+        const auto next2 = g * yB + yL;
 
-        return yL - R2 * yB + yH;
+        auto output = yL - R2 * yB + yH;
+        if (! allFinite (next1, next2, output)) [[unlikely]]
+        {
+            float unused {};
+            recover<false> (channel, inputValue, unused, output, fault);
+            return output;
+        }
+        s1[channel] = next1;
+        s2[channel] = next2;
+        return output;
     }
 
 private:
+    friend struct LR4ExceptionalTestAccess;
+    template<class... Values>
+    static bool allFinite (Values... values) noexcept
+    {
+        // An Inf or NaN sets every exponent bit. If the OR sets them all,
+        // mixed finite exponents can also be the cause. Check individually
+        // in that case, including every tentative state before commitment.
+        constexpr std::uint32_t exponent = 0x7f800000u;
+        const auto combined = (std::bit_cast<std::uint32_t> (values) | ...);
+        return (combined & exponent) != exponent || (std::isfinite (values) && ...);
+    }
+
+    template<bool split>
+    void recover (int channel, float input, float& low, float& high, Fault* fault) noexcept
+    {
+        const auto report = [fault] (Fault observed) {
+            if (fault != nullptr && observed > *fault)
+                *fault = observed;
+        };
+        if (! std::isfinite (input))
+        {
+            report (Fault::invalidInput);
+            // The fault arrived from outside this ladder. Keep it visible
+            // to the existing upstream recovery owner.
+            low = high = input;
+            return;
+        }
+        if (! coefficientsAreFinite())
+        {
+            // A cutoff owner must replace the coefficients. Preserve the
+            // integrators until that owner can establish whether they are valid.
+            report (Fault::invalidCoefficients);
+            low = high = 0.0f;
+            return;
+        }
+        if (std::isfinite (s1[channel]) && std::isfinite (s2[channel])
+            && (! split || (std::isfinite (s3[channel]) && std::isfinite (s4[channel]))))
+        {
+            const double gWide = g, rWide = R2, hWide = h;
+            const auto fits = [] (double value) { return std::abs (value) <= std::numeric_limits<float>::max(); };
+            const double yH = (input - (rWide + gWide) * s1[channel] - s2[channel]) * hWide;
+            const double yB = gWide * yH + s1[channel];
+            const double yL = gWide * yB + s2[channel];
+            const double next1 = gWide * yH + yB;
+            const double next2 = gWide * yB + yL;
+            const double allpass = yL - rWide * yB + yH;
+            double next3 = 0.0, next4 = 0.0, yL2 = 0.0;
+            if constexpr (split)
+            {
+                const double yH2 = (yL - (rWide + gWide) * s3[channel] - s4[channel]) * hWide;
+                const double yB2 = gWide * yH2 + s3[channel];
+                yL2 = gWide * yB2 + s4[channel];
+                next3 = gWide * yH2 + yB2;
+                next4 = gWide * yB2 + yL2;
+            }
+            const double upper = allpass - yL2;
+            if (fits (next1) && fits (next2) && fits (upper)
+                && (! split || (fits (next3) && fits (next4) && fits (yL2))))
+            {
+                s1[channel] = static_cast<float> (next1);
+                s2[channel] = static_cast<float> (next2);
+                if constexpr (split)
+                {
+                    s3[channel] = static_cast<float> (next3);
+                    s4[channel] = static_cast<float> (next4);
+                }
+                low = static_cast<float> (yL2);
+                high = static_cast<float> (upper);
+                report (Fault::widerRecovered);
+                return;
+            }
+        }
+        // There is no representable continuation. The peer lane keeps its state.
+        report (Fault::stateLost);
+        s1[channel] = s2[channel] = 0.0f;
+        if constexpr (split)
+            s3[channel] = s4[channel] = 0.0f;
+        low = high = 0.0f;
+    }
+
     void update() noexcept
     {
         // Same mixed-precision expressions as the JUCE filter: tan argument and

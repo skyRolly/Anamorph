@@ -1,5 +1,9 @@
 # DSP_GRAPH_REFERENCE.md
 
+LR4 retains its existing graph position and float recurrence on ordinary
+finite audio. ADR-0009 HD-07 records the exceptional retry and lane-local
+recovery.
+
 Node dependency topology of the serial DSP chain. Purpose: prevent unsafe reordering. A
 node may only be moved if **Can Reorder? = Yes** and the move preserves every invariant in
 `SIGNAL_FLOW.md`. Any "No" reorder requires an ADR + Architecture Review.

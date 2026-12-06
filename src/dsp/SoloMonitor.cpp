@@ -152,6 +152,27 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
         running = true;
     }
 
+    // A lost coefficient set can otherwise return finite zeros at a settled
+    // cutoff. Repair each bank before processing or copying its integrators.
+    const auto repairCutoffs = [this, crossovers] (XoverBank& b)
+    {
+        for (int i = 0; i < crossovers; ++i)
+        {
+            const bool validCutoff = std::isfinite (b.f[i]) && b.f[i] > 0.0f;
+            if (validCutoff && b.x[i].coefficientsAreFinite())
+                continue;
+            const float cutoff = validCutoff ? b.f[i] : targetF[i];
+            if (std::isfinite (cutoff) && cutoff > 0.0f)
+            {
+                b.f[i] = cutoff;
+                b.x[i].restoreCoefficients (sr, cutoff);
+            }
+        }
+    };
+    repairCutoffs (bank[active]);
+    if (fading)
+        repairCutoffs (bank[1 - active]);
+
     // DISCRETE-JUMP bank crossfade (0.8.10, mirrors MultibandWidth): only a
     // TARGET that stepped > kFadeThresholdOct since the previous block fades to
     // the state-copied idle bank -- one bounded event, its destination LATCHED

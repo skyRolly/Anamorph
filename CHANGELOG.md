@@ -41,6 +41,11 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **Linkwitz-Riley crossovers recover representable results after
+  intermediate overflow.** A genuinely unrepresentable result resets the
+  affected filter lane. Ordinary float processing remains unchanged.
+  Evidence: commit `b21a6d3048fedff0dd91d435fda6aa1777dd627b`; ADR-0009 HD-07 and the N2-08 DSP regression. [Verified]
+
 - **The Level Meter RMS readout recovers after extreme input.** A finite
   sample whose square overflows no longer leaves the held RMS value stuck.
   The meter retains the RMS clip indication when a positive overflow reaches

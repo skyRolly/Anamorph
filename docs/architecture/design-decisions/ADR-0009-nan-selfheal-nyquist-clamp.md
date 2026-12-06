@@ -213,3 +213,48 @@ replaces an existing bounded clear on the exceptional path. Prepare and host
 reset semantics, stage order, latency and the accepted decision above do not
 change. The [focused record](../../../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md)
 distinguishes original-clear and unsafe-unconditional-retention controls.
+
+
+## LR4 exceptional arithmetic - HD-07, 2026-12-06 UTC
+
+The owner approved wider arithmetic for LR4 split and dedicated allpass
+only when finite valid input/state overflows the ordinary float path.
+The JUCE-equivalent ordinary arithmetic remains the contract. Validate
+both outputs and all consumed next states before committing recovered
+values. An unrepresentable result or invalid state uses affected-lane
+finite-output recovery. An independent lane retains its filter state.
+Latency, graph and dependences keep their existing contracts. Candidate
+verification remains separate.
+
+The first candidate hid faults in incoming audio from the existing
+upstream recovery. It failed two F14 assertions. The corrected version
+keeps an invalid upstream sample observable without committing new LR4
+state. The full DSP suite then passed 5,816 checks. All 32 engaged and
+five transition twin-dump records match the same-toolchain parent.
+At 48 kHz, 128 samples, OS Off and 256 measured blocks, Callgrind
+counted +7.8%, +16.2%, and +22.3% whole-engine instructions for the
+two-, three-, and four-band workloads. This is an offline cost
+measurement. Native deadline performance remains open.
+
+### HD-14, HD-15 and HD-17 follow-up - 2026-12-06 UTC
+
+The overflow path can report wider recovery, invalid upstream input,
+invalid coefficients or lost recursive state. A valid caller that requests
+no fault status takes the ordinary float path. The grouped exponent test
+proves all checked output and state values finite when an exponent bit is
+missing. Otherwise it checks every value separately, so a combination of
+finite exponent fields cannot trigger a false reset. The Multiband cutoff
+owner can repair an invalid coefficient set while retaining finite
+integrators and the existing target order. Solo Monitor checks each consumed
+bank before processing. It rebuilds invalid coefficients at that bank's
+existing finite cutoff, using the valid target when the cutoff itself was
+lost. The rebuild preserves the integrators and any in-flight fade. The
+injected coefficient cases establish recovery in the active and incoming
+banks of both processors. Ordinary host automation has no demonstrated route
+to the injected state.
+
+The standalone H4 owner must integrate first. The disposable explicit
+fault handoff exceeded the HD-15 ceilings at all three settled band counts
+(25,410,752, 37,611,318 and 48,433,633 instructions). This branch awaits
+an eligible joined Dry recovery and must be reviewed with that dependency
+visible. These are matched offline instruction counts.

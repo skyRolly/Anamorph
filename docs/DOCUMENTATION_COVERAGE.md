@@ -1,5 +1,11 @@
 # DOCUMENTATION_COVERAGE.md
 
+## LR4 exceptional arithmetic - 2026-12-06 UTC
+
+ADR-0009 records HD-07 and keeps ordinary LR4 equivalence in scope.
+The DSP records, Testing and Unreleased identify the affected operations
+and their regression coverage.
+
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 
 The DSP algorithm reference and Test 19 distinguish a finite input whose square

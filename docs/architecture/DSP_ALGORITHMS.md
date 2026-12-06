@@ -1,5 +1,12 @@
 # DSP_ALGORITHMS.md
 
+LR4 split and dedicated allpass first execute the JUCE-equivalent float
+recurrence. If tentative results are non-finite despite finite input and
+prior state, a double retry checks the representability of the output
+and every consumed next-state value. An invalid or unrepresentable lane
+recovers locally. The other lane and crossover coefficients are retained.
+See ADR-0009 HD-07.
+
 Mathematical/implementation reference for each DSP module. Interfaces are in
 `API_REFERENCE.md`; chain order in `SIGNAL_FLOW.md`; invariants enforced in
 `docs/policies/DSP_POLICY.md`. All entries Verified against the cited source.
