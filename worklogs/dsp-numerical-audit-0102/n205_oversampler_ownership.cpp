@@ -9,7 +9,14 @@ int main()
     using Os = juce::dsp::Oversampling<float>;
     constexpr int block = 64;
     juce::ScopedNoDenormals noDenormals;
-    int failures = 0;
+    const auto matches = [] (int bad, int sameBefore, int sameAfter, bool recovered) {
+        return bad == block && sameBefore == block && sameAfter == 0 && recovered;
+    };
+    int failures = ! matches (block, block, 0, true)
+                 || matches (block - 1, block, 0, true)
+                 || matches (block, block - 1, 0, true)
+                 || matches (block, block, 1, true)
+                 || matches (block, block, 0, false);
     for (std::size_t log2Factor : { 1u, 2u, 3u })
     {
         Os fault (2, log2Factor, Os::filterHalfBandPolyphaseIIR, true, true);
@@ -53,7 +60,7 @@ int main()
         }
         std::printf ("OS=%zu invalid_left_next_block=%d exact_right_before_reset=%d exact_right_after_reset=%d left_recovered=%d\n",
                      std::size_t (1) << log2Factor, bad, sameBefore, sameAfter, recovered);
-        failures += bad == 0 || sameBefore != block || sameAfter == block || ! recovered;
+        failures += ! matches (bad, sameBefore, sameAfter, recovered);
     }
     return failures != 0;
 }
