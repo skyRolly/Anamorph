@@ -1,5 +1,12 @@
 # DOCUMENTATION_COVERAGE.md
 
+## JUCE 9.0.6 retention - 2026-12-06 UTC
+
+ADR-0076 and the developer records record HD-10, the new automated
+comparison and the remaining qualified and native verification.
+The engineering review worklog preserves the supplied retention decision
+and distinguishes the base pin from any HD-12 patched Linux build.
+
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 
 The DSP algorithm reference and Test 19 distinguish a finite input whose square
