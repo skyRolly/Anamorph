@@ -5,6 +5,14 @@
 ADR-0075 records HD-06's approved output selection, independent Wet
 observation and Level Match validity requirements.
 
+## RMS meter recovery after finite square overflow - 2026-12-05 UTC
+
+The DSP algorithm reference and Test 19 distinguish a finite input whose square
+overflows from a nonfinite input. The focused test verifies finite publication,
+recovery during continued audio, held peak feedback and the unaffected channel.
+The publication follow-up verifies the held RMS clip at positive overflow,
+its normal reset and the invalid-input controls.
+
 ## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
 
 Known Issues, Postmortems and Handover now separate the integrated conventional
@@ -17643,24 +17651,24 @@ result at all, and no CodeQL result at any sampled commit. `g++ -fstack-usage` o
 functions across the two translation units. Largest real frames: **709,760** bytes
 (`testSettingsPublicationIsFieldLevelAndOrderedByObservation`, `tests/state_tests.cpp:22266`,
 67.7 % of the Windows 1 MB reserve) and **289,440** (`testPendingDuckDoesNotSurviveActivation`,
-`tests/dsp_tests.cpp:1402`, 27.6 %). **Nothing reaches 1 MiB.** PREfast's largest claim is
+`tests/dsp_tests.cpp:1434`, 27.6 %). **Nothing reaches 1 MiB.** PREfast's largest claim is
 1,285,476 at `tests/state_tests.cpp:15566` against a real 284,800 — 4.5x — and over its 20 largest
 claims the overstatement runs 1.01x to 9.02x and never inverts. Tests are not edited for a
 dashboard; the control that holds this line is the `ulimit -s 1024` guard step.
 
 **DO NOT FIX — `C26495` x 7, and the 2026-09-07 entry's reason for them was wrong.** That entry
 said the structs are "aggregate-initialised at every construction site". Two of the three are not:
-`Scenario scenarios[2];` (`tests/dsp_tests.cpp:1626`) and `Case c;` (:5787) are DEFAULT-initialised,
+`Scenario scenarios[2];` (`tests/dsp_tests.cpp:1658`) and `Case c;` (:14230) are DEFAULT-initialised,
 which genuinely leaves `const char* name` and `double minRatio` indeterminate. The correct evidence
 is that every member default-initialisation leaves indeterminate is assigned before the first read —
 checked member by member for both `scenarios` elements and for every `mk()` call. The third site,
-`Case cases[4] {}` (:1733), IS value-initialised and is **still flagged four times**, which settles
+`Case cases[4] {}` (:1780), IS value-initialised and is **still flagged four times**, which settles
 what the rule is about: the DECLARATION carrying no default member initialisers, not any site. So
 writing `{}` at the other two would change test code and change no alert.
 
 **DO NOT FIX — `C26498` x 4, the JUCE `C26495`, and all 50 CodeQL results.** The `C26498` are `con.5`
-suggestions to mark four `const float` locals `constexpr` (`tests/dsp_tests.cpp:3785`, :3930,
-`tests/state_tests.cpp:19312`, :18381) — identical values either way, no defect, test-only. The JUCE
+suggestions to mark four `const float` locals `constexpr` (`tests/dsp_tests.cpp:3817`, :3977,
+`tests/state_tests.cpp:19312`, :19313) — identical values either way, no defect, test-only. The JUCE
 `C26495` is `juce_audio_plugin_client_VST3.cpp:1826`, which neither `ignoredIncludePaths` nor
 `ignoredTargetPaths` can reach because that translation unit compiles INTO `Anamorph_VST3` — already
 documented in `msvc.yml`. CodeQL's 50 are **every one** under `build/_deps/juce-src`, in `locations`,
