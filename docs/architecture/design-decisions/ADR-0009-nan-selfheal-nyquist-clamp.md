@@ -221,10 +221,10 @@ HD-08 permits wider convex interpolation only when finite operands
 overflow the ordinary interior difference. The change applies to
 both uses of the shared Enable kernel. N2-03's exact endpoints and the
 ordinary interior float expression remain in force. An already invalid
-aligned Dry slot is a separate failure; where finite corresponding clean
-Dry exists the affected read can use it without clearing healthy history.
-No broader transition or recovery change follows. Candidate verification
-remains separate.
+aligned Dry slot and persistent bank failure need distinct recovery. Under
+HD-14 and HD-19 ADR-0074 owns both recovery routes and the consuming Mix
+arithmetic. This branch carries the shared Enable kernel only. The earlier
+slot-only design remains evidence at `ee9f01c89788460c2ec7052f63817590dd263fb0`.
 
 In the selected 48 kHz reproduction, the shared Enable blend produces
 finite aligned Dry in both directions at OS Off and 4x. The otherwise

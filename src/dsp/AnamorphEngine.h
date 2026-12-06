@@ -274,7 +274,14 @@ private:
     {
         if (std::abs (blend) <= 0.0f) return from;
         if (std::abs (blend - 1.0f) <= 0.0f) return to;
-        return blendMultibandEnableInterior (from, to, blend);
+        const float delta = to - from;
+        if (! std::isfinite (delta) && std::isfinite (from) && std::isfinite (to)
+            && blend > 0.0f && blend < 1.0f) [[unlikely]]
+        {
+            const double weight = blend;
+            return static_cast<float> ((1.0 - weight) * from + weight * to);
+        }
+        return from + blend * delta;
     }
 
     // `runMod` is false only for the base-rate call while an OS-path crossfade is in
@@ -610,27 +617,6 @@ private:
     // base-rate path is computed in place). Sized in prepare(), never on the audio
     // thread.
     juce::AudioBuffer<float> osPathScratch;
-
-    static float blendMultibandEnableInterior (float from, float to, float blend) noexcept
-    {
-        const float delta = to - from;
-        if (! std::isfinite (delta) && std::isfinite (from) && std::isfinite (to)
-            && blend > 0.0f && blend < 1.0f) [[unlikely]]
-        {
-            const double weight = blend;
-            return static_cast<float> ((1.0 - weight) * from + weight * to);
-        }
-        return from + blend * delta;
-    }
-
-    static float readAlignedDry (float& aligned, float clean) noexcept
-    {
-        // This slot already held invalid reconstructed history. Use only its
-        // matching clean value and leave the rest of both rings undisturbed.
-        if (! std::isfinite (aligned) && std::isfinite (clean)) [[unlikely]]
-            aligned = clean;
-        return aligned;
-    }
 };
 
 } // namespace anamorph
