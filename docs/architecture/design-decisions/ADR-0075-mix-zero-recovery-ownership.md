@@ -145,9 +145,12 @@ invalid Wet state. Use state-aware checks where the current output cannot
 establish the validity of state that will be used later.
 
 Preserve independently valid histories and recover only the demonstrated
-invalid state where technically possible. Preserve the clean-Dry Level Match
-reference, reject invalid observations, and retain valid gain and
-measurement state. Find a demonstrated recovery owner before shipping the
+invalid state where technically possible. Preserve the existing latency-aligned
+Level Match reference. The Multiband path measures reconstructed `A(dry)` when
+it is available. The clean Dry sample selected at Mix zero is an output
+endpoint. Preserve the existing clean-reference shortcut conditions under
+ADR-0074. Reject invalid observations and retain valid gain and measurement
+state. Find a demonstrated recovery owner before shipping the
 endpoint change. This decision introduces no latency, parameter, thread
 ownership or serialization change.
 

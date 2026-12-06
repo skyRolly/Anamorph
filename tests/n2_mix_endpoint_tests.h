@@ -282,13 +282,16 @@ static void selectDryAndRecoverWet()
                 recovering->process (audio);
                 good->process (twin);
             }
+            check (recovering.get()->*member (OS {}), "N2-05: the authoritative engine path engages oversampling");
             auto* faultyOs = (recovering.get()->*member (CurrentOversampler {}))();
             auto* goodOs = (good.get()->*member (CurrentOversampler {}))();
             fill (audio);
             fill (twin);
             // Inject in a prepared Wet filter only, with an independent twin
             // seeing identical clocks and valid opposite-lane samples.
-            audio.setSample (int (faultLane), 6, std::numeric_limits<float>::quiet_NaN());
+            // Place the nonfinite input at the final sample so the held
+            // downsampling and integer-delay history crosses the boundary.
+            audio.setSample (int (faultLane), block - 1, std::numeric_limits<float>::infinity());
             auto blockA = juce::dsp::AudioBlock<float> (audio);
             auto blockB = juce::dsp::AudioBlock<float> (twin);
             auto bad = faultyOs->processSamplesUp (blockA);
