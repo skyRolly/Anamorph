@@ -5,6 +5,8 @@ Directory and file map with per-component responsibilities. Architecture rationa
 
 `docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md` records the
 Proposed JUCE upgrade; human Architecture Review and acceptance remain pending.
+The [JUCE retention decision record](../worklogs/engineering-review/juce906-owner-decision.md)
+contains the owner-delegated authorization for the unchanged upstream pin.
 
 Developer decision record: [Accepted ADR-0073](architecture/design-decisions/ADR-0073-linux-ci-environments.md)
 records PR #231's measured Linux shipping/TSan runner correction, owner approval and verified CI evidence.

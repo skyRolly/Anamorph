@@ -79,6 +79,8 @@ re-verification and Level-5 acceptance remain unverified.
 
 ## Owner retention decision HD-10 - 2026-12-06 UTC
 
+The [owner-delegated decision record](../../../worklogs/engineering-review/juce906-owner-decision.md)
+preserves the task authorization and its verification boundary.
 The owner directs retention of JUCE 9.0.6 at
 `654bdbc7a9db0dae90849b44abe91f339e9f0768`. PR #250 integrated this pin
 as `cd665d1cfe2af41a6eb4d544122147be4c9f19c8`. Its reviewed head was

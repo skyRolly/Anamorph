@@ -33,6 +33,10 @@ records the owner-approved CI decision and verified runner evidence.
 
 ## Root-level contributor instructions
 
+The [JUCE retention decision record](../worklogs/engineering-review/juce906-owner-decision.md)
+preserves the owner's task authorization. ADR-0076 governs its review and
+verification scope.
+
 The [Reference Chorus V1/V2 investigation](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
 and `worklogs/chorus-reference-v2/` are supporting offline measurement and
 review evidence. The recordings alone do not authorize implementation; the
