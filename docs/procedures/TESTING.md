@@ -8034,6 +8034,16 @@ No repeat acceptance is requested. Source-bound automated CI remains independent
 
 Post-B2 combined-source verification at `6dcf93f0`: Linux GCC14 executes 945 DSP / 16,074 State checks, including all 166 B2 lifecycle observations and the unchanged State isolation controls. The actual fuzz entry passes repeated/concurrent/EOF/ownership/failure controls with five calls per positive process in the local direct driver. This is not libFuzzer or sanitizer execution. [Separate combined record](../../worklogs/engineering-review/post-b2-isolation-combined.json) retains binaries, source hashes, commands and raw streams; final-head real fuzz/platform/sanitizer CI remains separate.
 
+## H4 Dry history and consuming arithmetic
+
+The delayed test supplies finite opposing clean and aligned samples in the
+actual ring, at the offset consumed by the 4x path. It exercises both
+polarities on settled partial Mix and on the first sample of the Mix ramp.
+The exceptional cases use a wider reference. Ordinary interior and
+endpoint rounding is checked separately. An isolated bad slot is replaced
+from its matching finite clean sample while adjacent and peer data remain
+valid. The recurrent Dry-bank witness is separate from the slot test.
+
 ## H4 claim boundary (N2-01 / V2-01)
 
 Test 25 retains both original RMS assertions and its default noise/crossover

@@ -5,7 +5,10 @@
 ADR-0074 and its index record HD-04's approved guarded warm bank,
 affected-lane clean fallback and separate verification requirements. The
 DSP graph, signal flow, Testing and Unreleased records describe the warm
-path and its regression scope.
+path and its regression scope. The Mix consumer now verifies exceptional
+finite interpolation and same-slot repair. The H4 owner repairs recursive
+faults before aligned history publication. The signal flow citations retain
+path-qualified ranges and the gloss fixture checks its live source anchors.
 
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 

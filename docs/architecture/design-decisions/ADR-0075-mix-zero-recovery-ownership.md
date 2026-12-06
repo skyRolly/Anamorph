@@ -2,7 +2,7 @@
 
 **Status:** Proposed. No new detection boundary, recovery algorithm or
 production change is accepted by this document. ADR-0009 remains Accepted and
-ADR-0074 remains Proposed.
+ADR-0074 separately records the owner-approved warm-Dry recovery design.
 
 ## Context
 

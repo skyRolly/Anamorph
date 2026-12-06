@@ -11,6 +11,13 @@ struct WarmDryTestAccess
     static const juce::AudioBuffer<float>& clean (const AnamorphEngine& engine) { return engine.dryDelayBuffer; }
     static const juce::AudioBuffer<float>& aligned (const AnamorphEngine& engine) { return engine.dryAlignDelayBuffer; }
     static const juce::AudioBuffer<float>& match (const AnamorphEngine& engine) { return engine.loudnessRefScratch; }
+    static float blend (float from, float to, float weight) { return AnamorphEngine::blendDryWetSample (from, to, weight); }
+    static void setHistory (AnamorphEngine& engine, int slot, float cleanValue, float alignedValue)
+    {
+        engine.dryDelayBuffer.setSample (0, slot, cleanValue);
+        engine.dryAlignDelayBuffer.setSample (0, slot, alignedValue);
+    }
+    static juce::SmoothedValue<float> mix (const AnamorphEngine& engine) { return engine.mixSmooth; }
 };
 }
 
@@ -225,11 +232,81 @@ static void isolateDryFault()
         }
 }
 
+static void consumeDryHistory()
+{
+    const auto maximum = std::numeric_limits<float>::max();
+    for (const float cleanValue : { maximum, -maximum })
+    {
+        const auto alignedValue = -cleanValue;
+        for (const float weight : { 0.f, .125f, .5f, .875f, 1.f })
+        {
+            const auto expected = static_cast<float> ((1.L - weight) * cleanValue + weight * static_cast<long double> (alignedValue));
+            check (juce::exactlyEqual (Access::blend (cleanValue, alignedValue, weight), expected),
+                   "H4: exceptional finite blend matches independent wide reference");
+        }
+        for (const float weight : { 0.f, .125f, 1.f })
+            check (juce::exactlyEqual (Access::blend (3.1f, -.2f, weight), 3.1f + weight * (-.2f - 3.1f)),
+                   "H4: ordinary finite endpoints and interior retain historical float rounding");
+    }
+    check (std::isnan (Access::blend (.25f, std::numeric_limits<float>::quiet_NaN(), 0.f)),
+           "H4: genuine invalid Wet remains visible to its owner");
+
+    for (const bool ramp : { false, true })
+        for (const bool badSlot : { false, true })
+            for (const float polarity : { -1.f, 1.f })
+            {
+                Params p;
+                p.mbEnable = true;
+                p.mbBands = 2;
+                p.mbFreqLow = 1000.f;
+                p.mix = ramp ? 1.f : .5f;
+                p.oversample = Factor::x4;
+                p.driveDb = 3.f;
+                auto subject = std::make_unique<Engine>();
+                subject->primeParameters (p);
+                subject->prepare (48000., 64);
+                juce::AudioBuffer<float> input (2, 1);
+                for (int i = 0; i < 16; ++i)
+                {
+                    input.clear();
+                    subject->process (input);
+                }
+                const auto latency = subject->getLatencySamples();
+                const auto& ring = Access::aligned (*subject);
+                const int size = ring.getNumSamples();
+                const int slot = (Access::writeIndex (*subject) + size - latency) % size;
+                const int otherSlot = (slot + size - 1) % size;
+                check (latency > 0, "H4: witness reads a preceding delay-history sample");
+                const float clean = polarity * maximum * .75f;
+                const float align = badSlot ? std::numeric_limits<float>::quiet_NaN() : -clean;
+                Access::setHistory (*subject, slot, clean, align);
+                Access::setHistory (*subject, otherSlot, .25f, -.125f);
+                if (ramp)
+                {
+                    p.mix = .5f;
+                    subject->setParameters (p);
+                }
+                input.clear();
+                subject->process (input);
+                const float expectedDry = badSlot ? clean : align;
+                const float expected = expectedDry + Access::mix (*subject).getCurrentValue() * -expectedDry;
+                check (juce::exactlyEqual (input.getSample (0, 0), expected),
+                       "H4: Mix consumes the finite delayed Dry sample in settled and smoothing paths");
+                check (juce::exactlyEqual (input.getSample (1, 0), 0.f),
+                       "H4: delay repair preserves the opposite lane");
+                check (juce::exactlyEqual (ring.getSample (0, slot), expectedDry)
+                       && juce::exactlyEqual (ring.getSample (0, otherSlot), -.125f)
+                       && juce::exactlyEqual (Access::clean (*subject).getSample (0, slot), clean),
+                       "H4: only an isolated invalid aligned slot is replaced");
+            }
+}
+
 static void test()
 {
     std::puts ("H4: warm Dry phase and lane-specific finite recovery");
     juce::ScopedNoDenormals noDenormals;
     compareWarmBank();
     isolateDryFault();
+    consumeDryHistory();
 }
 }

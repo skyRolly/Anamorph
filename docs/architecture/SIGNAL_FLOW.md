@@ -9,7 +9,7 @@ inside the existing Chorus oversampling region under ADR-0080. This does not
 move the surrounding nodes or alter oversampling ownership or latency.
 
 Evidence [Verified] for the entire chain:
-- Source: src/dsp/AnamorphEngine.cpp:1397-1405 (`process`)
+- Source: src/dsp/AnamorphEngine.cpp:1397-2415 (`process`)
 - Source: src/dsp/AnamorphEngine.h:23-42 (chain header comment)
 - Tests: tests/dsp_tests.cpp :: testMonoMakerPostMix, testSoloMonitor, testMultibandMonoCompat,
   testLevelMatchAndSolo, testNoClicksAcrossTransitions
@@ -73,8 +73,8 @@ which is what it is for and what does not rot.
 | 2a · Oversampled nonlinear region | src/dsp/AnamorphEngine.cpp:1715-1872 |
 | 2b · Linear algorithm at base rate | src/dsp/AnamorphEngine.cpp:1874-1876 |
 | 2c · Global Width (MS-domain) | src/dsp/AnamorphEngine.cpp:1878-1892 (`applyWidth`) |
-| 2d · Multiband Width | src/dsp/AnamorphEngine.cpp:1957-1960 (`multiband.processBlock`) |
-| 3 - Dry/Wet Mix | src/dsp/AnamorphEngine.cpp:2020-2038 |
+| 2d · Multiband Width | src/dsp/AnamorphEngine.cpp:1946-1962 (`multiband.processBlock`) |
+| 3 - Dry/Wet Mix | src/dsp/AnamorphEngine.cpp:2015-2135 (`dryAlignDelayBuffer`) |
 | 4 - Mono Maker (post-Mix) | src/dsp/AnamorphEngine.cpp:2140 (`monoMaker.process`) |
 | 5 - Output stage | src/dsp/AnamorphEngine.cpp:2142-2274 |
 | 6 - Band Solo monitor | src/dsp/AnamorphEngine.cpp:2292 (`soloMonitor.process`) |
@@ -88,9 +88,9 @@ which is what it is for and what does not rot.
 | **Mono Maker runs POST-Mix**, on the mixed signal, in place. | src/dsp/AnamorphEngine.cpp:2140 (`monoMaker.process`) | testMonoMakerPostMix |
 | **Band Solo is the very last audio stage and is monitoring-only** -- it never changes any effect stage; `mask==0` -> bit-exact true output. | src/dsp/AnamorphEngine.cpp:2292 (`soloMonitor.process`); src/dsp/SoloMonitor.h:12-16, 33 | testSoloMonitor, testSoloNoGhostInSilence |
 | **Effect engine is solo-agnostic** — the Multiband always sums every band; solo is a downstream monitor. | src/dsp/MultibandWidth.h:43-45 | testSoloMonitor (energy-transparent) |
-| **Dry path is delay-compensated** to the wet (oversampling) latency. | src/dsp/AnamorphEngine.cpp:2020-2038, getLatencySamples | testBypassNullAndLatency |
-| **Dry path requires phase-matched reconstruction** through the same crossovers as Wet for partial Mix. H4 keeps the bank warm even when exact Wet and the delayed clean Dry measurement reference are selected. | `AnamorphEngine::process`, ADR-0074 | `testDryAlignGateRecomb`, `h4_warm_dry_tests::test` |
-| **Mix = 0 is a bit-exact null** (smoothstep clean->aligned crossfade over first ~5% of Mix). | src/dsp/AnamorphEngine.cpp:2038, 2072-2092 (`kAlignMix`) | testBypassNullAndLatency / testTransparentDefault |
+| **Dry path is delay-compensated** to the wet (oversampling) latency. | src/dsp/AnamorphEngine.cpp:2047-2133 (`dryDelayWrite`), getLatencySamples | testBypassNullAndLatency |
+| **Dry path requires phase-matched reconstruction** through the same crossovers as Wet for partial Mix. The H4 shortcut retains the warm bank while selecting exact Wet and the clean measurement reference under its settled full-Mix, Match-off and transition conditions. | src/dsp/AnamorphEngine.cpp:1894-2014, 2015-2135 (`dryAlignScratch`); ADR-0074 | `testDryAlignGateRecomb`, `h4_warm_dry_tests::test` |
+| **Mix = 0 is a bit-exact null** (smoothstep clean->aligned crossfade over first ~5% of Mix). | src/dsp/AnamorphEngine.cpp:2038, 2061-2133 (`kAlignMix`) | testBypassNullAndLatency / testTransparentDefault |
 | **Oversampling wraps only Drive + Chorus/Dimensional**; linear stages stay outside; OS off ⇒ 0 latency. | src/dsp/AnamorphEngine.cpp (`osActiveFor`, the wrap and its `else` arm) | testBypassNullAndLatency |
 | **Engaging / disengaging the oversampling wrap is a CROSSFADE, not a ducked switch** (ADR-0035). `osBlend` (12 ms) mixes the base-rate and the wrapped path, which is only possible because ADR-0034 gave them the same latency and so made them sample-aligned. A duck cannot mask this swap: the duck's gain is applied at the output stage, downstream of Haas (12–35 ms) and Velvet (~21 ms), so the handover's discontinuity entered their delay lines at full level and re-emerged after the fade. An oversampling **factor** change still ducks — that one moves the latency, so the paths are not aligned and must not be mixed; that duck therefore **settles** the blend on the state it adopts rather than carrying it across, and the mix reads its wrapped path from the live oversampler pointer, so it can never weight a path that does not exist. | src/dsp/AnamorphEngine.cpp (`osBlend`, the two paths and their mix) | testDriveCrossingIsSeamlessWithOversampling, testOversamplingOffHandoffKeepsProcessing |
 | **Reported latency follows the SELECTED FACTOR, not the wrap's engagement** (ADR-0034). Where the wrap is skipped for want of nonlinear work, a 2-channel integer ring stands in for its group delay **in the wrap's own place in the chain**, so the five `-lat` ring reads below measure from an unchanged point and no parameter can move the host's PDC. | src/dsp/AnamorphEngine.cpp (`osCompDelayBuffer`, `osLatencyFor`) | testOversamplingLatencyIsFactorOnly |
@@ -112,7 +112,7 @@ which is what it is for and what does not rot.
   of 2026-09-21 carries the measurement.
   Source: src/dsp/AnamorphEngine.cpp:447-510 (`discreteDiffers`); the duck fade
   times at src/dsp/AnamorphEngine.cpp:109-110 (`switchIncOut`); the Multiband Enable
-  crossfade at src/dsp/AnamorphEngine.cpp:1994-2006 (`mbEnableBlend`) — which since ADR-0005's
+  crossfade at src/dsp/AnamorphEngine.cpp:1993-2009 (`mbEnableBlend`) — which since ADR-0005's
   Correction of 2026-09-21 also glides the reconstructed dry `A(dry)` toward the clean dry on the
   same curve, so the Mix stage's dry source is never switched in one sample; Band Solo at
   src/dsp/AnamorphEngine.cpp:2292 (`soloMonitor.process`); the Bypass crossfade at

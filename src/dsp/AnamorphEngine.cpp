@@ -2027,13 +2027,13 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     float* lrR = loudnessRefScratch.getWritePointer (1);
     // At exact Mix=1 the finite wet sample is the result; subtracting and
     // re-adding the dry can cancel it. Preserve the original expression for
-    // every other coefficient and for invalid operands, so the existing final
-    // output self-heal still sees non-finite values.
+    // all representable intermediate values. Invalid operands remain visible
+    // to the existing final-output self-heal.
     const auto mixSample = [] (float dry, float wet, float m) noexcept
     {
         if (juce::exactlyEqual (m, 1.0f) && std::isfinite (dry) && std::isfinite (wet))
             return wet;
-        return dry + m * (wet - dry);
+        return blendDryWetSample (dry, wet, m);
     };
     constexpr float kAlignMix = 0.05f;
 
@@ -2080,7 +2080,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             adR[dryDelayWrite] = aR[i];
             int rp = dryDelayWrite - lat; if (rp < 0) rp += ddSize;
             const float cleanL = ddL[rp], cleanR = ddR[rp];
-            const float alignL = adL[rp], alignR = adR[rp];
+            const float alignL = readAlignedDry (adL[rp], cleanL), alignR = readAlignedDry (adR[rp], cleanR);
             if (++dryDelayWrite >= ddSize) dryDelayWrite = 0;
 
             lrL[i] = alignL; lrR[i] = alignR;
@@ -2088,8 +2088,8 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             float dryL = cleanL, dryR = cleanR;
             if (dryAligned)
             {
-                dryL = cleanL + ts * (alignL - cleanL);
-                dryR = cleanR + ts * (alignR - cleanR);
+                dryL = blendDryWetSample (cleanL, alignL, ts);
+                dryR = blendDryWetSample (cleanR, alignR, ts);
             }
             L[i] = mixSample (dryL, L[i], m);
             R[i] = mixSample (dryR, R[i], m);
@@ -2104,7 +2104,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         adR[dryDelayWrite] = aR[i];
         int rp = dryDelayWrite - lat; if (rp < 0) rp += ddSize;
         const float cleanL = ddL[rp], cleanR = ddR[rp];
-        const float alignL = adL[rp], alignR = adR[rp];
+        const float alignL = readAlignedDry (adL[rp], cleanL), alignR = readAlignedDry (adR[rp], cleanR);
         // Wrap by branch, not % (S6b, see the bypass ring): integer-identical
         // for an index in [0, size) advancing by 1. dryDelayBuffer and
         // dryAlignDelayBuffer keep sharing this ONE index, staying in lockstep.
@@ -2125,8 +2125,8 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         {
             const float t  = juce::jlimit (0.0f, 1.0f, m * (1.0f / kAlignMix));
             const float ts = t * t * (3.0f - 2.0f * t); // smoothstep: clean -> A(dry)
-            dryL = cleanL + ts * (alignL - cleanL);
-            dryR = cleanR + ts * (alignR - cleanR);
+            dryL = blendDryWetSample (cleanL, alignL, ts);
+            dryR = blendDryWetSample (cleanR, alignR, ts);
         }
         L[i] = mixSample (dryL, L[i], m);
         R[i] = mixSample (dryR, R[i], m);
