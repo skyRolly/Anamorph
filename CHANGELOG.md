@@ -41,6 +41,12 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **Dimensional modulation timing is more consistent across sample rates
+  and processing block sizes.** Subtle, Classic, Wide and Lush retain
+  their nominal voicings. Existing Dimensional settings can render
+  differently because the clock follows those targets more closely.
+  Evidence: commit `994fa990557b172a29e13cfd2b1f5f51aa213e78`; ADR-0082 and the Dimensional clock regression. [Verified]
+
 - **Return and keypad Enter confirm active edits and open menus.** Pressing
   either key after closing a menu or edit no longer opens About, repeats
   a button or toggle, or reopens a dropdown. The Save Preset name field
