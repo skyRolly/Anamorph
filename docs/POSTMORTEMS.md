@@ -1,5 +1,32 @@
 # POSTMORTEMS.md
 
+## KI-038 disposition - 2026-12-05 UTC
+
+The reported separated attacks at intermediate Amount were measured on the
+retired fixed-14-ms conventional Chorus. PR #256 integrated the owner-selected
+LRV2-G50 design at `2e47cdc6`. ADR-0080 records the production decision and
+the owner's native audio-quality acceptance. The replacement still mixes a
+direct path with modulated delayed audio, so its response can contain delayed
+energy. Final-binary manual validation remains a separate requirement.
+[Historical measurements](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) and
+[owner decision](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md).
+
+## KI-019 disposition - 2026-12-05 UTC
+
+The reported Linux/X11 foreground latch has been corrected in the pinned JUCE
+9.0.6 source. `XWindowSystem::handleFocusOutEvent` clears the foreground flag
+when the focused peer loses X11 focus. In a controlled Anamorph native X11
+peer at `e1607daff23bdd2bb9840cd1c63a4dd5655d9d15`, the X server reported the
+pointer inside the open Preset popup and focus on the editor. After an
+independent X11 client took focus, the foreground flag cleared and the popup
+closed while the editor was still alive. The stale-latch control kept the
+popup open until cleanup.
+This covers the earlier latch mechanism and the recorded Xvfb route.
+Native DAWs and desktop window-manager variants were outside that test.
+[Original and strengthened execution evidence](../worklogs/x11-popup-focus/README.md),
+[Historical issue](https://github.com/skyRolly/Anamorph/blob/e1607daff23bdd2bb9840cd1c63a4dd5655d9d15/docs/KNOWN_ISSUES.md#ki-019--linuxx11-an-open-pop-up-is-not-dismissed-when-you-switch-application)
+and [pinned FocusOut source](https://github.com/juce-framework/JUCE/blob/654bdbc7a9db0dae90849b44abe91f339e9f0768/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp#L4032-L4052).
+
 Incident review library. Every incident is reconstructed from **repository evidence only**
 (commits, the CHANGELOG, tests, current code) — no invented events. Dates are the **fix commit**
 dates (Verified from git); affected versions before the first annotated **0.9.9** tag are from

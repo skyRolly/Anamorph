@@ -1,0 +1,5 @@
+FAIL: FocusOut cleared the foreground latch before teardown
+FAIL: the actual Preset popup closed before editor teardown
+pointer=520,105 in_popup=1 foreground_before=1
+external_focus=1 foreground_after=1 popup_before_teardown=1 editor_alive=1
+61 assertions, 2 failures

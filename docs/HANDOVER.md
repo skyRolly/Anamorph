@@ -47,12 +47,14 @@ review and retained all voicings. The 48 kHz processor comparison measured media
 impulse spread of 5.95 to 2.26 ms in Vocal Air and 7.04 to 4.46 ms in Tape Chorus.
 Tape Chorus's frequency-dependent bass changes did not justify retuning it. Vocal Air
 and Tape Chorus keep their explicit 28% and 50% Depth. The eight non-Chorus presets
-keep their original voicing and inherit the inactive new default. This is the
-factory disposition for the Depth PR.
+keep their original voicing and inherit the inactive new default. PR #259
+integrated this decision into main.
 
-Return/Enter behavior is a separate workstream. A future JUCE upgrade for Anamorph
-and Anabasis requires its own pin review. PR #250 already integrated JUCE 9.0.6
-before the Chorus replacement.
+PR #258 integrated the editor Return and keypad Enter handling. The X11
+regression covers the recorded focus and confirmation paths. Native DAW
+keyboard routing remains a separate human check. A future JUCE upgrade for
+Anamorph and Anabasis requires its own pin review. PR #250 already integrated
+JUCE 9.0.6 before the Chorus replacement.
 
 **JUCE 9.0.6 governance discrepancy:** Main already pins 9.0.6, while [ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) remains Proposed pending its own human Architecture Review and native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5; resolve this independently of the Chorus PR.
 
@@ -460,10 +462,14 @@ substance next changes rather than on every version bump.
 
 ## Operational status — current
 
-Product version is 0.10.1. The baseline for this handover is main at `2e47cdc6`,
-which includes PR #256 and pins JUCE 9.0.6. The unpublished 0.10.1 draft and
-remaining validation are recorded above. The [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
-is the execution register.
+Product version is 0.10.1. The main audit baseline is
+`e1607daff23bdd2bb9840cd1c63a4dd5655d9d15` and includes PRs #256, #258 and #259.
+Exact-head [Build & Validate](https://github.com/skyRolly/Anamorph/actions/runs/47503753441),
+[CodeQL](https://github.com/skyRolly/Anamorph/actions/runs/47503753431) and
+[MSVC Code Analysis](https://github.com/skyRolly/Anamorph/actions/runs/47503753440)
+passed. The unpublished draft and the remaining manual validation are recorded
+above. The [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md) is the
+execution register.
 
 ## Historical operational status — earlier 0.10.0 replacement
 
