@@ -165,6 +165,13 @@ public:
         stepBar (barPeakL, holdL, blockPeakL);
         stepBar (barPeakR, holdR, blockPeakR);
 
+        // A finite sample can overflow when squared. Clear invalid RMS envelopes
+        // before an infinite target can latch the held number. Retain its clip event.
+        rmsClipL |= std::isinf (msNumL) && msNumL > 0.0f;
+        rmsClipR |= std::isinf (msNumR) && msNumR > 0.0f;
+        sanitize (msBriL); sanitize (msBriR);
+        sanitize (msNumL); sanitize (msNumR);
+
         // ---- numeric RMS: rate-limited, hold-then-fall (#20 / #21) ----
         stepRmsNumber (rmsNumL, rmsHoldL, db (std::sqrt (msNumL)), rmsClipL);
         stepRmsNumber (rmsNumR, rmsHoldR, db (std::sqrt (msNumR)), rmsClipR);
