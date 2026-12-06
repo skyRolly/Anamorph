@@ -30,7 +30,7 @@ Dimensional timing. The owner accepts render changes from correction of that
 clock. Presets, saved values, automation addresses, plugin identity and
 conventional Chorus audio remain in scope for preservation.
 
-## Consequences and evidence
+## Consequences
 
 Use independent period and phase oracles, partition comparisons and negative
 float-clock controls. Retain the full parked-path comparison and its
@@ -40,6 +40,19 @@ release validation remain separate.
 
 Related code: `src/dsp/ChorusEngine.h`, `src/dsp/ChorusEngine.cpp` and
 [ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md).
+
+## Evidence + confidence
+
+**Verified in the measured engine and module cases.** The partition suite,
+192 first-wrap cells and long-running working-rate oracles reproduce the old
+clock drift and verify the corrected timing. The two parked comparisons
+separately preserve the historical oracle and compare the candidate against
+the independently clock-adjusted unoptimized reference. The changed
+Dimensional rendering is bounded by this decision. Conventional Chorus's
+independent clock and compared behavior are unchanged. These checks establish
+timing and measured output scope. Updated-head CI, native musical evaluation
+and release validation remain separate.
+
 The [integrated clock study](../../../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md)
 records the original nominal and measured clocks and the distinct partition
 result. Native audibility was outside that study's scope.

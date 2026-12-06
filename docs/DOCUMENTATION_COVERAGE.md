@@ -5,6 +5,9 @@
 ADR-0082 and the compatibility policy record HD-05. ADR-0080 and the developer indexes link the narrow exception.
 DSP Algorithms, Testing, CI and Unreleased record the clock, the retained
 historical oracle and the actual-candidate comparison.
+The review follow-up synchronizes the Dimensional algorithm description,
+records confidence in ADR-0082, and checks every render lane for nonfinite
+samples. Test-owned buffers leave the production audio path unchanged.
 
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 

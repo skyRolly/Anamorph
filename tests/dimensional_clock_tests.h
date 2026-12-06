@@ -1,17 +1,50 @@
 #pragma once
 
+#include <limits>
+#include <memory>
+
 namespace dimensional_clock_tests
 {
 using Engine = anamorph::ChorusEngine;
 using Access = anamorph::ChorusResearchTestAccess;
 constexpr float nominal[] { .40f, .50f, .62f, .75f };
 
+using RenderBlock = std::array<float, 4096>;
+using PartitionRenders = std::array<RenderBlock, 4>;
+
+static double partitionError (const PartitionRenders& renders)
+{
+    const auto& [left, right, splitLeft, splitRight] = renders;
+    double peak = 0.0;
+    for (std::size_t i = 0; i < left.size(); ++i)
+    {
+        if (! (std::isfinite (left[i]) && std::isfinite (right[i])
+               && std::isfinite (splitLeft[i]) && std::isfinite (splitRight[i])))
+            return std::numeric_limits<double>::infinity();
+        peak = std::max ({ peak, std::abs (double (splitLeft[i]) - left[i]),
+                          std::abs (double (splitRight[i]) - right[i]) });
+    }
+    return peak;
+}
+
 static void test()
 {
     std::puts ("Dimensional: rate, partition, reset and parked clock");
     constexpr double twoPi = 6.2831853071795864769;
     constexpr std::array<int, 8> lengths { 1, 7, 32, 63, 128, 257, 1024, 4096 };
-    std::array<float, 4096> left {}, right {}, splitLeft {}, splitRight {};
+    // The MSVC review measured 66,300 bytes for this fixture's stack frame.
+    // Allocate the four fixed test render buffers once, outside engine processing.
+    auto renders = std::make_unique<PartitionRenders>();
+    auto& [left, right, splitLeft, splitRight] = *renders;
+    for (auto& lane : *renders)
+        for (float invalid : { std::numeric_limits<float>::quiet_NaN(),
+                               std::numeric_limits<float>::infinity() })
+        {
+            lane[17] = invalid;
+            check (! std::isfinite (partitionError (*renders)),
+                   "Dimensional: every render lane rejects nonfinite output");
+            lane[17] = 0.0f;
+        }
     for (int host : { 8000, 11025, 16000, 22050, 32000, 44100, 48000, 88200, 96000, 176400, 192000, 384000 })
         for (int factor : { 1, 2, 4, 8 })
             for (int mode = 1; mode <= 4; ++mode)
@@ -69,17 +102,17 @@ static void test()
                         varied.processBlock (splitLeft.data() + j, splitRight.data() + j, static_cast<int> (count));
                         j += count;
                     }
-                    for (std::size_t j = 0; j < left.size(); ++j)
-                        peak = std::max ({ peak, std::abs (double (splitLeft[j]) - left[j]),
-                                          std::abs (double (splitRight[j]) - right[j]) });
+                    peak = std::max (peak, partitionError (*renders));
                 }
                 check (peak < 2.0e-5, "Dimensional: oscillator and carried phase stay consistent across partitions");
                 check (Access::bitsEqual (Access::dimensionalClock (fixed), Access::dimensionalClock (varied)),
                        "Dimensional: equal sample counts leave the same carried phase");
                 fixed.reset();
-                check (Access::dimensionalClock (fixed) == 0, "Dimensional: reset clears the carried phase");
+                check (Access::bitsEqual (Access::dimensionalClock (fixed), 0.0),
+                       "Dimensional: reset clears the carried phase");
                 varied.prepare (rate);
-                check (Access::dimensionalClock (varied) == 0, "Dimensional: re-prepare clears the carried phase");
+                check (Access::bitsEqual (Access::dimensionalClock (varied), 0.0),
+                       "Dimensional: re-prepare clears the carried phase");
             }
 }
 }
