@@ -83,6 +83,7 @@ public:
     float getLiveCutoff (int i) const noexcept { return bank[active].f[juce::jlimit (0, 2, i)]; }
 
 private:
+    friend struct LR4ExceptionalTestAccess;
     // One complete crossover bank at ONE FIXED set of cutoffs (flat-state
     // LR4Xover units, H6):
     //   x[]   -- the wet crossovers (x[0]: band1 vs rest, x[1]: band2 vs rest,
@@ -187,7 +188,8 @@ private:
     // the -41 dBc analysis floor with pitch unchanged).
     static constexpr float kRateRefHz = 300.0f;
 
-    void setBankCutoffs (XoverBank& b) noexcept;                       // -> targetF
+    void setBankCutoffs (XoverBank& b) noexcept;
+    void repairBankCutoffs (XoverBank& bankToRepair, int count) noexcept;
     void copyBankState  (XoverBank& to, const XoverBank& from) noexcept;
 
     double sr = 44100.0;

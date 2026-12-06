@@ -75,6 +75,42 @@ void MultibandWidth::setBankCutoffs (XoverBank& b) noexcept
     }
 }
 
+void MultibandWidth::repairBankCutoffs (XoverBank& b, int count) noexcept
+{
+    for (int i = 0; i < count; ++i)
+    {
+        const bool finiteCutoff = std::isfinite (b.f[i]);
+        if (! finiteCutoff || ! b.x[i].coefficientsAreFinite()) [[unlikely]]
+        {
+            if (! finiteCutoff)
+            {
+                if (! std::isfinite (targetF[i]))
+                    continue;
+                b.f[i] = targetF[i];
+            }
+            b.x[i].restoreCoefficients (sr, b.f[i]);
+            b.dx[i].copyCoefficientsFrom (b.x[i]);
+            if (i > 0)
+            {
+                b.ax[i].copyCoefficientsFrom (b.x[i]);
+                b.dax[i].copyCoefficientsFrom (b.x[i]);
+            }
+        }
+        else
+        {
+            if (! b.dx[i].coefficientsAreFinite()) [[unlikely]]
+                b.dx[i].copyCoefficientsFrom (b.x[i]);
+            if (i > 0)
+            {
+                if (! b.ax[i].coefficientsAreFinite()) [[unlikely]]
+                    b.ax[i].copyCoefficientsFrom (b.x[i]);
+                if (! b.dax[i].coefficientsAreFinite()) [[unlikely]]
+                    b.dax[i].copyCoefficientsFrom (b.x[i]);
+            }
+        }
+    }
+}
+
 void MultibandWidth::copyBankState (XoverBank& to, const XoverBank& from) noexcept
 {
     for (int i = 0; i < 3; ++i)
@@ -101,6 +137,11 @@ void MultibandWidth::setCrossovers (float f1, float f2, float f3) noexcept
     // 1.1x separation can never lift a cutoff past it, whatever the automation does.
     const float fMax = juce::jmax (1000.0f, 0.45f * (float) sr); // safe below Nyquist
     const float fMin = 20.0f;
+    f1 = std::isfinite (f1) ? f1 : targetF[0];
+    f2 = std::isfinite (f2) ? f2 : targetF[1];
+    f3 = std::isfinite (f3) ? f3 : targetF[2];
+    if (! (std::isfinite (f1) && std::isfinite (f2) && std::isfinite (f3))) [[unlikely]]
+        return;
     f1 = juce::jlimit (fMin, fMax, f1);
     f2 = juce::jlimit (fMin, fMax, f2);
     f3 = juce::jlimit (fMin, fMax, f3);
@@ -180,6 +221,12 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
             }
         }
     }
+
+    // Reconstruct invalid coefficients without resetting either lane's
+    // integrators. The inactive bank is overwritten before future use.
+    repairBankCutoffs (bank[active], crossovers);
+    if (fading)
+        repairBankCutoffs (bank[1 - active], crossovers);
 
     // Re-sync the dry bank's cutoffs to the live (possibly gliding) values at
     // block start, so a block that resumes aligning starts phase-matched -- the

@@ -8210,3 +8210,14 @@ mutation controls and pre-install gates. The historical REF8 centre fixture
 remains in the tree but does not assert the intentionally different LRV2
 topology. A passing leaf fixture or research authorization is not native
 format, host, compatibility, production or Level 5 acceptance.
+
+### LR4 cutoff repair and explicit exceptional outcomes
+
+The exceptional LR4 tests identify an otherwise representable wide retry,
+an unrepresentable output with representable next state, and an
+unrepresentable next state with representable output. The latter two use
+controlled state injection. A poisoned active or incoming Multiband
+coefficient set is restored from finite cutoffs without clearing valid
+integrators. The incoming-bank test asserts that a cutoff fade is actually
+active before injecting the fault. The candidate must also satisfy the
+combined recovery and instruction budget recorded in ADR-0074.

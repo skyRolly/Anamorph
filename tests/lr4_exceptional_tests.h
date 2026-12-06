@@ -17,6 +17,24 @@ struct LR4ExceptionalTestAccess
         filter.s4[lane] = state[3];
     }
 
+    static void invalidateCoefficients (LR4Xover& filter)
+    {
+        filter.g = std::numeric_limits<float>::quiet_NaN();
+        filter.h = std::numeric_limits<float>::infinity();
+    }
+
+    static void invalidateBank (MultibandWidth& filter, bool incoming)
+    {
+        auto& bad = filter.bank[incoming ? 1 - filter.active : filter.active];
+        bad.f[0] = std::numeric_limits<float>::quiet_NaN();
+        invalidateCoefficients (bad.x[0]);
+        invalidateCoefficients (bad.dx[0]);
+        invalidateCoefficients (bad.ax[1]);
+        invalidateCoefficients (bad.dax[1]);
+    }
+
+    static bool fading (const MultibandWidth& filter) { return filter.fading; }
+
     static std::array<float, 3> coefficients (const LR4Xover& filter)
     {
         return { filter.g, filter.R2, filter.h };
@@ -74,13 +92,15 @@ static void test()
             return f;
         };
         Filter filter = prepared();
-        const auto process = [split] (Filter& f, int channel, float x)
+        auto observation = Filter::Fault::valid;
+        const auto process = [split, &observation] (Filter& f, int channel, float x)
         {
             std::array<float, 2> out {};
+            observation = Filter::Fault::valid;
             if (split)
-                f.processSample (channel, x, out[0], out[1]);
+                f.processSample (channel, x, out[0], out[1], &observation);
             else
-                out[1] = f.processSampleAllpass (channel, x);
+                out[1] = f.processSampleAllpass (channel, x, &observation);
             return out;
         };
         process (filter, 1, .31f);
@@ -88,6 +108,7 @@ static void test()
         const auto first = process (filter, 0, .475f * limit);
         const auto expected = calculate (filter, .15f, split);
         const auto finite = process (filter, 0, .15f);
+        check (observation == Filter::Fault::widerRecovered, "N2-08: recoverable overflow is explicit");
         const auto near = [] (float actual, long double expectedValue)
         {
             return std::abs (static_cast<long double> (actual) / limit - expectedValue / limit) < 2e-7L;
@@ -113,6 +134,7 @@ static void test()
                     && std::all_of (wide.state.begin(), wide.state.end(), fits) == outputOverflow,
                    "N2-08: distinguish output-only overflow from next-state-only overflow");
             const auto invalid = process (filter, 0, .99f * limit);
+            check (observation == Filter::Fault::stateLost, "N2-08: zero output identifies the lost trajectory");
             check (invalid == std::array<float, 2> {} && state (filter, 0) == std::array<float, 4> {},
                    "N2-08: unrepresentable result or state recovers only the affected lane");
             check (state (filter, 1) == state (control, 1), "N2-08: unrepresentable path preserves peer state");
@@ -130,6 +152,56 @@ static void test()
         check (! std::isfinite (process (upstream, 0, std::numeric_limits<float>::infinity())[1])
                 && before == state (upstream, 0) && state (upstream, 1) == state (control, 1),
                "N2-08: invalid upstream input remains observable without poisoning LR4 state");
+        check (observation == Filter::Fault::invalidInput, "N2-08: upstream invalidity remains distinguishable");
+        auto badCoefficients = control;
+        Access::invalidateCoefficients (badCoefficients);
+        check (process (badCoefficients, 0, .5f) == std::array<float, 2> {}
+               && observation == Filter::Fault::invalidCoefficients,
+               "N2-08: invalid coefficients report their owner");
+        check (state (badCoefficients, 0) == state (control, 0) && state (badCoefficients, 1) == state (control, 1),
+               "N2-08: coefficient failure leaves finite integrators intact");
+        badCoefficients.restoreCoefficients (48000., 17851.238f);
+        auto same = control;
+        check (process (badCoefficients, 0, .5f) == process (same, 0, .5f),
+               "N2-08: restoring coefficients preserves the ordinary continuation");
+    }
+
+    for (const bool duringFade : { false, true })
+    {
+        anamorph::MultibandWidth a, b;
+        for (auto* bank : { &a, &b })
+        {
+            bank->prepare (48000., 128);
+            bank->setBandCount (3);
+            bank->setCrossovers (1000.f, 4000.f, 8000.f);
+            bank->reset();
+        }
+        const auto processBank = [] (anamorph::MultibandWidth& bank) {
+            std::array<float, 128> cleanL {}, cleanR {}, wetL {}, wetR {}, dryL {}, dryR {};
+            cleanL.fill (.125f);
+            cleanR.fill (-.25f);
+            wetL = cleanL;
+            wetR = cleanR;
+            bank.processBlock (wetL.data(), wetR.data(), int (wetL.size()),
+                               cleanL.data(), cleanR.data(), dryL.data(), dryR.data());
+            return std::array { wetL, wetR, dryL, dryR };
+        };
+        for (int i = 0; i < 8; ++i) { processBank (a); processBank (b); }
+        if (duringFade)
+        {
+            for (auto* bank : { &a, &b })
+            {
+                bank->setCrossovers (3200.f, 4000.f, 8000.f);
+                processBank (*bank);
+            }
+            check (Access::fading (a) && Access::fading (b), "N2-08: injected coefficient fault reaches the incoming bank");
+            a.setCrossovers (std::numeric_limits<float>::infinity(), 4000.f, 8000.f);
+        }
+        else
+            a.setCrossovers (std::numeric_limits<float>::quiet_NaN(), 4000.f, 8000.f);
+        Access::invalidateBank (a, duringFade);
+        for (int i = 0; i < 8; ++i)
+            check (processBank (a) == processBank (b), "N2-08: valid target restores split and allpass coefficients in both lanes");
     }
 }
 }

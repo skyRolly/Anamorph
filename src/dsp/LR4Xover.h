@@ -1,7 +1,9 @@
 #pragma once
 
 #include <juce_dsp/juce_dsp.h>
+#include <bit>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 
 namespace anamorph
@@ -29,6 +31,19 @@ namespace anamorph
 class LR4Xover
 {
 public:
+    enum class Fault { valid, widerRecovered, invalidInput, invalidCoefficients, stateLost };
+
+    bool coefficientsAreFinite() const noexcept
+    {
+        return allFinite (g, R2, h, cutoffFrequency) && std::isfinite (sampleRate);
+    }
+
+    void restoreCoefficients (double rate, float cutoff) noexcept
+    {
+        sampleRate = rate;
+        setCutoffFrequency (cutoff);
+    }
+
     void prepare (double newSampleRate) noexcept
     {
         sampleRate = newSampleRate;
@@ -81,7 +96,7 @@ public:
 
     // Low/high split, one channel (0 or 1). Identical arithmetic to
     // juce::dsp::LinkwitzRileyFilter<float>::processSample (in, low, high).
-    void processSample (int channel, float inputValue, float& outputLow, float& outputHigh) noexcept
+    void processSample (int channel, float inputValue, float& outputLow, float& outputHigh, Fault* fault = nullptr) noexcept
     {
         auto yH = (inputValue - (R2 + g) * s1[channel] - s2[channel]) * h;
 
@@ -101,11 +116,9 @@ public:
 
         outputLow  = yL2;
         outputHigh = yL - R2 * yB + yH - yL2;
-        if (! (std::isfinite (next1) && std::isfinite (next2)
-               && std::isfinite (next3) && std::isfinite (next4)
-               && std::isfinite (outputLow) && std::isfinite (outputHigh))) [[unlikely]]
+        if (! allFinite (next1, next2, next3, next4, outputLow, outputHigh)) [[unlikely]]
         {
-            recover<true> (channel, inputValue, outputLow, outputHigh);
+            recover<true> (channel, inputValue, outputLow, outputHigh, fault);
             return;
         }
         s1[channel] = next1;
@@ -128,7 +141,7 @@ public:
     // and a bank that mixes processSample and processSampleAllpass on the SAME
     // instance would desync -- the Multiband uses dedicated ax/dax instances
     // that only ever call this.
-    float processSampleAllpass (int channel, float inputValue) noexcept
+    float processSampleAllpass (int channel, float inputValue, Fault* fault = nullptr) noexcept
     {
         auto yH = (inputValue - (R2 + g) * s1[channel] - s2[channel]) * h;
 
@@ -139,10 +152,10 @@ public:
         const auto next2 = g * yB + yL;
 
         auto output = yL - R2 * yB + yH;
-        if (! (std::isfinite (next1) && std::isfinite (next2) && std::isfinite (output))) [[unlikely]]
+        if (! allFinite (next1, next2, output)) [[unlikely]]
         {
             float unused {};
-            recover<false> (channel, inputValue, unused, output);
+            recover<false> (channel, inputValue, unused, output, fault);
             return output;
         }
         s1[channel] = next1;
@@ -152,14 +165,38 @@ public:
 
 private:
     friend struct LR4ExceptionalTestAccess;
-    template<bool split>
-    void recover (int channel, float input, float& low, float& high) noexcept
+    template<class... Values>
+    static bool allFinite (Values... values) noexcept
     {
+        // An Inf or NaN sets every exponent bit. If the OR sets them all,
+        // mixed finite exponents can also be the cause. Check individually
+        // in that case, including every tentative state before commitment.
+        constexpr std::uint32_t exponent = 0x7f800000u;
+        const auto combined = (std::bit_cast<std::uint32_t> (values) | ...);
+        return (combined & exponent) != exponent || (std::isfinite (values) && ...);
+    }
+
+    template<bool split>
+    void recover (int channel, float input, float& low, float& high, Fault* fault) noexcept
+    {
+        const auto report = [fault] (Fault observed) {
+            if (fault != nullptr && observed > *fault)
+                *fault = observed;
+        };
         if (! std::isfinite (input))
         {
+            report (Fault::invalidInput);
             // The fault arrived from outside this ladder. Keep it visible
             // to the existing upstream recovery owner.
             low = high = input;
+            return;
+        }
+        if (! coefficientsAreFinite())
+        {
+            // A cutoff owner must replace the coefficients. Preserve the
+            // integrators until that owner can establish whether they are valid.
+            report (Fault::invalidCoefficients);
+            low = high = 0.0f;
             return;
         }
         if (std::isfinite (s1[channel]) && std::isfinite (s2[channel])
@@ -195,10 +232,12 @@ private:
                 }
                 low = static_cast<float> (yL2);
                 high = static_cast<float> (upper);
+                report (Fault::widerRecovered);
                 return;
             }
         }
         // There is no representable continuation. The peer lane keeps its state.
+        report (Fault::stateLost);
         s1[channel] = s2[channel] = 0.0f;
         if constexpr (split)
             s3[channel] = s4[channel] = 0.0f;

@@ -235,3 +235,22 @@ At 48 kHz, 128 samples, OS Off and 256 measured blocks, Callgrind
 counted +7.8%, +16.2%, and +22.3% whole-engine instructions for the
 two-, three-, and four-band workloads. This is an offline cost
 measurement. Native deadline performance remains open.
+
+### HD-14, HD-15 and HD-17 follow-up - 2026-12-06 UTC
+
+The overflow path can report wider recovery, invalid upstream input,
+invalid coefficients or lost recursive state. A valid caller that requests
+no fault status takes the ordinary float path. The grouped exponent test
+proves all checked output and state values finite when an exponent bit is
+missing. Otherwise it checks every value separately, so a combination of
+finite exponent fields cannot trigger a false reset. The Multiband cutoff
+owner can repair an invalid coefficient set while retaining finite
+integrators and the existing target order. The injected coefficient cases
+establish recovery in the active and incoming bank. They do not establish
+that ordinary host automation reaches invalid coefficients.
+
+The standalone H4 owner must integrate first. The disposable explicit
+fault handoff exceeded the HD-15 ceilings at all three settled band counts
+(25,410,752, 37,611,318 and 48,433,633 instructions). This branch awaits
+an eligible joined Dry recovery and must be reviewed with that dependency
+visible. These are matched offline instruction counts.
