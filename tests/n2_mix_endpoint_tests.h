@@ -608,8 +608,8 @@ static void retainedChorusAndMatch()
             fill (audio);
             engine->process (audio);
             check (! (engine.get()->*member (InputSilent {}))
-                    && (trustworthy || ! bits (gain.getCurrentValue(), retainedGain)),
-                   "N2-05: continuous audio does not replay a skipped landing");
+                    && (trustworthy || (gain.isSmoothing() && ! bits (gain.getCurrentValue(), gain.getTargetValue()))),
+                   "N2-05: continuous audio smooths toward a new result after abandoning a landing");
             if (repeat == 0)
                 engine->prepare (48000., block);
         }

@@ -500,9 +500,27 @@ def gloss_repair_controls(root, newline):
     source_ending = b"\r\n" if original[end:end + 2] == b"\r\n" else original[end:end + 1]
     check("gloss fixture marker has a supported line ending", source_ending in (b"\n", b"\r\n", b"\r"), True)
     insertion = b"    // gloss fixture insertion" + source_ending
-    engine.write_bytes(original[:start] + insertion + original[start:])
-    check("gloss fixture insertion preserves all other source bytes", engine.read_bytes(),
-          original[:start] + insertion + original[start:])
+    # Shift the solo call and the two downstream citations independently.
+    # Preserve the intervening self-heal offsets: its live re-aim declarations
+    # are unrelated to this fixture's byte-preserving repair. The dedicated
+    # invalidation fixture still requires those failures to be reported.
+    blank = end + len(source_ending)
+    after_blank = blank + len(source_ending)
+    check("gloss fixture has a compensating blank line after the solo call",
+          original[blank:after_blank], source_ending)
+    bypass = b"    // ======================== BYPASS CROSSFADE"
+    check("gloss fixture identifies the bypass stage", original.count(bypass), 1)
+    bypass_start = original.index(bypass)
+    check("gloss fixture preserves a separate intervening stage", bypass_start > after_blank, True)
+    changed = (original[:start] + insertion + original[start:blank] + original[after_blank:bypass_start]
+               + insertion + original[bypass_start:])
+    engine.write_bytes(changed)
+    check("gloss fixture insertion preserves all other source bytes", engine.read_bytes(), changed)
+    first_line = original[:after_blank].count(b"\n")
+    last_line = original[:bypass_start].count(b"\n")
+    check("gloss fixture keeps the intervening source at its original lines",
+          changed.splitlines(keepends=True)[first_line:last_line],
+          original.splitlines(keepends=True)[first_line:last_line])
     before = adr.read_bytes()
     cli(repo, "--check", base, expected=2, marker="soloMonitor.process")
     cli(repo, "--fix", base, marker="verifying the resulting tree")
