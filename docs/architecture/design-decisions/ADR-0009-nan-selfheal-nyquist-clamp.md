@@ -86,7 +86,7 @@ value-box text).
   guard never saw it, and it does not reset `matchGainSmooth`. A burst (a NaN in every 97th sample
   for 1 s) therefore ramped the applied gain to silence with Level Match on — 164–165 of 187 blocks
   exact zeros against 0–2 with it off. A NaN reading now keeps the current target
-  (`src/dsp/AnamorphEngine.cpp:2228-2232`); every finite reading is unchanged. Test 65. The gain the
+  (`src/dsp/AnamorphEngine.cpp:2231-2237`); every finite reading is unchanged. Test 65. The gain the
   full `loudness.reset()` discards after the burst is the owner question below, not changed.
 
 **Recorded, not changed:**
@@ -102,17 +102,17 @@ value-box text).
   stateless guard in `ParamPointers::toEngine`, non-finite → the parameter default, covering all
   three callers — removes every mute, but chooses a meaning (an Output Gain NaN would play at
   0 dB), so it is not applied here. The worklog states the options.
-- **Stale anchors** in *Related code* below — `MultibandWidth.cpp:55-71` (the clamp is at
-  `:104-116`) and `MonoMaker.h:36-39` (`setFrequency` is at `:41-44`) — reported for the
-  documentation pass.
+- **Historical citation drift.** Earlier source ranges for the clamp reported
+  in this checkpoint were stale. The current Multiband clamp and ordering are
+  linked under *Related code*.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:66-82` (clamp+order); `SoloMonitor.cpp:41-57`; `MonoMaker.h:36-39` (setFrequency clamp)
-- `src/dsp/AnamorphEngine.cpp:2366-2432` (NaN/Inf self-heal)
+- `src/dsp/MultibandWidth.cpp:116-126` (clamp and ordering), `SoloMonitor.cpp:41-57`, `MonoMaker.h:36-39` (setFrequency clamp)
+- `src/dsp/AnamorphEngine.cpp:2372-2439` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:66-82; src/dsp/AnamorphEngine.cpp:2366-2432; src/dsp/LevelMeters.h
+- Source: src/dsp/MultibandWidth.cpp:116-126, src/dsp/AnamorphEngine.cpp:2372-2439, src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),

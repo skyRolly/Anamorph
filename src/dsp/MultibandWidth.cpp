@@ -36,6 +36,9 @@ void MultibandWidth::prepare (double sampleRate, int maxBlock)
 
 void MultibandWidth::repairInvalidWetState() noexcept
 {
+    for (int i = 0; i < bands; ++i)
+        if (! std::isfinite (currentW[i]) && std::isfinite (targetW[i]))
+            currentW[i] = targetW[i];
     for (int b = 0; b < 2; ++b)
         if (b == active || fading)
             for (int i = 0; i < bands - 1; ++i)

@@ -188,21 +188,39 @@ oversampler with the original maximum quality and integer-latency options.
 Both lanes enter one existing stereo nonlinear call and share its control
 clock. An invalid upsampled or downsampled lane resets only its own filter
 instance. Finite samples and history in the peer filter are retained.
-Invalid work-rate samples are contained before the next processing stage.
-Wet delay or recursive state is repaired only when observed invalid.
+Invalid oversampling work-rate samples are contained before the next
+processing stage. On an observed Wet fault the candidate inspects the active
+delay and recursive state and clears invalid values. A valid output block
+alone does not establish the state-aware requirement above. Verification of
+newly invalid retained Wet state before its next consumption remains open.
+An injected invalid parked Chorus delay slot left a non-finite wet history
+value while the Mix-zero endpoint stayed finite. That probe demonstrates the
+uncovered state boundary. It does not establish ordinary-input reachability.
 
 Mix zero selects valid latency-aligned clean Dry exactly, independently of
 Wet validation. Finite opposing Mix operands use wider arithmetic only if
 their ordinary difference overflows. The separate clean-to-aligned Dry
-arithmetic remains under ADR-0074. A rejected measurement interval cannot
-update the matcher or its applied gain target. The existing final-output
-recovery after an invalid alignment reference still discards an invalid
-Match result for re-prepare. A Wet-only fault with a valid Dry reference
-preserves the valid published result and evidence.
+arithmetic and recursive aligned Dry recovery remain under ADR-0074.
+Exact Mix zero can keep invalid aligned Dry from reaching the final-output
+guard. The standalone candidate rejects that reference. A known-good joined
+H4 recovery owner is required before production integration. A finite burst
+at 48 kHz in the standalone candidate left 1,280 invalid aligned Left samples
+while its selected Left output remained finite throughout that tail.
 
-The independent lane test compares the former stereo and new mono filter
+A rejected measurement interval does not update the matcher. A Wet-only
+fault with a valid Dry reference preserves the published result and its
+evidence. The existing gain-only landing can use that finite retained
+reading. Conditioned input still records finite silence and the next valid
+audible interval can snap the applied gain. If invalid Dry reaches the existing final-output recovery, that
+path clears the matcher for re-prepare and can discard the preceding result.
+This is the distinct, inherited invalid-Dry recovery contract in ADR-0009.
+
+The [independent lane test](../../../worklogs/dsp-numerical-audit-0102/n205_lane_parity.cpp)
+compares the former stereo and new mono filter
 outputs at 2x, 4x and 8x, including resets and variable sizes. It compares
 peer downsamplers only after presenting identical working-rate samples.
+The earlier `n205_oversampler_ownership.cpp` replay instead demonstrates the
+shared-reset deficit in the original stereo owner at a fixed block size.
 The full DSP suite includes Test 65, the invalid-Dry re-prepare controls
 and the new exact-endpoint and selective-history checks. Actual named-host
 PDC, performance and native acceptance are separate.

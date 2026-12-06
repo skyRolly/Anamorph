@@ -2226,11 +2226,14 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     if (measureValid)
         loudness.process (measureDryL, measureDryR, L, R, n);
     const float publishedMatch = loudness.getMatchGainDb();
+    // A gain-only engage can land on its retained result when a Wet fault
+    // rejects this measurement. No measurement value is published here.
+    const bool landMatch = landMatchAfterMeasure && ! invalidDryReference && std::isfinite (publishedMatch);
     const float matchTarget = ! p.autoGainMatch ? 1.0f
-        : ! measureValid || std::isnan (publishedMatch) ? matchGainSmooth.getTargetValue()
+        : (! measureValid && ! landMatch) || std::isnan (publishedMatch) ? matchGainSmooth.getTargetValue()
         : juce::Decibels::decibelsToGain (publishedMatch); // ADR-0009, Test 65
     matchGainSmooth.setTargetValue (matchTarget);
-    if (landMatchAfterMeasure && measureValid && std::isfinite (loudness.getMatchGainDb()))
+    if (landMatch)
         matchGainSmooth.setCurrentAndTargetValue (matchTarget); // Level Match engages at the level it measured
 
     // Silence -> audio edge: SNAP the applied match gain to its (already pre-ducked)
@@ -2255,7 +2258,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     // scan would then miss the pre-engage block and the silence->audio snap
     // could be wrong on the first engaged block. The gain-only engage landing
     // (landMatchAfterMeasure, ADR-0007) depends on it too: no duck, no bottom.
-    if (measureValid && (p.autoGainMatch || matchEngaging))
+    if (p.autoGainMatch || matchEngaging)
     {
         double inSq = 0.0;
         {
@@ -2263,10 +2266,13 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             const float* ir = dryScratch.getReadPointer (1);
             for (int i = 0; i < n; ++i) inSq += (double) il[i] * il[i] + (double) ir[i] * ir[i];
         }
-        const bool inSilentNow = inSq < 1.0e-6 * (double) juce::jmax (1, n); // ~ -60 dBFS mean-square
-        if (prevInputSilent && ! inSilentNow && p.autoGainMatch)
-            matchGainSmooth.setCurrentAndTargetValue (matchTarget);
-        prevInputSilent = inSilentNow;
+        if (std::isfinite (inSq))
+        {
+            const bool inSilentNow = inSq < 1.0e-6 * (double) juce::jmax (1, n); // ~ -60 dBFS mean-square
+            if (measureValid && prevInputSilent && ! inSilentNow && p.autoGainMatch)
+                matchGainSmooth.setCurrentAndTargetValue (matchTarget);
+            prevInputSilent = inSilentNow;
+        }
     }
 
     // -------- Output Gain / Auto Gain / Output Balance ----------------------
@@ -2402,7 +2408,8 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         multiband.reset(); mbRunning = p.mbEnable; monoMaker.reset(); soloMonitor.reset();
         haas.reset(); velvet.reset(); chorus.reset();
         if (os2) os2->reset(); if (os4) os4->reset(); if (os8) os8->reset();
-        // The existing invalid-Dry re-prepare path discards the matcher.
+        // The inherited invalid-Dry re-prepare path clears the matcher and
+        // its evidence even when the preceding published reading was finite.
         // Selectively recovered Wet faults keep a valid Dry measurement and
         // do not enter this reset path merely because Mix selected Dry.
         if (invalidDryReference || ! std::isfinite (publishedMatch))

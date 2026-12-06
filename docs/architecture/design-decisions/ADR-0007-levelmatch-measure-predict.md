@@ -277,7 +277,7 @@ ordinary (the toggle itself) — the applied gain `matchGainSmooth` takes one of
   starts from the value it publishes, converged or still converging on an earlier edit (*Note of
   2026-09-25, stale engage*, below): right after
   that block's `loudness.process` the smoother is landed, current and target, on the target the
-  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2233`). This is an **alignment
+  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2231-2237`). This is an **alignment
   of an existing result, not a new measurement**: nothing in `LoudnessMatch` is reset, re-armed,
   written or read differently. Case A holds only when all of these do:
   1. nothing the measurement reads differs between the state heard before the switch and the state
@@ -291,6 +291,14 @@ ordinary (the toggle itself) — the applied gain `matchGainSmooth` takes one of
      decides the `softReset()`; a re-armed measure is moving, so it is not landed on);
   4. no A/B injection is consumed in that block — the slot's remembered gain keeps priority (#23);
   5. the reading is a number (ADR-0009): otherwise the stage keeps its target and nothing lands.
+
+The [ADR-0075](ADR-0075-mix-zero-recovery-ownership.md) candidate also checks
+measurement validity. With a rejected Wet interval and a valid Dry reference,
+Case A lands on the finite retained reading without updating the measurement.
+An invalid Dry reference cannot authorize the landing. Input-silence
+observation uses the finite conditioned input and remains independent of Wet
+faults. The silence-to-audio gain snap still requires a valid measurement interval.
+
 - **Case B — anything else.** Exactly the behaviour before this amendment: the smoother starts where
   it rests while Level Match is off (unity) and glides to the matcher's value — or, at an A/B switch
   (condition 4), starts on the slot's injected gain. When the switch also changes the sound, the

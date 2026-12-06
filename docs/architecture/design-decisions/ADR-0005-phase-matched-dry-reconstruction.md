@@ -80,11 +80,11 @@ control; it fails against the pre-correction engine on 20 of its 22 checks.
 - Cost: a second crossover bank running in lockstep.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:165-179` (dry bank), `:104-123` (lockstep glide)
+- `src/dsp/MultibandWidth.cpp:168-182` (dry bank), `:104-123` (lockstep glide)
 - `src/dsp/AnamorphEngine.cpp:1930-2049` (A(dry) production), `:726-759` (smoothstep Mix)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:165-179; src/dsp/AnamorphEngine.cpp:1930-2049
+- Source: src/dsp/MultibandWidth.cpp:168-182; src/dsp/AnamorphEngine.cpp:1930-2049
 - Tests: testMultibandMonoCompat, testMultibandUnityMatch, testMultibandEnableDrySourceNoStep
 - History [Partially Verified]: CHANGELOG.md [0.7.5]-[0.7.0] (0.7.2)
 
@@ -97,7 +97,7 @@ remain as decided above. This repairs rounding at an existing boundary; H4's col
 state after full-wet idle remains a separate N2-01 owner decision. Evidence:
 [Test 23 extension](../../../worklogs/MULTIBAND_ENDPOINTS_0.10.2.md).
 
-## N2-06 Mix endpoint implementation note
+## Historical N2-06 Mix endpoint implementation note
 
 At exact Mix=1 the existing Mix stage selects the finite Wet operand when both
 Wet and the selected delayed dry are finite. This avoids cancellation in
@@ -109,3 +109,7 @@ exact-Wet shortcut and its unresolved dry-state re-entry limitation are
 independent. The actual-engine endpoint selector and the existing Match-on and
 Match-off Multiband Enable oracle cover the changed output boundary; they do
 not independently verify the entire Level-Match algorithm.
+
+The [ADR-0075](ADR-0075-mix-zero-recovery-ownership.md) candidate selects
+valid aligned clean Dry at Mix zero after observing Wet separately. Finite
+operands with an overflowing difference use a wider convex calculation.
