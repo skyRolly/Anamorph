@@ -1,0 +1,26 @@
+In file included from /workspace/scratch/anamorph-chorus-candidates/juce/modules/juce_audio_processors_headless/juce_audio_processors_headless.h:153,
+                 from /workspace/scratch/anamorph-chorus-candidates/juce/modules/juce_audio_processors/juce_audio_processors.h:64,
+                 from /workspace/scratch/anamorph-independent-audit-RjvbpN/src/PluginProcessor.h:3,
+                 from /workspace/Anamorph-independent-audit-e1607daf/GuiFocus.cpp:2:
+/workspace/scratch/anamorph-chorus-candidates/juce/modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h:292:18: warning: ‘virtual void juce::AudioProcessor::processBlock(juce::AudioBuffer<double>&, juce::MidiBuffer&)’ was hidden [-Woverloaded-virtual=]
+  292 |     virtual void processBlock (AudioBuffer<double>& buffer,
+      |                  ^~~~~~~~~~~~
+/workspace/scratch/anamorph-independent-audit-RjvbpN/src/PluginProcessor.h:119:10: note:   by ‘virtual void AnamorphAudioProcessor::processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&)’
+  119 |     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+      |          ^~~~~~~~~~~~
+/workspace/Anamorph-independent-audit-e1607daf/GuiFocus.cpp: In lambda function:
+/workspace/Anamorph-independent-audit-e1607daf/GuiFocus.cpp:157:64: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+  157 |             require (target != nullptr && b->raw (pid::bypass) == 0.f, "instance B starts unbypassed");
+      |                                           ~~~~~~~~~~~~~~~~~~~~~^~~~~~
+/workspace/Anamorph-independent-audit-e1607daf/GuiFocus.cpp: In lambda function:
+/workspace/Anamorph-independent-audit-e1607daf/GuiFocus.cpp:215:70: warning: declaration of ‘b’ shadows a member of ‘Audit’ [-Wshadow]
+  215 |             auto* cancel = find<juce::Button> (a.editor(), [] (auto& b) { return b.getButtonText() == "Cancel"; });
+      |                                                                ~~~~~~^
+/workspace/Anamorph-independent-audit-e1607daf/GuiFocus.cpp:53:35: note: shadowed declaration is here
+   53 |     std::unique_ptr<NativeWindow> b;
+      |                                   ^
+In file included from /workspace/Anamorph-independent-audit-e1607daf/GuiFocus.cpp:22:
+/workspace/scratch/anamorph-independent-audit-RjvbpN/tests/editor_return_key_tests.h: At global scope:
+/workspace/scratch/anamorph-independent-audit-RjvbpN/tests/editor_return_key_tests.h:578:13: warning: ‘void editor_return_key_tests::run()’ defined but not used [-Wunused-function]
+  578 | static void run()
+      |             ^~~

@@ -8,6 +8,20 @@ or file write occurs, and a fresh press saves exactly once. TESTING records the
 added native-host procedure and the separate queued-press diagnostic.
 Unreleased records the held-key correction and its X11 dispatch limitation.
 
+## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
+
+Known Issues, Postmortems and Handover now separate the integrated conventional
+Chorus replacement and the Return/Enter and Depth follow-ups from the current
+Dimensional clock finding. The temporal-fusion worklog appends the new clock
+and Amount measurements with source, checksums and reproduction commands.
+Historical results and manual or human Architecture Review requirements are
+preserved, including Proposed ADR-0076.
+KI-019 was moved to Postmortems after checking the pinned X11 FocusOut handler
+and verifying closure before editor teardown on the controlled peer. The
+[original and strengthened X11 evidence](../worklogs/x11-popup-focus/README.md)
+includes the pointer and focus readbacks, stale-latch control and checksums.
+The Amount probe separately checks the public snap from an unsnapped plateau.
+
 ## Chorus post-integration status and default review — 2026-12-05 (Asia/Shanghai)
 
 The handover, README, repository map, Source of Truth, ADR-0080/index and release

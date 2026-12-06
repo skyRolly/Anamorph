@@ -1,0 +1,3 @@
+pointer=520,105 in_popup=1 foreground_before=1
+external_focus=1 foreground_after=0 popup_before_teardown=0 editor_alive=1
+23 assertions, 0 failures
