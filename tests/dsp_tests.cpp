@@ -1044,6 +1044,38 @@ static void testMeterRecoversFromNaN()
     }
     std::printf ("  bright reading after recovery = %.2f dB (expect ~ -6)\n", bri);
     check (std::isfinite (bri) && bri > -20.0f, "bright meter recovers after a NaN burst (Issue 8)");
+
+    // Put the finite overflow on the last sample. A following sample inside
+    // this same block would turn the accumulator into NaN and mask the Inf latch.
+    meter.prepare (sr);
+    anamorph::StereoLevel control;
+    control.prepare (sr);
+    std::array<float, block> left {}, right {};
+    left.fill (0.5f);
+    right.fill (0.5f);
+    left.back() = 1.0e20f;
+    meter.process (left.data(), right.data(), block);
+    meter.publish();
+    control.process (right.data(), right.data(), block);
+    control.publish();
+    check (std::isfinite (meter.getBriL()) && std::isfinite (meter.getRmsNumL()),
+           "finite input with an overflowing square cannot publish infinite RMS");
+    check (meter.getPeakClipL() && meter.getPeakHoldL() > 0.0f,
+           "RMS recovery preserves the peak and its clip indication");
+
+    left.back() = 0.5f;
+    for (int nb = 0; nb < 40; ++nb)
+    {
+        meter.process (left.data(), right.data(), block);
+        meter.publish();
+        control.process (right.data(), right.data(), block);
+        control.publish();
+    }
+    check (std::isfinite (meter.getRmsNumL()) && meter.getRmsNumL() > -20.0f,
+           "the held RMS number recovers without a meter reset");
+    check (juce::exactlyEqual (meter.getBriR(), control.getBriR())
+           && juce::exactlyEqual (meter.getRmsNumR(), control.getRmsNumR()),
+           "recovering RMS in one channel preserves the other channel's trajectory");
 }
 
 // ---------------------------------------------------------------------------
@@ -14813,6 +14845,7 @@ static void testBypassExactEndpoints()
 
 #include "lrv2_g50_tests.h"
 #include "lr4_exceptional_tests.h"
+#include "meter_rms_clip_tests.h"
 
 int main (int argc, char* argv[])
 {
@@ -14915,6 +14948,7 @@ int main (int argc, char* argv[])
 
     lrv2_g50_tests::test();
     lr4_exceptional_tests::test();
+    testRmsOverflowPreservesClip();
     testMidSideRoundTrip();
     testNoBadSamples();
     testBypassNullAndLatency();
