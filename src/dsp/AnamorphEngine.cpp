@@ -2054,7 +2054,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             adL[dryDelayWrite] = aL[i];
             adR[dryDelayWrite] = aR[i];
             int rp = dryDelayWrite - lat; if (rp < 0) rp += ddSize;
-            lrL[i] = adL[rp]; lrR[i] = adR[rp];
+            lrL[i] = readAlignedDry (adL[rp], ddL[rp]); lrR[i] = readAlignedDry (adR[rp], ddR[rp]);
             if (++dryDelayWrite >= ddSize) dryDelayWrite = 0;
         }
     }
@@ -2080,7 +2080,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             adR[dryDelayWrite] = aR[i];
             int rp = dryDelayWrite - lat; if (rp < 0) rp += ddSize;
             const float cleanL = ddL[rp], cleanR = ddR[rp];
-            const float alignL = adL[rp], alignR = adR[rp];
+            const float alignL = readAlignedDry (adL[rp], cleanL), alignR = readAlignedDry (adR[rp], cleanR);
             if (++dryDelayWrite >= ddSize) dryDelayWrite = 0;
 
             lrL[i] = alignL; lrR[i] = alignR;
@@ -2104,7 +2104,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         adR[dryDelayWrite] = aR[i];
         int rp = dryDelayWrite - lat; if (rp < 0) rp += ddSize;
         const float cleanL = ddL[rp], cleanR = ddR[rp];
-        const float alignL = adL[rp], alignR = adR[rp];
+        const float alignL = readAlignedDry (adL[rp], cleanL), alignR = readAlignedDry (adR[rp], cleanR);
         // Wrap by branch, not % (S6b, see the bypass ring): integer-identical
         // for an index in [0, size) advancing by 1. dryDelayBuffer and
         // dryAlignDelayBuffer keep sharing this ONE index, staying in lockstep.

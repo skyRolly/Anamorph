@@ -225,3 +225,10 @@ aligned Dry slot is a separate failure; where finite corresponding clean
 Dry exists the affected read can use it without clearing healthy history.
 No broader transition or recovery change follows. Candidate verification
 remains separate.
+
+In the selected 48 kHz reproduction, the shared Enable blend produces
+finite aligned Dry in both directions at OS Off and 4x. The otherwise
+unchanged downstream Mix dry-source difference can still overflow
+with individually finite opposing inputs. A diagnostic at that later
+stage confirms this separate mechanism. A real Wet-side Enable trigger
+remains unestablished.

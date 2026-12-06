@@ -266,14 +266,14 @@ private:
     void updateDerived();
     void applyInputConditioning (float* L, float* R, int n) noexcept;
 
-    // ADR-0004: select exact Multiband Enable endpoints; keep the historical
-    // float expression for every interior value. Private production kernel,
-    // shared by the wet and phase-aligned dry contributions.
+    // ADR-0004: select exact Multiband Enable endpoints. ADR-0009 permits a
+    // wider retry for a finite-operand interior overflow. The same kernel
+    // serves the wet and phase-aligned dry contributions.
     static float blendMultibandEnableSample (float from, float to, float blend) noexcept
     {
         if (std::abs (blend) <= 0.0f) return from;
         if (std::abs (blend - 1.0f) <= 0.0f) return to;
-        return from + blend * (to - from);
+        return blendMultibandEnableInterior (from, to, blend);
     }
 
     // `runMod` is false only for the base-rate call while an OS-path crossfade is in
@@ -609,6 +609,27 @@ private:
     // base-rate path is computed in place). Sized in prepare(), never on the audio
     // thread.
     juce::AudioBuffer<float> osPathScratch;
+
+    static float blendMultibandEnableInterior (float from, float to, float blend) noexcept
+    {
+        const float delta = to - from;
+        if (! std::isfinite (delta) && std::isfinite (from) && std::isfinite (to)
+            && blend > 0.0f && blend < 1.0f) [[unlikely]]
+        {
+            const double weight = blend;
+            return static_cast<float> ((1.0 - weight) * from + weight * to);
+        }
+        return from + blend * delta;
+    }
+
+    static float readAlignedDry (float& aligned, float clean) noexcept
+    {
+        // This slot already held invalid reconstructed history. Use only its
+        // matching clean value and leave the rest of both rings undisturbed.
+        if (! std::isfinite (aligned) && std::isfinite (clean)) [[unlikely]]
+            aligned = clean;
+        return aligned;
+    }
 };
 
 } // namespace anamorph
