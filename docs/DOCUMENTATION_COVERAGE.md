@@ -5,6 +5,8 @@
 The DSP algorithm reference and Test 19 distinguish a finite input whose square
 overflows from a nonfinite input. The focused test verifies finite publication,
 recovery during continued audio, held peak feedback and the unaffected channel.
+The publication follow-up verifies the held RMS clip at positive overflow,
+its normal reset and the invalid-input controls.
 
 ## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
 
