@@ -21,6 +21,17 @@ void ChorusEngine::prepare (double maxWorkingRate)
     reset();
 }
 
+void ChorusEngine::repairInvalidWetState() noexcept
+{
+    for (auto* delay : { &bufL, &bufR })
+        for (float& sample : *delay)
+            if (! std::isfinite (sample)) sample = 0.f;
+    for (auto* history : { &chorusWetL, &chorusWetR })
+        for (float& sample : *history)
+            if (! std::isfinite (sample)) sample = 0.f;
+    if (! std::isfinite (currentWet)) currentWet = 0.f;
+}
+
 void ChorusEngine::reset()
 {
     std::fill (bufL.begin(), bufL.end(), 0.0f);

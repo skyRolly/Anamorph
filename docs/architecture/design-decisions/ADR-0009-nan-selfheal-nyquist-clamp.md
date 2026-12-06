@@ -44,8 +44,8 @@ NaN, and neither module's `reset()` touched it. One non-finite `amount` from the
 parameter path passes NaN through — made every later block non-finite, and the guard zeroed
 every block. Measured through the processor: **−180 dB** for Haas and Velvet after the host was
 finite again, through a stop and play and through a host reset, until a re-prepare. Both
-`reset()`s now reseed a non-finite glide to 0, parked identity (`src/dsp/HaasProcessor.cpp:41-42`,
-`src/dsp/VelvetNoise.cpp:70-71`), and leave finite state untouched, so every other caller is
+`reset()`s now reseed a non-finite glide to 0, parked identity (`src/dsp/HaasProcessor.cpp:49-50`,
+`src/dsp/VelvetNoise.cpp:79-80`), and leave finite state untouched, so every other caller is
 bit-identical. The decision is unchanged; the code now matches it. Regression coverage: State
 test 123 (the parameter path) and Test 59 (a non-finite audio burst — under gcov the guard's
 scrub-and-reset block had run zero times in either suite). Not this ADR's: an extreme but
@@ -86,7 +86,7 @@ value-box text).
   guard never saw it, and it does not reset `matchGainSmooth`. A burst (a NaN in every 97th sample
   for 1 s) therefore ramped the applied gain to silence with Level Match on — 164–165 of 187 blocks
   exact zeros against 0–2 with it off. A NaN reading now keeps the current target
-  (`src/dsp/AnamorphEngine.cpp:2158-2159`); every finite reading is unchanged. Test 65. The gain the
+  (`src/dsp/AnamorphEngine.cpp:2228-2232`); every finite reading is unchanged. Test 65. The gain the
   full `loudness.reset()` discards after the burst is the owner question below, not changed.
 
 **Recorded, not changed:**
@@ -107,12 +107,12 @@ value-box text).
   documentation pass.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:55-71` (clamp+order); `SoloMonitor.cpp:41-57`; `MonoMaker.h:36-39` (setFrequency clamp)
-- `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
+- `src/dsp/MultibandWidth.cpp:66-82` (clamp+order); `SoloMonitor.cpp:41-57`; `MonoMaker.h:36-39` (setFrequency clamp)
+- `src/dsp/AnamorphEngine.cpp:2366-2432` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:55-71; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
+- Source: src/dsp/MultibandWidth.cpp:66-82; src/dsp/AnamorphEngine.cpp:2366-2432; src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),

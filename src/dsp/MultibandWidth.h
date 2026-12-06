@@ -49,6 +49,7 @@ class MultibandWidth
 public:
     void prepare (double sampleRate, int maxBlock);
     void reset();
+    void repairInvalidWetState() noexcept;
 
     // Active band count (1..4). Only (bandCount - 1) crossovers and bandCount
     // widths are used; changing it is a structural change and is routed through

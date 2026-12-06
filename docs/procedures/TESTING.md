@@ -8201,3 +8201,13 @@ mutation controls and pre-install gates. The historical REF8 centre fixture
 remains in the tree but does not assert the intentionally different LRV2
 topology. A passing leaf fixture or research authorization is not native
 format, host, compatibility, production or Level 5 acceptance.
+
+### Mix-zero Wet recovery and oversampling isolation (N2-05)
+
+The phase-alignment audit compares exact Mix-zero output after extreme
+finite inputs invalidate Wet arithmetic. The oversampler fixture injects
+invalid state in one prepared filter and observes both histories in the
+next blocks. Both Dry channels remain exact. The repaired lane becomes
+finite and both peer histories match the independent twin when fed the
+same signal. The fixture covers both lanes at 2x, 4x and 8x. The existing
+sustained fault and invalid-Dry re-prepare assertions remain active.

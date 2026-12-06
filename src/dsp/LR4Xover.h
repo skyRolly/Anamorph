@@ -129,6 +129,17 @@ public:
         return yL - R2 * yB + yH;
     }
 
+    void repairInvalidLadder (bool split) noexcept
+    {
+        for (int c = 0; c < 2; ++c)
+            if (! (std::isfinite (s1[c]) && std::isfinite (s2[c])
+                   && (! split || (std::isfinite (s3[c]) && std::isfinite (s4[c])))))
+            {
+                s1[c] = s2[c] = 0.f;
+                if (split) s3[c] = s4[c] = 0.f;
+            }
+    }
+
 private:
     void update() noexcept
     {

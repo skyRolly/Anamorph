@@ -81,10 +81,9 @@ void AnamorphEngine::prepare (double sampleRate, int maxBlockSize)
     // --- oversamplers (2x / 4x / 8x). Minimum-phase polyphase IIR: low latency,
     //     and crucially NO linear-phase pre-ringing / waveform misalignment.
     //     Integer latency requested so PDC is exact. ---
-    using FT = Oversampling<float>::FilterType;
-    os2 = std::make_unique<Oversampling<float>> (2, 1, FT::filterHalfBandPolyphaseIIR, true, true);
-    os4 = std::make_unique<Oversampling<float>> (2, 2, FT::filterHalfBandPolyphaseIIR, true, true);
-    os8 = std::make_unique<Oversampling<float>> (2, 3, FT::filterHalfBandPolyphaseIIR, true, true);
+    os2 = std::make_unique<LaneOversampling> (1);
+    os4 = std::make_unique<LaneOversampling> (2);
+    os8 = std::make_unique<LaneOversampling> (3);
     os2->initProcessing ((size_t) maxBlock);
     os4->initProcessing ((size_t) maxBlock);
     os8->initProcessing ((size_t) maxBlock);
@@ -454,7 +453,7 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         || a.algorithm        != b.algorithm
         || a.haasSide         != b.haasSide
         // dimMode is READ BY ONE LINE, and only under one algorithm:
-        // src/dsp/AnamorphEngine.cpp:1174 (`chorus.setDimMode`), inside
+        // src/dsp/AnamorphEngine.cpp:1173 (`chorus.setDimMode`), inside
         // `else if (p.algorithm == Algorithm::Dimensional)`.
         // With any other algorithm adopted the value reaches no module, so a duck for it
         // buys nothing and costs the whole fade -- measured, on the real wrapper path, at
@@ -470,14 +469,14 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         // states, which no module can observe.
         //
         // NOTHING IS LOST BY NOT DUCKING. `sameParameters` still compares dimMode
-        // (src/dsp/AnamorphEngine.cpp:424 (`a.dimMode`)),
+        // (src/dsp/AnamorphEngine.cpp:423 (`a.dimMode`)),
         // so the value is adopted the ordinary continuous way (`p = np; updateDerived()`),
         // and a later switch TO Dimensional is an `algorithm` difference that ducks, adopts
         // the whole snapshot at the bottom and runs `chorus.setDimMode` with the value
         // already in `p`. ADR-0004 §"Correction, 2026-09-21" records the measurement.
         //
         // haasSide is NOT given the same treatment, and the asymmetry is the point:
-        // src/dsp/AnamorphEngine.cpp:1159 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
+        // src/dsp/AnamorphEngine.cpp:1158 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
         // whatever the algorithm is. The test for this exclusion is "does the field reach
         // a module", not "does the algorithm use it".
         || (a.dimMode != b.dimMode && (a.algorithm == Algorithm::Dimensional
@@ -1011,9 +1010,9 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
             // ORDINARY DUCK, RETARGETED DURING THE FADE-OUT (R4, Part 6). This is
             // the fourth path into `pendingP` and the only one that used to leave
             // `pendingAlgoReset` alone. The other three -- the forced entry
-            // (src/dsp/AnamorphEngine.cpp:927), the discrete entry
-            // (src/dsp/AnamorphEngine.cpp:940) and the FadeIn re-arm
-            // (src/dsp/AnamorphEngine.cpp:977) -- all recompute
+            // (src/dsp/AnamorphEngine.cpp:926), the discrete entry
+            // (src/dsp/AnamorphEngine.cpp:939) and the FadeIn re-arm
+            // (src/dsp/AnamorphEngine.cpp:976) -- all recompute
             // it; this one did not, because the re-arm guard above tests
             // `switchState == FadeIn` and a change arriving during FADE-OUT
             // therefore falls straight through to `pendingP = np` at the top.
@@ -1022,7 +1021,7 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
             //     block N    : change the band count   -> duck opens, flag = false
             //     block N+1  : change the algorithm    -> pendingP retargeted
             // -- reached the silent bottom, adopted the new algorithm with
-            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1471) and skipped `haas/velvet/chorus.reset()`
+            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1494) and skipped `haas/velvet/chorus.reset()`
             // because the flag still described the FIRST change. The incoming
             // algorithm then started on the outgoing one's delay-line and LFO
             // state. Measured, 400 Hz through an 18 ms Haas line at 48 kHz:
@@ -1090,7 +1089,7 @@ void AnamorphEngine::snapSmoothers() noexcept
 // this block is `osRunning`, decided by the crossfade in process(), and the caller
 // applies it. `p.oversample` is discrete, so this can only change at a silent duck
 // bottom or a reset.
-juce::dsp::Oversampling<float>* AnamorphEngine::currentOversampler() noexcept
+LaneOversampling* AnamorphEngine::currentOversampler() noexcept
 {
     switch (p.oversample)
     {
@@ -1378,6 +1377,30 @@ void AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double r
         chorus.setWorkingRate (rate, sr);
         chorus.processBlock (L, R, n);
     }
+}
+
+// Scan the exponent without branching over ordinary audio. Scrubbing to zero
+// is restricted to invalid samples that would otherwise enter recursive state.
+static bool hasNonFiniteWet (const float* samples, int count) noexcept
+{
+    constexpr uint32_t exponent = 0x7f800000u;
+    uint32_t worst = 0;
+    for (int i = 0; i < count; ++i)
+    {
+        const auto field = std::bit_cast<uint32_t> (samples[i]) & exponent;
+        worst = worst > field ? worst : field;
+    }
+    return worst == exponent;
+}
+
+static bool scrubWetOutput (float* samples, int count) noexcept
+{
+    if (! hasNonFiniteWet (samples, count))
+        return false;
+    for (int i = 0; i < count; ++i)
+        if (! std::isfinite (samples[i]))
+            samples[i] = 0.f;
+    return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -1834,6 +1857,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         processNonlinearRegion (L, R, n, sr, ! osBlending);
 
     // ---- wrapped path -------------------------------------------------------
+    bool invalidWetInterval = false;
     if (wrapAudible)
     {
         // Rewind to the same entry state the base-rate path started from. With
@@ -1850,11 +1874,23 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             float* wch[2] = { wL, wR };
             juce::dsp::AudioBlock<float> block (wch, 2, (size_t) n);
             auto osBlock = os->processSamplesUp (block);
-            processNonlinearRegion (osBlock.getChannelPointer (0),
-                                    osBlock.getChannelPointer (1),
-                                    (int) osBlock.getNumSamples(), sr * factor,
+            const auto workingSamples = (int) osBlock[0].getNumSamples();
+            auto* upL = osBlock[0].getChannelPointer (0);
+            auto* upR = osBlock[1].getChannelPointer (0);
+            bool leftFilterFault = scrubWetOutput (upL, workingSamples);
+            bool rightFilterFault = scrubWetOutput (upR, workingSamples);
+            processNonlinearRegion (upL, upR, workingSamples, sr * factor,
                                     true, osBlending ? (int) factor : 1);
+            const bool leftRegionFault = scrubWetOutput (upL, workingSamples);
+            const bool rightRegionFault = scrubWetOutput (upR, workingSamples);
             os->processSamplesDown (block);
+            leftFilterFault |= scrubWetOutput (wL, n);
+            rightFilterFault |= scrubWetOutput (wR, n);
+            if (leftFilterFault) [[unlikely]] os->resetLane (0);
+            if (rightFilterFault) [[unlikely]] os->resetLane (1);
+            if ((leftRegionFault || rightRegionFault) && isModAlgorithm (p.algorithm)) [[unlikely]]
+                chorus.repairInvalidWetState();
+            invalidWetInterval = leftFilterFault || rightFilterFault || leftRegionFault || rightRegionFault;
         }
     }
 
@@ -2012,6 +2048,28 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         mbRunning = false; // fully disabled: the bank is idle and may go cold
     }
 
+    // Observe Wet before a Mix endpoint can make invalid state inaudible.
+    // Only active source nodes are eligible for exceptional state repair.
+    const bool invalidLeftWet = hasNonFiniteWet (L, n);
+    const bool invalidRightWet = hasNonFiniteWet (R, n);
+    if (invalidLeftWet || invalidRightWet) [[unlikely]]
+    {
+        if (mbActive) multiband.repairInvalidWetState();
+        switch (p.algorithm)
+        {
+            case Algorithm::Haas: haas.repairInvalidWetState(); break;
+            case Algorithm::Velvet: velvet.repairInvalidWetState(); break;
+            case Algorithm::Chorus:
+            case Algorithm::Dimensional: chorus.repairInvalidWetState(); break;
+        }
+        invalidWetInterval = true;
+        if (fullWetIdle)
+        {
+            if (invalidLeftWet) scrubWetOutput (L, n);
+            if (invalidRightWet) scrubWetOutput (R, n);
+        }
+    }
+
     // ======================== DRY / WET MIX =================================
     // Delay-compensated dry. The dry source crossfades from the CLEAN dry (bit-exact
     // at Mix=0 -> an exact null) to the phase-ALIGNED A(dry) as Mix leaves 0, so
@@ -2025,14 +2083,21 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     float* adR = dryAlignDelayBuffer.getWritePointer (1);
     float* lrL = loudnessRefScratch.getWritePointer (0);
     float* lrR = loudnessRefScratch.getWritePointer (1);
-    // At exact Mix=1 the finite wet sample is the result; subtracting and
-    // re-adding the dry can cancel it. Preserve the original expression for
-    // every other coefficient and for invalid operands, so the existing final
-    // output self-heal still sees non-finite values.
+    // At exact Mix zero select valid aligned clean Dry. Wet evidence has
+    // already been handled above. Preserve ordinary interpolation arithmetic.
     const auto mixSample = [] (float dry, float wet, float m) noexcept
     {
-        if (juce::exactlyEqual (m, 1.0f) && std::isfinite (dry) && std::isfinite (wet))
-            return wet;
+        if (std::isfinite (dry))
+        {
+            if (juce::exactlyEqual (m, 0.f)) return dry;
+            // Wet was observed at the boundary. Its invalid sample would
+            // otherwise require final-output zeroing after entering Mono Maker.
+            if (! std::isfinite (wet)) [[unlikely]] return 0.f;
+            if (juce::exactlyEqual (m, 1.f)) return wet;
+            const float difference = wet - dry;
+            if (! std::isfinite (difference)) [[unlikely]]
+                return static_cast<float> ((1.0 - double (m)) * double (dry) + double (m) * double (wet));
+        }
         return dry + m * (wet - dry);
     };
     constexpr float kAlignMix = 0.05f;
@@ -2086,7 +2151,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             lrL[i] = alignL; lrR[i] = alignR;
 
             float dryL = cleanL, dryR = cleanR;
-            if (dryAligned)
+            if (dryAligned && ! juce::exactlyEqual (m, 0.f))
             {
                 dryL = cleanL + ts * (alignL - cleanL);
                 dryR = cleanR + ts * (alignR - cleanR);
@@ -2121,7 +2186,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
 
         const float m = mixSmooth.getNextValue();
         float dryL = cleanL, dryR = cleanR;
-        if (dryAligned)
+        if (dryAligned && ! juce::exactlyEqual (m, 0.f))
         {
             const float t  = juce::jlimit (0.0f, 1.0f, m * (1.0f / kAlignMix));
             const float ts = t * t * (3.0f - 2.0f * t); // smoothstep: clean -> A(dry)
@@ -2153,12 +2218,19 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     // input, so the Multiband allpass-reconstruction ripple cancels -> Measure ~0 at
     // unit width with Multiband on (Issue 2). Falls back to the delay-aligned input when
     // Multiband is off.
-    loudness.process (loudnessRefScratch.getReadPointer (0), loudnessRefScratch.getReadPointer (1),
-                      L, R, n);
-    const float matchTarget = ! p.autoGainMatch ? 1.0f : std::isnan (loudness.getMatchGainDb()) ? matchGainSmooth.getTargetValue()
-        : juce::Decibels::decibelsToGain (loudness.getMatchGainDb()); // a NaN reading keeps the target (ADR-0009, Test 65)
+    const auto* measureDryL = loudnessRefScratch.getReadPointer (0);
+    const auto* measureDryR = loudnessRefScratch.getReadPointer (1);
+    const bool invalidDryReference = hasNonFiniteWet (measureDryL, n) || hasNonFiniteWet (measureDryR, n);
+    const bool measureValid = ! invalidWetInterval && ! invalidDryReference
+        && ! hasNonFiniteWet (L, n) && ! hasNonFiniteWet (R, n);
+    if (measureValid)
+        loudness.process (measureDryL, measureDryR, L, R, n);
+    const float publishedMatch = loudness.getMatchGainDb();
+    const float matchTarget = ! p.autoGainMatch ? 1.0f
+        : ! measureValid || std::isnan (publishedMatch) ? matchGainSmooth.getTargetValue()
+        : juce::Decibels::decibelsToGain (publishedMatch); // ADR-0009, Test 65
     matchGainSmooth.setTargetValue (matchTarget);
-    if (landMatchAfterMeasure && std::isfinite (loudness.getMatchGainDb()))
+    if (landMatchAfterMeasure && measureValid && std::isfinite (loudness.getMatchGainDb()))
         matchGainSmooth.setCurrentAndTargetValue (matchTarget); // Level Match engages at the level it measured
 
     // Silence -> audio edge: SNAP the applied match gain to its (already pre-ducked)
@@ -2183,7 +2255,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     // scan would then miss the pre-engage block and the silence->audio snap
     // could be wrong on the first engaged block. The gain-only engage landing
     // (landMatchAfterMeasure, ADR-0007) depends on it too: no duck, no bottom.
-    if (p.autoGainMatch || matchEngaging) // matchEngaging hoisted above the multiband stage (H4)
+    if (measureValid && (p.autoGainMatch || matchEngaging))
     {
         double inSq = 0.0;
         {
@@ -2330,7 +2402,11 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         multiband.reset(); mbRunning = p.mbEnable; monoMaker.reset(); soloMonitor.reset();
         haas.reset(); velvet.reset(); chorus.reset();
         if (os2) os2->reset(); if (os4) os4->reset(); if (os8) os8->reset();
-        loudness.reset();
+        // The existing invalid-Dry re-prepare path discards the matcher.
+        // Selectively recovered Wet faults keep a valid Dry measurement and
+        // do not enter this reset path merely because Mix selected Dry.
+        if (invalidDryReference || ! std::isfinite (publishedMatch))
+            loudness.reset();
         // The conditioned dry ring is independent of a wet/output failure.
         // Keep finite history, including the unaffected channel; a bad input may
         // also have reached this ring, so scrub every non-finite slot before any

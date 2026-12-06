@@ -177,3 +177,29 @@ Skip invalid measurement intervals while preserving valid Level Match
 state. Finite-operand interpolation overflow remains separate under HD-16.
 Measure alignment and history independently before shipping the correction.
 Qualified final-head review and native host PDC verification remain open.
+
+### Channel-isolated candidate
+
+Each selected factor owns two mono instances of the pinned JUCE IIR
+oversampler with the original maximum quality and integer-latency options.
+Both lanes enter one existing stereo nonlinear call and share its control
+clock. An invalid upsampled or downsampled lane resets only its own filter
+instance. Finite samples and history in the peer filter are retained.
+Invalid work-rate samples are contained before the next processing stage.
+Wet delay or recursive state is repaired only when observed invalid.
+
+Mix zero selects valid latency-aligned clean Dry exactly, independently of
+Wet validation. Finite opposing Mix operands use wider arithmetic only if
+their ordinary difference overflows. The separate clean-to-aligned Dry
+arithmetic remains under ADR-0074. A rejected measurement interval cannot
+update the matcher or its applied gain target. The existing final-output
+recovery after an invalid alignment reference still discards an invalid
+Match result for re-prepare. A Wet-only fault with a valid Dry reference
+preserves the valid published result and evidence.
+
+The independent lane test compares the former stereo and new mono filter
+outputs at 2x, 4x and 8x, including resets and variable sizes. It compares
+peer downsamplers only after presenting identical working-rate samples.
+The full DSP suite includes Test 65, the invalid-Dry re-prepare controls
+and the new exact-endpoint and selective-history checks. Actual named-host
+PDC, performance and native acceptance are separate.

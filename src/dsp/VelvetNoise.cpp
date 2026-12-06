@@ -56,6 +56,15 @@ void VelvetNoise::prepare (double sampleRate, int maxBlockSize, unsigned seed)
     reset();
 }
 
+void VelvetNoise::repairInvalidWetState() noexcept
+{
+    for (float& sample : midHist)
+        if (! std::isfinite (sample)) sample = 0.f;
+    if (! std::isfinite (env)) env = 0.f;
+    if (! std::isfinite (gate)) gate = 0.f;
+    if (! std::isfinite (currentAmount)) currentAmount = 0.f;
+}
+
 void VelvetNoise::reset()
 {
     std::fill (midHist.begin(), midHist.end(), 0.0f);

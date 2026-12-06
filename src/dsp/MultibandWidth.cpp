@@ -34,6 +34,17 @@ void MultibandWidth::prepare (double sampleRate, int maxBlock)
     reset();
 }
 
+void MultibandWidth::repairInvalidWetState() noexcept
+{
+    for (int b = 0; b < 2; ++b)
+        if (b == active || fading)
+            for (int i = 0; i < bands - 1; ++i)
+            {
+                bank[b].x[i].repairInvalidLadder (true);
+                if (i > 0) bank[b].ax[i].repairInvalidLadder (false);
+            }
+}
+
 void MultibandWidth::reset()
 {
     for (auto* b : { &bank[0], &bank[1] })

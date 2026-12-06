@@ -11,6 +11,7 @@
 #include "ChorusEngine.h"
 #include "MonoMaker.h"
 #include "MultibandWidth.h"
+#include "LaneOversampling.h"
 #include "SoloMonitor.h"
 #include "LoudnessMatch.h"
 #include "Correlation.h"
@@ -289,7 +290,7 @@ private:
     // loop is the original one, unchanged and bit-identical.
     void processNonlinearRegion (float* L, float* R, int n, double rate,
                                  bool runMod = true, int envStride = 1) noexcept;
-    juce::dsp::Oversampling<float>* currentOversampler() noexcept;
+    LaneOversampling* currentOversampler() noexcept;
 
     // True when two snapshots differ in a control that would click if applied
     // instantly (so the switch must be ducked rather than applied live).
@@ -347,7 +348,7 @@ private:
     ScopeBuffer    scope;
 
     // Oversamplers for 2x / 4x / 8x (orders 1 / 2 / 3). Off = bypass.
-    std::unique_ptr<juce::dsp::Oversampling<float>> os2, os4, os8;
+    std::unique_ptr<LaneOversampling> os2, os4, os8;
     // Written by prepare() on the host's thread, read by predictLatency() on the
     // message thread (the processor's D-1 latency timer) and by getLatencySamples()
     // on the audio thread. Relaxed atomics: they carry no ordering of their own --
