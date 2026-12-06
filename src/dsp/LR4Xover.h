@@ -151,6 +151,7 @@ public:
     }
 
 private:
+    friend struct LR4ExceptionalTestAccess;
     template<bool split>
     void recover (int channel, float input, float& low, float& high) noexcept
     {

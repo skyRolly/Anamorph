@@ -1,29 +1,38 @@
 #pragma once
 
+namespace anamorph
+{
+struct LR4ExceptionalTestAccess
+{
+    static std::array<float, 4> state (const LR4Xover& filter, int lane)
+    {
+        return { filter.s1[lane], filter.s2[lane], filter.s3[lane], filter.s4[lane] };
+    }
+
+    static void setState (LR4Xover& filter, int lane, const std::array<float, 4>& state)
+    {
+        filter.s1[lane] = state[0];
+        filter.s2[lane] = state[1];
+        filter.s3[lane] = state[2];
+        filter.s4[lane] = state[3];
+    }
+
+    static std::array<float, 3> coefficients (const LR4Xover& filter)
+    {
+        return { filter.g, filter.R2, filter.h };
+    }
+};
+}
+
 namespace lr4_exceptional_tests
 {
 using Filter = anamorph::LR4Xover;
-template<class Tag, auto Ptr> struct Access { friend auto get (Tag) { return Ptr; } };
-struct S1 { friend auto get (S1); };
-struct S2 { friend auto get (S2); };
-struct S3 { friend auto get (S3); };
-struct S4 { friend auto get (S4); };
-struct CoeffG { friend auto get (CoeffG); };
-struct CoeffR { friend auto get (CoeffR); };
-struct CoeffH { friend auto get (CoeffH); };
-template struct Access<S1, &Filter::s1>;
-template struct Access<S2, &Filter::s2>;
-template struct Access<S3, &Filter::s3>;
-template struct Access<S4, &Filter::s4>;
-template struct Access<CoeffG, &Filter::g>;
-template struct Access<CoeffR, &Filter::R2>;
-template struct Access<CoeffH, &Filter::h>;
+using Access = anamorph::LR4ExceptionalTestAccess;
 
 constexpr float limit = std::numeric_limits<float>::max();
 static std::array<float, 4> state (const Filter& f, int ch)
 {
-    return { (f.*get (S1{}))[ch], (f.*get (S2{}))[ch],
-             (f.*get (S3{}))[ch], (f.*get (S4{}))[ch] };
+    return Access::state (f, ch);
 }
 
 static bool fits (long double x) { return std::abs (x) <= limit; }
@@ -36,7 +45,8 @@ struct Reference
 
 static Reference calculate (const Filter& f, float input, bool split)
 {
-    const long double g = f.*get (CoeffG{}), r = f.*get (CoeffR{}), h = f.*get (CoeffH{});
+    const auto coefficients = Access::coefficients (f);
+    const long double g = coefficients[0], r = coefficients[1], h = coefficients[2];
     const auto s = state (f, 0);
     const auto runSection = [g, r, h] (long double x, long double b0, long double l0)
     {
@@ -96,10 +106,8 @@ static void test()
             const std::array<float, 4> scaled = outputOverflow
                     ? (split ? std::array<float, 4> { -.85f, .85f, 0.f, -.85f } : std::array<float, 4> { -.85f, .99f, 0.f, 0.f })
                     : std::array<float, 4> { .99f, .99f, split ? .99f : 0.f, split ? -.85f : 0.f };
-            (filter.*get (S1{}))[0] = scaled[0] * limit;
-            (filter.*get (S2{}))[0] = scaled[1] * limit;
-            (filter.*get (S3{}))[0] = scaled[2] * limit;
-            (filter.*get (S4{}))[0] = scaled[3] * limit;
+            Access::setState (filter, 0,
+                              { scaled[0] * limit, scaled[1] * limit, scaled[2] * limit, scaled[3] * limit });
             const auto wide = calculate (filter, .99f * limit, split);
             check ((fits (wide.low) && fits (wide.high)) != outputOverflow
                     && std::all_of (wide.state.begin(), wide.state.end(), fits) == outputOverflow,
@@ -112,7 +120,9 @@ static void test()
             check (process (filter, 0, .0625f) == process (clean, 0, .0625f), "N2-08: next finite sample uses reset lane");
         }
         auto invalid = control;
-        (invalid.*get (S2{}))[0] = std::numeric_limits<float>::infinity();
+        auto poisoned = state (invalid, 0);
+        poisoned[1] = std::numeric_limits<float>::infinity();
+        Access::setState (invalid, 0, poisoned);
         check (process (invalid, 0, .25f) == std::array<float, 2> {} && state (invalid, 1) == state (control, 1),
                "N2-08: poisoned state is not a finite-overflow retry");
         auto upstream = control;
