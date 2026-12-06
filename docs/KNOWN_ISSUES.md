@@ -713,7 +713,7 @@ keys fine":
   (REAPER-specific, the field stops receiving keys at all); this is a *repeat* problem that occurs
   with focus working correctly, in every host, on macOS.
 - **Evidence [Verified (code path) / Unverified (the macOS-side attribution)]:**
-  src/PluginEditor.cpp:406-416 (the field), src/PluginEditor.cpp:2513-2537 (show), src/PluginEditor.cpp:2596-2604 (focus);
+  src/PluginEditor.cpp:406-416 (the field), src/PluginEditor.cpp:2530-2554 (show), src/PluginEditor.cpp:2596-2604 (focus);
   `juce_NSViewComponentPeer_mac.mm:1655-1668, 2442-2481`; `juce_ComponentPeer.cpp:291-301`. The
   JUCE trace is verified line by line against the pinned commit; the attribution to the macOS
   text-input layer is inferred from the symptom signature (letters **and** digits suppressed,
