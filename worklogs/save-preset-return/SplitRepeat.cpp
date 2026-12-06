@@ -2,6 +2,7 @@
 #include "PluginEditor.h"
 
 #include <cstdio>
+#include <memory>
 #include <stdexcept>
 #include <string_view>
 
@@ -40,8 +41,12 @@ public:
     {
         require (x.isPrivateDisplay(), "XTest requires scripts/run-x11-key-probe.py and its private Xvfb connection");
         host.open (x);
-        observer = X11::symbol<decltype (XOpenDisplay)> (x.xlib, "XOpenDisplay") (nullptr);
-        require (observer != nullptr, "test observer display");
+        const auto open = X11::symbol<decltype (XOpenDisplay)> (x.xlib, "XOpenDisplay");
+        auto close = X11::symbol<decltype (XCloseDisplay)> (x.xlib, "XCloseDisplay");
+        std::unique_ptr<Display, decltype (close)> candidate (open (nullptr), close);
+        require (x.isPrivateDisplay (reinterpret_cast<X11::Display*> (candidate.get())),
+                 "X11 observer must connect to the launcher-owned Xvfb");
+        observer = candidate.release();
     }
 
     ~SplitRepeat() override

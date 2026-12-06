@@ -69,6 +69,12 @@ The launcher allocates an Xvfb display, sets a unique Xauthority cookie, and
 owns the display process and temporary storage until the test exits. The
 injectors verify the connected Unix socket's peer PID against the
 launcher-provided server PID before focusing a window or injecting input.
+The standalone driver verifies both its XTest connection and the separate
+observer connection that sends the synthetic repeat events. It closes an
+unverified observer before it can send or receive test events.
+On the private display, injecting an incorrect PID into the second
+socket query rejected both probes before key injection. The result is a
+fault-injection control. The server and its authentication were unchanged.
 
 ## Decision boundary
 

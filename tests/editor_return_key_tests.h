@@ -48,7 +48,9 @@ struct X11
 
     ~X11() { if (display != nullptr) close (display); }
 
-    bool isPrivateDisplay()
+    bool isPrivateDisplay() { return isPrivateDisplay (display); }
+
+    bool isPrivateDisplay (Display* candidate)
     {
         // Check the Unix transport's peer, independently of the DISPLAY name.
         const auto* value = std::getenv ("ANAMORPH_TEST_XVFB_PID");
@@ -61,12 +63,12 @@ struct X11
                 expectedPid = 0;
         }
 
-        if (display != nullptr && expectedPid > 0)
+        if (candidate != nullptr && expectedPid > 0)
         {
             const auto connection = symbol<int (Display*)> (xlib, "XConnectionNumber");
             struct ucred peer {};
             socklen_t size = sizeof peer;
-            if (getsockopt (connection (display), SOL_SOCKET, SO_PEERCRED, &peer, &size) == 0
+            if (getsockopt (connection (candidate), SOL_SOCKET, SO_PEERCRED, &peer, &size) == 0
                 && size == sizeof peer && peer.pid == expectedPid)
                 return true;
         }
