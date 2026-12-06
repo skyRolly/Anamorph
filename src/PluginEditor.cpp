@@ -2433,14 +2433,23 @@ struct AnamorphAudioProcessorEditor::SaveNameEditor::X11ReturnKeys
 
     ~X11ReturnKeys() { if (display != nullptr) close (display); }
 
-    bool isHeld() const
+    ReturnState read() const
     {
+        if (display == nullptr)
+            return ReturnState::unavailable;
+
         char keys[32] {};
-        query (display, keys);
+        if (query (display, keys) != 1)
+            return ReturnState::unavailable;
+
         const auto down = [&keys] (KeyCode key) {
             return key != 0 && (static_cast<unsigned char> (keys[key / 8]) & (1u << (key % 8))) != 0;
         };
-        return down (enter) || down (keypadEnter);
+        if (down (enter) || down (keypadEnter))
+            return ReturnState::pressed;
+
+        return enter != 0 && keypadEnter != 0 && enter != keypadEnter
+             ? ReturnState::released : ReturnState::unavailable;
     }
 
     juce::DynamicLibrary x11 { "libX11.so.6" };
@@ -2455,26 +2464,34 @@ struct AnamorphAudioProcessorEditor::SaveNameEditor::X11ReturnKeys
 AnamorphAudioProcessorEditor::SaveNameEditor::SaveNameEditor() = default;
 AnamorphAudioProcessorEditor::SaveNameEditor::~SaveNameEditor() = default;
 
-bool AnamorphAudioProcessorEditor::SaveNameEditor::isReturnHeld() const
+AnamorphAudioProcessorEditor::SaveNameEditor::ReturnState
+AnamorphAudioProcessorEditor::SaveNameEditor::readReturnState() const
 {
    #if JUCE_LINUX
-    // JUCE maps keypad Enter presses to Return, but its X11 state query takes the keysym.
-    if (x11ReturnKeys != nullptr && x11ReturnKeys->display != nullptr)
-        return x11ReturnKeys->isHeld();
-    if (juce::KeyPress::isKeyCurrentlyDown (XK_KP_Enter))
-        return true;
+    const auto physical = x11ReturnKeys != nullptr ? x11ReturnKeys->read() : ReturnState::unavailable;
+    if (physical != ReturnState::unavailable)
+        return physical;
+
+    // A cached press can strengthen the guard. A cached up bit does not prove release.
+    if (juce::KeyPress::isKeyCurrentlyDown (XK_KP_Enter)
+        || juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey))
+        return ReturnState::pressed;
+    return ReturnState::unavailable;
+   #else
+    return juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey)
+         ? ReturnState::pressed : ReturnState::released;
    #endif
-    return juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey);
 }
 
 void AnamorphAudioProcessorEditor::SaveNameEditor::beginConfirmation()
 {
     // The open menu may have used this same physical press to select Save Preset.
-    waitingForReturnRelease = isReturnHeld();
    #if JUCE_LINUX
-    if (waitingForReturnRelease)
-        x11ReturnKeys = std::make_unique<X11ReturnKeys>();
+    x11ReturnKeys = std::make_unique<X11ReturnKeys>();
    #endif
+    waitingForReturnRelease = readReturnState() != ReturnState::released;
+    if (! waitingForReturnRelease)
+        endConfirmation();
 }
 
 void AnamorphAudioProcessorEditor::SaveNameEditor::endConfirmation()
@@ -2495,7 +2512,7 @@ bool AnamorphAudioProcessorEditor::SaveNameEditor::keyPressed (const juce::KeyPr
 
 bool AnamorphAudioProcessorEditor::SaveNameEditor::keyStateChanged (bool isKeyDown)
 {
-    if (waitingForReturnRelease && ! isKeyDown && ! isReturnHeld())
+    if (waitingForReturnRelease && ! isKeyDown && readReturnState() == ReturnState::released)
         endConfirmation();
 
     return juce::TextEditor::keyStateChanged (isKeyDown);
@@ -2504,7 +2521,7 @@ bool AnamorphAudioProcessorEditor::SaveNameEditor::keyStateChanged (bool isKeyDo
 void AnamorphAudioProcessorEditor::SaveNameEditor::focusGained (FocusChangeType cause)
 {
     // Focus transfer may complete after the opening key was released.
-    if (waitingForReturnRelease && ! isReturnHeld())
+    if (waitingForReturnRelease && readReturnState() == ReturnState::released)
         endConfirmation();
 
     juce::TextEditor::focusGained (cause);

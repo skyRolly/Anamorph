@@ -18,9 +18,9 @@ procedure in [Testing](../../docs/procedures/TESTING.md#editor-return-and-keypad
 
 ```sh
 cmake --build build --target AnamorphStateTests
-xvfb-run -a -s '-screen 0 1600x1200x24' \
+python3 scripts/run-x11-key-probe.py \
   build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
-xvfb-run -a -s '-screen 0 1900x1200x24' \
+python3 scripts/run-x11-key-probe.py \
   build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-queue-probe
 ```
 
@@ -54,17 +54,29 @@ Build the driver by replacing the State entry-point object
 `tests/state_tests.cpp.o` with this file, reusing that translation unit's
 `compile_commands.json` arguments and the State link command reported by
 `ninja -C build -t commands AnamorphStateTests`. Use separate object and
-executable paths. Run the resulting driver twice on the private display,
-with `return` and `keypad`. The retained implementation suppresses both
+executable paths. Run it with `python3 scripts/run-x11-key-probe.py BUILD/SplitRepeat return`
+and repeat with `keypad`. The retained implementation suppresses both
 synthetic pairs. The driver uses the display's existing repeat interval.
 Add `--abort-held` after either key argument to force an exit while the key
 is held and verify that teardown releases it. Removing only
 `&& ! isReturnHeld()` from the release check
 in a diagnostic copy of the editor causes each split pair to write one
 preset and publish one metadata update. No shipping file contains that
-mutation.
+mutation. At the reviewed historical head that control removed the
+physical-state condition from the key-release callback.
+
+The launcher allocates an Xvfb display, sets a unique Xauthority cookie, and
+owns the display process and temporary storage until the test exits. The
+injectors verify the connected Unix socket's peer PID against the
+launcher-provided server PID before focusing a window or injecting input.
 
 ## Decision boundary
+
+Owner decisions on 2026-12-06 UTC authorize a component-scoped ordered
+confirmation source (HD-01), explicit handling of indeterminate physical
+state (HD-02), and launcher-owned Xvfb and preset storage (HD-03).
+An ambiguous key event cannot authorize a save. Host event handling and
+repeat settings, JUCE, and the dependency set retain their existing scope.
 
 JUCE's X11 key-release handler pairs a release with a queued press only
 when its timestamp and keycode match. See the
@@ -76,21 +88,60 @@ current X11 query reports the present keymap. It cannot recover earlier
 event provenance. A delay or removal of the physical guard would not
 establish freshness for both sequences.
 
-The existing helper opens its own display only when the dialog arms. It
-loads the existing X11 runtime dynamically. Missing entry points or a
-failed display open fall back to JUCE's cache. Unmapped keycodes are ignored.
-A hypothetical return without populated data would look like all-up in the
-current zero-initialized buffer. The tested Debian Xlib binary returns 1
-after copying the server reply. No ordinary returned failure was reproduced.
-The dialog owns the state on the message thread. Closing the
-dialog, releasing the guard or destroying the editor tears down the display;
-the library outlives its close call. The helper does not own the host
-connection. The follow-up changes no production key path.
+The original helper could treat a zero-filled query buffer as all keys up.
+Under HD-02 the dialog opens its own message-thread connection and requires
+the successful keymap result and usable, distinct keycodes to prove both
+keys released. A missing symbol, failed open, unusable mapping or unsuccessful
+query leaves the key state unavailable. JUCE's cached pressed bit can
+reinforce the guard. Escape, Cancel and mouse Save retain their existing
+routes. Closing the dialog, verifying release or destroying the editor
+closes the display before unloading the library. The supported Xlib returns
+1 after copying the reply. An ordinary return-status check provides no
+recovery from a fatal Xlib transport failure.
 
-The remaining review decision is whether to retain the held-key correction
-with this bounded missed-press limitation or authorize a separate,
-component-scoped source of ordered native key events. Any new source must
-demonstrate causal matching at focus, repeat and teardown boundaries while
-retaining the existing host connection, dependencies and normal submission
-routes. Named-host Windows and macOS, rapid sequences in an actual DAW,
+The earlier owner choice was settled by HD-01. The queued-confirmation
+assertions still require a supported source that proves a genuine press at
+the field. Named-host Windows and macOS, rapid sequences in an actual DAW,
 REAPER focus and assistive-device behavior remain separate checks.
+
+Run the standalone replay with `--observe-order` after either key argument.
+On the private server a setup with detectable repeat on the diagnostic
+connection receives native events from only the test peer. It sees an
+ordered Space press and release, a genuine confirmation release and a new
+press before the focused JUCE field receives the earlier Space edit.
+Submitting directly from the native stream could therefore save stale text.
+Detectable repeat on that connection does not expose the identity of the
+event JUCE is currently dispatching.
+
+The pinned public `ComponentPeer::handleKeyPress` and
+`handleKeyUpOrDown` routes carry a normalized key or a boolean. The X11
+timestamp, keycode and repeat decision remain inside the pinned native
+handler. The FD callback observes a different queue with its own dispatch
+order. Counting Return events across the two routes cannot establish the
+correspondence of skips, native filtering, and focus changes. The ordered
+production correction remains blocked on a supported dispatch identity.
+The four genuine queued probes remain failing controls, and the guard
+continues to prevent speculative saves.
+
+The standalone replay's `--unknown-state` option expects an unavailable
+production key-state result. For the failure-injection executable, change
+only the query's first status check to return the unavailable branch in a
+diagnostic copy of the editor (leave the probe's real server query intact).
+The probe verifies a true physical release, a blocked fresh keyboard
+confirmation, and exactly one mouse Save. Running that same expectation
+against a working production query rejects it because the genuine press
+is accepted. The returned failure was injected, rather than observed
+from a naturally failing server.
+
+### Review replay - 2026-12-06 UTC
+
+GCC 14.2.0 Release, pinned JUCE 9.0.6, Debian 13 x86-64 and Xvfb
+21.1.16. The ordinary native suite passed 94 checks. The queued suite
+reported 154 checks and the same four missed confirmations. Each of
+those events reached the field with one release and one press and made
+no file or metadata change. The standalone split-pair test kept the
+field open for both keys. Trusting the split release in a diagnostic
+build wrote a preset and published one update for each key. Both forced
+abort paths released the key. The private server rejected a mismatched
+socket-owner PID before injection. Injected missing key-state results
+blocked confirmation for both keys, and mouse Save succeeded once.

@@ -70,6 +70,14 @@ fields were not supplied. The [reconciliation record](../../worklogs/juce905-rev
 identifies prior tested heads, while [PR checks](https://github.com/skyRolly/Anamorph/pull/213)
 identify corrected-head CI. PR #213 merged as `18a51df773d8701004fe86e85df820fdf6949f2d`; ADR-0071 remains Accepted. No release is authorized. Post-merge CI links are in the review packet.
 
+## Native editor key probes
+
+The Linux native keyboard job runs the existing Return and keypad Enter
+fixture through `scripts/run-x11-key-probe.py`. The launcher owns Xvfb and
+temporary preset storage. The test checks the Unix connection's peer
+before it sends input. The same launcher runs the optional queued
+confirmation and split-repeat diagnostics.
+
 ## Restore callback positive popup control
 
 The Linux shipping job reuses its state binary and existing Xvfb installation to

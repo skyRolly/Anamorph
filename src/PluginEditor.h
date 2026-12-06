@@ -1510,7 +1510,8 @@ private:
         void focusGained (FocusChangeType) override;
 
     private:
-        bool isReturnHeld() const;
+        enum class ReturnState { pressed, released, unavailable };
+        ReturnState readReturnState() const;
         bool waitingForReturnRelease = false;
        #if JUCE_LINUX
         struct X11ReturnKeys;

@@ -3,7 +3,11 @@
 #if JUCE_LINUX
 #include <X11/extensions/XKB.h>
 #include <X11/keysym.h>
+#include <charconv>
+#include <cstdlib>
+#include <cstring>
 #include <stdexcept>
+#include <sys/socket.h>
 #include <tuple>
 
 namespace editor_return_key_tests
@@ -43,6 +47,31 @@ struct X11
     Display* display = symbol<Display* (const char*)> (xlib, "XOpenDisplay") (nullptr);
 
     ~X11() { if (display != nullptr) close (display); }
+
+    bool isPrivateDisplay()
+    {
+        // Check the Unix transport's peer, independently of the DISPLAY name.
+        const auto* value = std::getenv ("ANAMORPH_TEST_XVFB_PID");
+        int expectedPid = 0;
+        if (value != nullptr)
+        {
+            const auto* end = value + std::strlen (value);
+            const auto parsed = std::from_chars (value, end, expectedPid);
+            if (parsed.ec != std::errc {} || parsed.ptr != end)
+                expectedPid = 0;
+        }
+
+        if (display != nullptr && expectedPid > 0)
+        {
+            const auto connection = symbol<int (Display*)> (xlib, "XConnectionNumber");
+            struct ucred peer {};
+            socklen_t size = sizeof peer;
+            if (getsockopt (connection (display), SOL_SOCKET, SO_PEERCRED, &peer, &size) == 0
+                && size == sizeof peer && peer.pid == expectedPid)
+                return true;
+        }
+        return false;
+    }
 
     void focus (juce::Component& window)
     {
@@ -172,7 +201,7 @@ public:
 
     void run()
     {
-        require (x.display != nullptr, "native X11 display");
+        require (x.isPrivateDisplay(), "XTest requires scripts/run-x11-key-probe.py and its private Xvfb connection");
         primary.open (x);
         makeSteps();
         startTimer (160);

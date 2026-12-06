@@ -7049,10 +7049,12 @@ The Linux build runs a separate native X11 test in Xvfb with the existing
 State executable:
 
 ```sh
-xvfb-run -a -s "-screen 0 1600x1200x24" ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
 ```
 
-The test uses XTest (`libXtst.so.6`) to send real Return and keypad Enter
+The launcher owns the authenticated private Xvfb and temporary storage. The
+fixture verifies the X server socket's peer before enabling XTest
+(`libXtst.so.6`) to send real Return and keypad Enter
 events, clicks, focus changes and repeat to JUCE's native peer. It sets the
 repeat rate on its isolated Xvfb display and checks
 initial, Tab, mouse and restored focus; closed and open menus; options,

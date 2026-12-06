@@ -957,7 +957,7 @@ jobs:
         run: xvfb-run -a ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --gui-restore-lifetime-probe popup-live
 
       - name: Return and keypad Enter through native X11
-        run: xvfb-run -a -s "-screen 0 1600x1200x24" ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+        run: python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
 
       # WINDOWS-PARITY STACK GUARD (D-2 round 13). Linux and macOS give the main
       # thread 8 MB; Windows gives a console EXE 1 MB. `AnamorphAudioProcessor` is

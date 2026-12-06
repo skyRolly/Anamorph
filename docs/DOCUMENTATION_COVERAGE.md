@@ -7,6 +7,9 @@ each Enter key. It verifies that repeat reaches the new field, no save command
 or file write occurs, and a fresh press saves exactly once. TESTING records the
 added native-host procedure and the separate queued-press diagnostic.
 Unreleased records the held-key correction and its X11 dispatch limitation.
+The follow-up records the owner's ordered-event and physical-state
+requirements. The native keyboard suite and standalone replay now enforce
+launcher-owned display isolation before injecting input.
 
 ## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
 
