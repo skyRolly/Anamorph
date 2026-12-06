@@ -158,3 +158,27 @@ Callgrind run counted 18,833,834 to 21,712,044 instructions for two bands,
 over the same 256 blocks. These are increases of 15.3%, 27.4%, and 36.8%.
 The historical leaf and full-engine profiling results retain their
 separate scope. Native host deadline and PDC validation remain open.
+
+## Unified Dry owner under HD-14 through HD-19 - 2026-12-06 UTC
+
+HD-14 assigns lost recursive Dry reconstruction to MultibandWidth. LR4
+communicates local arithmetic recovery, invalid input or coefficients, and
+irrecoverable state explicitly. The Dry owner separately checks reconstructed
+output and repairs affected lanes. The Mix consumer owns an isolated invalid
+delay slot. Its corresponding finite clean sample may replace that slot
+without treating the replacement as proof of a valid recursive trajectory.
+
+HD-16 permits the wider convex expression only when a difference overflows
+with finite operands. Use it for both Dry-source and Dry/Wet consumers,
+including their exact exceptional endpoints. Preserve representable ordinary
+rounding and keep invalid operands visible. HD-17 authorizes rebuilding
+invalid cutoff coefficients from the next valid target without disturbing
+healthy banks or changing normal cutoff slew. The existing 12 ms Dry recovery
+and 20 ms Mix durations remain binding.
+
+HD-15 prioritizes H4's verified normal-use correction. For the matched
+48 kHz, 128-frame, settled-full-Mix workload the combined H4/LR4 instruction
+ceilings for two through four bands are 23,185,324, 33,693,474 and 43,314,639.
+Hold dependent LR4 integration if the combined implementation exceeds them.
+The native deadline gate is separate. HD-19 keeps Enable and LR4 review
+independent while any shared Dry ownership dependency remains explicit.
