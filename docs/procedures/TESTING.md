@@ -922,7 +922,9 @@ active-slot clamp guard, using a `check(cond, "what")` harness, covering: MS
 round-trip (bit-exact), transparent default, true-bypass null + latency match, Mono Maker
 (post-Mix), Multiband mono-compat, Solo band selectivity + transparency, Level Match
 (unity/no-ratchet/silence-freeze/mix-coupling/multiband-unity), crossover automation safety,
-NaN recovery, four click-free crossfade tests (transitions, bypass, multiband enable,
+meter NaN recovery and finite-square overflow recovery (Test 19), including finite
+RMS publication, continued recovery, held peak and RMS clip feedback, latch reset
+and the unaffected channel; four click-free crossfade tests (transitions, bypass, multiband enable,
 solo+multiband-enable), the dry-align gate comb regression (`testDryAlignGateRecomb`,
 Wave 2 / H4: aggregate mono RMS through a Mix dip after a gated full-wet stretch;
 this default-crossover noise case does not establish worst-frequency/sample-level reconstruction), the split-movement regression
@@ -3520,23 +3522,23 @@ mutation-tested — its fix reverted in isolation makes it fail, 42 alongside 37
     functions across the two translation units: the largest real frame is **709,760** bytes
     (`testSettingsPublicationIsFieldLevelAndOrderedByObservation`, `tests/state_tests.cpp:22266`,
     67.7 % of the Windows 1 MB reserve) and **289,440** in the DSP suite
-    (`tests/dsp_tests.cpp:1402`, 27.6 %). **Nothing reaches 1 MiB.** PREfast's largest claim is
+    (`tests/dsp_tests.cpp:1434`, 27.6 %). **Nothing reaches 1 MiB.** PREfast's largest claim is
     1,285,476 at `tests/state_tests.cpp:15566` against a real 284,800 — 4.5x — and across its 20
     largest claims the overstatement runs 1.01x to 9.02x and never inverts. The control that holds
     this line is the `ulimit -s 1024` guard step, not the alert.
   - **DO NOT FIX — `C26495` x 7, and the 2026-09-07 justification for them was WRONG.** That entry
     said the structs are "aggregate-initialised at every construction site". Two of the three sites
-    are not: `Scenario scenarios[2];` (`tests/dsp_tests.cpp:1626`) and `Case c;` (:5787) are
+    are not: `Scenario scenarios[2];` (`tests/dsp_tests.cpp:1658`) and `Case c;` (:14230) are
     DEFAULT-initialised, which does leave `const char* name` and `double minRatio` indeterminate.
     The correct evidence is that every member default-initialisation leaves indeterminate is
     assigned before the first read — checked member by member for both elements of `scenarios` and
-    for every `mk()` call. The third site, `Case cases[4] {}` (:1733), IS value-initialised **and is
+    for every `mk()` call. The third site, `Case cases[4] {}` (:1780), IS value-initialised **and is
     still flagged four times**, which proves the rule is about the DECLARATION having no
     default member initialisers, not about any site — so writing `{}` at the other two would change
     no alert while changing test code for a dashboard.
   - **DO NOT FIX — `C26498` x 4 and the JUCE `C26495`.** The four are `con.5` style suggestions to
-    mark four `const float` locals `constexpr` (`tests/dsp_tests.cpp:3785`, :3930,
-    `tests/state_tests.cpp:19312`, :18381); identical values either way, no defect, test-only. The
+    mark four `const float` locals `constexpr` (`tests/dsp_tests.cpp:3817`, :3977,
+    `tests/state_tests.cpp:19312`, :19313); identical values either way, no defect, test-only. The
     JUCE one is `juce_audio_plugin_client_VST3.cpp:1826`, third-party, reachable by neither
     `ignoredIncludePaths` nor `ignoredTargetPaths` because that translation unit compiles INTO
     `Anamorph_VST3` — already documented in `msvc.yml` and accepted under `DEPENDENCY_POLICY.md`.
@@ -5541,7 +5543,7 @@ alone — but that is not the rule: what overflows a frame is a large automatic 
 `dsp_tests.cpp` declares `anamorph::AnamorphEngine engine;` as a local in dozens of tests. Measured
 with `g++ -fstack-usage`, the largest frames are **709,760 bytes** in the state suite
 (`testSettingsPublicationIsFieldLevelAndOrderedByObservation`, `tests/state_tests.cpp:22266`) and
-**289,440** in the DSP suite (`testPendingDuckDoesNotSurviveActivation`, `tests/dsp_tests.cpp:1402`)
+**289,440** in the DSP suite (`testPendingDuckDoesNotSurviveActivation`, `tests/dsp_tests.cpp:1434`)
 — 68% and 28% of the Windows reserve. Use `-fstack-usage` to judge headroom, never a PREfast `C6262`
 alert: /analyze sums a function's locals across disjoint sibling scopes, so its number for
 `tests/state_tests.cpp:15566` is 1,285,476 where the real frame is 284,800.

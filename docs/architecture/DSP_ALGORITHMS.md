@@ -324,6 +324,11 @@ Per channel: dim **peak** envelope (instant attack, ~300 ms release), bright **R
 (~160/130 ms), rate-limited RMS number (fast rise, 1.2 s hold, 8 dB/s fall), peak-hold bar tick
 (1 s hold then ~100 ms fall), clip latches at 0 dBFS. **NaN self-heal**: per-sample finite clamp
 + `sanitize()` flush so a non-finite burst can never latch an envelope at NaN (0.8.2 Issue 8).
+The RMS envelopes are also sanitized before publication. A finite sample can
+overflow its float square, and an infinite RMS target would persist in the held
+numeric readout. The meter latches a positive RMS overflow before clearing
+the numeric envelope. Test 19 checks finite publication, peak and RMS clip
+feedback, reset and continued independent readings from the other channel.
 Held peak never falls until clicked/replay. Two resets, both publishing at once: `reset()` (a
 re-prepare) clears the whole meter; `resetLive()` (a host reset) clears only the live display —
 the envelopes, the bar tick, the RMS number and their holds — and keeps the held peak and both

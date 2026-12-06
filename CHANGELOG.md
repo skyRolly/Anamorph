@@ -45,6 +45,11 @@ including in entries written before 0.9.9 gave it that name.
   after sustained Wet processing no longer starts from stale crossover state.
   Evidence: commit `2c08012d024b2affa38e109919de3164c3cf7055`; ADR-0074 and the H4 warm-state DSP regression. [Verified]
 
+- **The Level Meter RMS readout recovers after extreme input.** A finite
+  sample whose square overflows no longer leaves the held RMS value stuck.
+  The meter retains the RMS clip indication when a positive overflow reaches
+  publication. Evidence: commit `9742a6849c6a88f6ea1abec01cf0e2111d59a38a`, PR #262, DSP Test 19. [Verified]
+
 - **Return and keypad Enter confirm active edits and open menus.** Pressing
   either key after closing a menu or edit no longer opens About, repeats
   a button or toggle, or reopens a dropdown. The Save Preset name field
