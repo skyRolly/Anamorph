@@ -1,22 +1,16 @@
 # KNOWN_ISSUES.md
 
-**KI-038 — Conventional Chorus exposes delayed attack groups at intermediate Amount.**
-In the 14 ms production baseline at neutral Mix=100%, the centre and linear Amount blend leave distinct direct
-and delayed arrivals, especially around 50%. The topology is present in the
-earliest implementation. Source and waveform evidence are Verified. The
-owner has since selected LRV2-G50, attested its native DAW audio quality and
-approved the bounded production compatibility decision in ADR-0080. Final
-validation and owner-only integration remain open, so this production-baseline
-issue remains open until adoption. [Investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md) · [Selection](../worklogs/CHORUS_SELECTION_AND_SPLIT.md)
-
-**KI-039 — Legacy Chorus LFO period is sensitive to float rounding at high working rates.**
-In the investigated 14/8 ms reference, at the 1.536 MHz working-rate equivalent
-of 192 kHz with 8× OS, a leaf probe measured about 0.484 Hz over its observation
-window for 0.5 Hz set Rate. The carried float phase and double per-block
-recurrence also differ slightly at some block boundaries. This finding is not
-automatically attributed to LRV2-G50's separate double phase; subjective
-severity and Dimensional scope remain pending.
-[Clock analysis and controls](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md#pitch-continuity-and-automation)
+**KI-039 — Dimensional's float LFO clock drifts, and its output depends on block partitioning.**
+At a 1.536 MHz working rate (192 kHz with 8x OS), the four measured eight-period
+averages for Subtle, Classic, Wide and Lush were 0.383802, 0.479311, 0.635066
+and 0.737673 Hz. Classic's nominal rate is 0.50 Hz. The double in-block
+oscillator reseeds from the carried float phase at each block. The carried
+phase is bit-identical after equal sample counts in the partition comparison.
+Different reseeding schedules change rendered samples. The current conventional-Chorus
+voice uses a separate double phase. Data cover the isolated DSP at six host
+rates and four factors. Native audibility and any change to Dimensional's
+sound require separate evaluation.
+[Current clock measurements and reproduction](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md#independent-clock-recheck-2026-12-05-utc)
 
 KI-034 is resolved through #209 at `0d395366`; see INC-023.
 KI-033 is resolved on main through #208 at `a78b733`; see INC-022 in
@@ -216,7 +210,6 @@ JUCE 8.0.14; before that 0.8.8 for PR #54).
 | KI-016 | **Sessions saved with a pre-0.9.1 build report Anamorph as missing** — 0.9.1 changed the manufacturer code `Anmf` → `RTec`, which is the AU component's manufacturer field and feeds the VST3 class UID, so the host cannot match the old identity | Medium | Confirmed, **deliberate** and one-time (ADR-0023); recovery is to re-insert the plug-in |
 | KI-017 | macOS: holding a letter or digit in a plug-in text field does not auto-repeat (symbols do) — macOS press-and-hold owns the alphanumeric keys once a JUCE text field has focus | Low | Confirmed external (macOS text input); JUCE path verified, OS attribution pending one `defaults` check; user-side workaround documented |
 | KI-018 | The click that dismisses a pop-up is not delivered to any control (by design), but it still counts toward JUCE's multi-click run, so a fast follow-up click can arrive as a **double**-click | Low | Confirmed; traced to `MouseInputSourceImpl::registerMouseDown`, which is component-agnostic. No in-bounds fix exists — see the entry |
-| KI-019 | **Linux/X11**: the 0.9.3 dismissal of an open pop-up when the user switches application does not fire — JUCE's foreground flag there is a write-once latch, never cleared, so "switched away" can never be observed | Low | Confirmed (code path, pinned JUCE); inert in the SAFE direction — no spurious dismissal. The hidden-editor and editor-destroyed halves work normally on Linux |
 | KI-020 | With **two or more Anamorph editors open at once**, the "a dismissing click activates nothing" guarantee holds only within the instance that owns the open pop-up: modality is process-global, so the re-delivered click can reach a *different* instance's control | Low | Confirmed (code path); pre-dates 0.9.3 and is not introduced by the shield. No in-bounds fix — see the entry |
 | KI-021 | **Linux**: a per-user install (the 0.9.3 default) does not remove an existing **system-wide** one, so both are on the DAW's scan path and its scan order decides which version loads — an update can look as if it did not apply | Low | Confirmed, **deliberate**: removing the system copy needs the elevation the per-user mode exists to avoid. The installer now **warns** when it finds one; removal is one `sudo ./uninstall.sh` |
 | KI-022 | **macOS**: components are non-relocatable since 0.9.3 (INC-012), so a bundle the user deliberately moved — to `~/Applications`, or a plug-in kept under `~/Library/Audio/Plug-Ins/…` — is left where it is and a fresh copy is installed at the standard location, leaving two copies with the same bundle identifier | Low | Confirmed, **deliberate trade** for INC-012: following a moved copy is exactly the behaviour that let an install silently write nowhere useful. Documented in the installer's `INSTALL.txt`; removal is manual |
@@ -778,35 +771,6 @@ already in the run by the time we could react to it.
   no parameter moves from it, and nothing is written to state. Severity **Low**.
 - **What would close it:** a JUCE API to reset the multi-click run on an input source, or a
   per-source (rather than process-global) double-click timeout. Both are upstream changes.
-
-## KI-019 — Linux/X11: an open pop-up is not dismissed when you switch application
-Since 0.9.3 the editor cancels an open drop-down or right-click menu when the plug-in window is
-hidden, when the editor is destroyed, or when the user switches to another application. **The third
-of those does not happen on Linux.** The first two work normally there.
-
-**Mechanism, from the pinned JUCE 9.0.4.** The app-switch branch asks
-`juce::Process::isForegroundProcess()`. On Linux that is
-`LinuxComponentPeer::isActiveApplication` (`juce_Windowing_linux.cpp:690`), a static initialised to
-`false` (`:681`) and assigned **only** `true`, from `grabFocus()` on a successful X11 focus grab
-(`:326-327`). Nothing ever sets it back. So it is a write-once latch rather than a live foreground
-state: before the latch the call is always `false`, after it always `true`, and either way the value
-never *changes*, which is what "switched away" requires.
-
-**Why that is the safe direction.** The editor probes the call at the moment a pop-up opens and only
-treats a later `false` as an app switch if it read `true` then. On Linux those two readings are always
-equal, so the branch is inert — it can never cancel a menu spuriously. The failure mode is a missing
-dismissal, not an unwanted one.
-
-- **What a tester sees:** on Linux, Alt-Tab away with a drop-down or right-click menu open **and the
-  pointer resting on a menu item**, and the menu stays on screen. With the pointer anywhere else JUCE
-  dismisses it itself, so the visible case is narrow.
-- **Workaround:** move the pointer off the menu before switching, or click the menu away first.
-- **What is NOT affected:** hiding the plug-in window and closing it both still cancel the menu on
-  Linux, because those are decided by `isShowing()`, which is accurate on every platform.
-- **What would close it:** an upstream Linux `isActiveApplication` that follows X11 focus-out as well
-  as focus-in, or JUCE exposing `detail::WindowingHelpers::isEmbeddedInForegroundProcess`. Both are
-  JUCE changes; re-deriving X11 focus ownership inside the editor would put platform-specific window
-  code in a component that has none.
 
 ## KI-020 — the pop-up dismissal guarantee is per-instance, not per-process
 Since 0.9.3 the click that dismisses a pop-up reaches no control — **in the editor that owns the

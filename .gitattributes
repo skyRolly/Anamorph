@@ -29,3 +29,5 @@ worklogs/chorus-reference-v0/** -text
 worklogs/chorus-reference-v2/** -text
 # Retained timing CSV/JSON and their checksum manifest must survive CRLF checkout.
 worklogs/chorus-production-parked/** -text
+# Preserve the historical X11 probe and the retained native execution records.
+worklogs/x11-popup-focus/** -text
