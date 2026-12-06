@@ -225,3 +225,13 @@ values. An unrepresentable result or invalid state uses affected-lane
 finite-output recovery. An independent lane retains its filter state.
 Latency, graph and dependences keep their existing contracts. Candidate
 verification remains separate.
+
+The first candidate hid faults in incoming audio from the existing
+upstream recovery. It failed two F14 assertions. The corrected version
+keeps an invalid upstream sample observable without committing new LR4
+state. The full DSP suite then passed 5,816 checks. All 32 engaged and
+five transition twin-dump records match the same-toolchain parent.
+At 48 kHz, 128 samples, OS Off and 256 measured blocks, Callgrind
+counted +7.8%, +16.2%, and +22.3% whole-engine instructions for the
+two-, three-, and four-band workloads. This is an offline cost
+measurement. Native deadline performance remains open.

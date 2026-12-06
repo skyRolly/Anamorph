@@ -8032,6 +8032,15 @@ No repeat acceptance is requested. Source-bound automated CI remains independent
 
 Post-B2 combined-source verification at `6dcf93f0`: Linux GCC14 executes 945 DSP / 16,074 State checks, including all 166 B2 lifecycle observations and the unchanged State isolation controls. The actual fuzz entry passes repeated/concurrent/EOF/ownership/failure controls with five calls per positive process in the local direct driver. This is not libFuzzer or sanitizer execution. [Separate combined record](../../worklogs/engineering-review/post-b2-isolation-combined.json) retains binaries, source hashes, commands and raw streams; final-head real fuzz/platform/sanitizer CI remains separate.
 
+## LR4 exceptional arithmetic (N2-08)
+
+`lr4_exceptional_tests::test` replays the 48 kHz, 17,851.238 Hz
+finite-state trigger for split and allpass. It compares committed
+state to an independent extended-precision calculation and distinguishes
+output overflow, state overflow and already invalid state. The peer
+lane and the next finite sample are checked separately. Normal filter
+coverage and twin-dump equivalence remain in force.
+
 ## H4 claim boundary (N2-01 / V2-01)
 
 Test 25 retains both original RMS assertions and its default noise/crossover configuration. It does not establish worst-frequency/sample-level phase reconstruction. The [optional low-frequency oracle and recovery/cost probes](../../worklogs/H4_DRY_RECONSTRUCTION_0.10.2.md) are nonshipping evidence; the oracle intentionally fails current H4. Integrate it into mandatory CI with an approved production correction, not before.

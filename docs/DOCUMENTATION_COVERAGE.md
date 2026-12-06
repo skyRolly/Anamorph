@@ -3,6 +3,8 @@
 ## LR4 exceptional arithmetic - 2026-12-06 UTC
 
 ADR-0009 records HD-07 and keeps ordinary LR4 equivalence in scope.
+The DSP records, Testing and Unreleased identify the affected operations
+and their regression coverage.
 
 ## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
 
