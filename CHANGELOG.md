@@ -41,6 +41,11 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **Linkwitz-Riley crossovers recover representable results after
+  intermediate overflow.** A genuinely unrepresentable result resets the
+  affected filter lane. Ordinary float processing remains unchanged.
+  Evidence: commit `b21a6d3048fedff0dd91d435fda6aa1777dd627b`; ADR-0009 HD-07 and the N2-08 DSP regression. [Verified]
+
 - **Return and keypad Enter confirm active edits and open menus.** Pressing
   either key after closing a menu or edit no longer opens About, repeats
   a button or toggle, or reopens a dropdown. The Save Preset name field
