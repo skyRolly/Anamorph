@@ -323,6 +323,8 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:154-168", "src/dsp/MultibandWidth.cpp:281-306"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:188-202", "src/dsp/MultibandWidth.cpp:281-306"): "auto runDry",
     ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/SoloMonitor.cpp:59-109", "src/dsp/SoloMonitor.cpp:89-141"): "passGain.setTargetValue",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:55-71", "src/dsp/MultibandWidth.cpp:113-145"): "0.45f",
     # Follow the level meter's publication path after the RMS recovery edit.
