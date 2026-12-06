@@ -21,8 +21,16 @@ function(anamorph_prepare_juce_x11 upstream result)
         return()
     endif()
 
+    execute_process(COMMAND "${GIT_EXECUTABLE}" --no-optional-locks -C "${upstream}"
+        status --porcelain=v1 --untracked-files=normal
+        OUTPUT_VARIABLE changes OUTPUT_STRIP_TRAILING_WHITESPACE
+        RESULT_VARIABLE status_code ERROR_QUIET TIMEOUT 10)
+    if(NOT "${status_code}" STREQUAL "0" OR NOT changes STREQUAL "")
+        message(FATAL_ERROR "Anamorph: the pinned Linux JUCE checkout must be clean before preparing the ordered X11 patch. Use a clean checkout or an explicitly committed alternative source for comparisons.")
+    endif()
+
     set(patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/juce-9.0.6-ordered-x11.patch")
-    set(expected 499005b2736623bfeddde6efab3186feb9c606eaf01cd168735397f425525d52)
+    set(expected 58a72c28f96644358bccd10e852e2245f197e2bde1c8fd9f0dac3e23470549b7)
     file(SHA256 "${patch}" patch_hash)
     if(NOT patch_hash STREQUAL expected)
         message(FATAL_ERROR "Anamorph: ordered X11 patch checksum differs from ADR-0083")
@@ -50,7 +58,7 @@ function(anamorph_prepare_juce_x11 upstream result)
     # Verify the applied bytes, including on an existing configured build.
     foreach(source_receipt IN ITEMS
         "1b052da7f76a04a0c3e634e32e39fb1a1e66074a867393034f299691177bf774|modules/juce_gui_basics/keyboard/juce_KeyPress.h"
-        "f033946c841561436e4d4dae97e236594bd8ae1d8105dab875fd312ca6386f07|modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp"
+        "8b35a71b86e93ad5dbfcc394cf8105d1d5be53ff9f70ed4417e2cbef660a2305|modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp"
         "f43d5aef8607ac695299bdf745bc27e1d28fd9776b298365daf889970d2e0480|modules/juce_gui_basics/native/juce_XWindowSystem_linux.h"
     )
         string(REPLACE "|" ";" source_receipt "${source_receipt}")

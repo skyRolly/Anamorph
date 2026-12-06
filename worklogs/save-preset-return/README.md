@@ -24,15 +24,26 @@ python3 scripts/run-x11-key-probe.py \
   build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-queue-probe
 ```
 
-The second command is an opt-in failure witness. XTest opens Save from the
+Linux CI requires both commands to pass. The queued check opens Save from the
 real menu and leaves the opener physically held. The fixture confirms focus
 and then releases the opening key and presses the confirmation key during a
 single JUCE callback. A server keymap round trip verifies the up state
 between these events. XTest gives the next press a distinct server timestamp.
 Another round trip confirms the new down state before JUCE can dispatch
 either event. The field's listener observes one release and one press.
-Both same-key cases and both alternating cases lose the confirmation on
-this PR. No file, metadata change or unrelated edit occurs in those cases.
+Both same-key cases and both alternating cases must confirm exactly once.
+With the earlier snapshot guard, all four lost the confirmation and left
+the file and metadata unchanged. The ordered event implementation uses
+the same assertions to verify one successful save per physical key pair.
+
+The standalone driver also accepts `--mapping-refresh` after either key and
+`--no-keypad` after `return`. These modes change mappings only on their
+launcher-owned Xvfb, confirm the actual mapping notification and exercise the
+window-routed MappingNotify path. With the keypad key unmapped, the earlier
+ordered implementation received the fresh Return but did not save. The
+corrected driver requires one Save callback, one file with the preceding
+text edit, and one metadata update. The rejected-key probes also check the
+Save callback directly, so an attempted write that fails cannot pass them.
 
 The suite also exercises actual continuous repeat, later physical
 confirmation, Space inside the name field, Escape, a two-instance focus

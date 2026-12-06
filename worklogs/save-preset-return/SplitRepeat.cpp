@@ -7,6 +7,7 @@
 #include <poll.h>
 #include <stdexcept>
 #include <string_view>
+#include <vector>
 
 static int failures = 0;
 static void check (bool ok, const char* description)
@@ -39,8 +40,10 @@ class SplitRepeat final : private juce::Timer, private juce::KeyListener
 public:
     SplitRepeat (unsigned long symbol, std::string_view mode)
         : keysym (symbol), abortHeld (mode == "--abort-held"), unknownState (mode == "--unknown-state"),
-          observeOrder (mode == "--observe-order" || mode == "--alternate-confirm"),
-          staleRepeat (mode == "--stale-repeat"), alternate (mode == "--alternate-confirm")
+          observeOrder (mode == "--observe-order" || mode == "--alternate-confirm"
+                        || mode == "--mapping-refresh" || mode == "--no-keypad"),
+          staleRepeat (mode == "--stale-repeat"), alternate (mode == "--alternate-confirm"),
+          refreshMapping (mode == "--mapping-refresh"), noKeypad (mode == "--no-keypad")
     {
         require (x.isPrivateDisplay(), "XTest requires scripts/run-x11-key-probe.py and its private Xvfb connection");
         host.open (x);
@@ -100,6 +103,10 @@ private:
 
     bool keyPressed (const juce::KeyPress& key, juce::Component*) override
     {
+        if (observeOrder && field != nullptr)
+            std::printf ("field_key code=%d char=%u modifiers=%d text_before=[%s]\n", key.getKeyCode(),
+                         static_cast<unsigned int> (key.getTextCharacter()), key.getModifiers().getRawFlags(),
+                         field->getText().toRawUTF8());
         if (key.isKeyCode (juce::KeyPress::returnKey) && presses++ == 0)
             physicalAtPress = x.isDown (keysym);
         else if (observeOrder && (key.getTextCharacter() == ' ' || key.getTextCharacter() == 'x'))
@@ -146,8 +153,7 @@ private:
         require (x.isDown (freshKeyDown), "fresh press before message-thread dispatch");
         sync (observer, False);
 
-        const auto pending = X11::symbol<decltype (XPending)> (x.xlib, "XPending");
-        const auto next = X11::symbol<decltype (XNextEvent)> (x.xlib, "XNextEvent");
+        const auto nextKey = X11::symbol<decltype (XCheckMaskEvent)> (x.xlib, "XCheckMaskEvent");
         const auto space = x.translate (x.display, XK_space);
         const auto letter = x.translate (x.display, XK_x);
         const auto openKeycode = x.translate (x.display, keysym);
@@ -157,13 +163,45 @@ private:
         for (int i = 0; i < 6; ++i)
         {
             XEvent event {};
-            require (pending (observer) > 0, "observer received the native event");
-            next (observer, &event);
+            require (nextKey (observer, KeyPressMask | KeyReleaseMask, &event) != 0,
+                     "observer received the native key event");
             require (event.type == kinds[i] && event.xkey.keycode == codes[i] && ! event.xkey.send_event,
                      "window-scoped observer received authentic ordered key transitions");
         }
         require (field->getText() == "Split repeat", "native observer is ahead of the preceding text edit");
         std::puts ("observer=space-down,space-up,letter-down,letter-up,confirm-up,confirm-down field_edit_dispatched=0");
+    }
+
+    void changePrivateMapping()
+    {
+        auto lookup = X11::symbol<decltype (XKeysymToKeycode)> (x.xlib, "XKeysymToKeycode");
+        const auto code = lookup (observer, noKeypad ? XK_KP_Enter : XK_F6);
+        require (code >= 8, "initial keycode exists before the disposable remapping");
+        int symbolsPerKey = 0;
+        const auto get = X11::symbol<decltype (XGetKeyboardMapping)> (x.xlib, "XGetKeyboardMapping");
+        auto free = X11::symbol<decltype (XFree)> (x.xlib, "XFree");
+        std::unique_ptr<KeySym, decltype (free)> previous (get (observer, code, 1, &symbolsPerKey), free);
+        require (previous && symbolsPerKey > 0, "private server returned its key map");
+        std::vector<KeySym> symbols (static_cast<size_t> (symbolsPerKey), NoSymbol);
+        symbols.front() = XK_F20;
+        X11::symbol<decltype (XChangeKeyboardMapping)> (x.xlib, "XChangeKeyboardMapping")
+            (observer, code, symbolsPerKey, symbols.data(), 1);
+        X11::symbol<decltype (XSync)> (x.xlib, "XSync") (observer, False);
+        XEvent mapping {};
+        require (X11::symbol<decltype (XCheckTypedEvent)> (x.xlib, "XCheckTypedEvent") (
+                     observer, MappingNotify, &mapping) != 0, "observer received the native mapping notification");
+        X11::symbol<decltype (XRefreshKeyboardMapping)> (x.xlib, "XRefreshKeyboardMapping") (&mapping.xmapping);
+        require (lookup (observer, XK_F20) == code, "server installed the requested remapping");
+        if (noKeypad)
+            require (lookup (observer, XK_KP_Enter) == 0, "no keypad Enter remains mapped");
+        // Exercise JUCE's window-routed MappingNotify handler as well. The
+        // server-wide notification can have no window and bypass that route.
+        const auto window = static_cast<Window> (reinterpret_cast<std::uintptr_t> (host.window.getPeer()->getNativeHandle()));
+        mapping.xmapping.window = window;
+        require (X11::symbol<decltype (XSendEvent)> (x.xlib, "XSendEvent") (
+                     observer, window, False, NoEventMask, &mapping) != 0, "peer mapping notification queued");
+        X11::symbol<decltype (XSync)> (x.xlib, "XSync") (observer, False);
+        std::puts (noKeypad ? "native_mapping keypad_absent=1" : "native_mapping unrelated_key_changed=1");
     }
 
     void queueStaleRepeat()
@@ -246,11 +284,29 @@ private:
                     if (abortHeld) throw std::runtime_error ("controlled failure with the opening key physically held");
                     return;
                 case 3:
+                {
                     field = find<juce::TextEditor> (host.editor(), [] (auto& f) { return f.hasKeyboardFocus (false); });
                     require (field != nullptr, "Save name field acquired focus");
-                    field->setText ("Split repeat");
+                    // Match the dialog's non-notifying initialization. A
+                    // queued Value update from the test seed can replay it.
+                    field->setText ("Split repeat", false);
                     field->addKeyListener (this);
                     before = host.metadata;
+                    saveClicksBefore = host.events.saveClicks;
+                    auto* save = find<juce::TextButton> (host.editor(), [] (auto& button)
+                    {
+                        return button.getButtonText() == "Save";
+                    });
+                    require (save != nullptr && save->onClick, "Save action exists before the key is delivered");
+                    save->onClick = [this, submit = save->onClick]
+                    {
+                        ++saveInvocations;
+                        if (observeOrder && field != nullptr)
+                            std::printf ("save_action text=[%s]\n", field->getText().toRawUTF8());
+                        submit();
+                    };
+                    if (refreshMapping || noKeypad)
+                        changePrivateMapping();
                     if (observeOrder)
                         observeNativeQueue();
                     else if (staleRepeat)
@@ -263,6 +319,7 @@ private:
                     else
                         sendRepeatEvent (KeyRelease);
                     return;
+                }
                 case 4:
                     if (staleRepeat)
                     {
@@ -288,10 +345,11 @@ private:
                     {
                         const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat x.anamorph");
                         const bool correct = file.existsAsFile() && host.proc->getPresets().currentName() == "Split repeat x";
-                        std::printf ("ordered_edit wrote_exact_name=%d presses=%d metadata_delta=%d name=%s field_keys=[%s]\n",
-                                     correct, presses, host.metadata - before,
+                        std::printf ("ordered_edit wrote_exact_name=%d presses=%d saves=%d metadata_delta=%d name=%s field_keys=[%s]\n",
+                                     correct, presses, saveInvocations, host.metadata - before,
                                      host.proc->getPresets().currentName().toRawUTF8(), deliveredText.toRawUTF8());
                         check (correct && presses == 1 && host.metadata == before + 1
+                               && saveInvocations == 1
                                && ! anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile(),
                                "one fresh confirmation saves the preceding dispatched edits");
                         break;
@@ -305,7 +363,9 @@ private:
                                      text.toRawUTF8());
                         check (releases >= 2 && presses >= 1 && ! physicalAtRelease && ! physicalAtPress,
                                "an earlier unrelated release and native repeat reached the field after the opener was up");
-                        check (! file.existsAsFile() && host.metadata == before && field != nullptr
+                        check (! file.existsAsFile() && host.metadata == before && host.events.saveClicks == saveClicksBefore
+                                   && saveInvocations == 0
+                                   && field != nullptr
                                    && field->hasKeyboardFocus (false) && text == "Split repeat",
                                "queued repeat must preserve the preceding edit without saving");
                         break;
@@ -314,6 +374,8 @@ private:
                     if (unknownState)
                     {
                         require (presses == 1 && ! saved && before == host.metadata
+                                 && host.events.saveClicks == saveClicksBefore
+                                 && saveInvocations == 0
                                  && field != nullptr && field->hasKeyboardFocus (false),
                                  "indeterminate state did not prove release or authorize keyboard Save");
                         auto* save = find<juce::TextButton> (host.editor(), [] (auto& button)
@@ -327,12 +389,14 @@ private:
                     require (presses == 1 && physicalAtPress, "paired press reached the same field while key stayed held");
                     std::printf ("split_repeat release_delivered=%d press_delivered=%d down_at_release=%d down_at_press=%d wrote=%d metadata_delta=%d\n",
                                  releases, presses, physicalAtRelease, physicalAtPress, saved, host.metadata - before);
-                    check (! saved && host.metadata == before && field != nullptr && field->hasKeyboardFocus (false),
+                    check (! saved && host.metadata == before && host.events.saveClicks == saveClicksBefore
+                           && saveInvocations == 0
+                           && field != nullptr && field->hasKeyboardFocus (false),
                            "a separated repeat pair must leave the Save field open without writing a preset");
                     break;
                 }
                 case 6:
-                    check (host.metadata == before + 1
+                    check (host.metadata == before + 1 && saveInvocations == 1
                            && anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile(),
                            "mouse Save succeeds exactly once with unavailable state");
                     break;
@@ -349,9 +413,9 @@ private:
     juce::Component::SafePointer<juce::TextEditor> field;
     const unsigned long keysym;
     juce::String deliveredText;
-    const bool abortHeld, unknownState, observeOrder, staleRepeat, alternate;
+    const bool abortHeld, unknownState, observeOrder, staleRepeat, alternate, refreshMapping, noKeypad;
     unsigned long freshKeyDown = 0;
-    int step = 0, releases = 0, presses = 0, before = 0;
+    int step = 0, releases = 0, presses = 0, before = 0, saveClicksBefore = 0, saveInvocations = 0;
     bool physicalAtRelease = false, physicalAtPress = false, openingKeyDown = false, unrelatedKeyDown = false;
 };
 
@@ -362,7 +426,9 @@ int main (int argc, char** argv)
     const std::string_view mode = argc == 3 ? argv[2] : "";
     if (key != "return" && key != "keypad") return 2;
     if (argc == 3 && mode != "--abort-held" && mode != "--unknown-state" && mode != "--observe-order"
-        && mode != "--stale-repeat" && mode != "--alternate-confirm") return 2;
+        && mode != "--stale-repeat" && mode != "--alternate-confirm" && mode != "--mapping-refresh"
+        && mode != "--no-keypad") return 2;
+    if (mode == "--no-keypad" && key != "return") return 2;
     juce::ScopedJuceInitialiser_GUI gui;
     juce::TemporaryFile folder;
     if (! folder.getFile().createDirectory().wasOk()) return 2;

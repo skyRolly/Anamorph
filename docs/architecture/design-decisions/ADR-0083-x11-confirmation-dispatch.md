@@ -49,23 +49,33 @@ requires final-head review and verification in supported hosts.
 ## Effective Linux dependency
 
 The local patch is `cmake/patches/juce-9.0.6-ordered-x11.patch`, SHA-256
-`499005b2736623bfeddde6efab3186feb9c606eaf01cd168735397f425525d52`.
+`58a72c28f96644358bccd10e852e2245f197e2bde1c8fd9f0dac3e23470549b7`.
 `cmake/PrepareJuceX11.cmake` archives the exact verified Git tree into the
 build directory, applies the patch there and records both identities.
 Reconfiguration verifies the receipt and the applied patch. The fetched
 checkout remains pristine. The existing ADR-0071 provenance rejection
 still follows dependency configuration and precedes product creation.
-Non-Linux builds and explicit alternative dependency comparisons retain
-their original source. Linux comparisons without the native dispatch
-receipt cannot authorize keyboard Save from an unclassified event.
+An explicit Linux checkout at the pinned commit must be clean. The same
+build-owned patch is applied to it. Commit intentional comparison edits on
+an alternative revision to build those bytes directly. Non-Linux builds
+and explicit alternative revisions retain their original source. Linux
+comparisons without the native dispatch receipt cannot authorize keyboard
+Save from an unclassified event.
 
 The opt-in metadata is scoped to the original `KeyPress` object during
 existing peer dispatch. The state distinguishes observed native keycodes
 before JUCE normalizes the two Return keys. Held, overlapping, synthetic,
 unknown and same-millisecond release/press cases cannot confirm. A later
 separate release and press reaches the normal focused text editor and
-Save transaction. This code does not change repeat settings or submit from
+Save transaction. Mapping notifications refresh the symbol interpretation
+while preserving physical state indexed by keycode. A successful lookup of
+the current key and an absent counterpart permit its ordered release and
+press on a single-confirmation-key mapping. This code does not change repeat settings or submit from
 an independent observer. The redundant dialog-owned Xlib connection is gone.
+
+The [earlier review patch](https://github.com/skyRolly/Anamorph/blob/b0f44b7d24a0284c34ab646b0a4215907c95406e/cmake/patches/juce-9.0.6-ordered-x11.patch)
+had SHA-256 `499005b2736623bfeddde6efab3186feb9c606eaf01cd168735397f425525d52`.
+Its separate receipt identifies the earlier native replay.
 
 To restore the original implementation, build the prior topic revision in
 its own clean build directory using the same upstream pin. Restoring that

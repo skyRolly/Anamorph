@@ -72,10 +72,13 @@ identify corrected-head CI. PR #213 merged as `18a51df773d8701004fe86e85df820fdf
 
 ## Native editor key probes
 
-The Linux native keyboard job runs the existing Return and keypad Enter
+The Linux validation job runs the Return and keypad Enter
 fixture through `scripts/run-x11-key-probe.py`. The launcher owns Xvfb and
 temporary preset storage. The test checks the Unix connection's peer
-before it sends input. The same job runs the queued physical-confirmation matrix. The split-repeat
+before it sends input. The same blocking step runs the queued physical-confirmation
+matrix and requires exactly one save for each physical key pair. Linux customer
+artifact upload requires this step to pass. Debug-symbol retention and existing
+pluginval-only failure handling continue to use their independent conditions. The split-repeat
 and stale-repeat replays use the same launcher and its isolated config, data
 and test preset roots.
 

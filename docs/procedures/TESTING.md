@@ -7052,6 +7052,7 @@ State executable:
 
 ```sh
 python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-queue-probe
 ```
 
 The launcher owns the authenticated private Xvfb and temporary storage. The
@@ -7072,11 +7073,12 @@ link's URL and counts the action. Effect counters track parameter writes,
 gestures, Settings state, undo, preset loads and commands. Existing component
 and lifetime tests still run in the ordinary State suite.
 
-The separate `--editor-return-key-queue-probe` option checks the reported X11
-dispatch backlog. Both a physical release and a new physical press reach the
-server before JUCE can dispatch either. All four same-key and cross-key
-combinations currently miss the new confirmation. This remains an opt-in
-failure witness while the held-repeat gate above continues to run in CI.
+The Linux CI step runs both commands as blocking checks. In the queued probe,
+a physical release and new press reach the server before JUCE dispatches
+either event. All four same-key and alternating combinations must save once,
+with one metadata update. The earlier physical-state snapshot guard missed
+all four confirmations. The ordered X11 dispatch now classifies the queued
+events in the focused field.
 [Native schedule, controls and review boundary](../../worklogs/save-preset-return/README.md).
 
 

@@ -14,7 +14,7 @@ index 923958e..fe85894 100644
 +   #endif
 +
 diff --git a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
-index 77b3dd6..ce84217 100644
+index 77b3dd6..f2237ac 100644
 --- a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
 +++ b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
 @@ -3695 +3695,8 @@ void XWindowSystem::handleWindowMessage (LinuxComponentPeer* peer, XEvent& event
@@ -41,7 +41,7 @@ index 77b3dd6..ce84217 100644
 +   #if JUCE_LINUX
 +    auto eventConfirmation = KeyPress::X11Confirmation::indeterminate;
 +   #endif
-@@ -3760,0 +3780,25 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
+@@ -3760,0 +3780,32 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +
 +       #if JUCE_LINUX
 +        if (! keyEvent.send_event && keyEvent.keycode >= 8 && keyEvent.keycode < orderedKeys.size())
@@ -53,21 +53,28 @@ index 77b3dd6..ce84217 100644
 +                    display, sym == XK_Return ? XK_KP_Enter : XK_Return);
 +                if (state.physical == ConfirmationKeyState::pressed || state.lastRelease == keyEvent.time)
 +                    eventConfirmation = KeyPress::X11Confirmation::repeatOrOverlap;
-+                else if (keyEvent.time != CurrentTime && state.physical == ConfirmationKeyState::released
-+                         && other >= 8 && other != keyEvent.keycode)
++                else if (keyEvent.time != CurrentTime && state.physical == ConfirmationKeyState::released)
 +                {
-+                    switch (orderedKeys[other].physical)
++                    if (other == 0 && X11Symbols::getInstance()->xKeysymToKeycode (display, sym) == keyEvent.keycode)
 +                    {
-+                        case ConfirmationKeyState::released: eventConfirmation = KeyPress::X11Confirmation::fresh; break;
-+                        case ConfirmationKeyState::pressed: eventConfirmation = KeyPress::X11Confirmation::repeatOrOverlap; break;
-+                        case ConfirmationKeyState::unknown: break;
++                        // The current map resolves this key and has no counterpart.
++                        eventConfirmation = KeyPress::X11Confirmation::fresh;
++                    }
++                    else if (other >= 8 && other != keyEvent.keycode)
++                    {
++                        switch (orderedKeys[other].physical)
++                        {
++                            case ConfirmationKeyState::released: eventConfirmation = KeyPress::X11Confirmation::fresh; break;
++                            case ConfirmationKeyState::pressed: eventConfirmation = KeyPress::X11Confirmation::repeatOrOverlap; break;
++                            case ConfirmationKeyState::unknown: break;
++                        }
 +                    }
 +                }
 +            }
 +            state.physical = ConfirmationKeyState::pressed;
 +        }
 +       #endif
-@@ -3848,0 +3893,11 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
+@@ -3848,0 +3900,11 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +    {
 +       #if JUCE_LINUX
 +        if (sym == XK_Return || sym == XK_KP_Enter)
@@ -79,9 +86,9 @@ index 77b3dd6..ce84217 100644
 +            return;
 +        }
 +       #endif
-@@ -3849,0 +3905 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
+@@ -3849,0 +3912 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +    }
-@@ -3869,0 +3926,12 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
+@@ -3869,0 +3933,12 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
 +   #if JUCE_LINUX
 +    if (! keyEvent.send_event && keyEvent.keycode >= 8 && keyEvent.keycode < orderedKeys.size())
 +    {
@@ -94,11 +101,7 @@ index 77b3dd6..ce84217 100644
 +    }
 +   #endif
 +
-@@ -4203,0 +4272,3 @@ void XWindowSystem::handleMappingNotify (XMappingEvent& mappingEvent) const
-+       #if JUCE_LINUX
-+        orderedKeys.fill ({});
-+       #endif
-@@ -4520,0 +4592,8 @@ void XWindowSystem::windowMessageReceive (XEvent& event)
+@@ -4520,0 +4596,8 @@ void XWindowSystem::windowMessageReceive (XEvent& event)
 +       #if JUCE_LINUX
 +        if (! keymapEvent.send_event)
 +            if (auto* instance = XWindowSystem::getInstanceWithoutCreating())
