@@ -1,8 +1,6 @@
 # ADR-0075 — Mix-zero output selection and recovery ownership
 
-**Status:** Proposed. No new detection boundary, recovery algorithm or
-production change is accepted by this document. ADR-0009 remains Accepted and
-ADR-0074 remains Proposed.
+**Status:** Accepted architecture scope under owner decision HD-06 (2026-12-06 UTC). Recovery feasibility and candidate verification remain open.
 
 ## Context
 
@@ -67,7 +65,7 @@ or decide how much measurement state may be preserved.
    witness: it changes Wet state continuity and potentially Measure behavior.
    A different proposal would require its own architecture review.
 
-## Decision
+## Historical proposed decision
 
 **Pending.** No option is approved for production. Recommend a bounded
 comparison of option 2 and a precisely specified earlier-boundary alternative
@@ -136,3 +134,19 @@ preservation, repeated recovery, reset/re-prepare, allocation or cost. The
 result advances the comparison; it does not select option 2 or establish an
 accepted recovery contract. Actual post-integration main still needs its own
 source identity and validation.
+
+## Owner decision HD-06 - 2026-12-06 UTC
+
+Exact Mix zero selects independently valid latency-aligned Dry. Keep
+processing Wet and observe it at the existing Wet/Mix boundary before output
+selection can hide a fault. Arithmetic overflow of the difference from
+two finite operands is distinct from invalid Wet samples or demonstrated
+invalid Wet state. Use state-aware checks where the current output cannot
+establish the validity of state that will be used later.
+
+Preserve independently valid histories and recover only the demonstrated
+invalid state where technically possible. Preserve the clean-Dry Level Match
+reference, reject invalid observations, and retain valid gain and
+measurement state. Find a demonstrated recovery owner before shipping the
+endpoint change. This decision introduces no latency, parameter, thread
+ownership or serialization change.
