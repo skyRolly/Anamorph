@@ -55,6 +55,9 @@ build directory, applies the patch there and records both identities.
 Reconfiguration verifies the receipt and the applied patch. The fetched
 checkout remains pristine. The existing ADR-0071 provenance rejection
 still follows dependency configuration and precedes product creation.
+The effective directory ends in `juce-src` so the existing vendor-only
+UBSan rule continues to cover the same dependency sources after preparation.
+First-party instrumentation and the sanitizer ignorelist retain their scope.
 An explicit Linux checkout at the pinned commit must be clean. The same
 build-owned patch is applied to it. Commit intentional comparison edits on
 an alternative revision to build those bytes directly. Non-Linux builds
