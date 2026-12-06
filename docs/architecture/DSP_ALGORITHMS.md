@@ -109,6 +109,11 @@ re-adding the dry signal. Other coefficients retain their historical float
 expression; a non-finite operand continues through that expression to the
 existing final-output self-heal. The phase-matched dry history, Level-Match
 reference, Mix clock and H4 full-wet gate keep their existing ownership.
+When H4 selects exact Wet, the recursive aligned-Dry bank and its delay
+history continue. The measurement still uses the clean Dry ring. An
+invalid reconstruction uses clean Dry at its matching delay position.
+The affected Dry lane rejoins its repaired bank over the existing
+12 ms transition duration. See ADR-0074.
 
 ## MultibandWidth — `src/dsp/MultibandWidth.{h,cpp}`
 

@@ -14844,6 +14844,7 @@ static void testBypassExactEndpoints()
 #include "n2_drive_endpoint_tests.h"
 
 #include "lrv2_g50_tests.h"
+#include "h4_warm_dry_tests.h"
 #include "meter_rms_clip_tests.h"
 
 int main (int argc, char* argv[])
@@ -14861,6 +14862,13 @@ int main (int argc, char* argv[])
     // point it happened, on every platform, without a `stdbuf` wrapper the Windows job
     // cannot use anyway.
     std::setvbuf (stdout, nullptr, _IONBF, 0);
+
+    if (argc > 1 && std::strcmp (argv[1], "--h4-warm-dry") == 0)
+    {
+        h4_warm_dry_tests::test();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
 
     if (argc > 1 && std::strcmp (argv[1], "--chorus-centre") == 0)
     {
@@ -14946,6 +14954,7 @@ int main (int argc, char* argv[])
                      "still are). Set only by the valgrind step; unset it for a full gate.\n");
 
     lrv2_g50_tests::test();
+    h4_warm_dry_tests::test();
     testRmsOverflowPreservesClip();
     testMidSideRoundTrip();
     testNoBadSamples();

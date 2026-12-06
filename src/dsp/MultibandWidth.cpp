@@ -1,6 +1,8 @@
 #include "MultibandWidth.h"
 #include "MidSide.h"
 #include <cmath>
+#include <bit>
+#include <cstdint>
 
 namespace anamorph
 {
@@ -51,6 +53,7 @@ void MultibandWidth::reset()
     fading      = false;
     fadePos     = 0;
     pendingJump = false;
+    dryRecoveryRemaining[0] = dryRecoveryRemaining[1] = 0;
     // Settle the width glide to its target (same silent-reset argument).
     for (int i = 0; i < 4; ++i) { currentW[i] = targetW[i]; }
 }
@@ -380,6 +383,46 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
                 runDry (bank[active], dryInL[n], dryInR[n], dryOutL[n], dryOutR[n]);
         }
     }
+
+    if (align)
+    {
+        recoverDryLane (0, dryInL, dryOutL, numSamples);
+        recoverDryLane (1, dryInR, dryOutR, numSamples);
+    }
+}
+
+void MultibandWidth::recoverDryLane (int channel, const float* clean, float* aligned, int count) noexcept
+{
+    auto& remaining = dryRecoveryRemaining[channel];
+    uint32_t worst = 0;
+    for (int i = 0; i < count; ++i)
+        worst = juce::jmax (worst, std::bit_cast<uint32_t> (aligned[i]) & 0x7f800000u);
+    if (remaining != 0 || worst == 0x7f800000u)
+        for (int i = 0; i < count; ++i)
+        {
+            if (! std::isfinite (aligned[i]))
+            {
+                aligned[i] = clean[i];
+                remaining = fadeLen;
+            }
+            else if (remaining > 0 && std::isfinite (clean[i]))
+            {
+                const double a = double (--remaining) / double (fadeLen);
+                aligned[i] = static_cast<float> (a * clean[i] + (1.0 - a) * aligned[i]);
+            }
+        }
+
+    // Audit the state that can still be consumed. A retired bank is overwritten
+    // from the live bank before use. A finite final sample does not prove state.
+    for (int b = 0; b < 2; ++b)
+        if (b == active || fading)
+            for (int i = 0; i < bands - 1; ++i)
+            {
+                if (bank[b].dx[i].resetInvalidDryState (channel, true))
+                    remaining = fadeLen;
+                if (i > 0 && bank[b].dax[i].resetInvalidDryState (channel, false))
+                    remaining = fadeLen;
+            }
 }
 
 } // namespace anamorph

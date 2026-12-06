@@ -1,6 +1,6 @@
 # ADR-0074 — H4 dry-state continuity and guarded warm-bank tradeoff
 
-**Status:** Proposed — owner decision pending. No production H4 correction is authorized here.
+**Status:** Accepted architecture scope under owner decision HD-04 (2026-12-06 UTC). Candidate verification and integration remain open.
 
 ## Context
 
@@ -37,7 +37,7 @@ Successful ordinary diagnostics alone must not be promoted into production.
 - **Retain a documented limitation or defer:** keep N2-01 open and H4 unchanged;
   historical H4 approval does not accept this newly measured error.
 
-## Decision
+## Historical proposed decision
 
 **Pending the maintainer.** Recommend continuing targeted recovery investigation
 before choosing a production candidate. Guarded warm-state variants remain under
@@ -125,3 +125,60 @@ The [nonshipping candidate checkpoint](../../../worklogs/h4-decision-checkpoint-
 A separately committed [history trace](https://github.com/skyRolly/Anamorph/blob/6982e81bd2c4e6f08bb56a40bc8b86bbb0dc9db6/worklogs/h4-decision-checkpoint-0102/followup/history-step-70bb-results/README.md) on reviewed integration `70bbdc22` observed that local recovery keeps checked unrelated state finite yet cannot reproduce the clean affected-channel history after injected invalid recursive state. A reset cannot recover a lost state trajectory, and finite replacement samples do not alone establish phase-matched history. [Policy alternatives and costs](https://github.com/skyRolly/Anamorph/blob/6982e81bd2c4e6f08bb56a40bc8b86bbb0dc9db6/worklogs/h4-decision-checkpoint-0102/followup/H4_RECOVERY_POLICY_2026-11-15.md) remain unapproved; further actual-main execution and an explicit affected-channel policy are needed.
 
 The [unpatched-production trace](https://github.com/skyRolly/Anamorph/blob/6982e81bd2c4e6f08bb56a40bc8b86bbb0dc9db6/worklogs/h4-decision-checkpoint-0102/followup/shipping-trace-70bb-results/README.md) separately establishes N2-09, an extreme-finite interior Enable overflow that enters aligned history before the existing output self-heal. It predates N2-03's endpoint fix and is distinct from N2-08. A later dry-source interpolation failure was observed under a diagnostic fallback, while an [unpatched bounded search](https://github.com/skyRolly/Anamorph/blob/6982e81bd2c4e6f08bb56a40bc8b86bbb0dc9db6/worklogs/h4-decision-checkpoint-0102/followup/shipping-secondary-search-70bb-results/README.md) did not reproduce it. This neither proves unreachability nor approves a change to historical interior arithmetic. **ADR-0074 remains Proposed; production H4 is unchanged.**
+
+## Owner decision HD-04 — 2026-12-06 UTC
+
+Keep the existing recursive Dry bank and aligned delay writes active while
+Multiband runs. Retain the full-wet output shortcut and its clean-Dry
+measurement reference. The owner accepted the measured full-engine
+instruction increases of approximately 15.3%, 27.4%, and 36.9% for two,
+three, and four bands. Measure the candidate again. A materially larger cost
+or a supported-host deadline regression blocks progression.
+
+Check the generated aligned samples and the remaining live recursive Dry
+state before the next block can use them. Recover the affected Dry lane and
+retain independently valid Wet, opposite-lane, raw and conditioned history.
+Where its reconstruction fails, use the corresponding finite clean Dry at
+the same delay index. Reintroduce valid reconstructed Dry on a sample-counted
+ramp bounded by the existing 12 ms Multiband transition duration after the
+last fault. The 20 ms Mix ramp runs unchanged. Previously written valid
+aligned samples retain their delay positions. The first failed sample may
+necessarily change source. Renaming that sample or resetting its filter
+cannot recover the lost allpass trajectory. With no valid replacement, the
+existing finite-output policy still applies.
+
+This decision preserves graph, parameters, serialized state, reported latency
+and thread ownership. Compatible ordinary finite paths keep their existing
+arithmetic. Evidence of the fault, tests and performance tradeoff remain
+separate from independent final-head review and native validation.
+
+At 48 kHz with 128-sample blocks and OS Off, a matched GCC 14.2.0 Release
+Callgrind run counted 18,833,834 to 21,712,044 instructions for two bands,
+23,458,592 to 29,893,666 for three, and 27,230,413 to 37,253,839 for four,
+over the same 256 blocks. These are increases of 15.3%, 27.4%, and 36.8%.
+The historical leaf and full-engine profiling results retain their
+separate scope. Native host deadline and PDC validation remain open.
+
+## Unified Dry owner under HD-14 through HD-19 - 2026-12-06 UTC
+
+HD-14 assigns lost recursive Dry reconstruction to MultibandWidth. LR4
+communicates local arithmetic recovery, invalid input or coefficients, and
+irrecoverable state explicitly. The Dry owner separately checks reconstructed
+output and repairs affected lanes. The Mix consumer owns an isolated invalid
+delay slot. Its corresponding finite clean sample may replace that slot
+without treating the replacement as proof of a valid recursive trajectory.
+
+HD-16 permits the wider convex expression only when a difference overflows
+with finite operands. Use it for both Dry-source and Dry/Wet consumers,
+including their exact exceptional endpoints. Preserve representable ordinary
+rounding and keep invalid operands visible. HD-17 authorizes rebuilding
+invalid cutoff coefficients from the next valid target without disturbing
+healthy banks or changing normal cutoff slew. The existing 12 ms Dry recovery
+and 20 ms Mix durations remain binding.
+
+HD-15 prioritizes H4's verified normal-use correction. For the matched
+48 kHz, 128-frame, settled-full-Mix workload the combined H4/LR4 instruction
+ceilings for two through four bands are 23,185,324, 33,693,474 and 43,314,639.
+Hold dependent LR4 integration if the combined implementation exceeds them.
+The native deadline gate is separate. HD-19 keeps Enable and LR4 review
+independent while any shared Dry ownership dependency remains explicit.

@@ -263,6 +263,7 @@ public:
     void requestDuck (int bulkSeq = 0) noexcept;
 
 private:
+    friend struct WarmDryTestAccess;
     void updateDerived();
     void applyInputConditioning (float* L, float* R, int n) noexcept;
 
@@ -274,6 +275,29 @@ private:
         if (std::abs (blend) <= 0.0f) return from;
         if (std::abs (blend - 1.0f) <= 0.0f) return to;
         return from + blend * (to - from);
+    }
+
+    // Keep ordinary float rounding. Finite opposing endpoints can overflow
+    // the subtraction even when the selected or convex result is representable.
+    static float blendDryWetSample (float from, float to, float weight) noexcept
+    {
+        const float difference = to - from;
+        if (! std::isfinite (difference) && std::isfinite (from) && std::isfinite (to))
+        {
+            if (juce::exactlyEqual (weight, 0.f)) return from;
+            if (juce::exactlyEqual (weight, 1.f)) return to;
+            return static_cast<float> ((1.0 - double (weight)) * double (from) + double (weight) * double (to));
+        }
+        return from + weight * difference;
+    }
+
+    // A bad stored slot has no recursive state. Only repair that slot from
+    // its matching conditioned Dry sample. MultibandWidth owns bank recovery.
+    static float readAlignedDry (float& aligned, float clean) noexcept
+    {
+        if (! std::isfinite (aligned) && std::isfinite (clean))
+            aligned = clean;
+        return aligned;
     }
 
     // `runMod` is false only for the base-rate call while an OS-path crossfade is in

@@ -41,6 +41,10 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **Multiband retains phase-aligned Dry history at full Mix.** Lowering Mix
+  after sustained Wet processing no longer starts from stale crossover state.
+  Evidence: commit `2c08012d024b2affa38e109919de3164c3cf7055`; ADR-0074 and the H4 warm-state DSP regression. [Verified]
+
 - **The Level Meter RMS readout recovers after extreme input.** A finite
   sample whose square overflows no longer leaves the held RMS value stuck.
   The meter retains the RMS clip indication when a positive overflow reaches
