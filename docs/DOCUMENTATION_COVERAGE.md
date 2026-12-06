@@ -1,5 +1,10 @@
 # DOCUMENTATION_COVERAGE.md
 
+## H4 reconstruction decision - 2026-12-06 UTC
+
+ADR-0074 and its index record HD-04's approved guarded warm bank,
+affected-lane clean fallback and separate verification requirements.
+
 ## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
 
 Known Issues, Postmortems and Handover now separate the integrated conventional
