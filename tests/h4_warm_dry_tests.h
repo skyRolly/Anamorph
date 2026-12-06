@@ -32,6 +32,12 @@ using Band = anamorph::MultibandWidth;
 using Factor = anamorph::OversampleFactor;
 using Access = anamorph::WarmDryTestAccess;
 
+static float finiteError (float actual, float expected)
+{
+    const float error = std::abs (actual - expected);
+    return std::isfinite (error) ? error : std::numeric_limits<float>::infinity();
+}
+
 static void compareWarmBank()
 {
     constexpr int maxBlock = 128, ringSize = 256;
@@ -119,10 +125,9 @@ static void compareWarmBank()
                             const bool full = juce::exactlyEqual (m, 1.f);
                             const float expected = full ? w : aligned + m * (w - aligned);
                             auto& error = full ? parkedError : reentryError;
-                            error = std::max (error, std::abs (actual.getSample (c, i) - expected));
+                            error = std::max (error, finiteError (actual.getSample (c, i), expected));
                             if (juce::exactlyEqual (settings.mix, 1.f) && seconds < .25)
-                                matchError = std::max (matchError, std::abs (clean
-                                    - Access::match (*subject).getSample (c, i)));
+                                matchError = std::max (matchError, finiteError (clean, Access::match (*subject).getSample (c, i)));
                         }
                     }
                     t += n;
@@ -358,6 +363,10 @@ static void test()
 {
     std::puts ("H4: warm Dry phase and lane-specific finite recovery");
     juce::ScopedNoDenormals noDenormals;
+    const auto nan = std::numeric_limits<float>::quiet_NaN();
+    const auto inf = std::numeric_limits<float>::infinity();
+    check (std::isinf (finiteError (nan, .25f)) && std::isinf (finiteError (.25f, nan))
+           && std::isinf (finiteError (inf, inf)), "H4: nonfinite subject or reference cannot disappear in a peak reduction");
     compareWarmBank();
     isolateDryFault();
     consumeDryHistory();
