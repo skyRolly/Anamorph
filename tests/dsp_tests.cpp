@@ -14877,6 +14877,13 @@ int main (int argc, char* argv[])
         return failures == 0 ? 0 : 1;
     }
 
+    if (argc > 1 && std::strcmp (argv[1], "--lr4-exceptional") == 0)
+    {
+        lr4_exceptional_tests::test();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
+
     if (argc > 1 && std::strcmp (argv[1], "--multiband-endpoints") == 0)
     {
         n2_endpoint_tests::test();
