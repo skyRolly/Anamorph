@@ -97,7 +97,8 @@ suitability. H4's dry-state policy and N2-09's Enable arithmetic remain distinct
 
 `src/dsp/AnamorphEngine.cpp`: Multiband Enable, aligned and conditioned delay,
 Mix, Level-Match and final-output self-heal. See ADR-0005, ADR-0007, ADR-0009
-and Proposed ADR-0074. This record changes none of those executable paths.
+and [Accepted ADR-0074](ADR-0074-h4-dry-state-reentry.md). Its warm-Dry design is
+owner-approved and awaits integration. This record changes none of those executable paths.
 
 ## Evidence and confidence
 

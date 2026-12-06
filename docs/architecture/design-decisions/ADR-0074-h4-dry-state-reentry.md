@@ -182,3 +182,20 @@ ceilings for two through four bands are 23,185,324, 33,693,474 and 43,314,639.
 Hold dependent LR4 integration if the combined implementation exceeds them.
 The native deadline gate is separate. HD-19 keeps Enable and LR4 review
 independent while any shared Dry ownership dependency remains explicit.
+
+## Owner decision HD-21 - 2026-12-06 UTC
+
+MultibandWidth remains the sole owner of recursive aligned-Dry recovery. The
+first lost sample and any untrustworthy remainder of that lane's fault block
+use the matching finite clean Dry before entering aligned history. Independently
+valid samples before the loss retain their original history. When recursive
+state is lost, the 12 ms return starts from the valid repaired trajectory at
+the established block boundary. A surviving, continuously valid cutoff bank
+remains distinct from a reconstructed trajectory after a reset. A new loss
+restarts the affected recovery. An isolated invalid delay slot is still
+repaired independently and provides no evidence about the recursive bank.
+
+The standalone H4 recovery oracle in `tests/h4_warm_dry_tests.h` remains the
+reference for any later LR4 handoff. HD-25 defers that integration. The exact
+full-Wet shortcut, its clean-Dry Measure reference, healthy histories, latency
+and the 20 ms Mix ramp retain their existing contract.
