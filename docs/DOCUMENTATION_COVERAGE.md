@@ -1,5 +1,9 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Multiband Enable interior arithmetic - 2026-12-06 UTC
+
+ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
+
 ## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
 
 Known Issues, Postmortems and Handover now separate the integrated conventional

@@ -213,3 +213,15 @@ replaces an existing bounded clear on the exceptional path. Prepare and host
 reset semantics, stage order, latency and the accepted decision above do not
 change. The [focused record](../../../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md)
 distinguishes original-clear and unsafe-unconditional-retention controls.
+
+
+## Multiband Enable interior arithmetic - HD-08, 2026-12-06 UTC
+
+HD-08 permits wider convex interpolation only when finite operands
+overflow the ordinary interior difference. The change applies to
+both uses of the shared Enable kernel. N2-03's exact endpoints and the
+ordinary interior float expression remain in force. An already invalid
+aligned Dry slot is a separate failure; where finite corresponding clean
+Dry exists the affected read can use it without clearing healthy history.
+No broader transition or recovery change follows. Candidate verification
+remains separate.
