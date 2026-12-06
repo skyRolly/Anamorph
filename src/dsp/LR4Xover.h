@@ -129,6 +129,19 @@ public:
         return yL - R2 * yB + yH;
     }
 
+    // At the dry-bank boundary only the consumed sections can invalidate a lane.
+    bool resetInvalidDryState (int channel, bool split) noexcept
+    {
+        if (std::isfinite (s1[channel]) && std::isfinite (s2[channel])
+            && (! split || (std::isfinite (s3[channel]) && std::isfinite (s4[channel]))))
+            return false;
+
+        s1[channel] = s2[channel] = 0.0f;
+        if (split)
+            s3[channel] = s4[channel] = 0.0f;
+        return true;
+    }
+
 private:
     void update() noexcept
     {

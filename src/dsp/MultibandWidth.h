@@ -189,8 +189,10 @@ private:
 
     void setBankCutoffs (XoverBank& b) noexcept;                       // -> targetF
     void copyBankState  (XoverBank& to, const XoverBank& from) noexcept;
+    void recoverDryLane (int channel, const float* clean, float* aligned, int count) noexcept;
 
     double sr = 44100.0;
+    int dryRecoveryRemaining[2] {};
     float  glideStep = 1.0f;   // per-sample multiplicative BASE cap, 2^(4/sr) (~4 oct/s at f <= kRateRefHz)
     float  targetF[3]     { 180.0f, 800.0f, 3000.0f };
     float  prevTargetF[3] { 180.0f, 800.0f, 3000.0f }; // last block's targets (step detector)

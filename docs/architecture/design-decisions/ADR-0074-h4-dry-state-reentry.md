@@ -151,3 +151,10 @@ This decision preserves graph, parameters, serialized state, reported latency
 and thread ownership. Compatible ordinary finite paths keep their existing
 arithmetic. Evidence of the fault, tests and performance tradeoff remain
 separate from independent final-head review and native validation.
+
+At 48 kHz with 128-sample blocks and OS Off, a matched GCC 14.2.0 Release
+Callgrind run counted 18,833,834 to 21,712,044 instructions for two bands,
+23,458,592 to 29,893,666 for three, and 27,230,413 to 37,253,839 for four,
+over the same 256 blocks. These are increases of 15.3%, 27.4%, and 36.8%.
+The historical leaf and full-engine profiling results retain their
+separate scope. Native host deadline and PDC validation remain open.

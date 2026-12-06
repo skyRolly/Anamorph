@@ -3,7 +3,9 @@
 ## H4 reconstruction decision - 2026-12-06 UTC
 
 ADR-0074 and its index record HD-04's approved guarded warm bank,
-affected-lane clean fallback and separate verification requirements.
+affected-lane clean fallback and separate verification requirements. The
+DSP graph, signal flow, Testing and Unreleased records describe the warm
+path and its regression scope.
 
 ## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
 
