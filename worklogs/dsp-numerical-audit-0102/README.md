@@ -165,3 +165,36 @@ explicitly labelled **exit-only**: exit and streams do not prove its numerical
 oracle, workload premises or undeclared side files. Historical observations
 and original manifests are not changed. The expanded synthetic guards run in
 source-lint without a product rebuild; actual product replays remain separate.
+
+## Mix-zero recovery ownership after HD-06 - 2026-12-06 UTC
+
+[ADR-0075](../../docs/architecture/design-decisions/ADR-0075-mix-zero-recovery-ownership.md)
+records the owner's decision. On `77a2abe0f475bba3924bb1096acbd2f8b217fdf6`
+the original finite-input witnesses reproduced two distinct failures.
+Two channels lost all 64 valid Dry samples when Wet arithmetic became invalid.
+A separate finite subtraction overflow lost 64 valid Left samples, with
+the Right control intact. A diagnostic, exact Dry selector restored all of
+these samples and observed the two causes separately at the existing Wet/Mix
+boundary. It did not provide state recovery.
+
+The [native-library ownership probe](n205_oversampler_ownership.cpp) uses
+the pinned JUCE 9.0.6 Oversampling class, in the product's two-channel
+polyphase IIR configuration. Its deliberately non-finite Left input
+poisons the Left output through the next complete 64-sample block at 2x,
+4x and 8x. The independently valid Right channel still matches its
+control in 64/64 samples. Calling the public, whole-instance reset
+recovers Left and changes all 64 Right samples in the following block.
+This is a local recovery-ownership test, separate from a naturally
+reachable plugin trigger and actual DAW validation.
+
+Replay on the pinned Linux DSP build with the original AnamorphTests
+compiler arguments, replacing the test translation unit with
+`n205_oversampler_ownership.cpp` and giving its object and executable
+separate paths. Run it without arguments. Expected per factor:
+64 Left failures before reset, 64 exact Right samples before reset,
+0 exact Right samples after reset, and finite Left after reset.
+
+The public oversampler has no affected-lane state access or reset. A
+Dry-only selector can hide persistent Wet corruption. A blanket reset
+would discard independently valid state. This branch records the owner
+decision and the technical blocker without changing product recovery.

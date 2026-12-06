@@ -150,3 +150,14 @@ reference, reject invalid observations, and retain valid gain and
 measurement state. Find a demonstrated recovery owner before shipping the
 endpoint change. This decision introduces no latency, parameter, thread
 ownership or serialization change.
+
+### Candidate feasibility result
+
+Fresh current-source checks separate finite subtraction overflow from
+invalid Wet samples. A diagnostic selector restores the exact Dry samples.
+The [pinned oversampler ownership probe](../../../worklogs/dsp-numerical-audit-0102/README.md#mix-zero-recovery-ownership-after-hd-06---2026-12-06-utc)
+shows why current public JUCE reset cannot meet the selective recovery
+requirement for arbitrary invalid wrapped state. It destroys valid
+opposite-lane history in the selected probe. A selective recovery design
+that also preserves Level Match remains necessary before a product
+candidate can be proposed. The owner's HD-06 decision remains effective.
