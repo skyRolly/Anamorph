@@ -1653,6 +1653,7 @@ See also `src/dsp/AnamorphEngine.h:131-139` for the prime entry and
   un-measure), `:200-226` (measure/hold), `:124-133` (`softReset`: the analysis only), `:65-80` (`reset`:
   both halves), `:230-286` (the result's currency, its confirmation and the post-change evidence; the
   amendments of 2026-09-25 and the revision of 2026-09-26), `:82-95` (`restoreUnmeasured`)
+- `src/dsp/AnamorphEngine.cpp:2081-2082` (Measure reference scratch)
 - `src/dsp/AnamorphEngine.cpp:2144-2148, 2166-2178` (aligned Dry reference)
 - `src/dsp/AnamorphEngine.cpp:2217-2224, 2266-2284` (measurement validity and silence-edge landing)
 - `src/dsp/AnamorphEngine.cpp:778-788, 791-810, 824-827` (A/B capture, restore and gain adoption)
