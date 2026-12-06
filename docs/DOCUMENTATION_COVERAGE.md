@@ -3,6 +3,8 @@
 ## Dimensional clock decision - 2026-12-06 UTC
 
 ADR-0082 and the compatibility policy record HD-05. ADR-0080 and the developer indexes link the narrow exception.
+DSP Algorithms, Testing, CI and Unreleased record the clock, the retained
+historical oracle and the actual-candidate comparison.
 
 ## Current Chorus and Dimensional issue scope - 2026-12-05 UTC
 

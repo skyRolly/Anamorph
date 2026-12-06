@@ -84,6 +84,7 @@ Status values: Proposed · Accepted · Deprecated · Superseded.
 | [ADR-0079](ADR-0079-reference-inspired-chorus-research.md) | Reference-inspired Chorus nonshipping research scope | **Accepted — owner-reviewed, nonshipping LRV2-G50 only** | Guard, OS/FIR option and scoped policy amendments; later audio PASS owner-attested, production approval separate. |
 | [ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md) | LRV2-G50 production architecture and direct replacement | **Accepted — integrated via #256** | The owner-approved topology is on main at `2e47cdc6`. Manual validation and the release checklist remain open. |
 | [ADR-0081](ADR-0081-chorus-depth-default.md) | Unified Chorus Depth default and persisted fallback | **Accepted — owner Architecture Review 2026-12-05** | The owner approved 10% for existing default-resolution paths, retaining all usable stored values. Release verification remains open. |
+| [ADR-0082](ADR-0082-dimensional-lfo-clock.md) | Dimensional carried phase and oscillator timing | **Accepted - HD-05, 2026-12-06 UTC** | Narrow render compatibility exception; candidate and native validation remain open. |
 
 ## Owner approval reconciliation — record updated 2026-10-24
 
@@ -208,4 +209,3 @@ on that owner authority. Test dates, hosts, hardware, formats, per-case observat
 and selected test-artifact hashes were not supplied and are NOT RECORDED.
 Automated gates are separate; no PR merge or tag/release operation is authorized.
 See `worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md` and the release-readiness record.
-| [ADR-0082](ADR-0082-dimensional-lfo-clock.md) | Dimensional carried phase and oscillator timing | **Accepted - HD-05, 2026-12-06 UTC** | Narrow render compatibility exception; candidate and native validation remain open. |

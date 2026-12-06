@@ -1,5 +1,12 @@
 # DSP_ALGORITHMS.md
 
+Dimensional uses a double carried phase and seeds its quadrature
+oscillator from that phase at each block boundary. The same double
+increment drives phase and oscillator rotation at the working rate.
+Amount-zero parking advances the same clock. The timing correction
+keeps the four mode constants and the independent conventional Chorus
+control state. See ADR-0082.
+
 Mathematical/implementation reference for each DSP module. Interfaces are in
 `API_REFERENCE.md`; chain order in `SIGNAL_FLOW.md`; invariants enforced in
 `docs/policies/DSP_POLICY.md`. All entries Verified against the cited source.
