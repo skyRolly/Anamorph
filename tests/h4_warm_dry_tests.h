@@ -18,6 +18,9 @@ struct WarmDryTestAccess
         engine.dryAlignDelayBuffer.setSample (0, slot, alignedValue);
     }
     static juce::SmoothedValue<float> mix (const AnamorphEngine& engine) { return engine.mixSmooth; }
+    static float& activeDryState (MultibandWidth& bank, int lane) { return bank.bank[bank.active].dx[0].s1[lane]; }
+    static int activeBank (const MultibandWidth& bank) { return bank.active; }
+    static int dryRecovery (const MultibandWidth& bank, int lane) { return bank.dryRecoveryRemaining[lane]; }
 };
 }
 
@@ -301,6 +304,56 @@ static void consumeDryHistory()
             }
 }
 
+static void recoverAcrossBankRetirement()
+{
+    Band affected, control;
+    for (auto* bank : { &affected, &control })
+    {
+        bank->prepare (48000., 128);
+        bank->setBandCount (2);
+        bank->setCrossovers (50.f, 4000.f, 8000.f);
+        bank->reset();
+    }
+    const auto process = [] (Band& bank, int samples) {
+        std::array<float, 128> inL {}, inR {}, wetL {}, wetR {}, dryL {}, dryR {};
+        inL.fill (.25f);
+        inR.fill (-.125f);
+        wetL = inL;
+        wetR = inR;
+        bank.processBlock (wetL.data(), wetR.data(), samples, inL.data(), inR.data(), dryL.data(), dryR.data());
+        return std::array { dryL, dryR, wetL, wetR };
+    };
+    for (auto* bank : { &affected, &control })
+    {
+        process (*bank, 128);
+        bank->setCrossovers (1500.f, 4000.f, 8000.f);
+        for (int i = 0; i < 5; ++i) process (*bank, 112);
+    }
+    const int outgoing = Access::activeBank (affected);
+    Access::activeDryState (affected, 0) = std::numeric_limits<float>::infinity();
+    const auto a = process (affected, 128);
+    const auto ref = process (control, 128);
+    check (Access::activeBank (affected) != outgoing, "H4: cutoff fade retires the faulted bank inside this block");
+    bool bounded = true;
+    for (int i = 0; i < 128; ++i)
+    {
+        constexpr int lastFaultWithinBlock = 15;
+        const double clean = i <= lastFaultWithinBlock ? 1. : 1. - double (i - lastFaultWithinBlock) / 576.;
+        const auto expected = static_cast<float> (clean * .25 + (1. - clean) * ref[0][static_cast<size_t> (i)]);
+        bounded &= std::abs (a[0][static_cast<size_t> (i)] - expected) < 2e-7f;
+    }
+    check (bounded, "H4: every consumed sample uses the matching fallback and bounded recovery");
+    check (a[1] == ref[1] && a[2] == ref[2] && a[3] == ref[3],
+           "H4: the surviving Wet and opposite Dry trajectories remain bit-exact");
+    const int remaining = Access::dryRecovery (affected, 0);
+    for (auto* bank : { &affected, &control }) bank->setCrossovers (30.f, 4000.f, 8000.f);
+    const auto next = process (affected, 128);
+    const auto nextRef = process (control, 128);
+    check (std::all_of (next[0].begin(), next[0].end(), [] (float x) { return std::isfinite (x); })
+           && next[1] == nextRef[1] && Access::dryRecovery (affected, 0) == remaining - 128,
+           "H4: a repeated bank switch preserves recovery and cannot reactivate retired invalid state");
+}
+
 static void test()
 {
     std::puts ("H4: warm Dry phase and lane-specific finite recovery");
@@ -308,5 +361,6 @@ static void test()
     compareWarmBank();
     isolateDryFault();
     consumeDryHistory();
+    recoverAcrossBankRetirement();
 }
 }
