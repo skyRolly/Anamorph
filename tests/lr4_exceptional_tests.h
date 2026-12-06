@@ -1,6 +1,7 @@
 #pragma once
 
 #include <type_traits>
+#include "dsp/CrossoverRecovery.h"
 
 namespace anamorph
 {
@@ -199,11 +200,123 @@ static void checkOrderedRecovery()
             }
 }
 
+static void checkCutoffFallbacks()
+{
+    constexpr float nan = std::numeric_limits<float>::quiet_NaN();
+    constexpr float inf = std::numeric_limits<float>::infinity();
+    struct Case
+    {
+        const char* description;
+        std::array<float, 3> latched, split, target, expected;
+        double rate = 48000.;
+    };
+    const Case cases[] {
+        { "prefer the last complete bank over both newer vectors",
+          { 20.f, 800.f, 21600.f }, { 240.f, 900.f, 4000.f },
+          { 500.f, 1500.f, 5000.f }, { 20.f, 800.f, 21600.f } },
+        { "reject a too-close latch and restore the complete split vector",
+          { 1000.f, 1050.f, 6000.f }, { 240.f, 900.f, 4000.f },
+          { 500.f, 1500.f, 5000.f }, { 240.f, 900.f, 4000.f } },
+        { "reject a nonfinite latch and an above-ceiling split, then use the target",
+          { 200.f, nan, 6000.f }, { 240.f, 900.f, 21601.f },
+          { 500.f, 1500.f, 5000.f }, { 500.f, 1500.f, 5000.f } },
+        { "use safe defaults when no source is coherent at the current rate",
+          { 200.f, 800.f, 1900.f }, { 19.f, 900.f, 1700.f },
+          { 500.f, 1600.f, 1500.f }, { 180.f, 800.f, 1800.f }, 4000. }
+    };
+    for (const auto& c : cases)
+    {
+        float live[] { 300.f, inf, 1200.f };
+        float latched[] { c.latched[0], c.latched[1], c.latched[2] };
+        const float target[] { c.target[0], c.target[1], c.target[2] };
+        Filter split[3];
+        for (int i = 0; i < 3; ++i)
+            split[i].restoreCoefficients (c.rate, c.split[static_cast<size_t> (i)]);
+
+        const bool repaired = anamorph::recoverCrossoverCutoffs (live, split, latched, target, 3, c.rate);
+        check (repaired && std::equal (c.expected.begin(), c.expected.end(), live)
+                        && std::equal (c.expected.begin(), c.expected.end(), latched), c.description);
+    }
+
+    float live[] { 240.f, 900.f, inf };
+    float latched[] { 240.f, 900.f, -1.f };
+    const float target[] { 500.f, 1500.f, 5000.f };
+    Filter split[3];
+    split[0].restoreCoefficients (48000., 240.f);
+    split[1].restoreCoefficients (48000., 900.f);
+    check (! anamorph::recoverCrossoverCutoffs (live, split, latched, target, 2, 48000.),
+           "N2-08: disagreement in an unused split does not request repair");
+
+    live[1] = nan;
+    const bool repaired = anamorph::recoverCrossoverCutoffs (live, split, latched, target, 2, 48000.);
+    check (repaired && std::array { live[0], live[1], live[2] } == std::array { 240.f, 900.f, inf }
+                    && std::array { latched[0], latched[1], latched[2] } == std::array { 240.f, 900.f, -1.f },
+           "N2-08: repairing a three-band bank leaves its unused split untouched");
+}
+
+template <typename BankOwner>
+static void checkPartialTargetUpdates()
+{
+    auto owner = std::make_unique<BankOwner>();
+    owner->prepare (48000., 64);
+    owner->setBandCount (4);
+    owner->setCrossovers (600.f, 3000.f, 9000.f);
+    constexpr float nan = std::numeric_limits<float>::quiet_NaN();
+    constexpr float inf = std::numeric_limits<float>::infinity();
+    // Exercise every position as both a retained value and a finite update.
+    owner->setCrossovers (nan, 4000.f, inf);
+    owner->reset();
+    const auto& first = Access::selectedBank (*owner, false);
+    check (std::array { first.f[0], first.f[1], first.f[2] } == std::array { 600.f, 4000.f, 9000.f },
+           "N2-08: apply the finite middle target while retaining both invalid endpoints");
+
+    owner->setCrossovers (800.f, -inf, 12000.f);
+    owner->reset();
+    const auto& second = Access::selectedBank (*owner, false);
+    check (std::array { second.f[0], second.f[1], second.f[2] } == std::array { 800.f, 4000.f, 12000.f },
+           "N2-08: hold the newly accepted middle target when the next update is nonfinite");
+}
+
+static void checkFaultAggregation (bool split)
+{
+    Filter filter;
+    filter.restoreCoefficients (48000., 17851.238f);
+    const auto process = [split] (Filter& f, int lane, float input, Filter::Fault* fault)
+    {
+        std::array<float, 2> out {};
+        if (split)
+            f.processSample (lane, input, out[0], out[1], fault);
+        else
+            out[1] = f.processSampleAllpass (lane, input, fault);
+        return out;
+    };
+    auto fault = Filter::Fault::valid;
+    process (filter, 0, .475f * limit, &fault);
+    check (fault == Filter::Fault::valid, "N2-08: witness priming does not report a fault");
+
+    const auto invalid = process (filter, 1, std::numeric_limits<float>::quiet_NaN(), &fault);
+    check (fault == Filter::Fault::invalidInput && std::isnan (invalid[1])
+               && (! split || std::isnan (invalid[0])),
+           "N2-08: NaN remains visible in every output of the affected lane");
+    auto withoutStatus = filter;
+    const auto recovered = process (filter, 0, .15f, &fault);
+    const auto unreported = process (withoutStatus, 0, .15f, nullptr);
+    check (fault == Filter::Fault::invalidInput && recovered == unreported
+               && state (filter, 0) == state (withoutStatus, 0),
+           "N2-08: a wider retry preserves the earlier fault and gives the same result without a status pointer");
+    process (filter, 1, .25f, &fault);
+    check (fault == Filter::Fault::invalidInput, "N2-08: a valid sample does not erase an earlier fault");
+}
+
 static void test()
 {
     std::puts ("N2-08: LR4 intermediate arithmetic and affected-lane recovery");
+    checkCutoffFallbacks();
+    checkPartialTargetUpdates<anamorph::MultibandWidth>();
+    checkPartialTargetUpdates<anamorph::SoloMonitor>();
     for (bool split : { false, true })
     {
+        checkFaultAggregation (split);
         auto prepared = [] {
             Filter f;
             f.prepare (48000.);
