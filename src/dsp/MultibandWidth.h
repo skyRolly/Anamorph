@@ -108,6 +108,7 @@ private:
         LR4Xover ax[3];
         LR4Xover dax[3];
         float    f[3] { 180.0f, 800.0f, 3000.0f };
+        float    latched[3] { 180.0f, 800.0f, 3000.0f };
     };
 
     // Cutoff-change strategy (0.8.10 final -- each element picked by

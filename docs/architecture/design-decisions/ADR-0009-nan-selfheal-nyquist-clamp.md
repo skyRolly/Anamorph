@@ -107,12 +107,12 @@ value-box text).
   documentation pass.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:55-71` (clamp+order); `SoloMonitor.cpp:41-57`; `MonoMaker.h:36-39` (setFrequency clamp)
+- `src/dsp/MultibandWidth.cpp:113-145` (clamp+order); `src/dsp/SoloMonitor.cpp:64-87` and `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
 - `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:55-71; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
+- Source: src/dsp/MultibandWidth.cpp:113-145; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),
@@ -258,3 +258,18 @@ fault handoff exceeded the HD-15 ceilings at all three settled band counts
 (25,410,752, 37,611,318 and 48,433,633 instructions). This branch awaits
 an eligible joined Dry recovery and must be reviewed with that dependency
 visible. These are matched offline instruction counts.
+
+### Coherent bank recovery (HD-24 and HD-25, 2026-12-06 UTC)
+
+Multiband Width and Solo Monitor recover cutoff metadata as a complete bank.
+Use the bank's own coherent split configuration when it remains available.
+If that configuration is lost, prefer that bank's last valid latched
+configuration. Validate bounds, ordering and separation before accepting a
+complete replacement. Repair coefficient-only faults at the existing cutoff
+and preserve valid integrators. Preserve active and incoming bank identities
+and the existing transition timing.
+
+The wider LR4 candidate remains deferred. Qualification requires both the
+standalone H4 repaired-block oracle and all three published instruction
+ceilings. The cutoff consistency change does not qualify the existing
+combined candidate.

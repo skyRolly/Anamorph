@@ -84,6 +84,7 @@ private:
     {
         LR4Xover x[3];
         float    f[3] { 180.0f, 800.0f, 3000.0f };
+        float    latched[3] { 180.0f, 800.0f, 3000.0f };
     };
     XoverBank bank[2];
     int       active  = 0;

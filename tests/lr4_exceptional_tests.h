@@ -1,5 +1,7 @@
 #pragma once
 
+#include <type_traits>
+
 namespace anamorph
 {
 struct LR4ExceptionalTestAccess
@@ -45,6 +47,24 @@ struct LR4ExceptionalTestAccess
 
     static bool fading (const SoloMonitor& monitor) { return monitor.fading; }
 
+    template <typename Monitor>
+    static auto& selectedBank (Monitor& owner, bool incoming)
+    {
+        return owner.bank[incoming ? 1 - owner.active : owner.active];
+    }
+
+    template <typename Monitor>
+    static void loseCutoff (Monitor& owner, bool incoming, int split, bool loseFilterMetadata)
+    {
+        auto& selected = selectedBank (owner, incoming);
+        selected.f[split] = std::numeric_limits<float>::quiet_NaN();
+        if (loseFilterMetadata)
+        {
+            selected.x[split].cutoffFrequency = std::numeric_limits<float>::infinity();
+            invalidateCoefficients (selected.x[split]);
+        }
+    }
+
     static std::array<float, 3> coefficients (const LR4Xover& filter)
     {
         return { filter.g, filter.R2, filter.h };
@@ -88,6 +108,69 @@ static Reference calculate (const Filter& f, float input, bool split)
         return { { first[2], first[3], s[2], s[3] }, 0, first[1] };
     const auto second = runSection (first[0], s[2], s[3]);
     return { { first[2], first[3], second[2], second[3] }, second[0], first[1] - second[0] };
+}
+
+template <typename BankOwner>
+static void checkOrderedRecovery()
+{
+    const auto process = [] (BankOwner& owner, int frames) {
+        std::array<float, 512> left {}, right {}, dryLeft {}, dryRight {};
+        left.fill (.125f);
+        right.fill (-.25f);
+        if constexpr (std::is_same_v<BankOwner, anamorph::MultibandWidth>)
+        {
+            const auto inLeft = left;
+            const auto inRight = right;
+            owner.processBlock (left.data(), right.data(), frames, inLeft.data(), inRight.data(),
+                                dryLeft.data(), dryRight.data());
+        }
+        else
+            owner.process (left.data(), right.data(), 1, frames);
+        return std::array { left, right, dryLeft, dryRight };
+    };
+
+    for (int scenario : { 0, 1, 2 })
+        for (int damage : { 0, 1 })
+            for (bool loseFilterMetadata : { false, true })
+            {
+                auto subject = std::make_unique<BankOwner>();
+                auto reference = std::make_unique<BankOwner>();
+                const bool fading = scenario != 0;
+                const bool incoming = scenario == 2;
+                for (auto* owner : { subject.get(), reference.get() })
+                {
+                    owner->prepare (48000., 512);
+                    owner->setBandCount (3);
+                    owner->setCrossovers (fading ? 250.f : 3200.f, 4000.f, 8000.f);
+                    owner->reset();
+                    process (*owner, 64);
+                    if (fading)
+                    {
+                        owner->setCrossovers (3200.f, 4000.f, 8000.f);
+                        process (*owner, 64);
+                    }
+                    owner->setCrossovers (6000.f, 8000.f, 12000.f);
+                }
+
+                check (Access::fading (*subject) == fading, "N2-08 premise: expected active and incoming bank identities");
+                auto& bad = Access::selectedBank (*subject, incoming);
+                auto& good = Access::selectedBank (*reference, incoming);
+                const auto before = Access::state (bad.x[damage], 0);
+                Access::loseCutoff (*subject, incoming, damage, loseFilterMetadata);
+                process (*subject, 0);
+                process (*reference, 0);
+                check (juce::exactlyEqual (bad.f[0], good.f[0]) && juce::exactlyEqual (bad.f[1], good.f[1])
+                        && bad.f[0] >= 20.f && bad.f[1] <= 21600.f && bad.f[0] <= bad.f[1] / 1.1f,
+                       "N2-08: recover the bank's complete ordered cutoff pair despite newer targets");
+                check (Access::state (bad.x[damage], 0) == before
+                       && Access::coefficients (bad.x[damage]) == Access::coefficients (good.x[damage]),
+                       "N2-08: coherent repair retains integrators and matching split coefficients");
+                bool exact = true;
+                for (int size : { 127, 512, 63, 512 })
+                    exact &= process (*subject, size) == process (*reference, size)
+                        && Access::fading (*subject) == Access::fading (*reference);
+                check (exact, "N2-08: both lanes match through fade completion and bank promotion");
+            }
 }
 
 static void test()
@@ -251,5 +334,7 @@ static void test()
         for (int i = 9; i < 17; ++i)
             check (listen (a, i) == listen (b, i), "N2-08: Solo Monitor restores coefficients without changing either integrator history or the fade");
     }
+    checkOrderedRecovery<anamorph::MultibandWidth>();
+    checkOrderedRecovery<anamorph::SoloMonitor>();
 }
 }

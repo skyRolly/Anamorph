@@ -1,4 +1,5 @@
 #include "SoloMonitor.h"
+#include "CrossoverRecovery.h"
 #include <cmath>
 
 namespace anamorph
@@ -55,7 +56,7 @@ void SoloMonitor::setBankCutoffs (XoverBank& b) noexcept
 {
     for (int i = 0; i < 3; ++i)
     {
-        b.f[i] = targetF[i];
+        b.f[i] = b.latched[i] = targetF[i];
         b.x[i].setCutoffFrequency (targetF[i]);
     }
 }
@@ -67,6 +68,11 @@ void SoloMonitor::setCrossovers (float f1, float f2, float f3) noexcept
     // that would otherwise blow up the Linkwitz-Riley coefficients.
     const float fMax = juce::jmax (1000.0f, 0.45f * (float) sr);
     const float fMin = 20.0f;
+    f1 = std::isfinite (f1) ? f1 : targetF[0];
+    f2 = std::isfinite (f2) ? f2 : targetF[1];
+    f3 = std::isfinite (f3) ? f3 : targetF[2];
+    if (! (std::isfinite (f1) && std::isfinite (f2) && std::isfinite (f3))) [[unlikely]]
+        return;
     f1 = juce::jlimit (fMin, fMax, f1);
     f2 = juce::jlimit (fMin, fMax, f2);
     f3 = juce::jlimit (fMin, fMax, f3);
@@ -156,18 +162,11 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
     // cutoff. Repair each bank before processing or copying its integrators.
     const auto repairCutoffs = [this, crossovers] (XoverBank& b)
     {
+        const bool restored = recoverCrossoverCutoffs (b.f, b.x, b.latched, targetF, crossovers, sr);
         for (int i = 0; i < crossovers; ++i)
-        {
-            const bool validCutoff = std::isfinite (b.f[i]) && b.f[i] > 0.0f;
-            if (validCutoff && b.x[i].coefficientsAreFinite())
-                continue;
-            const float cutoff = validCutoff ? b.f[i] : targetF[i];
-            if (std::isfinite (cutoff) && cutoff > 0.0f)
-            {
-                b.f[i] = cutoff;
-                b.x[i].restoreCoefficients (sr, cutoff);
-            }
-        }
+            if (! b.x[i].coefficientsAreFinite()
+                || (restored && ! juce::exactlyEqual (b.x[i].getCutoffFrequency(), b.f[i]))) [[unlikely]]
+                b.x[i].restoreCoefficients (sr, b.f[i]);
     };
     repairCutoffs (bank[active]);
     if (fading)

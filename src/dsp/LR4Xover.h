@@ -33,6 +33,8 @@ class LR4Xover
 public:
     enum class Fault { valid, widerRecovered, invalidInput, invalidCoefficients, stateLost };
 
+    float getCutoffFrequency() const noexcept { return cutoffFrequency; }
+
     bool coefficientsAreFinite() const noexcept
     {
         return allFinite (g, R2, h, cutoffFrequency) && std::isfinite (sampleRate);

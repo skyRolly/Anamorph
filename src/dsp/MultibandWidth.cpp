@@ -1,4 +1,5 @@
 #include "MultibandWidth.h"
+#include "CrossoverRecovery.h"
 #include "MidSide.h"
 #include <cmath>
 
@@ -59,7 +60,7 @@ void MultibandWidth::setBankCutoffs (XoverBank& b) noexcept
 {
     for (int i = 0; i < 3; ++i)
     {
-        b.f[i] = targetF[i];
+        b.f[i] = b.latched[i] = targetF[i];
         // One tan per split (Wave 3): x computes the coefficients, the twins
         // adopt them -- the four filters of a split always share one cutoff, so
         // the adopted g/h are bit-identical to what their own update() would
@@ -77,36 +78,23 @@ void MultibandWidth::setBankCutoffs (XoverBank& b) noexcept
 
 void MultibandWidth::repairBankCutoffs (XoverBank& b, int count) noexcept
 {
+    const bool restored = recoverCrossoverCutoffs (b.f, b.x, b.latched, targetF, count, sr);
     for (int i = 0; i < count; ++i)
     {
-        const bool finiteCutoff = std::isfinite (b.f[i]);
-        if (! finiteCutoff || ! b.x[i].coefficientsAreFinite()) [[unlikely]]
-        {
-            if (! finiteCutoff)
-            {
-                if (! std::isfinite (targetF[i]))
-                    continue;
-                b.f[i] = targetF[i];
-            }
+        const auto needsCoefficients = [restored, cutoff = b.f[i]] (const LR4Xover& filter) {
+            return ! filter.coefficientsAreFinite()
+                || (restored && ! juce::exactlyEqual (filter.getCutoffFrequency(), cutoff));
+        };
+        if (needsCoefficients (b.x[i])) [[unlikely]]
             b.x[i].restoreCoefficients (sr, b.f[i]);
+        if (needsCoefficients (b.dx[i])) [[unlikely]]
             b.dx[i].copyCoefficientsFrom (b.x[i]);
-            if (i > 0)
-            {
-                b.ax[i].copyCoefficientsFrom (b.x[i]);
-                b.dax[i].copyCoefficientsFrom (b.x[i]);
-            }
-        }
-        else
+        if (i > 0)
         {
-            if (! b.dx[i].coefficientsAreFinite()) [[unlikely]]
-                b.dx[i].copyCoefficientsFrom (b.x[i]);
-            if (i > 0)
-            {
-                if (! b.ax[i].coefficientsAreFinite()) [[unlikely]]
-                    b.ax[i].copyCoefficientsFrom (b.x[i]);
-                if (! b.dax[i].coefficientsAreFinite()) [[unlikely]]
-                    b.dax[i].copyCoefficientsFrom (b.x[i]);
-            }
+            if (needsCoefficients (b.ax[i])) [[unlikely]]
+                b.ax[i].copyCoefficientsFrom (b.x[i]);
+            if (needsCoefficients (b.dax[i])) [[unlikely]]
+                b.dax[i].copyCoefficientsFrom (b.x[i]);
         }
     }
 }
@@ -180,6 +168,11 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
 
     const int crossovers = bands - 1; // 1..3
 
+    // Repair each live bank before cutoff comparisons or integrator copying.
+    repairBankCutoffs (bank[active], crossovers);
+    if (fading)
+        repairBankCutoffs (bank[1 - active], crossovers);
+
     // DISCRETE-JUMP bank crossfade (0.8.10): only a TARGET that stepped more
     // than kFadeThresholdOct since the previous block (an automation step or
     // preset-style snap -- a mouse drag at UI cadence never steps that far in
@@ -221,12 +214,6 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
             }
         }
     }
-
-    // Reconstruct invalid coefficients without resetting either lane's
-    // integrators. The inactive bank is overwritten before future use.
-    repairBankCutoffs (bank[active], crossovers);
-    if (fading)
-        repairBankCutoffs (bank[1 - active], crossovers);
 
     // Re-sync the dry bank's cutoffs to the live (possibly gliding) values at
     // block start, so a block that resumes aligning starts phase-matched -- the
