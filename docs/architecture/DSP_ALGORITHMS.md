@@ -1,5 +1,12 @@
 # DSP_ALGORITHMS.md
 
+Dimensional uses a double carried phase and seeds its quadrature
+oscillator from that phase at each block boundary. The same double
+increment drives phase and oscillator rotation at the working rate.
+Amount-zero parking advances the same clock. The timing correction
+keeps the four mode constants and the independent conventional Chorus
+control state. See ADR-0082.
+
 Mathematical/implementation reference for each DSP module. Interfaces are in
 `API_REFERENCE.md`; chain order in `SIGNAL_FLOW.md`; invariants enforced in
 `docs/policies/DSP_POLICY.md`. All entries Verified against the cited source.
@@ -78,9 +85,11 @@ validation and owner-only merge remain open.
 **Dimensional:** the original sine/cosine quadrature recurrence and linear
 fractional-delay reads remain in this path. Two anti-phase taps per channel
 (`d1 = base+depth·sin`, `d2 = base−depth·sin`) are averaged at 0.5 each;
-four voicings are selected via `setDimMode`. The retained float phase advances
-and the recurrence re-seeds at each block; this preserves the prior Dimensional
-trajectory rather than using the new Chorus control state.
+four voicings are selected via `setDimMode`. The double-precision carriage
+and the recurrence use the same increment. The recurrence re-seeds at each
+block. Existing Dimensional settings may render differently within the
+clock correction approved by [ADR-0082](design-decisions/ADR-0082-dimensional-lfo-clock.md).
+Conventional Chorus retains its independent control state.
 
 `currentWet` and the retained Dimensional depth trajectory are one-pole smoothed (~10 ms).
 The new Chorus reference/read states follow the separate rules above. Buffers sized for the **max** OS rate

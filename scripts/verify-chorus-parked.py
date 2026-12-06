@@ -39,6 +39,20 @@ def compile_one(source, header_dir, witness, output):
                                str(witness), str(source), '-o', str(output)], check=True)
 
 
+def adjust_clock(directory, source, header, *, reverse=False):
+    """Project only the separately approved ADR-0082 clock change."""
+    dsp = directory / 'src/dsp'
+    dsp.mkdir(parents=True)
+    (dsp / 'ChorusEngine.cpp').write_text(source)
+    (dsp / 'ChorusEngine.h').write_text(header)
+    command = ['git', 'apply', '--whitespace=error']
+    if reverse:
+        command.append('--reverse')
+    subprocess.run(command + [str(ROOT / 'tests/dimensional-clock-reference.patch')],
+                   cwd=directory, check=True)
+    return dsp
+
+
 def digest(path):
     h = hashlib.sha256()
     with path.open('rb') as f:
@@ -91,9 +105,30 @@ def main():
     }
     with tempfile.TemporaryDirectory(prefix='anamorph-chorus-parked-') as directory:
         tmp = Path(directory)
-        old_dir = tmp / 'approved'; old_dir.mkdir()
-        (old_dir / 'ChorusEngine.h').write_text(header)
-        (old_dir / 'ChorusEngine.cpp').write_text(old)
+        # Keep the original byte comparison in full. Reverse only the recorded
+        # clock correction on the candidate copy for this historical control.
+        reviewed = tmp / 'reviewed'; reviewed.mkdir()
+        (reviewed / 'ChorusEngine.h').write_text(header)
+        (reviewed / 'ChorusEngine.cpp').write_text(old)
+        candidate_header = (ROOT / 'src/dsp/ChorusEngine.h').read_text()
+        legacy = adjust_clock(tmp / 'historical', current, candidate_header, reverse=True)
+        old_history, new_history = tmp / 'reviewed-history', tmp / 'candidate-history'
+        compile_one(reviewed / 'ChorusEngine.cpp', reviewed, witness, old_history)
+        compile_one(legacy / 'ChorusEngine.cpp', legacy, witness, new_history)
+        trace_a, trace_b = tmp / 'reviewed-history.bin', tmp / 'candidate-history.bin'
+        args_history = ['--fast'] if args.quick else []
+        subprocess.run([str(old_history), str(trace_a), *args_history], check=True)
+        subprocess.run([str(new_history), str(trace_b), *args_history], check=True)
+        if not same_bytes(trace_a, trace_b):
+            raise RuntimeError('original binary32-clock output/state comparison failed')
+        print(f'historical output/state: {trace_a.stat().st_size} bytes; SHA-256 {digest(trace_a)}', flush=True)
+        trace_a.unlink()
+        trace_b.unlink()
+
+        # The actual candidate is compared against the immutable unoptimized
+        # source plus the fixed clock-only patch, with all the same witnesses.
+        old_dir = adjust_clock(tmp / 'clock-adjusted', old, header)
+        old = (old_dir / 'ChorusEngine.cpp').read_text()
         old_exe, new_exe = tmp / 'approved-test', tmp / 'current-test'
         compile_one(old_dir / 'ChorusEngine.cpp', old_dir, witness, old_exe)
         compile_one(ROOT / 'src/dsp/ChorusEngine.cpp', ROOT / 'src/dsp', witness, new_exe)
@@ -132,7 +167,7 @@ def main():
             if not same_bytes(approved, candidate):
                 raise RuntimeError('approved and current full output/state differ')
             print(f'full output/state: {approved.stat().st_size} bytes; SHA-256 {digest(approved)}', flush=True)
-        print(f'parked equivalence and controls PASS against {BASE}', flush=True)
+        print(f'parked equivalence and controls PASS against {BASE} with ADR-0082 clock projection', flush=True)
 
 
 if __name__ == '__main__':
