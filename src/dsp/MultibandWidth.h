@@ -83,6 +83,7 @@ public:
     float getLiveCutoff (int i) const noexcept { return bank[active].f[juce::jlimit (0, 2, i)]; }
 
 private:
+    friend struct WarmDryTestAccess;
     // One complete crossover bank at ONE FIXED set of cutoffs (flat-state
     // LR4Xover units, H6):
     //   x[]   -- the wet crossovers (x[0]: band1 vs rest, x[1]: band2 vs rest,

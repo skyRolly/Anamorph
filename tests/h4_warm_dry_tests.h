@@ -1,31 +1,26 @@
 #pragma once
 
+namespace anamorph
+{
+// Inject a fault into one Dry section without touching Wet or input history.
+struct WarmDryTestAccess
+{
+    static float& dryState (AnamorphEngine& engine, int lane) { return engine.multiband.bank[0].dx[0].s1[lane]; }
+    static int writeIndex (const AnamorphEngine& engine) { return engine.dryDelayWrite; }
+    static const juce::AudioBuffer<float>& raw (const AnamorphEngine& engine) { return engine.bypassDelayBuffer; }
+    static const juce::AudioBuffer<float>& clean (const AnamorphEngine& engine) { return engine.dryDelayBuffer; }
+    static const juce::AudioBuffer<float>& aligned (const AnamorphEngine& engine) { return engine.dryAlignDelayBuffer; }
+    static const juce::AudioBuffer<float>& match (const AnamorphEngine& engine) { return engine.loudnessRefScratch; }
+};
+}
+
 namespace h4_warm_dry_tests
 {
 using Engine = anamorph::AnamorphEngine;
 using Params = anamorph::EngineParameters;
 using Band = anamorph::MultibandWidth;
 using Factor = anamorph::OversampleFactor;
-
-// Access is confined to this test. Inject a fault into a single dry filter
-// without generating extreme Wet audio or disturbing either input history.
-template<class Tag, auto Ptr> struct Access { friend auto get (Tag) { return Ptr; } };
-struct Multiband { friend auto get (Multiband); };
-struct Banks { friend auto get (Banks); };
-struct DryState { friend auto get (DryState); };
-struct RawRing { friend auto get (RawRing); };
-struct CleanRing { friend auto get (CleanRing); };
-struct AlignRing { friend auto get (AlignRing); };
-struct RingWrite { friend auto get (RingWrite); };
-struct MatchRef { friend auto get (MatchRef); };
-template struct Access<Multiband, &Engine::multiband>;
-template struct Access<Banks, &Band::bank>;
-template struct Access<DryState, &anamorph::LR4Xover::s1>;
-template struct Access<RawRing, &Engine::bypassDelayBuffer>;
-template struct Access<CleanRing, &Engine::dryDelayBuffer>;
-template struct Access<AlignRing, &Engine::dryAlignDelayBuffer>;
-template struct Access<RingWrite, &Engine::dryDelayWrite>;
-template struct Access<MatchRef, &Engine::loudnessRefScratch>;
+using Access = anamorph::WarmDryTestAccess;
 
 static void compareWarmBank()
 {
@@ -117,7 +112,7 @@ static void compareWarmBank()
                             error = std::max (error, std::abs (actual.getSample (c, i) - expected));
                             if (juce::exactlyEqual (settings.mix, 1.f) && seconds < .25)
                                 matchError = std::max (matchError, std::abs (clean
-                                    - (subject.get()->*get (MatchRef{})).getSample (c, i)));
+                                    - Access::match (*subject).getSample (c, i)));
                         }
                     }
                     t += n;
@@ -167,29 +162,28 @@ static void isolateDryFault()
             };
             for (int i = 0; i < 12; ++i)
                 tick();
-            auto& bank = (subject.get()->*get (Multiband{})).*get (Banks{});
-            (bank[0].dx[0].*get (DryState{}))[lane] = std::numeric_limits<float>::infinity();
-            const int entry = subject.get()->*get (RingWrite{});
+            Access::dryState (*subject, lane) = std::numeric_limits<float>::infinity();
+            const int entry = Access::writeIndex (*subject);
             tick();
             bool wetExact = true;
             for (int c = 0; c < 2; ++c)
                 wetExact &= std::memcmp (a.getReadPointer (c), b.getReadPointer (c), sizeof (float) * block) == 0;
-            const auto& aligned = subject.get()->*get (AlignRing{});
-            const auto& clean = subject.get()->*get (CleanRing{});
-            for (auto member : { get (RawRing{}), get (CleanRing{}) })
+            const auto& aligned = Access::aligned (*subject);
+            const auto& clean = Access::clean (*subject);
+            for (auto read : { &Access::raw, &Access::clean })
             {
-                const auto& source = subject.get()->*member;
-                const auto& expected = control.get()->*member;
+                const auto& source = read (*subject);
+                const auto& expected = read (*control);
                 for (int c = 0; c < 2; ++c)
                     check (std::memcmp (source.getReadPointer (c), expected.getReadPointer (c),
                                sizeof (float) * static_cast<size_t> (source.getNumSamples())) == 0,
                            "H4: independently valid raw and conditioned rings are unchanged");
             }
             check (wetExact, "H4: a Dry-only fault preserves exact full-wet audio");
-            check (std::isfinite ((bank[0].dx[0].*get (DryState{}))[lane]), "H4: hidden invalid Dry state is repaired");
+            check (std::isfinite (Access::dryState (*subject, lane)), "H4: hidden invalid Dry state is repaired");
             check (juce::exactlyEqual (aligned.getSample (lane, entry), clean.getSample (lane, entry)),
                    "H4: first lost reconstruction writes clean Dry at the same ring index");
-            const auto& peer = control.get()->*get (AlignRing{});
+            const auto& peer = Access::aligned (*control);
             check (std::memcmp (aligned.getReadPointer (1 - lane), peer.getReadPointer (1 - lane),
                        sizeof (float) * static_cast<size_t> (aligned.getNumSamples())) == 0,
                    "H4: valid opposite aligned history remains exact");
@@ -208,7 +202,7 @@ static void isolateDryFault()
             bool boundedRecovery = true;
             for (int k = 0; k < 12; ++k)
             {
-                const int write = subject.get()->*get (RingWrite {});
+                const int write = Access::writeIndex (*subject);
                 tick();
                 std::copy_n (inL, block, wetL);
                 std::copy_n (inR, block, wetR);

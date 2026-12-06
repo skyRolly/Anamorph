@@ -143,6 +143,7 @@ public:
     }
 
 private:
+    friend struct WarmDryTestAccess;
     void update() noexcept
     {
         // Same mixed-precision expressions as the JUCE filter: tan argument and
