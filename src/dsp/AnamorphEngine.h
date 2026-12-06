@@ -263,6 +263,7 @@ public:
     void requestDuck (int bulkSeq = 0) noexcept;
 
 private:
+    friend struct EnableBlendTestAccess;
     void updateDerived();
     void applyInputConditioning (float* L, float* R, int n) noexcept;
 

@@ -1,26 +1,31 @@
 #pragma once
 
+namespace anamorph
+{
+struct EnableBlendTestAccess
+{
+    static float blend (float from, float to, float fraction) noexcept
+    {
+        return AnamorphEngine::blendMultibandEnableSample (from, to, fraction);
+    }
+
+    static juce::AudioBuffer<float>& aligned (AnamorphEngine& engine) { return engine.dryAlignDelayBuffer; }
+    static const juce::AudioBuffer<float>& clean (const AnamorphEngine& engine) { return engine.dryDelayBuffer; }
+    static const juce::AudioBuffer<float>& scratch (const AnamorphEngine& engine) { return engine.dryAlignScratch; }
+    static int writeIndex (const AnamorphEngine& engine) { return engine.dryDelayWrite; }
+};
+}
+
 namespace enable_interior_tests
 {
 using Engine = anamorph::AnamorphEngine;
 using Factor = anamorph::OversampleFactor;
-template<class Tag, auto Ptr> struct Access { friend auto get (Tag) { return Ptr; } };
-struct Blend { friend auto get (Blend); };
-struct Aligned { friend auto get (Aligned); };
-struct Clean { friend auto get (Clean); };
-struct DryScratch { friend auto get (DryScratch); };
-struct Cursor { friend auto get (Cursor); };
-template struct Access<Blend, &Engine::blendMultibandEnableSample>;
-template struct Access<Aligned, &Engine::dryAlignDelayBuffer>;
-template struct Access<Clean, &Engine::dryDelayBuffer>;
-template struct Access<DryScratch, &Engine::dryAlignScratch>;
-template struct Access<Cursor, &Engine::dryDelayWrite>;
+using Access = anamorph::EnableBlendTestAccess;
 
 static void test()
 {
     std::puts ("N2-09: finite Enable interior overflow and invalid history");
     constexpr float max = std::numeric_limits<float>::max();
-    const auto kernel = get (Blend {});
     for (const float sign : { -1.f, 1.f })
         for (const float scale : { .3f, .6f })
             for (const float b : { 0.f, .25f, .5f, .75f, 1.f })
@@ -29,11 +34,11 @@ static void test()
                 const float expected = b < .01f ? from : b > .99f ? to : scale < .5f
                     ? from + b * (to - from)
                     : static_cast<float> ((1. - double (b)) * from + double (b) * to);
-                const float actual = kernel (from, to, b);
+                const float actual = Access::blend (from, to, b);
                 // The wider midpoint is mathematical zero in both directions.
                 check (juce::exactlyEqual (actual, expected), "N2-09: endpoints, ordinary bits and exceptional convex result");
             }
-    check (! std::isfinite (kernel (.5f, std::numeric_limits<float>::infinity(), .5f)),
+    check (! std::isfinite (Access::blend (.5f, std::numeric_limits<float>::infinity(), .5f)),
            "N2-09: an invalid operand is not classified as finite overflow");
 
     juce::ScopedNoDenormals noDenormals;
@@ -70,7 +75,7 @@ static void test()
             {
                 fill();
                 engine->process (buffer);
-                const auto& aligned = engine.get()->*get (DryScratch {});
+                const auto& aligned = Access::scratch (*engine);
                 for (int i = 0; i < block; ++i)
                 {
                     invalidAligned += ! std::isfinite (aligned.getSample (0, i));
@@ -114,10 +119,10 @@ static void test()
         };
         for (int i = 0; i < 10; ++i)
             process();
-        auto& aligned = a.get()->*get (Aligned {});
-        auto& ref = b.get()->*get (Aligned {});
-        const auto& clean = a.get()->*get (Clean {});
-        const int index = ((a.get()->*get (Cursor {})) + aligned.getNumSamples() - a->getLatencySamples()) % aligned.getNumSamples();
+        auto& aligned = Access::aligned (*a);
+        auto& ref = Access::aligned (*b);
+        const auto& clean = Access::clean (*a);
+        const int index = (Access::writeIndex (*a) + aligned.getNumSamples() - a->getLatencySamples()) % aligned.getNumSamples();
         check (a->getLatencySamples() > 0, "N2-09: invalid history premise has a delayed read");
         aligned.setSample (bad, index, std::numeric_limits<float>::infinity());
         ref.setSample (bad, index, clean.getSample (bad, index));
