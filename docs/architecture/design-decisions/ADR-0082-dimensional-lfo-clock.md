@@ -1,0 +1,45 @@
+# ADR-0082 - Dimensional clock precision
+
+**Status:** Accepted architecture scope under owner decision HD-05 (2026-12-06 UTC). Candidate validation and integration remain open.
+
+## Context and problem
+
+Dimensional carries a binary32 phase between blocks. Its double oscillator
+reseeds at each block boundary, so rounding changes the period and reseeding
+changes the rendered samples across block partitions. Conventional Chorus
+has its own independent LRV2-G50 control phase.
+
+## Options
+
+Retaining the binary32 clock preserves previous renders and their measured
+timing error. A double carried phase can keep the existing oscillator, tap,
+voicing and transition topology. A replacement oscillator or new parameter
+mapping would go beyond the approved correction.
+
+## Decision
+
+Use a double carried phase and derive both its increment and oscillator
+rotation from the same nominal rate and working sample rate. Continue advancing
+the shared history for later Dimensional use during conventional Chorus.
+Retain both voices' Amount arithmetic and all four Dimensional targets.
+Prepare, Reset, warm parking, algorithm handoff, oversampling ownership and
+reported latency keep their existing contracts.
+
+This exception to ADR-0080's unaffected-algorithm scope applies to
+Dimensional timing. The owner accepts render changes from correction of that
+clock. Presets, saved values, automation addresses, plugin identity and
+conventional Chorus audio remain in scope for preservation.
+
+## Consequences and evidence
+
+Use independent period and phase oracles, partition comparisons and negative
+float-clock controls. Retain the full parked-path comparison and its
+mutations with identified historical and clock-adjusted references. Measure
+the candidate and its reference using the same toolchain. Native and
+release validation remain separate.
+
+Related code: `src/dsp/ChorusEngine.h`, `src/dsp/ChorusEngine.cpp` and
+[ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md).
+The [integrated clock study](../../../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md)
+records the original nominal and measured clocks and the distinct partition
+result. Native audibility was outside that study's scope.

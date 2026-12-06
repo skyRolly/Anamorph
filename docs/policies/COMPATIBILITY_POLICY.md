@@ -73,7 +73,7 @@ of the following are true:
 
 For production, the original same-sound contract and the four conditions in
 `The only exception` remain binding, subject only to the expressly bounded
-ADR-0080 and ADR-0081 decisions below. A successful research audition is not by itself a
+ADR-0080, ADR-0081 and ADR-0082 decisions below. A successful research audition is not by itself a
 production compatibility exception and supplies no migration path.
 
 ## The only exception
@@ -246,6 +246,15 @@ Two mechanisms, only one of which a flag can reach:
 close it, and do not replace JUCE's or libm's coefficient generation. Cross-architecture bit
 identity is **not a project goal**; if it ever becomes one it needs a user-visible reason, an ADR,
 and a row in the table above — not an incidental flag change.
+
+## Dimensional clock correction (ADR-0082)
+
+HD-05 accepts changed renders from correcting Dimensional's carried phase
+and oscillator increment. The exception covers that correction and preserves
+all four nominal voicings, conventional Chorus behavior, readable state,
+parameter and preset identity, automation addressability and reported
+latency. The compatibility checklist and final-head validation remain
+required. See [ADR-0082](../architecture/design-decisions/ADR-0082-dimensional-lfo-clock.md).
 
 ## Subset policies
 

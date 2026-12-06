@@ -208,3 +208,4 @@ on that owner authority. Test dates, hosts, hardware, formats, per-case observat
 and selected test-artifact hashes were not supplied and are NOT RECORDED.
 Automated gates are separate; no PR merge or tag/release operation is authorized.
 See `worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md` and the release-readiness record.
+| [ADR-0082](ADR-0082-dimensional-lfo-clock.md) | Dimensional carried phase and oscillator timing | **Accepted - HD-05, 2026-12-06 UTC** | Narrow render compatibility exception; candidate and native validation remain open. |
