@@ -182,3 +182,21 @@ build wrote a preset and published one update for each key. Both forced
 abort paths released the key. The private server rejected a mismatched
 socket-owner PID before injection. Injected missing key-state results
 blocked confirmation for both keys, and mouse Save succeeded once.
+
+### Existing Linux build migration
+
+Start with a disposable project checkout and configure an unpatched revision
+using the pinned JUCE source. Record the nested `tools/CMakeCache.txt` path
+and its `CMAKE_HOME_DIRECTORY`. Check out the patched project revision in the
+same project directory and reconfigure the same binary directory. Repeat with
+FetchContent and with `ANAMORPH_JUCE_PATH` pointing to a clean checkout of the
+pin. A stale-cache failure in the older patch revision identifies the old
+unpatched source and the new prepared source in the same nested cache.
+
+Under HD-20, the patched build uses the `juce-build` sibling of its verified
+`juce-src`. Check that the nested cache identifies that sibling source and
+that a second configure reuses the pair. Build the VST3 and test targets
+before replaying the isolated X11 probes. To check rollback, return the
+disposable checkout to the unpatched revision and reconfigure with the
+original dependency setting. The original nested cache and unrelated build
+artifacts remain available.

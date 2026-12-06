@@ -80,7 +80,20 @@ The [earlier review patch](https://github.com/skyRolly/Anamorph/blob/b0f44b7d24a
 had SHA-256 `499005b2736623bfeddde6efab3186feb9c606eaf01cd168735397f425525d52`.
 Its separate receipt identifies the earlier native replay.
 
-To restore the original implementation, build the prior topic revision in
-its own clean build directory using the same upstream pin. Restoring that
-revision also restores its recorded queued-event limitation. Preserve the
-patched and unpatched build receipts as separate artifacts.
+## Effective binary identity (owner decision HD-20, 2026-12-06 UTC)
+
+Linux configurations that prepare the pinned patch give the prepared
+`juce-src` and its `juce-build` sibling the same upstream and patch identity.
+This applies to FetchContent and `ANAMORPH_JUCE_PATH`, including the nested
+`juceaide` cache and generated helper tools. An existing unpatched build keeps
+its original JUCE cache. Reconfiguration verifies the receipt again and
+reuses the matching effective directory. An approved patch revision with a
+different checksum receives a different source and binary pair.
+
+To roll back, reconfigure the unpatched project revision with its original
+dependency setting. Its original binary directory and nested cache remain
+available. Explicit alternative-revision comparisons and non-Linux builds
+still use their original binary directory. Keep separately identified
+receipts for comparisons between patched and unpatched binaries. Rolling
+back the ordered event implementation restores its recorded keyboard
+limitation.

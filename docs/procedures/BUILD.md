@@ -57,6 +57,15 @@ Evidence [Verified]: `CMakeLists.txt` (`juce_add_plugin`), `resources/icons/PROV
 Evidence [Verified]: CMakeLists.txt:1 (`cmake_minimum_required(VERSION 3.22)`), :16-18 (C++23),
 :67-72 (JUCE 9.0.6 commit pin), :81-89 (FetchContent).
 
+On Linux, [ADR-0083](../architecture/design-decisions/ADR-0083-x11-confirmation-dispatch.md)
+prepares a verified ordered-key patch from the pinned JUCE commit. The
+build-owned `juce-src` and `juce-build` directories share the upstream-commit and
+patch-checksum identity. This keeps the nested `juceaide` cache tied to its source
+when reconfiguring an existing build. The same rule applies to a clean pinned
+checkout supplied with `ANAMORPH_JUCE_PATH`. Alternative comparison revisions
+use their original layout. Reconfiguring the unpatched project revision with
+its original dependency setting reuses the original JUCE binary directory.
+
 ## Linux dependencies (Ubuntu)
 
 ```bash
@@ -110,7 +119,7 @@ Evidence [Verified]: `cmake/CheckJuceCache.cmake`, included before FetchContent 
 |---|---|---|
 | `ANAMORPH_BUILD_TESTS` | ON | Build the `AnamorphTests` + `AnamorphStateTests` console apps (CMakeLists.txt:27, 555) |
 | `ANAMORPH_BUILD_STANDALONE` | ON | Add the Standalone target (CMakeLists.txt:28, 429-431) |
-| `ANAMORPH_JUCE_PATH` | "" | Use a local JUCE checkout instead of fetching (CMakeLists.txt:66, 78-81) |
+| `ANAMORPH_JUCE_PATH` | "" | Use a local JUCE checkout instead of fetching (CMakeLists.txt:66, 78-82) |
 | `ANAMORPH_JUCE_TAG` | `654bdbc…` (= tag 9.0.6) — CMakeLists.txt:71 (`654bdbc`) | JUCE git rev to fetch when no local path; `ANAMORPH_JUCE_VERSION` carries the readable version — CMakeLists.txt:70-72 (`9.0.6`) |
 | `ANAMORPH_BUILD_NUMBER` | 0 | CI build/dev number shown in the About box (CMakeLists.txt:483) |
 
