@@ -49,6 +49,8 @@ records the owner's production Architecture Review, direct replacement and
 bounded compatibility and DSP amendments. PR #256 is integrated on main at
 `2e47cdc6`. Final binary manual validation and the release checklist remain open.
 
+[ADR-0082](architecture/design-decisions/ADR-0082-dimensional-lfo-clock.md) is the developer decision record for the Dimensional clock correction.
+
 Accepted [ADR-0081](architecture/design-decisions/ADR-0081-chorus-depth-default.md)
 is the separate developer decision record for the Chorus Depth default and persisted fallback.
 

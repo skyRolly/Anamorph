@@ -4,12 +4,23 @@
 
 ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
 
+## Dimensional clock decision - 2026-12-06 UTC
+
+ADR-0082 and the compatibility policy record HD-05. ADR-0080 and the developer indexes link the narrow exception.
+DSP Algorithms, Testing, CI and Unreleased record the clock, the retained
+historical oracle and the actual-candidate comparison.
+The review follow-up synchronizes the Dimensional algorithm description,
+records confidence in ADR-0082, and checks every render lane for nonfinite
+samples. Test-owned buffers leave the production audio path unchanged.
+
 ## JUCE 9.0.6 retention - 2026-12-06 UTC
 
 ADR-0076 and the developer records record HD-10, the new automated
 comparison and the remaining qualified and native verification.
 The engineering review worklog preserves the supplied retention decision
-and distinguishes the base pin from any HD-12 patched Linux build.
+and distinguishes the base pin from any HD-12 patched Linux build. The comparison manifest
+retains the original bytes under CRLF checkout through the HD-40
+attributes rule.
 
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 
