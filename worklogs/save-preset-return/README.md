@@ -58,6 +58,29 @@ handoff, mouse Save and teardown while a dialog owns focus. The overlapping
 held-key control records the current conservative behavior until both keys
 are released. This does not specify a new simultaneous-key product contract.
 
+## Additional physical aliases and release classification
+
+Use `--held-alias` to map an extra physical key to the selected confirmation
+keysym on the private display. The driver verifies both native identities,
+holds the opener, and requires the other physical press to leave the field
+open. It then releases both keys, types `Space x`, and requires one save of
+the complete name after a separate alias press.
+
+The [classifier control](OrderedConfirmation.cpp) includes the actual
+prepared JUCE header. To compile it, use the Release compiler and module
+path from the State translation unit, or run the following command with
+the path to the prepared JUCE source.
+
+```sh
+c++ -std=c++23 -DJUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1 \
+  -I PREPARED_JUCE/modules -fsyntax-only worklogs/save-preset-return/OrderedConfirmation.cpp
+```
+
+The fixture records a release without a paired press in the queue, checks
+same-timestamp refusal and accepts a later press from the same state.
+It also checks the indeterminate physical state. This is a classifier test.
+The separate native synthetic and server-repeat fixtures retain their scopes.
+
 ## Split repeat negative control
 
 The [standalone driver](SplitRepeat.cpp) opens the real Save name field using
@@ -68,13 +91,19 @@ the pairing check cannot see the next queued press. Both key notifications
 are observed at the field. This control is separate from the server's real
 auto-repeat exercised by the ordinary suite.
 
+Generate the compilation database before building the driver. Reconfigure
+the documented Release Ninja build with `cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
 Build the driver by replacing the State entry-point object
 `tests/state_tests.cpp.o` with this file, reusing that translation unit's
 `compile_commands.json` arguments and the State link command reported by
 `ninja -C build -t commands AnamorphStateTests`. Use separate object and
 executable paths. Run it with `python3 scripts/run-x11-key-probe.py BUILD/SplitRepeat return`
 and repeat with `keypad`. The retained implementation suppresses both
-synthetic pairs. The driver uses the display's existing repeat interval.
+synthetic pairs. The synthetic and physical-alias fixtures temporarily keep
+native repeat outside their test window on the authenticated private display
+and restore its original timing. The stale-repeat fixture retains its own
+real server-repeat schedule. `--synthetic-press` checks that an `XSendEvent`
+press after a genuine release cannot submit and that mouse Save still works.
 Add `--abort-held` after either key argument to force an exit while the key
 is held and verify that teardown releases it. Removing only
 `&& ! isReturnHeld()` from the release check

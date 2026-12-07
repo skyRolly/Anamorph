@@ -47,8 +47,8 @@ including in entries written before 0.9.9 gave it that name.
   regression. [Verified]
 
 - **Holding Return or keypad Enter to open Save Preset no longer also submits the name.**
-  Release the key before confirming. On X11, a delayed key dispatch can
-  miss a quick second press.
+  Release the key before confirming. On X11, a press in the same millisecond
+  as its release or an event with indeterminate provenance cannot confirm.
   Evidence: commit `1191d6d07fbabb57780e37ced5ffe1ddd2a0862d`, native X11 Return regression. [Verified]
 
 - **The Level Meter RMS readout recovers after extreme input.** A finite

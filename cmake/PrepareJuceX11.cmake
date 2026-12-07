@@ -63,7 +63,7 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     endif()
 
     set(patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/juce-9.0.6-ordered-x11.patch")
-    set(expected c32bc4903309451ff3df3d7451281046b104e8d6a0786009703889bcb6b11c15)
+    set(expected 3fc0911a76cf94366a654b08bdf3f71228b004a1552fd85b75505273df19fc00)
     file(SHA256 "${patch}" patch_hash)
     if(NOT patch_hash STREQUAL expected)
         message(FATAL_ERROR "Anamorph: ordered X11 patch checksum differs from ADR-0083")
@@ -85,7 +85,23 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     set(staging "${verification}/source")
     set(archive "${verification}/upstream.tar")
     file(MAKE_DIRECTORY "${staging}")
-    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${upstream}" archive --format=tar --output=${archive} "${base}"
+    # Git archive consults repository-local export attributes even when the
+    # checkout is clean. Use only the verified object database in a repository
+    # with its own empty attributes and configuration.
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${upstream}" rev-parse --git-path objects
+        OUTPUT_VARIABLE object_path OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+    file(REAL_PATH "${object_path}" object_path BASE_DIRECTORY "${upstream}")
+    set(archive_repo "${verification}/archive.git")
+    set(archive_git "${CMAKE_COMMAND}" -E env --unset=GIT_DIR --unset=GIT_COMMON_DIR
+        --unset=GIT_WORK_TREE --unset=GIT_INDEX_FILE --unset=GIT_OBJECT_DIRECTORY
+        --unset=GIT_ALTERNATE_OBJECT_DIRECTORIES --unset=GIT_ATTR_SOURCE
+        --unset=GIT_CONFIG --unset=GIT_CONFIG_PARAMETERS --unset=GIT_CONFIG_COUNT
+        GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ATTR_NOSYSTEM=1 "${GIT_EXECUTABLE}")
+    execute_process(COMMAND ${archive_git} init --bare --quiet --template= "${archive_repo}"
+        COMMAND_ERROR_IS_FATAL ANY)
+    file(WRITE "${archive_repo}/objects/info/alternates" "${object_path}\n")
+    execute_process(COMMAND ${archive_git} "--git-dir=${archive_repo}"
+        -c core.attributesFile=/dev/null archive --format=tar --output=${archive} "${base}"
         COMMAND_ERROR_IS_FATAL ANY)
     file(ARCHIVE_EXTRACT INPUT "${archive}" DESTINATION "${staging}")
     execute_process(COMMAND "${CMAKE_COMMAND}" -E env "GIT_CEILING_DIRECTORIES=${CMAKE_BINARY_DIR}"

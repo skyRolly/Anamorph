@@ -39,10 +39,11 @@ class SplitRepeat final : private juce::Timer, private juce::KeyListener
 {
 public:
     SplitRepeat (unsigned long symbol, std::string_view mode, bool sharedKeycode)
-        : keysym (symbol), abortHeld (mode == "--abort-held"), unknownState (mode == "--unknown-state"),
+        : keysym (symbol), abortHeld (mode == "--abort-held"), syntheticPress (mode == "--synthetic-press"),
           observeOrder (mode == "--observe-order" || mode == "--alternate-confirm"
                         || mode == "--mapping-refresh" || mode == "--no-keypad"),
           staleRepeat (mode == "--stale-repeat"), alternate (mode == "--alternate-confirm"),
+          heldAlias (mode == "--held-alias"),
           refreshMapping (mode == "--mapping-refresh"), noKeypad (mode == "--no-keypad")
     {
         require (x.isPrivateDisplay(), "XTest requires scripts/run-x11-key-probe.py and its private Xvfb connection");
@@ -54,6 +55,16 @@ public:
                  "X11 observer must connect to the launcher-owned Xvfb");
         if (sharedKeycode)
             installSharedKeycode (candidate.get());
+        if (heldAlias)
+            installAlias (candidate.get());
+        if (! staleRepeat)
+        {
+            const auto getRate = X11::symbol<decltype (XkbGetAutoRepeatRate)> (x.xlib, "XkbGetAutoRepeatRate");
+            const auto setRate = X11::symbol<decltype (XkbSetAutoRepeatRate)> (x.xlib, "XkbSetAutoRepeatRate");
+            require (getRate (candidate.get(), XkbUseCoreKbd, &repeatDelay, &repeatInterval)
+                     && setRate (candidate.get(), XkbUseCoreKbd, 30000, repeatInterval),
+                     "keep native repeat outside the deterministic private replay");
+        }
         observer = candidate.release();
     }
 
@@ -81,7 +92,19 @@ public:
             try { x.key (freshKeyDown, 0); }
             catch (const std::exception& error) { check (false, error.what()); }
         }
-        if (observer != nullptr) X11::symbol<decltype (XCloseDisplay)> (x.xlib, "XCloseDisplay") (observer);
+        if (aliasDown)
+        {
+            try { aliasKey (false); }
+            catch (const std::exception& error) { check (false, error.what()); }
+        }
+        if (observer != nullptr)
+        {
+            if (! staleRepeat)
+                check (X11::symbol<decltype (XkbSetAutoRepeatRate)> (x.xlib, "XkbSetAutoRepeatRate")
+                           (observer, XkbUseCoreKbd, repeatDelay, repeatInterval),
+                       "restore the private display's original repeat timings");
+            X11::symbol<decltype (XCloseDisplay)> (x.xlib, "XCloseDisplay") (observer);
+        }
     }
 
     void run()
@@ -115,6 +138,16 @@ private:
         symbols[1] = XK_KP_Enter;
         change (mappingDisplay, code, width, symbols.data(), 1);
 
+        refreshMappings (mappingDisplay);
+        for (auto* connection : { mappingDisplay, reinterpret_cast<Display*> (x.display) })
+            require (lookup (connection, XK_Return) == code && lookup (connection, XK_KP_Enter) == code,
+                     "both verified clients resolve Return and keypad Enter to one physical keycode");
+        std::printf ("native_mapping return=%u keypad=%u shared_physical_key=1\n",
+                     static_cast<unsigned int> (code), static_cast<unsigned int> (code));
+    }
+
+    void refreshMappings (Display* mappingDisplay)
+    {
         const auto sync = X11::symbol<decltype (XSync)> (x.xlib, "XSync");
         const auto checkMapping = X11::symbol<decltype (XCheckTypedEvent)> (x.xlib, "XCheckTypedEvent");
         const auto refresh = X11::symbol<decltype (XRefreshKeyboardMapping)> (x.xlib, "XRefreshKeyboardMapping");
@@ -130,8 +163,6 @@ private:
                 if (connection == mappingDisplay)
                     peerMapping = event;
             }
-            require (lookup (connection, XK_Return) == code && lookup (connection, XK_KP_Enter) == code,
-                     "both verified clients resolve Return and keypad Enter to one physical keycode");
         }
         require (peerMapping.type == MappingNotify, "private remapping notified the observer");
         const auto window = static_cast<Window> (reinterpret_cast<std::uintptr_t> (host.window.getPeer()->getNativeHandle()));
@@ -139,8 +170,44 @@ private:
         require (X11::symbol<decltype (XSendEvent)> (x.xlib, "XSendEvent") (
                      mappingDisplay, window, False, NoEventMask, &peerMapping) != 0, "peer mapping notification queued");
         sync (mappingDisplay, False);
-        std::printf ("native_mapping return=%u keypad=%u shared_physical_key=1\n",
-                     static_cast<unsigned int> (code), static_cast<unsigned int> (code));
+    }
+
+    void installAlias (Display* mappingDisplay)
+    {
+        const auto lookup = X11::symbol<decltype (XKeysymToKeycode)> (x.xlib, "XKeysymToKeycode");
+        const auto primaryCode = lookup (mappingDisplay, keysym);
+        int first = 0, last = 0;
+        X11::symbol<decltype (XDisplayKeycodes)> (x.xlib, "XDisplayKeycodes") (mappingDisplay, &first, &last);
+        require (first >= 8 && last > primaryCode && last <= 255, "private map contains a later physical key");
+        aliasCode = static_cast<unsigned int> (last);
+        int width = 0;
+        const auto get = X11::symbol<decltype (XGetKeyboardMapping)> (x.xlib, "XGetKeyboardMapping");
+        auto free = X11::symbol<decltype (XFree)> (x.xlib, "XFree");
+        std::unique_ptr<KeySym, decltype (free)> previous (get (mappingDisplay, aliasCode, 1, &width), free);
+        require (previous && width > 0, "private map returned the alias width");
+        std::vector<KeySym> symbols (static_cast<size_t> (width), NoSymbol);
+        symbols.front() = keysym;
+        X11::symbol<decltype (XChangeKeyboardMapping)> (x.xlib, "XChangeKeyboardMapping")
+            (mappingDisplay, static_cast<int> (aliasCode), width, symbols.data(), 1);
+        refreshMappings (mappingDisplay);
+        const auto level = X11::symbol<decltype (XkbKeycodeToKeysym)> (x.xlib, "XkbKeycodeToKeysym");
+        require (level (mappingDisplay, primaryCode, 0, 0) == keysym
+                 && level (mappingDisplay, static_cast<KeyCode> (aliasCode), 0, 0) == keysym,
+                 "one confirmation symbol resolves from both physical keys");
+        require (lookup (mappingDisplay, keysym) == primaryCode,
+                 "the normal keysym lookup reports only the original key");
+        std::printf ("duplicate_mapping primary=%u alias=%u\n", static_cast<unsigned int> (primaryCode), aliasCode);
+    }
+
+    void aliasKey (bool down)
+    {
+        require (x.keyEvent (x.display, aliasCode, down ? 1 : 0, 10) != 0, "alias XTest key injection");
+        aliasDown = down;
+        x.flush (x.display);
+        char keys[32] {};
+        require (x.queryKeys (x.display, keys) != 0, "read back the alias transition");
+        const bool observed = (static_cast<unsigned char> (keys[aliasCode / 8]) & (1u << (aliasCode % 8))) != 0;
+        require (observed == down, "private server observed the physical alias transition");
     }
 
     bool keyStateChanged (bool isDown, juce::Component*) override
@@ -360,7 +427,9 @@ private:
                         observeNativeQueue();
                     else if (staleRepeat)
                         queueStaleRepeat();
-                    else if (unknownState)
+                    else if (heldAlias)
+                        aliasKey (true);
+                    else if (syntheticPress)
                     {
                         x.key (keysym, 0);
                         require (! x.isDown (keysym), "server confirmed the genuine physical release");
@@ -379,7 +448,23 @@ private:
                     {
                         return;
                     }
-                    if (unknownState)
+                    if (heldAlias)
+                    {
+                        std::printf ("duplicate_overlap presses=%d saves=%d metadata_delta=%d\n",
+                                     presses, saveInvocations, host.metadata - before);
+                        require (x.isDown (keysym) && aliasDown && presses == 1 && saveInvocations == 0
+                                 && host.metadata == before && field != nullptr && field->hasKeyboardFocus (false),
+                                 "the second physical alias press must not save while the opener is held");
+                        aliasKey (false);
+                        x.key (keysym, 0);
+                        require (! x.isDown (keysym), "server released both confirmation identities");
+                        openingKeyDown = false;
+                        x.tap (XK_space);
+                        x.tap (XK_x);
+                        aliasKey (true);
+                        return;
+                    }
+                    if (syntheticPress)
                     {
                         sendRepeatEvent (pressEvent);
                         return;
@@ -390,6 +475,15 @@ private:
                     return;
                 case 5:
                 {
+                    if (heldAlias)
+                    {
+                        const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat x.anamorph");
+                        std::printf ("duplicate_fresh exact_file=%d saves=%d metadata_delta=%d\n",
+                                     file.existsAsFile(), saveInvocations, host.metadata - before);
+                        check (file.existsAsFile() && saveInvocations == 1 && host.metadata == before + 1,
+                               "a separate physical alias press saves the dispatched text once after both releases");
+                        break;
+                    }
                     if (observeOrder)
                     {
                         const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat x.anamorph");
@@ -420,13 +514,13 @@ private:
                         break;
                     }
                     const bool saved = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile();
-                    if (unknownState)
+                    if (syntheticPress)
                     {
                         require (presses == 1 && ! saved && before == host.metadata
                                  && host.events.saveClicks == saveClicksBefore
                                  && saveInvocations == 0
                                  && field != nullptr && field->hasKeyboardFocus (false),
-                                 "indeterminate state did not prove release or authorize keyboard Save");
+                                 "a synthetic press cannot authorize keyboard Save after a genuine release");
                         auto* save = find<juce::TextButton> (host.editor(), [] (auto& button)
                         {
                             return button.getButtonText() == "Save";
@@ -447,7 +541,7 @@ private:
                 case 6:
                     check (host.metadata == before + 1 && saveInvocations == 1
                            && anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile(),
-                           "mouse Save succeeds exactly once with unavailable state");
+                           "mouse Save succeeds exactly once after rejecting a synthetic press");
                     break;
             }
         }
@@ -462,7 +556,9 @@ private:
     juce::Component::SafePointer<juce::TextEditor> field;
     const unsigned long keysym;
     juce::String deliveredText;
-    const bool abortHeld, unknownState, observeOrder, staleRepeat, alternate, refreshMapping, noKeypad;
+    const bool abortHeld, syntheticPress, observeOrder, staleRepeat, alternate, heldAlias, refreshMapping, noKeypad;
+    unsigned int aliasCode = 0, repeatDelay = 0, repeatInterval = 0;
+    bool aliasDown = false;
     unsigned long freshKeyDown = 0;
     int step = 0, releases = 0, presses = 0, before = 0, saveClicksBefore = 0, saveInvocations = 0;
     bool physicalAtRelease = false, physicalAtPress = false, openingKeyDown = false, unrelatedKeyDown = false;
@@ -476,10 +572,11 @@ int main (int argc, char** argv)
     const std::string_view key = argv[1];
     const std::string_view mode = argc == 3 ? argv[2] : "";
     if (key != "return" && key != "keypad") return 2;
-    if (argc == 3 && mode != "--abort-held" && mode != "--unknown-state" && mode != "--observe-order"
+    if (argc == 3 && mode != "--abort-held" && mode != "--synthetic-press" && mode != "--observe-order"
         && mode != "--stale-repeat" && mode != "--alternate-confirm" && mode != "--mapping-refresh"
-        && mode != "--no-keypad") return 2;
-    if (mode == "--no-keypad" && (key != "return" || sharedKeycode)) return 2;
+        && mode != "--no-keypad" && mode != "--held-alias") return 2;
+    if ((mode == "--no-keypad" && key != "return")
+        || (sharedKeycode && (mode == "--no-keypad" || mode == "--held-alias"))) return 2;
     juce::ScopedJuceInitialiser_GUI gui;
     juce::TemporaryFile folder;
     if (! folder.getFile().createDirectory().wasOk()) return 2;

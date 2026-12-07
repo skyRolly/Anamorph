@@ -4,7 +4,6 @@
 import argparse
 from hashlib import sha256
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 
@@ -34,10 +33,10 @@ anamorph_prepare_juce_x11("${UPSTREAM}" "${CMAKE_BINARY_DIR}/legacy" source bina
 file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
 """)
 
-        def prepare(description, *, source=upstream, implementation=PREPARE, fail=None):
+        def prepare(description, *, source=upstream, implementation=PREPARE, directory=build, fail=None):
             run = subprocess.run(
                 [args.cmake, f"-DPREPARATION={implementation}", f"-DUPSTREAM={source}", "-P", str(driver)],
-                cwd=build, capture_output=True, text=True, timeout=90,
+                cwd=directory, capture_output=True, text=True, timeout=90,
             )
             output = run.stdout + run.stderr
             if fail:
@@ -46,7 +45,7 @@ file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
                 assert run.returncode == 0, output
             print(f"{description}: {'rejected' if fail else 'accepted'}", flush=True)
             if fail is None:
-                return [Path(line) for line in (build / "selected.txt").read_text().splitlines()]
+                return [Path(line) for line in (directory / "selected.txt").read_text().splitlines()]
 
         effective, binary = prepare("fresh pinned")
         assert effective.name == "juce-src" and binary == effective.with_name("juce-build")
@@ -93,6 +92,21 @@ file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
 
         clone = root / "comparison"
         subprocess.run(["git", "clone", "--shared", "--quiet", str(upstream), str(clone)], check=True)
+        attributes = clone / ".git" / "info" / "attributes"
+        attributes.parent.mkdir(parents=True, exist_ok=True)
+        excluded = "modules/juce_core/juce_core.h"
+        attributes.write_text(f"{excluded} export-ignore\n")
+        clean = subprocess.check_output(["git", "-C", str(clone), "status", "--porcelain"])
+        assert not clean
+        separate_build = root / "archive-attributes"
+        separate_build.mkdir()
+        alternate_effective, _ = prepare("fresh source with checkout-local export attributes",
+                                         source=clone, directory=separate_build)
+        assert (alternate_effective / excluded).is_file(), "checkout-local export attributes removed a pinned file"
+        assert (alternate_effective / RECEIPT).read_bytes() == receipt
+        assert prepare("revalidate source with checkout-local export attributes", source=clone,
+                       directory=separate_build)[0] == alternate_effective
+        attributes.unlink()
         subtree = clone / "CMakeLists.txt"
         with subtree.open("ab") as f:
             f.write(b"\n# Explicit comparison change\n")
@@ -105,9 +119,9 @@ file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
         alternative = root / "test-amendment"
         (alternative / "patches").mkdir(parents=True)
         original_patch = PATCH.read_bytes()
-        needle = b"single physical confirmation key."
+        needle = b"a split legacy repeat's release before a later dispatch."
         assert original_patch.count(needle) == 1
-        new_patch = original_patch.replace(needle, b"single physical confirmation key for this test.")
+        new_patch = original_patch.replace(needle, b"a split repeat release before a later dispatch.")
         (alternative / "patches" / PATCH.name).write_bytes(new_patch)
         new_hash = sha256(new_patch).hexdigest()
         amended = alternative / PREPARE.name

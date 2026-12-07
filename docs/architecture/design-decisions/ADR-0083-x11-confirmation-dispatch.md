@@ -49,11 +49,11 @@ requires final-head review and verification in supported hosts.
 ## Effective Linux dependency
 
 The local patch is `cmake/patches/juce-9.0.6-ordered-x11.patch`, SHA-256
-`c32bc4903309451ff3df3d7451281046b104e8d6a0786009703889bcb6b11c15`.
+`3fc0911a76cf94366a654b08bdf3f71228b004a1552fd85b75505273df19fc00`.
 `cmake/PrepareJuceX11.cmake` archives the exact verified Git tree into the
 build directory, applies the patch there and records both identities and
 the complete inventory SHA-256
-`6107caa2791042d2e05792fddd5e94bec1325ae4ba545b0c2cdeab1fe2b6d33a`.
+`5ca109c6660add5456a4d6bf42c1a801e13a93a921111d131df41a905718770c`.
 Reconfiguration verifies the complete prepared tree. The fetched
 checkout remains pristine. The existing ADR-0071 provenance rejection
 still follows dependency configuration and precedes product creation.
@@ -72,12 +72,14 @@ existing peer dispatch. The state distinguishes observed native keycodes
 before JUCE normalizes the two Return keys. Held, overlapping, synthetic,
 unknown and same-millisecond release/press cases cannot confirm. A later
 separate release and press reaches the normal focused text editor and
-Save transaction. Mapping notifications refresh the symbol interpretation
-while preserving physical state indexed by keycode. A successful lookup of
-the current key allows an absent counterpart or a counterpart mapped to the
-same physical keycode to use its ordered release and press. The focused
-editor remains the submission owner. The patch preserves repeat settings
-and needs no dialog-owned Xlib connection.
+Save transaction. For an otherwise fresh event, the opting-in field checks
+the complete core keyboard map on the existing connection. Both keysyms
+may identify one physical key or several distinct physical aliases. Native
+event state establishes which other mapped keys were released. A held or
+indeterminate alias prevents submission. An unavailable map also fails
+closed. The focused editor remains the submission owner. Ordinary dispatch
+does not request the map for other components, and the patch preserves
+repeat settings and retains the existing X11 connection ownership.
 
 The [earlier review patch](https://github.com/skyRolly/Anamorph/blob/b0f44b7d24a0284c34ab646b0a4215907c95406e/cmake/patches/juce-9.0.6-ordered-x11.patch)
 had SHA-256 `499005b2736623bfeddde6efab3186feb9c606eaf01cd168735397f425525d52`.
@@ -86,6 +88,10 @@ Its separate receipt identifies the earlier native replay.
 The [HD-20 patch](https://github.com/skyRolly/Anamorph/blob/283f5783a5aaf13a25e33fd48279f48575651353/cmake/patches/juce-9.0.6-ordered-x11.patch)
 had SHA-256 `58a72c28f96644358bccd10e852e2245f197e2bde1c8fd9f0dac3e23470549b7`.
 Its build migration and native replay remain associated with that patch.
+
+The [initial HD-28 and HD-29 patch](https://github.com/skyRolly/Anamorph/blob/304e87ef9d121cab1ee9eb293d0bbb00917bbdf4/cmake/patches/juce-9.0.6-ordered-x11.patch)
+had SHA-256 `c32bc4903309451ff3df3d7451281046b104e8d6a0786009703889bcb6b11c15`.
+Its complete-inventory receipt and peer evidence describe that effective source.
 
 ## Effective binary identity (owner decision HD-20, 2026-12-06 UTC)
 
@@ -110,7 +116,9 @@ limitation.
 The upstream commit and approved patch define the complete effective
 source. Every pinned Linux configuration compares the prepared tree
 with a fresh expectation derived from that Git object and patch. The
-receipt includes the complete source-inventory digest. Reuse requires
+archive repository uses the pinned object database with isolated export
+attributes and Git configuration. Local checkout export settings do not
+select the effective source contents. The receipt includes the complete source-inventory digest. Reuse requires
 matching contents, inventory, file types and symlink targets. An altered
 prepared directory is reported before JUCE configuration and is left
 in place for inspection. The identity-specific source and tool-cache
