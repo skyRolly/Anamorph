@@ -159,10 +159,10 @@ and 140; DSP Test 75.
 ## Related code
 - `src/dsp/AnamorphEngine.cpp:394-421` (`discreteDiffers`, exclusions), `:480-562` (switch machine)
 - `:819-829` (raised-cosine duck), `:872-888` (`bypassBlend`), `:655-707` (`mbEnableBlend`)
-- `:831-845` (SoloMonitor every-block); `src/dsp/SoloMonitor.cpp:90-142`
+- `:831-845` (SoloMonitor every-block); `src/dsp/SoloMonitor.cpp:92-144`
 
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.cpp:394-421, 1660-1877; src/dsp/SoloMonitor.cpp:90-142
+- Source: src/dsp/AnamorphEngine.cpp:394-421, 1660-1877; src/dsp/SoloMonitor.cpp:92-144
 - Tests: testNoClicksAcrossTransitions, testSoloNoGhostInSilence, testBypassCrossfadeClickFree,
   testMultibandEnableCrossfadeClickFree, testSoloMultibandEnableClickFree,
   testInertDiscreteChangeDoesNotDuck, testAlgoResetSurvivesMidFadeRetarget

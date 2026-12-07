@@ -18,7 +18,8 @@ samples. Test-owned buffers leave the production audio path unchanged.
 ADR-0009 records HD-07 and keeps ordinary LR4 equivalence in scope.
 The DSP records, Testing and Unreleased identify the affected operations
 and their regression coverage. HD-43 verifies owner-rate restart and
-retired-bank admission for Multiband Width and Solo Monitor.
+retired-bank admission for Multiband Width and Solo Monitor. Direct
+re-prepare also preserves splits that are legal at the new rate.
 
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 

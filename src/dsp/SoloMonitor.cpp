@@ -8,6 +8,8 @@ namespace anamorph
 void SoloMonitor::prepare (double sampleRate, int maxBlock)
 {
     sr = sampleRate;
+    if (targetF[2] > juce::jmax (1000.0f, 0.45f * static_cast<float> (sr)))
+        setCrossovers (targetF[0], targetF[1], targetF[2]);
     juce::ignoreUnused (maxBlock); // LR4Xover state is flat, not block-sized
     for (auto* b : { &bank[0], &bank[1] })
         for (int i = 0; i < 3; ++i)

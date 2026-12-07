@@ -107,12 +107,12 @@ value-box text).
   documentation pass.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:119-151` (clamp+order); `src/dsp/SoloMonitor.cpp:65-88` and `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
+- `src/dsp/MultibandWidth.cpp:121-153` (clamp+order); `src/dsp/SoloMonitor.cpp:67-90` and `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
 - `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:119-151; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
+- Source: src/dsp/MultibandWidth.cpp:121-153; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),
@@ -335,6 +335,13 @@ the coefficients before the bank consumes audio. Multiband companion
 filters adopt the restored coefficients and rate with their existing copy
 operation. A valid survivor continues with its existing integrators, and
 coefficient-only repair with valid bank-local metadata retains valid state.
+When an owner prepares at a lower rate, its existing target clamp and
+ordering preserve legal splits and bound an out-of-range retained target
+before either bank is initialized.
 The tests inject rate corruption. Ordinary automation reachability has
 not been established. The separate H4 Dry handoff and performance gates
 remain open.
+
+This deferred topic is for evaluation. Its plugin and test binaries are
+diagnostic artifacts. Production continues to select the implementation
+on integrated main until the Dry handoff and all three HD-15 ceilings pass.

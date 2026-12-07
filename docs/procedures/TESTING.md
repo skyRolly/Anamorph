@@ -8073,6 +8073,9 @@ Owner-rate checks inject a mismatched rate into both bank owners. They
 verify preserved state on metadata repair, first-sample results on an
 exceptional restart, and the coefficient sets before a retired bank is
 reused. The oracle compares against a bank at the correct rate.
+Direct re-prepare also compares retained targets at 96 kHz and 44.1 kHz
+against the public target setters. It verifies both banks before audio and
+the first rendered block, with both in-range and out-of-range high splits.
 
 ## H4 claim boundary (N2-01 / V2-01)
 

@@ -359,6 +359,41 @@ static void checkMonoCoefficients()
 }
 
 template <typename BankOwner>
+static void checkDirectReprepare()
+{
+    constexpr double originalRate = 96000.;
+    constexpr double newRate = 44100.;
+    for (const auto targets : { std::array { 250.f, 1000.f, 9000.f }, std::array { 250.f, 1000.f, 30000.f } })
+    {
+        auto subject = std::make_unique<BankOwner>();
+        subject->prepare (originalRate, 512);
+        subject->setBandCount (4);
+        subject->setCrossovers (targets[0], targets[1], targets[2]);
+        subject->reset();
+        processBank (*subject, 64, 4);
+        subject->prepare (newRate, 512);
+
+        auto reference = std::make_unique<BankOwner>();
+        reference->prepare (newRate, 512);
+        reference->setBandCount (4);
+        reference->setCrossovers (targets[0], targets[1], targets[2]);
+        reference->reset();
+        for (bool incoming : { false, true })
+        {
+            const auto& bank = Access::selectedBank (*subject, incoming);
+            const auto& expected = Access::selectedBank (*reference, incoming);
+            check (std::equal (std::begin (bank.f), std::end (bank.f), std::begin (expected.f))
+                   && bank.x[0].hasCoefficientsFor (newRate, expected.f[0])
+                   && bank.x[1].hasCoefficientsFor (newRate, expected.f[1])
+                   && bank.x[2].hasCoefficientsFor (newRate, expected.f[2]),
+                   "HD-43: direct re-prepare preserves legal splits and clamps the high split before admission");
+        }
+        check (processBank (*subject, 128, 4) == processBank (*reference, 128, 4),
+               "HD-43: direct re-prepare matches the new-rate target route from the first sample");
+    }
+}
+
+template <typename BankOwner>
 static void checkBankRestartRate()
 {
     constexpr double ownerRate = 48000.;
@@ -812,5 +847,7 @@ static void test()
     checkBankRestart<anamorph::SoloMonitor>();
     checkBankRestartRate<anamorph::MultibandWidth>();
     checkBankRestartRate<anamorph::SoloMonitor>();
+    checkDirectReprepare<anamorph::MultibandWidth>();
+    checkDirectReprepare<anamorph::SoloMonitor>();
 }
 }
