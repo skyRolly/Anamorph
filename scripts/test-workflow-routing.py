@@ -464,10 +464,21 @@ def lr4_matrix_self_test(build, release):
     direct_caller = re.search(r'^name: (.+)$', build, re.M)[1]
     release_caller = re.search(r'^name: (.+)$', release, re.M)[1]
     checked = {}
+
+    def matrix_include(body):
+        return re.search(
+            r'^    strategy:[ ]*\n(?: {6,}[^\n]*\n)*?'
+            r'^      matrix:[ ]*\n(?: {8,}[^\n]*\n)*?'
+            r'^(?P<include>        include: >-\n(?P<value>(?: {10,}[^\n]*\n)+))',
+            body, re.M)
+
     for name in ('sanitizers', 'fuzz'):
-        match = re.search(
+        body = selectors[name]
+        active = matrix_include(body)
+        assert active, name + ' needs a strategy.matrix.include selector'
+        match = re.fullmatch(
             r"\$\{\{\s*fromJSON\(\s*(.*?)\s*&&\s*'([^']+)'\s*\|\|\s*'([^']+)'\s*\)\s*\}\}",
-            selectors[name], re.S)
+            active['value'].strip(), re.S)
         assert match, name + ' needs an explicit profile matrix'
         condition, direct, reused = match.groups()
         standard = {'name': name, 'lr4-diagnostic': 'OFF', 'artifact-suffix': ''}
@@ -481,6 +492,13 @@ def lr4_matrix_self_test(build, release):
                 assert json.loads(chosen) == expected, (name, caller, chosen)
 
         verify_profiles(condition, direct, reused)
+        # Keep the expression visible in the job while removing it from the matrix.
+        # A whole-job search would still accept this environment entry.
+        literal = f'        include: {reused}\n'
+        decoy = body[:active.start('include')] + literal + body[active.end('include'):]
+        decoy = decoy.replace('    env:\n', '    env:\n      LR4_MATRIX_DECOY: >-\n'
+                              + '        ' + ' '.join(active['value'].split()) + '\n', 1)
+        assert 'LR4_MATRIX_DECOY:' in decoy and matrix_include(decoy) is None
         mutants = (('diagnostic release job', 'true', direct, reused),
                    ('missing release job', condition, direct, '[]'),
                    ('missing direct diagnostic job', condition, reused, reused))
@@ -491,7 +509,7 @@ def lr4_matrix_self_test(build, release):
                 continue
             raise AssertionError(name + ': ' + label + ' escaped the profile check')
         checked[name] = {'direct': json.loads(direct), 'reusable_release': json.loads(reused),
-                         'rejected_controls': [m[0] for m in mutants]}
+                         'rejected_controls': ['selector outside the active matrix', *(m[0] for m in mutants)]}
     return checked
 
 
