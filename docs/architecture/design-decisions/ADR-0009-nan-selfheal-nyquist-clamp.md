@@ -107,7 +107,7 @@ value-box text).
   documentation pass.
 
 ## Related code
-- `src/dsp/lr4_production/MultibandWidth.cpp:99-118` and `src/dsp/lr4_production/SoloMonitor.cpp:63-81` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:124-160`.
+- `src/dsp/lr4_production/MultibandWidth.cpp:99-118` and `src/dsp/lr4_production/SoloMonitor.cpp:63-81` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:137-159`.
 - `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
@@ -315,10 +315,13 @@ A survivor holds its configuration until it can glide or fade toward a
 valid request. If both endpoints fail, the restart uses an eligible
 request or a temporary safe vector and resets only active filter histories
 whose coefficient configuration is lost. The temporary vector belongs to
-the restarted bank. A later partial request fills omitted cutoffs from the
-latest eligible request or its last admitted predecessor. The full target
-vector must satisfy the registered ordering and spacing before a bank
-uses it as a destination. Ordinary cutoff and fade timing remains the same.
+the restarted bank. A partial request fills omitted cutoffs from the last
+eligible request accepted by the setter, even if no block has observed that
+request yet. The setter reapplies the current sample rate's bounds and
+spacing before accepting the completed vector. The previous-block record
+continues to serve step detection. The full target vector must satisfy the
+registered ordering and spacing before a bank uses it as a destination.
+Ordinary cutoff and fade timing remains the same.
 
 Mono Maker restores invalid crossover coefficients before processing
 with its existing current cutoff, or a safe target if that cutoff is

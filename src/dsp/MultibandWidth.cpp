@@ -138,12 +138,12 @@ void MultibandWidth::setCrossovers (float f1, float f2, float f3) noexcept
     const float fMin = 20.0f;
     if (! (std::isfinite (f1) && std::isfinite (f2) && std::isfinite (f3))) [[unlikely]]
     {
-        const auto* previous = previousCrossoverRequest (targetF, prevTargetF, sr);
-        if (previous == nullptr || ! (std::isfinite (f1) || std::isfinite (f2) || std::isfinite (f3)))
+        if (! (std::isfinite (f1) || std::isfinite (f2) || std::isfinite (f3)))
             return;
-        if (! std::isfinite (f1)) f1 = previous[0];
-        if (! std::isfinite (f2)) f2 = previous[1];
-        if (! std::isfinite (f3)) f3 = previous[2];
+        // Complete the last accepted request and apply the current rate's bounds below.
+        if (! std::isfinite (f1)) f1 = lastRequestedF[0];
+        if (! std::isfinite (f2)) f2 = lastRequestedF[1];
+        if (! std::isfinite (f3)) f3 = lastRequestedF[2];
     }
     f1 = juce::jlimit (fMin, fMax, f1);
     f2 = juce::jlimit (fMin, fMax, f2);
@@ -154,9 +154,9 @@ void MultibandWidth::setCrossovers (float f1, float f2, float f3) noexcept
     f3 = juce::jmin (f3, fMax);
     f2 = juce::jmin (f2, f3 / 1.1f);
     f1 = juce::jmin (f1, f2 / 1.1f);
-    targetF[0] = f1;
-    targetF[1] = f2;
-    targetF[2] = f3;
+    lastRequestedF[0] = targetF[0] = f1;
+    lastRequestedF[1] = targetF[1] = f2;
+    lastRequestedF[2] = targetF[2] = f3;
 }
 
 void MultibandWidth::processBlock (float* left, float* right, int numSamples,

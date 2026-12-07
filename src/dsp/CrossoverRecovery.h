@@ -87,14 +87,6 @@ inline bool eligibleCrossoverTargets (const float* target, double rate) noexcept
     return true;
 }
 
-inline const float* previousCrossoverRequest (const float (&target)[3], const float (&previous)[3],
-                                              double rate) noexcept
-{
-    if (eligibleCrossoverTargets (target, rate))
-        return target;
-    return eligibleCrossoverTargets (previous, rate) ? previous : nullptr;
-}
-
 inline std::array<float, 3> crossoverRestartTargets (const float (&target)[3], double rate) noexcept
 {
     if (eligibleCrossoverTargets (target, rate))

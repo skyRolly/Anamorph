@@ -8286,5 +8286,10 @@ unrepresentable next state with representable output. The latter two use
 controlled state injection. A poisoned active or incoming Multiband
 coefficient set is restored from finite cutoffs without clearing valid
 integrators. The incoming-bank test asserts that a cutoff fade is actually
-active before injecting the fault. The candidate must also satisfy the
-combined recovery and instruction budget recorded in ADR-0074.
+active before injecting the fault. A separate fixture corrupts the target
+after the setter has accepted a request and before any samples consume it.
+It compares the completed partial request and exact fade with an equivalent
+complete request, including after a lower-rate re-prepare. All-invalid
+updates, surviving banks, simultaneous bank loss and inactive split state
+are checked independently. The candidate must also satisfy the combined
+recovery and instruction budget recorded in ADR-0074.

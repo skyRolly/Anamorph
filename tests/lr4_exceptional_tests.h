@@ -61,6 +61,9 @@ struct LR4ExceptionalTestAccess
     static auto& requestedCutoffs (Monitor& owner) { return owner.targetF; }
 
     template <typename Monitor>
+    static auto& previousBlockCutoffs (const Monitor& owner) { return owner.prevTargetF; }
+
+    template <typename Monitor>
     static void loseCutoff (Monitor& owner, bool incoming, int split,
                             bool loseFilterMetadata, bool finiteWrongCutoff)
     {
@@ -261,6 +264,52 @@ static void checkMixedCutoffUpdates()
     check (processBank (*subject, 512, 4) == processBank (*reference, 512, 4)
            && juce::exactlyEqual (subject->getLiveCutoff (1), 3200.f),
            "N2-08: a nonfinite middle target retains its last value while both endpoints update");
+}
+
+template <typename BankOwner>
+static void checkRequestBeforeProcessing()
+{
+    constexpr float nan = std::numeric_limits<float>::quiet_NaN();
+    constexpr float inf = std::numeric_limits<float>::infinity();
+    for (bool reduceRate : { false, true })
+    {
+        auto subject = std::make_unique<BankOwner>();
+        auto reference = std::make_unique<BankOwner>();
+        const auto originalRate = reduceRate ? 96000.0 : 48000.0;
+        for (auto* owner : { subject.get(), reference.get() })
+        {
+            owner->prepare (originalRate, 512);
+            owner->setBandCount (4);
+        }
+
+        subject->setCrossovers (215.f, 900.f, 3900.f);
+        subject->setCrossovers (250.f, 1000.f, reduceRate ? 17000.f : 4500.f);
+        auto& target = Access::requestedCutoffs (*subject);
+        const auto& lastBlock = Access::previousBlockCutoffs (*subject);
+        const auto before = std::array { lastBlock[0], lastBlock[1], lastBlock[2] };
+        target[0] = nan;
+        subject->setCrossovers (nan, inf, -inf);
+        check (std::isnan (target[0]) && juce::exactlyEqual (target[1], 1000.f),
+               "N2-08: an all-invalid update leaves a damaged target and its saved request alone");
+
+        if (reduceRate)
+            for (auto* owner : { subject.get(), reference.get() })
+                owner->prepare (32000., 512);
+        subject->setCrossovers (nan, 3200.f, -inf);
+        reference->setCrossovers (250.f, 3200.f, reduceRate ? 17000.f : 4500.f);
+        const auto& expected = Access::requestedCutoffs (*reference);
+        check (std::equal (std::begin (target), std::end (target), std::begin (expected))
+                   && juce::exactlyEqual (target[2], reduceRate ? 14400.f : 4500.f),
+               "N2-08: a partial update uses the last accepted request before any processing and reclamps at a reduced rate");
+        check (std::equal (before.begin(), before.end(), std::begin (lastBlock)),
+               "N2-08: setter acceptance leaves the previous-block step detector unchanged");
+
+        bool exact = true;
+        for (int block = 0; block < 4; ++block)
+            exact &= processBank (*subject, 512, 4) == processBank (*reference, 512, 4);
+        check (exact && ! Access::fading (*subject),
+               "N2-08: the restored request follows the same fade as the equivalent complete request");
+    }
 }
 
 template <typename BankOwner>
@@ -581,6 +630,7 @@ static void checkRecoveryTargetAdmission()
                 if (bank != survivor)
                     lose (Access::selectedBank (*owner, bank == 1));
 
+            owner->setCrossovers (4100.f, 6500.f, 10100.f);
             auto& requested = Access::requestedCutoffs (*owner);
             std::copy (request.begin(), request.end(), requested);
             processBank (*owner, 0);
@@ -609,13 +659,13 @@ static void checkRecoveryTargetAdmission()
                    "N2-08: recovery neither glides to a malformed request nor replaces that request");
 
             owner->setCrossovers (invalid, 7000.f, invalid);
-            check (juce::exactlyEqual (requested[0], 4000.f)
+            check (juce::exactlyEqual (requested[0], 4100.f)
                        && juce::exactlyEqual (requested[1], 7000.f)
-                       && juce::exactlyEqual (requested[2], 10000.f),
+                       && juce::exactlyEqual (requested[2], 10100.f),
                    "N2-08: a partial request retains the last eligible caller cutoffs");
             for (int block = 0; block < 96; ++block)
                 processBank (*owner, 512);
-            check (! Access::fading (*owner) && juce::exactlyEqual (owner->getLiveCutoff (0), 4000.f)
+            check (! Access::fading (*owner) && juce::exactlyEqual (owner->getLiveCutoff (0), 4100.f)
                        && juce::exactlyEqual (owner->getLiveCutoff (1), 7000.f),
                    "N2-08: the eligible partial request reaches the reconstructed destination");
             owner->setCrossovers (700.f, 1400.f, 4900.f);
@@ -945,6 +995,8 @@ static void test()
     checkCutoffFallbacks();
     checkMixedCutoffUpdates<anamorph::MultibandWidth>();
     checkMixedCutoffUpdates<anamorph::SoloMonitor>();
+    checkRequestBeforeProcessing<anamorph::MultibandWidth>();
+    checkRequestBeforeProcessing<anamorph::SoloMonitor>();
     checkOrderedRecovery<anamorph::MultibandWidth>();
     checkOrderedRecovery<anamorph::SoloMonitor>();
     checkCorroboratedBanks<anamorph::MultibandWidth>();

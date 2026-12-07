@@ -202,6 +202,7 @@ private:
     float  glideStep = 1.0f;   // per-sample multiplicative BASE cap, 2^(4/sr) (~4 oct/s at f <= kRateRefHz)
     float  targetF[3]     { 180.0f, 800.0f, 3000.0f };
     float  prevTargetF[3] { 180.0f, 800.0f, 3000.0f }; // last block's targets (step detector)
+    float  lastRequestedF[3] { 180.0f, 800.0f, 3000.0f }; // last eligible setter request
 
     // One-pole demand coefficient of the slew-limited smoother (~20 ms, the
     // width glide's constant): per sample each cutoff moves gap*smoothCoeff,
