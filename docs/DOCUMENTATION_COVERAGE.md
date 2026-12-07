@@ -25,6 +25,14 @@ path-qualified ranges and the gloss fixture checks its live source anchors. The 
 Algorithms entry distinguishes ordinary float Mix arithmetic from the
 HD-41 finite-difference overflow exception.
 
+## Mix observation and final Measure guard - 2026-12-07 UTC
+
+The DSP graph cites independent Wet observation before Mix and the Mix
+kernel that selects clean Dry at zero or zeros an invalid Wet sample's
+entire output at positive Mix when Dry is finite. Signal Flow names the
+inputs and result of Measure as the matcher's reset condition inside the
+existing final-output guard.
+
 ## Mix-zero endpoint and lane-owned oversampling - 2026-12-06 UTC
 
 ADR-0075 records the exact Dry endpoint, independent Wet fault handling,
