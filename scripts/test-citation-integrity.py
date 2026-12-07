@@ -8,6 +8,7 @@ import hashlib
 import importlib.util
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -470,11 +471,17 @@ def gloss_repair_controls(root, newline):
     # range intentionally crosses the insertion and would require review.
     signal = repo / "docs/architecture/SIGNAL_FLOW.md"
     signal_bytes = signal.read_bytes()
-    broad = b"src/dsp/AnamorphEngine.cpp:1397-2416 (`process`)"
-    check("gloss fixture identifies broad range", signal_bytes.count(broad), 1)
-    signal.write_bytes(signal_bytes.replace(broad, b"src/dsp/AnamorphEngine.cpp:1397 (`process`)", 1))
+    broad = list(re.finditer(rb"src/dsp/AnamorphEngine[.]cpp:([0-9]+)-([0-9]+) [(]`process`[)]", signal_bytes))
+    check("gloss fixture identifies broad range", len(broad), 1)
+    anchor = broad[0]
     engine = repo / "src/dsp/AnamorphEngine.cpp"
     adr = repo / "docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md"
+    lines = engine.read_bytes().splitlines()
+    first, last = map(int, anchor.groups())
+    check("broad citation starts at the process definition", b"AnamorphEngine::process (" in lines[first - 1], True)
+    marker = b"    soloMonitor.process (L, R, p.mbEnable ? p.mbSolo : 0, n);"
+    check("broad citation crosses the insertion", marker in lines[first:last - 1], True)
+    signal.write_bytes(signal_bytes[:anchor.start(2) - 1] + signal_bytes[anchor.end(2):])
     ending = "\r\n" if newline == "crlf" else "\n"
     for path in (engine, adr):
         logical = subject.decode_git_text(path.read_bytes())
@@ -486,7 +493,6 @@ def gloss_repair_controls(root, newline):
     baseline = subprocess.run(["git", "show", base + ":src/dsp/AnamorphEngine.cpp"],
                               cwd=repo, env=ENV, capture_output=True, check=True)
     check("Git baseline preserves the intended source bytes", baseline.stdout, original)
-    marker = b"    soloMonitor.process (L, R, p.mbEnable ? p.mbSolo : 0, n);"
     check("gloss fixture call appears once", original.count(marker), 1)
     start = original.index(marker)
     end = start + len(marker)
@@ -501,11 +507,21 @@ def gloss_repair_controls(root, newline):
     cli(repo, "--check", base, expected=2, marker="soloMonitor.process")
     cli(repo, "--fix", base, marker="verifying the resulting tree")
     expected = before
-    for old, new in ((b"AnamorphEngine.cpp:2292", b"AnamorphEngine.cpp:2293"),
-                     (b"AnamorphEngine.cpp:2358-2404", b"AnamorphEngine.cpp:2359-2405"),
-                     (b"AnamorphEngine.cpp:2406-2415", b"AnamorphEngine.cpp:2407-2416")):
-        check("gloss repair expected citation appears once", expected.count(old), 1)
-        expected = expected.replace(old, new, 1)
+    for token in (b"soloMonitor.process", b"bypassBlend", b"scope.pushBlock"):
+        pattern = rb"`src/dsp/AnamorphEngine[.]cpp:([0-9]+)(?:-([0-9]+))?`"
+        references = []
+        for ref in re.finditer(pattern, expected):
+            line = int(ref[1])
+            last = int(ref[2]) if ref[2] else line
+            if any(token in row for row in lines[line - 1:last]):
+                references.append(ref)
+        check("gloss repair intended source range appears once", len(references), 1)
+        ref = references[0]
+        check("expected source range is at or after the insertion", int(ref[1]) > original[:start].count(b"\n"), True)
+        for group in (2, 1):
+            if ref[group]:
+                expected = (expected[:ref.start(group)] + str(int(ref[group]) + 1).encode("ascii")
+                            + expected[ref.end(group):])
     check("gloss repair preserves unrelated document bytes", adr.read_bytes(), expected)
     cli(repo, "--check", base, marker="anchor(s) still point at the same text")
     old_gloss, wrong_gloss = b"(`soloMonitor.process`)", b"(`soloMonitor.absentForIntegrity`)"
