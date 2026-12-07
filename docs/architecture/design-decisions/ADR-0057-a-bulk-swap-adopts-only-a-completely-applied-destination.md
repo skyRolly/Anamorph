@@ -633,7 +633,7 @@ preset completion point; the A/B completion point after the Bypass / view write-
   `src/PresetManager.cpp:867`, `src/PresetManager.cpp:895`, `src/PresetManager.cpp:912`, `src/PresetManager.cpp:1035-1037` (each loader's guard and its explicit completion points: `loadAdopted`'s factory and user-file branches, `applyParsedFile`'s one);
   `src/PresetManager.h:326-331` (`onSoundApplied`).
 - `src/dsp/AnamorphEngine.h:131-173` (the prime, `setParameters`, `setParametersFrom`, `prepareFrom`),
-  `src/dsp/AnamorphEngine.h:229-247` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:451-498` (the word
+  `src/dsp/AnamorphEngine.h:229-247` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:459-506` (the word
   and the handshake state).
 - `src/dsp/AnamorphEngine.cpp:610-630` (`requestAbSwitch`), `src/dsp/AnamorphEngine.cpp:632-657` (`requestDuck`,
   `completeBulkApply`), `src/dsp/AnamorphEngine.cpp:671-726` (`takeRequestWord`), `src/dsp/AnamorphEngine.cpp:728-789`

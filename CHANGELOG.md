@@ -41,6 +41,11 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **Multiband Enable can blend finite opposing samples whose difference
+  overflows float.** The exact Enable endpoints and ordinary interior
+  output are preserved. Evidence: commit `b8e1525d0d5a47ef86bf828e4efe4389e1875b46`; ADR-0009 HD-08 and the N2-09 DSP
+  regression. [Verified]
+
 - **Mix at 0% preserves valid Dry audio during a Wet processing fault.**
   Wet processing and recovery continue. Selective recovery preserves the
   healthy oversampler lane in a Wet-only fault. Evidence: PR #265; ADR-0075;

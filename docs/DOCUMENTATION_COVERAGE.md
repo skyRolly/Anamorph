@@ -1,5 +1,9 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Multiband Enable interior arithmetic - 2026-12-06 UTC
+
+ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
+
 ## Mix-zero endpoint and lane-owned oversampling - 2026-12-06 UTC
 
 ADR-0075 records the exact Dry endpoint, independent Wet fault handling,

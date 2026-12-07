@@ -209,3 +209,22 @@ replaces an existing bounded clear on the exceptional path. Prepare and host
 reset semantics, stage order, latency and the accepted decision above do not
 change. The [focused record](../../../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md)
 distinguishes original-clear and unsafe-unconditional-retention controls.
+
+
+## Multiband Enable interior arithmetic - HD-08, 2026-12-06 UTC
+
+HD-08 permits wider convex interpolation only when finite operands
+overflow the ordinary interior difference. The change applies to
+both uses of the shared Enable kernel. N2-03's exact endpoints and the
+ordinary interior float expression remain in force. An already invalid
+aligned Dry slot and persistent bank failure need distinct recovery. Under
+HD-14 and HD-19 ADR-0074 owns both recovery routes and the consuming Mix
+arithmetic. This branch carries the shared Enable kernel only. The earlier
+slot-only design remains evidence at `ee9f01c89788460c2ec7052f63817590dd263fb0`.
+
+In the selected 48 kHz reproduction, the shared Enable blend produces
+finite aligned Dry in both directions at OS Off and 4x. The otherwise
+unchanged downstream Mix dry-source difference can still overflow
+with individually finite opposing inputs. A diagnostic at that later
+stage confirms this separate mechanism. A real Wet-side Enable trigger
+remains unestablished.

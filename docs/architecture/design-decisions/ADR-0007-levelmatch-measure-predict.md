@@ -1495,7 +1495,7 @@ flag is audio-thread state, written in `process()` beside the report it retires.
 
 Related code (this note): `src/dsp/AnamorphEngine.cpp:1466-1474` (the bottom's report and the retirement),
 `:61-65` (`prepare()`'s guard), `:237-244` (`reset()` completing a duck), `:656-659` (the A/B record),
-`:767-771` and `:878-882` (the producers); `src/dsp/AnamorphEngine.h:393-398` (the flag). Tests: Test 72,
+`:767-771` and `:878-882` (the producers); `src/dsp/AnamorphEngine.h:401-406` (the flag). Tests: Test 72,
 State test 136.
 
 ## Note, 2026-09-26 — a non-finite Velvet Density is the density the Velvet plays (Devin review: "Identical Velvet slots lose matched levels"; "the non-finite Velvet Density")
@@ -1636,7 +1636,7 @@ never runs concurrently with `process()`. This is the guarantee under which the 
 | 3 | if the change is a decision, an ADR is added/updated | this Note, and the in-place clarifications it lists |
 | 4 | compatibility-affecting changes additionally run `RELEASE_COMPATIBILITY_CHECKLIST.md` | **not triggered**: no parameter, schema, thread, DSP-order or latency change |
 
-Related code (this note) includes `src/dsp/AnamorphEngine.h:322-329` and
+Related code (this note) includes `src/dsp/AnamorphEngine.h:330-337` and
 `src/dsp/AnamorphEngine.cpp:598-602` for the measurement-input comparison.
 The A/B capture and restore are at `src/dsp/AnamorphEngine.cpp:778-788, 791-810`.
 The prepare, reset, prime, continuous-edit and duck-bottom consumers are at

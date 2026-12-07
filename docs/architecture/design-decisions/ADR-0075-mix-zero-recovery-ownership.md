@@ -278,3 +278,13 @@ The parked verifier retains the full historical malformed-input leaf
 trace. The live candidate comparison uses conditioned audio ingress and
 the registered Amount default, including the six mutations and the work
 control. The separate retained-state tests cover exceptional recovery.
+
+## Rejected measurement and prediction (HD-36)
+
+HD-36 retains the accepted HD-23 gain-ownership contract. Rejecting a
+measurement interval also skips the existing predictor call, which
+updates the displayed result and measured provenance. The gain target
+is held during that interval. A confirmed retained result can complete
+the genuine audible-edge landing, and normal smoothing resumes when a
+valid interval arrives. The source observation has no demonstrated
+audible defect. See the [prediction review](https://github.com/skyRolly/Anamorph/pull/265#pullrequestreview-6212973205).

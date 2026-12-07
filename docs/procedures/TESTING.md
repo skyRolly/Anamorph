@@ -8034,6 +8034,19 @@ No repeat acceptance is requested. Source-bound automated CI remains independent
 
 Post-B2 combined-source verification at `6dcf93f0`: Linux GCC14 executes 945 DSP / 16,074 State checks, including all 166 B2 lifecycle observations and the unchanged State isolation controls. The actual fuzz entry passes repeated/concurrent/EOF/ownership/failure controls with five calls per positive process in the local direct driver. This is not libFuzzer or sanitizer execution. [Separate combined record](../../worklogs/engineering-review/post-b2-isolation-combined.json) retains binaries, source hashes, commands and raw streams; final-head real fuzz/platform/sanitizer CI remains separate.
 
+## Multiband Enable interior arithmetic (N2-09)
+
+`enable_interior_tests::test` compares both polarities, ordinary finite
+values, extreme opposing operands and the exact endpoints. It observes
+the aligned Dry stage during Enable and Disable at 48 kHz with OS Off
+and 4x. The current suite in this branch covers Enable arithmetic only.
+Isolated invalid-delay replacement and recurring Dry faults are covered in
+the separate H4 candidate in PR #263. The previous slot test remains
+review evidence at `ee9f01c89788460c2ec7052f63817590dd263fb0`.
+The extreme processor witness still logs zeros from the distinct
+downstream Mix dry-source expression. The shared-kernel test exercises
+the Wet and aligned Dry arithmetic without asserting a natural Wet trigger.
+
 ## H4 claim boundary (N2-01 / V2-01)
 
 Test 25 retains both original RMS assertions and its default noise/crossover configuration. It does not establish worst-frequency/sample-level phase reconstruction. The [optional low-frequency oracle and recovery/cost probes](../../worklogs/H4_DRY_RECONSTRUCTION_0.10.2.md) are nonshipping evidence; the oracle intentionally fails current H4. Integrate it into mandatory CI with an approved production correction, not before.

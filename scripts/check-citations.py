@@ -429,6 +429,13 @@ DELIBERATE_REAIMS = {
     # the actual signal-chain body; the policy itself remains unchanged.
     ("docs/SOURCE_OF_TRUTH.md", "src/dsp/AnamorphEngine.cpp:1157-1888", "src/dsp/AnamorphEngine.cpp:1719-1725"): "applyInputConditioning",
     ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1268-1885", "src/dsp/AnamorphEngine.cpp:1719-2377"): "applyInputConditioning",
+    # Follow the integrated Enable-only source citations into the Mix candidate.
+    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1695-2290", "src/dsp/AnamorphEngine.cpp:1719-2377"): "applyInputConditioning",
+    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1696-2291", "src/dsp/AnamorphEngine.cpp:1719-2377"): "applyInputConditioning",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1397-2415", "src/dsp/AnamorphEngine.cpp:1421-2508"): "AnamorphEngine::process",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2020-2133", "src/dsp/AnamorphEngine.cpp:2070-2195"): "mixSample",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1894-2013, 2020-2133", "src/dsp/AnamorphEngine.cpp:1927-2046, 2070-2195"): "dryAlignScratch",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2038, 2073-2132", "src/dsp/AnamorphEngine.cpp:2100, 2134-2154"): "kAlignMix",
     # JUCE 9.0.6 citation-only edits change comments within the cited processor
     # span. Re-aim the API evidence to the class declaration through A/B API.
     ("docs/architecture/API_REFERENCE.md", "src/PluginProcessor.h:25-592", "src/PluginProcessor.h:23-605"): "class AnamorphAudioProcessor",

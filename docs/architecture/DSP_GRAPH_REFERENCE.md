@@ -1,5 +1,9 @@
 # DSP_GRAPH_REFERENCE.md
 
+The Multiband Enable stage's shared blend uses wider exceptional
+arithmetic for overflowing finite operands. Its location, exact endpoints
+and transition curve are unchanged under ADR-0009 HD-08.
+
 Node dependency topology of the serial DSP chain. Purpose: prevent unsafe reordering. A
 node may only be moved if **Can Reorder? = Yes** and the move preserves every invariant in
 `SIGNAL_FLOW.md`. Any "No" reorder requires an ADR + Architecture Review.
