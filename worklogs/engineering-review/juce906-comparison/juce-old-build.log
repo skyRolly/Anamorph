@@ -1,0 +1,51 @@
+[0/2] Re-checking globbed directories...
+[1/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/src/dsp/AnamorphEngine.cpp.o
+/workspace/scratch/anamorph-sequential-main/src/dsp/AnamorphEngine.cpp: In member function ‘juce::dsp::Oversampling<float>* anamorph::AnamorphEngine::currentOversampler()’:
+/workspace/scratch/anamorph-sequential-main/src/dsp/AnamorphEngine.cpp:1095:12: warning: enumeration value ‘Off’ not handled in switch [-Wswitch-enum]
+ 1095 |     switch (p.oversample)
+      |            ^
+/workspace/scratch/anamorph-sequential-main/src/dsp/AnamorphEngine.cpp: In member function ‘void anamorph::AnamorphEngine::process(juce::AudioBuffer<float>&)’:
+/workspace/scratch/anamorph-sequential-main/src/dsp/AnamorphEngine.cpp:2332:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 2332 |         if (os2) os2->reset(); if (os4) os4->reset(); if (os8) os8->reset();
+      |         ^~
+/workspace/scratch/anamorph-sequential-main/src/dsp/AnamorphEngine.cpp:2332:32: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 2332 |         if (os2) os2->reset(); if (os4) os4->reset(); if (os8) os8->reset();
+      |                                ^~
+[2/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/tests/dsp_dump.cpp.o
+[3/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/src/dsp/HaasProcessor.cpp.o
+/workspace/scratch/anamorph-sequential-main/src/dsp/HaasProcessor.cpp: In member function ‘void anamorph::HaasProcessor::processBlock(float*, float*, int)’:
+/workspace/scratch/anamorph-sequential-main/src/dsp/HaasProcessor.cpp:128:19: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+  128 |         && (aNext == currentAmount || ! (std::abs (currentAmount) > 0.0f)))
+      |             ~~~~~~^~~~~~~~~~~~~~~~
+[4/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/src/dsp/VelvetNoise.cpp.o
+/workspace/scratch/anamorph-sequential-main/src/dsp/VelvetNoise.cpp: In member function ‘void anamorph::VelvetNoise::processBlock(float*, float*, int)’:
+/workspace/scratch/anamorph-sequential-main/src/dsp/VelvetNoise.cpp:154:42: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+  154 |     const bool densityAtFixpoint = dNext == currentDensity
+      |                                    ~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/scratch/anamorph-sequential-main/src/dsp/VelvetNoise.cpp:155:51: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+  155 |                                 && currentDensity == weightsDensity;
+      |                                    ~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/scratch/anamorph-sequential-main/src/dsp/VelvetNoise.cpp:165:38: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+  165 |                            && (aNext == currentAmount
+      |                                ~~~~~~^~~~~~~~~~~~~~~~
+[5/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/src/dsp/ChorusEngine.cpp.o
+/workspace/scratch/anamorph-sequential-main/src/dsp/ChorusEngine.cpp: In member function ‘void anamorph::ChorusEngine::processBlock(float*, float*, int)’:
+/workspace/scratch/anamorph-sequential-main/src/dsp/ChorusEngine.cpp:285:19: warning: comparing floating-point with ‘==’ or ‘!=’ is unsafe [-Wfloat-equal]
+  285 |         && (wNext == currentWet || ! (std::abs (currentWet) > 0.0f)))
+      |             ~~~~~~^~~~~~~~~~~~~
+[6/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/src/dsp/MonoMaker.cpp.o
+[7/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/src/dsp/MultibandWidth.cpp.o
+[8/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/src/dsp/LoudnessMatch.cpp.o
+[9/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/src/dsp/SoloMonitor.cpp.o
+[10/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/workspace/Anamorph-sequential-remediation/juce-comparison/modules/juce_dsp/juce_dsp.cpp.o
+[11/22] Building C object CMakeFiles/AnamorphDspDump.dir/workspace/Anamorph-sequential-remediation/juce-comparison/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o
+[12/22] Building C object CMakeFiles/AnamorphDspDump.dir/workspace/Anamorph-sequential-remediation/juce-comparison/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o
+[13/22] Building C object CMakeFiles/AnamorphDspDump.dir/workspace/Anamorph-sequential-remediation/juce-comparison/modules/juce_audio_formats/juce_audio_formats_ogg.c.o
+[14/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/workspace/Anamorph-sequential-remediation/juce-comparison/modules/juce_audio_formats/juce_audio_formats.cpp.o
+[15/22] Building C object CMakeFiles/AnamorphDspDump.dir/workspace/Anamorph-sequential-remediation/juce-comparison/modules/juce_audio_formats/juce_audio_formats_opus.c.o
+[16/22] Building C object CMakeFiles/AnamorphDspDump.dir/workspace/Anamorph-sequential-remediation/juce-comparison/modules/juce_audio_formats/juce_audio_formats_opusfile.c.o
+[17/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/workspace/Anamorph-sequential-remediation/juce-comparison/modules/juce_audio_basics/juce_audio_basics.cpp.o
+[18/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/workspace/Anamorph-sequential-remediation/juce-comparison/modules/juce_core/juce_core_CompilationTime.cpp.o
+[19/22] Building C object CMakeFiles/AnamorphDspDump.dir/workspace/Anamorph-sequential-remediation/juce-comparison/modules/juce_core/juce_core_zlib.c.o
+[20/22] Building CXX object CMakeFiles/AnamorphDspDump.dir/workspace/Anamorph-sequential-remediation/juce-comparison/modules/juce_core/juce_core.cpp.o
+[21/22] Linking CXX executable AnamorphDspDump_artefacts/Release/AnamorphDspDump

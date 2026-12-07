@@ -31,3 +31,6 @@ worklogs/chorus-reference-v2/** -text
 worklogs/chorus-production-parked/** -text
 # Preserve the historical X11 probe and the retained native execution records.
 worklogs/x11-popup-focus/** -text
+
+# Retain recorded comparison artifacts byte for byte on every checkout.
+worklogs/engineering-review/juce906-comparison/** -text

@@ -1,0 +1,8 @@
+dsp-dump transition self-check passed: 5 scenarios, all repeatable and discriminating.
+# AnamorphDspDump transitions -- 48000 Hz, 128-sample blocks, 256 blocks
+# scenario fnv1a-64 latency latency-trace-fnv1a-64
+transition-bypass-mix 18b7a08d1a5e4b74 6 b3d16cf31bee8383
+transition-algorithm-os dad43f3926690a19 0 c990beedc3f65783
+transition-crossover 9c13fcc6836abce4 0 19dbc3365ea56383
+transition-solo-bands fc1756eca66e55f0 0 19dbc3365ea56383
+transition-reset-idle 786951daaa286ae3 0 19dbc3365ea56383
