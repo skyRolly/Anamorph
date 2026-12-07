@@ -1,5 +1,14 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Ordered X11 build and queued Save review - 2026-12-07 UTC
+
+ADR-0083 describes the checkout identity and complete prepared-source
+checks. The Repository Map cites the DSP target and plugin declaration.
+The native fixture observes key delivery before waiting for the exact file,
+metadata update and Save click. The supplemental remap replay waits for the
+Save callback. The preparation driver checks literal build paths and
+identity failures with Python optimization enabled and disabled.
+
 ## Multiband Enable interior arithmetic - 2026-12-06 UTC
 
 ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
@@ -34,6 +43,15 @@ Unreleased records the held-key correction and its X11 dispatch limitation.
 The follow-up records the owner's ordered-event and physical-state
 requirements. The native keyboard suite and standalone replay now enforce
 launcher-owned display isolation before injecting input.
+
+## JUCE 9.0.6 retention - 2026-12-06 UTC
+
+ADR-0076 and the developer records record HD-10, the new automated
+comparison and the remaining qualified and native verification.
+The engineering review worklog preserves the supplied retention decision
+and distinguishes the base pin from any HD-12 patched Linux build. The comparison manifest
+retains the original bytes under CRLF checkout through the HD-40
+attributes rule.
 
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 

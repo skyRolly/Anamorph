@@ -651,7 +651,7 @@ private:
                 case 6:
                     if (queuedRemap)
                     {
-                        if (! awaitDispatch (presses > 1 || saveInvocations > 0, "fresh press reached the focused editor"))
+                        if (! awaitDispatch (saveInvocations > 0, "fresh confirmation invoked Save before the deadline"))
                             return;
                         const auto path = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat x.anamorph");
                         std::printf ("fresh_mapping presses=%d saves=%d exact_file=%d metadata_delta=%d\n",

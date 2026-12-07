@@ -1,7 +1,11 @@
 # Hash paths and types as well as bytes. The receipt describes the inventory
 # and is validated separately, so it is excluded from its own digest.
 function(anamorph_juce_inventory source result)
-    file(GLOB_RECURSE entries LIST_DIRECTORIES TRUE RELATIVE "${source}" "${source}/*")
+    string(REGEX REPLACE "([][*?])" "[\\1]" glob_root "${source}")
+    file(GLOB_RECURSE entries LIST_DIRECTORIES TRUE RELATIVE "${source}" "${glob_root}/*")
+    if(NOT entries)
+        message(FATAL_ERROR "Anamorph: empty JUCE source inventory at ${source}.")
+    endif()
     list(SORT entries)
     set(manifest "")
     foreach(entry IN LISTS entries)
@@ -41,13 +45,35 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     if(EXISTS "${upstream}/anamorph-effective-juce.txt" OR IS_SYMLINK "${upstream}/anamorph-effective-juce.txt")
         message(FATAL_ERROR "Anamorph: select the original JUCE Git checkout when configuring this dependency.")
     endif()
-    find_package(Git QUIET)
-    if(Git_FOUND)
-        execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${upstream}" rev-parse --show-toplevel HEAD
-            OUTPUT_VARIABLE identity OUTPUT_STRIP_TRAILING_WHITESPACE
-            RESULT_VARIABLE result_code ERROR_QUIET TIMEOUT 10)
+    if(NOT EXISTS "${upstream}/.git" AND NOT IS_SYMLINK "${upstream}/.git")
+        message(STATUS "Anamorph: non-Git JUCE source has no ordered X11 dispatch receipt")
+        return()
     endif()
-    if(NOT Git_FOUND OR NOT "${result_code}" STREQUAL "0" OR NOT identity STREQUAL "${upstream}\n${base}")
+    find_package(Git QUIET)
+    if(NOT Git_FOUND)
+        message(FATAL_ERROR "Anamorph: Git is required to verify the JUCE checkout at ${upstream}.")
+    endif()
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${upstream}" rev-parse --show-toplevel HEAD
+        OUTPUT_VARIABLE identity OUTPUT_STRIP_TRAILING_WHITESPACE
+        RESULT_VARIABLE result_code ERROR_VARIABLE identity_error TIMEOUT 10)
+    if(result_code MATCHES "timeout")
+        message(FATAL_ERROR "Anamorph: JUCE checkout identity query timed out at ${upstream}.")
+    elseif(NOT result_code STREQUAL "0")
+        message(FATAL_ERROR "Anamorph: JUCE checkout identity query failed at ${upstream}: ${result_code}\n${identity_error}")
+    endif()
+    string(FIND "${identity}" "\n" separator REVERSE)
+    if(separator LESS 0)
+        message(FATAL_ERROR "Anamorph: incomplete JUCE checkout identity at ${upstream}.")
+    endif()
+    math(EXPR head_start "${separator} + 1")
+    string(SUBSTRING "${identity}" 0 "${separator}" git_root)
+    string(SUBSTRING "${identity}" "${head_start}" -1 head)
+    string(LENGTH "${head}" head_length)
+    if(NOT git_root STREQUAL upstream OR NOT head MATCHES "^[0-9a-f]+$"
+            OR (NOT head_length EQUAL 40 AND NOT head_length EQUAL 64))
+        message(FATAL_ERROR "Anamorph: invalid JUCE checkout identity at ${upstream}.")
+    endif()
+    if(NOT head STREQUAL base)
         # FetchContent still applies the existing post-configuration
         # provenance gate to this path. Never patch an unverified source.
         message(STATUS "Anamorph: JUCE comparison source has no ordered X11 dispatch receipt")
@@ -104,17 +130,21 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
         -c core.attributesFile=/dev/null archive --format=tar --output=${archive} "${base}"
         COMMAND_ERROR_IS_FATAL ANY)
     file(ARCHIVE_EXTRACT INPUT "${archive}" DESTINATION "${staging}")
-    execute_process(COMMAND "${CMAKE_COMMAND}" -E env "GIT_CEILING_DIRECTORIES=${CMAKE_BINARY_DIR}"
-        "${GIT_EXECUTABLE}" -c core.whitespace=cr-at-eol apply --unidiff-zero --whitespace=error "${patch}"
+    set(staging_git ${archive_git} "--git-dir=${archive_repo}" "--work-tree=${staging}" -c core.bare=false)
+    execute_process(COMMAND ${staging_git}
+        -c core.whitespace=cr-at-eol apply --unidiff-zero --whitespace=error "${patch}"
         WORKING_DIRECTORY "${staging}" COMMAND_ERROR_IS_FATAL ANY)
+    if(NOT EXISTS "${staging}/modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h")
+        message(FATAL_ERROR "Anamorph: the ordered X11 patch did not produce its staging source.")
+    endif()
     anamorph_juce_inventory("${staging}" expected_inventory)
     file(WRITE "${staging}/anamorph-effective-juce.txt" "${base}\n${patch_hash}\n${expected_inventory}\n")
 
     if(EXISTS "${effective}")
         # Compare file modes as well, and reject non-regular files before
         # hashing the retained inventory. No project diff drivers are used.
-        execute_process(COMMAND "${CMAKE_COMMAND}" -E env "GIT_CEILING_DIRECTORIES=${CMAKE_BINARY_DIR}"
-            "${GIT_EXECUTABLE}" -c core.autocrlf=false diff --no-index --no-ext-diff --no-textconv
+        execute_process(COMMAND ${staging_git}
+            -c core.autocrlf=false diff --no-index --no-ext-diff --no-textconv
             --no-renames --name-status -- "${staging}" "${effective}"
             WORKING_DIRECTORY "${verification}"
             RESULT_VARIABLE compare_code OUTPUT_VARIABLE differences ERROR_VARIABLE compare_error)

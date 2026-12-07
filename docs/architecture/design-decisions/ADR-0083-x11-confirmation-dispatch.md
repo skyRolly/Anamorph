@@ -148,3 +148,10 @@ transitions. A keyboard identity or keycode range change clears them.
 The isolated Git archive repository always initializes as SHA-1 and clears
 the inherited object-format preference. Its verified upstream object
 database, prepared-source inventory and identity-specific cache are unchanged.
+
+The preparation step binds patch application to the archive Git directory
+and its staging work tree. It verifies the patch marker before hashing the
+complete inventory. Inventory enumeration treats the build path literally,
+including square brackets. A checkout identity probe that fails, times out
+or produces an incomplete result stops configuration. Verified alternative
+revisions and explicit source archives retain their unpatched comparison paths.

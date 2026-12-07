@@ -768,6 +768,8 @@ private:
     }
 
     int queuedSaveClicks = 0;
+    int queuedPresetFiles = 0;
+    double queuedSaveDeadline = 0.0;
 
     void addQueuedSaveSteps (unsigned long openingKey, unsigned long freshKey)
     {
@@ -787,6 +789,7 @@ private:
             field.moveCaretToEnd();
             remember();
             queuedSaveClicks = primary.events.saveClicks;
+            queuedPresetFiles = file.getParentDirectory().getNumberOfChildFiles (juce::File::findFiles, "*.anamorph");
             x.tap (XK_space);
         });
         steps.emplace_back ([this, name] {
@@ -815,28 +818,39 @@ private:
             require (x.isDown (freshKey) && returnDelivery.releases == 0 && returnDelivery.deliveries == 0,
                      "Return control: fresh press reached the server before editor dispatch");
         });
-        steps.emplace_back ([this, openingKey, freshKey, file] {
+        steps.emplace_back ([this, freshKey] {
             x.key (freshKey, 0);
             if (heldSaveField != nullptr) heldSaveField->removeKeyListener (&returnDelivery);
-            const auto [writes, gestures, clicks, loads, metadata, generation, slot, undo, redo] = before;
             require (returnDelivery.releases == 1 && returnDelivery.deliveries == 1,
                      "Return control: the queued physical release and fresh press reached the Save field");
+            queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+        });
+        steps.emplace_back ([this, openingKey, freshKey, name, file] {
+            const auto [writes, gestures, clicks, loads, metadata, generation, slot, undo, redo] = before;
             const bool saved = file.existsAsFile();
-            std::printf ("queued_save opening=%s fresh=%s releases=%d presses=%d wrote=%d metadata_delta=%d\n",
+            const int fileDelta = file.getParentDirectory().getNumberOfChildFiles (juce::File::findFiles, "*.anamorph")
+                                - queuedPresetFiles;
+            const int metadataDelta = primary.metadata - metadata;
+            const int saveClicks = primary.events.saveClicks - queuedSaveClicks;
+            const bool complete = saved && fileDelta == 1 && metadataDelta == 1 && saveClicks == 1
+                               && primary.proc->getPresets().currentName() == name
+                               && heldSaveField != nullptr && ! heldSaveField->isShowing();
+            if (! complete && fileDelta <= 1 && metadataDelta <= 1 && saveClicks <= 1
+                && juce::Time::getMillisecondCounterHiRes() < queuedSaveDeadline)
+            {
+                --next;
+                return;
+            }
+            std::printf ("queued_save opening=%s fresh=%s releases=%d presses=%d wrote=%d file_delta=%d metadata_delta=%d save_clicks=%d\n",
                          openingKey == XK_Return ? "Return" : "keypad Enter",
                          freshKey == XK_Return ? "Return" : "keypad Enter", returnDelivery.releases,
-                         returnDelivery.deliveries, saved, primary.metadata - metadata);
-            const int saveClicks = primary.events.saveClicks - queuedSaveClicks;
-            check (saved && primary.metadata == metadata + 1 && saveClicks == 1
-                   && heldSaveField != nullptr && ! heldSaveField->isShowing(),
-                   "Return: queued physical release and fresh press save exactly once");
+                         returnDelivery.deliveries, saved, fileDelta, metadataDelta, saveClicks);
+            require (complete, "Return: queued confirmation saves the exact name once before the deadline");
             require (primary.events.writes == writes && primary.events.gestures == gestures
                      && primary.events.clicks - clicks == saveClicks && primary.loads == loads && primary.proc->getInternal().generation() == generation
                      && primary.proc->abActiveSlot() == slot && primary.proc->canUndo() == undo
                      && primary.proc->canRedo() == redo,
                      "Return: queued confirmation issues no unrelated action or parameter edit");
-            // Finish the other permutations even when this case fails.
-            if (heldSaveField != nullptr && heldSaveField->isShowing()) x.tap (XK_Escape);
         });
     }
 };

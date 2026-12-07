@@ -1,0 +1,6 @@
+ modules/juce_audio_basics/juce_audio_basics.h       | 2 +-
+ modules/juce_data_structures/juce_data_structures.h | 2 +-
+ modules/juce_dsp/juce_dsp.h                         | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+ JUCE.spdx.json | 64 +++++++++++++++++++++++++++++-----------------------------
+ 1 file changed, 32 insertions(+), 32 deletions(-)
