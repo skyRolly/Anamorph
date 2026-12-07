@@ -43,9 +43,13 @@ Related code: `src/dsp/ChorusEngine.h`, `src/dsp/ChorusEngine.cpp` and
 
 ## Evidence + confidence
 
-**Verified in the measured engine and module cases.** The partition suite,
-192 first-wrap cells and long-running working-rate oracles reproduce the old
-clock drift and verify the corrected timing. The two parked comparisons
+**Verified in the measured engine and module cases.** The checked-in
+`dimensional_clock_tests::test` compares elapsed phase across 192
+rate, factor and mode cells. Its eight-period checks at 192 kHz with 8x
+oversampling cross wraps in all four modes. The other 188 cells stop
+before their first wrap. The separate [first-wrap diagnostic and raw
+results](../../../worklogs/engineering-review/dimensional-first-wrap/README.md)
+verify all 192 first wraps using the same candidate clock source. The two parked comparisons
 separately preserve the historical oracle and compare the candidate against
 the independently clock-adjusted unoptimized reference. The changed
 Dimensional rendering is bounded by this decision. Conventional Chorus's

@@ -1,5 +1,10 @@
 # DSP_ALGORITHMS.md
 
+The shared Multiband Enable kernel widens its arithmetic only when the
+interior float difference overflows with finite operands. The Dry
+reconstruction and downstream Mix issues have their own recovery owner
+in ADR-0074. See ADR-0009 HD-08.
+
 Dimensional uses a double carried phase and seeds its quadrature
 oscillator from that phase at each block boundary. The same double
 increment drives phase and oscillator rotation at the working rate.
