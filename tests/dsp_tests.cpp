@@ -14850,6 +14850,7 @@ static void testBypassExactEndpoints()
 #include "lr4_exceptional_tests.h"
 #else
 #include "h4_warm_dry_tests.h"
+#include "crossover_reprepare_tests.h"
 #endif
 #include "meter_rms_clip_tests.h"
 
@@ -14878,6 +14879,17 @@ int main (int argc, char* argv[])
         h4_warm_dry_tests::test();
         std::printf ("%d checks, %d failures\n", checks, failures);
         return failures == 0 ? 0 : 1;
+#endif
+    }
+    if (argc > 1 && std::strcmp (argv[1], "--crossover-reprepare") == 0)
+    {
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+        std::fputs ("--crossover-reprepare requires the approved production crossover profile.\n", stderr);
+        return 2;
+#else
+        crossover_reprepare_tests::run();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures != 0 ? 1 : 0;
 #endif
     }
 
@@ -14983,6 +14995,7 @@ int main (int argc, char* argv[])
     lr4_exceptional_tests::test();
 #else
     h4_warm_dry_tests::test();
+    crossover_reprepare_tests::run();
 #endif
     testRmsOverflowPreservesClip();
     testMidSideRoundTrip();

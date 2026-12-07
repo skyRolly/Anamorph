@@ -80,12 +80,12 @@ control; it fails against the pre-correction engine on 20 of its 22 checks.
 - Cost: a second crossover bank running in lockstep.
 
 ## Related code
-- `src/dsp/lr4_production/MultibandWidth.cpp:250-275` (production Dry reconstruction) and `src/dsp/lr4_production/MultibandWidth.cpp:330-341` (lockstep glide).
+- `src/dsp/lr4_production/MultibandWidth.cpp:252-277` (production Dry reconstruction) and `src/dsp/lr4_production/MultibandWidth.cpp:332-343` (lockstep glide).
 - `src/dsp/MultibandWidth.cpp:310-335` (diagnostic Dry reconstruction) and `src/dsp/MultibandWidth.cpp:395-401` (diagnostic lockstep updates). The diagnostic LR4 Dry handoff remains deferred under HD-37.
 - `src/dsp/AnamorphEngine.cpp:1894-1962` (production of A(dry)), `src/dsp/AnamorphEngine.cpp:2072-2133` (smoothstep Mix).
 
 Evidence [Verified]:
-- Source: src/dsp/lr4_production/MultibandWidth.cpp:250-275; src/dsp/AnamorphEngine.cpp:1894-2014 (Multiband reconstruction)
+- Source: src/dsp/lr4_production/MultibandWidth.cpp:252-277; src/dsp/AnamorphEngine.cpp:1894-2014 (Multiband reconstruction)
 - Tests: testMultibandMonoCompat, testMultibandUnityMatch, testMultibandEnableDrySourceNoStep
 - History [Partially Verified]: CHANGELOG.md [0.7.5]-[0.7.0] (0.7.2)
 

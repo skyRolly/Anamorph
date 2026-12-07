@@ -329,6 +329,9 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:159-173", "src/dsp/MultibandWidth.cpp:395-401"): "bk.dx[i].copyCoefficientsFrom",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:159-173", "src/dsp/MultibandWidth.cpp:310-335"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/SoloMonitor.cpp:61-111", "src/dsp/SoloMonitor.cpp:99-151"): "passGain.setTargetValue",
     # ADR-0074: reviewed warm Dry, aligned ring and Mix consumers.
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md",
      "src/dsp/AnamorphEngine.cpp:1894-2013", "src/dsp/AnamorphEngine.cpp:1894-2014"): "dryAlignScratch",

@@ -107,12 +107,20 @@ value-box text).
   documentation pass.
 
 ## Related code
-- `src/dsp/lr4_production/MultibandWidth.cpp:99-118` and `src/dsp/lr4_production/SoloMonitor.cpp:63-81` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:137-159`.
+- `src/dsp/lr4_production/MultibandWidth.cpp:101-120` and `src/dsp/lr4_production/SoloMonitor.cpp:65-83` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:137-159`.
 - `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
+The direct Multiband Width and Solo Monitor `prepare` calls clamp an
+out-of-range retained cutoff vector at the new owning sample rate before
+reset installs either bank. Both use the existing cutoff setter. Engine
+prepare already applies the current parameter vector through `updateDerived`
+and resets before the first process call. The `--crossover-reprepare` DSP
+check covers both direct calls and the engine route for 96 to 32 kHz.
+The retained 17 kHz split becomes 14.4 kHz and an in-range split stays exact.
+
 Evidence [Verified]:
-- Source: src/dsp/lr4_production/MultibandWidth.cpp:99-118; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
+- Source: src/dsp/lr4_production/MultibandWidth.cpp:101-120; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),
@@ -351,8 +359,8 @@ remain open.
 
 The plugin and its Standalone format compile the approved crossover
 sources in `src/dsp/lr4_production/`. These files are byte-identical to
-the integrated H4 crossover sources on main at
-`48896891b82e3a32019b20d129943857991c391c`. The DSP and State suites,
+the production crossover sources on main at
+`b2acf840784178fb7165eb99d18020f45955a844`, including the independent PR #270 re-prepare fix. The DSP and State suites,
 fuzzer, benchmark and DSP dump also use those sources by default.
 `ANAMORPH_LR4_DIAGNOSTIC_TESTS=ON` independently selects the candidate
 for the DSP, State and fuzz targets. The benchmark and DSP dump can select
