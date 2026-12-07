@@ -25,6 +25,15 @@ path-qualified ranges and the gloss fixture checks its live source anchors. The 
 Algorithms entry distinguishes ordinary float Mix arithmetic from the
 HD-41 finite-difference overflow exception.
 
+## JUCE 9.0.6 retention - 2026-12-06 UTC
+
+ADR-0076 and the developer records record HD-10, the new automated
+comparison and the remaining qualified and native verification.
+The engineering review worklog preserves the supplied retention decision
+and distinguishes the base pin from any HD-12 patched Linux build. The comparison manifest
+retains the original bytes under CRLF checkout through the HD-40
+attributes rule.
+
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 
 The DSP algorithm reference and Test 19 distinguish a finite input whose square

@@ -1,0 +1,36 @@
+dsp-dump self-check passed: 32 scenarios, all repeatable and all distinct.
+
+# AnamorphDspDump -- 48000 Hz, 512-sample blocks, 120 noise + 120 silence blocks
+# scenario                 fnv1a-64            latency
+haas-os1-lr               2c17208e09a4ca0c        0
+haas-os1-ms               cda001071b9cf668        0
+haas-os2-lr               24f2ae2032b643a6        4
+haas-os2-ms               b2a011cbee6e53dc        4
+haas-os4-lr               3b6a8482274119fc        6
+haas-os4-ms               25695792c7723875        6
+haas-os8-lr               038282d005925688        6
+haas-os8-ms               0942d1aafb133fa3        6
+velvet-os1-lr             72458fc3bf20ce75        0
+velvet-os1-ms             ec39dfa2b470ca7e        0
+velvet-os2-lr             65940e16db11f7d6        4
+velvet-os2-ms             93ed74dd2ea34690        4
+velvet-os4-lr             ea2bb27fc99a8099        6
+velvet-os4-ms             878174fa5ee7c9c0        6
+velvet-os8-lr             b7f5f6e76cd069f4        6
+velvet-os8-ms             91204c4229b081aa        6
+chorus-os1-lr             8b00fb5f8ef6ad2c        0
+chorus-os1-ms             60d9e8dcf4822fce        0
+chorus-os2-lr             6c97e87774ddd051        4
+chorus-os2-ms             189a7fbc27f624a5        4
+chorus-os4-lr             6e62317a8204a1f6        6
+chorus-os4-ms             374d78c485ce5a41        6
+chorus-os8-lr             f1e1fbdcdc9fb8a6        6
+chorus-os8-ms             801459de14e3c839        6
+dimensional-os1-lr        489c56315712750d        0
+dimensional-os1-ms        ab3096f97797b7c8        0
+dimensional-os2-lr        cd7b8d584de1bbc0        4
+dimensional-os2-ms        f5a90fb87219ff41        4
+dimensional-os4-lr        7c562a3cfae3758a        6
+dimensional-os4-ms        b4ceebf00135af56        6
+dimensional-os8-lr        1109cb8c5bd38bc3        6
+dimensional-os8-ms        647737d462958033        6

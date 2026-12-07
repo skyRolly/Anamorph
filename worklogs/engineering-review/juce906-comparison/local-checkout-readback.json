@@ -1,0 +1,126 @@
+{
+  "observedAt": "2026-12-07T03:41:58Z",
+  "scope": "Retrospective checkout readback and retained executable replay. No dependency rebuild.",
+  "checkouts": {
+    "9.0.5": {
+      "path": "/workspace/Anamorph-sequential-remediation/juce-comparison",
+      "head": "d60b7a78030661574a615b586d9325ba7a7fa7dd",
+      "tree": "f701683c0a1a6735b65d4456c7700f22a522fc5c",
+      "gitCommands": [
+        [
+          "git",
+          "--no-optional-locks",
+          "-C",
+          "/workspace/Anamorph-sequential-remediation/juce-comparison",
+          "rev-parse",
+          "--show-toplevel",
+          "HEAD",
+          "HEAD^{tree}"
+        ],
+        [
+          "git",
+          "--no-optional-locks",
+          "-C",
+          "/workspace/Anamorph-sequential-remediation/juce-comparison",
+          "status",
+          "--porcelain=v1",
+          "--untracked-files=all"
+        ],
+        [
+          "git",
+          "--no-optional-locks",
+          "-C",
+          "/workspace/Anamorph-sequential-remediation/juce-comparison",
+          "reflog",
+          "--date=iso-strict",
+          "--format=%H %gd %gs",
+          "HEAD"
+        ]
+      ],
+      "statusOutput": "",
+      "headReflog": [
+        "d60b7a78030661574a615b586d9325ba7a7fa7dd HEAD@{2026-12-06T01:29:59Z} checkout: moving from master to old"
+      ],
+      "retainedBinary": "/workspace/Anamorph-sequential-remediation/build-juce905/AnamorphDspDump_artefacts/Release/AnamorphDspDump",
+      "retainedBinarySha256": "df854191f23a021ff2504f72d9e2a85bd81a32a442f63bca5f9c1033ab1d5c9d",
+      "retainedBinaryModifiedAt": "2026-12-06T01:33:49.865497Z",
+      "replay": [
+        {
+          "arguments": [
+            "/workspace/Anamorph-sequential-remediation/build-juce905/AnamorphDspDump_artefacts/Release/AnamorphDspDump"
+          ],
+          "matchedArchivedFile": "juce905-steady.txt",
+          "sha256": "7cfcd65852cd5716d272310cd6ae77c50e8be6636e03bb42923f4ff2e0519946"
+        },
+        {
+          "arguments": [
+            "/workspace/Anamorph-sequential-remediation/build-juce905/AnamorphDspDump_artefacts/Release/AnamorphDspDump",
+            "--transitions"
+          ],
+          "matchedArchivedFile": "juce905-transitions.txt",
+          "sha256": "9a445b7980224f261d7063234c8f9ea58f85601e9c2e2930c92dbd2a5b52592e"
+        }
+      ]
+    },
+    "9.0.6": {
+      "path": "/workspace/scratch/anamorph-chorus-candidates/juce",
+      "head": "654bdbc7a9db0dae90849b44abe91f339e9f0768",
+      "tree": "a8e4208cf3251f80be627198c58e9ea9e2656da2",
+      "gitCommands": [
+        [
+          "git",
+          "--no-optional-locks",
+          "-C",
+          "/workspace/scratch/anamorph-chorus-candidates/juce",
+          "rev-parse",
+          "--show-toplevel",
+          "HEAD",
+          "HEAD^{tree}"
+        ],
+        [
+          "git",
+          "--no-optional-locks",
+          "-C",
+          "/workspace/scratch/anamorph-chorus-candidates/juce",
+          "status",
+          "--porcelain=v1",
+          "--untracked-files=all"
+        ],
+        [
+          "git",
+          "--no-optional-locks",
+          "-C",
+          "/workspace/scratch/anamorph-chorus-candidates/juce",
+          "reflog",
+          "--date=iso-strict",
+          "--format=%H %gd %gs",
+          "HEAD"
+        ]
+      ],
+      "statusOutput": "",
+      "headReflog": [
+        "654bdbc7a9db0dae90849b44abe91f339e9f0768 HEAD@{2026-12-01T12:29:25Z} checkout: moving from master to FETCH_HEAD"
+      ],
+      "retainedBinary": "/workspace/scratch/anamorph-independent-audit-RjvbpN/build-audit/AnamorphDspDump_artefacts/Release/AnamorphDspDump",
+      "retainedBinarySha256": "c4778f6eb9cb1b4052afb05ebc5b6fba4fff818c532429765e275dc8f4c7085e",
+      "retainedBinaryModifiedAt": "2026-12-05T20:47:08.851963Z",
+      "replay": [
+        {
+          "arguments": [
+            "/workspace/scratch/anamorph-independent-audit-RjvbpN/build-audit/AnamorphDspDump_artefacts/Release/AnamorphDspDump"
+          ],
+          "matchedArchivedFile": "juce906-steady.txt",
+          "sha256": "7cfcd65852cd5716d272310cd6ae77c50e8be6636e03bb42923f4ff2e0519946"
+        },
+        {
+          "arguments": [
+            "/workspace/scratch/anamorph-independent-audit-RjvbpN/build-audit/AnamorphDspDump_artefacts/Release/AnamorphDspDump",
+            "--transitions"
+          ],
+          "matchedArchivedFile": "juce906-transitions.txt",
+          "sha256": "9a445b7980224f261d7063234c8f9ea58f85601e9c2e2930c92dbd2a5b52592e"
+        }
+      ]
+    }
+  }
+}
