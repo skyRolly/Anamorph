@@ -10,6 +10,8 @@ namespace anamorph
 void MultibandWidth::prepare (double sampleRate, int maxBlock)
 {
     sr = sampleRate;
+    if (targetF[2] > juce::jmax (1000.0f, 0.45f * static_cast<float> (sr)))
+        setCrossovers (targetF[0], targetF[1], targetF[2]);
     juce::ignoreUnused (maxBlock); // LR4Xover state is flat, not block-sized
     for (auto* b : { &bank[0], &bank[1] })
         for (auto* x : { &b->x[0], &b->x[1], &b->x[2], &b->dx[0], &b->dx[1], &b->dx[2],
