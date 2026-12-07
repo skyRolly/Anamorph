@@ -85,7 +85,7 @@ bool MultibandWidth::repairBankCutoffs (XoverBank& b, int count) noexcept
     for (int i = 0; i < count; ++i)
     {
         const auto needsCoefficients = [this, result, cutoff = b.f[i]] (const LR4Xover& filter) {
-            return ! filter.coefficientsAreFinite()
+            return ! filter.coefficientsAreCurrent (sr)
                 || (result == CrossoverRecovery::restored
                     && (! juce::exactlyEqual (filter.getCutoffFrequency(), cutoff)
                         || ! filter.hasCoefficientsFor (sr, cutoff)));

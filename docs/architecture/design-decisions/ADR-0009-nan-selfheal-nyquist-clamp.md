@@ -302,6 +302,12 @@ corroborate the configuration. The bank also retains an independently
 checked record of its last completed configuration. A corrupted record
 cannot move a healthy bank. A verified record can restore lost metadata
 or invalid coefficients at the bank's own cutoff.
+The block boundary also compares the actual coefficient bits with the set
+recorded when the filter last computed or adopted its cutoff. A finite
+coefficient-only fault therefore reaches the same recovery path even if
+all cutoff metadata still agrees. The exceptional branch corroborates the
+bank with actual coefficient math. Ordinary sample arithmetic and glide
+timing retain their existing operations.
 
 If every available representation loses its authority, the exceptional
 path retires an invalid fade endpoint at the block boundary and resumes

@@ -31,7 +31,7 @@ inline CrossoverRecovery recoverCrossoverCutoffs (float (&live)[3], const LR4Xov
            && same (live[matching], latched[matching])
            && std::bit_cast<std::uint32_t> (latched[matching]) == savedBits[matching]
            && same (live[matching], split[matching].getCutoffFrequency())
-           && split[matching].coefficientsAreFinite())
+           && split[matching].coefficientsAreCurrent (rate))
         ++matching;
     if (matching == count)
         return CrossoverRecovery::unchanged;

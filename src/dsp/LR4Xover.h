@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_dsp/juce_dsp.h>
+#include <array>
 #include <bit>
 #include <cmath>
 #include <cstdint>
@@ -38,6 +39,14 @@ public:
     bool coefficientsAreFinite() const noexcept
     {
         return allFinite (g, R2, h, cutoffFrequency) && std::isfinite (sampleRate);
+    }
+
+    // Bank owners check the coefficients last written together, before a block
+    // consumes them. Cutoff metadata alone cannot verify the coefficient set.
+    bool coefficientsAreCurrent (double rate) const noexcept
+    {
+        return coefficientsAreFinite() && juce::exactlyEqual (sampleRate, rate)
+            && coefficientRecord == coefficientBits();
     }
 
     // Compare the actual coefficient set independently of its cutoff metadata.
@@ -103,6 +112,7 @@ public:
         h  = other.h;
         cutoffFrequency = other.cutoffFrequency;
         sampleRate      = other.sampleRate;
+        coefficientRecord = other.coefficientRecord;
     }
 
     // Low/high split, one channel (0 or 1). Identical arithmetic to
@@ -255,6 +265,12 @@ private:
         low = high = 0.0f;
     }
 
+    std::array<std::uint32_t, 4> coefficientBits() const noexcept
+    {
+        return { std::bit_cast<std::uint32_t> (g), std::bit_cast<std::uint32_t> (R2),
+                 std::bit_cast<std::uint32_t> (h), std::bit_cast<std::uint32_t> (cutoffFrequency) };
+    }
+
     void update() noexcept
     {
         // Same mixed-precision expressions as the JUCE filter: tan argument and
@@ -262,6 +278,7 @@ private:
         g  = (float) std::tan (juce::MathConstants<double>::pi * cutoffFrequency / sampleRate);
         R2 = (float) std::sqrt (2.0);
         h  = (float) (1.0 / (1.0 + R2 * g + g * g));
+        coefficientRecord = coefficientBits();
     }
 
     float g = 0.0f, R2 = 0.0f, h = 0.0f;
@@ -269,6 +286,7 @@ private:
 
     double sampleRate      = 44100.0;
     float  cutoffFrequency = 2000.0f;
+    std::array<std::uint32_t, 4> coefficientRecord {};
 };
 
 } // namespace anamorph

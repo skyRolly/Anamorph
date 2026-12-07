@@ -167,7 +167,7 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
         if (result == CrossoverRecovery::lost) [[unlikely]]
             return false;
         for (int i = 0; i < crossovers; ++i)
-            if (! b.x[i].coefficientsAreFinite()
+            if (! b.x[i].coefficientsAreCurrent (sr)
                 || (result == CrossoverRecovery::restored
                     && (! juce::exactlyEqual (b.x[i].getCutoffFrequency(), b.f[i])
                         || ! b.x[i].hasCoefficientsFor (sr, b.f[i])))) [[unlikely]]

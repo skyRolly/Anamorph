@@ -21,6 +21,8 @@ struct LR4ExceptionalTestAccess
         filter.s4[lane] = state[3];
     }
 
+    static void damageFiniteCoefficients (LR4Xover& filter) { filter.g *= 1.5f; }
+
     static void invalidateCoefficients (LR4Xover& filter)
     {
         filter.g = std::numeric_limits<float>::quiet_NaN();
@@ -263,7 +265,7 @@ static void checkCorroboratedBanks()
 {
     const auto invalid = std::numeric_limits<float>::quiet_NaN();
     for (int bankCase : { 0, 1, 2 })
-        for (int damage : { 0, 1, 2, 3, 4 })
+        for (int damage : { 0, 1, 2, 3, 4, 5 })
         {
             auto subject = std::make_unique<BankOwner>();
             auto control = std::make_unique<BankOwner>();
@@ -300,6 +302,14 @@ static void checkCorroboratedBanks()
             if (damage == 1 || damage == 4) bad.f[0] = invalid;
             if (damage == 2 || damage == 4) Access::damageFilterMetadata (bad.x[0]);
             if (damage == 3 || damage == 4) Access::invalidateCoefficients (bad.x[0]);
+            if (damage == 5)
+            {
+                Access::damageFiniteCoefficients (bad.x[0]);
+                check (bad.x[0].coefficientsAreFinite() && juce::exactlyEqual (bad.f[0], good.f[0])
+                       && juce::exactlyEqual (bad.x[0].getCutoffFrequency(), good.x[0].getCutoffFrequency())
+                       && Access::coefficients (bad.x[0]) != Access::coefficients (good.x[0]),
+                       "N2-08 premise: a finite coefficient changes while every cutoff copy still agrees");
+            }
             processBank (*subject, 0);
             processBank (*control, 0);
             check (juce::exactlyEqual (bad.f[0], good.f[0]) && juce::exactlyEqual (bad.f[1], good.f[1])
