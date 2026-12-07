@@ -69,8 +69,9 @@ Save from an unclassified event.
 
 The opt-in metadata is scoped to the original `KeyPress` object during
 existing peer dispatch. The state distinguishes observed native keycodes
-before JUCE normalizes the two Return keys. Held, overlapping, synthetic,
-unknown and same-millisecond release/press cases cannot confirm. A later
+before JUCE normalizes the two Return keys. Held and overlapping presses,
+XSendEvent events marked `send_event`, unknown provenance and
+same-millisecond release/press cases cannot confirm. A later
 separate release and press reaches the normal focused text editor and
 Save transaction. Both keysyms may identify one physical key or several
 distinct physical aliases. Native event state establishes which other
@@ -129,8 +130,10 @@ against accidental or unauthorized changes to a retained copy.
 If both confirmation keysyms resolve to the same physical keycode, the
 ordered classifier uses one confirmation identity. A genuine release
 and a separate press may confirm through the original focused key event.
-Repeat, synthetic and indeterminate events retain the existing
-fail-closed behavior.
+Repeat, events marked `send_event` and indeterminate events retain the
+existing fail-closed behavior. The private XTest fixture generates
+server-dispatched transitions, so it exercises the fresh release-and-press
+route independently of the XSendEvent rejection control.
 
 ## Event-ordered mapping and isolated Git object format (HD-38 and HD-39)
 
@@ -150,8 +153,10 @@ the inherited object-format preference. Its verified upstream object
 database, prepared-source inventory and identity-specific cache are unchanged.
 
 The preparation step binds patch application to the archive Git directory
-and its staging work tree. It verifies the patch marker before hashing the
-complete inventory. Inventory enumeration treats the build path literally,
+and its staging work tree. It hashes and applies one build-owned patch copy
+and verifies the marker before hashing the complete inventory. Repository
+queries ignore inherited Git routing from a calling hook or worktree.
+Inventory enumeration treats the build path literally,
 including square brackets. A checkout identity probe that fails, times out
 or produces an incomplete result stops configuration. Verified alternative
 revisions and explicit source archives retain their unpatched comparison paths.

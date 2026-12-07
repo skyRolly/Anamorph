@@ -1,3 +1,5 @@
+include("${CMAKE_CURRENT_LIST_DIR}/IsolateJuceGit.cmake")
+
 # Hash paths and types as well as bytes. The receipt describes the inventory
 # and is validated separately, so it is excluded from its own digest.
 function(anamorph_juce_inventory source result)
@@ -50,20 +52,23 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
         return()
     endif()
     find_package(Git QUIET)
+    set(identity_failure "Anamorph: cannot verify JUCE source Git identity at ${upstream}.")
     if(NOT Git_FOUND)
-        message(FATAL_ERROR "Anamorph: Git is required to verify the JUCE checkout at ${upstream}.")
+        message(FATAL_ERROR "${identity_failure} Git is required to verify the JUCE checkout.")
     endif()
-    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${upstream}" rev-parse --show-toplevel HEAD
+    anamorph_juce_git_environment(isolated_git_env)
+    set(source_git ${isolated_git_env} GIT_NO_REPLACE_OBJECTS=1 "${GIT_EXECUTABLE}")
+    execute_process(COMMAND ${source_git} -C "${upstream}" rev-parse --show-toplevel HEAD
         OUTPUT_VARIABLE identity OUTPUT_STRIP_TRAILING_WHITESPACE
         RESULT_VARIABLE result_code ERROR_VARIABLE identity_error TIMEOUT 10)
     if(result_code MATCHES "timeout")
-        message(FATAL_ERROR "Anamorph: JUCE checkout identity query timed out at ${upstream}.")
+        message(FATAL_ERROR "${identity_failure} JUCE checkout identity query timed out.")
     elseif(NOT result_code STREQUAL "0")
-        message(FATAL_ERROR "Anamorph: JUCE checkout identity query failed at ${upstream}: ${result_code}\n${identity_error}")
+        message(FATAL_ERROR "${identity_failure} JUCE checkout identity query failed: ${result_code}\n${identity_error}")
     endif()
     string(FIND "${identity}" "\n" separator REVERSE)
     if(separator LESS 0)
-        message(FATAL_ERROR "Anamorph: incomplete JUCE checkout identity at ${upstream}.")
+        message(FATAL_ERROR "${identity_failure} incomplete JUCE checkout identity.")
     endif()
     math(EXPR head_start "${separator} + 1")
     string(SUBSTRING "${identity}" 0 "${separator}" git_root)
@@ -71,7 +76,7 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     string(LENGTH "${head}" head_length)
     if(NOT git_root STREQUAL upstream OR NOT head MATCHES "^[0-9a-f]+$"
             OR (NOT head_length EQUAL 40 AND NOT head_length EQUAL 64))
-        message(FATAL_ERROR "Anamorph: invalid JUCE checkout identity at ${upstream}.")
+        message(FATAL_ERROR "${identity_failure} invalid JUCE checkout identity.")
     endif()
     if(NOT head STREQUAL base)
         # FetchContent still applies the existing post-configuration
@@ -80,7 +85,7 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
         return()
     endif()
 
-    execute_process(COMMAND "${GIT_EXECUTABLE}" --no-optional-locks -C "${upstream}"
+    execute_process(COMMAND ${source_git} --no-optional-locks -C "${upstream}"
         status --porcelain=v1 --untracked-files=normal
         OUTPUT_VARIABLE changes OUTPUT_STRIP_TRAILING_WHITESPACE
         RESULT_VARIABLE status_code ERROR_QUIET TIMEOUT 10)
@@ -89,11 +94,7 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     endif()
 
     set(patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/juce-9.0.6-ordered-x11.patch")
-    set(expected 27434d3f6d8d0e3bc186d692dea1fabd2546ea9250b30699cb2ad63238639917)
-    file(SHA256 "${patch}" patch_hash)
-    if(NOT patch_hash STREQUAL expected)
-        message(FATAL_ERROR "Anamorph: ordered X11 patch checksum differs from ADR-0083")
-    endif()
+    set(patch_hash 27434d3f6d8d0e3bc186d692dea1fabd2546ea9250b30699cb2ad63238639917)
     # Keep the existing vendor-only sanitizer path classification.
     set(identity_dir "${CMAKE_BINARY_DIR}/juce-x11-${base}-${patch_hash}")
     set(effective "${identity_dir}/juce-src")
@@ -110,18 +111,24 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     set(verification "${identity_dir}/verify-${verification_id}")
     set(staging "${verification}/source")
     set(archive "${verification}/upstream.tar")
+    set(staged_patch "${verification}/ordered-x11.patch")
     file(MAKE_DIRECTORY "${staging}")
+    # Apply exactly the bytes checked here even if a checkout changes the
+    # project patch while this configuration is in progress.
+    file(COPY_FILE "${patch}" "${staged_patch}")
+    file(SHA256 "${staged_patch}" staged_patch_hash)
+    if(NOT staged_patch_hash STREQUAL patch_hash)
+        file(REMOVE_RECURSE "${verification}")
+        message(FATAL_ERROR "Anamorph: ordered X11 patch checksum differs from ADR-0083")
+    endif()
     # Git archive consults repository-local export attributes even when the
     # checkout is clean. Use only the verified object database in a repository
     # with its own empty attributes and configuration.
-    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${upstream}" rev-parse --git-path objects
+    execute_process(COMMAND ${source_git} -C "${upstream}" rev-parse --git-path objects
         OUTPUT_VARIABLE object_path OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
     file(REAL_PATH "${object_path}" object_path BASE_DIRECTORY "${upstream}")
     set(archive_repo "${verification}/archive.git")
-    set(archive_git "${CMAKE_COMMAND}" -E env --unset=GIT_DIR --unset=GIT_COMMON_DIR
-        --unset=GIT_WORK_TREE --unset=GIT_INDEX_FILE --unset=GIT_OBJECT_DIRECTORY
-        --unset=GIT_ALTERNATE_OBJECT_DIRECTORIES --unset=GIT_ATTR_SOURCE
-        --unset=GIT_CONFIG --unset=GIT_CONFIG_PARAMETERS --unset=GIT_CONFIG_COUNT --unset=GIT_DEFAULT_HASH
+    set(archive_git ${isolated_git_env} --unset=GIT_DEFAULT_HASH GIT_NO_REPLACE_OBJECTS=1
         GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ATTR_NOSYSTEM=1 "${GIT_EXECUTABLE}")
     execute_process(COMMAND ${archive_git} init --bare --quiet --object-format=sha1 --template= "${archive_repo}"
         COMMAND_ERROR_IS_FATAL ANY)
@@ -132,7 +139,7 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     file(ARCHIVE_EXTRACT INPUT "${archive}" DESTINATION "${staging}")
     set(staging_git ${archive_git} "--git-dir=${archive_repo}" "--work-tree=${staging}" -c core.bare=false)
     execute_process(COMMAND ${staging_git}
-        -c core.whitespace=cr-at-eol apply --unidiff-zero --whitespace=error "${patch}"
+        -c core.whitespace=cr-at-eol apply --unidiff-zero --whitespace=error "${staged_patch}"
         WORKING_DIRECTORY "${staging}" COMMAND_ERROR_IS_FATAL ANY)
     if(NOT EXISTS "${staging}/modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h")
         message(FATAL_ERROR "Anamorph: the ordered X11 patch did not produce its staging source.")

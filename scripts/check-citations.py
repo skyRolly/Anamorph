@@ -323,6 +323,8 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:499-500, 549-553, 594-598", "CMakeLists.txt:139-141, 324-326, 328-330"): "-Wl,-dead_strip",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:510-511, 560-564, 605-609", "CMakeLists.txt:139-141, 324-326, 328-330"): "-Wl,-dead_strip",
     # Keep both predecessor citations bound to the resolved JUCE dependency.
     (".github/workflows/build.yml", "CMakeLists.txt:89-101", "CMakeLists.txt:89-96"): "GIT_TAG",
     ("docs/procedures/CI_CD.md", "CMakeLists.txt:89-101", "CMakeLists.txt:89-96"): "GIT_TAG",

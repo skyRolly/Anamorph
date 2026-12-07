@@ -5,9 +5,11 @@
 ADR-0083 describes the checkout identity and complete prepared-source
 checks. The Repository Map cites the DSP target and plugin declaration.
 The native fixture observes key delivery before waiting for the exact file,
-metadata update and Save click. The supplemental remap replay waits for the
-Save callback. The preparation driver checks literal build paths and
-identity failures with Python optimization enabled and disabled.
+metadata update and Save click. Rejection controls wait for both posted
+Save commands to finish before proceeding. The supplemental remap replay
+waits for the Save callback. The preparation driver checks literal build
+paths, isolated Git identity and patch copying with Python optimization
+enabled and disabled.
 
 ## Multiband Enable interior arithmetic - 2026-12-06 UTC
 
@@ -3360,9 +3362,10 @@ subject, and the second is a stale COUNT rather than the placement claim.
 
 **The CI-target report was investigated and required no change.** It read the visible diff as adding
 only three `option()` declarations and asked whether `AnamorphFuzzState`, `AnamorphBench` and
-`AnamorphDspDump` resolve to anything. They do: `CMakeLists.txt:642-663`, `:560-577` and `:597-623`
-define them, the last including the target-scoped `-fsanitize=fuzzer` the workflow comment relies
-on. Verified by building rather than by reading — all three configure and compile from the same
+`AnamorphDspDump` resolve to anything. The current benchmark, DSP dump and fuzzer
+definitions are at `CMakeLists.txt:642-663`, `:685-705` and `:725-753` respectively.
+The fuzzer includes the target-scoped `-fsanitize=fuzzer` flag.
+Verified by building rather than by reading — all three configure and compile from the same
 option and compiler flags CI passes (JUCE supplied from the already-fetched checkout rather than
 re-cloned): the benchmark builds and smoke-runs, `AnamorphFuzzState` builds under
 clang-22 + ASan/UBSan/libFuzzer and completes 1,161 runs over the committed corpus at exit 0, and
@@ -3679,7 +3682,7 @@ way and deliberately left — `CODE_STYLE.md:10` and `TESTING_POLICY.md:9` cite 
 be exhaustive.
 
 **The continuation gap is left open deliberately.** Bringing these under the gate means the
-comma-list spelling (`CMakeLists.txt:510-511, 560-564, 605-609`), which the tool does accept — but
+comma-list spelling (`CMakeLists.txt:139-141, 324-326, 328-330`), which the tool does accept — but
 each continuation here carries its own annotation naming *which* line it is (`:162`
 (`-Wl,-dead_strip`, Apple), `:108` (`/OPT:REF`, MSVC)), and the comma-list form has nowhere to put
 them. Widening the recogniser to follow continuations is a change to the gate's scope rather than to

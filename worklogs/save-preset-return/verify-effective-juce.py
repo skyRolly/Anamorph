@@ -13,11 +13,19 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 PREPARE = ROOT / "cmake" / "PrepareJuceX11.cmake"
+ISOLATE_GIT = PREPARE.with_name("IsolateJuceGit.cmake")
 PATCH = PREPARE.parent / "patches" / "juce-9.0.6-ordered-x11.patch"
 PIN = "654bdbc7a9db0dae90849b44abe91f339e9f0768"
 RECEIPT = "anamorph-effective-juce.txt"
 MARKER = Path("modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h")
 INVENTORY = "60cef0112a59706f3115622fde54abd96aa29eb0559bdedcd7b5d3e604604b75"
+GIT_ROUTING = {
+    "GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE",
+    "GIT_PREFIX", "GIT_CEILING_DIRECTORIES", "GIT_NAMESPACE", "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_GRAFT_FILE", "GIT_SHALLOW_FILE",
+    "GIT_REPLACE_REF_BASE", "GIT_NO_REPLACE_OBJECTS", "GIT_ATTR_SOURCE", "GIT_CONFIG",
+    "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
+}
 
 
 def check(condition, message):
@@ -44,10 +52,16 @@ def main():
     upstream = args.upstream.resolve()
     git = shutil.which("git")
     check(git is not None, "The integrity fixture requires Git.")
+    cmake = shutil.which(args.cmake)
+    check(cmake is not None, f"Cannot find the CMake executable: {args.cmake}")
+    cmake = str(Path(cmake).resolve())
+    clean_env = {key: value for key, value in os.environ.items() if key not in GIT_ROUTING}
+    clean_env["TZ"] = "UTC"
     with tempfile.TemporaryDirectory(prefix="anamorph-juce-integrity-") as tmp:
         root = Path(tmp)
         project = root / "enclosing-project"
-        subprocess.run([git, "init", "--quiet", str(project)], check=True)
+        subprocess.run([git, "init", "--quiet", str(project)], check=True, env=clean_env)
+        check((project / ".git").is_dir(), "The enclosing Git fixture was not created.")
         build = project / "build"
         driver = root / "check.cmake"
         driver.write_text("""cmake_minimum_required(VERSION 3.22)
@@ -63,13 +77,14 @@ file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
             selected = directory / "selected.txt"
             selected.unlink(missing_ok=True)
             run = subprocess.run(
-                [args.cmake, f"-DPREPARATION={implementation}", f"-DUPSTREAM={source}",
+                [cmake, f"-DPREPARATION={implementation}", f"-DUPSTREAM={source}",
                  *definitions, "-P", str(driver)],
-                cwd=directory, env=env, capture_output=True, text=True, timeout=90,
+                cwd=directory, env=clean_env if env is None else env, capture_output=True, text=True, timeout=90,
             )
             output = run.stdout + run.stderr
             if fail is not None:
-                check(run.returncode != 0 and fail in output and not selected.exists(),
+                diagnostic = " ".join(output.split())
+                check(run.returncode != 0 and fail in diagnostic and not selected.exists(),
                       f"{description}: expected a fatal error containing {fail!r}\n{output}")
                 print(f"{description}: rejected", flush=True)
                 return None
@@ -89,7 +104,7 @@ file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
         check_effective(repeated, patch, INVENTORY)
 
         sha256_build = project / "sha256-default"
-        sha256_env = {**os.environ, "GIT_DEFAULT_HASH": "sha256"}
+        sha256_env = {**clean_env, "GIT_DEFAULT_HASH": "sha256"}
         sha256_paths = prepare("fresh pinned with SHA-256 Git default",
                                directory=sha256_build, env=sha256_env)
         check_effective(sha256_paths, patch, INVENTORY)
@@ -97,6 +112,7 @@ file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
                            directory=sha256_build, env=sha256_env)
         check(repeated == sha256_paths, "The SHA-256 Git default changed the effective paths.")
         check_effective(repeated, patch, INVENTORY)
+        shutil.rmtree(sha256_build)
 
         rejection = "effective JUCE source integrity mismatch"
         for label, basename in (("bracketed build path", "build[linux]"),
@@ -111,7 +127,7 @@ file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
             extra.mkdir()
             prepare(f"unexpected empty directory under {label}", directory=special_build, fail=rejection)
             check(extra.is_dir(), f"Integrity check changed the unexpected directory under {basename}.")
-            extra.rmdir()
+            shutil.rmtree(special_build)
 
         for name in (
             "modules/juce_gui_basics/keyboard/juce_KeyPress.h",
@@ -153,13 +169,14 @@ file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
         shim = root / "git-identity-probe"
         shim.write_text(f"""#!{sys.executable}
 import os
+from pathlib import Path
 import sys
 import time
 
 real = {git!r}
 arguments = sys.argv[1:]
-if arguments[-3:] == ["rev-parse", "--show-toplevel", "HEAD"]:
-    mode = os.environ["ANAMORPH_TEST_GIT_IDENTITY"]
+mode = os.environ.get("ANAMORPH_TEST_GIT_IDENTITY")
+if mode and arguments[-3:] == ["rev-parse", "--show-toplevel", "HEAD"]:
     if mode == "failure":
         sys.exit(73)
     if mode == "timeout":
@@ -168,6 +185,9 @@ if arguments[-3:] == ["rev-parse", "--show-toplevel", "HEAD"]:
     if mode == "invalid":
         print("invalid-object-id")
     sys.exit(0)
+if "apply" in arguments and "ANAMORPH_TEST_SWAP_PATCH" in os.environ:
+    Path(os.environ["ANAMORPH_TEST_SWAP_PATCH"]).write_bytes(
+        Path(os.environ["ANAMORPH_TEST_REPLACEMENT_PATCH"]).read_bytes())
 os.execv(real, [real, *arguments])
 """)
         shim.chmod(0o700)
@@ -177,7 +197,7 @@ os.execv(real, [real, *arguments])
             ("incomplete", "incomplete JUCE checkout identity"),
             ("invalid", "invalid JUCE checkout identity"),
         ):
-            env = {**os.environ, "ANAMORPH_TEST_GIT_IDENTITY": mode}
+            env = {**clean_env, "ANAMORPH_TEST_GIT_IDENTITY": mode}
             prepare(f"{mode} Git identity", directory=project / f"identity-{mode}",
                     env=env, definitions=(f"-DGIT_EXECUTABLE={shim}",), fail=expected)
         git_disabled = ("-DCMAKE_DISABLE_FIND_PACKAGE_Git=TRUE",)
@@ -189,13 +209,34 @@ os.execv(real, [real, *arguments])
         unpatched = prepare("explicit non-Git comparison without Git", source=archive, definitions=git_disabled)
         check(unpatched == [archive, build / "legacy"], "The archive comparison did not keep its input paths.")
 
+        subprocess.run([git, "-C", str(project), "-c", "user.email=integrity@example.invalid",
+                        "-c", "user.name=Integrity fixture", "commit", "--allow-empty", "-qm", "Caller fixture"],
+                       check=True, env=clean_env)
+        linked = root / "linked-caller"
+        subprocess.run([git, "-C", str(project), "worktree", "add", "--detach", "--quiet", str(linked), "HEAD"],
+                       check=True, env=clean_env)
+        caller_git_dir = subprocess.check_output([git, "-C", str(linked), "rev-parse", "--absolute-git-dir"],
+                                                env=clean_env, text=True).strip()
+        caller_env = {**clean_env, "GIT_DIR": caller_git_dir}
+        inherited = prepare("pinned source under an inherited worktree GIT_DIR", env=caller_env)
+        check(inherited == selected, "The caller's Git identity selected different JUCE paths.")
+        check_effective(inherited, patch, INVENTORY)
+        verify = subprocess.run(
+            [cmake, f"-Djuce_SOURCE_DIR={upstream}", f"-DANAMORPH_JUCE_TAG={PIN}",
+             "-P", str(PREPARE.with_name("VerifyJuceSource.cmake"))],
+            cwd=build, env=caller_env, capture_output=True, text=True, timeout=30,
+        )
+        check(verify.returncode == 0 and f"verified JUCE source HEAD {PIN}" in verify.stdout,
+              f"Inherited Git settings reached the FetchContent provenance gate:\n{verify.stdout}{verify.stderr}")
+        print("FetchContent provenance under an inherited worktree GIT_DIR: accepted", flush=True)
+
         clone = root / "comparison"
-        subprocess.run([git, "clone", "--shared", "--quiet", str(upstream), str(clone)], check=True)
+        subprocess.run([git, "clone", "--shared", "--quiet", str(upstream), str(clone)], check=True, env=clean_env)
         attributes = clone / ".git" / "info" / "attributes"
         attributes.parent.mkdir(parents=True, exist_ok=True)
         excluded = "modules/juce_core/juce_core.h"
         attributes.write_text(f"{excluded} export-ignore\n")
-        clean = subprocess.check_output([git, "-C", str(clone), "status", "--porcelain"])
+        clean = subprocess.check_output([git, "-C", str(clone), "status", "--porcelain"], env=clean_env)
         check(not clean, f"The pinned comparison checkout is not clean: {clean!r}")
         separate_build = project / "archive-attributes"
         alternate = prepare("fresh source with checkout-local export attributes",
@@ -206,6 +247,7 @@ os.execv(real, [real, *arguments])
                            source=clone, directory=separate_build)
         check(repeated == alternate, "Repeated preparation selected a different checkout.")
         check_effective(repeated, patch, INVENTORY)
+        shutil.rmtree(separate_build)
         attributes.unlink()
         subtree = clone / "CMakeLists.txt"
         with subtree.open("ab") as f:
@@ -213,8 +255,8 @@ os.execv(real, [real, *arguments])
         prepare("dirty pinned upstream", source=clone, fail="must be clean")
         subprocess.run([git, "-C", str(clone), "-c", "user.email=integrity@example.invalid",
                         "-c", "user.name=Integrity fixture", "commit", "-qam", "Use explicit comparison"],
-                       check=True)
-        rollback = prepare("clean alternative revision and unpatched binary path", source=clone)
+                       check=True, env=clean_env)
+        rollback = prepare("clean alternative revision and unpatched binary path", source=clone, env=caller_env)
         check(rollback == [clone, build / "legacy"], "The comparison revision did not keep its input paths.")
         check((effective / RECEIPT).read_bytes() == receipt, "Rollback modified the retained pinned receipt.")
 
@@ -228,12 +270,32 @@ os.execv(real, [real, *arguments])
         new_hash = sha256(new_patch).hexdigest()
         amended = alternative / PREPARE.name
         amended.write_text(PREPARE.read_text().replace(patch, new_hash))
+        shutil.copy2(ISOLATE_GIT, alternative)
         other = prepare("distinct patch identity", implementation=amended)
         check(other[0] != effective and other[1] != binary, "The alternate patch reused a retained path.")
         check((effective / RECEIPT).read_bytes() == receipt, "The alternate patch changed the original receipt.")
         other_inventory = (other[0] / RECEIPT).read_text().splitlines()[2]
         check(len(other_inventory) == 64 and other_inventory != INVENTORY, "The alternate patch inventory did not change.")
         check_effective(other, new_hash, other_inventory)
+
+        swapped = root / "patch-swap"
+        (swapped / "patches").mkdir(parents=True)
+        incoming_patch = swapped / "patches" / PATCH.name
+        incoming_patch.write_bytes(original_patch)
+        swapped_prepare = swapped / PREPARE.name
+        swapped_prepare.write_bytes(PREPARE.read_bytes())
+        shutil.copy2(ISOLATE_GIT, swapped)
+        swap_env = {**clean_env, "ANAMORPH_TEST_SWAP_PATCH": str(incoming_patch),
+                    "ANAMORPH_TEST_REPLACEMENT_PATCH": str(alternative / "patches" / PATCH.name)}
+        swap_build = project / "patch-swap"
+        swap_args = {"implementation": swapped_prepare, "directory": swap_build}
+        snapshotted = prepare("replace the project patch during Git apply", **swap_args,
+                              env=swap_env, definitions=(f"-DGIT_EXECUTABLE={shim}",))
+        check(incoming_patch.read_bytes() == new_patch, "The patch swap was not injected.")
+        check_effective(snapshotted, patch, INVENTORY)
+        prepare("changed project patch on next configuration", **swap_args,
+                fail="ordered X11 patch checksum differs from ADR-0083")
+        check_effective(snapshotted, patch, INVENTORY)
         print(f"upstream={PIN} patch={patch} inventory={INVENTORY}", flush=True)
 
 

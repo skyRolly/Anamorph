@@ -6,12 +6,26 @@
 #include <charconv>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <stdexcept>
 #include <sys/socket.h>
 #include <tuple>
 
 namespace editor_return_key_tests
 {
+// Call after key dispatch returns. A text editor Return command may post a
+// button command. Two queue boundaries let both commands run before a
+// rejection is accepted or a different input is allowed to save.
+static std::shared_ptr<bool> fencePostedSaveCommands()
+{
+    auto observed = std::make_shared<bool> (false);
+    if (! juce::MessageManager::callAsync ([observed] {
+        juce::ignoreUnused (juce::MessageManager::callAsync ([observed] { *observed = true; }));
+    }))
+        throw std::runtime_error ("Could not post Save dispatch fence");
+    return observed;
+}
+
 // Load the X11/XTest entry points only in this explicit test. The product and
 // the portable State suite do not acquire a new link or display dependency.
 struct X11
@@ -708,12 +722,29 @@ private:
             };
 
             heldDialog (XK_Return, "Overlapping Enter control");
-            step ([this] { x.key (XK_KP_Enter, 1); });
             step ([this] {
-                require (x.isDown (XK_Return) && x.isDown (XK_KP_Enter)
+                if (heldSaveField == nullptr)
+                    throw std::runtime_error ("The overlapping Enter fixture lost its Save field");
+                returnDelivery.deliveries = returnDelivery.releases = 0;
+                heldSaveField->addKeyListener (&returnDelivery);
+                x.key (XK_KP_Enter, 1);
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this] {
+                if (waitForQueuedSave (returnDelivery.deliveries == 0)) return;
+                require (returnDelivery.deliveries > 0 && x.isDown (XK_Return) && x.isDown (XK_KP_Enter)
                          && heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false),
                          "Return control: overlap reached the held dialog with both keys down");
+                heldSaveField->removeKeyListener (&returnDelivery);
+                overlapFence = fencePostedSaveCommands();
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this] {
+                if (waitForQueuedSave (! *overlapFence)) return;
+                if (! *overlapFence)
+                    throw std::runtime_error ("Overlapping Enter Save commands did not finish before the deadline");
                 expectIdle ("Return control: overlapping held keys do not submit the Save name");
+                overlapFence.reset();
                 x.key (XK_KP_Enter, 0);
                 x.key (XK_Return, 0);
             });
@@ -770,6 +801,15 @@ private:
     int queuedSaveClicks = 0;
     int queuedPresetFiles = 0;
     double queuedSaveDeadline = 0.0;
+    std::shared_ptr<bool> overlapFence;
+
+    bool waitForQueuedSave (bool pending)
+    {
+        if (! pending || juce::Time::getMillisecondCounterHiRes() >= queuedSaveDeadline)
+            return false;
+        --next;
+        return true;
+    }
 
     void addQueuedSaveSteps (unsigned long openingKey, unsigned long freshKey)
     {
@@ -817,8 +857,12 @@ private:
             x.sync (x.display, 0);
             require (x.isDown (freshKey) && returnDelivery.releases == 0 && returnDelivery.deliveries == 0,
                      "Return control: fresh press reached the server before editor dispatch");
+            queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
         });
         steps.emplace_back ([this, freshKey] {
+            if (waitForQueuedSave (returnDelivery.releases <= 1 && returnDelivery.deliveries <= 1
+                                   && (returnDelivery.releases == 0 || returnDelivery.deliveries == 0)))
+                return;
             x.key (freshKey, 0);
             if (heldSaveField != nullptr) heldSaveField->removeKeyListener (&returnDelivery);
             require (returnDelivery.releases == 1 && returnDelivery.deliveries == 1,
@@ -835,12 +879,8 @@ private:
             const bool complete = saved && fileDelta == 1 && metadataDelta == 1 && saveClicks == 1
                                && primary.proc->getPresets().currentName() == name
                                && heldSaveField != nullptr && ! heldSaveField->isShowing();
-            if (! complete && fileDelta <= 1 && metadataDelta <= 1 && saveClicks <= 1
-                && juce::Time::getMillisecondCounterHiRes() < queuedSaveDeadline)
-            {
-                --next;
+            if (waitForQueuedSave (! complete && fileDelta <= 1 && metadataDelta <= 1 && saveClicks <= 1))
                 return;
-            }
             std::printf ("queued_save opening=%s fresh=%s releases=%d presses=%d wrote=%d file_delta=%d metadata_delta=%d save_clicks=%d\n",
                          openingKey == XK_Return ? "Return" : "keypad Enter",
                          freshKey == XK_Return ? "Return" : "keypad Enter", returnDelivery.releases,

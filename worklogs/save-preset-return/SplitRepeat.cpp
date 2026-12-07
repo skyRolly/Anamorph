@@ -607,6 +607,15 @@ private:
                                "one fresh confirmation saves the preceding dispatched edits");
                         break;
                     }
+                    if (rejectionFence == nullptr)
+                    {
+                        if (! awaitDispatch (presses > 0 && (! staleRepeat || releases >= 2),
+                                             "rejected key reached the editor before the deadline"))
+                            return;
+                        rejectionFence = fencePostedSaveCommands();
+                    }
+                    if (! awaitDispatch (*rejectionFence, "posted Save commands drained before the deadline"))
+                        return;
                     if (staleRepeat)
                     {
                         const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph");
@@ -662,6 +671,8 @@ private:
                     }
                     else
                     {
+                        if (! awaitDispatch (saveInvocations > 0, "mouse Save invoked its action before the deadline"))
+                            return;
                         check (host.metadata == before + 1 && saveInvocations == 1
                                && anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile(),
                                "mouse Save succeeds exactly once after rejecting a synthetic press");
@@ -678,6 +689,7 @@ private:
     NativeWindow host;
     Display* observer = nullptr;
     juce::Component::SafePointer<juce::TextEditor> field;
+    std::shared_ptr<bool> rejectionFence;
     const unsigned long keysym;
     juce::String deliveredText;
     const bool abortHeld, syntheticPress, observeOrder, staleRepeat, remapRepeat, alternate, heldAlias, queuedRemap,
