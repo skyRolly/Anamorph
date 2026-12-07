@@ -80,11 +80,12 @@ control; it fails against the pre-correction engine on 20 of its 22 checks.
 - Cost: a second crossover bank running in lockstep.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:302-327` (diagnostic Dry reconstruction) and `src/dsp/MultibandWidth.cpp:387-393` (diagnostic lockstep cutoff updates). Production uses the approved implementation in `src/dsp/lr4_production/`.
-- `src/dsp/AnamorphEngine.cpp:1379-1476` (A(dry) production), `:726-759` (smoothstep Mix)
+- `src/dsp/lr4_production/MultibandWidth.cpp:250-275` (production Dry reconstruction) and `src/dsp/lr4_production/MultibandWidth.cpp:330-341` (lockstep glide).
+- `src/dsp/MultibandWidth.cpp:302-327` (diagnostic Dry reconstruction) and `src/dsp/MultibandWidth.cpp:387-393` (diagnostic lockstep updates). The diagnostic LR4 Dry handoff remains deferred under HD-37.
+- `src/dsp/AnamorphEngine.cpp:1894-1962` (production of A(dry)), `src/dsp/AnamorphEngine.cpp:2072-2133` (smoothstep Mix).
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:302-327; src/dsp/AnamorphEngine.cpp:1894-2013
+- Source: src/dsp/lr4_production/MultibandWidth.cpp:250-275; src/dsp/AnamorphEngine.cpp:1894-2014 (Multiband reconstruction)
 - Tests: testMultibandMonoCompat, testMultibandUnityMatch, testMultibandEnableDrySourceNoStep
 - History [Partially Verified]: CHANGELOG.md [0.7.5]-[0.7.0] (0.7.2)
 
@@ -93,8 +94,10 @@ Evidence [Verified]:
 The enable crossfade's clean-dry/A(dry) endpoint is selected directly at 0/1,
 including the last ramp sample and the settled suffix of that block. The interior
 float expression, dry-bank progression, alignment and Level-Match reference rule
-remain as decided above. This repairs rounding at an existing boundary; H4's cold
-state after full-wet idle remains a separate N2-01 owner decision. Evidence:
+remain as decided above. This repairs rounding at an existing boundary.
+[ADR-0074](ADR-0074-h4-dry-state-reentry.md) subsequently approved a warm H4
+Dry bank for N2-01. The candidate keeps that bank advancing during the full-Wet
+shortcut. The candidate's native verification is pending. Evidence:
 [Test 23 extension](../../../worklogs/MULTIBAND_ENDPOINTS_0.10.2.md).
 
 ## N2-06 Mix endpoint implementation note
@@ -103,9 +106,11 @@ At exact Mix=1 the existing Mix stage selects the finite Wet operand when both
 Wet and the selected delayed dry are finite. This avoids cancellation in
 `dry + 1 * (wet - dry)` without moving the stage or changing the dry-source
 smoothstep, delayed histories or Level-Match reference. All other coefficients
-retain that float expression. Non-finite operands still take the original
-expression so the existing final-output self-heal remains observable. H4's
-exact-Wet shortcut and its unresolved dry-state re-entry limitation are
-independent. The actual-engine endpoint selector and the existing Match-on and
-Match-off Multiband Enable oracle cover the changed output boundary; they do
-not independently verify the entire Level-Match algorithm.
+retain that float expression for ordinary finite arithmetic. The later
+[ADR-0074](ADR-0074-h4-dry-state-reentry.md) decision preserves the exact-Wet
+shortcut, addresses Dry re-entry, and defines the exceptional wider calculation
+for a finite difference overflow. Non-finite operands still take the original
+expression so the existing final-output self-heal can observe them. The actual
+engine endpoint selector and the existing Match-on and Match-off Multiband
+Enable oracle test the changed output boundary. Native H4 re-entry and
+Level Match verification are separate.

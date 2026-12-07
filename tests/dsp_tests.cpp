@@ -14846,7 +14846,11 @@ static void testBypassExactEndpoints()
 #include "lrv2_g50_tests.h"
 #include "enable_interior_tests.h"
 #include "dimensional_clock_tests.h"
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
 #include "lr4_exceptional_tests.h"
+#else
+#include "h4_warm_dry_tests.h"
+#endif
 #include "meter_rms_clip_tests.h"
 
 int main (int argc, char* argv[])
@@ -14865,6 +14869,18 @@ int main (int argc, char* argv[])
     // cannot use anyway.
     std::setvbuf (stdout, nullptr, _IONBF, 0);
 
+    if (argc > 1 && std::strcmp (argv[1], "--h4-warm-dry") == 0)
+    {
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+        std::fputs ("--h4-warm-dry requires the approved production crossover profile.\n", stderr);
+        return 2;
+#else
+        h4_warm_dry_tests::test();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+#endif
+    }
+
     if (argc > 1 && std::strcmp (argv[1], "--chorus-centre") == 0)
     {
         lrv2_g50_tests::test();
@@ -14881,9 +14897,14 @@ int main (int argc, char* argv[])
 
     if (argc > 1 && std::strcmp (argv[1], "--lr4-exceptional") == 0)
     {
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
         lr4_exceptional_tests::test();
         std::printf ("%d checks, %d failures\n", checks, failures);
         return failures == 0 ? 0 : 1;
+#else
+        std::fputs ("--lr4-exceptional requires ANAMORPH_LR4_DIAGNOSTIC_TESTS=ON.\n", stderr);
+        return 2;
+#endif
     }
 
     if (argc > 1 && std::strcmp (argv[1], "--multiband-endpoints") == 0)
@@ -14958,7 +14979,11 @@ int main (int argc, char* argv[])
     lrv2_g50_tests::test();
     enable_interior_tests::test();
     dimensional_clock_tests::test();
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
     lr4_exceptional_tests::test();
+#else
+    h4_warm_dry_tests::test();
+#endif
     testRmsOverflowPreservesClip();
     testMidSideRoundTrip();
     testNoBadSamples();

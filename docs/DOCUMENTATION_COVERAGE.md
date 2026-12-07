@@ -13,13 +13,27 @@ The review follow-up synchronizes the Dimensional algorithm description,
 records confidence in ADR-0082, and checks every render lane for nonfinite
 samples. Test-owned buffers leave the production audio path unchanged.
 
+## H4 reconstruction decision - 2026-12-06 UTC
+
+ADR-0074 and its index record HD-04's approved guarded warm bank,
+affected-lane clean fallback and separate verification requirements. The
+DSP graph, signal flow, Testing and Unreleased records describe the warm
+path and its regression scope. The Mix consumer now verifies exceptional
+finite interpolation and same-slot repair. The H4 owner repairs recursive
+faults before aligned history publication. The signal flow citations retain
+path-qualified ranges and the gloss fixture checks its live source anchors. The DSP
+Algorithms entry distinguishes ordinary float Mix arithmetic from the
+HD-41 finite-difference overflow exception.
+
 ## LR4 exceptional arithmetic - 2026-12-06 UTC
 
 ADR-0009 records HD-07 and keeps ordinary LR4 equivalence in scope.
 The DSP records and Testing identify the diagnostic operations and their
 regression coverage. BUILD and ADR-0009 describe the HD-37 source
 selection that keeps the LR4 candidate out of the standard plugin and
-Standalone. HD-43 verifies owner-rate restart and
+Standalone. The default verification targets cover the integrated H4
+production sources, with independent diagnostic sanitizer and fuzz
+variants in CI_CD and TESTING. HD-43 verifies owner-rate restart and
 retired-bank admission for Multiband Width and Solo Monitor. Direct
 re-prepare also preserves splits that are legal at the new rate.
 
@@ -3287,7 +3301,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3910` and `.github/workflows/build.yml:3995`, this round being
+`.github/workflows/build.yml:3919` and `.github/workflows/build.yml:4004`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -4414,7 +4428,7 @@ happened. Another sits two lines from a sibling reference in the *same* historic
 already been protected, so a `--fix` would have rewritten half a paired record and frozen the other
 half. The discriminator that survives: **is the number the subject of the sentence, or a pointer to a
 thing?** Exactly one `CMakeLists.txt` citation in this document is the latter — "*it is*
-`CMakeLists.txt:556-566`", present tense, where re-anchoring preserves truth — and it is deliberately
+`CMakeLists.txt:545-546, 556-565`", present tense, where re-anchoring preserves truth. It is deliberately
 left live so the gate still demonstrably checks real evidence here.
 
 Verified by mutation rather than by reading: a line inserted into `CMakeLists.txt` above all of them,
@@ -4439,7 +4453,7 @@ Review found two anchors the previous round missed, both below its insertion poi
 to the new gate for the same reason: they are spelled as **bare continuations**
 (`` `path/to/file:188-199` … `:292-301` ``), which the parser only recognises in the
 `path:a,b,c` form. `ADR-0001`'s "tests link the core" pointed at `juce::juce_opengl` inside the
-*plugin*'s link block. The DSP test link block is at `CMakeLists.txt:556-566`.
+*plugin*'s link block. The DSP test link block is at `CMakeLists.txt:545-546, 556-565`.
 `BUILD.md`'s compile-definition list cited
 `:277-284` while listing `ANAMORPH_BUILD_NUMBER` — a definition that range no longer contains, since
 scoping moved it to `:274-275`; widened to `:274-284`, deliberately as **one** anchor, because a

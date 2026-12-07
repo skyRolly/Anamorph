@@ -34,7 +34,7 @@ The branch-specific signal is recorded in
 | 2a | Drive + Chorus/Dimensional (in OS) | conditioned input | linear algorithm | Partial | Drive must precede the linear algorithm; OS wrap must enclose only nonlinear/mod. :868-883 |
 | 2b | Haas / Velvet (linear) | post-Drive | global Width | Partial | One algorithm active at a time; runs at base rate, outside OS. :885-887 |
 | 2c | Global Width (MS) | post-algorithm | Multiband | No | Width is MS side-gain on the full band before band-splitting. :889-903 |
-| 2d | Multiband Width | post-Width + dry (for A(dry)) | Mix | No | Produces wet + phase-matched A(dry); solo-agnostic. A(dry) is gated off while Mix sits at exactly 1 with Match off and no crossfade in flight (Wave 2 / H4); the delay rings advance, but recursive dry-bank re-entry has the confirmed N2-01 transient pending owner decision. :905-994 |
+| 2d | Multiband Width | post-Width + dry (for A(dry)) | Mix | No | Produces Wet and phase-matched A(dry) while Multiband runs. When Mix is settled at full Wet, Match is off and neither an Enable, Bypass nor Match transition disqualifies the shortcut, H4 selects exact Wet and measures latency-aligned clean Dry while both Dry histories advance. ADR-0074 bounds fallback to the affected Dry lane. |
 | 3 | Dry/Wet Mix | dry (delay+phase aligned) + wet | Mono Maker | No | Must follow the full effect engine; consumes A(dry). At exact Mix=1, finite operands select Wet without cancellation; non-finite operands retain the existing self-heal path. :994-1106 |
 | 4 | Mono Maker | mixed signal | Output stage | No | Must be POST-Mix so lows are mono at any Mix amount (0.8.0). :1108 |
 | 5 | Output stage (Gain/Match/Balance + duck) | post-Mono-Maker | Band Solo | No | Level Match measures here; gain/balance are final trims. :1110-1253 |
@@ -78,7 +78,7 @@ factor) but the stage's position in the chain is fixed.
 ## Shared crossover sub-bank
 
 `MonoMaker`, `MultibandWidth`, and `SoloMonitor` all use the local flat-state `LR4Xover`
-(src/dsp/LR4Xover.h, Wave 2 / H6 — bit-identical arithmetic to the
+(src/dsp/lr4_production/LR4Xover.h:81-103, 119-130, Wave 2 / H6, bit-identical split arithmetic to the
 `juce::dsp::LinkwitzRileyFilter` it replaced, LP/HP dual output). Cutoff-change smoothing
 differs by stage (0.8.10): `MonoMaker` keeps the per-sample multiplicative glide
 (`glideCoeff = exp2(8/sr)`, ~8 oct/s); `MultibandWidth` and `SoloMonitor` run a **slew-limited

@@ -8061,7 +8061,26 @@ The Dimensional partition fixture rejects NaN and infinity independently in
 each of the four rendered lanes and tests exact zero phase after reset and
 re-prepare. Its four fixed render arrays live in test-owned heap storage.
 
+## H4 Dry history and consuming arithmetic
+
+The delayed test supplies finite opposing clean and aligned samples in the
+actual ring, at the offset consumed by the 4x path. It exercises both
+polarities on settled partial Mix and on the first sample of the Mix ramp.
+The exceptional cases use a wider reference. Ordinary interior and
+endpoint rounding is checked separately. An isolated bad slot is replaced
+from its matching finite clean sample while adjacent and peer data remain
+valid. The recurrent Dry-bank witness is separate from the slot test.
+
 ## LR4 exceptional arithmetic (N2-08)
+
+Run the production DSP suite, State suite and fuzzer with their default
+source selection. The H4 repaired-block checks exercise the integrated
+approved crossover in that profile. Configure a separate build with
+`-DANAMORPH_LR4_DIAGNOSTIC_TESTS=ON` to run the diagnostic DSP and State
+suites, the optional fuzzer and the focused `--lr4-exceptional` command.
+The production suite rejects that diagnostic command, and the diagnostic
+suite rejects `--h4-warm-dry` because that command requires the integrated
+production recovery owner. The joined H4/LR4 evaluations remain pending.
 
 `lr4_exceptional_tests::test` replays the 48 kHz, 17,851.238 Hz
 finite-state trigger for split and allpass. It compares committed
@@ -8079,7 +8098,15 @@ the first rendered block, with both in-range and out-of-range high splits.
 
 ## H4 claim boundary (N2-01 / V2-01)
 
-Test 25 retains both original RMS assertions and its default noise/crossover configuration. It does not establish worst-frequency/sample-level phase reconstruction. The [optional low-frequency oracle and recovery/cost probes](../../worklogs/H4_DRY_RECONSTRUCTION_0.10.2.md) are nonshipping evidence; the oracle intentionally fails current H4. Integrate it into mandatory CI with an approved production correction, not before.
+Test 25 retains both original RMS assertions and its default noise/crossover
+configuration. The separate `h4_warm_dry_tests::test` compares repeated Mix
+re-entry against an independently maintained bank at 44.1, 48, 96 and
+192 kHz and Off, 2x, 4x and 8x, using two to four bands and fixed or varying
+blocks. Compare exact Wet and the clean measurement tap independently.
+The injected invalid-Dry controls verify lane recovery and retained Wet,
+opposite aligned, raw and conditioned histories. Run the focused gate with
+`AnamorphTests --h4-warm-dry`. The [historical probes](../../worklogs/H4_DRY_RECONSTRUCTION_0.10.2.md)
+retain their original baseline and scope.
 
 ## H4 extreme-input diagnostic follow-up (2026-11-14)
 

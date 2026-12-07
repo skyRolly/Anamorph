@@ -107,12 +107,12 @@ value-box text).
   documentation pass.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:121-153` (clamp+order); `src/dsp/SoloMonitor.cpp:67-90` and `src/dsp/MonoMaker.h:45-48` (setFrequency clamp)
+- `src/dsp/lr4_production/MultibandWidth.cpp:99-118` and `src/dsp/lr4_production/SoloMonitor.cpp:63-81` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic `src/dsp/MultibandWidth.cpp:121-153` includes the deferred bank-owner guards.
 - `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:121-153; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
+- Source: src/dsp/lr4_production/MultibandWidth.cpp:99-118; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),
@@ -346,13 +346,14 @@ remain open.
 
 The plugin and its Standalone format compile the approved crossover
 sources in `src/dsp/lr4_production/`. These files are byte-identical to
-the crossover sources on main at
-`e8169bab635f6043ffb63577870c6fdcceca2325`. Their consumers use the
-matching headers. The diagnostic implementation is linked by the test
-and fuzz targets. The benchmark and DSP dump use the approved sources
-by default and can select the candidate with
-`ANAMORPH_LR4_DIAGNOSTIC_TOOLS=ON`. Every profile selects its sources
-and headers at build time.
+the integrated H4 crossover sources on main at
+`48896891b82e3a32019b20d129943857991c391c`. The DSP and State suites,
+fuzzer, benchmark and DSP dump also use those sources by default.
+`ANAMORPH_LR4_DIAGNOSTIC_TESTS=ON` independently selects the candidate
+for the DSP, State and fuzz targets. The benchmark and DSP dump can select
+it with `ANAMORPH_LR4_DIAGNOSTIC_TOOLS=ON`. Every profile selects matching
+sources and headers at build time. Hosted sanitizer and fuzz matrices
+exercise both profiles. The H4 regression remains in production verification.
 
 The Dry handoff must identify the first lost sample before the aligned
 history write. A combined candidate must pass the repaired-block

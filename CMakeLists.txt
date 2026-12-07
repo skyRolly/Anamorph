@@ -555,7 +555,7 @@ if(ANAMORPH_BUILD_TESTS)
     )
     target_link_libraries(AnamorphTests
         PRIVATE
-            AnamorphLR4DiagnosticDSP
+            ${anamorph_dsp_tests}
             juce::juce_dsp
             juce::juce_audio_basics
             juce::juce_data_structures   # ValueTree for the state-restoration clamp test
@@ -602,7 +602,7 @@ if(ANAMORPH_BUILD_TESTS)
         JUCE_STANDALONE_APPLICATION=1)
     target_link_libraries(AnamorphStateTests
         PRIVATE
-            AnamorphLR4DiagnosticDSP
+            ${anamorph_dsp_tests}
             juce::juce_audio_utils
             juce::juce_dsp
             juce::juce_opengl
@@ -732,7 +732,7 @@ if(ANAMORPH_BUILD_FUZZ)
     target_link_options(AnamorphFuzzState PRIVATE -fsanitize=fuzzer)
     target_link_libraries(AnamorphFuzzState
         PRIVATE
-            AnamorphLR4DiagnosticDSP
+            ${anamorph_dsp_tests}
             juce::juce_audio_utils
             juce::juce_dsp
             juce::juce_opengl

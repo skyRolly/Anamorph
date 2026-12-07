@@ -1,5 +1,7 @@
 # H4 dry reconstruction — N2-01 owner decision and V2-01 verification
 
+This is the historical decision package. See [ADR-0074](../docs/architecture/design-decisions/ADR-0074-h4-dry-state-reentry.md) for the later owner decision and scope.
+
 **Decision status: Proposed; no H4 production correction is approved or implemented.**
 
 Starting main: `113b9189f0ff4d3b6348c553c559c22ee8ade782`, freshly fetched unchanged.

@@ -421,6 +421,14 @@ jobs that guard classes the build matrix cannot see:
 | **realtime** | `ubuntu-latest` | Clang `-fsanitize=realtime`: the DSP suite only (Standalone off); **no packaging, no artifacts** | — (the audio path under RealtimeSanitizer, plus the leaf-layer `-Wfunction-effects` check) |
 | **fuzz** | `ubuntu-latest` | Clang libFuzzer + ASan/UBSan: `AnamorphFuzzState` only (tests and Standalone off); **no packaging, no artifacts** | — (`setStateInformation` under libFuzzer) |
 
+The default DSP, State and fuzz test builds use the same approved crossover
+sources as the plugin, including the integrated H4 Dry recovery owner. The
+`sanitizers` and `fuzz` matrices run independent production and LR4 diagnostic
+variants. Both variants retain their existing detectors and test commands.
+Diagnostic artifacts and compiler caches have a separate `-lr4-diagnostic`
+suffix. The standard plugin, ordinary tests, RealtimeSanitizer and TSan
+retain the production selection.
+
 None of these jobs is in a `needs:` chain, in either direction. A prose defect, a
 portability lint hit or a sanitizer finding fails the run without skipping a binary that is
 otherwise fine, and a red build does not skip them.
