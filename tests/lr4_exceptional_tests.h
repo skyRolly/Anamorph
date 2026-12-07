@@ -677,6 +677,94 @@ static void checkRecoveryTargetAdmission()
         }
 }
 
+static void checkCompanionCutoffAuthority()
+{
+    for (bool incoming : { false, true })
+        for (int companion : { 0, 1, 2 })
+        {
+            auto subject = std::make_unique<anamorph::MultibandWidth>();
+            subject->prepare (48000., 512);
+            subject->setBandCount (3);
+            subject->setCrossovers (250.f, 1000.f, 4500.f);
+            subject->reset();
+            processBank (*subject, 128);
+            if (incoming)
+            {
+                subject->setCrossovers (1800.f, 2800.f, 6000.f);
+                processBank (*subject, 32);
+            }
+            auto reference = std::make_unique<anamorph::MultibandWidth> (*subject);
+            auto& bank = Access::selectedBank (*subject, incoming);
+            const auto& intact = Access::selectedBank (*reference, incoming);
+            auto& filter = companion == 0 ? bank.dx[1] : companion == 1 ? bank.ax[1] : bank.dax[1];
+            const auto left = state (filter, 0);
+            const auto right = state (filter, 1);
+            filter.restoreCoefficients (48000., 1.6f * bank.f[1]);
+            check (Access::fading (*subject) == incoming && filter.coefficientsAreCurrent (48000.)
+                       && ! filter.hasCoefficientsFor (48000., bank.f[1]),
+                   "N2-08 premise: only one consumed companion holds a coherent but wrong cutoff");
+            processBank (*subject, 0);
+            check (filter.hasCoefficientsFor (48000., bank.f[1]) && state (filter, 0) == left
+                       && state (filter, 1) == right && state (bank.x[1], 0) == state (intact.x[1], 0)
+                       && state (bank.x[1], 1) == state (intact.x[1], 1),
+                   "N2-08: repair a companion cutoff without resetting either lane or altering its Wet split");
+            check (processBank (*subject, 128) == processBank (*reference, 128),
+                   "N2-08: companion repair reproduces the healthy bank's exact fade or settled output");
+        }
+}
+
+template <typename BankOwner>
+static void checkRestartRetainsHealthySplit()
+{
+    for (bool bothLost : { false, true })
+    {
+        auto subject = std::make_unique<BankOwner>();
+        subject->prepare (48000., 512);
+        subject->setBandCount (3);
+        subject->setCrossovers (250.f, 1000.f, 4500.f);
+        subject->reset();
+        processBank (*subject, 128);
+        const float target = bothLost ? 2800.f : 1200.f;
+        subject->setCrossovers (bothLost ? 1800.f : 280.f, target, 4800.f);
+        processBank (*subject, 32);
+        auto& active = Access::selectedBank (*subject, false);
+        const auto& healthy = active.x[1];
+        const auto left = state (healthy, 0), right = state (healthy, 1);
+        const auto inactiveLeft = state (active.x[2], 0);
+        const auto oldCutoff = active.f[1];
+        check (Access::fading (*subject) == bothLost && ! juce::exactlyEqual (oldCutoff, target)
+                   && healthy.hasCoefficientsFor (48000., oldCutoff) && left != std::array<float, 4> {},
+               "N2-08 premise: a live split has a healthy trajectory at an older cutoff");
+        const auto makeBankUnavailable = [] (auto& bank) {
+            bank.f[0] = bank.latched[0] = std::numeric_limits<float>::quiet_NaN();
+            Access::damageFilterMetadata (bank.x[0]);
+            Access::invalidateCoefficients (bank.x[0]);
+        };
+        makeBankUnavailable (active);
+        if (bothLost)
+            makeBankUnavailable (Access::selectedBank (*subject, true));
+
+        auto expected = std::make_unique<BankOwner> (*subject);
+        auto& targetBank = Access::selectedBank (*subject, false);
+        processBank (*subject, 0);
+        check (! Access::fading (*subject) && targetBank.x[1].hasCoefficientsFor (48000., target)
+                   && state (targetBank.x[0], 0) == std::array<float, 4> {}
+                   && state (targetBank.x[0], 1) == std::array<float, 4> {},
+               "N2-08: loss restarts only the invalid split at the admitted finite configuration");
+        check (state (targetBank.x[1], 0) == left && state (targetBank.x[1], 1) == right
+                   && state (targetBank.x[2], 0) == inactiveLeft,
+               "N2-08: restart preserves healthy old integrators across a different destination cutoff");
+        processBank (*expected, 0);
+        auto& repairedReference = Access::selectedBank (*expected, false);
+        Access::setState (repairedReference.x[1], 0, left);
+        Access::setState (repairedReference.x[1], 1, right);
+        const auto audio = processBank (*subject, 128);
+        const auto expectedAudio = processBank (*expected, 128);
+        check (audio[0] == expectedAudio[0] && audio[1] == expectedAudio[1],
+               "N2-08: restarted Wet or Solo follows the preserved integrators from the first sample");
+    }
+}
+
 static void checkMatchingCutoffOrder()
 {
     Filter split[3];
@@ -1006,6 +1094,9 @@ static void test()
     checkBankRestart<anamorph::SoloMonitor>();
     checkRecoveryTargetAdmission<anamorph::MultibandWidth>();
     checkRecoveryTargetAdmission<anamorph::SoloMonitor>();
+    checkCompanionCutoffAuthority();
+    checkRestartRetainsHealthySplit<anamorph::MultibandWidth>();
+    checkRestartRetainsHealthySplit<anamorph::SoloMonitor>();
     checkMatchingCutoffOrder();
     checkBankRestartRate<anamorph::MultibandWidth>();
     checkBankRestartRate<anamorph::SoloMonitor>();

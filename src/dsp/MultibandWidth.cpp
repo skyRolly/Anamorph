@@ -91,9 +91,8 @@ bool MultibandWidth::repairBankCutoffs (XoverBank& b, int count) noexcept
     {
         const auto needsCoefficients = [this, result, cutoff = b.f[i]] (const LR4Xover& filter) {
             return ! filter.coefficientsAreCurrent (sr)
-                || (result == CrossoverRecovery::restored
-                    && (! juce::exactlyEqual (filter.getCutoffFrequency(), cutoff)
-                        || ! filter.hasCoefficientsFor (sr, cutoff)));
+                || ! juce::exactlyEqual (filter.getCutoffFrequency(), cutoff)
+                || (result == CrossoverRecovery::restored && ! filter.hasCoefficientsFor (sr, cutoff));
         };
         if (needsCoefficients (b.x[i])) [[unlikely]]
             b.x[i].restoreCoefficients (sr, b.f[i]);
@@ -193,10 +192,17 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
         auto& b = bank[active];
         for (int i = 0; i < crossovers; ++i)
         {
-            const auto cutoff = targets[static_cast<size_t> (i)];
-            for (auto* filter : { &b.x[i], &b.dx[i], &b.ax[i], &b.dax[i] })
-                if (! filter->hasCoefficientsFor (sr, cutoff))
-                    filter->reset();
+            const auto resetIfLost = [this, &b, i] (LR4Xover& filter) {
+                if (! canRetainCrossoverState (filter, b.f[i], b.latched[i], b.latchedBits[i], sr))
+                    filter.reset();
+            };
+            resetIfLost (b.x[i]);
+            resetIfLost (b.dx[i]);
+            if (i > 0)
+            {
+                resetIfLost (b.ax[i]);
+                resetIfLost (b.dax[i]);
+            }
         }
         setBankCutoffs (b, targets.data(), crossovers);
     }

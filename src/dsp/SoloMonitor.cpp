@@ -192,7 +192,7 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
         const auto targets = crossoverRestartTargets (targetF, sr);
         auto& b = bank[active];
         for (int i = 0; i < crossovers; ++i)
-            if (! b.x[i].hasCoefficientsFor (sr, targets[static_cast<size_t> (i)]))
+            if (! canRetainCrossoverState (b.x[i], b.f[i], b.latched[i], b.latchedBits[i], sr))
                 b.x[i].reset();
         setBankCutoffs (b, targets.data(), crossovers);
     }
