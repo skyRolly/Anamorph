@@ -8259,8 +8259,9 @@ when Mix rises to 50%. The pre-H4 candidate retained 1,280 invalid reference
 samples and lost a block. A separate injected Mono Maker state fault reaches
 the structural final-output guard with a finite Dry reference. This control
 checks that the guard clears the displayed Match result and its accumulated
-evidence, and that the next finite block resumes. The native host checks
-remain separate.
+evidence, and that the next finite block resumes. A downstream output fault
+with valid Measure inputs exercises retention of a confirmed result. The
+native host checks remain separate.
 
 The phase-alignment audit compares exact Mix-zero output after extreme
 finite inputs invalidate Wet arithmetic. The oversampler fixture injects

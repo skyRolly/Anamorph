@@ -833,11 +833,13 @@ static void joinedDryRecovery()
 struct MonoMakerOwner { using type = anamorph::MonoMaker Engine::*; friend type member (MonoMakerOwner); };
 struct MonoMakerSplit { using type = anamorph::LR4Xover anamorph::MonoMaker::*; friend type member (MonoMakerSplit); };
 struct MonoMakerIntegrators { using type = float (anamorph::LR4Xover::*)[2]; friend type member (MonoMakerIntegrators); };
+struct OutputGain { using type = Mix::type; friend type member (OutputGain); };
 template struct Access<MonoMakerOwner, &Engine::monoMaker>;
 template struct Access<MonoMakerSplit, &anamorph::MonoMaker::xover>;
 template struct Access<MonoMakerIntegrators, &anamorph::LR4Xover::s1>;
+template struct Access<OutputGain, &Engine::outGainSmooth>;
 
-static void finalOutputRecoveryClearsMatch()
+static void finalOutputRecoveryAndMatch()
 {
     std::puts ("N2-05: structural final-output recovery clears Measure evidence");
     constexpr int frames = 128;
@@ -882,6 +884,24 @@ static void finalOutputRecoveryClearsMatch()
             finite &= std::isfinite (audio.getSample (lane, i));
     check (finite && audio.getMagnitude (0, 0, frames) > 0.01f,
            "N2-05: ordinary input resumes after the structural reset");
+
+    // A fault after the Measure tap still reaches the final guard.
+    auto postMeasureFault = std::make_unique<Engine>();
+    params.monoMakerEnable = false;
+    postMeasureFault->primeParameters (params);
+    postMeasureFault->prepare (48000.0, frames);
+    auto& confirmed = postMeasureFault.get()->*member (Matcher {});
+    confirmed.setDisplayedGainDb (-6.f, true);
+    auto& aligned = postMeasureFault.get()->*member (AlignedHistory {});
+    const int untouchedSlot = aligned.getNumSamples() - 1;
+    aligned.setSample (0, untouchedSlot, 0.25f);
+    (postMeasureFault.get()->*member (OutputGain {})).setCurrentAndTargetValue (std::numeric_limits<float>::infinity());
+    audio.clear();
+    postMeasureFault->process (audio);
+    check (untouchedSlot >= frames && bits (aligned.getSample (0, untouchedSlot), 0.f),
+           "N2-05: an output-only fault reaches the structural reset after valid Measure inputs");
+    check (confirmed.isResultMeasured() && bits (confirmed.getMatchGainDb(), -6.f),
+           "N2-05: the structural guard retains the confirmed result when the Measure inputs remain valid");
 }
 
 }

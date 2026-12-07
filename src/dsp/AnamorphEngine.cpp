@@ -2215,8 +2215,9 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     const auto* measureDryL = loudnessRefScratch.getReadPointer (0);
     const auto* measureDryR = loudnessRefScratch.getReadPointer (1);
     const bool invalidDryReference = hasNonFiniteWet (measureDryL, n) || hasNonFiniteWet (measureDryR, n);
-    const bool measureValid = ! invalidWetInterval && ! invalidDryReference
-        && ! hasNonFiniteWet (L, n) && ! hasNonFiniteWet (R, n);
+    const bool invalidMeasureInput = invalidDryReference
+        || hasNonFiniteWet (L, n) || hasNonFiniteWet (R, n);
+    const bool measureValid = ! invalidWetInterval && ! invalidMeasureInput;
     if (measureValid)
         loudness.process (measureDryL, measureDryR, L, R, n);
     const float publishedMatch = loudness.getMatchGainDb();
@@ -2414,9 +2415,9 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         multiband.reset(); mbRunning = p.mbEnable; monoMaker.reset(); soloMonitor.reset();
         haas.reset(); velvet.reset(); chorus.reset();
         if (os2) os2->reset(); if (os4) os4->reset(); if (os8) os8->reset();
-        // Structural recovery resets the stages feeding Measure.
-        // Their stored measurement belongs to the prior signal history.
-        loudness.reset();
+        // A fault after the Measure tap can leave its result valid.
+        if (invalidMeasureInput || ! std::isfinite (publishedMatch))
+            loudness.reset();
         // The conditioned dry ring is independent of a wet/output failure.
         // Keep finite history, including the unaffected channel; a bad input may
         // also have reached this ring, so scrub every non-finite slot before any

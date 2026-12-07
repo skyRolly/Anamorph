@@ -277,7 +277,7 @@ ordinary (the toggle itself) — the applied gain `matchGainSmooth` takes one of
   starts from the value it publishes, converged or still converging on an earlier edit (*Note of
   2026-09-25, stale engage*, below): right after
   that block's `loudness.process` the smoother is landed, current and target, on the target the
-  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2225-2231`). This is an **alignment
+  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2226-2232`). This is an **alignment
   of an existing result, not a new measurement**: nothing in `LoudnessMatch` is reset, re-armed,
   written or read differently. Case A holds only when all of these do:
   1. nothing the measurement reads differs between the state heard before the switch and the state
@@ -1661,7 +1661,7 @@ See also `src/dsp/AnamorphEngine.h:131-139` for the prime entry and
   amendments of 2026-09-25 and the revision of 2026-09-26), `:82-95` (`restoreUnmeasured`)
 - `src/dsp/AnamorphEngine.cpp:2081-2082` (Measure reference scratch)
 - `src/dsp/AnamorphEngine.cpp:2130-2144, 2164-2179` (aligned Dry reference)
-- `src/dsp/AnamorphEngine.cpp:2214-2221, 2263-2281` (measurement validity and silence-edge landing)
+- `src/dsp/AnamorphEngine.cpp:2214-2222, 2264-2282` (measurement validity and silence-edge landing)
 - `src/dsp/AnamorphEngine.cpp:778-788, 791-810, 824-827` (A/B capture, restore and gain adoption)
 - `src/dsp/AnamorphEngine.cpp:738-744, 750-759, 1585-1586, 1623-1624` (request and restore sites)
 - `src/PluginProcessor.cpp:507` (`applyAutoGain`)

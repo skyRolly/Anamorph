@@ -86,7 +86,7 @@ value-box text).
   guard never saw it, and it does not reset `matchGainSmooth`. A burst (a NaN in every 97th sample
   for 1 s) therefore ramped the applied gain to silence with Level Match on — 164–165 of 187 blocks
   exact zeros against 0–2 with it off. A NaN reading now keeps the current target
-  (`src/dsp/AnamorphEngine.cpp:2225-2231`); every finite reading is unchanged. Test 65. The gain the
+  (`src/dsp/AnamorphEngine.cpp:2226-2232`); every finite reading is unchanged. Test 65. The gain the
   full `loudness.reset()` discards after the burst is the owner question below, not changed.
 
 **Recorded, not changed:**
@@ -104,11 +104,11 @@ value-box text).
   0 dB), so it is not applied here. The worklog states the options.
 ## Related code
 - `src/dsp/MultibandWidth.cpp:113-132` (clamp and ordering), `src/dsp/SoloMonitor.cpp:63-81`, `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
-- `src/dsp/AnamorphEngine.cpp:2378-2442` (NaN/Inf self-heal)
+- `src/dsp/AnamorphEngine.cpp:2379-2443` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:113-132, src/dsp/AnamorphEngine.cpp:2378-2442, src/dsp/LevelMeters.h
+- Source: src/dsp/MultibandWidth.cpp:113-132, src/dsp/AnamorphEngine.cpp:2379-2443, src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),

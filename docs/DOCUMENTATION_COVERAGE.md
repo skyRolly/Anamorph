@@ -3489,10 +3489,10 @@ the self-heal block and restating the leaf-layer `-Werror=function-effects` gate
 liveness evidence to name the mechanism the tree actually ran. At sign-off, the
 re-aim to `14422edb:src/dsp/AnamorphEngine.cpp:1269-1313` was declared in
 `DELIBERATE_REAIMS` and checked against `Defensive NaN / Inf self-heal`.
-The current live range is `src/dsp/AnamorphEngine.cpp:2378-2442`. Ordinary
-citation mapping tracks its line identity against the selected base; there is
-no current declaration for this audit citation, and semantic ownership still
-requires direct source review.
+The current live range is `src/dsp/AnamorphEngine.cpp:2379-2443`. Ordinary
+citation mapping tracks its line identity against the selected base.
+The explicit re-aim declarations cover the earlier self-heal ranges and
+check the destination for the `nonFinite` token.
 
 **A definition whose signature carried a comma inside template arguments was discarded whole.**
 `_is_declarator_tail` rejects a depth-zero comma because an argument list is made of one, and `<`/`>`
