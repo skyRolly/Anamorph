@@ -4,6 +4,15 @@
 
 ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
 
+## Dimensional clock decision - 2026-12-06 UTC
+
+ADR-0082 and the compatibility policy record HD-05. ADR-0080 and the developer indexes link the narrow exception.
+DSP Algorithms, Testing, CI and Unreleased record the clock, the retained
+historical oracle and the actual-candidate comparison.
+The review follow-up synchronizes the Dimensional algorithm description,
+records confidence in ADR-0082, and checks every render lane for nonfinite
+samples. Test-owned buffers leave the production audio path unchanged.
+
 ## H4 reconstruction decision - 2026-12-06 UTC
 
 ADR-0074 and its index record HD-04's approved guarded warm bank,
@@ -12,7 +21,9 @@ DSP graph, signal flow, Testing and Unreleased records describe the warm
 path and its regression scope. The Mix consumer now verifies exceptional
 finite interpolation and same-slot repair. The H4 owner repairs recursive
 faults before aligned history publication. The signal flow citations retain
-path-qualified ranges and the gloss fixture checks its live source anchors.
+path-qualified ranges and the gloss fixture checks its live source anchors. The DSP
+Algorithms entry distinguishes ordinary float Mix arithmetic from the
+HD-41 finite-difference overflow exception.
 
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 

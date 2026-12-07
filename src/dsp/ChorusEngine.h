@@ -73,7 +73,7 @@ private:
     int    bufMask = 0;
     int    writeL = 0, writeR = 0;
 
-    float  phase = 0.0f;        // 0..1 LFO phase
+    double phase = 0.0;         // 0..1 carried Dimensional phase
     float  currentWet = 0.0f;   // smoothed wet blend (click-free)
     float  currentDepth = 0.0f; // smoothed modulation depth (samples)
     bool   snapDepthPending = false; // snapToTargets() asked for a depth snap (ER-DSP-09)

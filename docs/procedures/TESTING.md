@@ -8047,6 +8047,20 @@ The extreme processor witness still logs zeros from the distinct
 downstream Mix dry-source expression. The shared-kernel test exercises
 the Wet and aligned Dry arithmetic without asserting a natural Wet trigger.
 
+## Dimensional timing (KI-039)
+
+`dimensional_clock_tests::test` checks the carried phase against an
+independent elapsed-time formula and compares the finite output across
+fixed and variable partitions. It covers all four modes and the full
+sample-rate and oversampling matrix, with eight periods at 1.536 MHz.
+Prepare and Reset clear the clock independently of the Amount smoother.
+The parked gate keeps the original comparison and tests the actual
+candidate against the immutable approved unoptimized source with the
+recorded ADR-0082 clock patch. All existing mutation controls remain.
+The Dimensional partition fixture rejects NaN and infinity independently in
+each of the four rendered lanes and tests exact zero phase after reset and
+re-prepare. Its four fixed render arrays live in test-owned heap storage.
+
 ## H4 Dry history and consuming arithmetic
 
 The delayed test supplies finite opposing clean and aligned samples in the
