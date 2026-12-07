@@ -7,8 +7,9 @@ namespace anamorph
 
 void SoloMonitor::prepare (double sampleRate, int maxBlock)
 {
+    const bool retainedRequestValid = eligibleCrossoverTargets (targetF, sr);
     sr = sampleRate;
-    if (targetF[2] > juce::jmax (1000.0f, 0.45f * static_cast<float> (sr)))
+    if (retainedRequestValid && targetF[2] > juce::jmax (1000.0f, 0.45f * static_cast<float> (sr)))
         setCrossovers (targetF[0], targetF[1], targetF[2]);
     juce::ignoreUnused (maxBlock); // LR4Xover state is flat, not block-sized
     for (auto* b : { &bank[0], &bank[1] })
@@ -42,9 +43,11 @@ void SoloMonitor::reset()
             b->x[i].reset();
     // Snap both banks to the target cutoffs and drop any fade in flight (reset
     // runs under the engine duck / at prepare, so the jump is inaudible).
-    setBankCutoffs (bank[0]);
-    setBankCutoffs (bank[1]);
-    for (int i = 0; i < 3; ++i) prevTargetF[i] = targetF[i];
+    const auto cutoffs = crossoverRestartTargets (targetF, sr);
+    setBankCutoffs (bank[0], cutoffs.data());
+    setBankCutoffs (bank[1], cutoffs.data());
+    if (eligibleCrossoverTargets (targetF, sr))
+        std::copy_n (targetF, 3, prevTargetF);
     active      = 0;
     fading      = false;
     fadePos     = 0;
@@ -54,14 +57,14 @@ void SoloMonitor::reset()
     running = true; // bank just cleaned: warm by definition (no stale state to flush)
 }
 
-void SoloMonitor::setBankCutoffs (XoverBank& b) noexcept
+void SoloMonitor::setBankCutoffs (XoverBank& b, const float* cutoffs, int count) noexcept
 {
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < count; ++i)
     {
-        b.f[i] = targetF[i];
-        b.x[i].restoreCoefficients (sr, targetF[i]);
+        b.f[i] = cutoffs[i];
+        b.x[i].restoreCoefficients (sr, cutoffs[i]);
     }
-    rememberCrossoverCutoffs (b.f, b.latched, b.latchedBits, 3);
+    rememberCrossoverCutoffs (b.f, b.latched, b.latchedBits, count);
 }
 
 void SoloMonitor::setCrossovers (float f1, float f2, float f3) noexcept
@@ -71,11 +74,15 @@ void SoloMonitor::setCrossovers (float f1, float f2, float f3) noexcept
     // that would otherwise blow up the Linkwitz-Riley coefficients.
     const float fMax = juce::jmax (1000.0f, 0.45f * (float) sr);
     const float fMin = 20.0f;
-    f1 = std::isfinite (f1) ? f1 : targetF[0];
-    f2 = std::isfinite (f2) ? f2 : targetF[1];
-    f3 = std::isfinite (f3) ? f3 : targetF[2];
     if (! (std::isfinite (f1) && std::isfinite (f2) && std::isfinite (f3))) [[unlikely]]
-        return;
+    {
+        const auto* previous = previousCrossoverRequest (targetF, prevTargetF, sr);
+        if (previous == nullptr || ! (std::isfinite (f1) || std::isfinite (f2) || std::isfinite (f3)))
+            return;
+        if (! std::isfinite (f1)) f1 = previous[0];
+        if (! std::isfinite (f2)) f2 = previous[1];
+        if (! std::isfinite (f3)) f3 = previous[2];
+    }
     f1 = juce::jlimit (fMin, fMax, f1);
     f2 = juce::jlimit (fMin, fMax, f2);
     f3 = juce::jlimit (fMin, fMax, f3);
@@ -155,7 +162,8 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
         for (auto* b : { &bank[0], &bank[1] })
             for (int i = 0; i < 3; ++i)
                 b->x[i].reset();
-        setBankCutoffs (bank[active]);
+        const auto cutoffs = crossoverRestartTargets (targetF, sr);
+        setBankCutoffs (bank[active], cutoffs.data());
         fading  = false;
         fadePos = 0;
         running = true;
@@ -178,15 +186,15 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
     };
     const bool activeValid = repairCutoffs (bank[active]);
     const bool incomingValid = fading && repairCutoffs (bank[1 - active]);
+    const bool requestEligible = eligibleCrossoverTargets (targetF, sr);
     if (crossoverNeedsRestart (activeValid, incomingValid, active, fading, fadePos, pendingJump)) [[unlikely]]
     {
         const auto targets = crossoverRestartTargets (targetF, sr);
-        std::copy (targets.begin(), targets.end(), targetF);
         auto& b = bank[active];
         for (int i = 0; i < crossovers; ++i)
-            if (! b.x[i].hasCoefficientsFor (sr, targetF[i]))
+            if (! b.x[i].hasCoefficientsFor (sr, targets[static_cast<size_t> (i)]))
                 b.x[i].reset();
-        setBankCutoffs (b);
+        setBankCutoffs (b, targets.data(), crossovers);
     }
 
     // DISCRETE-JUMP bank crossfade (0.8.10, mirrors MultibandWidth): only a
@@ -197,6 +205,7 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
     // ~4 oct/s rate cap. A step mid-fade only sets pendingJump: after the fade
     // lands the trigger re-runs against the then-current targets, and a NEW
     // fade starts only if they are still > 0.1 oct away.
+    if (requestEligible)
     {
         bool step = pendingJump;
         for (int i = 0; i < crossovers && ! step; ++i)
@@ -218,7 +227,7 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
                     auto& to = bank[1 - active];
                     for (int i = 0; i < 3; ++i)
                         to.x[i].copyStateFrom (bank[active].x[i]);
-                    setBankCutoffs (to);
+                    setBankCutoffs (to, targetF);
                     fading  = true;
                     fadePos = 0;
                 }
@@ -254,7 +263,7 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
         // target, clamped to the frequency-proportional cap
         // R(f) = 4 * max(1, f/kRateRefHz) oct/s (mirrors MultibandWidth;
         // rationale there); paused while a discrete-jump fade is in flight.
-        if (! fading)
+        if (! fading && requestEligible)
         {
             auto& bk = bank[active];
             for (int i = 0; i < crossovers; ++i)

@@ -28,6 +28,7 @@ inline CrossoverRecovery recoverCrossoverCutoffs (float (&live)[3], const LR4Xov
     const auto same = [] (float a, float b) { return juce::exactlyEqual (a, b); };
     int matching = 0;
     while (matching < count && inRange (live[matching])
+           && (matching == 0 || live[matching - 1] < live[matching])
            && same (live[matching], latched[matching])
            && std::bit_cast<std::uint32_t> (latched[matching]) == savedBits[matching]
            && same (live[matching], split[matching].getCutoffFrequency())
@@ -77,13 +78,29 @@ inline CrossoverRecovery recoverCrossoverCutoffs (float (&live)[3], const LR4Xov
     return CrossoverRecovery::restored;
 }
 
-inline std::array<float, 3> crossoverRestartTargets (const float (&target)[3], double rate) noexcept
+inline bool eligibleCrossoverTargets (const float* target, double rate) noexcept
 {
     const float ceiling = std::max (1000.0f, 0.45f * static_cast<float> (rate));
     for (int i = 0; i < 3; ++i)
         if (! (target[i] >= 20.0f && target[i] <= ceiling) || (i > 0 && target[i - 1] > target[i] / 1.1f))
-            return { 180.0f, 800.0f, std::min (3000.0f, ceiling) };
-    return { target[0], target[1], target[2] };
+            return false;
+    return true;
+}
+
+inline const float* previousCrossoverRequest (const float (&target)[3], const float (&previous)[3],
+                                              double rate) noexcept
+{
+    if (eligibleCrossoverTargets (target, rate))
+        return target;
+    return eligibleCrossoverTargets (previous, rate) ? previous : nullptr;
+}
+
+inline std::array<float, 3> crossoverRestartTargets (const float (&target)[3], double rate) noexcept
+{
+    if (eligibleCrossoverTargets (target, rate))
+        return { target[0], target[1], target[2] };
+    const float ceiling = std::max (1000.0f, 0.45f * static_cast<float> (rate));
+    return { 180.0f, 800.0f, std::min (3000.0f, ceiling) };
 }
 
 // Retire an irrecoverable endpoint before either bank consumes samples.

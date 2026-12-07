@@ -194,7 +194,7 @@ private:
     // the -41 dBc analysis floor with pitch unchanged).
     static constexpr float kRateRefHz = 300.0f;
 
-    void setBankCutoffs (XoverBank& b) noexcept;
+    void setBankCutoffs (XoverBank& b, const float* cutoffs, int count = 3) noexcept;
     bool repairBankCutoffs (XoverBank& bankToRepair, int count) noexcept;
     void copyBankState  (XoverBank& to, const XoverBank& from) noexcept;
 

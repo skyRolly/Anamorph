@@ -8,8 +8,9 @@ namespace anamorph
 
 void MultibandWidth::prepare (double sampleRate, int maxBlock)
 {
+    const bool retainedRequestValid = eligibleCrossoverTargets (targetF, sr);
     sr = sampleRate;
-    if (targetF[2] > juce::jmax (1000.0f, 0.45f * static_cast<float> (sr)))
+    if (retainedRequestValid && targetF[2] > juce::jmax (1000.0f, 0.45f * static_cast<float> (sr)))
         setCrossovers (targetF[0], targetF[1], targetF[2]);
     juce::ignoreUnused (maxBlock); // LR4Xover state is flat, not block-sized
     for (auto* b : { &bank[0], &bank[1] })
@@ -47,9 +48,11 @@ void MultibandWidth::reset()
     // only runs while the engine is ducked to silence (or in prepare / while the
     // enable blend is ~0), so the coefficient jump can never click and the bank
     // starts at its true crossovers when audio resumes.
-    setBankCutoffs (bank[0]);
-    setBankCutoffs (bank[1]);
-    for (int i = 0; i < 3; ++i) prevTargetF[i] = targetF[i];
+    const auto cutoffs = crossoverRestartTargets (targetF, sr);
+    setBankCutoffs (bank[0], cutoffs.data());
+    setBankCutoffs (bank[1], cutoffs.data());
+    if (eligibleCrossoverTargets (targetF, sr))
+        std::copy_n (targetF, 3, prevTargetF);
     active      = 0;
     fading      = false;
     fadePos     = 0;
@@ -58,17 +61,17 @@ void MultibandWidth::reset()
     for (int i = 0; i < 4; ++i) { currentW[i] = targetW[i]; }
 }
 
-void MultibandWidth::setBankCutoffs (XoverBank& b) noexcept
+void MultibandWidth::setBankCutoffs (XoverBank& b, const float* cutoffs, int count) noexcept
 {
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < count; ++i)
     {
-        b.f[i] = targetF[i];
+        b.f[i] = cutoffs[i];
         // One tan per split (Wave 3): x computes the coefficients, the twins
         // adopt them -- the four filters of a split always share one cutoff, so
         // the adopted g/h are bit-identical to what their own update() would
         // produce. ax[0]/dax[0] are skipped: the compensation loop runs
         // i = 1..crossovers-1, so split 0 has no allpass to keep in sync.
-        b.x[i].restoreCoefficients (sr, targetF[i]);
+        b.x[i].restoreCoefficients (sr, cutoffs[i]);
         b.dx[i].copyCoefficientsFrom (b.x[i]);    // dry twins stay phase-locked (KI #1)
         if (i > 0)
         {
@@ -76,7 +79,7 @@ void MultibandWidth::setBankCutoffs (XoverBank& b) noexcept
             b.dax[i].copyCoefficientsFrom (b.x[i]);
         }
     }
-    rememberCrossoverCutoffs (b.f, b.latched, b.latchedBits, 3);
+    rememberCrossoverCutoffs (b.f, b.latched, b.latchedBits, count);
 }
 
 bool MultibandWidth::repairBankCutoffs (XoverBank& b, int count) noexcept
@@ -133,11 +136,15 @@ void MultibandWidth::setCrossovers (float f1, float f2, float f3) noexcept
     // 1.1x separation can never lift a cutoff past it, whatever the automation does.
     const float fMax = juce::jmax (1000.0f, 0.45f * (float) sr); // safe below Nyquist
     const float fMin = 20.0f;
-    f1 = std::isfinite (f1) ? f1 : targetF[0];
-    f2 = std::isfinite (f2) ? f2 : targetF[1];
-    f3 = std::isfinite (f3) ? f3 : targetF[2];
     if (! (std::isfinite (f1) && std::isfinite (f2) && std::isfinite (f3))) [[unlikely]]
-        return;
+    {
+        const auto* previous = previousCrossoverRequest (targetF, prevTargetF, sr);
+        if (previous == nullptr || ! (std::isfinite (f1) || std::isfinite (f2) || std::isfinite (f3)))
+            return;
+        if (! std::isfinite (f1)) f1 = previous[0];
+        if (! std::isfinite (f2)) f2 = previous[1];
+        if (! std::isfinite (f3)) f3 = previous[2];
+    }
     f1 = juce::jlimit (fMin, fMax, f1);
     f2 = juce::jlimit (fMin, fMax, f2);
     f3 = juce::jlimit (fMin, fMax, f3);
@@ -179,19 +186,19 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
     // Repair each live bank before cutoff comparisons or integrator copying.
     const bool activeValid = repairBankCutoffs (bank[active], crossovers);
     const bool incomingValid = fading && repairBankCutoffs (bank[1 - active], crossovers);
+    const bool requestEligible = eligibleCrossoverTargets (targetF, sr);
     if (crossoverNeedsRestart (activeValid, incomingValid, active, fading, fadePos, pendingJump)) [[unlikely]]
     {
         const auto targets = crossoverRestartTargets (targetF, sr);
-        std::copy (targets.begin(), targets.end(), targetF);
         auto& b = bank[active];
         for (int i = 0; i < crossovers; ++i)
         {
-            const auto cutoff = targetF[i];
+            const auto cutoff = targets[static_cast<size_t> (i)];
             for (auto* filter : { &b.x[i], &b.dx[i], &b.ax[i], &b.dax[i] })
                 if (! filter->hasCoefficientsFor (sr, cutoff))
                     filter->reset();
         }
-        setBankCutoffs (b);
+        setBankCutoffs (b, targets.data(), crossovers);
     }
 
     // DISCRETE-JUMP bank crossfade (0.8.10): only a TARGET that stepped more
@@ -208,6 +215,7 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
     // block re-runs this trigger against the targets as they stand THEN, and a
     // NEW fade starts only if they are still > 0.1 oct away (worthIt skips a
     // target that came back meanwhile); smaller residues drain via the glide.
+    if (requestEligible)
     {
         bool step = pendingJump;
         for (int i = 0; i < crossovers && ! step; ++i)
@@ -228,7 +236,7 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
                 {
                     auto& to = bank[1 - active];
                     copyBankState (to, bank[active]);
-                    setBankCutoffs (to);
+                    setBankCutoffs (to, targetF);
                     fading  = true;
                     fadePos = 0;
                 }
@@ -339,7 +347,7 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
         // at every instant. Paused while a discrete-jump fade is in flight
         // (its banks hold fixed coefficients); residues keep gliding the
         // block after the fade lands.
-        if (! fading)
+        if (! fading && requestEligible)
         {
             auto& bk = bank[active];
             for (int i = 0; i < crossovers; ++i)

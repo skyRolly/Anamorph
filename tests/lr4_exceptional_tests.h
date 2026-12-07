@@ -58,6 +58,9 @@ struct LR4ExceptionalTestAccess
     }
 
     template <typename Monitor>
+    static auto& requestedCutoffs (Monitor& owner) { return owner.targetF; }
+
+    template <typename Monitor>
     static void loseCutoff (Monitor& owner, bool incoming, int split,
                             bool loseFilterMetadata, bool finiteWrongCutoff)
     {
@@ -540,6 +543,110 @@ static void checkBankRestart()
     }
 }
 
+template <typename BankOwner>
+static void checkRecoveryTargetAdmission()
+{
+    constexpr float invalid = std::numeric_limits<float>::quiet_NaN();
+    constexpr std::array malformed { std::array { 7000.f, 3400.f, 8000.f },
+                                    std::array { invalid, 3400.f, 8000.f },
+                                    std::array { 2000.f, 3400.f, 40000.f } };
+    const auto startFade = [] {
+        auto owner = std::make_unique<BankOwner>();
+        owner->prepare (48000., 512);
+        owner->setBandCount (3);
+        owner->setCrossovers (250.f, 1000.f, 4000.f);
+        owner->reset();
+        processBank (*owner, 64);
+        owner->setCrossovers (4000.f, 6400.f, 10000.f);
+        processBank (*owner, 32);
+        return owner;
+    };
+    const auto lose = [] (auto& bank) {
+        bank.f[0] = bank.latched[0] = invalid;
+        Access::damageFilterMetadata (bank.x[0]);
+        Access::invalidateCoefficients (bank.x[0]);
+    };
+    for (const auto& request : malformed)
+        for (int survivor : { -1, 0, 1 })
+        {
+            auto owner = startFade();
+            check (Access::fading (*owner), "N2-08 premise: both crossover endpoints are processing");
+            auto& healthy = Access::selectedBank (*owner, survivor == 1);
+            const auto integrators = state (healthy.x[1], 1);
+            const auto cutoff = healthy.f[0];
+            const auto inactive = healthy.f[2];
+            const auto inactiveState = state (healthy.x[2], 0);
+            const auto inactiveCoefficients = Access::coefficients (healthy.x[2]);
+            for (int bank = 0; bank < 2; ++bank)
+                if (bank != survivor)
+                    lose (Access::selectedBank (*owner, bank == 1));
+
+            auto& requested = Access::requestedCutoffs (*owner);
+            std::copy (request.begin(), request.end(), requested);
+            processBank (*owner, 0);
+            auto& active = Access::selectedBank (*owner, false);
+            check (! Access::fading (*owner)
+                        && (survivor < 0 ? juce::exactlyEqual (active.f[0], 180.f)
+                             : &healthy == &active && juce::exactlyEqual (active.f[0], cutoff)
+                                 && state (active.x[1], 1) == integrators),
+                   "N2-08: malformed destinations leave a surviving bank intact or use a temporary restart");
+            check (juce::exactlyEqual (active.f[2], inactive) && state (active.x[2], 0) == inactiveState
+                       && Access::coefficients (active.x[2]) == inactiveCoefficients,
+                   "N2-08: rejecting a destination preserves the inactive split");
+
+            const auto frozen = active.f[0];
+            auto reference = std::make_unique<BankOwner> (*owner);
+            reference->setCrossovers (active.f[0], active.f[1], 10000.f);
+            const auto rendered = processBank (*owner, 128);
+            check (rendered == processBank (*reference, 128),
+                   "N2-08: the fallback or survivor renders its own frozen configuration exactly");
+            check (! Access::fading (*owner) && juce::exactlyEqual (active.f[0], frozen)
+                       && std::equal (request.begin(), request.end(), requested, [] (float a, float b) {
+                           return std::bit_cast<std::uint32_t> (a) == std::bit_cast<std::uint32_t> (b);
+                       }) && std::all_of (rendered[0].begin(), rendered[0].end(), [] (float x) {
+                           return std::isfinite (x);
+                       }),
+                   "N2-08: recovery neither glides to a malformed request nor replaces that request");
+
+            owner->setCrossovers (invalid, 7000.f, invalid);
+            check (juce::exactlyEqual (requested[0], 4000.f)
+                       && juce::exactlyEqual (requested[1], 7000.f)
+                       && juce::exactlyEqual (requested[2], 10000.f),
+                   "N2-08: a partial request retains the last eligible caller cutoffs");
+            for (int block = 0; block < 96; ++block)
+                processBank (*owner, 512);
+            check (! Access::fading (*owner) && juce::exactlyEqual (owner->getLiveCutoff (0), 4000.f)
+                       && juce::exactlyEqual (owner->getLiveCutoff (1), 7000.f),
+                   "N2-08: the eligible partial request reaches the reconstructed destination");
+            owner->setCrossovers (700.f, 1400.f, 4900.f);
+            processBank (*owner, 512);
+            processBank (*owner, 128);
+            check (! Access::fading (*owner) && juce::exactlyEqual (owner->getLiveCutoff (0), 700.f)
+                       && juce::exactlyEqual (owner->getLiveCutoff (1), 1400.f),
+                   "N2-08: a later eligible complete request resumes the existing fade");
+        }
+}
+
+static void checkMatchingCutoffOrder()
+{
+    Filter split[3];
+    float live[3] { 4000.f, 3200.f, 8000.f };
+    float latched[3] {};
+    std::uint32_t saved[3] {};
+    const auto recover = [&] (int count) {
+        for (int i = 0; i < count; ++i)
+            split[i].restoreCoefficients (48000., live[i]);
+        anamorph::rememberCrossoverCutoffs (live, latched, saved, count);
+        return anamorph::recoverCrossoverCutoffs (live, split, latched, saved, count, 48000.);
+    };
+    check (recover (2) == anamorph::CrossoverRecovery::lost,
+           "N2-08: equal in-range records and coefficients do not admit a misordered bank");
+    live[0] = 1000.f;
+    live[1] = 1099.f;
+    check (recover (2) == anamorph::CrossoverRecovery::unchanged,
+           "N2-08: ordered live glide does not need the target vector's full separation");
+}
+
 static void checkFaultAggregation (bool split)
 {
     const auto run = [split] (Filter& filter, int lane, float input, Filter::Fault* fault) {
@@ -845,6 +952,9 @@ static void test()
     checkMonoCoefficients();
     checkBankRestart<anamorph::MultibandWidth>();
     checkBankRestart<anamorph::SoloMonitor>();
+    checkRecoveryTargetAdmission<anamorph::MultibandWidth>();
+    checkRecoveryTargetAdmission<anamorph::SoloMonitor>();
+    checkMatchingCutoffOrder();
     checkBankRestartRate<anamorph::MultibandWidth>();
     checkBankRestartRate<anamorph::SoloMonitor>();
     checkDirectReprepare<anamorph::MultibandWidth>();

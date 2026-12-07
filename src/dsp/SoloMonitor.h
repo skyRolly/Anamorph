@@ -101,7 +101,7 @@ private:
     static constexpr float kFadeThresholdOct = 1.5f;  // matches MultibandWidth
     static constexpr float kRateRefHz        = 300.0f; // rate-cap anchor, matches MultibandWidth
 
-    void setBankCutoffs (XoverBank& b) noexcept;
+    void setBankCutoffs (XoverBank& b, const float* cutoffs, int count = 3) noexcept;
 
     double sr = 44100.0;
     float  glideStep = 1.0f; // per-sample multiplicative BASE cap, 2^(4/sr) (~4 oct/s at f <= kRateRefHz)
