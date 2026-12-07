@@ -13,7 +13,7 @@ the generated commands.
 | Local checkout | HEAD at readback | Git tree |
 |---|---|---|
 | 9.0.5 comparison | `d60b7a78030661574a615b586d9325ba7a7fa7dd` | `f701683c0a1a6735b65d4456c7700f22a522fc5c` |
-| 9.0.6 audit | `654bdbc7a9db0dae90849b44abe91f339e9f0768` | `a8e4208cf3251f80be627198c58e9e2656da2` |
+| 9.0.6 audit | `654bdbc7a9db0dae90849b44abe91f339e9f0768` | `a8e4208cf3251f80be627198c58e9ea9e2656da2` |
 
 Both retained checkouts had clean Git status. Their recorded checkout
 entries precede the retained binaries. The readback records the actual
