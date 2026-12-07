@@ -9,7 +9,7 @@ inside the existing Chorus oversampling region under ADR-0080. This does not
 move the surrounding nodes or alter oversampling ownership or latency.
 
 Evidence [Verified] for the entire chain:
-- Source: src/dsp/AnamorphEngine.cpp:1397-2415 (`process`)
+- Source: src/dsp/AnamorphEngine.cpp:1397-2416 (`process`)
 - Source: src/dsp/AnamorphEngine.h:23-42 (chain header comment)
 - Tests: tests/dsp_tests.cpp :: testMonoMakerPostMix, testSoloMonitor, testMultibandMonoCompat,
   testLevelMatchAndSolo, testNoClicksAcrossTransitions

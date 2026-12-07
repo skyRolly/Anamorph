@@ -341,9 +341,9 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1909-2013",
      "src/dsp/AnamorphEngine.cpp:1993-2009"): "mbEnableBlend",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1397-1405",
-     "src/dsp/AnamorphEngine.cpp:1397-2415"): "AnamorphEngine::process",
-    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1397-2416",
-     "src/dsp/AnamorphEngine.cpp:1397-2415"): "AnamorphEngine::process",
+     "src/dsp/AnamorphEngine.cpp:1397-2416"): "AnamorphEngine::process",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1397-2415",
+     "src/dsp/AnamorphEngine.cpp:1397-2416"): "AnamorphEngine::process",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1957-1960",
      "src/dsp/AnamorphEngine.cpp:1946-1962"): "multiband.processBlock",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2015-2133",
@@ -358,8 +358,6 @@ DELIBERATE_REAIMS = {
      "src/dsp/AnamorphEngine.cpp:1993-2009"): "mbEnableBlend",
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/AnamorphEngine.cpp:2070-2133",
      "src/dsp/AnamorphEngine.cpp:2072-2133"): "kAlignMix",
-    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1695-2290",
-     "src/dsp/AnamorphEngine.cpp:1695-2289"): "applyInputConditioning",
     # Follow the level meter's publication path after the RMS recovery edit.
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:150-241", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:157-270", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
@@ -372,7 +370,14 @@ DELIBERATE_REAIMS = {
     # formerly broad spans. The re-aimed ranges identify input conditioning and
     # the actual signal-chain body; the policy itself remains unchanged.
     ("docs/SOURCE_OF_TRUTH.md", "src/dsp/AnamorphEngine.cpp:1157-1888", "src/dsp/AnamorphEngine.cpp:1695-1701"): "applyInputConditioning",
-    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1268-1885", "src/dsp/AnamorphEngine.cpp:1695-2289"): "applyInputConditioning",
+    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1268-1885", "src/dsp/AnamorphEngine.cpp:1695-2277"): "applyInputConditioning",
+    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1695-2290", "src/dsp/AnamorphEngine.cpp:1695-2277"): "applyInputConditioning",
+    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1696-2291, 2292, 2406-2415", "src/dsp/AnamorphEngine.cpp:1695-2277"): "applyInputConditioning",
+    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1696-2291", "src/dsp/AnamorphEngine.cpp:1695-2277"): "applyInputConditioning",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2020-2133", "src/dsp/AnamorphEngine.cpp:2015-2135"): "blendDryWetSample",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2020-2133", "src/dsp/AnamorphEngine.cpp:2047-2133"): "dryDelayWrite",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1894-2013, 2020-2133", "src/dsp/AnamorphEngine.cpp:1894-2014, 2015-2135"): "dryAlignScratch",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2038, 2073-2132", "src/dsp/AnamorphEngine.cpp:2038, 2061-2133"): "kAlignMix",
     # JUCE 9.0.6 citation-only edits change comments within the cited processor
     # span. Re-aim the API evidence to the class declaration through A/B API.
     ("docs/architecture/API_REFERENCE.md", "src/PluginProcessor.h:25-592", "src/PluginProcessor.h:23-605"): "class AnamorphAudioProcessor",

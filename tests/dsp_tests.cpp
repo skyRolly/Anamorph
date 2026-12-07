@@ -14844,6 +14844,7 @@ static void testBypassExactEndpoints()
 #include "n2_drive_endpoint_tests.h"
 
 #include "lrv2_g50_tests.h"
+#include "enable_interior_tests.h"
 #include "h4_warm_dry_tests.h"
 #include "meter_rms_clip_tests.h"
 
@@ -14954,6 +14955,7 @@ int main (int argc, char* argv[])
                      "still are). Set only by the valgrind step; unset it for a full gate.\n");
 
     lrv2_g50_tests::test();
+    enable_interior_tests::test();
     h4_warm_dry_tests::test();
     testRmsOverflowPreservesClip();
     testMidSideRoundTrip();

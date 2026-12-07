@@ -199,3 +199,14 @@ The standalone H4 recovery oracle in `tests/h4_warm_dry_tests.h` remains the
 reference for any later LR4 handoff. HD-25 defers that integration. The exact
 full-Wet shortcut, its clean-Dry Measure reference, healthy histories, latency
 and the 20 ms Mix ramp retain their existing contract.
+
+HD-30 verifies the separate finite-output state failure. The original
+[isolated LR4 witness](../../../worklogs/h4-review-followup-0102/lr4_hidden_state.cpp)
+reached an invalid `s2` with a finite first reconstruction. The production
+regression places the same finite stimulus in the final frame of a block on
+each lane at zero and nonzero latency. It checks the last aligned ring sample
+before comparing the next blocks against the independent repaired-state
+reference. Direct boundary injections also cover all four split integrators
+and the two consumed allpass integrators in both active and incoming banks.
+The retired-bank test continues to distinguish a surviving trajectory from
+the 12 ms return after a reset.

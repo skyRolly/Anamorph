@@ -41,6 +41,11 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **Multiband Enable can blend finite opposing samples whose difference
+  overflows float.** The exact Enable endpoints and ordinary interior
+  output are preserved. Evidence: commit `b8e1525d0d5a47ef86bf828e4efe4389e1875b46`; ADR-0009 HD-08 and the N2-09 DSP
+  regression. [Verified]
+
 - **Multiband retains phase-aligned Dry history at full Mix.** Lowering Mix
   after sustained Wet processing no longer starts from stale crossover state.
   Evidence: commit `2c08012d024b2affa38e109919de3164c3cf7055`; ADR-0074 and the H4 warm-state DSP regression. [Verified]

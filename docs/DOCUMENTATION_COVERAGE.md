@@ -1,5 +1,9 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Multiband Enable interior arithmetic - 2026-12-06 UTC
+
+ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
+
 ## H4 reconstruction decision - 2026-12-06 UTC
 
 ADR-0074 and its index record HD-04's approved guarded warm bank,

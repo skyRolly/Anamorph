@@ -21,6 +21,20 @@ struct WarmDryTestAccess
     static float& activeDryState (MultibandWidth& bank, int lane) { return bank.bank[bank.active].dx[0].s1[lane]; }
     static int activeBank (const MultibandWidth& bank) { return bank.active; }
     static int dryRecovery (const MultibandWidth& bank, int lane) { return bank.dryRecoveryRemaining[lane]; }
+    static MultibandWidth& dryBank (AnamorphEngine& engine) { return engine.multiband; }
+    static LR4Xover& dryFilter (MultibandWidth& owner, int bank, int split, bool allpass)
+    {
+        return allpass ? owner.bank[bank].dax[split] : owner.bank[bank].dx[split];
+    }
+    static float cutoff (const LR4Xover& f) { return f.cutoffFrequency; }
+    static std::array<float*, 4> integrators (LR4Xover& f, int lane)
+    {
+        return { &f.s1[lane], &f.s2[lane], &f.s3[lane], &f.s4[lane] };
+    }
+    static void audit (MultibandWidth& bank, int lane, float clean, float& aligned)
+    {
+        bank.recoverDryLane (lane, &clean, &aligned, 1);
+    }
 };
 }
 
@@ -359,6 +373,134 @@ static void recoverAcrossBankRetirement()
            "H4: a repeated bank switch preserves recovery and cannot reactivate retired invalid state");
 }
 
+static void hiddenStateAtBlockEnd()
+{
+    constexpr int block = 128;
+    constexpr int fadeLength = 576;
+    constexpr float impulse = .95f * std::numeric_limits<float>::max();
+    for (auto factor : { Factor::Off, Factor::x4 })
+        for (int lane : { 0, 1 })
+        {
+            Params p;
+            p.mbEnable = true;
+            p.mbBands = 2;
+            p.mbFreqLow = static_cast<float> (48000.0 * .45 / 1.21);
+            p.mbFreqMid = 20000.f;
+            p.mbFreqHigh = 21600.f;
+            p.driveDb = 12.f;
+            p.oversample = factor;
+            auto engine = std::make_unique<Engine>();
+            engine->primeParameters (p);
+            engine->prepare (48000., block);
+            auto& bank = Access::dryBank (*engine);
+            auto& live = Access::dryFilter (bank, Access::activeBank (bank), 0, false);
+            anamorph::LR4Xover leaf;
+            leaf.prepare (48000.);
+            leaf.setCutoffFrequency (Access::cutoff (live));
+
+            juce::AudioBuffer<float> audio (2, block);
+            for (int n = 0; n < 4; ++n)
+            {
+                audio.clear();
+                engine->process (audio);
+            }
+            const int start = Access::writeIndex (*engine);
+            audio.clear();
+            audio.setSample (lane, block - 1, impulse);
+            engine->process (audio);
+            const auto& aligned = Access::aligned (*engine);
+            const auto& clean = Access::clean (*engine);
+            const auto slot = (start + block - 1) % aligned.getNumSamples();
+            const float conditioned = clean.getSample (lane, slot);
+            float lo, hi;
+            leaf.processSample (lane, conditioned, lo, hi);
+            const float lastValid = lo + hi;
+            check (juce::exactlyEqual (conditioned, impulse) && std::isfinite (lastValid)
+                    && ! std::isfinite (*Access::integrators (leaf, lane)[1]),
+                   "H4 premise: the last split output is finite but s2 cannot represent the next state");
+            leaf.processSample (lane, .125f, lo, hi);
+            const float nextWithoutRepair = lo + hi;
+            check (! std::isfinite (nextWithoutRepair), "H4: output-only observation would miss the fault until the next sample");
+            check (juce::exactlyEqual (aligned.getSample (lane, slot), lastValid)
+                    && juce::exactlyEqual (aligned.getSample (1 - lane, slot), 0.f),
+                   "H4: aligned history retains the actual last valid sample and the independent peer");
+            const auto repaired = Access::integrators (live, lane);
+            check (std::all_of (repaired.begin(), repaired.end(), [] (const float* value) {
+                       return juce::exactlyEqual (*value, 0.f);
+                   }) && Access::dryRecovery (bank, lane) == fadeLength,
+                   "H4: the end-of-block audit repairs hidden recursive loss before the next read");
+            std::printf ("  H4 hidden Dry lane %d, latency %d: last %.9g, next without repair %.9g, recovery %d\n",
+                         lane, engine->getLatencySamples(), double (lastValid), double (nextWithoutRepair),
+                         Access::dryRecovery (bank, lane));
+
+            leaf.reset();
+            p.mix = .5f;
+            engine->setParameters (p);
+            bool exact = true;
+            for (int n = 0; n < 5; ++n)
+            {
+                const int write = Access::writeIndex (*engine);
+                audio.clear();
+                std::fill_n (audio.getWritePointer (lane), block, .125f);
+                engine->process (audio);
+                for (int i = 0; i < block; ++i)
+                {
+                    const int pos = (write + i) % aligned.getNumSamples();
+                    const float input = clean.getSample (lane, pos);
+                    leaf.processSample (lane, input, lo, hi);
+                    const double fraction = double (std::max (0, fadeLength - 1 - (n * block + i))) / fadeLength;
+                    const float expected = static_cast<float> (fraction * input + (1.0 - fraction) * (lo + hi));
+                    exact &= juce::exactlyEqual (aligned.getSample (lane, pos), expected)
+                          && juce::exactlyEqual (aligned.getSample (1 - lane, pos), 0.f)
+                          && std::isfinite (audio.getSample (lane, i));
+                }
+            }
+            check (exact && Access::dryRecovery (bank, lane) == 0,
+                   "H4: hidden-state recovery rejoins the independently reset reference over 12 ms");
+        }
+}
+
+static void auditConsumedIntegrators()
+{
+    // Inject at the actual block audit boundary to isolate every consumed
+    // integrator, including sections that did not fail in the natural witness.
+    for (int lane : { 0, 1 })
+        for (bool incoming : { false, true })
+            for (bool allpass : { false, true })
+                for (int state = 0; state < 4; ++state)
+                {
+                    Band owner;
+                    owner.prepare (48000., 128);
+                    owner.setBandCount (3);
+                    owner.setCrossovers (50.f, 4000.f, 8000.f);
+                    owner.reset();
+                    const int active = Access::activeBank (owner);
+                    if (incoming)
+                    {
+                        std::array<float, 1> l { .125f }, r { -.25f }, dryL {}, dryR {};
+                        owner.setCrossovers (1000.f, 4000.f, 8000.f);
+                        owner.processBlock (l.data(), r.data(), 1, l.data(), r.data(), dryL.data(), dryR.data());
+                    }
+                    auto& filter = Access::dryFilter (owner, incoming ? 1 - active : active, 1, allpass);
+                    auto& other = Access::dryFilter (owner, incoming ? active : 1 - active, 1, allpass);
+                    const auto rows = Access::integrators (filter, lane);
+                    const auto peer = Access::integrators (filter, 1 - lane);
+                    const auto surviving = Access::integrators (other, lane);
+                    *peer[0] = .25f;
+                    *surviving[0] = .125f;
+                    *rows[static_cast<size_t> (state)] = std::numeric_limits<float>::infinity();
+                    float last = .125f;
+                    Access::audit (owner, lane, .25f, last);
+                    const bool consumed = ! allpass || state < 2;
+                    check (juce::exactlyEqual (last, .125f)
+                           && (consumed ? juce::exactlyEqual (*rows[static_cast<size_t> (state)], 0.f)
+                                        : std::isinf (*rows[static_cast<size_t> (state)]))
+                           && Access::dryRecovery (owner, lane) == (consumed ? 576 : 0)
+                           && juce::exactlyEqual (*peer[0], .25f) && juce::exactlyEqual (*surviving[0], .125f),
+                           "H4: audit detects each consumed integrator and preserves the valid last sample, bank and peer");
+                }
+}
+
 static void test()
 {
     std::puts ("H4: warm Dry phase and lane-specific finite recovery");
@@ -371,5 +513,7 @@ static void test()
     isolateDryFault();
     consumeDryHistory();
     recoverAcrossBankRetirement();
+    hiddenStateAtBlockEnd();
+    auditConsumedIntegrators();
 }
 }
