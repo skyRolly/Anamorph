@@ -44,6 +44,20 @@ def compile_one(source, header_dir, witness, output, *, conditioned_ingress=Fals
                    + flags + [str(witness), str(source), '-o', str(output)], check=True)
 
 
+def adjust_clock(directory, source, header, *, reverse=False):
+    """Project only the separately approved ADR-0082 clock change."""
+    dsp = directory / 'src/dsp'
+    dsp.mkdir(parents=True)
+    (dsp / 'ChorusEngine.cpp').write_text(source)
+    (dsp / 'ChorusEngine.h').write_text(header)
+    command = ['git', 'apply', '--whitespace=error']
+    if reverse:
+        command.append('--reverse')
+    subprocess.run(command + [str(ROOT / 'tests/dimensional-clock-reference.patch')],
+                   cwd=directory, check=True)
+    return dsp
+
+
 def digest(path):
     h = hashlib.sha256()
     with path.open('rb') as f:
@@ -121,6 +135,10 @@ def main():
         raw_reference.unlink()
         raw_optimized.unlink()
 
+        # The actual candidate is compared against the immutable unoptimized
+        # source plus the fixed clock-only patch, with all the same witnesses.
+        old_dir = adjust_clock(tmp / 'clock-adjusted', old, header)
+        old = (old_dir / 'ChorusEngine.cpp').read_text()
         old_exe, new_exe = tmp / 'approved-test', tmp / 'current-test'
         compile_one(old_dir / 'ChorusEngine.cpp', old_dir, witness, old_exe, conditioned_ingress=True)
         compile_one(ROOT / 'src/dsp/ChorusEngine.cpp', ROOT / 'src/dsp', witness, new_exe, conditioned_ingress=True)
@@ -159,7 +177,7 @@ def main():
             if not same_bytes(approved, candidate):
                 raise RuntimeError('approved and current full output/state differ')
             print(f'full output/state: {approved.stat().st_size} bytes; SHA-256 {digest(approved)}', flush=True)
-        print(f'parked equivalence and controls PASS against {BASE}', flush=True)
+        print(f'parked equivalence and controls PASS against {BASE} with ADR-0082 clock projection', flush=True)
 
 
 if __name__ == '__main__':

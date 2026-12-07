@@ -28,7 +28,7 @@ void ChorusEngine::reset()
     std::fill (bufL.begin(), bufL.end(), 0.0f);
     std::fill (bufR.begin(), bufR.end(), 0.0f);
     writeL = writeR = 0;
-    phase = 0.0f;
+    phase = 0.0;
     currentWet = 0.0f;
     currentDepth = 0.0f;
     chorusControl = {};
@@ -150,7 +150,6 @@ bool ChorusEngine::processConventionalChorus (float* left, float* right, int num
     const double safeDepth = std::isfinite (depth) ? std::max (0.0, std::min (1.0, (double) depth)) : 0.0;
     const double extent = chorusExtent * safeDepth;
     const double phaseStep = safeRate / workingRate;
-    const float phaseInc = (float) safeRate / (float) workingRate;
     const float oldDepthTarget = (1.0f + (float) safeDepth * 5.0f) * 0.001f * (float) workingRate;
     const float smooth = 1.0f / (float) std::max (1.0, 0.01 * workingRate);
     if (snapDepthPending)
@@ -213,8 +212,8 @@ bool ChorusEngine::processConventionalChorus (float* left, float* right, int num
         }
         writeL = (writeL + 1) & bufMask;
         writeR = (writeR + 1) & bufMask;
-        phase += phaseInc;
-        if (phase >= 1.0f) phase -= 1.0f;
+        phase += phaseStep;
+        if (phase >= 1.0) phase -= 1.0;
     }
     return fault;
 }
@@ -236,7 +235,7 @@ bool ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
 
     const float baseSamps      = baseMs  * 0.001f * (float) workingRate;
     const float depthSampsTarget = depthMs * 0.001f * (float) workingRate;
-    const float phaseInc       = rate / (float) workingRate;
+    const double phaseInc      = static_cast<double> (rate) / workingRate;
     // A settled zero Amount preserves input identity in both voices.
 
     // A prepare-time snap that could not be completed until the working rate was
@@ -331,7 +330,7 @@ bool ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
             writeL = (writeL + 1) & bufMask;
             writeR = (writeR + 1) & bufMask;
             phase += phaseInc;
-            if (phase >= 1.0f) phase -= 1.0f;
+            if (phase >= 1.0) phase -= 1.0;
         }
         return fault;
     }
@@ -341,15 +340,13 @@ bool ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
     // is exactly the quadrature identity sin(2pi(p + 0.25)) == cos(2pi p).
     // The pair is seeded from `phase` at every block start and advanced by the
     // fixed per-sample rotation R(2pi*phaseInc); state and coefficients are
-    // double, so in-block drift is ~1e-13 and nothing carries across blocks.
-    // `phase` itself keeps its iterated float accumulation below (identical
-    // wrap sequence), so LFO continuity across blocks -- and re-engage from
-    // the amount-0 fast path above, which advances the same `phase` -- are
-    // bit-identical to the per-sample-sin version.
-    double lfoS = std::sin (kTwoPi * (double) phase);
-    double lfoC = std::cos (kTwoPi * (double) phase);
-    const double rotC = std::cos (kTwoPi * (double) phaseInc);
-    const double rotS = std::sin (kTwoPi * (double) phaseInc);
+    // double. The per-sample phase uses that same increment in both the
+    // active and Amount-zero paths. Reseeding bounds oscillator recurrence
+    // error without carrying the old binary32 clock error across blocks.
+    double lfoS = std::sin (kTwoPi * phase);
+    double lfoC = std::cos (kTwoPi * phase);
+    const double rotC = std::cos (kTwoPi * phaseInc);
+    const double rotS = std::sin (kTwoPi * phaseInc);
 
     for (int n = 0; n < numSamples; ++n)
     {
@@ -387,7 +384,7 @@ bool ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
         lfoS = lfoNext;
 
         phase += phaseInc;
-        if (phase >= 1.0f) phase -= 1.0f;
+        if (phase >= 1.0) phase -= 1.0;
     }
     return fault;
 }

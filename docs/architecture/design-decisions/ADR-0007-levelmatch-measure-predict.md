@@ -297,7 +297,13 @@ measurement validity. With a rejected Wet interval and a valid Dry reference,
 Case A lands on the finite retained reading without updating the measurement.
 An invalid Dry reference cannot authorize the landing. Input-silence
 observation uses the finite conditioned input and remains independent of Wet
-faults. The silence-to-audio gain snap still requires a valid measurement interval.
+faults. At a genuine silence-to-audio edge, the gain can land on the current valid
+measurement. A contained Wet fault can reject that interval while leaving
+valid selected audio and a valid Dry reference. In that case a trustworthy
+retained Match result may complete the landing without publishing a new
+measurement. An invalid Dry reference disallows the retained-result path.
+If neither result is trustworthy, the next valid measurement resumes the
+normal smoothing. HD-42 retains HD-23 and HD-36.
 
 - **Case B — anything else.** Exactly the behaviour before this amendment: the smoother starts where
   it rests while Level Match is off (unity) and glides to the matcher's value — or, at an A/B switch

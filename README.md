@@ -204,6 +204,8 @@ The documentation falls into **four classes**, kept deliberately separate:
 
 Proposed [ADR-0076](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) is developer documentation; it awaits human Architecture Review.
 
+[ADR-0082](docs/architecture/design-decisions/ADR-0082-dimensional-lfo-clock.md) records the owner-approved Dimensional timing scope.
+
 Accepted [ADR-0081](docs/architecture/design-decisions/ADR-0081-chorus-depth-default.md) records the owner-approved 10% Chorus Depth default and its recovered-state behavior.
 
 [Accepted ADR-0073](docs/architecture/design-decisions/ADR-0073-linux-ci-environments.md)

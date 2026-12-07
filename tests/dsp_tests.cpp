@@ -14845,6 +14845,7 @@ static void testBypassExactEndpoints()
 
 #include "lrv2_g50_tests.h"
 #include "enable_interior_tests.h"
+#include "dimensional_clock_tests.h"
 #include "meter_rms_clip_tests.h"
 
 int main (int argc, char* argv[])
@@ -14948,6 +14949,7 @@ int main (int argc, char* argv[])
 
     lrv2_g50_tests::test();
     enable_interior_tests::test();
+    dimensional_clock_tests::test();
     testRmsOverflowPreservesClip();
     testMidSideRoundTrip();
     testNoBadSamples();

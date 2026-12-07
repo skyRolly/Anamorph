@@ -4,12 +4,21 @@
 
 ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
 
+## Dimensional clock decision - 2026-12-06 UTC
+
+ADR-0082 and the compatibility policy record HD-05. ADR-0080 and the developer indexes link the narrow exception.
+DSP Algorithms, Testing, CI and Unreleased record the clock, the retained
+historical oracle and the actual-candidate comparison.
+The review follow-up synchronizes the Dimensional algorithm description,
+records confidence in ADR-0082, and checks every render lane for nonfinite
+samples. Test-owned buffers leave the production audio path unchanged.
+
 ## Mix-zero endpoint and lane-owned oversampling - 2026-12-06 UTC
 
 ADR-0075 records the exact Dry endpoint, independent Wet fault handling,
 shared stereo clock and Level Match validity. TESTING records the lane
-comparison, selective fault control and retained invalid-Dry cases.
-
+comparison, selective fault control and retained invalid-Dry cases. ADR-0007 records the
+retained-result silence-edge exception under HD-42.
 
 ## Mix-zero boundaries - 2026-12-06 UTC
 
