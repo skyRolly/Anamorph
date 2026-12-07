@@ -360,8 +360,8 @@ DELIBERATE_REAIMS = {
      "src/dsp/AnamorphEngine.cpp:2072-2133"): "kAlignMix",
 
     ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:631-652", "CMakeLists.txt:631-651"): "juce_add_console_app(AnamorphBench",
-    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-565", "CMakeLists.txt:545-546, 556-565"): "target_link_libraries(AnamorphTests",
-    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-566", "CMakeLists.txt:545-546, 556-565"): "target_link_libraries(AnamorphTests",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-565", "CMakeLists.txt:556-559"): "target_link_libraries(AnamorphTests",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-566", "CMakeLists.txt:556-559"): "target_link_libraries(AnamorphTests",
     ("docs/architecture/ARCHITECTURE.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
     ("docs/architecture/design-decisions/ADR-0001-format-agnostic-dsp-core.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
     ("docs/procedures/TROUBLESHOOTING.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
