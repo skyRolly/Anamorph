@@ -73,6 +73,7 @@ void MultibandWidth::setBankCutoffs (XoverBank& b, const float* cutoffs, int cou
         // i = 1..crossovers-1, so split 0 has no allpass to keep in sync.
         b.x[i].restoreCoefficients (sr, cutoffs[i]);
         b.dx[i].copyCoefficientsFrom (b.x[i]);    // dry twins stay phase-locked (KI #1)
+        b.dryCutoffBits[i] = std::bit_cast<std::uint32_t> (cutoffs[i]);
         if (i > 0)
         {
             b.ax[i] .copyCoefficientsFrom (b.x[i]); // compensation allpasses share the split cutoff
@@ -98,6 +99,7 @@ bool MultibandWidth::repairBankCutoffs (XoverBank& b, int count) noexcept
             b.x[i].restoreCoefficients (sr, b.f[i]);
         if (needsCoefficients (b.dx[i])) [[unlikely]]
             b.dx[i].copyCoefficientsFrom (b.x[i]);
+        b.dryCutoffBits[i] = std::bit_cast<std::uint32_t> (b.f[i]);
         if (i > 0)
         {
             if (needsCoefficients (b.ax[i])) [[unlikely]]
@@ -192,16 +194,20 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
         auto& b = bank[active];
         for (int i = 0; i < crossovers; ++i)
         {
-            const auto resetIfLost = [this, &b, i] (LR4Xover& filter) {
+            const auto resetWetIfLost = [this, &b, i] (LR4Xover& filter) {
                 if (! canRetainCrossoverState (filter, b.f[i], b.latched[i], b.latchedBits[i], sr))
                     filter.reset();
             };
-            resetIfLost (b.x[i]);
-            resetIfLost (b.dx[i]);
+            const auto resetDryIfLost = [this, cutoff = std::bit_cast<float> (b.dryCutoffBits[i])] (LR4Xover& filter) {
+                if (! canRetainCrossoverState (filter, cutoff, sr))
+                    filter.reset();
+            };
+            resetWetIfLost (b.x[i]);
+            resetDryIfLost (b.dx[i]);
             if (i > 0)
             {
-                resetIfLost (b.ax[i]);
-                resetIfLost (b.dax[i]);
+                resetWetIfLost (b.ax[i]);
+                resetDryIfLost (b.dax[i]);
             }
         }
         setBankCutoffs (b, targets.data(), crossovers);
@@ -451,6 +457,8 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
     }
     auto& completed = bank[active];
     rememberCrossoverCutoffs (completed.f, completed.latched, completed.latchedBits, crossovers);
+    if (align)
+        std::copy_n (completed.latchedBits, crossovers, completed.dryCutoffBits);
 }
 
 } // namespace anamorph

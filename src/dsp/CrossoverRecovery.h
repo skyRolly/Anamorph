@@ -87,16 +87,22 @@ inline bool eligibleCrossoverTargets (const float* target, double rate) noexcept
     return true;
 }
 
+inline bool canRetainCrossoverState (const LR4Xover& filter, float confirmedCutoff, double rate) noexcept
+{
+    const float ceiling = std::max (1000.0f, 0.45f * static_cast<float> (rate));
+    return confirmedCutoff >= 20.0f && confirmedCutoff <= ceiling
+        && juce::exactlyEqual (confirmedCutoff, filter.getCutoffFrequency())
+        && filter.coefficientsAreCurrent (rate) && filter.hasCoefficientsFor (rate, confirmedCutoff);
+}
+
 inline bool canRetainCrossoverState (const LR4Xover& filter, float live, float latched,
                                      std::uint32_t savedBits, double rate) noexcept
 {
     // Corroborate the old configuration before installing the restart cutoff.
     const float cutoff = filter.getCutoffFrequency();
-    const float ceiling = std::max (1000.0f, 0.45f * static_cast<float> (rate));
     const bool confirmed = juce::exactlyEqual (cutoff, live)
         || (juce::exactlyEqual (cutoff, latched) && std::bit_cast<std::uint32_t> (latched) == savedBits);
-    return cutoff >= 20.0f && cutoff <= ceiling && confirmed
-        && filter.coefficientsAreCurrent (rate) && filter.hasCoefficientsFor (rate, cutoff);
+    return confirmed && canRetainCrossoverState (filter, cutoff, rate);
 }
 
 inline std::array<float, 3> crossoverRestartTargets (const float (&target)[3], double rate) noexcept

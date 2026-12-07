@@ -103,8 +103,8 @@ private:
     //            so close crossovers no longer dip (only i = 1..bands-2 are
     //            used; index 0 is never processed and stays un-updated);
     //   dax[] -- the dry twins of ax[], keeping A(dry) phase-identical to the wet.
-    // All 12 filters of a bank share f[], so wet, dry, and compensation stay
-    // phase-locked by construction.
+    // Consumed wet and dry filters share f[]. During a wet-only glide the
+    // parked Dry companions retain their last installed cutoffs.
     struct XoverBank
     {
         LR4Xover x[3];
@@ -114,6 +114,7 @@ private:
         float    f[3] { 180.0f, 800.0f, 3000.0f };
         float    latched[3] { 180.0f, 800.0f, 3000.0f };
         std::uint32_t latchedBits[3] {};
+        std::uint32_t dryCutoffBits[3] {};
     };
 
     // Cutoff-change strategy (0.8.10 final -- each element picked by

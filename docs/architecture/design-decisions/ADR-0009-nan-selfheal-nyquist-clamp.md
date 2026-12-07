@@ -107,7 +107,7 @@ value-box text).
   documentation pass.
 
 ## Related code
-- `src/dsp/lr4_production/MultibandWidth.cpp:101-120` and `src/dsp/lr4_production/SoloMonitor.cpp:65-83` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:136-158`.
+- `src/dsp/lr4_production/MultibandWidth.cpp:101-120` and `src/dsp/lr4_production/SoloMonitor.cpp:65-83` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:138-160`.
 - `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 

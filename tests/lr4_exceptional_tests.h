@@ -785,6 +785,60 @@ static void checkMatchingCutoffOrder()
            "N2-08: ordered live glide does not need the target vector's full separation");
 }
 
+static void checkParkedDryRestart()
+{
+    for (bool damageParkedSplit : { false, true })
+    {
+        auto subject = std::make_unique<anamorph::MultibandWidth>();
+        subject->prepare (48000., 512);
+        subject->setBandCount (3);
+        subject->setCrossovers (250.f, 1000.f, 4500.f);
+        subject->reset();
+        processBank (*subject, 128);
+        auto& bank = Access::selectedBank (*subject, false);
+        const auto savedDry = std::array { state (bank.dx[1], 0), state (bank.dx[1], 1) };
+        const auto savedAllpass = std::array { state (bank.dax[1], 0), state (bank.dax[1], 1) };
+        subject->setCrossovers (280.f, 1200.f, 4800.f);
+        std::array<float, 32> wetLeft, wetRight;
+        wetLeft.fill (.125f);
+        wetRight.fill (-.25f);
+        subject->processBlock (wetLeft.data(), wetRight.data(), static_cast<int> (wetLeft.size()));
+        const auto savedWet = std::array { state (bank.x[1], 0), state (bank.x[1], 1) };
+        check (bank.f[1] > 1000.f && bank.dx[1].hasCoefficientsFor (48000., 1000.f)
+                   && bank.dax[1].hasCoefficientsFor (48000., 1000.f)
+                   && state (bank.dx[1], 0) == savedDry[0] && state (bank.dax[1], 1) == savedAllpass[1],
+               "N2-08 premise: a wet-only glide parks both Dry companion trajectories at the old cutoff");
+        if (damageParkedSplit)
+            bank.dx[1].restoreCoefficients (48000., 1600.f);
+        bank.f[0] = bank.latched[0] = std::numeric_limits<float>::quiet_NaN();
+        Access::damageFilterMetadata (bank.x[0]);
+        Access::invalidateCoefficients (bank.x[0]);
+
+        auto reference = std::make_unique<anamorph::MultibandWidth> (*subject);
+        processBank (*subject, 0);
+        processBank (*reference, 0);
+        auto& independent = Access::selectedBank (*reference, false);
+        check (bank.x[1].hasCoefficientsFor (48000., 1200.f)
+                   && bank.dx[1].hasCoefficientsFor (48000., 1200.f)
+                   && bank.dax[1].hasCoefficientsFor (48000., 1200.f)
+                   && state (bank.x[0], 0) == std::array<float, 4> {},
+               "N2-08: the unavailable sibling forces a restart at the requested cutoff");
+        for (int lane : { 0, 1 })
+        {
+            const auto index = static_cast<size_t> (lane);
+            const auto expected = damageParkedSplit ? std::array<float, 4> {} : savedDry[index];
+            check (state (bank.dx[1], lane) == expected
+                       && state (bank.dax[1], lane) == savedAllpass[index]
+                       && state (bank.x[1], lane) == savedWet[index],
+                   "N2-08: restart keeps the known parked trajectory and resets a wrong recorded cutoff only");
+            Access::setState (independent.dx[1], lane, expected);
+            Access::setState (independent.dax[1], lane, savedAllpass[index]);
+        }
+        check (processBank (*subject, 128) == processBank (*reference, 128),
+               "N2-08: resuming Dry alignment after restart reproduces the retained histories");
+    }
+}
+
 static void checkFaultAggregation (bool split)
 {
     const auto run = [split] (Filter& filter, int lane, float input, Filter::Fault* fault) {
@@ -1097,6 +1151,7 @@ static void test()
     checkCompanionCutoffAuthority();
     checkRestartRetainsHealthySplit<anamorph::MultibandWidth>();
     checkRestartRetainsHealthySplit<anamorph::SoloMonitor>();
+    checkParkedDryRestart();
     checkMatchingCutoffOrder();
     checkBankRestartRate<anamorph::MultibandWidth>();
     checkBankRestartRate<anamorph::SoloMonitor>();
