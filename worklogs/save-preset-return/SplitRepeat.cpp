@@ -259,9 +259,11 @@ private:
             std::printf ("field_key code=%d char=%u modifiers=%d text_before=[%s]\n", key.getKeyCode(),
                          static_cast<unsigned int> (key.getTextCharacter()), key.getModifiers().getRawFlags(),
                          field->getText().toRawUTF8());
+       #if defined (JUCE_ANAMORPH_ORDERED_X11_CONFIRMATION)
         if (queuedRemap && key.isKeyCode (juce::KeyPress::returnKey))
             std::printf ("mapping_field_press ordinal=%d confirmation=%d\n", presses + 1,
                          static_cast<int> (key.getX11Confirmation()));
+       #endif
         if (key.isKeyCode (juce::KeyPress::returnKey) && presses++ == 0)
             physicalAtPress = x.isDown (keysym);
         else if (observeOrder && (key.getTextCharacter() == ' ' || key.getTextCharacter() == 'x'))

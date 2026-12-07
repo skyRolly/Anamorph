@@ -781,7 +781,9 @@ private:
             auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "Save name field");
             heldSaveField = &field;
             require (! modal() && ! file.existsAsFile(), "Return control: the opening press only opened the Save field");
-            field.setText (name);
+            // Seed the fixture like the dialog. A queued text notification
+            // from the seed can otherwise race the next native Space edit.
+            field.setText (name, false);
             field.moveCaretToEnd();
             remember();
             queuedSaveClicks = primary.events.saveClicks;
