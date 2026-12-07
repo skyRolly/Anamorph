@@ -9,8 +9,11 @@ and tracked in [`docs/architecture/RELEASE_HARDENING_PLAN.md`](docs/architecture
 The short attribution notices that must accompany a binary distribution are reproduced in
 [`NOTICE`](NOTICE).
 
-**9.0.6 candidate:** the SPDX inventory changes the bundled AAX SDK version from 2.9 to
-2.10; compiled-component and licence re-verification for this candidate remain required.
+**Integrated 9.0.6:** the SPDX inventory changes the bundled AAX SDK
+version from 2.9 to 2.10. The owner retained the dependency under HD-10.
+The [ADR-0076 record](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md)
+describes the scoped Linux object checks and the remaining platform
+inventory and native verification.
 
 ## How this inventory was produced
 
@@ -20,7 +23,7 @@ below therefore arrives *inside the JUCE source tree* — nothing else is vendor
 package manager is used.
 
 The previous inventory was verified against JUCE 9.0.5 and its build objects, not from
-memory. The 9.0.6 candidate still requires the per-object re-verification above:
+memory. Any unverified 9.0.6 platform inventory remains open. The verification procedure is:
 
 | Question | How it was answered |
 |---|---|
