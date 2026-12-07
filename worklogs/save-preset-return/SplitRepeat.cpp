@@ -122,6 +122,18 @@ private:
         if (! ok) throw std::runtime_error (description);
     }
 
+    bool awaitDispatch (bool observed, const char* description)
+    {
+        if (observed)
+        {
+            dispatchWaits = 0;
+            return true;
+        }
+        require (++dispatchWaits < 40, description);
+        --step;
+        return false;
+    }
+
     void installSharedKeycode (Display* mappingDisplay)
     {
         const auto lookup = X11::symbol<decltype (XKeysymToKeycode)> (x.xlib, "XKeysymToKeycode");
@@ -247,6 +259,9 @@ private:
             std::printf ("field_key code=%d char=%u modifiers=%d text_before=[%s]\n", key.getKeyCode(),
                          static_cast<unsigned int> (key.getTextCharacter()), key.getModifiers().getRawFlags(),
                          field->getText().toRawUTF8());
+        if (queuedRemap && key.isKeyCode (juce::KeyPress::returnKey))
+            std::printf ("mapping_field_press ordinal=%d confirmation=%d\n", presses + 1,
+                         static_cast<int> (key.getX11Confirmation()));
         if (key.isKeyCode (juce::KeyPress::returnKey) && presses++ == 0)
             physicalAtPress = x.isDown (keysym);
         else if (observeOrder && (key.getTextCharacter() == ' ' || key.getTextCharacter() == 'x'))
@@ -409,7 +424,8 @@ private:
                     return;
                 }
                 case 1:
-                    require (juce::Component::getNumCurrentlyModalComponents() == 1, "real Preset menu opened");
+                    if (! awaitDispatch (juce::Component::getNumCurrentlyModalComponents() == 1, "real Preset menu opened"))
+                        return;
                     for (int i = 0; i <= host.proc->getPresets().entries().size(); ++i) x.tap (XK_Down);
                     return;
                 case 2:
@@ -431,7 +447,8 @@ private:
                 case 3:
                 {
                     field = find<juce::TextEditor> (host.editor(), [] (auto& f) { return f.hasKeyboardFocus (false); });
-                    require (field != nullptr, "Save name field acquired focus");
+                    if (! awaitDispatch (field != nullptr, "Save name field acquired focus"))
+                        return;
                     // Match the dialog's non-notifying initialization. A
                     // queued Value update from the test seed can replay it.
                     field->setText ("Split repeat", false);
@@ -484,6 +501,8 @@ private:
                 case 4:
                     if (queuedRemap)
                     {
+                        if (! awaitDispatch (presses > 0 || saveInvocations > 0, "queued principal reached the focused editor"))
+                            return;
                         const auto path = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph");
                         std::printf ("queued_mapping handled=%d saves=%d file=%d metadata_delta=%d\n",
                                      presses, saveInvocations, path.existsAsFile(), host.metadata - before);
@@ -491,6 +510,7 @@ private:
                                  && host.metadata == before && host.events.saveClicks == saveClicksBefore
                                  && field != nullptr && field->hasKeyboardFocus (false),
                                  "the queued press cannot confirm using a later keyboard map");
+                        releasesBeforeRemap = releases;
                         aliasKey (false);
                         x.key (keysym, 0);
                         require (! x.isDown (keysym), "server released the principal under the new map");
@@ -536,6 +556,8 @@ private:
                     if (queuedRemap)
                     {
                         require (field != nullptr, "field survived the rejected mapping interval");
+                        if (! awaitDispatch (releases > releasesBeforeRemap, "editor observed a release under the new map"))
+                            return;
                         field->moveCaretToEnd();
                         x.tap (XK_space);
                         x.tap (XK_x);
@@ -610,10 +632,12 @@ private:
                 case 6:
                     if (queuedRemap)
                     {
+                        if (! awaitDispatch (presses > 1 || saveInvocations > 0, "fresh press reached the focused editor"))
+                            return;
                         const auto path = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat x.anamorph");
-                        std::printf ("fresh_mapping saves=%d exact_file=%d metadata_delta=%d\n",
-                                     saveInvocations, path.existsAsFile(), host.metadata - before);
-                        check (host.metadata == before + 1 && saveInvocations == 1 && path.existsAsFile()
+                        std::printf ("fresh_mapping presses=%d saves=%d exact_file=%d metadata_delta=%d\n",
+                                     presses, saveInvocations, path.existsAsFile(), host.metadata - before);
+                        check (presses == 2 && host.metadata == before + 1 && saveInvocations == 1 && path.existsAsFile()
                                && host.proc->getPresets().currentName() == "Split repeat x",
                                "one fresh press on the established map saves the dispatched text exactly once");
                     }
@@ -643,6 +667,7 @@ private:
     bool aliasDown = false;
     unsigned long freshKeyDown = 0;
     int step = 0, releases = 0, presses = 0, before = 0, saveClicksBefore = 0, saveInvocations = 0;
+    int dispatchWaits = 0, releasesBeforeRemap = 0;
     bool physicalAtRelease = false, physicalAtPress = false, openingKeyDown = false, unrelatedKeyDown = false;
 };
 
