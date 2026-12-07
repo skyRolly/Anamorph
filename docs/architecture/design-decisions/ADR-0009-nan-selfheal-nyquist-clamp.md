@@ -103,12 +103,20 @@ value-box text).
   three callers — removes every mute, but chooses a meaning (an Output Gain NaN would play at
   0 dB), so it is not applied here. The worklog states the options.
 ## Related code
-- `src/dsp/MultibandWidth.cpp:113-132` (clamp and ordering), `src/dsp/SoloMonitor.cpp:63-81`, `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
+- `src/dsp/MultibandWidth.cpp:115-134` (clamp and ordering), `src/dsp/SoloMonitor.cpp:65-83`, `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
 - `src/dsp/AnamorphEngine.cpp:2390-2462` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
+The direct Multiband Width and Solo Monitor `prepare` calls clamp an
+out-of-range retained cutoff vector at the new owning sample rate before
+reset installs either bank. Both use the existing cutoff setter. Engine
+prepare already applies the current parameter vector through `updateDerived`
+and resets before the first process call. The `--crossover-reprepare` DSP
+check covers both direct calls and the engine route for 96 to 32 kHz.
+The retained 17 kHz split becomes 14.4 kHz and an in-range split stays exact.
+
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:113-132, src/dsp/AnamorphEngine.cpp:2390-2462, src/dsp/LevelMeters.h
+- Source: src/dsp/MultibandWidth.cpp:115-134, src/dsp/AnamorphEngine.cpp:2390-2462, src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),

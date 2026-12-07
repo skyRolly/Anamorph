@@ -323,6 +323,8 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:113-132", "src/dsp/MultibandWidth.cpp:115-134"): "0.45f",
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:60-76", "src/dsp/MultibandWidth.cpp:115-134"): "0.45f",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/AnamorphEngine.cpp:2228-2234", "src/dsp/AnamorphEngine.cpp:2233-2243"): "matchTarget",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/AnamorphEngine.cpp:2225-2231", "src/dsp/AnamorphEngine.cpp:2233-2243"): "matchTarget",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.cpp:2228-2234", "src/dsp/AnamorphEngine.cpp:2233-2243"): "matchTarget",
@@ -375,7 +377,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/AnamorphEngine.cpp:2072-2133",
      "src/dsp/AnamorphEngine.cpp:2132-2199"): "kAlignMix",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:58-74",
-     "src/dsp/MultibandWidth.cpp:113-132"): "0.45f",
+     "src/dsp/MultibandWidth.cpp:115-134"): "0.45f",
     ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1695-2277",
      "src/dsp/AnamorphEngine.cpp:1726-2370"): "applyInputConditioning",
     # ADR-0074: reviewed warm Dry, aligned ring and Mix consumers.
@@ -413,8 +415,8 @@ DELIBERATE_REAIMS = {
      "src/dsp/AnamorphEngine.cpp:952-1060"): "measurementChangeFrom",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:447-510",
      "src/dsp/AnamorphEngine.cpp:449-512"): "discreteDiffers",
-    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:55-71", "src/dsp/MultibandWidth.cpp:113-132"): "0.45f",
-    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:66-82", "src/dsp/MultibandWidth.cpp:113-132"): "0.45f",
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:55-71", "src/dsp/MultibandWidth.cpp:115-134"): "0.45f",
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:66-82", "src/dsp/MultibandWidth.cpp:115-134"): "0.45f",
     # ADR-0075: matched Dry, lane filters, and invalid measurement recovery.
     ("docs/DOCUMENTATION_COVERAGE.md", "src/dsp/AnamorphEngine.cpp:2366-2432", "src/dsp/AnamorphEngine.cpp:2390-2462"): "nonFinite",
     ("docs/architecture/DSP_GRAPH_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:1420-2492", "src/dsp/AnamorphEngine.cpp:1428-2522"): "AnamorphEngine::process",
@@ -993,7 +995,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2100, 2134-2154", "src/dsp/AnamorphEngine.cpp:2104, 2138-2158"): "kAlignMix",
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/AnamorphEngine.cpp:1927-2046", "src/dsp/AnamorphEngine.cpp:1992-2000"): "dryAlignScratch",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.cpp:2144-2148, 2166-2178", "src/dsp/AnamorphEngine.cpp:2137-2151, 2171-2186"): "lrL[i] = alignL",
-    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:116-126", "src/dsp/MultibandWidth.cpp:113-132"): "0.45f",
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:116-126", "src/dsp/MultibandWidth.cpp:115-134"): "0.45f",
     ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1719-2377", "src/dsp/AnamorphEngine.cpp:1726-2370"): "applyInputConditioning",
 }
 

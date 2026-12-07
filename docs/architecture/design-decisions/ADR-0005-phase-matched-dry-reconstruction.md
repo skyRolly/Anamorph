@@ -80,11 +80,11 @@ control; it fails against the pre-correction engine on 20 of its 22 checks.
 - Cost: a second crossover bank running in lockstep.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:264-289` (Dry reconstruction), `src/dsp/MultibandWidth.cpp:378-385, 393-398` (fading and settled calls)
+- `src/dsp/MultibandWidth.cpp:266-291` (Dry reconstruction), `src/dsp/MultibandWidth.cpp:380-387, 395-400` (fading and settled calls)
 - `src/dsp/AnamorphEngine.cpp:1992-2000` (A(dry) production), `src/dsp/AnamorphEngine.cpp:2132-2199` (smoothstep Mix)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:264-289 and src/dsp/AnamorphEngine.cpp:1992-2000
+- Source: src/dsp/MultibandWidth.cpp:266-291 and src/dsp/AnamorphEngine.cpp:1992-2000
 - Tests: testMultibandMonoCompat, testMultibandUnityMatch, testMultibandEnableDrySourceNoStep
 - History [Partially Verified]: CHANGELOG.md [0.7.5]-[0.7.0] (0.7.2)
 
