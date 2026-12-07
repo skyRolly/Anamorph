@@ -673,12 +673,18 @@ struct Conditioned { using type = Dry::type; friend type member (Conditioned); }
 struct MatchReference { using type = Dry::type; friend type member (MatchReference); };
 struct Raw { using type = Dry::type; friend type member (Raw); };
 struct RawWrite { using type = Write::type; friend type member (RawWrite); };
+struct PreFaultMeasureWeight
+{
+    using type = double anamorph::LoudnessMatch::*;
+    friend type member (PreFaultMeasureWeight);
+};
 template struct Access<AlignedScratch, &Engine::dryAlignScratch>;
 template struct Access<AlignedHistory, &Engine::dryAlignDelayBuffer>;
 template struct Access<Conditioned, &Engine::dryScratch>;
 template struct Access<MatchReference, &Engine::loudnessRefScratch>;
 template struct Access<Raw, &Engine::bypassDelayBuffer>;
 template struct Access<RawWrite, &Engine::bypassDelayWrite>;
+template struct Access<PreFaultMeasureWeight, &anamorph::LoudnessMatch::stalePreWeight>;
 
 static void joinedDryRecovery()
 {
@@ -687,6 +693,7 @@ static void joinedDryRecovery()
     constexpr int faultBegin = block;
     constexpr int faultEnd = faultBegin + 16;
     constexpr int recoverySamples = 576; // H4's 12 ms at 48 kHz.
+    constexpr double rate = 48000.0;
     constexpr float magnitude = 2.0e38f;
     constexpr float staleMeasurement = -6.f;
     anamorph::EngineParameters params;
@@ -704,7 +711,7 @@ static void joinedDryRecovery()
     for (auto* engine : { subject.get(), peer.get() })
     {
         engine->primeParameters (params);
-        engine->prepare (48000., block);
+        engine->prepare (rate, block);
     }
     juce::ScopedNoDenormals noDenormals;
     int processed = 0, exactDry = 0, invalidAligned = 0, invalidReference = 0;
@@ -712,14 +719,14 @@ static void joinedDryRecovery()
     int delayedMismatches = 0, recoveredSamples = 0;
     bool peerAudioExact = true, mixStayedZero = true;
     auto& matcher = subject.get()->*member (Matcher {});
-    bool startedWithoutEvidence = false;
+    bool measureWeightArmed = false;
     for (int frames : { block, 8, 8, block, block, block, block, block,
                         block, block, block, block, block })
     {
         if (processed == faultEnd)
         {
             matcher.setDisplayedGainDb (staleMeasurement, false);
-            startedWithoutEvidence = juce::exactlyEqual (matcher.getEvidence().share, 0.0);
+            measureWeightArmed = juce::exactlyEqual (matcher.*member (PreFaultMeasureWeight {}), 1.0);
         }
         juce::AudioBuffer<float> audio (2, frames), reference (2, frames);
         for (int i = 0; i < frames; ++i)
@@ -779,7 +786,10 @@ static void joinedDryRecovery()
     }
     const auto measured = subject->getMatchGainDb();
     const bool measureResumed = std::isfinite (measured) && ! bits (measured, staleMeasurement);
-    const auto evidence = matcher.getEvidence();
+    // At this point post-fault energy need not dominate the loudness
+    // integrator. Its pre-fault weight ages only through valid Measure calls.
+    const auto measureWeight = matcher.*member (PreFaultMeasureWeight {});
+    const auto expectedWeight = std::exp (-(processed - faultEnd) / (rate * 0.4));
     params.mix = .5f;
     subject->setParameters (params);
     int lostBlocks = 0;
@@ -799,10 +809,10 @@ static void joinedDryRecovery()
                 finiteReentry &= std::isfinite (audio.getSample (lane, i));
     }
     const auto& mix = subject.get()->*member (Mix {});
-    std::printf ("  exact_dry=%d/%d aligned_invalid=%d measure_invalid=%d measured_db=%.7g measure_share=%.7g "
+    std::printf ("  exact_dry=%d/%d aligned_invalid=%d measure_invalid=%d measured_db=%.7g measure_weight=%.9g "
                  "peer=%d raw=%d conditioned=%d delayed=%d recovered=%d lost_blocks=%d\n",
                  exactDry, processed, invalidAligned, invalidReference, static_cast<double> (measured),
-                 evidence.share, peerMismatches, rawMismatches, conditionedMismatches, delayedMismatches,
+                 measureWeight, peerMismatches, rawMismatches, conditionedMismatches, delayedMismatches,
                  recoveredSamples, lostBlocks);
     check (processed == 1424 && exactDry == processed && mixStayedZero,
            "N2-05/H4: all 1,424 selected Left Dry samples are bit-exact at Mix zero");
@@ -814,9 +824,8 @@ static void joinedDryRecovery()
            "N2-05/H4: the affected lane resumes finite phase-aligned reconstruction after repair");
     check (invalidReference == 0 && measureResumed,
            "N2-05/H4: displayed Measure changes on a finite reference while Mix remains zero");
-    check (startedWithoutEvidence && std::isfinite (evidence.share) && evidence.share > 0.0
-               && std::isfinite (evidence.sum),
-           "N2-05/H4: valid post-fault measurement evidence accumulates at Mix zero");
+    check (measureWeightArmed && std::abs (measureWeight - expectedWeight) < 1.0e-9,
+           "N2-05/H4: the Measure integrator advances through every valid post-fault sample at Mix zero");
     check (lostBlocks == 0 && finiteReentry && ! mix.isSmoothing() && bits (mix.getCurrentValue(), .5f),
            "N2-05/H4: partial Mix resumes with finite audio and no lost blocks");
 }
