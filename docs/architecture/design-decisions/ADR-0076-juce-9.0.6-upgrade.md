@@ -91,7 +91,7 @@ procedure above remains historical and available if separately authorized.
 At source `77a2abe0f475bba3924bb1096acbd2f8b217fdf6`, 29 real CMake
 cache-fixture tests passed, including both 9.0.5 stale-cache fields and
 intentional local source selection. Two GCC 14.2.0 Release DSP dumps
-using that same first-party tree and exact 9.0.5 and 9.0.6 dependencies
+using that same first-party tree and local 9.0.5 and 9.0.6 checkouts
 matched in all 32 engaged cases and all five transition cases, including
 reported latency and transition traces. The table hashes are
 `7cfcd65852cd5716d272310cd6ae77c50e8be6636e03bb42923f4ff2e0519946`
@@ -102,6 +102,8 @@ The [historical comparison evidence](../../../worklogs/engineering-review/juce90
 links the four raw tables, recovered build commands, cache and State output,
 and the Linux object and upstream inventory checks. It identifies which
 records came from the original archive and which were recovered separately.
+A retained-checkout readback verifies the commits at both recorded local
+paths and binds the matched tables to the replayed binaries.
 
 Both upstream SPDX inventories list the same 63 package names. Apart
 from JUCE and module version metadata, AAX is the changed package

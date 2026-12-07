@@ -4,9 +4,23 @@ The 2026-12-06 UTC comparison used GCC 14.2.0 Release and the first-party
 source in `77a2abe0f475bba3924bb1096acbd2f8b217fdf6`. The 9.0.6 build
 reused the audit checkout at `e1607daff23bdd2bb9840cd1c63a4dd5655d9d15`.
 The first-party `src`, `tests`, `cmake`, and `CMakeLists.txt` paths
-have identical contents across those revisions. The upstream pins were
-9.0.5 at `d60b7a78030661574a615b586d9325ba7a7fa7dd` and 9.0.6 at
-`654bdbc7a9db0dae90849b44abe91f339e9f0768`.
+have identical contents across those revisions. Both builds used
+`ANAMORPH_JUCE_PATH`. In that mode `ANAMORPH_JUCE_TAG` records the requested
+comparison pin as a cache value. The [retained checkout readback](local-checkout-readback.json)
+independently verifies these Git identities at the two paths recorded in
+the generated commands.
+
+| Local checkout | HEAD at readback | Git tree |
+|---|---|---|
+| 9.0.5 comparison | `d60b7a78030661574a615b586d9325ba7a7fa7dd` | `f701683c0a1a6735b65d4456c7700f22a522fc5c` |
+| 9.0.6 audit | `654bdbc7a9db0dae90849b44abe91f339e9f0768` | `a8e4208cf3251f80be627198c58e9e2656da2` |
+
+Both retained checkouts had clean Git status. Their recorded checkout
+entries precede the retained binaries. The readback records the actual
+commands and dates, executable hashes and fresh replays of both original
+binaries. All four replay outputs match their corresponding original tables
+byte for byte. This is retrospective checkout and artifact verification.
+The original configure recorded the local path.
 
 | Comparison | 9.0.5 output | 9.0.6 output |
 |---|---|---|
