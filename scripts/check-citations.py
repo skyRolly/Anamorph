@@ -159,6 +159,12 @@ TRACKED = (
     "src/dsp/HaasProcessor.cpp",
     "src/dsp/LevelMeters.h",
     "src/dsp/LoudnessMatch.cpp",
+    "src/dsp/lr4_production/LR4Xover.h",
+    "src/dsp/lr4_production/MonoMaker.h",
+    "src/dsp/lr4_production/MultibandWidth.cpp",
+    "src/dsp/lr4_production/MultibandWidth.h",
+    "src/dsp/lr4_production/SoloMonitor.cpp",
+    "src/dsp/lr4_production/SoloMonitor.h",
     "src/dsp/MonoMaker.h",
     "src/dsp/MultibandWidth.cpp",
     "src/dsp/MultibandWidth.h",
@@ -2695,6 +2701,12 @@ def self_test():
     check("a script anchor is claimed by the parser",
           [c[1] for c in citations("see `scripts/run-pluginval.sh:154-176` for the retry")],
           ["scripts/run-pluginval.sh"])
+    for filename in ("LR4Xover.h", "MonoMaker.h", "MultibandWidth.cpp",
+                     "MultibandWidth.h", "SoloMonitor.cpp", "SoloMonitor.h"):
+        production = f"src/dsp/lr4_production/{filename}"
+        check(f"{production} is a citation target",
+              [c[1] for c in citations(f"see `{production}:1` for the source")], [production])
+        check(f"{production} is scanned for its own citations too", production in scanned, True)
     # ...and the guard rails that made scripts safe to add still hold: a fetched
     # or generated file must never become a rewrite target, and a bare file name
     # is still ambiguous across checkouts however governed the file is.

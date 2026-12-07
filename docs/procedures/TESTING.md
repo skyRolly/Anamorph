@@ -8274,11 +8274,11 @@ format, host, compatibility, production or Level 5 acceptance.
 
 ### LR4 cutoff repair and explicit exceptional outcomes
 
-The DSP and State test executables use the deferred LR4 implementation on
-this topic. `AnamorphTests --lr4-exceptional` remains the focused entry
-point. The format targets build the approved implementation regardless
-of these test targets. The bank and lane checks are diagnostic evidence
-for ADR-0009 HD-37.
+`-DANAMORPH_LR4_DIAGNOSTIC_TESTS=ON` selects the deferred LR4 implementation
+for the DSP, State and fuzz test executables. `AnamorphTests --lr4-exceptional`
+is the focused entry point in this profile. Default test builds and all plugin
+formats use the approved implementation. The bank and lane checks are
+diagnostic evidence for ADR-0009 HD-37.
 
 The exceptional LR4 tests identify an otherwise representable wide retry,
 an unrepresentable output with representable next state, and an
