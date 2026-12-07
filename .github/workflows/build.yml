@@ -1467,9 +1467,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {name: sanitizers, lr4-diagnostic: 'OFF', artifact-suffix: ''}
-          - {name: 'sanitizers (LR4 diagnostic)', lr4-diagnostic: 'ON', artifact-suffix: '-lr4-diagnostic'}
+        # Reusable calls inherit the caller workflow name. Keep the release gate on the shipping DSP.
+        include: >-
+          ${{ fromJSON(github.workflow == 'Build & Validate' &&
+          '[{"name":"sanitizers","lr4-diagnostic":"OFF","artifact-suffix":""},{"name":"sanitizers (LR4 diagnostic)","lr4-diagnostic":"ON","artifact-suffix":"-lr4-diagnostic"}]' ||
+          '[{"name":"sanitizers","lr4-diagnostic":"OFF","artifact-suffix":""}]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60  # 45 until 2026-09-26: the lane outgrew it (CI_CD.md, "Job timeouts")
     if: >-
@@ -4355,9 +4357,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {name: fuzz, lr4-diagnostic: 'OFF', artifact-suffix: ''}
-          - {name: 'fuzz (LR4 diagnostic)', lr4-diagnostic: 'ON', artifact-suffix: '-lr4-diagnostic'}
+        include: >-
+          ${{ fromJSON(github.workflow == 'Build & Validate' &&
+          '[{"name":"fuzz","lr4-diagnostic":"OFF","artifact-suffix":""},{"name":"fuzz (LR4 diagnostic)","lr4-diagnostic":"ON","artifact-suffix":"-lr4-diagnostic"}]' ||
+          '[{"name":"fuzz","lr4-diagnostic":"OFF","artifact-suffix":""}]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     if: >-

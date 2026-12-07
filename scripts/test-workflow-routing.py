@@ -458,6 +458,43 @@ def memcheck_upload_self_test(build):
     return {'cases': records, 'rejected_controls': mutants}
 
 
+def lr4_matrix_self_test(build, release):
+    """Retain diagnostic checks on development runs and production gates on reused builds."""
+    selectors = jobs(build)
+    direct_caller = re.search(r'^name: (.+)$', build, re.M)[1]
+    release_caller = re.search(r'^name: (.+)$', release, re.M)[1]
+    checked = {}
+    for name in ('sanitizers', 'fuzz'):
+        match = re.search(
+            r"\$\{\{\s*fromJSON\(\s*(.*?)\s*&&\s*'([^']+)'\s*\|\|\s*'([^']+)'\s*\)\s*\}\}",
+            selectors[name], re.S)
+        assert match, name + ' needs an explicit profile matrix'
+        condition, direct, reused = match.groups()
+        standard = {'name': name, 'lr4-diagnostic': 'OFF', 'artifact-suffix': ''}
+        diagnostic = {'name': name + ' (LR4 diagnostic)', 'lr4-diagnostic': 'ON',
+                      'artifact-suffix': '-lr4-diagnostic'}
+
+        def verify_profiles(test_condition, on_true, on_false):
+            for caller, expected in ((direct_caller, [standard, diagnostic]),
+                                     (release_caller, [standard])):
+                chosen = on_true if expression(test_condition, {'github.workflow': caller}) else on_false
+                assert json.loads(chosen) == expected, (name, caller, chosen)
+
+        verify_profiles(condition, direct, reused)
+        mutants = (('diagnostic release job', 'true', direct, reused),
+                   ('missing release job', condition, direct, '[]'),
+                   ('missing direct diagnostic job', condition, reused, reused))
+        for label, test_condition, on_true, on_false in mutants:
+            try:
+                verify_profiles(test_condition, on_true, on_false)
+            except AssertionError:
+                continue
+            raise AssertionError(name + ': ' + label + ' escaped the profile check')
+        checked[name] = {'direct': json.loads(direct), 'reusable_release': json.loads(reused),
+                         'rejected_controls': [m[0] for m in mutants]}
+    return checked
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--self-test',action='store_true')
@@ -473,12 +510,16 @@ def main():
     release_create_liveness = (release_create_self_test((args.release or root/'.github/workflows/release.yml').read_text())
                                if product == 'Anamorph' else None)
     memcheck_upload_liveness = memcheck_upload_self_test(build_path.read_text()) if product == 'Anamorph' else None
+    lr4_matrix_liveness = (lr4_matrix_self_test(build_path.read_text(),
+                                              (args.release or root/'.github/workflows/release.yml').read_text())
+                          if product == 'Anamorph' else None)
     if args.self_test: return
     result = verify(args.build or root/'.github/workflows/build.yml',args.release or root/'.github/workflows/release.yml',root)
     result['same_run_liveness']=liveness
     result['same_run_permission_liveness']=permission_liveness
     result['same_run_draft_creation_liveness']=release_create_liveness
     result['same_run_memcheck_upload_liveness']=memcheck_upload_liveness
+    result['lr4_profile_routing_liveness']=lr4_matrix_liveness
     if args.report:
         args.report.parent.mkdir(parents=True,exist_ok=True)
         args.report.write_text(json.dumps(result,indent=2)+'\n')
