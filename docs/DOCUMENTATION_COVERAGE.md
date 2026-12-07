@@ -16,10 +16,21 @@ samples. Test-owned buffers leave the production audio path unchanged.
 ## LR4 exceptional arithmetic - 2026-12-06 UTC
 
 ADR-0009 records HD-07 and keeps ordinary LR4 equivalence in scope.
-The DSP records, Testing and Unreleased identify the affected operations
-and their regression coverage. HD-43 verifies owner-rate restart and
+The DSP records and Testing identify the diagnostic operations and their
+regression coverage. BUILD and ADR-0009 describe the HD-37 source
+selection that keeps the LR4 candidate out of the standard plugin and
+Standalone. HD-43 verifies owner-rate restart and
 retired-bank admission for Multiband Width and Solo Monitor. Direct
 re-prepare also preserves splits that are legal at the new rate.
+
+## JUCE 9.0.6 retention - 2026-12-06 UTC
+
+ADR-0076 and the developer records record HD-10, the new automated
+comparison and the remaining qualified and native verification.
+The engineering review worklog preserves the supplied retention decision
+and distinguishes the base pin from any HD-12 patched Linux build. The comparison manifest
+retains the original bytes under CRLF checkout through the HD-40
+attributes rule.
 
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 
@@ -3327,10 +3338,10 @@ enumerates four lints where its own table lists seven. Both are real; neither is
 subject, and the second is a stale COUNT rather than the placement claim.
 
 **The CI-target report was investigated and required no change.** It read the visible diff as adding
-only three `option()` declarations and asked whether `AnamorphFuzzState`, `AnamorphBench` and
-`AnamorphDspDump` resolve to anything. They do: `CMakeLists.txt:631-652`, `:560-577` and `:597-623`
-define them, the last including the target-scoped `-fsanitize=fuzzer` the workflow comment relies
-on. Verified by building rather than by reading — all three configure and compile from the same
+only three `option()` declarations and asked whether `AnamorphBench`, `AnamorphDspDump` and
+`AnamorphFuzzState` resolve to anything. Their current declarations are at
+`CMakeLists.txt:631-651`, `:674-694` and `:714-744`. The fuzzer has the target-scoped
+`-fsanitize=fuzzer` flag. Verified by building rather than by reading — all three configure and compile from the same
 option and compiler flags CI passes (JUCE supplied from the already-fetched checkout rather than
 re-cloned): the benchmark builds and smoke-runs, `AnamorphFuzzState` builds under
 clang-22 + ASan/UBSan/libFuzzer and completes 1,161 runs over the committed corpus at exit 0, and
@@ -4403,7 +4414,7 @@ happened. Another sits two lines from a sibling reference in the *same* historic
 already been protected, so a `--fix` would have rewritten half a paired record and frozen the other
 half. The discriminator that survives: **is the number the subject of the sentence, or a pointer to a
 thing?** Exactly one `CMakeLists.txt` citation in this document is the latter — "*it is*
-`CMakeLists.txt:556-565`", present tense, where re-anchoring preserves truth — and it is deliberately
+`CMakeLists.txt:556-566`", present tense, where re-anchoring preserves truth — and it is deliberately
 left live so the gate still demonstrably checks real evidence here.
 
 Verified by mutation rather than by reading: a line inserted into `CMakeLists.txt` above all of them,
@@ -4428,7 +4439,8 @@ Review found two anchors the previous round missed, both below its insertion poi
 to the new gate for the same reason: they are spelled as **bare continuations**
 (`` `path/to/file:188-199` … `:292-301` ``), which the parser only recognises in the
 `path:a,b,c` form. `ADR-0001`'s "tests link the core" pointed at `juce::juce_opengl` inside the
-*plugin*'s link block; it is `CMakeLists.txt:556-565`. `BUILD.md`'s compile-definition list cited
+*plugin*'s link block. The DSP test link block is at `CMakeLists.txt:556-566`.
+`BUILD.md`'s compile-definition list cited
 `:277-284` while listing `ANAMORPH_BUILD_NUMBER` — a definition that range no longer contains, since
 scoping moved it to `:274-275`; widened to `:274-284`, deliberately as **one** anchor, because a
 citation whose anchor *count* changes lands in the "review by hand" branch no declaration can excuse.

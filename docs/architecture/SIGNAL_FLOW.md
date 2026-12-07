@@ -86,8 +86,8 @@ which is what it is for and what does not rot.
 | Invariant | Where enforced | Test |
 |---|---|---|
 | **Mono Maker runs POST-Mix**, on the mixed signal, in place. | src/dsp/AnamorphEngine.cpp:2140 (`monoMaker.process`) | testMonoMakerPostMix |
-| **Band Solo is the very last audio stage and is monitoring-only** -- it never changes any effect stage; `mask==0` -> bit-exact true output. | src/dsp/AnamorphEngine.cpp:2292 (`soloMonitor.process`); src/dsp/SoloMonitor.h:12-16, 33 | testSoloMonitor, testSoloNoGhostInSilence |
-| **Effect engine is solo-agnostic** — the Multiband always sums every band; solo is a downstream monitor. | src/dsp/MultibandWidth.h:43-45 | testSoloMonitor (energy-transparent) |
+| **Band Solo is the very last audio stage and is monitoring-only** -- it never changes any effect stage; `mask==0` -> bit-exact true output. | src/dsp/AnamorphEngine.cpp:2292 (`soloMonitor.process`); src/dsp/lr4_production/SoloMonitor.h:12-16, 33 | testSoloMonitor, testSoloNoGhostInSilence |
+| **Effect engine is solo-agnostic** — the Multiband always sums every band; solo is a downstream monitor. | src/dsp/lr4_production/MultibandWidth.h:43-45 | testSoloMonitor (energy-transparent) |
 | **Dry path is delay-compensated** to the wet (oversampling) latency. | src/dsp/AnamorphEngine.cpp:2020-2133, getLatencySamples | testBypassNullAndLatency |
 | **Dry path requires phase-matched reconstruction** through the same crossovers as the wet (A(dry)) for partial Mix. The reconstruction is gated off in the settled-full-wet state (Mix exactly 1, Match off, no crossfade -- Wave 2 / H4) but its skipped recursive state has a confirmed transient on a Mix dip (N2-01). The separate owner-approved H4 correction remains pending review and integration in PR #263. | src/dsp/AnamorphEngine.cpp:1894-2013, 2020-2133 | testMultibandMonoCompat, testDryAlignGateRecomb |
 | **Mix = 0 is a bit-exact null** (smoothstep clean->aligned crossfade over first ~5% of Mix). | src/dsp/AnamorphEngine.cpp:2038, 2073-2132 (`kAlignMix`) | testBypassNullAndLatency / testTransparentDefault |

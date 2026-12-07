@@ -2,6 +2,16 @@
 
 # BUILD.md
 
+## Deferred LR4 diagnostic
+
+The VST3, AU and Standalone formats always use the approved crossover
+sources. The DSP and State tests and the optional fuzzer select the LR4
+candidate for verification. The benchmark and DSP dump use the approved
+sources by default. To measure the candidate explicitly, configure
+`-DANAMORPH_LR4_DIAGNOSTIC_TOOLS=ON` with `ANAMORPH_BUILD_BENCH` or
+`ANAMORPH_BUILD_DSPDUMP` enabled. That option only affects these two
+console tools. See [ADR-0009](../architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md#compile-time-production-deferral-hd-37).
+
 JUCE 9.0.5 is under [Accepted ADR-0071](../architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md).
 The prior 9.0.5 pin was approved for that version. The [review packet](../../worklogs/JUCE905_UPGRADE_REVIEW.md)
 records acquisition, comparisons and remaining validation; owner approval is recorded in the ADR.

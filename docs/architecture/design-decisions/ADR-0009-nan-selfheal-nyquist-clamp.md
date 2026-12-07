@@ -107,7 +107,7 @@ value-box text).
   documentation pass.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:121-153` (clamp+order); `src/dsp/SoloMonitor.cpp:67-90` and `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
+- `src/dsp/MultibandWidth.cpp:121-153` (clamp+order); `src/dsp/SoloMonitor.cpp:67-90` and `src/dsp/MonoMaker.h:45-48` (setFrequency clamp)
 - `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
@@ -342,6 +342,20 @@ The tests inject rate corruption. Ordinary automation reachability has
 not been established. The separate H4 Dry handoff and performance gates
 remain open.
 
-This deferred topic is for evaluation. Its plugin and test binaries are
-diagnostic artifacts. Production continues to select the implementation
-on integrated main until the Dry handoff and all three HD-15 ceilings pass.
+### Compile-time production deferral (HD-37)
+
+The plugin and its Standalone format compile the approved crossover
+sources in `src/dsp/lr4_production/`. These files are byte-identical to
+the crossover sources on main at
+`e8169bab635f6043ffb63577870c6fdcceca2325`. Their consumers use the
+matching headers. The diagnostic implementation is linked by the test
+and fuzz targets. The benchmark and DSP dump use the approved sources
+by default and can select the candidate with
+`ANAMORPH_LR4_DIAGNOSTIC_TOOLS=ON`. Every profile selects its sources
+and headers at build time.
+
+The Dry handoff must identify the first lost sample before the aligned
+history write. A combined candidate must pass the repaired-block
+reference and history-preservation controls, and meet all three HD-15
+instruction ceilings. The last combined diagnostic exceeded all three
+ceilings and failed four H4 comparisons.

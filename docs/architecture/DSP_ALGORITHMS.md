@@ -12,12 +12,12 @@ Amount-zero parking advances the same clock. The timing correction
 keeps the four mode constants and the independent conventional Chorus
 control state. See ADR-0082.
 
-LR4 split and dedicated allpass first execute the JUCE-equivalent float
-recurrence. If tentative results are non-finite despite finite input and
-prior state, a double retry checks the representability of the output
-and every consumed next-state value. An invalid or unrepresentable lane
-recovers locally. The other lane and crossover coefficients are retained.
-See ADR-0009 HD-07.
+The deferred LR4 diagnostic executes the JUCE-equivalent float recurrence
+for split and dedicated allpass processing. If tentative results are
+non-finite despite finite input and prior state, a double retry checks the
+representability of the output and every consumed next-state value. An
+invalid or unrepresentable lane recovers locally. Production continues
+to use the approved float LR4 implementation. See ADR-0009 HD-07 and HD-37.
 
 Mathematical/implementation reference for each DSP module. Interfaces are in
 `API_REFERENCE.md`; chain order in `SIGNAL_FLOW.md`; invariants enforced in

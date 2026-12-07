@@ -1,5 +1,9 @@
 #pragma once
 
+#if !defined (ANAMORPH_LR4_DIAGNOSTIC)
+#include "lr4_production/LR4Xover.h"
+#else
+
 #include <juce_dsp/juce_dsp.h>
 #include <array>
 #include <bit>
@@ -290,3 +294,5 @@ private:
 };
 
 } // namespace anamorph
+
+#endif

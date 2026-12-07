@@ -80,7 +80,7 @@ control; it fails against the pre-correction engine on 20 of its 22 checks.
 - Cost: a second crossover bank running in lockstep.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:302-327` (Dry reconstruction) and `src/dsp/MultibandWidth.cpp:387-393` (lockstep cutoff updates)
+- `src/dsp/MultibandWidth.cpp:302-327` (diagnostic Dry reconstruction) and `src/dsp/MultibandWidth.cpp:387-393` (diagnostic lockstep cutoff updates). Production uses the approved implementation in `src/dsp/lr4_production/`.
 - `src/dsp/AnamorphEngine.cpp:1379-1476` (A(dry) production), `:726-759` (smoothstep Mix)
 
 Evidence [Verified]:
