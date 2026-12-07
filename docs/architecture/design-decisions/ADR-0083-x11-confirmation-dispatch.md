@@ -70,8 +70,9 @@ Save from an unclassified event.
 The opt-in metadata is scoped to the original `KeyPress` object during
 existing peer dispatch. The state distinguishes observed native keycodes
 before JUCE normalizes the two Return keys. Held and overlapping presses,
-XSendEvent events marked `send_event`, unknown provenance and
-same-millisecond release/press cases cannot confirm. A later
+XSendEvent events marked `send_event`, and unknown provenance cannot
+confirm. A release and press at the same timestamp for one physical
+keycode also cannot confirm. A later
 separate release and press reaches the normal focused text editor and
 Save transaction. Both keysyms may identify one physical key or several
 distinct physical aliases. Native event state establishes which other
