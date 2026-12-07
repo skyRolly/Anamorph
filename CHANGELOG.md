@@ -41,6 +41,11 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 
+- **Multiband Enable can blend finite opposing samples whose difference
+  overflows float.** The exact Enable endpoints and ordinary interior
+  output are preserved. Evidence: commit `b8e1525d0d5a47ef86bf828e4efe4389e1875b46`; ADR-0009 HD-08 and the N2-09 DSP
+  regression. [Verified]
+
 - **Linkwitz-Riley crossovers recover representable results after
   intermediate overflow.** A genuinely unrepresentable result resets the
   affected filter lane. Ordinary float processing remains unchanged.

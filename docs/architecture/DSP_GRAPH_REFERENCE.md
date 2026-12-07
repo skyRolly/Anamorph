@@ -1,5 +1,9 @@
 # DSP_GRAPH_REFERENCE.md
 
+The Multiband Enable stage's shared blend uses wider exceptional
+arithmetic for overflowing finite operands. Its location, exact endpoints
+and transition curve are unchanged under ADR-0009 HD-08.
+
 LR4 retains its existing graph position and float recurrence on ordinary
 finite audio. ADR-0009 HD-07 records the exceptional retry and lane-local
 recovery.
@@ -8,7 +12,7 @@ Node dependency topology of the serial DSP chain. Purpose: prevent unsafe reorde
 node may only be moved if **Can Reorder? = Yes** and the move preserves every invariant in
 `SIGNAL_FLOW.md`. Any "No" reorder requires an ADR + Architecture Review.
 
-Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1397-2416 (`process`).
+Evidence [Verified]: [AnamorphEngine::process](../../src/dsp/AnamorphEngine.cpp) (`process`).
 
 The selected LRV2-G50 Chorus remains in the same engine node and oversampling
 region, with its internal centered wet operation. [ADR-0079](design-decisions/ADR-0079-reference-inspired-chorus-research.md)

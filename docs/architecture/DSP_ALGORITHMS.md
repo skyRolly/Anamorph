@@ -1,5 +1,10 @@
 # DSP_ALGORITHMS.md
 
+The shared Multiband Enable kernel widens its arithmetic only when the
+interior float difference overflows with finite operands. The Dry
+reconstruction and downstream Mix issues have their own recovery owner
+in ADR-0074. See ADR-0009 HD-08.
+
 LR4 split and dedicated allpass first execute the JUCE-equivalent float
 recurrence. If tentative results are non-finite despite finite input and
 prior state, a double retry checks the representability of the output

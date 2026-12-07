@@ -64,9 +64,10 @@ struct LR4ExceptionalTestAccess
         selected.f[split] = finiteWrongCutoff ? wrongCutoff : std::numeric_limits<float>::quiet_NaN();
         if (loseFilterMetadata && finiteWrongCutoff)
         {
-            // A real, finite coefficient set at the wrong cutoff cannot be
-            // detected by checking coefficient finiteness alone.
-            selected.x[split].setCutoffFrequency (wrongCutoff);
+            // Matching metadata still needs corroboration from the actual
+            // response. All three coefficient values remain finite here.
+            selected.x[split].setCutoffFrequency (wrongCutoff + 200.f);
+            selected.x[split].cutoffFrequency = wrongCutoff;
         }
         else if (loseFilterMetadata)
         {
@@ -78,6 +79,11 @@ struct LR4ExceptionalTestAccess
     static std::array<float, 3> coefficients (const LR4Xover& filter)
     {
         return { filter.g, filter.R2, filter.h };
+    }
+    static void damageMono (MonoMaker& maker) { invalidateCoefficients (maker.xover); }
+    static void damageFilterMetadata (LR4Xover& filter)
+    {
+        filter.cutoffFrequency = std::numeric_limits<float>::quiet_NaN();
     }
 };
 }
@@ -157,59 +163,40 @@ static void checkOrdinaryPath (bool split)
 
 static void checkCutoffFallbacks()
 {
-    constexpr float nan = std::numeric_limits<float>::quiet_NaN();
-    constexpr float inf = std::numeric_limits<float>::infinity();
-    struct Case
-    {
-        const char* name;
-        double rate;
-        int count;
-        float live[3], split[3], latched[3], target[3];
-        bool repaired;
-        std::array<float, 3> expectedLive, expectedLatched;
-    };
-    const Case cases[] {
-        { "N2-08: agreeing cutoffs at the inclusive range limits need no repair",
-          48000., 3, { 20.f, 1000.f, 21600.f }, { 20.f, 1000.f, 21600.f },
-          { 20.f, 1000.f, 21600.f }, { 200.f, 2000.f, 8000.f }, false,
-          { 20.f, 1000.f, 21600.f }, { 20.f, 1000.f, 21600.f } },
-        { "N2-08: an inactive split cannot invalidate the active cutoff",
-          48000., 1, { 200.f, -1.f, -2.f }, { 200.f, nan, inf },
-          { 200.f, -3.f, -4.f }, { 300.f, 2000.f, 8000.f }, false,
-          { 200.f, -1.f, -2.f }, { 200.f, -3.f, -4.f } },
-        { "N2-08: prefer the whole completed bank over coherent but conflicting metadata",
-          48000., 3, { 180.f, 900.f, 3000.f }, { 190.f, 950.f, 3200.f },
-          { 210.f, 1050.f, 4000.f }, { 300.f, 2000.f, 8000.f }, true,
-          { 210.f, 1050.f, 4000.f }, { 210.f, 1050.f, 4000.f } },
-        { "N2-08: reject a completed bank with insufficient separation and use the split pair",
-          48000., 2, { nan, 600.f, -1.f }, { 440.f, 484.f, inf },
-          { 500.f, 530.f, -2.f }, { 300.f, 2000.f, 8000.f }, true,
-          { 440.f, 484.f, -1.f }, { 440.f, 484.f, -2.f } },
-        { "N2-08: reject a non-finite completed bank and unordered splits, then use the whole target",
-          48000., 3, { 170.f, nan, 3000.f }, { 500.f, 400.f, 4400.f },
-          { 240.f, 800.f, inf }, { 300.f, 2000.f, 8000.f }, true,
-          { 300.f, 2000.f, 8000.f }, { 300.f, 2000.f, 8000.f } },
-        { "N2-08: reject out-of-range candidates and cap the default top split at the rate ceiling",
-          4000., 3, { 180.f, 790.f, nan }, { 180.f, 800.f, 1801.f },
-          { 19.f, 800.f, 1600.f }, { 200.f, 800.f, 2000.f }, true,
-          { 180.f, 800.f, 1800.f }, { 180.f, 800.f, 1800.f } },
-    };
+    using Recovery = anamorph::CrossoverRecovery;
+    const float nan = std::numeric_limits<float>::quiet_NaN();
+    float live[] { 240.f, 900.f, -1.f };
+    float latched[] { 0.f, 0.f, -2.f };
+    std::uint32_t saved[3] {};
+    Filter split[3];
+    split[0].restoreCoefficients (48000., live[0]);
+    split[1].restoreCoefficients (48000., live[1]);
+    split[2].setCutoffFrequency (nan);
+    anamorph::rememberCrossoverCutoffs (live, latched, saved, 2);
+    check (anamorph::recoverCrossoverCutoffs (live, split, latched, saved, 2, 48000.) == Recovery::unchanged,
+           "N2-08: disagreement in an unused split cannot invalidate a healthy bank");
+    live[1] = nan;
+    check (anamorph::recoverCrossoverCutoffs (live, split, latched, saved, 2, 48000.) == Recovery::restored
+           && std::array { live[0], live[1], live[2] } == std::array { 240.f, 900.f, -1.f }
+           && std::array { latched[0], latched[1], latched[2] } == std::array { 240.f, 900.f, -2.f },
+           "N2-08: restoring a three-band bank retains both inactive representations");
 
-    for (auto c : cases)
-    {
-        Filter split[3];
-        for (int i = 0; i < 3; ++i)
-        {
-            split[i].prepare (c.rate);
-            split[i].setCutoffFrequency (c.split[i]);
-        }
-        const bool repaired = anamorph::recoverCrossoverCutoffs (c.live, split, c.latched, c.target,
-                                                                c.count, c.rate);
-        check (repaired == c.repaired
-               && std::equal (std::begin (c.live), std::end (c.live), c.expectedLive.begin())
-               && std::equal (std::begin (c.latched), std::end (c.latched), c.expectedLatched.begin()),
-               c.name);
-    }
+    latched[0] = 600.f;
+    live[0] = nan;
+    check (anamorph::recoverCrossoverCutoffs (live, split, latched, saved, 2, 48000.) == Recovery::restored
+           && juce::exactlyEqual (live[0], 240.f),
+           "N2-08: an intact split response can recover the whole bank when the saved record is damaged");
+    latched[0] = live[0] = nan;
+    Access::damageFilterMetadata (split[0]);
+    Access::invalidateCoefficients (split[0]);
+    check (anamorph::recoverCrossoverCutoffs (live, split, latched, saved, 2, 48000.) == Recovery::lost
+           && std::isnan (live[0]),
+           "N2-08: a lost bank requires the caller's explicit restart");
+    const float validTarget[] { 500.f, 1500.f, 5000.f };
+    const float badTarget[] { 500.f, 1600.f, 1500.f };
+    check (anamorph::crossoverRestartTargets (validTarget, 48000.) == std::array { 500.f, 1500.f, 5000.f }
+           && anamorph::crossoverRestartTargets (badTarget, 4000.) == std::array { 180.f, 800.f, 1800.f },
+           "N2-08: the exceptional restart uses a complete target or bounded defaults");
 }
 
 template <typename BankOwner>
@@ -262,6 +249,173 @@ static void checkMixedCutoffUpdates()
            && juce::exactlyEqual (subject->getLiveCutoff (1), 3200.f)
            && juce::exactlyEqual (subject->getLiveCutoff (2), 4500.f),
            "N2-08: mixed target update applies the finite cutoff and retains both latest targets");
+    subject->setCrossovers (800.f, -inf, 12000.f);
+    reference->setCrossovers (800.f, 3200.f, 12000.f);
+    subject->reset();
+    reference->reset();
+    check (processBank (*subject, 512, 4) == processBank (*reference, 512, 4)
+           && juce::exactlyEqual (subject->getLiveCutoff (1), 3200.f),
+           "N2-08: a nonfinite middle target retains its last value while both endpoints update");
+}
+
+template <typename BankOwner>
+static void checkCorroboratedBanks()
+{
+    const auto invalid = std::numeric_limits<float>::quiet_NaN();
+    for (int bankCase : { 0, 1, 2 })
+        for (int damage : { 0, 1, 2, 3, 4 })
+        {
+            auto subject = std::make_unique<BankOwner>();
+            auto control = std::make_unique<BankOwner>();
+            const bool fading = bankCase != 0;
+            const bool incoming = bankCase == 2;
+            for (auto* owner : { subject.get(), control.get() })
+            {
+                owner->prepare (48000., 512);
+                owner->setBandCount (3);
+                owner->setCrossovers (1000.f, 1100.f, 8000.f);
+                owner->reset();
+                processBank (*owner, 64);
+                if (fading)
+                {
+                    owner->setCrossovers (500.f, 550.f, 8000.f);
+                    processBank (*owner, 1);
+                    const auto& glide = Access::selectedBank (*owner, false);
+                    check (! Access::fading (*owner) && glide.f[0] < glide.f[1]
+                           && glide.f[0] > glide.f[1] / 1.1f,
+                           "N2-08 premise: the ordinary downward glide narrows below target separation");
+                    owner->setCrossovers (6000.f, 8000.f, 12000.f);
+                    processBank (*owner, 1);
+                    owner->setCrossovers (8000.f, 10000.f, 15000.f);
+                }
+            }
+            auto& bad = Access::selectedBank (*subject, incoming);
+            auto& good = Access::selectedBank (*control, incoming);
+            const auto before = state (bad.x[0], 0);
+            if (damage == 0)
+            {
+                bad.latched[0] = 400.f;
+                bad.latched[1] = 1600.f;
+            }
+            if (damage == 1 || damage == 4) bad.f[0] = invalid;
+            if (damage == 2 || damage == 4) Access::damageFilterMetadata (bad.x[0]);
+            if (damage == 3 || damage == 4) Access::invalidateCoefficients (bad.x[0]);
+            processBank (*subject, 0);
+            processBank (*control, 0);
+            check (juce::exactlyEqual (bad.f[0], good.f[0]) && juce::exactlyEqual (bad.f[1], good.f[1])
+                   && juce::exactlyEqual (bad.latched[0], good.f[0]) && juce::exactlyEqual (bad.latched[1], good.f[1])
+                   && state (bad.x[0], 0) == before && Access::coefficients (bad.x[0]) == Access::coefficients (good.x[0]),
+                   "N2-08: preserve the corroborated settled or frozen bank and its integrators");
+            bool exact = true;
+            for (int count : { 127, 512, 128, 512 })
+                exact &= processBank (*subject, count) == processBank (*control, count);
+            check (exact, "N2-08: later target changes and bank promotion preserve the independently rendered trajectory");
+        }
+}
+
+static void checkMonoCoefficients()
+{
+    for (bool reset : { false, true })
+    {
+        anamorph::MonoMaker subject, control;
+        for (auto* maker : { &subject, &control })
+        {
+            maker->prepare (48000., 128);
+            maker->setFrequency (275.f);
+            maker->snapToTargets();
+        }
+        const auto render = [] (anamorph::MonoMaker& maker) {
+            std::array<float, 128> left {}, right {};
+            left.fill (.37f);
+            right.fill (-.19f);
+            maker.process (left.data(), right.data(), 128);
+            return std::array { left, right };
+        };
+        render (subject);
+        render (control);
+        Access::damageMono (subject);
+        if (reset)
+        {
+            subject.reset();
+            control.reset();
+        }
+        const auto a = render (subject);
+        const auto b = render (control);
+        check (a == b && std::abs (b[0].back()) > .01f,
+               "N2-08: settled Mono Maker repairs coefficients in both lanes without a target change");
+        check (render (subject) == render (control),
+               "N2-08: Mono Maker retains a valid recursive trajectory after coefficient repair");
+    }
+}
+
+template <typename BankOwner>
+static void checkBankRestart()
+{
+    for (bool bothLost : { false, true })
+    {
+        auto subject = std::make_unique<BankOwner>();
+        subject->prepare (48000., 512);
+        subject->setBandCount (3);
+        subject->setCrossovers (250.f, 1000.f, 4000.f);
+        subject->reset();
+        processBank (*subject, 64);
+        subject->setCrossovers (4000.f, 6400.f, 10000.f);
+        processBank (*subject, 32);
+        check (Access::fading (*subject), "N2-08 premise: both cutoff banks contributed to the fade");
+        auto& incoming = Access::selectedBank (*subject, true);
+        const auto incomingState = state (incoming.x[0], 1);
+        const auto damage = [] (auto& bank) {
+            bank.f[0] = bank.latched[0] = std::numeric_limits<float>::quiet_NaN();
+            Access::damageFilterMetadata (bank.x[0]);
+            Access::invalidateCoefficients (bank.x[0]);
+        };
+        damage (Access::selectedBank (*subject, false));
+        if (bothLost)
+            damage (incoming);
+        processBank (*subject, 0);
+        auto& active = Access::selectedBank (*subject, false);
+        check (! Access::fading (*subject) && juce::exactlyEqual (active.f[0], 4000.f)
+               && (bothLost ? state (active.x[0], 1) == std::array<float, 4> {}
+                            : &active == &incoming && state (active.x[0], 1) == incomingState),
+               "N2-08: retire the lost fade endpoint and retain the survivor or rebuild a known bank");
+        const auto later = processBank (*subject, 512);
+        check (std::all_of (later[0].begin(), later[0].end(), [] (float value) { return std::isfinite (value); })
+               && std::all_of (later[1].begin(), later[1].end(), [] (float value) { return std::isfinite (value); }),
+               "N2-08: the explicit restart produces finite audio without a new target update");
+    }
+}
+
+static void checkFaultAggregation (bool split)
+{
+    const auto run = [split] (Filter& filter, int lane, float input, Filter::Fault* fault) {
+        std::array<float, 2> out {};
+        if (split)
+            filter.processSample (lane, input, out[0], out[1], fault);
+        else
+            out[1] = filter.processSampleAllpass (lane, input, fault);
+        return out;
+    };
+    Filter filter;
+    filter.restoreCoefficients (48000., 17851.238f);
+    auto fault = Filter::Fault::valid;
+    run (filter, 0, .475f * limit, &fault);
+    check (fault == Filter::Fault::valid, "N2-08: fault aggregation fixture priming is ordinary");
+    auto reference = filter;
+    auto fresh = Filter::Fault::valid;
+    const auto expected = run (reference, 0, .15f, &fresh);
+    check (fresh == Filter::Fault::widerRecovered,
+           "N2-08 premise: the exact input and state in the aggregation test take the wider retry");
+    const auto invalid = run (filter, 1, std::numeric_limits<float>::quiet_NaN(), &fault);
+    check (fault == Filter::Fault::invalidInput && std::isnan (invalid[1]) && (! split || std::isnan (invalid[0])),
+           "N2-08: NaN remains observable in all outputs of the affected lane");
+    auto withoutStatus = filter;
+    const auto actual = run (filter, 0, .15f, &fault);
+    const auto unreported = run (withoutStatus, 0, .15f, nullptr);
+    check (fault == Filter::Fault::invalidInput && actual == expected && unreported == expected
+           && state (filter, 0) == state (reference, 0) && state (withoutStatus, 0) == state (reference, 0),
+           "N2-08: optional fault reporting preserves both wider arithmetic and the previous fault");
+    run (filter, 1, .25f, &fault);
+    check (fault == Filter::Fault::invalidInput, "N2-08: a later ordinary sample leaves the previous fault visible");
 }
 
 template <typename BankOwner>
@@ -341,6 +495,7 @@ static void test()
     std::puts ("N2-08: LR4 intermediate arithmetic and affected-lane recovery");
     for (bool split : { false, true })
     {
+        checkFaultAggregation (split);
         checkOrdinaryPath (split);
         auto prepared = [] {
             Filter f;
@@ -530,5 +685,10 @@ static void test()
     checkMixedCutoffUpdates<anamorph::SoloMonitor>();
     checkOrderedRecovery<anamorph::MultibandWidth>();
     checkOrderedRecovery<anamorph::SoloMonitor>();
+    checkCorroboratedBanks<anamorph::MultibandWidth>();
+    checkCorroboratedBanks<anamorph::SoloMonitor>();
+    checkMonoCoefficients();
+    checkBankRestart<anamorph::MultibandWidth>();
+    checkBankRestart<anamorph::SoloMonitor>();
 }
 }

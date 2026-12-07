@@ -109,6 +109,7 @@ private:
         LR4Xover dax[3];
         float    f[3] { 180.0f, 800.0f, 3000.0f };
         float    latched[3] { 180.0f, 800.0f, 3000.0f };
+        std::uint32_t latchedBits[3] {};
     };
 
     // Cutoff-change strategy (0.8.10 final -- each element picked by
@@ -190,7 +191,7 @@ private:
     static constexpr float kRateRefHz = 300.0f;
 
     void setBankCutoffs (XoverBank& b) noexcept;
-    void repairBankCutoffs (XoverBank& bankToRepair, int count) noexcept;
+    bool repairBankCutoffs (XoverBank& bankToRepair, int count) noexcept;
     void copyBankState  (XoverBank& to, const XoverBank& from) noexcept;
 
     double sr = 44100.0;

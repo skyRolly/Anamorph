@@ -56,9 +56,10 @@ void SoloMonitor::setBankCutoffs (XoverBank& b) noexcept
 {
     for (int i = 0; i < 3; ++i)
     {
-        b.f[i] = b.latched[i] = targetF[i];
+        b.f[i] = targetF[i];
         b.x[i].setCutoffFrequency (targetF[i]);
     }
+    rememberCrossoverCutoffs (b.f, b.latched, b.latchedBits, 3);
 }
 
 void SoloMonitor::setCrossovers (float f1, float f2, float f3) noexcept
@@ -162,15 +163,29 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
     // cutoff. Repair each bank before processing or copying its integrators.
     const auto repairCutoffs = [this, crossovers] (XoverBank& b)
     {
-        const bool restored = recoverCrossoverCutoffs (b.f, b.x, b.latched, targetF, crossovers, sr);
+        const auto result = recoverCrossoverCutoffs (b.f, b.x, b.latched, b.latchedBits, crossovers, sr);
+        if (result == CrossoverRecovery::lost) [[unlikely]]
+            return false;
         for (int i = 0; i < crossovers; ++i)
             if (! b.x[i].coefficientsAreFinite()
-                || (restored && ! juce::exactlyEqual (b.x[i].getCutoffFrequency(), b.f[i]))) [[unlikely]]
+                || (result == CrossoverRecovery::restored
+                    && (! juce::exactlyEqual (b.x[i].getCutoffFrequency(), b.f[i])
+                        || ! b.x[i].hasCoefficientsFor (sr, b.f[i])))) [[unlikely]]
                 b.x[i].restoreCoefficients (sr, b.f[i]);
+        return true;
     };
-    repairCutoffs (bank[active]);
-    if (fading)
-        repairCutoffs (bank[1 - active]);
+    const bool activeValid = repairCutoffs (bank[active]);
+    const bool incomingValid = fading && repairCutoffs (bank[1 - active]);
+    if (crossoverNeedsRestart (activeValid, incomingValid, active, fading, fadePos, pendingJump)) [[unlikely]]
+    {
+        const auto targets = crossoverRestartTargets (targetF, sr);
+        std::copy (targets.begin(), targets.end(), targetF);
+        auto& b = bank[active];
+        for (int i = 0; i < crossovers; ++i)
+            if (! b.x[i].hasCoefficientsFor (sr, targetF[i]))
+                b.x[i].reset();
+        setBankCutoffs (b);
+    }
 
     // DISCRETE-JUMP bank crossfade (0.8.10, mirrors MultibandWidth): only a
     // TARGET that stepped > kFadeThresholdOct since the previous block fades to
@@ -295,7 +310,7 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
         }
     }
     auto& completed = bank[active];
-    std::copy_n (completed.f, crossovers, completed.latched);
+    rememberCrossoverCutoffs (completed.f, completed.latched, completed.latchedBits, crossovers);
 }
 
 } // namespace anamorph

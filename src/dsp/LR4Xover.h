@@ -40,6 +40,15 @@ public:
         return allFinite (g, R2, h, cutoffFrequency) && std::isfinite (sampleRate);
     }
 
+    // Compare the actual coefficient set independently of its cutoff metadata.
+    bool hasCoefficientsFor (double rate, float cutoff) const noexcept
+    {
+        LR4Xover expected;
+        expected.restoreCoefficients (rate, cutoff);
+        return juce::exactlyEqual (sampleRate, rate) && juce::exactlyEqual (g, expected.g)
+            && juce::exactlyEqual (R2, expected.R2) && juce::exactlyEqual (h, expected.h);
+    }
+
     void restoreCoefficients (double rate, float cutoff) noexcept
     {
         sampleRate = rate;

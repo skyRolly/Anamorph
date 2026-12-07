@@ -60,7 +60,7 @@ void MultibandWidth::setBankCutoffs (XoverBank& b) noexcept
 {
     for (int i = 0; i < 3; ++i)
     {
-        b.f[i] = b.latched[i] = targetF[i];
+        b.f[i] = targetF[i];
         // One tan per split (Wave 3): x computes the coefficients, the twins
         // adopt them -- the four filters of a split always share one cutoff, so
         // the adopted g/h are bit-identical to what their own update() would
@@ -74,16 +74,21 @@ void MultibandWidth::setBankCutoffs (XoverBank& b) noexcept
             b.dax[i].copyCoefficientsFrom (b.x[i]);
         }
     }
+    rememberCrossoverCutoffs (b.f, b.latched, b.latchedBits, 3);
 }
 
-void MultibandWidth::repairBankCutoffs (XoverBank& b, int count) noexcept
+bool MultibandWidth::repairBankCutoffs (XoverBank& b, int count) noexcept
 {
-    const bool restored = recoverCrossoverCutoffs (b.f, b.x, b.latched, targetF, count, sr);
+    const auto result = recoverCrossoverCutoffs (b.f, b.x, b.latched, b.latchedBits, count, sr);
+    if (result == CrossoverRecovery::lost) [[unlikely]]
+        return false;
     for (int i = 0; i < count; ++i)
     {
-        const auto needsCoefficients = [restored, cutoff = b.f[i]] (const LR4Xover& filter) {
+        const auto needsCoefficients = [this, result, cutoff = b.f[i]] (const LR4Xover& filter) {
             return ! filter.coefficientsAreFinite()
-                || (restored && ! juce::exactlyEqual (filter.getCutoffFrequency(), cutoff));
+                || (result == CrossoverRecovery::restored
+                    && (! juce::exactlyEqual (filter.getCutoffFrequency(), cutoff)
+                        || ! filter.hasCoefficientsFor (sr, cutoff)));
         };
         if (needsCoefficients (b.x[i])) [[unlikely]]
             b.x[i].restoreCoefficients (sr, b.f[i]);
@@ -97,6 +102,7 @@ void MultibandWidth::repairBankCutoffs (XoverBank& b, int count) noexcept
                 b.dax[i].copyCoefficientsFrom (b.x[i]);
         }
     }
+    return true;
 }
 
 void MultibandWidth::copyBankState (XoverBank& to, const XoverBank& from) noexcept
@@ -169,9 +175,22 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
     const int crossovers = bands - 1; // 1..3
 
     // Repair each live bank before cutoff comparisons or integrator copying.
-    repairBankCutoffs (bank[active], crossovers);
-    if (fading)
-        repairBankCutoffs (bank[1 - active], crossovers);
+    const bool activeValid = repairBankCutoffs (bank[active], crossovers);
+    const bool incomingValid = fading && repairBankCutoffs (bank[1 - active], crossovers);
+    if (crossoverNeedsRestart (activeValid, incomingValid, active, fading, fadePos, pendingJump)) [[unlikely]]
+    {
+        const auto targets = crossoverRestartTargets (targetF, sr);
+        std::copy (targets.begin(), targets.end(), targetF);
+        auto& b = bank[active];
+        for (int i = 0; i < crossovers; ++i)
+        {
+            const auto cutoff = targetF[i];
+            for (auto* filter : { &b.x[i], &b.dx[i], &b.ax[i], &b.dax[i] })
+                if (! filter->hasCoefficientsFor (sr, cutoff))
+                    filter->reset();
+        }
+        setBankCutoffs (b);
+    }
 
     // DISCRETE-JUMP bank crossfade (0.8.10): only a TARGET that stepped more
     // than kFadeThresholdOct since the previous block (an automation step or
@@ -415,7 +434,7 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
         }
     }
     auto& completed = bank[active];
-    std::copy_n (completed.f, crossovers, completed.latched);
+    rememberCrossoverCutoffs (completed.f, completed.latched, completed.latchedBits, crossovers);
 }
 
 } // namespace anamorph

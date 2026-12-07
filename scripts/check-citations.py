@@ -323,10 +323,10 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
-    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:154-168", "src/dsp/MultibandWidth.cpp:281-306"): "auto runDry",
-    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:188-202", "src/dsp/MultibandWidth.cpp:281-306"): "auto runDry",
-    ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/SoloMonitor.cpp:59-109", "src/dsp/SoloMonitor.cpp:89-141"): "passGain.setTargetValue",
-    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:55-71", "src/dsp/MultibandWidth.cpp:113-145"): "0.45f",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:154-168", "src/dsp/MultibandWidth.cpp:300-325"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:188-202", "src/dsp/MultibandWidth.cpp:300-325"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/SoloMonitor.cpp:59-109", "src/dsp/SoloMonitor.cpp:90-142"): "passGain.setTargetValue",
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:55-71", "src/dsp/MultibandWidth.cpp:119-151"): "0.45f",
     # Follow the level meter's publication path after the RMS recovery edit.
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:150-241", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:157-270", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
@@ -339,7 +339,15 @@ DELIBERATE_REAIMS = {
     # formerly broad spans. The re-aimed ranges identify input conditioning and
     # the actual signal-chain body; the policy itself remains unchanged.
     ("docs/SOURCE_OF_TRUTH.md", "src/dsp/AnamorphEngine.cpp:1157-1888", "src/dsp/AnamorphEngine.cpp:1695-1701"): "applyInputConditioning",
-    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1268-1885", "src/dsp/AnamorphEngine.cpp:1695-2290"): "applyInputConditioning",
+
+    # The Enable-only change restores the original engine consumer. Follow the
+    # process and Mix spans from the historical slot-repair push to that source.
+    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1268-1885", "src/dsp/AnamorphEngine.cpp:1696-2291"): "applyInputConditioning",
+    ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1695-2290", "src/dsp/AnamorphEngine.cpp:1696-2291"): "applyInputConditioning",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1397-2416", "src/dsp/AnamorphEngine.cpp:1397-2415"): "AnamorphEngine::process",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2015-2133", "src/dsp/AnamorphEngine.cpp:2020-2133"): "dryAlignDelayBuffer",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1894-2013, 2015-2133", "src/dsp/AnamorphEngine.cpp:1894-2013, 2020-2133"): "dryAlignScratch",
+    ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2038, 2072-2092", "src/dsp/AnamorphEngine.cpp:2038, 2073-2132"): "kAlignMix",
     # JUCE 9.0.6 citation-only edits change comments within the cited processor
     # span. Re-aim the API evidence to the class declaration through A/B API.
     ("docs/architecture/API_REFERENCE.md", "src/PluginProcessor.h:25-592", "src/PluginProcessor.h:23-605"): "class AnamorphAudioProcessor",

@@ -47,6 +47,7 @@ public:
     void process (float* left, float* right, int numSamples) noexcept;
 
 private:
+    friend struct LR4ExceptionalTestAccess;
     // Flat-state LR4 (H6, Wave 2): bit-identical arithmetic to the JUCE filter
     // it replaced, minus its heap-vector state (see LR4Xover.h).
     LR4Xover xover;

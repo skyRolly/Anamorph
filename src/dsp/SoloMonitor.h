@@ -85,6 +85,7 @@ private:
         LR4Xover x[3];
         float    f[3] { 180.0f, 800.0f, 3000.0f };
         float    latched[3] { 180.0f, 800.0f, 3000.0f };
+        std::uint32_t latchedBits[3] {};
     };
     XoverBank bank[2];
     int       active  = 0;

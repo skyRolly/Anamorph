@@ -107,12 +107,12 @@ value-box text).
   documentation pass.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:113-145` (clamp+order); `src/dsp/SoloMonitor.cpp:64-87` and `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
+- `src/dsp/MultibandWidth.cpp:119-151` (clamp+order); `src/dsp/SoloMonitor.cpp:65-88` and `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
 - `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:113-145; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
+- Source: src/dsp/MultibandWidth.cpp:119-151; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),
@@ -215,6 +215,24 @@ change. The [focused record](../../../worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.
 distinguishes original-clear and unsafe-unconditional-retention controls.
 
 
+## Multiband Enable interior arithmetic - HD-08, 2026-12-06 UTC
+
+HD-08 permits wider convex interpolation only when finite operands
+overflow the ordinary interior difference. The change applies to
+both uses of the shared Enable kernel. N2-03's exact endpoints and the
+ordinary interior float expression remain in force. An already invalid
+aligned Dry slot and persistent bank failure need distinct recovery. Under
+HD-14 and HD-19 ADR-0074 owns both recovery routes and the consuming Mix
+arithmetic. This branch carries the shared Enable kernel only. The earlier
+slot-only design remains evidence at `ee9f01c89788460c2ec7052f63817590dd263fb0`.
+
+In the selected 48 kHz reproduction, the shared Enable blend produces
+finite aligned Dry in both directions at OS Off and 4x. The otherwise
+unchanged downstream Mix dry-source difference can still overflow
+with individually finite opposing inputs. A diagnostic at that later
+stage confirms this separate mechanism. A real Wet-side Enable trigger
+remains unestablished.
+
 ## LR4 exceptional arithmetic - HD-07, 2026-12-06 UTC
 
 The owner approved wider arithmetic for LR4 split and dedicated allpass
@@ -274,3 +292,30 @@ The wider LR4 candidate remains deferred. Qualification requires both the
 standalone H4 repaired-block oracle and all three published instruction
 ceilings. The cutoff consistency change does not qualify the existing
 combined candidate.
+
+### Corroborated cutoff recovery and Mono Maker (HD-32 through HD-34)
+
+The live cutoff vector can narrow below the target vector's 1.1
+separation during an ordinary glide. A frozen bank retains that valid
+ordered vector. Live metadata and the actual split coefficients
+corroborate the configuration. The bank also retains an independently
+checked record of its last completed configuration. A corrupted record
+cannot move a healthy bank. A verified record can restore lost metadata
+or invalid coefficients at the bank's own cutoff.
+
+If every available representation loses its authority, the exceptional
+path retires an invalid fade endpoint at the block boundary and resumes
+the normal cutoff transition from an available survivor. If neither
+endpoint survives, the owner selects validated targets or safe defaults
+and resets only filter histories whose coefficient configuration is
+lost. This defines an exceptional restart with no claim that the
+original fade trajectory was recovered. Ordinary cutoff and fade timing
+remain unchanged.
+
+Mono Maker restores invalid crossover coefficients before processing
+with its existing current cutoff, or a safe target if that cutoff is
+unavailable. It retains the valid recursive state held by both lanes.
+
+HD-37 retains the LR4 production deferral. Recovery ownership for the
+lost Dry trajectory and the combined instruction ceilings still gate
+the combined candidate.
