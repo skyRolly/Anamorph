@@ -1934,9 +1934,9 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     // settles audibly. mbActive keeps the bank running while the blend is non-zero, so
     // a disable fades the multiband OUT over ~12 ms before the bank goes cold.
     bool dryAligned = false;
-    // Hoisted from the Level-Match snap gate below (same expression, one value per
-    // block): the H4 dry-align gate must also see "Match is about to engage" so the
-    // dry bank re-warms THROUGH the engage duck, exactly like the S7 energy scan.
+    // The Level Match snap gate below uses the same value. An imminent
+    // engagement uses the aligned measurement reference through its duck,
+    // even though the current snapshot can still report Match off.
     const bool matchEngaging = switchState != SwitchState::Normal && pendingP.autoGainMatch;
     bool fullWetIdle = false;
     const bool mbActive = p.mbEnable || mbEnableBlend.isSmoothing()
@@ -1954,19 +1954,19 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         const bool blending = mbEnableBlend.isSmoothing()
                            || mbEnableBlend.getCurrentValue() < 1.0f;
 
-        // Settled-full-wet dry-align gate (H4, Wave 2). A(dry) has exactly two
-        // consumers: the dry/wet blend and the Level-Match reference. With the Mix
-        // glide parked at exactly 1 the blend is one LSB-level rounding pass of the
-        // wet (out = dry + 1*(wet-dry)); with Match off AND not mid-engage the match
-        // target is never read. So when no enable/bypass crossfade is in flight
-        // either, the dry bank (4 bands: 6 LR4 + 4 allpass calls/sample) and the
-        // blend loop are skipped. Class B by design: the gated output is the EXACT
-        // wet instead of its m=1 float re-blend, and the live Measure readout
-        // follows the delay-aligned CLEAN dry while gated. Both dry delay rings
-        // keep being written below, but the skipped recursive dry-filter state
-        // is cold/stale at re-entry (N2-01; H4 decision worklog). Coefficient
-        // synchronization is separate: each fixed bank's cutoffs are assigned
-        // with the wet's at a fade start. Exact compares, no epsilon.
+        // Settled-full-wet shortcut (H4, Wave 2). A(dry) has two consumers:
+        // the dry/wet blend and the Level Match reference. When Mix sits at 1,
+        // Match is off and no enable or bypass crossfade is in flight, the
+        // Wet sample is already the entire output. The shortcut still skips
+        // the Mix arithmetic and measures the latency-aligned clean Dry.
+        // ADR-0074 keeps A(dry) warm so a Mix dip starts from the same
+        // trajectory the bank would have produced without the shortcut.
+        //
+        // Both dry delay rings stay populated. The aligned ring carries the
+        // phase-matched trajectory even while its current value is unused.
+        // Each fixed bank's coefficients remain synchronized with Wet at a
+        // fade start, while its own recursive state follows conditioned Dry.
+        // Exact compares, no epsilon.
         fullWetIdle = ! blending
                    && ! mixSmooth.isSmoothing()
                    && ! (std::abs (mixSmooth.getCurrentValue() - 1.0f) > 0.0f)
@@ -1982,15 +1982,15 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             juce::FloatVectorOperations::copy (preMbScratch.getWritePointer (1), R, n);
         }
 
-        if (fullWetIdle)
-            multiband.processBlock (L, R, n); // dry bank skipped (null dry pointers)
-        else
-        {
-            multiband.processBlock (L, R, n,
-                dryScratch.getReadPointer (0), dryScratch.getReadPointer (1),
-                dryAlignScratch.getWritePointer (0), dryAlignScratch.getWritePointer (1));
-            dryAligned = true;
-        }
+        // The bank also checks its output and live state before these dry
+        // samples can enter the aligned history. This runs at full Mix too:
+        // finite Wet alone cannot certify the separately processed Dry lane.
+        // Affected-lane fallback arrives through the same buffer and delay
+        // whose normal samples would have held A(dry).
+        multiband.processBlock (L, R, n,
+            dryScratch.getReadPointer (0), dryScratch.getReadPointer (1),
+            dryAlignScratch.getWritePointer (0), dryAlignScratch.getWritePointer (1));
+        dryAligned = true;
 
         // Fade the multiband contribution in/out. At blend 1 the output is exactly the
         // multiband result; at 0 it is exactly the pre-multiband signal -- so a settled
@@ -2091,11 +2091,8 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             // otherwise require final-output zeroing after entering Mono Maker.
             if (! std::isfinite (wet)) [[unlikely]] return 0.f;
             if (juce::exactlyEqual (m, 1.f)) return wet;
-            const float difference = wet - dry;
-            if (! std::isfinite (difference)) [[unlikely]]
-                return static_cast<float> ((1.0 - double (m)) * double (dry) + double (m) * double (wet));
         }
-        return dry + m * (wet - dry);
+        return blendDryWetSample (dry, wet, m);
     };
     constexpr float kAlignMix = 0.05f;
 
@@ -2105,8 +2102,8 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         // flight. The output already IS the wet, so the m=1 blend below (one
         // LSB-level rounding pass) is skipped along with the smoothstep -- and a
         // settled mixSmooth tick is mutation-free, so not calling getNextValue()
-        // is state-identical (the H1/H10 argument). Both dry delay rings still
-        // advance in lockstep; this does not maintain the dry crossover state.
+        // is state-identical (the H1/H10 argument). Both dry delay rings carry
+        // their independent histories and advance in lockstep.
         // The Level-Match reference uses the delay-aligned clean dry so the
         // Measure readout keeps tracking while gated.
         for (int i = 0; i < n; ++i)
@@ -2116,7 +2113,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             adL[dryDelayWrite] = aL[i];
             adR[dryDelayWrite] = aR[i];
             int rp = dryDelayWrite - lat; if (rp < 0) rp += ddSize;
-            lrL[i] = adL[rp]; lrR[i] = adR[rp];
+            lrL[i] = ddL[rp]; lrR[i] = ddR[rp];
             if (++dryDelayWrite >= ddSize) dryDelayWrite = 0;
         }
     }
@@ -2142,7 +2139,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             adR[dryDelayWrite] = aR[i];
             int rp = dryDelayWrite - lat; if (rp < 0) rp += ddSize;
             const float cleanL = ddL[rp], cleanR = ddR[rp];
-            const float alignL = adL[rp], alignR = adR[rp];
+            const float alignL = readAlignedDry (adL[rp], cleanL), alignR = readAlignedDry (adR[rp], cleanR);
             if (++dryDelayWrite >= ddSize) dryDelayWrite = 0;
 
             lrL[i] = alignL; lrR[i] = alignR;
@@ -2150,8 +2147,8 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             float dryL = cleanL, dryR = cleanR;
             if (dryAligned && ! juce::exactlyEqual (m, 0.f))
             {
-                dryL = cleanL + ts * (alignL - cleanL);
-                dryR = cleanR + ts * (alignR - cleanR);
+                dryL = blendDryWetSample (cleanL, alignL, ts);
+                dryR = blendDryWetSample (cleanR, alignR, ts);
             }
             L[i] = mixSample (dryL, L[i], m);
             R[i] = mixSample (dryR, R[i], m);
@@ -2166,7 +2163,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         adR[dryDelayWrite] = aR[i];
         int rp = dryDelayWrite - lat; if (rp < 0) rp += ddSize;
         const float cleanL = ddL[rp], cleanR = ddR[rp];
-        const float alignL = adL[rp], alignR = adR[rp];
+        const float alignL = readAlignedDry (adL[rp], cleanL), alignR = readAlignedDry (adR[rp], cleanR);
         // Wrap by branch, not % (S6b, see the bypass ring): integer-identical
         // for an index in [0, size) advancing by 1. dryDelayBuffer and
         // dryAlignDelayBuffer keep sharing this ONE index, staying in lockstep.
@@ -2187,8 +2184,8 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         {
             const float t  = juce::jlimit (0.0f, 1.0f, m * (1.0f / kAlignMix));
             const float ts = t * t * (3.0f - 2.0f * t); // smoothstep: clean -> A(dry)
-            dryL = cleanL + ts * (alignL - cleanL);
-            dryR = cleanR + ts * (alignR - cleanR);
+            dryL = blendDryWetSample (cleanL, alignL, ts);
+            dryR = blendDryWetSample (cleanR, alignR, ts);
         }
         L[i] = mixSample (dryL, L[i], m);
         R[i] = mixSample (dryR, R[i], m);

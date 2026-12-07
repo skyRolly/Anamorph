@@ -14846,6 +14846,7 @@ static void testBypassExactEndpoints()
 #include "lrv2_g50_tests.h"
 #include "enable_interior_tests.h"
 #include "dimensional_clock_tests.h"
+#include "h4_warm_dry_tests.h"
 #include "meter_rms_clip_tests.h"
 
 int main (int argc, char* argv[])
@@ -14863,6 +14864,20 @@ int main (int argc, char* argv[])
     // point it happened, on every platform, without a `stdbuf` wrapper the Windows job
     // cannot use anyway.
     std::setvbuf (stdout, nullptr, _IONBF, 0);
+
+    if (argc > 1 && std::strcmp (argv[1], "--mix-zero-h4") == 0)
+    {
+        n2_mix_endpoint_tests::joinedDryRecovery();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
+
+    if (argc > 1 && std::strcmp (argv[1], "--h4-warm-dry") == 0)
+    {
+        h4_warm_dry_tests::test();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
 
     if (argc > 1 && std::strcmp (argv[1], "--chorus-centre") == 0)
     {
@@ -14950,6 +14965,7 @@ int main (int argc, char* argv[])
     lrv2_g50_tests::test();
     enable_interior_tests::test();
     dimensional_clock_tests::test();
+    h4_warm_dry_tests::test();
     testRmsOverflowPreservesClip();
     testMidSideRoundTrip();
     testNoBadSamples();
@@ -15033,6 +15049,7 @@ int main (int argc, char* argv[])
     n2_mix_endpoint_tests::selectDryAndRecoverWet();
     n2_mix_endpoint_tests::retainedChorusAndMatch();
     n2_mix_endpoint_tests::amountRecovery();
+    n2_mix_endpoint_tests::joinedDryRecovery();
     n2_drive_endpoint_tests::test();
     testBypassExactEndpoints();
     testBypassFiniteEndpointOverflow();

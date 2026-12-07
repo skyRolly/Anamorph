@@ -95,7 +95,8 @@ suitability. H4's dry-state policy and N2-09's Enable arithmetic remain distinct
 
 `src/dsp/AnamorphEngine.cpp`: Multiband Enable, aligned and conditioned delay,
 Mix, Level-Match and final-output self-heal. See ADR-0005, ADR-0007, ADR-0009
-and Proposed ADR-0074. This record changes none of those executable paths.
+and [Accepted ADR-0074](ADR-0074-h4-dry-state-reentry.md). PR #263 integrated the warm-Dry design at `48896891b82e3a32019b20d129943857991c391c`.
+This record retains those independent decisions.
 
 ## Evidence and confidence
 
@@ -231,8 +232,10 @@ PDC, performance and native acceptance are separate.
 
 [ADR-0074](ADR-0074-h4-dry-state-reentry.md) owns recursive aligned-Dry
 recovery, including the first lost sample and the repaired-block re-entry
-reference. This endpoint candidate depends on that owner. A disposable
-combination can verify the dependency before it is integrated.
+reference. The endpoint candidate uses the integrated owner. The 4 kHz joined test
+checks the exact selected Dry, the repaired reference and Measure resumption
+while Mix remains zero. It also checks the healthy peer and the raw,
+conditioned and aligned delay histories through Mix re-entry.
 
 Validate retained Chorus state where the algorithm stores or consumes it.
 Record an invalid interval even if a parked Amount or the Mix endpoint

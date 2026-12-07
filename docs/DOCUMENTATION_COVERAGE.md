@@ -13,11 +13,23 @@ The review follow-up synchronizes the Dimensional algorithm description,
 records confidence in ADR-0082, and checks every render lane for nonfinite
 samples. Test-owned buffers leave the production audio path unchanged.
 
+## H4 reconstruction decision - 2026-12-06 UTC
+
+ADR-0074 and its index record HD-04's approved guarded warm bank,
+affected-lane clean fallback and separate verification requirements. The
+DSP graph, signal flow, Testing and Unreleased records describe the warm
+path and its regression scope. The Mix consumer now verifies exceptional
+finite interpolation and same-slot repair. The H4 owner repairs recursive
+faults before aligned history publication. The signal flow citations retain
+path-qualified ranges and the gloss fixture checks its live source anchors. The DSP
+Algorithms entry distinguishes ordinary float Mix arithmetic from the
+HD-41 finite-difference overflow exception.
+
 ## Mix-zero endpoint and lane-owned oversampling - 2026-12-06 UTC
 
 ADR-0075 records the exact Dry endpoint, independent Wet fault handling,
 shared stereo clock and Level Match validity. TESTING records the lane
-comparison, selective fault control and retained invalid-Dry cases. ADR-0007 records the
+comparison, selective fault control and joined H4 Dry and Measure regression. ADR-0007 records the
 retained-result silence-edge exception under HD-42.
 
 ## Mix-zero boundaries - 2026-12-06 UTC
@@ -3477,7 +3489,7 @@ the self-heal block and restating the leaf-layer `-Werror=function-effects` gate
 liveness evidence to name the mechanism the tree actually ran. At sign-off, the
 re-aim to `14422edb:src/dsp/AnamorphEngine.cpp:1269-1313` was declared in
 `DELIBERATE_REAIMS` and checked against `Defensive NaN / Inf self-heal`.
-The current live range is `src/dsp/AnamorphEngine.cpp:2381-2448`. Ordinary
+The current live range is `src/dsp/AnamorphEngine.cpp:2378-2445`. Ordinary
 citation mapping tracks its line identity against the selected base; there is
 no current declaration for this audit citation, and semantic ownership still
 requires direct source review.

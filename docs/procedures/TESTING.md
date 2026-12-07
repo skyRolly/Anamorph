@@ -8039,9 +8039,9 @@ Post-B2 combined-source verification at `6dcf93f0`: Linux GCC14 executes 945 DSP
 `enable_interior_tests::test` compares both polarities, ordinary finite
 values, extreme opposing operands and the exact endpoints. It observes
 the aligned Dry stage during Enable and Disable at 48 kHz with OS Off
-and 4x. The current suite in this branch covers Enable arithmetic only.
-Isolated invalid-delay replacement and recurring Dry faults are covered in
-the separate H4 candidate in PR #263. The previous slot test remains
+and 4x. The Enable fixture covers the interpolation arithmetic.
+The H4 suite integrated by PR #263 checks isolated invalid-delay replacement
+and recurring Dry faults. The previous slot test remains
 review evidence at `ee9f01c89788460c2ec7052f63817590dd263fb0`.
 The extreme processor witness still logs zeros from the distinct
 downstream Mix dry-source expression. The shared-kernel test exercises
@@ -8061,9 +8061,27 @@ The Dimensional partition fixture rejects NaN and infinity independently in
 each of the four rendered lanes and tests exact zero phase after reset and
 re-prepare. Its four fixed render arrays live in test-owned heap storage.
 
+## H4 Dry history and consuming arithmetic
+
+The delayed test supplies finite opposing clean and aligned samples in the
+actual ring, at the offset consumed by the 4x path. It exercises both
+polarities on settled partial Mix and on the first sample of the Mix ramp.
+The exceptional cases use a wider reference. Ordinary interior and
+endpoint rounding is checked separately. An isolated bad slot is replaced
+from its matching finite clean sample while adjacent and peer data remain
+valid. The recurrent Dry-bank witness is separate from the slot test.
+
 ## H4 claim boundary (N2-01 / V2-01)
 
-Test 25 retains both original RMS assertions and its default noise/crossover configuration. It does not establish worst-frequency/sample-level phase reconstruction. The [optional low-frequency oracle and recovery/cost probes](../../worklogs/H4_DRY_RECONSTRUCTION_0.10.2.md) are nonshipping evidence; the oracle intentionally fails current H4. Integrate it into mandatory CI with an approved production correction, not before.
+Test 25 retains both original RMS assertions and its default noise/crossover
+configuration. The separate `h4_warm_dry_tests::test` compares repeated Mix
+re-entry against an independently maintained bank at 44.1, 48, 96 and
+192 kHz and Off, 2x, 4x and 8x, using two to four bands and fixed or varying
+blocks. Compare exact Wet and the clean measurement tap independently.
+The injected invalid-Dry controls verify lane recovery and retained Wet,
+opposite aligned, raw and conditioned histories. Run the focused gate with
+`AnamorphTests --h4-warm-dry`. The [historical probes](../../worklogs/H4_DRY_RECONSTRUCTION_0.10.2.md)
+retain their original baseline and scope.
 
 ## H4 extreme-input diagnostic follow-up (2026-11-14)
 
@@ -8230,6 +8248,15 @@ topology. A passing leaf fixture or research authorization is not native
 format, host, compatibility, production or Level 5 acceptance.
 
 ### Mix-zero Wet recovery and oversampling isolation (N2-05)
+
+`AnamorphTests --mix-zero-h4` also runs in the full DSP suite. It drives
+the integrated H4 owner at 48 kHz with a 4 kHz two-band crossover. A
+test-owned Left buffer supplies eight samples each of `+2e38` and `-2e38`
+at Mix zero, followed by finite audio. The test requires bit-exact selected
+Dry for all 1,424 samples, finite aligned and Measure-reference tails,
+resumed Measure, exact peer and history comparisons, and zero lost blocks
+when Mix rises to 50%. The pre-H4 candidate retained 1,280 invalid reference
+samples and lost a block. The native host checks remain separate.
 
 The phase-alignment audit compares exact Mix-zero output after extreme
 finite inputs invalidate Wet arithmetic. The oversampler fixture injects

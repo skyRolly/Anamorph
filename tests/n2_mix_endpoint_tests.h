@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <cstring>
 #include <limits>
+#include <numbers>
 
 namespace n2_mix_endpoint_tests
 {
@@ -663,6 +664,152 @@ static void amountRecovery()
         }
         check (matches, "N2-05: a valid Amount restores both Wet lanes with their retained history");
     }
+}
+
+
+struct AlignedScratch { using type = Dry::type; friend type member (AlignedScratch); };
+struct AlignedHistory { using type = Dry::type; friend type member (AlignedHistory); };
+struct Conditioned { using type = Dry::type; friend type member (Conditioned); };
+struct MatchReference { using type = Dry::type; friend type member (MatchReference); };
+struct Raw { using type = Dry::type; friend type member (Raw); };
+struct RawWrite { using type = Write::type; friend type member (RawWrite); };
+template struct Access<AlignedScratch, &Engine::dryAlignScratch>;
+template struct Access<AlignedHistory, &Engine::dryAlignDelayBuffer>;
+template struct Access<Conditioned, &Engine::dryScratch>;
+template struct Access<MatchReference, &Engine::loudnessRefScratch>;
+template struct Access<Raw, &Engine::bypassDelayBuffer>;
+template struct Access<RawWrite, &Engine::bypassDelayWrite>;
+
+static void joinedDryRecovery()
+{
+    std::puts ("N2-05/H4: 4 kHz Dry-bank repair and Measure resumption at Mix zero");
+    constexpr int block = 128;
+    constexpr int faultBegin = block;
+    constexpr int faultEnd = faultBegin + 16;
+    constexpr int recoverySamples = 576; // H4's 12 ms at 48 kHz.
+    constexpr float magnitude = 2.0e38f;
+    constexpr float staleMeasurement = -6.f;
+    anamorph::EngineParameters params;
+    params.algorithm = anamorph::Algorithm::Haas;
+    params.algoAmount = 0.f;
+    params.driveDb = 3.f;
+    params.oversample = anamorph::OversampleFactor::Off;
+    params.mbEnable = true;
+    params.mbBands = 2;
+    params.mbFreqLow = 4000.f;
+    params.mix = 0.f;
+
+    auto subject = std::make_unique<Engine>();
+    auto peer = std::make_unique<Engine>();
+    for (auto* engine : { subject.get(), peer.get() })
+    {
+        engine->primeParameters (params);
+        engine->prepare (48000., block);
+    }
+    juce::ScopedNoDenormals noDenormals;
+    int processed = 0, exactDry = 0, invalidAligned = 0, invalidReference = 0;
+    int peerMismatches = 0, rawMismatches = 0, conditionedMismatches = 0;
+    int delayedMismatches = 0, recoveredSamples = 0;
+    bool peerAudioExact = true, mixStayedZero = true;
+    for (int frames : { block, 8, 8, block, block, block, block, block,
+                        block, block, block, block, block })
+    {
+        if (processed == faultEnd)
+            (subject.get()->*member (Matcher {})).setDisplayedGainDb (staleMeasurement, true);
+        juce::AudioBuffer<float> audio (2, frames), reference (2, frames);
+        for (int i = 0; i < frames; ++i)
+        {
+            const int sample = processed + i;
+            const float tone = sample < faultEnd ? 0.f
+                : static_cast<float> (.012 * std::sin (sample * (2. * std::numbers::pi / 48.)));
+            const float left = sample >= faultBegin && sample < faultEnd
+                ? (sample < faultBegin + 8 ? magnitude : -magnitude) : tone;
+            audio.setSample (0, i, left);
+            audio.setSample (1, i, tone / 2.f);
+            reference.setSample (0, i, tone);
+            reference.setSample (1, i, tone / 2.f);
+        }
+        const auto input = audio;
+        subject->process (audio);
+        peer->process (reference);
+        const auto& aligned = subject.get()->*member (AlignedScratch {});
+        const auto& peerAligned = peer.get()->*member (AlignedScratch {});
+        const auto& dryReference = subject.get()->*member (MatchReference {});
+        const auto& conditioned = subject.get()->*member (Conditioned {});
+        const auto& raw = subject.get()->*member (Raw {});
+        const auto& cleanHistory = subject.get()->*member (Dry {});
+        const auto& alignedHistory = subject.get()->*member (AlignedHistory {});
+        const auto rawWrite = subject.get()->*member (RawWrite {});
+        const auto dryWrite = subject.get()->*member (Write {});
+        const auto& mix = subject.get()->*member (Mix {});
+        mixStayedZero &= bits (mix.getCurrentValue(), 0.f) && ! mix.isSmoothing();
+        for (int i = 0; i < frames; ++i)
+        {
+            exactDry += bits (audio.getSample (0, i), input.getSample (0, i));
+            peerAudioExact &= bits (audio.getSample (1, i), reference.getSample (1, i));
+            peerMismatches += ! bits (aligned.getSample (1, i), peerAligned.getSample (1, i));
+            const auto rawSize = raw.getNumSamples();
+            const auto drySize = cleanHistory.getNumSamples();
+            const auto rawSlot = (rawWrite + rawSize - frames + i) % rawSize;
+            const auto drySlot = (dryWrite + drySize - frames + i) % drySize;
+            for (int lane : { 0, 1 })
+            {
+                const auto clean = input.getSample (lane, i);
+                rawMismatches += ! bits (raw.getSample (lane, rawSlot), clean);
+                conditionedMismatches += ! bits (conditioned.getSample (lane, i), clean);
+                delayedMismatches += ! bits (cleanHistory.getSample (lane, drySlot), clean);
+                delayedMismatches += ! bits (alignedHistory.getSample (lane, drySlot), aligned.getSample (lane, i));
+            }
+            if (processed >= faultEnd)
+            {
+                const auto alignedLeft = aligned.getSample (0, i);
+                invalidAligned += ! std::isfinite (alignedLeft);
+                invalidReference += ! std::isfinite (dryReference.getSample (0, i));
+                if (processed + i >= faultEnd + recoverySamples)
+                    recoveredSamples += std::isfinite (alignedLeft)
+                        && ! bits (alignedLeft, conditioned.getSample (0, i));
+            }
+        }
+        processed += frames;
+    }
+    const auto measured = subject->getMatchGainDb();
+    const bool measureResumed = std::isfinite (measured) && ! bits (measured, staleMeasurement);
+    params.mix = .5f;
+    subject->setParameters (params);
+    int lostBlocks = 0;
+    bool finiteReentry = true;
+    juce::AudioBuffer<float> audio (2, block);
+    for (int b = 0; b < 12; ++b)
+    {
+        for (int i = 0; i < block; ++i)
+        {
+            audio.setSample (0, i, .012f * std::sin (static_cast<float> (b * block + i) * .13f));
+            audio.setSample (1, i, .007f * std::sin (static_cast<float> (b * block + i) * .17f));
+        }
+        subject->process (audio);
+        lostBlocks += audio.getMagnitude (0, 0, block) < .001f;
+        for (int lane : { 0, 1 })
+            for (int i = 0; i < block; ++i)
+                finiteReentry &= std::isfinite (audio.getSample (lane, i));
+    }
+    const auto& mix = subject.get()->*member (Mix {});
+    std::printf ("  exact_dry=%d/%d aligned_invalid=%d measure_invalid=%d measured_db=%.7g "
+                 "peer=%d raw=%d conditioned=%d delayed=%d recovered=%d lost_blocks=%d\n",
+                 exactDry, processed, invalidAligned, invalidReference, static_cast<double> (measured),
+                 peerMismatches, rawMismatches, conditionedMismatches, delayedMismatches,
+                 recoveredSamples, lostBlocks);
+    check (processed == 1424 && exactDry == processed && mixStayedZero,
+           "N2-05/H4: all 1,424 selected Left Dry samples are bit-exact at Mix zero");
+    check (peerMismatches == 0 && peerAudioExact,
+           "N2-05/H4: Right crossover history and selected audio match the unfaulted peer");
+    check (rawMismatches == 0 && conditionedMismatches == 0 && delayedMismatches == 0,
+           "N2-05/H4: raw, conditioned and matching valid aligned delay slots are preserved");
+    check (invalidAligned == 0 && recoveredSamples > 0,
+           "N2-05/H4: the affected lane resumes finite phase-aligned reconstruction after repair");
+    check (invalidReference == 0 && measureResumed,
+           "N2-05/H4: Measure resumes on a finite reference while Mix remains zero");
+    check (lostBlocks == 0 && finiteReentry && ! mix.isSmoothing() && bits (mix.getCurrentValue(), .5f),
+           "N2-05/H4: partial Mix resumes with finite audio and no lost blocks");
 }
 
 }

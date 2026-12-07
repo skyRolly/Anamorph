@@ -277,7 +277,7 @@ ordinary (the toggle itself) — the applied gain `matchGainSmooth` takes one of
   starts from the value it publishes, converged or still converging on an earlier edit (*Note of
   2026-09-25, stale engage*, below): right after
   that block's `loudness.process` the smoother is landed, current and target, on the target the
-  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2228-2234`). This is an **alignment
+  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2225-2231`). This is an **alignment
   of an existing result, not a new measurement**: nothing in `LoudnessMatch` is reset, re-armed,
   written or read differently. Case A holds only when all of these do:
   1. nothing the measurement reads differs between the state heard before the switch and the state
@@ -1501,7 +1501,7 @@ flag is audio-thread state, written in `process()` beside the report it retires.
 
 Related code (this note): `src/dsp/AnamorphEngine.cpp:1466-1474` (the bottom's report and the retirement),
 `:61-65` (`prepare()`'s guard), `:237-244` (`reset()` completing a duck), `:656-659` (the A/B record),
-`:767-771` and `:878-882` (the producers); `src/dsp/AnamorphEngine.h:401-406` (the flag). Tests: Test 72,
+`:767-771` and `:878-882` (the producers); `src/dsp/AnamorphEngine.h:425-430` (the flag). Tests: Test 72,
 State test 136.
 
 ## Note, 2026-09-26 — a non-finite Velvet Density is the density the Velvet plays (Devin review: "Identical Velvet slots lose matched levels"; "the non-finite Velvet Density")
@@ -1642,7 +1642,7 @@ never runs concurrently with `process()`. This is the guarantee under which the 
 | 3 | if the change is a decision, an ADR is added/updated | this Note, and the in-place clarifications it lists |
 | 4 | compatibility-affecting changes additionally run `RELEASE_COMPATIBILITY_CHECKLIST.md` | **not triggered**: no parameter, schema, thread, DSP-order or latency change |
 
-Related code (this note) includes `src/dsp/AnamorphEngine.h:330-337` and
+Related code (this note) includes `src/dsp/AnamorphEngine.h:354-361` and
 `src/dsp/AnamorphEngine.cpp:598-602` for the measurement-input comparison.
 The A/B capture and restore are at `src/dsp/AnamorphEngine.cpp:778-788, 791-810`.
 The prepare, reset, prime, continuous-edit and duck-bottom consumers are at
@@ -1660,8 +1660,8 @@ See also `src/dsp/AnamorphEngine.h:131-139` for the prime entry and
   both halves), `:230-286` (the result's currency, its confirmation and the post-change evidence; the
   amendments of 2026-09-25 and the revision of 2026-09-26), `:82-95` (`restoreUnmeasured`)
 - `src/dsp/AnamorphEngine.cpp:2081-2082` (Measure reference scratch)
-- `src/dsp/AnamorphEngine.cpp:2144-2148, 2166-2178` (aligned Dry reference)
-- `src/dsp/AnamorphEngine.cpp:2217-2224, 2266-2284` (measurement validity and silence-edge landing)
+- `src/dsp/AnamorphEngine.cpp:2130-2144, 2164-2179` (aligned Dry reference)
+- `src/dsp/AnamorphEngine.cpp:2214-2221, 2263-2281` (measurement validity and silence-edge landing)
 - `src/dsp/AnamorphEngine.cpp:778-788, 791-810, 824-827` (A/B capture, restore and gain adoption)
 - `src/dsp/AnamorphEngine.cpp:738-744, 750-759, 1585-1586, 1623-1624` (request and restore sites)
 - `src/PluginProcessor.cpp:507` (`applyAutoGain`)

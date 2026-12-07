@@ -129,18 +129,28 @@ public:
         return yL - R2 * yB + yH;
     }
 
+    // At the dry-bank boundary only the consumed sections can invalidate a lane.
+    bool resetInvalidDryState (int channel, bool split) noexcept
+    {
+        if (std::isfinite (s1[channel]) && std::isfinite (s2[channel])
+            && (! split || (std::isfinite (s3[channel]) && std::isfinite (s4[channel]))))
+            return false;
+
+        s1[channel] = s2[channel] = 0.0f;
+        if (split)
+            s3[channel] = s4[channel] = 0.0f;
+        return true;
+    }
+
+    // Wet callers use the same consumed-state predicate as the Dry audit.
     void repairInvalidLadder (bool split) noexcept
     {
-        for (int c = 0; c < 2; ++c)
-            if (! (std::isfinite (s1[c]) && std::isfinite (s2[c])
-                   && (! split || (std::isfinite (s3[c]) && std::isfinite (s4[c])))))
-            {
-                s1[c] = s2[c] = 0.f;
-                if (split) s3[c] = s4[c] = 0.f;
-            }
+        for (int channel = 0; channel < 2; ++channel)
+            resetInvalidDryState (channel, split);
     }
 
 private:
+    friend struct WarmDryTestAccess;
     void update() noexcept
     {
         // Same mixed-precision expressions as the JUCE filter: tan argument and
