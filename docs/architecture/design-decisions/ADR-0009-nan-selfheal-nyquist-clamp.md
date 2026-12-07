@@ -325,3 +325,16 @@ unavailable. It retains the valid recursive state held by both lanes.
 HD-37 retains the LR4 production deferral. Recovery ownership for the
 lost Dry trajectory and the combined instruction ceilings still gate
 the combined candidate.
+
+### Owner-rate bank admission (HD-43)
+
+Multiband Width and Solo Monitor restore coefficients at the owning
+sample rate when they restart a rejected bank or admit a retired bank
+into a new fade. The owning rate and the complete cutoff vector determine
+the coefficients before the bank consumes audio. Multiband companion
+filters adopt the restored coefficients and rate with their existing copy
+operation. A valid survivor continues with its existing integrators, and
+coefficient-only repair with valid bank-local metadata retains valid state.
+The tests inject rate corruption. Ordinary automation reachability has
+not been established. The separate H4 Dry handoff and performance gates
+remain open.

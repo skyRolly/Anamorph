@@ -4,11 +4,21 @@
 
 ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
 
+## Dimensional clock decision - 2026-12-06 UTC
+
+ADR-0082 and the compatibility policy record HD-05. ADR-0080 and the developer indexes link the narrow exception.
+DSP Algorithms, Testing, CI and Unreleased record the clock, the retained
+historical oracle and the actual-candidate comparison.
+The review follow-up synchronizes the Dimensional algorithm description,
+records confidence in ADR-0082, and checks every render lane for nonfinite
+samples. Test-owned buffers leave the production audio path unchanged.
+
 ## LR4 exceptional arithmetic - 2026-12-06 UTC
 
 ADR-0009 records HD-07 and keeps ordinary LR4 equivalence in scope.
 The DSP records, Testing and Unreleased identify the affected operations
-and their regression coverage.
+and their regression coverage. HD-43 verifies owner-rate restart and
+retired-bank admission for Multiband Width and Solo Monitor.
 
 ## RMS meter recovery after finite square overflow - 2026-12-05 UTC
 

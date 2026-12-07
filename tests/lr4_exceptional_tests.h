@@ -359,6 +359,116 @@ static void checkMonoCoefficients()
 }
 
 template <typename BankOwner>
+static void checkBankRestartRate()
+{
+    constexpr double ownerRate = 48000.;
+    const auto restartAtOwnerRate = [] (const auto& bank)
+    {
+        for (int i = 0; i < 2; ++i)
+        {
+            if (! bank.x[i].hasCoefficientsFor (ownerRate, bank.f[i]))
+                return false;
+            if constexpr (std::is_same_v<BankOwner, anamorph::MultibandWidth>)
+            {
+                if (! bank.dx[i].hasCoefficientsFor (ownerRate, bank.f[i]))
+                    return false;
+                if (i > 0 && (! bank.ax[i].hasCoefficientsFor (ownerRate, bank.f[i])
+                              || ! bank.dax[i].hasCoefficientsFor (ownerRate, bank.f[i])))
+                    return false;
+            }
+        }
+        return true;
+    };
+    const auto makeOwner = []
+    {
+        auto owner = std::make_unique<BankOwner>();
+        owner->prepare (ownerRate, 512);
+        owner->setBandCount (3);
+        owner->setCrossovers (250.f, 1000.f, 4000.f);
+        owner->reset();
+        processBank (*owner, 512);
+        return owner;
+    };
+
+    // A bank-local cutoff record still exists. Repair the mismatched rate
+    // without disturbing either lane's finite integrators.
+    {
+        auto owner = makeOwner();
+        auto& active = Access::selectedBank (*owner, false);
+        auto& filter = active.x[0];
+        const auto left = state (filter, 0);
+        const auto right = state (filter, 1);
+        filter.restoreCoefficients (96000., active.f[0]);
+        check (filter.coefficientsAreCurrent (96000.) && ! filter.coefficientsAreCurrent (ownerRate),
+               "HD-43 premise: finite coefficients belong to a different sample rate");
+        processBank (*owner, 0);
+        check (restartAtOwnerRate (active) && state (filter, 0) == left && state (filter, 1) == right,
+               "HD-43: recoverable rate metadata preserves the bank's integrators");
+    }
+
+    const auto loseBank = [] (auto& bank, double rate)
+    {
+        bank.x[0].restoreCoefficients (rate, bank.f[0]);
+        bank.f[0] = bank.latched[0] = std::numeric_limits<float>::quiet_NaN();
+        Access::damageFilterMetadata (bank.x[0]);
+        Access::invalidateCoefficients (bank.x[0]);
+    };
+    for (bool duringFade : { false, true })
+    {
+        auto owner = makeOwner();
+        auto reference = makeOwner();
+        if (duringFade)
+        {
+            for (auto* instance : { owner.get(), reference.get() })
+            {
+                instance->setCrossovers (4000.f, 6400.f, 10000.f);
+                processBank (*instance, 32);
+            }
+            check (Access::fading (*owner), "HD-43 premise: the incoming bank has consumed audio");
+        }
+
+        auto& active = Access::selectedBank (*owner, false);
+        auto& peer = active.x[1];
+        const auto peerState = state (peer, 1);
+        loseBank (Access::selectedBank (*owner, duringFade), duringFade ? 96000. : std::numeric_limits<double>::quiet_NaN());
+        loseBank (Access::selectedBank (*reference, duringFade), ownerRate);
+        auto render = std::make_unique<BankOwner> (*owner);
+        auto referenceRender = std::make_unique<BankOwner> (*reference);
+        processBank (*owner, 0);
+        check (&active == &Access::selectedBank (*owner, false) && state (peer, 1) == peerState,
+               "HD-43: the active healthy integrators survive the rejected bank");
+        check (restartAtOwnerRate (active) && (! duringFade || (Access::fading (*owner)
+                    && restartAtOwnerRate (Access::selectedBank (*owner, true)))),
+               "HD-43: a rebuilt bank has owner-rate splits and companion coefficients before audio");
+        check (processBank (*render, 128) == processBank (*referenceRender, 128),
+               "HD-43: the restarted bank follows the correctly rated trajectory from the first sample");
+    }
+
+    // Complete a fade and poison only the retired bank. Its next admission
+    // must copy valid state from the survivor and restore its owner rate.
+    auto owner = makeOwner();
+    auto reference = makeOwner();
+    for (auto* instance : { owner.get(), reference.get() })
+    {
+        instance->setCrossovers (4000.f, 6400.f, 10000.f);
+        processBank (*instance, 512);
+        processBank (*instance, 128);
+    }
+    auto& retired = Access::selectedBank (*owner, true);
+    retired.x[1].restoreCoefficients (32000., retired.f[1]);
+    check (! Access::fading (*owner) && retired.x[1].coefficientsAreCurrent (32000.),
+           "HD-43 premise: a retired split carries a finite wrong-rate response");
+    for (auto* instance : { owner.get(), reference.get() })
+        instance->setCrossovers (250.f, 1000.f, 4000.f);
+    auto render = std::make_unique<BankOwner> (*owner);
+    processBank (*owner, 0);
+    check (Access::fading (*owner) && restartAtOwnerRate (retired),
+           "HD-43: a retired bank cannot re-enter the fade at its previous rate");
+    check (processBank (*render, 128) == processBank (*reference, 128),
+           "HD-43: reuse preserves the healthy survivor's fade trajectory");
+}
+
+template <typename BankOwner>
 static void checkBankRestart()
 {
     for (bool bothLost : { false, true })
@@ -700,5 +810,7 @@ static void test()
     checkMonoCoefficients();
     checkBankRestart<anamorph::MultibandWidth>();
     checkBankRestart<anamorph::SoloMonitor>();
+    checkBankRestartRate<anamorph::MultibandWidth>();
+    checkBankRestartRate<anamorph::SoloMonitor>();
 }
 }

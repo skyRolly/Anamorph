@@ -11,6 +11,8 @@
 [release checklist](../../procedures/RELEASE_COMPATIBILITY_CHECKLIST.md),
 [owner selection and evidence](../../../worklogs/CHORUS_SELECTION_AND_SPLIT.md).
 
+[ADR-0082](ADR-0082-dimensional-lfo-clock.md) records the later Dimensional timing exception.
+
 ## Owner Architecture Review — 2026-12-04
 
 The owner explicitly reviewed and approved this production architecture at

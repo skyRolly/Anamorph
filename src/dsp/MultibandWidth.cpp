@@ -66,7 +66,7 @@ void MultibandWidth::setBankCutoffs (XoverBank& b) noexcept
         // the adopted g/h are bit-identical to what their own update() would
         // produce. ax[0]/dax[0] are skipped: the compensation loop runs
         // i = 1..crossovers-1, so split 0 has no allpass to keep in sync.
-        b.x[i].setCutoffFrequency (targetF[i]);
+        b.x[i].restoreCoefficients (sr, targetF[i]);
         b.dx[i].copyCoefficientsFrom (b.x[i]);    // dry twins stay phase-locked (KI #1)
         if (i > 0)
         {

@@ -57,7 +57,7 @@ void SoloMonitor::setBankCutoffs (XoverBank& b) noexcept
     for (int i = 0; i < 3; ++i)
     {
         b.f[i] = targetF[i];
-        b.x[i].setCutoffFrequency (targetF[i]);
+        b.x[i].restoreCoefficients (sr, targetF[i]);
     }
     rememberCrossoverCutoffs (b.f, b.latched, b.latchedBits, 3);
 }
