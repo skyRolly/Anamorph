@@ -98,6 +98,10 @@ reported latency and transition traces. The table hashes are
 and `9a445b7980224f261d7063234c8f9ea58f85601e9c2e2930c92dbd2a5b52592e`.
 The APVTS source is unchanged, matching the ADR-0057 store-order source
 premise. The Linux State suite passed its automation and restore checks.
+The [historical comparison evidence](../../../worklogs/engineering-review/juce906-comparison/README.md)
+links the four raw tables, recovered build commands, cache and State output,
+and the Linux object and upstream inventory checks. It identifies which
+records came from the original archive and which were recovered separately.
 
 Both upstream SPDX inventories list the same 63 package names. Apart
 from JUCE and module version metadata, AAX is the changed package
