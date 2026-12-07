@@ -38,8 +38,10 @@ the same assertions to verify one successful save per physical key pair.
 
 The standalone driver also accepts `--mapping-refresh` after either key and
 `--no-keypad` after `return`. These modes change mappings only on their
-launcher-owned Xvfb, confirm the actual mapping notification and exercise the
-window-routed MappingNotify path. With the keypad key unmapped, the earlier
+launcher-owned Xvfb, confirm the actual mapping notification and observe
+the remapped F20 at the focused editor before queuing the genuine
+confirmation. This gives the dispatcher a native event boundary after the
+mapping change. With the keypad key unmapped, the earlier
 ordered implementation received the fresh Return but did not save. The
 corrected driver requires one Save callback, one file with the preceding
 text edit, and one metadata update. The rejected-key probes also check the

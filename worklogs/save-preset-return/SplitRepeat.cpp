@@ -255,6 +255,8 @@ private:
 
     bool keyPressed (const juce::KeyPress& key, juce::Component*) override
     {
+        if ((refreshMapping || noKeypad) && key.isKeyCode (juce::KeyPress::F20Key))
+            remappedMarkerDelivered = true;
         if (observeOrder && field != nullptr)
             std::printf ("field_key code=%d char=%u modifiers=%d text_before=[%s]\n", key.getKeyCode(),
                          static_cast<unsigned int> (key.getTextCharacter()), key.getModifiers().getRawFlags(),
@@ -329,7 +331,7 @@ private:
         std::puts ("observer=space-down,space-up,letter-down,letter-up,confirm-up,confirm-down field_edit_dispatched=0");
     }
 
-    void changePrivateMapping()
+    unsigned int changePrivateMapping()
     {
         auto lookup = X11::symbol<decltype (XKeysymToKeycode)> (x.xlib, "XKeysymToKeycode");
         const auto code = lookup (observer, noKeypad ? XK_KP_Enter : XK_F6);
@@ -359,6 +361,7 @@ private:
                      observer, window, False, NoEventMask, &mapping) != 0, "peer mapping notification queued");
         X11::symbol<decltype (XSync)> (x.xlib, "XSync") (observer, False);
         std::puts (noKeypad ? "native_mapping keypad_absent=1" : "native_mapping unrelated_key_changed=1");
+        return code;
     }
 
     void queueStaleRepeat()
@@ -470,7 +473,14 @@ private:
                         submit();
                     };
                     if (refreshMapping || noKeypad)
-                        changePrivateMapping();
+                    {
+                        const auto marker = changePrivateMapping();
+                        require (x.keyEvent (x.display, marker, 1, 0) != 0
+                                 && x.keyEvent (x.display, marker, 0, 0) != 0,
+                                 "private server queued the remapped F20 marker");
+                        x.sync (x.display, False);
+                        return;
+                    }
                     if (queuedRemap)
                     {
                         if (precedeWithMapping)
@@ -526,6 +536,13 @@ private:
                     }
                     if (observeOrder)
                     {
+                        if (refreshMapping || noKeypad)
+                        {
+                            if (! awaitDispatch (remappedMarkerDelivered, "mapped F20 reached the focused editor"))
+                                return;
+                            std::puts ("native_mapping editor_received_f20=1");
+                            observeNativeQueue();
+                        }
                         return;
                     }
                     if (heldAlias)
@@ -666,7 +683,7 @@ private:
     const bool abortHeld, syntheticPress, observeOrder, staleRepeat, remapRepeat, alternate, heldAlias, queuedRemap,
                precedeWithMapping, refreshMapping, noKeypad;
     unsigned int aliasCode = 0, repeatDelay = 0, repeatInterval = 0;
-    bool aliasDown = false;
+    bool aliasDown = false, remappedMarkerDelivered = false;
     unsigned long freshKeyDown = 0;
     int step = 0, releases = 0, presses = 0, before = 0, saveClicksBefore = 0, saveInvocations = 0;
     int dispatchWaits = 0, releasesBeforeRemap = 0;
