@@ -14847,6 +14847,7 @@ static void testBypassExactEndpoints()
 #include "enable_interior_tests.h"
 #include "dimensional_clock_tests.h"
 #include "h4_warm_dry_tests.h"
+#include "crossover_reprepare_tests.h"
 #include "meter_rms_clip_tests.h"
 
 int main (int argc, char* argv[])
@@ -14870,6 +14871,12 @@ int main (int argc, char* argv[])
         h4_warm_dry_tests::test();
         std::printf ("%d checks, %d failures\n", checks, failures);
         return failures == 0 ? 0 : 1;
+    }
+    if (argc > 1 && std::strcmp (argv[1], "--crossover-reprepare") == 0)
+    {
+        crossover_reprepare_tests::run();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures != 0 ? 1 : 0;
     }
 
     if (argc > 1 && std::strcmp (argv[1], "--chorus-centre") == 0)
@@ -14959,6 +14966,7 @@ int main (int argc, char* argv[])
     enable_interior_tests::test();
     dimensional_clock_tests::test();
     h4_warm_dry_tests::test();
+    crossover_reprepare_tests::run();
     testRmsOverflowPreservesClip();
     testMidSideRoundTrip();
     testNoBadSamples();

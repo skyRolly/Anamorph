@@ -107,12 +107,20 @@ value-box text).
   documentation pass.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:58-74` (clamp+order); `SoloMonitor.cpp:41-57`; `MonoMaker.h:36-39` (setFrequency clamp)
+- `src/dsp/MultibandWidth.cpp:60-76` (clamp+order); `SoloMonitor.cpp:41-57`; `MonoMaker.h:36-39` (setFrequency clamp)
 - `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
+The direct Multiband Width and Solo Monitor `prepare` calls clamp an
+out-of-range retained cutoff vector at the new owning sample rate before
+reset installs either bank. Both use the existing cutoff setter. Engine
+prepare already applies the current parameter vector through `updateDerived`
+and resets before the first process call. The `--crossover-reprepare` DSP
+check covers both direct calls and the engine route for 96 to 32 kHz.
+The retained 17 kHz split becomes 14.4 kHz and an in-range split stays exact.
+
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:58-74; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
+- Source: src/dsp/MultibandWidth.cpp:60-76; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),

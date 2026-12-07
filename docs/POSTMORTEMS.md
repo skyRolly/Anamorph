@@ -63,7 +63,7 @@ required) · Fix · Why this fix · Prevention.
 
 ## INC-003 — Multiband crossover automation explosion ("+600 dB")
 - **Date:** 2026-06-27 (`f259a80`) · **Affected version:** ≤0.8.1, fixed 0.8.2 · **Severity:** Critical
-- **Evidence [Partially Verified]:** CHANGELOG.md [0.8.2]. **[Verified]:** test `testCrossoverAutomationSafe`; ADR-0009; src/dsp/MultibandWidth.cpp:99-105 (Nyquist clamp).
+- **Evidence [Partially Verified]:** CHANGELOG.md [0.8.2]. **[Verified]:** test `testCrossoverAutomationSafe`; ADR-0009; src/dsp/MultibandWidth.cpp:101-107 (Nyquist clamp).
 
 - **Problem:** Automating a split toward Nyquist (4 bands crowded high) made the DSP blow up.
 - **Symptom:** A "+600 dB" burst that stuck one channel and killed the other.
