@@ -612,6 +612,7 @@ private:
     // Level-Match gain is snapped to its pre-ducked target so it can't slam, even if the
     // host never ran the plugin while paused (click-free -- the prior block was silent).
     bool prevInputSilent = true;
+    bool matchPresentationHeld = false; // invalid Measure result; keep only the audible gain
 
     // OS-PATH CROSSFADE (0.9.7, the ADR-0034 follow-up). Engaging or disengaging the
     // oversampling wrap swaps the whole nonlinear region between the resampled and

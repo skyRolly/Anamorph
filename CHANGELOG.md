@@ -57,8 +57,10 @@ including in entries written before 0.9.9 gave it that name.
   Evidence: commit `2c08012d024b2affa38e109919de3164c3cf7055`; ADR-0074 and the H4 warm-state DSP regression. [Verified]
 - **Mix at 0% preserves valid Dry audio during a Wet processing fault.**
   Wet processing and recovery continue. Selective recovery preserves the
-  healthy oversampler lane in a Wet-only fault. Evidence: PR #265; ADR-0075;
-  the N2-05 DSP regression. [Verified]
+  healthy oversampler lane in a Wet-only fault. If a structural fault
+  invalidates Level Match, the audible gain holds until measurement can
+  guide it again. Evidence in PR #265, ADR-0075 and the N2-05 DSP regression.
+  [Verified]
 
 - **The Level Meter RMS readout recovers after extreme input.** A finite
   sample whose square overflows no longer leaves the held RMS value stuck.

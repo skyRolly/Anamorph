@@ -8,7 +8,7 @@ Node dependency topology of the serial DSP chain. Purpose: prevent unsafe reorde
 node may only be moved if **Can Reorder? = Yes** and the move preserves every invariant in
 `SIGNAL_FLOW.md`. Any "No" reorder requires an ADR + Architecture Review.
 
-Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1421-2503 (`process`).
+Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1428-2522 (`process`).
 
 The selected LRV2-G50 Chorus remains in the same engine node and oversampling
 region, with its internal centered wet operation. [ADR-0079](design-decisions/ADR-0079-reference-inspired-chorus-research.md)
@@ -31,7 +31,7 @@ The branch-specific signal is recorded in
 | 2b | Haas / Velvet (linear) | post-Drive | global Width | Partial | One algorithm active at a time; runs at base rate, outside OS. :885-887 |
 | 2c | Global Width (MS) | post-algorithm | Multiband | No | Width is MS side-gain on the full band before band-splitting. :889-903 |
 | 2d | Multiband Width | post-Width + dry (for A(dry)) | Mix | No | Produces Wet and phase-matched A(dry) while Multiband runs. When Mix is settled at full Wet, Match is off and neither an Enable, Bypass nor Match transition disqualifies the shortcut, H4 selects exact Wet and measures latency-aligned clean Dry while both Dry histories advance. ADR-0074 bounds fallback to the affected Dry lane. |
-| 3 | Dry/Wet Mix | dry (delay+phase aligned) + wet | Mono Maker | No | Selects valid latency-aligned clean Dry at exact Mix zero. The preceding Wet boundary observes invalid Wet independently (`src/dsp/AnamorphEngine.cpp:2048-2068`). At positive Mix, the Mix kernel emits zero for the entire sample if Wet remains invalid and Dry is finite (`src/dsp/AnamorphEngine.cpp:2085-2096`). Uncontained invalid output still reaches the final self-heal. See ADR-0075. |
+| 3 | Dry/Wet Mix | dry (delay+phase aligned) + wet | Mono Maker | No | Selects valid latency-aligned clean Dry at exact Mix zero. The preceding Wet boundary observes invalid Wet independently (`src/dsp/AnamorphEngine.cpp:2055-2075`). At positive Mix, the Mix kernel emits zero for the entire sample if Wet remains invalid and Dry is finite (`src/dsp/AnamorphEngine.cpp:2092-2103`). Uncontained invalid output still reaches the final self-heal. See ADR-0075. |
 | 4 | Mono Maker | mixed signal | Output stage | No | Must be POST-Mix so lows are mono at any Mix amount (0.8.0). :1108 |
 | 5 | Output stage (Gain/Match/Balance + duck) | post-Mono-Maker | Band Solo | No | Level Match measures here; gain/balance are final trims. :1110-1253 |
 | 6 | Band Solo monitor | produced output | NaN heal / Bypass | No | POST-EVERYTHING audition; mask 0 = identity. :1254 |

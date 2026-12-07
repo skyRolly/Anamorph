@@ -1889,7 +1889,7 @@ Correlation 3.4 % vs 3.8 %. Two independent harnesses two rounds apart agreeing 
 
 **Two prices quoted for the first time, both maintainer decisions and neither reopened here.** A
 host-bypassed instance costs **101 % of an active one** (85.1M vs 84.0M Ir/s) because the Issue-2
-contract at `src/dsp/AnamorphEngine.cpp:1640-1646` keeps Measure + Predict running while bypassed, and
+contract at `src/dsp/AnamorphEngine.cpp:1647-1653` keeps Measure + Predict running while bypassed, and
 `loudness.process()` is handed the *processed* signal (`:1137`). And **59.3 % of the transparent idle
 floor is metering and loudness analysis**, running with Level Match off and with no editor in
 existence. W3-7 and W3-8 rejected gating those for reasons that still hold; what was missing was the
@@ -3383,10 +3383,10 @@ No other approval is claimed by this entry.
 
 **Test 38 never armed a parameter CHANGE.** The per-configuration `setParameters (p); reset();` ran
 *before* the block loop, and `reset()` flushes an in-flight duck straight to its target
-(`src/dsp/AnamorphEngine.cpp:236-244`) — so by the time the counters were armed the switch was over,
+(`src/dsp/AnamorphEngine.cpp:239-247`) — so by the time the counters were armed the switch was over,
 `switchState` was `Normal`, and the `setParameters (p)` inside the armed region hit the steady-state
 no-change gate every time. The whole structural half of a switch lives in the adopt block
-(`src/dsp/AnamorphEngine.cpp:1464-1605`: algorithm tails cleared, the three oversamplers and the
+(`src/dsp/AnamorphEngine.cpp:1471-1612`: algorithm tails cleared, the three oversamplers and the
 chorus reset on an oversampling-path change, the crossover cleared on a topology change) and it runs
 inside `process()`, at the silent bottom of the duck. So 3,840 armed calls proved the audio path
 allocation-free while nothing was changing, and `REALTIME_SAFETY_AUDIT.md` presented that gate as
@@ -3497,7 +3497,7 @@ the self-heal block and restating the leaf-layer `-Werror=function-effects` gate
 liveness evidence to name the mechanism the tree actually ran. At sign-off, the
 re-aim to `14422edb:src/dsp/AnamorphEngine.cpp:1269-1313` was declared in
 `DELIBERATE_REAIMS` and checked against `Defensive NaN / Inf self-heal`.
-The current live range is `src/dsp/AnamorphEngine.cpp:2379-2443`. Ordinary
+The current live range is `src/dsp/AnamorphEngine.cpp:2390-2462`. Ordinary
 citation mapping tracks its line identity against the selected base.
 The explicit re-aim declarations cover the earlier self-heal ranges and
 check the destination for the `nonFinite` token.

@@ -8259,9 +8259,14 @@ when Mix rises to 50%. The pre-H4 candidate retained 1,280 invalid reference
 samples and lost a block. A separate injected Mono Maker state fault reaches
 the structural final-output guard with a finite Dry reference. This control
 checks that the guard clears the displayed Match result and its accumulated
-evidence, and that the next finite block resumes. A downstream output fault
-with valid Measure inputs exercises retention of a confirmed result. The
-native host checks remain separate.
+evidence. In both lanes at OS Off and 4x, the old target differs from the
+current gain. Subsequent consumed Chorus delay faults, a continuous
+parameter edit and a rejected silence-to-audio edge must preserve the
+held gain and exact selected audio. Valid Measure then resumes smoothing.
+A downstream Output Balance fault with valid Measure inputs compares
+analysis, result, gain and following silence with the fault-free reference.
+`AnamorphTests --match-burst-test65` runs the original sustained-burst oracle
+with its existing less-than-3-dB threshold. Native host checks are separate.
 
 The phase-alignment audit compares exact Mix-zero output after extreme
 finite inputs invalidate Wet arithmetic. The oversampler fixture injects

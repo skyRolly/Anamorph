@@ -64,6 +64,7 @@ void AnamorphEngine::prepare (double sampleRate, int maxBlockSize)
                         && ! primeMeasChanged && ! adoptsMeasChange
                         && std::isfinite (loudness.getMatchGainDb()) && loudness.isResultCurrent();
     primeMeasChanged = false;
+    matchPresentationHeld = false;
     sr = sampleRate;
     maxBlock = juce::jmax (1, maxBlockSize);
 
@@ -213,6 +214,8 @@ void AnamorphEngine::prepare (double sampleRate, int maxBlockSize)
 
 void AnamorphEngine::reset (ResetScope resetScope)
 {
+    if (resetScope == ResetScope::everything)
+        matchPresentationHeld = false;
     // RESOLVE AN IN-FLIGHT SWITCH DUCK FIRST, in the order its own silent bottom uses
     // (process(): adopt pendingP, updateDerived(), snapSmoothers() if FORCED, then clear
     // the nodes), so the node resets below snap onto the ADOPTED targets -- the Haas
@@ -453,7 +456,7 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         || a.algorithm        != b.algorithm
         || a.haasSide         != b.haasSide
         // dimMode is READ BY ONE LINE, and only under one algorithm:
-        // src/dsp/AnamorphEngine.cpp:1173 (`chorus.setDimMode`), inside
+        // src/dsp/AnamorphEngine.cpp:1177 (`chorus.setDimMode`), inside
         // `else if (p.algorithm == Algorithm::Dimensional)`.
         // With any other algorithm adopted the value reaches no module, so a duck for it
         // buys nothing and costs the whole fade -- measured, on the real wrapper path, at
@@ -469,14 +472,14 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         // states, which no module can observe.
         //
         // NOTHING IS LOST BY NOT DUCKING. `sameParameters` still compares dimMode
-        // (src/dsp/AnamorphEngine.cpp:423 (`a.dimMode`)),
+        // (src/dsp/AnamorphEngine.cpp:426 (`a.dimMode`)),
         // so the value is adopted the ordinary continuous way (`p = np; updateDerived()`),
         // and a later switch TO Dimensional is an `algorithm` difference that ducks, adopts
         // the whole snapshot at the bottom and runs `chorus.setDimMode` with the value
         // already in `p`. ADR-0004 §"Correction, 2026-09-21" records the measurement.
         //
         // haasSide is NOT given the same treatment, and the asymmetry is the point:
-        // src/dsp/AnamorphEngine.cpp:1158 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
+        // src/dsp/AnamorphEngine.cpp:1162 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
         // whatever the algorithm is. The test for this exclusion is "does the field reach
         // a module", not "does the algorithm use it".
         || (a.dimMode != b.dimMode && (a.algorithm == Algorithm::Dimensional
@@ -824,6 +827,7 @@ void AnamorphEngine::adoptRememberedMatch (float db, bool measured, bool rearm, 
     if (rearm) loudness.softReset();
     if (measured) loudness.setDisplayedGainDb (db, true);
     else          loudness.restoreUnmeasured (db, evidence);
+    matchPresentationHeld = false;
     matchGainSmooth.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (loudness.getMatchGainDb()));
 }
 
@@ -1010,9 +1014,9 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
             // ORDINARY DUCK, RETARGETED DURING THE FADE-OUT (R4, Part 6). This is
             // the fourth path into `pendingP` and the only one that used to leave
             // `pendingAlgoReset` alone. The other three -- the forced entry
-            // (src/dsp/AnamorphEngine.cpp:926), the discrete entry
-            // (src/dsp/AnamorphEngine.cpp:939) and the FadeIn re-arm
-            // (src/dsp/AnamorphEngine.cpp:976) -- all recompute
+            // (src/dsp/AnamorphEngine.cpp:930), the discrete entry
+            // (src/dsp/AnamorphEngine.cpp:943) and the FadeIn re-arm
+            // (src/dsp/AnamorphEngine.cpp:980) -- all recompute
             // it; this one did not, because the re-arm guard above tests
             // `switchState == FadeIn` and a change arriving during FADE-OUT
             // therefore falls straight through to `pendingP = np` at the top.
@@ -1021,7 +1025,7 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
             //     block N    : change the band count   -> duck opens, flag = false
             //     block N+1  : change the algorithm    -> pendingP retargeted
             // -- reached the silent bottom, adopted the new algorithm with
-            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1495) and skipped `haas/velvet/chorus.reset()`
+            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1502) and skipped `haas/velvet/chorus.reset()`
             // because the flag still described the FIRST change. The incoming
             // algorithm then started on the outgoing one's delay-line and LFO
             // state. Measured, 400 Hz through an 18 ms Haas line at 48 kHz:
@@ -1190,9 +1194,12 @@ void AnamorphEngine::updateDerived()
     balanceSmooth   .setTargetValue (p.inputBalance);
     outBalanceSmooth.setTargetValue (p.outputBalance);
     outGainSmooth   .setTargetValue (juce::Decibels::decibelsToGain (p.outputGainDb));
-    matchGainSmooth .setTargetValue (p.autoGainMatch
-        ? juce::Decibels::decibelsToGain (loudness.getMatchGainDb())
-        : 1.0f);
+    if (! p.autoGainMatch)
+        matchPresentationHeld = false;
+    if (! matchPresentationHeld)
+        matchGainSmooth.setTargetValue (p.autoGainMatch
+            ? juce::Decibels::decibelsToGain (loudness.getMatchGainDb())
+            : 1.0f);
     bypassBlend     .setTargetValue (p.bypass ? 1.0f : 0.0f); // click-free Bypass crossfade
     mbEnableBlend   .setTargetValue (p.mbEnable ? 1.0f : 0.0f); // click-free Multiband Enable crossfade
 }
@@ -2224,8 +2231,12 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     // A gain-only engage can land on its retained result when a Wet fault
     // rejects this measurement. No measurement value is published here.
     const bool landMatch = landMatchAfterMeasure && ! invalidDryReference && std::isfinite (publishedMatch);
+    // A valid but silent block can still leave the reset publication unmeasured.
+    if (matchPresentationHeld && (landMatch || (measureValid && std::isfinite (publishedMatch)
+            && (loudness.isResultMeasured() || loudness.getEvidence().share > 0.0))))
+        matchPresentationHeld = false;
     const float matchTarget = ! p.autoGainMatch ? 1.0f
-        : (! measureValid && ! landMatch) || std::isnan (publishedMatch) ? matchGainSmooth.getTargetValue()
+        : matchPresentationHeld || (! measureValid && ! landMatch) || std::isnan (publishedMatch) ? matchGainSmooth.getTargetValue()
         : juce::Decibels::decibelsToGain (publishedMatch); // ADR-0009, Test 65
     matchGainSmooth.setTargetValue (matchTarget);
     if (landMatch)
@@ -2266,7 +2277,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             const bool inSilentNow = inSq < 1.0e-6 * (double) juce::jmax (1, n); // ~ -60 dBFS mean-square
             if (prevInputSilent && ! inSilentNow && p.autoGainMatch)
             {
-                if (measureValid)
+                if (measureValid && ! matchPresentationHeld)
                     matchGainSmooth.setCurrentAndTargetValue (matchTarget);
                 else if (! invalidDryReference && loudness.isResultMeasured() && std::isfinite (publishedMatch)
                          && ! hasNonFiniteWet (L, n) && ! hasNonFiniteWet (R, n))
@@ -2417,7 +2428,15 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         if (os2) os2->reset(); if (os4) os4->reset(); if (os8) os8->reset();
         // A fault after the Measure tap can leave its result valid.
         if (invalidMeasureInput || ! std::isfinite (publishedMatch))
+        {
             loudness.reset();
+            if (p.autoGainMatch)
+            {
+                const float currentGain = matchGainSmooth.getCurrentValue();
+                matchGainSmooth.setCurrentAndTargetValue (std::isfinite (currentGain) ? currentGain : 1.0f);
+                matchPresentationHeld = true;
+            }
+        }
         // The conditioned dry ring is independent of a wet/output failure.
         // Keep finite history, including the unaffected channel; a bad input may
         // also have reached this ring, so scrub every non-finite slot before any

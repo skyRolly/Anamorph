@@ -219,6 +219,14 @@ self-heal, invalid input at the Measure tap or an invalid published result
 clears the matcher. A downstream fault can leave a valid measurement and its
 confirmed result intact. The reset runs only if the fault reaches the final guard.
 
+When that reset discards the result while Match is enabled, the smoother
+holds its finite applied gain and discards the former destination. This
+hold belongs to audible presentation. It supplies no measurement evidence
+or authority for an audible-edge landing. A rejected interval or an
+unrelated parameter update keeps the hold. A valid interval with new
+measurement evidence resumes ordinary smoothing. Explicit Match transitions,
+A/B restoration and prepare continue to own their gain updates.
+
 The [independent lane test](../../../worklogs/dsp-numerical-audit-0102/n205_lane_parity.cpp)
 compares the former stereo and new mono filter
 outputs at 2x, 4x and 8x, including resets and variable sizes. It compares

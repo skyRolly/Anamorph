@@ -834,10 +834,16 @@ struct MonoMakerOwner { using type = anamorph::MonoMaker Engine::*; friend type 
 struct MonoMakerSplit { using type = anamorph::LR4Xover anamorph::MonoMaker::*; friend type member (MonoMakerSplit); };
 struct MonoMakerIntegrators { using type = float (anamorph::LR4Xover::*)[2]; friend type member (MonoMakerIntegrators); };
 struct OutputGain { using type = Mix::type; friend type member (OutputGain); };
+struct OutputBalance { using type = Mix::type; friend type member (OutputBalance); };
+struct DryEnergy { using type = double anamorph::LoudnessMatch::*; friend type member (DryEnergy); };
+struct WetEnergy { using type = double anamorph::LoudnessMatch::*; friend type member (WetEnergy); };
 template struct Access<MonoMakerOwner, &Engine::monoMaker>;
 template struct Access<MonoMakerSplit, &anamorph::MonoMaker::xover>;
 template struct Access<MonoMakerIntegrators, &anamorph::LR4Xover::s1>;
 template struct Access<OutputGain, &Engine::outGainSmooth>;
+template struct Access<OutputBalance, &Engine::outBalanceSmooth>;
+template struct Access<DryEnergy, &anamorph::LoudnessMatch::meanSqDry>;
+template struct Access<WetEnergy, &anamorph::LoudnessMatch::meanSqWet>;
 
 static void finalOutputRecoveryAndMatch()
 {
@@ -902,6 +908,212 @@ static void finalOutputRecoveryAndMatch()
            "N2-05: an output-only fault reaches the structural reset after valid Measure inputs");
     check (confirmed.isResultMeasured() && bits (confirmed.getMatchGainDb(), -6.f),
            "N2-05: the structural guard retains the confirmed result when the Measure inputs remain valid");
+}
+
+static void consecutiveMatchFaults()
+{
+    std::puts ("N2-05: invalidate the obsolete applied target after structural Measure recovery");
+    constexpr int block = 64;
+    constexpr float confirmedDb = -6.f;
+    const float obsoleteTarget = juce::Decibels::decibelsToGain (confirmedDb);
+    constexpr float beforeFault = .625f;
+    const float invalid = std::numeric_limits<float>::infinity();
+    using Factor = anamorph::OversampleFactor;
+    juce::ScopedNoDenormals noDenormals;
+
+    for (auto factor : { Factor::Off, Factor::x4 })
+        for (int lane : { 0, 1 })
+        {
+            auto engine = std::make_unique<Engine>();
+            anamorph::EngineParameters p;
+            p.algorithm = anamorph::Algorithm::Chorus;
+            p.algoAmount = 0.f;
+            p.chorusDepth = 0.f;
+            p.mix = 0.f;
+            p.monoMakerEnable = true;
+            p.autoGainMatch = true;
+            p.oversample = factor;
+            p.driveDb = factor == Factor::Off ? 0.f : 3.f;
+            engine->primeParameters (p);
+            engine->prepare (48000., block);
+
+            juce::AudioBuffer<float> audio (2, block);
+            int frame = 0;
+            const auto render = [&] (bool silent = false) {
+                for (int i = 0; i < block; ++i, ++frame)
+                {
+                    audio.setSample (0, i, silent ? 0.f : .125f * std::cos (.0625f * static_cast<float> (frame)));
+                    audio.setSample (1, i, silent ? 0.f : -.25f * std::cos (.09375f * static_cast<float> (frame)));
+                }
+                engine->process (audio);
+            };
+            const auto finiteAudio = [&] {
+                for (int ch = 0; ch < 2; ++ch)
+                    for (int i = 0; i < block; ++i)
+                        if (! std::isfinite (audio.getSample (ch, i)))
+                            return false;
+                return true;
+            };
+            for (int b = 0; b < 8; ++b) render();
+            auto& matcher = engine.get()->*member (Matcher {});
+            auto& applied = engine.get()->*member (AppliedMatch {});
+            auto& maker = engine.get()->*member (MonoMakerOwner {});
+            auto& chorus = engine.get()->*member (Modulation {});
+            matcher.setDisplayedGainDb (confirmedDb, true);
+            applied.setCurrentAndTargetValue (beforeFault);
+            applied.setTargetValue (obsoleteTarget);
+            auto expectedGain = applied;
+            for (int i = 0; i < block; ++i)
+                expectedGain.getNextValue();
+            const float heldGain = expectedGain.getCurrentValue();
+            check (matcher.isResultMeasured() && ! (engine.get()->*member (InputSilent {}))
+                       && (engine.get()->*member (OS {})) == (factor != Factor::Off)
+                       && ! bits (heldGain, obsoleteTarget) && ! bits (heldGain, beforeFault),
+                   "N2-05 premise: verified non-unity gain and continuous audible processing");
+
+            auto& makerState = ((maker.*member (MonoMakerSplit {})).*member (MonoMakerIntegrators {}))[lane];
+            makerState = invalid;
+            render();
+            check (bits (makerState, 0.f) && bits (audio.getMagnitude (0, 0, block), 0.f)
+                       && bits (audio.getMagnitude (1, 0, block), 0.f) && ! matcher.isResultMeasured(),
+                   "N2-05: injected Mono Maker fault reaches the structural guard and invalidates Measure");
+            check (bits (applied.getTargetValue(), heldGain) && bits (applied.getCurrentValue(), heldGain)
+                       && ! applied.isSmoothing() && bits (matcher.getMatchGainDb(), 0.f),
+                   "N2-05: structural recovery holds the presented gain and clears the obsolete target and result");
+
+            const auto delay = lane == 0 ? member (LeftDelay {}) : member (RightDelay {});
+            const auto cursor = lane == 0 ? member (LeftCursor {}) : member (RightCursor {});
+            const auto mask = chorus.*member (DelayMask {});
+            const auto base = static_cast<int> (chorus.*member (ChorusBase {}));
+            for (int repeat = 0; repeat < 3; ++repeat)
+            {
+                const auto slot = static_cast<size_t> (((chorus.*cursor) - base) & mask);
+                (chorus.*delay)[slot] = invalid;
+                auto dryMaker = maker;
+                const bool silent = repeat == 1;
+                if (silent)
+                {
+                    p.haasDelayMs = 7.f; // A derived-state update while Chorus owns the Wet path.
+                    engine->setParameters (p);
+                    check (bits (applied.getTargetValue(), heldGain),
+                           "N2-05: an unrelated derived update does not consume the reset publication");
+                }
+                check ((engine.get()->*member (InputSilent {})) == (repeat == 2),
+                       "N2-05 premise: only the third contained fault is a silence-to-audio edge");
+                render (silent);
+                const auto evidence = matcher.getEvidence();
+                check (bits ((chorus.*delay)[slot], 0.f) && bits (matcher.getMatchGainDb(), 0.f)
+                           && ! matcher.isResultMeasured() && juce::exactlyEqual (evidence.share, 0.)
+                           && juce::exactlyEqual (evidence.sum, 0.),
+                       "N2-05: the consumed Wet fault rejects Measure without restoring its evidence");
+
+                // Mix zero reads the clean ring even when structural recovery
+                // has cleared a different aligned slot at the same position.
+                const auto& cleanHistory = engine.get()->*member (Dry {});
+                const int size = cleanHistory.getNumSamples();
+                const int writeEnd = engine.get()->*member (Write {});
+                const int latency = engine->getLatencySamples();
+                juce::AudioBuffer<float> expected (2, block);
+                for (int i = 0; i < block; ++i)
+                {
+                    const int read = (writeEnd + size - block - latency + i) % size;
+                    for (int ch = 0; ch < 2; ++ch)
+                        expected.setSample (ch, i, cleanHistory.getSample (ch, read));
+                }
+                dryMaker.process (expected.getWritePointer (0), expected.getWritePointer (1), block);
+                bool exact = true;
+                for (int i = 0; i < block; ++i)
+                {
+                    for (int ch = 0; ch < 2; ++ch)
+                        exact &= bits (audio.getSample (ch, i), expected.getSample (ch, i) * heldGain);
+                }
+                check (bits (applied.getTargetValue(), heldGain)
+                           && bits (applied.getCurrentValue(), heldGain) && ! applied.isSmoothing(),
+                       "N2-05: rejected intervals cannot revive the target or promote the held gain to a landing");
+                check (finiteAudio() && exact, "N2-05: Mix-zero audio follows the repaired gain trajectory");
+            }
+
+            render();
+            check (finiteAudio() && applied.isSmoothing()
+                       && ! bits (applied.getCurrentValue(), applied.getTargetValue())
+                       && (matcher.*member (PreFaultMeasureWeight {})) < 1.0 && matcher.getEvidence().share > 0.0,
+                   "N2-05: a valid measurement resumes the existing smoother without landing mid-audio");
+            p.mix = .5f;
+            engine->setParameters (p);
+            bool noLostBlocks = true;
+            for (int b = 0; b < 20; ++b)
+            {
+                render();
+                noLostBlocks &= finiteAudio() && audio.getMagnitude (0, 0, block) > .01f
+                                             && audio.getMagnitude (1, 0, block) > .01f;
+            }
+            check (noLostBlocks && bits ((engine.get()->*member (Mix {})).getCurrentValue(), .5f),
+                   "N2-05: re-entering Mix after valid Measure loses no blocks");
+            std::printf ("  lane=%d factor=%u pre-fault target=%.9g held gain=%.9g final target=%.9g\n", lane,
+                         factor == Factor::Off ? 1u : 4u, double (obsoleteTarget), double (heldGain),
+                         double (applied.getTargetValue()));
+        }
+}
+
+static void outputBalanceRetainsMeasureAnalysis()
+{
+    std::puts ("N2-05: late output faults preserve valid analysis during the following silence");
+    constexpr int block = 128;
+    anamorph::EngineParameters p;
+    p.algoAmount = 0.f;
+    p.width = 0.f;
+    p.mix = .5f;
+    p.autoGainMatch = true;
+    auto subject = std::make_unique<Engine>();
+    auto peer = std::make_unique<Engine>();
+    for (auto* e : { subject.get(), peer.get() })
+    {
+        e->primeParameters (p);
+        e->prepare (48000., block);
+    }
+    juce::AudioBuffer<float> audio (2, block);
+    const auto render = [&] (Engine& engine, int b, bool silence) {
+        audio.clear();
+        if (! silence)
+            for (int i = 0; i < block; ++i)
+            {
+                const auto x = static_cast<float> (b * block + i);
+                audio.setSample (0, i, .23f * std::sin (.073f * x));
+                audio.setSample (1, i, .13f * std::cos (.051f * x));
+            }
+        engine.process (audio);
+    };
+    juce::ScopedNoDenormals noDenormals;
+    for (int b = 0; b < 48; ++b)
+        for (auto* e : { subject.get(), peer.get() }) render (*e, b, false);
+    auto& a = subject.get()->*member (Matcher {});
+    auto& b = peer.get()->*member (Matcher {});
+    a.setDisplayedGainDb (a.getMatchGainDb(), true);
+    b.setDisplayedGainDb (b.getMatchGainDb(), true);
+    auto& output = subject.get()->*member (OutputBalance {});
+    output.setCurrentAndTargetValue (std::numeric_limits<float>::infinity());
+    auto& ring = subject.get()->*member (AlignedHistory {});
+    const auto marker = ((subject.get()->*member (Write {})) + block) % ring.getNumSamples();
+    ring.setSample (0, marker, .25f);
+    render (*subject, 48, false);
+    check (bits (audio.getMagnitude (0, 0, block), 0.f) && bits (ring.getSample (0, marker), 0.f),
+           "N2-05 premise: the downstream Output Balance fault reaches the structural guard");
+    render (*peer, 48, false);
+    output.setCurrentAndTargetValue (0.f);
+    const auto analysisMatches = [&] {
+        return juce::exactlyEqual (a.*member (DryEnergy {}), b.*member (DryEnergy {}))
+            && juce::exactlyEqual (a.*member (WetEnergy {}), b.*member (WetEnergy {}))
+            && bits (a.getMatchGainDb(), b.getMatchGainDb()) && a.isResultMeasured() && b.isResultMeasured()
+            && bits ((subject.get()->*member (AppliedMatch {})).getTargetValue(),
+                     (peer.get()->*member (AppliedMatch {})).getTargetValue());
+    };
+    bool exact = analysisMatches() && (a.*member (DryEnergy {})) > 1.0e-6;
+    for (int i = 0; i < 8; ++i)
+    {
+        for (auto* e : { subject.get(), peer.get() }) render (*e, i, true);
+        exact &= analysisMatches();
+    }
+    check (exact, "N2-05: valid Match target, provenance and analysis match the healthy reference through silence");
 }
 
 }

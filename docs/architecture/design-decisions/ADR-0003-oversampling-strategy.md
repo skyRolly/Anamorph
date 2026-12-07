@@ -42,7 +42,7 @@ latency never changes mid-block; an OS-path change is routed through the duck.
 - `src/dsp/ChorusEngine.cpp:17-22` (buffers sized for max rate)
 
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.cpp:29-40, 79-92, 904-947
+- Source: src/dsp/AnamorphEngine.cpp:29-40, 80-93, 908-951
 - Test: tests/dsp_tests.cpp :: testBypassNullAndLatency
 - History [Partially Verified]: docs/architecture/LATENCY_MODEL.md
 
