@@ -83,6 +83,7 @@ public:
     float getLiveCutoff (int i) const noexcept { return bank[active].f[juce::jlimit (0, 2, i)]; }
 
 private:
+    friend struct WarmDryTestAccess;
     // One complete crossover bank at ONE FIXED set of cutoffs (flat-state
     // LR4Xover units, H6):
     //   x[]   -- the wet crossovers (x[0]: band1 vs rest, x[1]: band2 vs rest,
@@ -189,8 +190,10 @@ private:
 
     void setBankCutoffs (XoverBank& b) noexcept;                       // -> targetF
     void copyBankState  (XoverBank& to, const XoverBank& from) noexcept;
+    void recoverDryLane (int channel, const float* clean, float* aligned, int count) noexcept;
 
     double sr = 44100.0;
+    int dryRecoveryRemaining[2] {};
     float  glideStep = 1.0f;   // per-sample multiplicative BASE cap, 2^(4/sr) (~4 oct/s at f <= kRateRefHz)
     float  targetF[3]     { 180.0f, 800.0f, 3000.0f };
     float  prevTargetF[3] { 180.0f, 800.0f, 3000.0f }; // last block's targets (step detector)

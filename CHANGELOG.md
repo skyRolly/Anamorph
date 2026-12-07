@@ -52,6 +52,10 @@ including in entries written before 0.9.9 gave it that name.
   differently because the clock follows those targets more closely.
   Evidence: commit `994fa990557b172a29e13cfd2b1f5f51aa213e78`; ADR-0082 and the Dimensional clock regression. [Verified]
 
+- **Multiband retains phase-aligned Dry history at full Mix.** Lowering Mix
+  after sustained Wet processing no longer starts from stale crossover state.
+  Evidence: commit `2c08012d024b2affa38e109919de3164c3cf7055`; ADR-0074 and the H4 warm-state DSP regression. [Verified]
+
 - **Holding Return or keypad Enter to open Save Preset no longer also submits the name.**
   Release the key before confirming. On X11, a press in the same millisecond
   as its release or an event with indeterminate provenance cannot confirm.

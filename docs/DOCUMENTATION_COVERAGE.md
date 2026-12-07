@@ -24,6 +24,18 @@ The review follow-up synchronizes the Dimensional algorithm description,
 records confidence in ADR-0082, and checks every render lane for nonfinite
 samples. Test-owned buffers leave the production audio path unchanged.
 
+## H4 reconstruction decision - 2026-12-06 UTC
+
+ADR-0074 and its index record HD-04's approved guarded warm bank,
+affected-lane clean fallback and separate verification requirements. The
+DSP graph, signal flow, Testing and Unreleased records describe the warm
+path and its regression scope. The Mix consumer now verifies exceptional
+finite interpolation and same-slot repair. The H4 owner repairs recursive
+faults before aligned history publication. The signal flow citations retain
+path-qualified ranges and the gloss fixture checks its live source anchors. The DSP
+Algorithms entry distinguishes ordinary float Mix arithmetic from the
+HD-41 finite-difference overflow exception.
+
 ## Ordered X11 Save confirmation - 2026-12-06 UTC
 
 ADR-0083 records the bounded native dispatch extension and dependency
