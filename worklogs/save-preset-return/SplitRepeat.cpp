@@ -42,8 +42,11 @@ public:
         : keysym (symbol), abortHeld (mode == "--abort-held"), syntheticPress (mode == "--synthetic-press"),
           observeOrder (mode == "--observe-order" || mode == "--alternate-confirm"
                         || mode == "--mapping-refresh" || mode == "--no-keypad"),
-          staleRepeat (mode == "--stale-repeat"), alternate (mode == "--alternate-confirm"),
+          staleRepeat (mode == "--stale-repeat" || mode == "--queued-map-repeat"),
+          remapRepeat (mode == "--queued-map-repeat"), alternate (mode == "--alternate-confirm"),
           heldAlias (mode == "--held-alias"),
+          queuedRemap (mode == "--queued-remap" || mode == "--queued-map-generation"),
+          precedeWithMapping (mode == "--queued-map-generation"),
           refreshMapping (mode == "--mapping-refresh"), noKeypad (mode == "--no-keypad")
     {
         require (x.isPrivateDisplay(), "XTest requires scripts/run-x11-key-probe.py and its private Xvfb connection");
@@ -55,7 +58,7 @@ public:
                  "X11 observer must connect to the launcher-owned Xvfb");
         if (sharedKeycode)
             installSharedKeycode (candidate.get());
-        if (heldAlias)
+        if (heldAlias || queuedRemap)
             installAlias (candidate.get());
         if (! staleRepeat)
         {
@@ -208,6 +211,27 @@ private:
         require (x.queryKeys (x.display, keys) != 0, "read back the alias transition");
         const bool observed = (static_cast<unsigned char> (keys[aliasCode / 8]) & (1u << (aliasCode % 8))) != 0;
         require (observed == down, "private server observed the physical alias transition");
+    }
+
+    void retireAliasMapping()
+    {
+        int width = 0;
+        const auto get = X11::symbol<decltype (XGetKeyboardMapping)> (x.xlib, "XGetKeyboardMapping");
+        auto free = X11::symbol<decltype (XFree)> (x.xlib, "XFree");
+        std::unique_ptr<KeySym, decltype (free)> previous (get (observer, aliasCode, 1, &width), free);
+        require (previous && width > 0 && previous.get()[0] == keysym, "held alias still maps to confirmation");
+        std::vector<KeySym> symbols (static_cast<size_t> (width), NoSymbol);
+        symbols.front() = XK_F21;
+        X11::symbol<decltype (XChangeKeyboardMapping)> (x.xlib, "XChangeKeyboardMapping")
+            (observer, static_cast<int> (aliasCode), width, symbols.data(), 1);
+        x.sync (reinterpret_cast<X11::Display*> (observer), False);
+        std::unique_ptr<KeySym, decltype (free)> next (get (observer, aliasCode, 1, &width), free);
+        char keys[32] {};
+        require (next && next.get()[0] == XK_F21 && x.queryKeys (x.display, keys) != 0
+                 && (static_cast<unsigned char> (keys[aliasCode / 8]) & (1u << (aliasCode % 8))) != 0,
+                 "server retired the confirmation alias while the physical key is still held");
+        std::printf ("queued_mapping earlier_notice=%d principal_down=%d alias_down=1 alias_retired=1\n",
+                     precedeWithMapping, x.isDown (keysym));
     }
 
     bool keyStateChanged (bool isDown, juce::Component*) override
@@ -389,6 +413,11 @@ private:
                     for (int i = 0; i <= host.proc->getPresets().entries().size(); ++i) x.tap (XK_Down);
                     return;
                 case 2:
+                    if (queuedRemap)
+                    {
+                        aliasKey (true);
+                        return;
+                    }
                     if (staleRepeat)
                     {
                         x.key (XK_F6, 1);
@@ -417,16 +446,30 @@ private:
                     save->onClick = [this, submit = save->onClick]
                     {
                         ++saveInvocations;
-                        if (observeOrder && field != nullptr)
+                        if ((observeOrder || queuedRemap) && field != nullptr)
                             std::printf ("save_action text=[%s]\n", field->getText().toRawUTF8());
                         submit();
                     };
                     if (refreshMapping || noKeypad)
                         changePrivateMapping();
-                    if (observeOrder)
+                    if (queuedRemap)
+                    {
+                        if (precedeWithMapping)
+                            changePrivateMapping();
+                        require (! x.isDown (keysym), "principal is initially released");
+                        x.key (keysym, 1, 10);
+                        openingKeyDown = true;
+                        require (x.isDown (keysym), "server queued the principal before retiring the held alias");
+                        retireAliasMapping();
+                    }
+                    else if (observeOrder)
                         observeNativeQueue();
                     else if (staleRepeat)
+                    {
                         queueStaleRepeat();
+                        if (remapRepeat)
+                            changePrivateMapping();
+                    }
                     else if (heldAlias)
                         aliasKey (true);
                     else if (syntheticPress)
@@ -439,6 +482,21 @@ private:
                     return;
                 }
                 case 4:
+                    if (queuedRemap)
+                    {
+                        const auto path = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph");
+                        std::printf ("queued_mapping handled=%d saves=%d file=%d metadata_delta=%d\n",
+                                     presses, saveInvocations, path.existsAsFile(), host.metadata - before);
+                        require (presses == 1 && saveInvocations == 0 && ! path.existsAsFile()
+                                 && host.metadata == before && host.events.saveClicks == saveClicksBefore
+                                 && field != nullptr && field->hasKeyboardFocus (false),
+                                 "the queued press cannot confirm using a later keyboard map");
+                        aliasKey (false);
+                        x.key (keysym, 0);
+                        require (! x.isDown (keysym), "server released the principal under the new map");
+                        openingKeyDown = false;
+                        return;
+                    }
                     if (staleRepeat)
                     {
                         x.sync (x.display, False);
@@ -475,6 +533,17 @@ private:
                     return;
                 case 5:
                 {
+                    if (queuedRemap)
+                    {
+                        require (field != nullptr, "field survived the rejected mapping interval");
+                        field->moveCaretToEnd();
+                        x.tap (XK_space);
+                        x.tap (XK_x);
+                        x.key (keysym, 1, 10);
+                        freshKeyDown = keysym;
+                        require (x.isDown (keysym), "server delivered a distinct fresh press under the new map");
+                        return;
+                    }
                     if (heldAlias)
                     {
                         const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat x.anamorph");
@@ -539,9 +608,21 @@ private:
                     break;
                 }
                 case 6:
-                    check (host.metadata == before + 1 && saveInvocations == 1
-                           && anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile(),
-                           "mouse Save succeeds exactly once after rejecting a synthetic press");
+                    if (queuedRemap)
+                    {
+                        const auto path = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat x.anamorph");
+                        std::printf ("fresh_mapping saves=%d exact_file=%d metadata_delta=%d\n",
+                                     saveInvocations, path.existsAsFile(), host.metadata - before);
+                        check (host.metadata == before + 1 && saveInvocations == 1 && path.existsAsFile()
+                               && host.proc->getPresets().currentName() == "Split repeat x",
+                               "one fresh press on the established map saves the dispatched text exactly once");
+                    }
+                    else
+                    {
+                        check (host.metadata == before + 1 && saveInvocations == 1
+                               && anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile(),
+                               "mouse Save succeeds exactly once after rejecting a synthetic press");
+                    }
                     break;
             }
         }
@@ -556,7 +637,8 @@ private:
     juce::Component::SafePointer<juce::TextEditor> field;
     const unsigned long keysym;
     juce::String deliveredText;
-    const bool abortHeld, syntheticPress, observeOrder, staleRepeat, alternate, heldAlias, refreshMapping, noKeypad;
+    const bool abortHeld, syntheticPress, observeOrder, staleRepeat, remapRepeat, alternate, heldAlias, queuedRemap,
+               precedeWithMapping, refreshMapping, noKeypad;
     unsigned int aliasCode = 0, repeatDelay = 0, repeatInterval = 0;
     bool aliasDown = false;
     unsigned long freshKeyDown = 0;
@@ -574,9 +656,11 @@ int main (int argc, char** argv)
     if (key != "return" && key != "keypad") return 2;
     if (argc == 3 && mode != "--abort-held" && mode != "--synthetic-press" && mode != "--observe-order"
         && mode != "--stale-repeat" && mode != "--alternate-confirm" && mode != "--mapping-refresh"
-        && mode != "--no-keypad" && mode != "--held-alias") return 2;
+        && mode != "--no-keypad" && mode != "--held-alias" && mode != "--queued-remap"
+        && mode != "--queued-map-generation" && mode != "--queued-map-repeat") return 2;
     if ((mode == "--no-keypad" && key != "return")
-        || (sharedKeycode && (mode == "--no-keypad" || mode == "--held-alias"))) return 2;
+        || (sharedKeycode && (mode == "--no-keypad" || mode == "--held-alias"
+                              || mode == "--queued-remap" || mode == "--queued-map-generation"))) return 2;
     juce::ScopedJuceInitialiser_GUI gui;
     juce::TemporaryFile folder;
     if (! folder.getFile().createDirectory().wasOk()) return 2;

@@ -66,6 +66,16 @@ holds the opener, and requires the other physical press to leave the field
 open. It then releases both keys, types `Space x`, and requires one save of
 the complete name after a separate alias press.
 
+`--queued-remap` holds the extra physical alias, queues the principal key
+and removes the held alias from the server map before the editor dispatches
+the principal. `--queued-map-generation` also queues an earlier unrelated
+mapping notification. It checks that a refreshed snapshot acquired from that
+notification cannot classify a key generated before its request fence.
+Both modes require refusal without a file or metadata change, followed by
+one valid Save after both keys are released. `--queued-map-repeat` changes
+the private map after queuing an actual repeat and checks for zero saves.
+Run each mode with both `return` and `keypad`, using the private launcher.
+
 The [classifier control](OrderedConfirmation.cpp) includes the actual
 prepared JUCE header. To compile it, use the Release compiler and module
 path from the State translation unit, or run the following command with

@@ -49,11 +49,11 @@ requires final-head review and verification in supported hosts.
 ## Effective Linux dependency
 
 The local patch is `cmake/patches/juce-9.0.6-ordered-x11.patch`, SHA-256
-`3fc0911a76cf94366a654b08bdf3f71228b004a1552fd85b75505273df19fc00`.
+`27434d3f6d8d0e3bc186d692dea1fabd2546ea9250b30699cb2ad63238639917`.
 `cmake/PrepareJuceX11.cmake` archives the exact verified Git tree into the
 build directory, applies the patch there and records both identities and
 the complete inventory SHA-256
-`5ca109c6660add5456a4d6bf42c1a801e13a93a921111d131df41a905718770c`.
+`60cef0112a59706f3115622fde54abd96aa29eb0559bdedcd7b5d3e604604b75`.
 Reconfiguration verifies the complete prepared tree. The fetched
 checkout remains pristine. The existing ADR-0071 provenance rejection
 still follows dependency configuration and precedes product creation.
@@ -72,14 +72,11 @@ existing peer dispatch. The state distinguishes observed native keycodes
 before JUCE normalizes the two Return keys. Held, overlapping, synthetic,
 unknown and same-millisecond release/press cases cannot confirm. A later
 separate release and press reaches the normal focused text editor and
-Save transaction. For an otherwise fresh event, the opting-in field checks
-the complete core keyboard map on the existing connection. Both keysyms
-may identify one physical key or several distinct physical aliases. Native
-event state establishes which other mapped keys were released. A held or
-indeterminate alias prevents submission. An unavailable map also fails
-closed. The focused editor remains the submission owner. Ordinary dispatch
-does not request the map for other components, and the patch preserves
-repeat settings and retains the existing X11 connection ownership.
+Save transaction. Both keysyms may identify one physical key or several
+distinct physical aliases. Native event state establishes which other
+mapped keys were released. A held or indeterminate alias prevents
+submission. The focused editor remains the submission owner. The patch
+preserves repeat settings and the existing X11 connection ownership.
 
 The [earlier review patch](https://github.com/skyRolly/Anamorph/blob/b0f44b7d24a0284c34ab646b0a4215907c95406e/cmake/patches/juce-9.0.6-ordered-x11.patch)
 had SHA-256 `499005b2736623bfeddde6efab3186feb9c606eaf01cd168735397f425525d52`.
@@ -92,6 +89,10 @@ Its build migration and native replay remain associated with that patch.
 The [initial HD-28 and HD-29 patch](https://github.com/skyRolly/Anamorph/blob/304e87ef9d121cab1ee9eb293d0bbb00917bbdf4/cmake/patches/juce-9.0.6-ordered-x11.patch)
 had SHA-256 `c32bc4903309451ff3df3d7451281046b104e8d6a0786009703889bcb6b11c15`.
 Its complete-inventory receipt and peer evidence describe that effective source.
+
+The [complete-inventory and physical-alias patch](https://github.com/skyRolly/Anamorph/blob/762ba1104ea80912952731fb349609bfce0193b4/cmake/patches/juce-9.0.6-ordered-x11.patch)
+had SHA-256 `3fc0911a76cf94366a654b08bdf3f71228b004a1552fd85b75505273df19fc00`
+and inventory `5ca109c6660add5456a4d6bf42c1a801e13a93a921111d131df41a905718770c`.
 
 ## Effective binary identity (owner decision HD-20, 2026-12-06 UTC)
 
@@ -130,3 +131,20 @@ ordered classifier uses one confirmation identity. A genuine release
 and a separate press may confirm through the original focused key event.
 Repeat, synthetic and indeterminate events retain the existing
 fail-closed behavior.
+
+## Event-ordered mapping and isolated Git object format (HD-38 and HD-39)
+
+JUCE observes keyboard map notifications in its existing native dispatch
+order. Its confirmation classifier uses an XKB map on that connection and
+validates the original keycode, event modifiers and native symbol against
+that map. A request fence defines the first serial the snapshot covers.
+Queued events that predate the fence cannot use a snapshot acquired after
+them. Each genuine mapping notification invalidates the previous snapshot.
+Unavailable mapping evidence leaves confirmation indeterminate. The
+focused KeyPress callback still owns submission and text order. A new map
+for the same core keyboard and keycode range retains observed physical
+transitions. A keyboard identity or keycode range change clears them.
+
+The isolated Git archive repository always initializes as SHA-1 and clears
+the inherited object-format preference. Its verified upstream object
+database, prepared-source inventory and identity-specific cache are unchanged.

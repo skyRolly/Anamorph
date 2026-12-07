@@ -16,6 +16,7 @@ namespace anamorph
 struct ChorusResearchTestAccess
 {
     static double phase (const ChorusEngine& c) { return c.chorusControl.phase; }
+    static double dimensionalClock (const ChorusEngine& c) { return c.phase; }
     static double s (const ChorusEngine& c, int ch) { return ch ? c.chorusControl.stateR : c.chorusControl.stateL; }
     static double q (const ChorusEngine& c, int ch) { return ch ? c.chorusControl.readR : c.chorusControl.readL; }
     static double base (const ChorusEngine& c) { return c.chorusBase; }

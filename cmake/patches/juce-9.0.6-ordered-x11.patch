@@ -15,14 +15,26 @@ index 923958e..fe85894 100644
 +
 diff --git a/modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h b/modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h
 new file mode 100644
-index 0000000..9b741e7
+index 0000000..d352199
 --- /dev/null
 +++ b/modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,40 @@
 +#pragma once
++
++#include <limits>
 +
 +namespace juce::detail
 +{
++constexpr bool x11ConfirmationMappingCovers (unsigned long fence, unsigned long serial) noexcept
++{
++    return fence != 0 && serial != 0 && serial - fence <= std::numeric_limits<unsigned long>::max() / 2;
++}
++
++static_assert (! x11ConfirmationMappingCovers (0, 100));
++static_assert (! x11ConfirmationMappingCovers (100, 99));
++static_assert (x11ConfirmationMappingCovers (100, 100));
++static_assert (x11ConfirmationMappingCovers (std::numeric_limits<unsigned long>::max(), 1));
++
 +struct X11OrderedConfirmationKey
 +{
 +    enum Physical { unknown, released, pressed } physical = unknown;
@@ -48,34 +60,84 @@ index 0000000..9b741e7
 +};
 +} // namespace juce::detail
 diff --git a/modules/juce_gui_basics/native/juce_XSymbols_linux.cpp b/modules/juce_gui_basics/native/juce_XSymbols_linux.cpp
-index 5350470..4938bfa 100644
+index 5350470..3c8db3a 100644
 --- a/modules/juce_gui_basics/native/juce_XSymbols_linux.cpp
 +++ b/modules/juce_gui_basics/native/juce_XSymbols_linux.cpp
-@@ -232,0 +233,4 @@ bool X11Symbols::loadAllSymbols()
+@@ -232,0 +233,8 @@ bool X11Symbols::loadAllSymbols()
 +   #if JUCE_LINUX
-+    loadSymbols (xLib, makeSymbolBinding (xDisplayKeycodes,    "XDisplayKeycodes"),
-+                       makeSymbolBinding (xGetKeyboardMapping, "XGetKeyboardMapping"));
++    hasOrderedConfirmationMapping = loadSymbols (xLib,
++        makeSymbolBinding (xkbQueryExtension,   "XkbQueryExtension"),
++        makeSymbolBinding (xkbSelectEvents,     "XkbSelectEvents"),
++        makeSymbolBinding (xkbGetMap,           "XkbGetMap"),
++        makeSymbolBinding (xkbTranslateKeyCode, "XkbTranslateKeyCode"),
++        makeSymbolBinding (xkbFreeKeyboard,     "XkbFreeKeyboard"));
 +   #endif
 diff --git a/modules/juce_gui_basics/native/juce_XSymbols_linux.h b/modules/juce_gui_basics/native/juce_XSymbols_linux.h
-index a113bf5..5f188b7 100644
+index a113bf5..c4ad6bc 100644
 --- a/modules/juce_gui_basics/native/juce_XSymbols_linux.h
 +++ b/modules/juce_gui_basics/native/juce_XSymbols_linux.h
-@@ -328,0 +329,10 @@ public:
+@@ -328,0 +329,20 @@ public:
 +   #if JUCE_LINUX
-+    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XDisplayKeycodes, xDisplayKeycodes,
-+                                         (::Display*, int*, int*),
-+                                         int)
++    bool hasOrderedConfirmationMapping = false;
 +
-+    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XGetKeyboardMapping, xGetKeyboardMapping,
-+                                         (::Display*, KeyCode, int, int*),
-+                                         KeySym*)
++    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XkbQueryExtension, xkbQueryExtension,
++                                         (::Display*, int*, int*, int*, int*, int*),
++                                         Bool)
++    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XkbSelectEvents, xkbSelectEvents,
++                                         (::Display*, unsigned int, unsigned int, unsigned int),
++                                         Bool)
++    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XkbGetMap, xkbGetMap,
++                                         (::Display*, unsigned int, unsigned int),
++                                         XkbDescPtr)
++    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XkbTranslateKeyCode, xkbTranslateKeyCode,
++                                         (XkbDescPtr, KeyCode, unsigned int, unsigned int*, KeySym*),
++                                         Bool)
++    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XkbFreeKeyboard, xkbFreeKeyboard,
++                                         (XkbDescPtr, unsigned int, Bool),
++                                         void)
 +   #endif
 +
 diff --git a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
-index 77b3dd6..7514c8e 100644
+index 77b3dd6..12dbd6f 100644
 --- a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
 +++ b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
-@@ -3695 +3695,8 @@ void XWindowSystem::handleWindowMessage (LinuxComponentPeer* peer, XEvent& event
+@@ -1594,0 +1595,3 @@ XWindowSystem::~XWindowSystem()
++       #if JUCE_LINUX
++        invalidateConfirmationMapping();
++       #endif
+@@ -3557,0 +3561,4 @@ bool XWindowSystem::initialiseXDisplay()
++   #if JUCE_LINUX
++    initialiseConfirmationMapping();
++   #endif
++
+@@ -3581,0 +3589,26 @@ void XWindowSystem::dispatchPendingEvents()
++       #if JUCE_LINUX
++        if (confirmationMappingEvent != 0 && evt.type == confirmationMappingEvent)
++        {
++            const auto& nativeMapping = reinterpret_cast<const XkbEvent&> (evt);
++            const auto& change = nativeMapping.any;
++            if (! change.send_event && (change.xkb_type == XkbMapNotify || change.xkb_type == XkbNewKeyboardNotify))
++            {
++                if (change.xkb_type == XkbNewKeyboardNotify)
++                {
++                    const auto& keyboard = nativeMapping.new_kbd;
++                    // A new map for the same core keyboard and keycode range
++                    // leaves its observed physical transitions applicable.
++                    if (keyboard.device != keyboard.old_device || keyboard.min_key_code != keyboard.old_min_key_code
++                        || keyboard.max_key_code != keyboard.old_max_key_code)
++                        orderedKeys.fill ({});
++                }
++                refreshConfirmationMapping();
++            }
++            continue; // These notifications have no window for ordinary peer dispatch.
++        }
++
++        if (confirmationMappingEvent != 0 && evt.type == MappingNotify && ! evt.xmapping.send_event
++            && (evt.xmapping.request == MappingKeyboard || evt.xmapping.request == MappingModifier))
++            refreshConfirmationMapping();
++       #endif
++
+@@ -3695 +3728,8 @@ void XWindowSystem::handleWindowMessage (LinuxComponentPeer* peer, XEvent& event
 -        case FocusOut:              handleFocusOutEvent        (peer);                                 break;
 +        case FocusOut:
 +           #if JUCE_LINUX
@@ -85,7 +147,7 @@ index 77b3dd6..7514c8e 100644
 +           #endif
 +            handleFocusOutEvent (peer);
 +            break;
-@@ -3730,0 +3738,49 @@ void XWindowSystem::handleWindowMessage (LinuxComponentPeer* peer, XEvent& event
+@@ -3730,0 +3771,87 @@ void XWindowSystem::handleWindowMessage (LinuxComponentPeer* peer, XEvent& event
 +#if JUCE_LINUX
 +KeyPress::X11Confirmation KeyPress::getX11Confirmation() const noexcept
 +{
@@ -93,79 +155,120 @@ index 77b3dd6..7514c8e 100644
 +    if (windowSystem == nullptr || windowSystem->dispatchedConfirmation != this)
 +        return X11Confirmation::indeterminate;
 +
-+    if (windowSystem->confirmation == X11Confirmation::fresh)
-+        return windowSystem->validateConfirmationMapping (windowSystem->dispatchedKeycode);
-+
 +    return windowSystem->confirmation;
 +}
 +
-+KeyPress::X11Confirmation XWindowSystem::validateConfirmationMapping (unsigned int incoming) const noexcept
++void XWindowSystem::initialiseConfirmationMapping()
 +{
-+    using ConfirmationResult = KeyPress::X11Confirmation;
 +    auto* symbols = X11Symbols::getInstance();
-+    int first = 0, last = 0, width = 0;
-+    symbols->xDisplayKeycodes (display, &first, &last);
-+    if (first < 8 || first > last || last >= (int) orderedKeys.size())
-+        return ConfirmationResult::indeterminate;
-+
-+    // Only an opting-in, otherwise fresh KeyPress requests the complete map.
-+    // The map locates aliases. Physical state still comes from ordered events.
-+    auto map = makeDeletedPtr (symbols->xGetKeyboardMapping (display, (::KeyCode) first, last - first + 1, &width),
-+                               [symbols] (KeySym* keys) { symbols->xFree (keys); });
-+    if (map == nullptr || width <= 0 || width > 255)
-+        return ConfirmationResult::indeterminate;
-+
-+    bool mapped = false;
-+    auto result = ConfirmationResult::fresh;
-+    for (int code = first; code <= last; ++code)
++    int opcode = 0, event = 0, error = 0, major = XkbMajorVersion, minor = XkbMinorVersion;
++    constexpr unsigned int notifications = XkbMapNotifyMask | XkbNewKeyboardNotifyMask;
++    if (symbols->hasOrderedConfirmationMapping
++        && symbols->xkbQueryExtension (display, &opcode, &event, &error, &major, &minor)
++        && event != 0 && symbols->xkbSelectEvents (display, XkbUseCoreKbd, notifications, notifications))
 +    {
-+        const auto* begin = map.get() + (code - first) * width;
-+        if (! std::any_of (begin, begin + width, [] (KeySym sym) { return sym == XK_Return || sym == XK_KP_Enter; }))
-+            continue;
++        confirmationMappingEvent = event;
++        refreshConfirmationMapping();
++    }
++}
 +
-+        if ((unsigned int) code == incoming)
-+            mapped = true;
-+        else if (orderedKeys[(size_t) code].physical == ConfirmationKeyState::pressed)
-+            return ConfirmationResult::repeatOrOverlap;
-+        else if (orderedKeys[(size_t) code].physical == ConfirmationKeyState::unknown)
-+            result = ConfirmationResult::indeterminate;
++void XWindowSystem::invalidateConfirmationMapping()
++{
++    confirmationMapFence = 0;
++    if (auto* map = std::exchange (confirmationMap, nullptr))
++        X11Symbols::getInstance()->xkbFreeKeyboard (map, XkbAllComponentsMask, True);
++}
++
++void XWindowSystem::refreshConfirmationMapping()
++{
++    XWindowSystemUtilities::ScopedXLock xLock;
++    invalidateConfirmationMapping();
++    auto* symbols = X11Symbols::getInstance();
++    auto map = makeDeletedPtr (symbols->xkbGetMap (display, XkbAllClientInfoMask, XkbUseCoreKbd),
++                               [symbols] (XkbDescPtr d) { symbols->xkbFreeKeyboard (d, XkbAllComponentsMask, True); });
++    if (map == nullptr || map->map == nullptr || map->min_key_code < 8 || map->min_key_code > map->max_key_code
++        || map->map->key_sym_map == nullptr || map->map->syms == nullptr || map->map->types == nullptr)
++        return;
++
++    confirmationAliases.fill (false);
++    for (unsigned int code = map->min_key_code; code <= map->max_key_code; ++code)
++    {
++        const auto* begin = XkbKeySymsPtr (map.get(), code);
++        confirmationAliases[code] = std::any_of (begin, begin + XkbKeyNumSyms (map.get(), code),
++                                                [] (KeySym sym) { return sym == XK_Return || sym == XK_KP_Enter; });
 +    }
 +
-+    return mapped ? result : ConfirmationResult::indeterminate;
++    // A query may have read beyond the triggering notification. Only events
++    // generated after this request fence can use the snapshot. A subsequent
++    // map notification invalidates it in normal native queue order.
++    confirmationMapFence = symbols->xNextRequest (display);
++    symbols->xSync (display, False);
++    confirmationMap = map.release();
++}
++
++KeyPress::X11Confirmation XWindowSystem::validateConfirmationMapping (const XKeyEvent& event,
++                                                                     KeySym dispatchedSymbol) const noexcept
++{
++    using ConfirmationResult = KeyPress::X11Confirmation;
++    if (confirmationMap == nullptr || ! detail::x11ConfirmationMappingCovers (confirmationMapFence, event.serial)
++        || event.keycode < confirmationMap->min_key_code || event.keycode > confirmationMap->max_key_code
++        || ! confirmationAliases[event.keycode])
++        return ConfirmationResult::indeterminate;
++
++    KeySym historicalSymbol = NoSymbol;
++    if (! X11Symbols::getInstance()->xkbTranslateKeyCode (confirmationMap, (::KeyCode) event.keycode, event.state,
++                                                         nullptr, &historicalSymbol)
++        || historicalSymbol != dispatchedSymbol)
++        return ConfirmationResult::indeterminate;
++
++    auto result = ConfirmationResult::fresh;
++    for (size_t code = confirmationMap->min_key_code; code <= confirmationMap->max_key_code; ++code)
++    {
++        if (code == event.keycode || ! confirmationAliases[code])
++            continue;
++        if (orderedKeys[code].physical == ConfirmationKeyState::pressed)
++            return ConfirmationResult::repeatOrOverlap;
++        if (orderedKeys[code].physical == ConfirmationKeyState::unknown)
++            result = ConfirmationResult::indeterminate;
++    }
++    return result;
 +}
 +#endif
 +
-@@ -3740,0 +3797,3 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
+@@ -3740,0 +3868,3 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +   #if JUCE_LINUX
 +    auto eventConfirmation = KeyPress::X11Confirmation::indeterminate;
 +   #endif
-@@ -3760,0 +3820,10 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
+@@ -3760,0 +3891,14 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +
 +       #if JUCE_LINUX
 +        if (! keyEvent.send_event && keyEvent.keycode >= 8 && keyEvent.keycode < orderedKeys.size())
 +        {
 +            auto& state = orderedKeys[keyEvent.keycode];
 +            if (sym == XK_Return || sym == XK_KP_Enter)
++            {
 +                eventConfirmation = state.classifyPress (keyEvent.time);
++                if (eventConfirmation == KeyPress::X11Confirmation::fresh)
++                    eventConfirmation = validateConfirmationMapping (keyEvent, sym);
++            }
 +            state.physical = ConfirmationKeyState::pressed;
 +        }
 +       #endif
-@@ -3848,0 +3918,12 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
+@@ -3848,0 +3993,11 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +    {
 +       #if JUCE_LINUX
 +        if (sym == XK_Return || sym == XK_KP_Enter)
 +        {
 +            const KeyPress key (keyCode, ModifierKeys::getCurrentModifiers().withoutMouseButtons(), unicodeChar);
 +            const ScopedValueSetter<const KeyPress*> activeKey (dispatchedConfirmation, &key);
-+            const ScopedValueSetter<unsigned int> activeCode (dispatchedKeycode, keyEvent.keycode);
 +            const ScopedValueSetter<KeyPress::X11Confirmation> activeStatus (confirmation, eventConfirmation);
 +            peer->handleKeyPress (key);
 +            return;
 +        }
 +       #endif
-@@ -3849,0 +3931 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
+@@ -3849,0 +4005 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +    }
-@@ -3869,0 +3952,7 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
+@@ -3869,0 +4026,7 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
 +   #if JUCE_LINUX
 +    if (! keyEvent.send_event && keyEvent.keycode >= 8 && keyEvent.keycode < orderedKeys.size())
 +    {
@@ -173,7 +276,7 @@ index 77b3dd6..7514c8e 100644
 +    }
 +   #endif
 +
-@@ -4520,0 +4610,8 @@ void XWindowSystem::windowMessageReceive (XEvent& event)
+@@ -4520,0 +4684,8 @@ void XWindowSystem::windowMessageReceive (XEvent& event)
 +       #if JUCE_LINUX
 +        if (! keymapEvent.send_event)
 +            if (auto* instance = XWindowSystem::getInstanceWithoutCreating())
@@ -183,7 +286,7 @@ index 77b3dd6..7514c8e 100644
 +                        ? ConfirmationKeyState::pressed : ConfirmationKeyState::released;
 +       #endif
 diff --git a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h
-index 7bde2d8..1adf371 100644
+index 7bde2d8..c65b103 100644
 --- a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h
 +++ b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h
 @@ -34,0 +35,4 @@
@@ -191,14 +294,20 @@ index 7bde2d8..1adf371 100644
 + #include "juce_X11OrderedConfirmation_linux.h"
 +#endif
 +
-@@ -363,0 +368,10 @@ private:
+@@ -363,0 +368,16 @@ private:
 +   #if JUCE_LINUX
 +    friend class KeyPress;
 +    using ConfirmationKeyState = detail::X11OrderedConfirmationKey;
-+    KeyPress::X11Confirmation validateConfirmationMapping (unsigned int) const noexcept;
++    void initialiseConfirmationMapping();
++    void refreshConfirmationMapping();
++    void invalidateConfirmationMapping();
++    KeyPress::X11Confirmation validateConfirmationMapping (const XKeyEvent&, KeySym) const noexcept;
++    std::array<bool, 256> confirmationAliases {};
++    XkbDescPtr confirmationMap = nullptr;
++    unsigned long confirmationMapFence = 0;
++    int confirmationMappingEvent = 0;
 +    mutable std::array<ConfirmationKeyState, 256> orderedKeys {};
 +    mutable const KeyPress* dispatchedConfirmation = nullptr;
-+    mutable unsigned int dispatchedKeycode = 0;
 +    mutable KeyPress::X11Confirmation confirmation = KeyPress::X11Confirmation::indeterminate;
 +   #endif
 +

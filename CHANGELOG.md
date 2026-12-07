@@ -46,6 +46,12 @@ including in entries written before 0.9.9 gave it that name.
   output are preserved. Evidence: commit `b8e1525d0d5a47ef86bf828e4efe4389e1875b46`; ADR-0009 HD-08 and the N2-09 DSP
   regression. [Verified]
 
+- **Dimensional modulation timing is more consistent across sample rates
+  and processing block sizes.** Subtle, Classic, Wide and Lush retain
+  their nominal voicings. Existing Dimensional settings can render
+  differently because the clock follows those targets more closely.
+  Evidence: commit `994fa990557b172a29e13cfd2b1f5f51aa213e78`; ADR-0082 and the Dimensional clock regression. [Verified]
+
 - **Holding Return or keypad Enter to open Save Preset no longer also submits the name.**
   Release the key before confirming. On X11, a press in the same millisecond
   as its release or an event with indeterminate provenance cannot confirm.

@@ -2,6 +2,12 @@
 
 ## Chorus production preparation
 
+The ADR-0082 clock correction adds a fixed reference patch to the
+actual-candidate parked comparison. The original binary32-clock comparison
+still runs against the original approved source using a test-only
+reverse projection of the tracked clock patch. Both comparisons fail
+if their specific reference cannot be built or applied.
+
 The owner-approved [ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 restores the standard platform payload and installer producer contract below.
 The production receipt, signing, staging and release checks remain binding;

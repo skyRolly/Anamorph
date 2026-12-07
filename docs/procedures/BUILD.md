@@ -63,7 +63,8 @@ build-owned `juce-src` and `juce-build` directories share the upstream-commit an
 patch-checksum identity. This keeps the nested `juceaide` cache tied to its source
 and lets each patched revision coexist with previous builds. Configuration
 verifies the complete effective tree and its inventory receipt against
-the pinned source and patch. If validation reports a difference, keep the
+the pinned source and patch. The isolated archive repository uses SHA-1
+even when the caller's Git defaults to SHA-256. If validation reports a difference, keep the
 affected identity directory for inspection and move it aside before retrying.
 The source and binary layout remains the same
 when reconfiguring an existing build. The same rule applies to a clean pinned

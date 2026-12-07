@@ -22,6 +22,8 @@ records the owner's separate production compatibility and Architecture Review.
 PR #256 integrated the implementation on main at `2e47cdc6`. Manual validation and the release checklist are open.
 `tests/chorus_refactor_witness.cpp` provides a same-toolchain comparison of
 the selected module before and after neutral naming and dead-branch removal.
+[ADR-0082](architecture/design-decisions/ADR-0082-dimensional-lfo-clock.md) records the Dimensional clock compatibility exception.
+
 Accepted [ADR-0081](architecture/design-decisions/ADR-0081-chorus-depth-default.md)
 records the separate Chorus Depth default and persisted-fallback review.
 

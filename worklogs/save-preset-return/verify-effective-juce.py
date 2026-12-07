@@ -3,6 +3,7 @@
 
 import argparse
 from hashlib import sha256
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -33,10 +34,10 @@ anamorph_prepare_juce_x11("${UPSTREAM}" "${CMAKE_BINARY_DIR}/legacy" source bina
 file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
 """)
 
-        def prepare(description, *, source=upstream, implementation=PREPARE, directory=build, fail=None):
+        def prepare(description, *, source=upstream, implementation=PREPARE, directory=build, env=None, fail=None):
             run = subprocess.run(
                 [args.cmake, f"-DPREPARATION={implementation}", f"-DUPSTREAM={source}", "-P", str(driver)],
-                cwd=directory, capture_output=True, text=True, timeout=90,
+                cwd=directory, env=env, capture_output=True, text=True, timeout=90,
             )
             output = run.stdout + run.stderr
             if fail:
@@ -53,6 +54,15 @@ file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
         pin, patch, inventory = receipt.decode().splitlines()
         assert pin == PIN and patch == sha256(PATCH.read_bytes()).hexdigest() and len(inventory) == 64
         assert prepare("unchanged pinned") == [effective, binary]
+        sha256_build = root / "sha256-default"
+        sha256_build.mkdir()
+        sha256_env = {**os.environ, "GIT_DEFAULT_HASH": "sha256"}
+        sha256_source, sha256_binary = prepare("fresh pinned with SHA-256 Git default",
+                                                directory=sha256_build, env=sha256_env)
+        assert sha256_source.name == "juce-src" and sha256_binary == sha256_source.with_name("juce-build")
+        assert (sha256_source / RECEIPT).read_bytes() == receipt
+        assert prepare("unchanged pinned with SHA-256 Git default", directory=sha256_build,
+                       env=sha256_env) == [sha256_source, sha256_binary]
         rejection = "effective JUCE source integrity mismatch"
         for name in (
             "modules/juce_gui_basics/keyboard/juce_KeyPress.h",

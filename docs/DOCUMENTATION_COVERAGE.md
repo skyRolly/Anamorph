@@ -4,12 +4,24 @@
 
 ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
 
+## Dimensional clock decision - 2026-12-06 UTC
+
+ADR-0082 and the compatibility policy record HD-05. ADR-0080 and the developer indexes link the narrow exception.
+DSP Algorithms, Testing, CI and Unreleased record the clock, the retained
+historical oracle and the actual-candidate comparison.
+The review follow-up synchronizes the Dimensional algorithm description,
+records confidence in ADR-0082, and checks every render lane for nonfinite
+samples. Test-owned buffers leave the production audio path unchanged.
+
 ## Ordered X11 Save confirmation - 2026-12-06 UTC
 
 ADR-0083 records the bounded native dispatch extension and dependency
 receipt. The native key test separates the intended Save action from
 unrelated actions and keeps both queued release and re-press controls.
 The worklog retains the original failing history and the private replays.
+HD-38 records the mapping generation fence and private queued-mapping
+controls. HD-39 records the explicit SHA-1 archive format and the
+SHA-256 environment control for complete effective-source inventory.
 
 
 ## Held Return at the Save Preset handoff - 2026-12-05 UTC
