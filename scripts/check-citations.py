@@ -407,7 +407,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2207-2352", "src/dsp/AnamorphEngine.cpp:2208-2370"): "loudness.process",
     ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md",
      "src/dsp/AnamorphEngine.cpp:393-420, 1683-1913",
-     "src/dsp/AnamorphEngine.cpp:393-420, 1684-1910"): "processNonlinearRegion",
+     "src/dsp/AnamorphEngine.cpp:396-423, 1691-1917"): "processNonlinearRegion",
     ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1718-2368", "src/dsp/AnamorphEngine.cpp:1726-2370"): "applyInputConditioning",
     ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:950-1047",
      "src/dsp/AnamorphEngine.cpp:952-1060"): "measurementChangeFrom",
@@ -801,16 +801,16 @@ DELIBERATE_REAIMS = {
     # lines above the block and two inside it, so it is now `:237-245`.)
     ("docs/DOCUMENTATION_COVERAGE.md",
      "src/dsp/AnamorphEngine.cpp:282-289",
-     "src/dsp/AnamorphEngine.cpp:236-244"): "pendingP",
+     "src/dsp/AnamorphEngine.cpp:239-247"): "pendingP",
     ("docs/architecture/REALTIME_SAFETY_AUDIT.md",
      "src/dsp/AnamorphEngine.cpp:282-289",
-     "src/dsp/AnamorphEngine.cpp:236-244"): "pendingP",
+     "src/dsp/AnamorphEngine.cpp:239-247"): "pendingP",
     ("docs/DOCUMENTATION_COVERAGE.md",
      "src/dsp/AnamorphEngine.cpp:208-215",
-     "src/dsp/AnamorphEngine.cpp:236-244"): "pendingP",
+     "src/dsp/AnamorphEngine.cpp:239-247"): "pendingP",
     ("docs/architecture/REALTIME_SAFETY_AUDIT.md",
      "src/dsp/AnamorphEngine.cpp:208-215",
-     "src/dsp/AnamorphEngine.cpp:236-244"): "pendingP",
+     "src/dsp/AnamorphEngine.cpp:239-247"): "pendingP",
     #
     # 2026-09-24 (PR #156, F13(2)): ADR-0007's *Related code* list was stale before this PR -- its
     # own Note of 2026-09-24 reported it -- and the line map carried the stale spellings along
