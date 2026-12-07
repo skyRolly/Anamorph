@@ -210,13 +210,13 @@ H4 recovery owner is required before production integration. A finite burst
 at 48 kHz in the standalone candidate left 1,280 invalid aligned Left samples
 while its selected Left output remained finite throughout that tail.
 
-A rejected measurement interval does not update the matcher. A Wet-only
-fault with a valid Dry reference preserves the published result and its
-evidence. The existing gain-only landing can use that finite retained
-reading. Conditioned input still records finite silence and the next valid
-audible interval can snap the applied gain. If invalid Dry reaches the existing final-output recovery, that
-path clears the matcher for re-prepare and can discard the preceding result.
-This is the distinct, inherited invalid-Dry recovery contract in ADR-0009.
+A rejected measurement interval does not update the matcher. A locally
+contained Wet-only fault with a valid Dry reference preserves the published
+result and evidence. The existing gain-only landing can use that finite
+retained reading. Conditioned input still records finite silence and the next
+valid audible interval can snap the applied gain. The existing final-output
+self-heal resets the stages feeding Measure and clears the matcher, including
+when the Dry reference remains finite. This is the structural recovery in ADR-0009.
 
 The [independent lane test](../../../worklogs/dsp-numerical-audit-0102/n205_lane_parity.cpp)
 compares the former stereo and new mono filter

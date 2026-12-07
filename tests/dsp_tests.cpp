@@ -14868,6 +14868,7 @@ int main (int argc, char* argv[])
     if (argc > 1 && std::strcmp (argv[1], "--mix-zero-h4") == 0)
     {
         n2_mix_endpoint_tests::joinedDryRecovery();
+        n2_mix_endpoint_tests::finalOutputRecoveryClearsMatch();
         std::printf ("%d checks, %d failures\n", checks, failures);
         return failures == 0 ? 0 : 1;
     }
@@ -15050,6 +15051,7 @@ int main (int argc, char* argv[])
     n2_mix_endpoint_tests::retainedChorusAndMatch();
     n2_mix_endpoint_tests::amountRecovery();
     n2_mix_endpoint_tests::joinedDryRecovery();
+    n2_mix_endpoint_tests::finalOutputRecoveryClearsMatch();
     n2_drive_endpoint_tests::test();
     testBypassExactEndpoints();
     testBypassFiniteEndpointOverflow();

@@ -37,6 +37,6 @@ analysis continue during Bypass; output metering follows the crossfade. The effe
 Evidence [Verified]:
 - Source: `src/dsp/AnamorphEngine.cpp:2199` (`monoMaker.process`),
   `src/dsp/AnamorphEngine.cpp:2376` (`soloMonitor.process`),
-  `src/dsp/AnamorphEngine.cpp:2447-2493`, `src/dsp/AnamorphEngine.cpp:2495-2504`
+  `src/dsp/AnamorphEngine.cpp:2444-2490`, `src/dsp/AnamorphEngine.cpp:2492-2501`
 - Tests: testMonoMakerPostMix, testSoloMonitor, testLevelMatchAndSolo, testBypassExactEndpoints
 - History [Partially Verified]: CHANGELOG.md [0.8.0]; commit 018dcdd

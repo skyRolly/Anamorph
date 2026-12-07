@@ -9,7 +9,7 @@ inside the existing Chorus oversampling region under ADR-0080. This does not
 move the surrounding nodes or alter oversampling ownership or latency.
 
 Evidence [Verified] for the entire chain:
-- Source: src/dsp/AnamorphEngine.cpp:1421-2505 (`process`)
+- Source: src/dsp/AnamorphEngine.cpp:1421-2502 (`process`)
 - Source: src/dsp/AnamorphEngine.h:24-43 (chain header comment)
 - Tests: tests/dsp_tests.cpp :: testMonoMakerPostMix, testSoloMonitor, testMultibandMonoCompat,
   testLevelMatchAndSolo, testNoClicksAcrossTransitions
@@ -79,9 +79,9 @@ which is what it is for and what does not rot.
 | 4 - Mono Maker (post-Mix) | src/dsp/AnamorphEngine.cpp:2199 (`monoMaker.process`) |
 | 5 - Output stage | src/dsp/AnamorphEngine.cpp:2201-2358 |
 | 6 - Band Solo monitor | src/dsp/AnamorphEngine.cpp:2376 (`soloMonitor.process`) |
-| 6b - NaN/Inf self-heal | src/dsp/AnamorphEngine.cpp:2378-2445 |
-| 7 - Bypass crossfade | src/dsp/AnamorphEngine.cpp:2447-2493 (`bypassBlend`) |
-| 8 - Metering tap | src/dsp/AnamorphEngine.cpp:2495-2504 (`scope.pushBlock`) |
+| 6b - NaN/Inf self-heal | src/dsp/AnamorphEngine.cpp:2378-2442 |
+| 7 - Bypass crossfade | src/dsp/AnamorphEngine.cpp:2444-2490 (`bypassBlend`) |
+| 8 - Metering tap | src/dsp/AnamorphEngine.cpp:2492-2501 (`scope.pushBlock`) |
 ## Invariants (must hold; each is testable)
 
 | Invariant | Where enforced | Test |
@@ -95,8 +95,8 @@ which is what it is for and what does not rot.
 | **Oversampling wraps only Drive + Chorus/Dimensional**; linear stages stay outside; OS off ⇒ 0 latency. | src/dsp/AnamorphEngine.cpp (`osActiveFor`, the wrap and its `else` arm) | testBypassNullAndLatency |
 | **Engaging / disengaging the oversampling wrap is a CROSSFADE, not a ducked switch** (ADR-0035). `osBlend` (12 ms) mixes the base-rate and the wrapped path, which is only possible because ADR-0034 gave them the same latency and so made them sample-aligned. A duck cannot mask this swap: the duck's gain is applied at the output stage, downstream of Haas (12–35 ms) and Velvet (~21 ms), so the handover's discontinuity entered their delay lines at full level and re-emerged after the fade. An oversampling **factor** change still ducks — that one moves the latency, so the paths are not aligned and must not be mixed; that duck therefore **settles** the blend on the state it adopts rather than carrying it across, and the mix reads its wrapped path from the live oversampler pointer, so it can never weight a path that does not exist. | src/dsp/AnamorphEngine.cpp (`osBlend`, the two paths and their mix) | testDriveCrossingIsSeamlessWithOversampling, testOversamplingOffHandoffKeepsProcessing |
 | **Reported latency follows the SELECTED FACTOR, not the wrap's engagement** (ADR-0034). Where the wrap is skipped for want of nonlinear work, a 2-channel integer ring stands in for its group delay **in the wrap's own place in the chain**, so the five `-lat` ring reads below measure from an unchanged point and no parameter can move the host's PDC. | src/dsp/AnamorphEngine.cpp (`osCompDelayBuffer`, `osLatencyFor`) | testOversamplingLatencyIsFactorOnly |
-| **Bypass is a click-free crossfade to the delay-aligned RAW input**, not a mute; exact endpoints preserve finite raw/processed float bits, non-finite raw-delay reads become zero before either scratch consumer, wet self-heal retains that validated raw scratch/history, interior finite float results are preserved with double recomputation only on overflow, and running chain/analysis plus ramp timing are unchanged. | src/dsp/AnamorphEngine.cpp:1640-1717, 2447-2493 (`bypassBlend`) | testBypassCrossfadeClickFree, testLevelMatchRunsInBypass, testBypassExactEndpoints, testNonFiniteBypassBoundary, testSelfHealRetainsRawBypass, testD02WrappedModulationSelfHeal, testBypassFiniteEndpointOverflow |
-| **Level Match measures valid intervals** against the delay-aligned reconstruction A(dry) after the Mono Maker stage. Invalid intervals skip measurement. An eligible audible edge can use a confirmed retained result. Final-output recovery clears the matcher if the Dry reference or published Match result is invalid. | src/dsp/AnamorphEngine.cpp:2211-2221 (`loudness.process`); src/dsp/AnamorphEngine.cpp:2412-2422 (final-output recovery) | testLevelMatchUnity, testMultibandUnityMatch |
+| **Bypass is a click-free crossfade to the delay-aligned RAW input**, not a mute; exact endpoints preserve finite raw/processed float bits, non-finite raw-delay reads become zero before either scratch consumer, wet self-heal retains that validated raw scratch/history, interior finite float results are preserved with double recomputation only on overflow, and running chain/analysis plus ramp timing are unchanged. | src/dsp/AnamorphEngine.cpp:1640-1717, 2444-2490 (`bypassBlend`) | testBypassCrossfadeClickFree, testLevelMatchRunsInBypass, testBypassExactEndpoints, testNonFiniteBypassBoundary, testSelfHealRetainsRawBypass, testD02WrappedModulationSelfHeal, testBypassFiniteEndpointOverflow |
+| **Level Match measures valid intervals** against the delay-aligned reconstruction A(dry) after the Mono Maker stage. Invalid intervals skip measurement. An eligible audible edge can use a confirmed retained result. The structural final-output self-heal clears the matcher with its upstream state. | src/dsp/AnamorphEngine.cpp:2211-2221 (`loudness.process`); src/dsp/AnamorphEngine.cpp:2412-2419 (final-output recovery) | testLevelMatchUnity, testMultibandUnityMatch |
 
 ## Notes
 
@@ -117,7 +117,7 @@ which is what it is for and what does not rot.
   Correction of 2026-09-21 also glides the reconstructed dry `A(dry)` toward the clean dry on the
   same curve, so the Mix stage's dry source is never switched in one sample; Band Solo at
   src/dsp/AnamorphEngine.cpp:2376 (`soloMonitor.process`); the Bypass crossfade at
-src/dsp/AnamorphEngine.cpp:2447-2493 (`bypassBlend`).
+src/dsp/AnamorphEngine.cpp:2444-2490 (`bypassBlend`).
 - **Forced bulk swaps** (undo / redo / A/B / preset — `requestDuck()` / `requestAbSwitch()`) run the same duck, but
   its output is **dry-filled**: stage 5 crossfades toward the delay-aligned raw input (the
   true-bypass ring) instead of dipping to silence, so the swap is heard as a short dip to the

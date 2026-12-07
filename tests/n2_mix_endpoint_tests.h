@@ -830,4 +830,58 @@ static void joinedDryRecovery()
            "N2-05/H4: partial Mix resumes with finite audio and no lost blocks");
 }
 
+struct MonoMakerOwner { using type = anamorph::MonoMaker Engine::*; friend type member (MonoMakerOwner); };
+struct MonoMakerSplit { using type = anamorph::LR4Xover anamorph::MonoMaker::*; friend type member (MonoMakerSplit); };
+struct MonoMakerIntegrators { using type = float (anamorph::LR4Xover::*)[2]; friend type member (MonoMakerIntegrators); };
+template struct Access<MonoMakerOwner, &Engine::monoMaker>;
+template struct Access<MonoMakerSplit, &anamorph::MonoMaker::xover>;
+template struct Access<MonoMakerIntegrators, &anamorph::LR4Xover::s1>;
+
+static void finalOutputRecoveryClearsMatch()
+{
+    std::puts ("N2-05: structural final-output recovery clears Measure evidence");
+    constexpr int frames = 128;
+    anamorph::EngineParameters params;
+    params.mix = 0.0f;
+    params.monoMakerEnable = true;
+    auto engine = std::make_unique<Engine>();
+    engine->primeParameters (params);
+    engine->prepare (48000.0, frames);
+    auto& matcher = engine.get()->*member (Matcher {});
+    matcher.restoreUnmeasured (-6.0f, { 0.25, -1.5 });
+    auto& maker = engine.get()->*member (MonoMakerOwner {});
+    auto& split = maker.*member (MonoMakerSplit {});
+    auto& state = (split.*member (MonoMakerIntegrators {}))[0];
+    state = std::numeric_limits<float>::infinity();
+
+    juce::AudioBuffer<float> audio (2, frames);
+    for (int i = 0; i < frames; ++i)
+    {
+        audio.setSample (0, i, 0.03f);
+        audio.setSample (1, i, -0.02f);
+    }
+    const auto input = audio;
+    juce::ScopedNoDenormals noDenormals;
+    engine->process (audio);
+    const auto& reference = engine.get()->*member (MatchReference {});
+    check (bits (reference.getSample (0, 0), 0.03f) && bits (reference.getSample (1, 0), -0.02f),
+           "N2-05: injected Mono Maker fault leaves the measurement reference valid");
+    check (bits (state, 0.f) && bits (audio.getMagnitude (0, 0, frames), 0.f)
+               && bits (audio.getMagnitude (1, 0, frames), 0.f),
+           "N2-05: the final guard scrubs the injected output and resets Mono Maker");
+    const auto evidence = matcher.getEvidence();
+    check (bits (engine->getMatchGainDb(), 0.f) && ! matcher.isResultMeasured()
+               && juce::exactlyEqual (evidence.share, 0.0) && juce::exactlyEqual (evidence.sum, 0.0),
+           "N2-05: the structural reset clears the display and pre-fault Measure evidence");
+
+    audio.makeCopyOf (input);
+    engine->process (audio);
+    bool finite = true;
+    for (int lane : { 0, 1 })
+        for (int i = 0; i < frames; ++i)
+            finite &= std::isfinite (audio.getSample (lane, i));
+    check (finite && audio.getMagnitude (0, 0, frames) > 0.01f,
+           "N2-05: ordinary input resumes after the structural reset");
+}
+
 }

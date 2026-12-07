@@ -104,11 +104,11 @@ value-box text).
   0 dB), so it is not applied here. The worklog states the options.
 ## Related code
 - `src/dsp/MultibandWidth.cpp:113-132` (clamp and ordering), `src/dsp/SoloMonitor.cpp:63-81`, `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
-- `src/dsp/AnamorphEngine.cpp:2378-2445` (NaN/Inf self-heal)
+- `src/dsp/AnamorphEngine.cpp:2378-2442` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:113-132, src/dsp/AnamorphEngine.cpp:2378-2445, src/dsp/LevelMeters.h
+- Source: src/dsp/MultibandWidth.cpp:113-132, src/dsp/AnamorphEngine.cpp:2378-2442, src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),

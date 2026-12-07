@@ -8256,7 +8256,11 @@ at Mix zero, followed by finite audio. The test requires bit-exact selected
 Dry for all 1,424 samples, finite aligned and Measure-reference tails,
 resumed Measure, exact peer and history comparisons, and zero lost blocks
 when Mix rises to 50%. The pre-H4 candidate retained 1,280 invalid reference
-samples and lost a block. The native host checks remain separate.
+samples and lost a block. A separate injected Mono Maker state fault reaches
+the structural final-output guard with a finite Dry reference. This control
+checks that the guard clears the displayed Match result and its accumulated
+evidence, and that the next finite block resumes. The native host checks
+remain separate.
 
 The phase-alignment audit compares exact Mix-zero output after extreme
 finite inputs invalidate Wet arithmetic. The oversampler fixture injects

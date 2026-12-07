@@ -2414,12 +2414,9 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         multiband.reset(); mbRunning = p.mbEnable; monoMaker.reset(); soloMonitor.reset();
         haas.reset(); velvet.reset(); chorus.reset();
         if (os2) os2->reset(); if (os4) os4->reset(); if (os8) os8->reset();
-        // The inherited invalid-Dry re-prepare path clears the matcher and
-        // its evidence even when the preceding published reading was finite.
-        // Selectively recovered Wet faults keep a valid Dry measurement and
-        // do not enter this reset path merely because Mix selected Dry.
-        if (invalidDryReference || ! std::isfinite (publishedMatch))
-            loudness.reset();
+        // Structural recovery resets the stages feeding Measure.
+        // Their stored measurement belongs to the prior signal history.
+        loudness.reset();
         // The conditioned dry ring is independent of a wet/output failure.
         // Keep finite history, including the unaffected channel; a bad input may
         // also have reached this ring, so scrub every non-finite slot before any
