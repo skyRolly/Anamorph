@@ -61,6 +61,11 @@ On Linux, [ADR-0083](../architecture/design-decisions/ADR-0083-x11-confirmation-
 prepares a verified ordered-key patch from the pinned JUCE commit. The
 build-owned `juce-src` and `juce-build` directories share the upstream-commit and
 patch-checksum identity. This keeps the nested `juceaide` cache tied to its source
+and lets each patched revision coexist with previous builds. Configuration
+verifies the complete effective tree and its inventory receipt against
+the pinned source and patch. If validation reports a difference, keep the
+affected identity directory for inspection and move it aside before retrying.
+The source and binary layout remains the same
 when reconfiguring an existing build. The same rule applies to a clean pinned
 checkout supplied with `ANAMORPH_JUCE_PATH`. Alternative comparison revisions
 use their original layout. Reconfiguring the unpatched project revision with

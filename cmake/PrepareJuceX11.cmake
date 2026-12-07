@@ -1,3 +1,32 @@
+# Hash paths and types as well as bytes. The receipt describes the inventory
+# and is validated separately, so it is excluded from its own digest.
+function(anamorph_juce_inventory source result)
+    file(GLOB_RECURSE entries LIST_DIRECTORIES TRUE RELATIVE "${source}" "${source}/*")
+    list(SORT entries)
+    set(manifest "")
+    foreach(entry IN LISTS entries)
+        if(entry STREQUAL "anamorph-effective-juce.txt")
+            continue()
+        endif()
+        set(path "${source}/${entry}")
+        if(IS_SYMLINK "${path}")
+            file(READ_SYMLINK "${path}" target)
+            string(SHA256 digest "${target}")
+            set(kind symlink)
+        elseif(IS_DIRECTORY "${path}")
+            set(digest "")
+            set(kind directory)
+        else()
+            file(SHA256 "${path}" digest)
+            set(kind file)
+        endif()
+        string(SHA256 path_digest "${entry}")
+        string(APPEND manifest "${kind} ${path_digest} ${digest}\n")
+    endforeach()
+    string(SHA256 sha "${manifest}")
+    set(${result} "${sha}" PARENT_SCOPE)
+endfunction()
+
 # ADR-0083. Work from the immutable Git tree in a build-owned directory.
 # Native JUCE sources and explicit comparison checkouts are never patched in place.
 function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binary_result)
@@ -9,6 +38,9 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
 
     set(base 654bdbc7a9db0dae90849b44abe91f339e9f0768)
     file(REAL_PATH "${upstream}" upstream)
+    if(EXISTS "${upstream}/anamorph-effective-juce.txt" OR IS_SYMLINK "${upstream}/anamorph-effective-juce.txt")
+        message(FATAL_ERROR "Anamorph: select the original JUCE Git checkout when configuring this dependency.")
+    endif()
     find_package(Git QUIET)
     if(Git_FOUND)
         execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${upstream}" rev-parse --show-toplevel HEAD
@@ -31,7 +63,7 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     endif()
 
     set(patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/juce-9.0.6-ordered-x11.patch")
-    set(expected 58a72c28f96644358bccd10e852e2245f197e2bde1c8fd9f0dac3e23470549b7)
+    set(expected c32bc4903309451ff3df3d7451281046b104e8d6a0786009703889bcb6b11c15)
     file(SHA256 "${patch}" patch_hash)
     if(NOT patch_hash STREQUAL expected)
         message(FATAL_ERROR "Anamorph: ordered X11 patch checksum differs from ADR-0083")
@@ -39,40 +71,57 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     # Keep the existing vendor-only sanitizer path classification.
     set(identity_dir "${CMAKE_BINARY_DIR}/juce-x11-${base}-${patch_hash}")
     set(effective "${identity_dir}/juce-src")
-    if(NOT EXISTS "${effective}/anamorph-effective-juce.txt")
-        set(staging "${effective}.staging")
-        set(archive "${effective}.tar")
-        file(REMOVE_RECURSE "${staging}")
-        file(MAKE_DIRECTORY "${staging}")
-        execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${upstream}" archive --format=tar --output=${archive} "${base}"
-            COMMAND_ERROR_IS_FATAL ANY)
-        file(ARCHIVE_EXTRACT INPUT "${archive}" DESTINATION "${staging}")
-        file(REMOVE "${archive}")
+    if(IS_SYMLINK "${identity_dir}" OR IS_SYMLINK "${effective}"
+            OR (EXISTS "${effective}" AND NOT IS_DIRECTORY "${effective}"))
+        message(FATAL_ERROR "Anamorph: invalid prepared JUCE directory ${effective}. Move the affected identity directory aside and configure again.")
+    endif()
+    file(MAKE_DIRECTORY "${identity_dir}")
+    file(LOCK "${identity_dir}/prepare.lock" GUARD FUNCTION TIMEOUT 30)
+
+    # Derive the expectation independently on every configuration. In
+    # particular, a receipt from a retained directory cannot bless its files.
+    string(RANDOM LENGTH 12 ALPHABET 0123456789abcdef verification_id)
+    set(verification "${identity_dir}/verify-${verification_id}")
+    set(staging "${verification}/source")
+    set(archive "${verification}/upstream.tar")
+    file(MAKE_DIRECTORY "${staging}")
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${upstream}" archive --format=tar --output=${archive} "${base}"
+        COMMAND_ERROR_IS_FATAL ANY)
+    file(ARCHIVE_EXTRACT INPUT "${archive}" DESTINATION "${staging}")
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env "GIT_CEILING_DIRECTORIES=${CMAKE_BINARY_DIR}"
+        "${GIT_EXECUTABLE}" -c core.whitespace=cr-at-eol apply --unidiff-zero --whitespace=error "${patch}"
+        WORKING_DIRECTORY "${staging}" COMMAND_ERROR_IS_FATAL ANY)
+    anamorph_juce_inventory("${staging}" expected_inventory)
+    file(WRITE "${staging}/anamorph-effective-juce.txt" "${base}\n${patch_hash}\n${expected_inventory}\n")
+
+    if(EXISTS "${effective}")
+        # Compare file modes as well, and reject non-regular files before
+        # hashing the retained inventory. No project diff drivers are used.
         execute_process(COMMAND "${CMAKE_COMMAND}" -E env "GIT_CEILING_DIRECTORIES=${CMAKE_BINARY_DIR}"
-            "${GIT_EXECUTABLE}" -c core.whitespace=cr-at-eol apply --unidiff-zero --whitespace=error "${patch}"
-            WORKING_DIRECTORY "${staging}" COMMAND_ERROR_IS_FATAL ANY)
-        file(WRITE "${staging}/anamorph-effective-juce.txt" "${base}\n${patch_hash}\n")
-        file(RENAME "${staging}" "${effective}")
-    endif()
-    file(READ "${effective}/anamorph-effective-juce.txt" receipt)
-    if(NOT receipt STREQUAL "${base}\n${patch_hash}\n")
-        message(FATAL_ERROR "Anamorph: unexpected effective JUCE X11 receipt")
-    endif()
-    # Verify the applied bytes, including on an existing configured build.
-    foreach(source_receipt IN ITEMS
-        "1b052da7f76a04a0c3e634e32e39fb1a1e66074a867393034f299691177bf774|modules/juce_gui_basics/keyboard/juce_KeyPress.h"
-        "8b35a71b86e93ad5dbfcc394cf8105d1d5be53ff9f70ed4417e2cbef660a2305|modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp"
-        "f43d5aef8607ac695299bdf745bc27e1d28fd9776b298365daf889970d2e0480|modules/juce_gui_basics/native/juce_XWindowSystem_linux.h"
-    )
-        string(REPLACE "|" ";" source_receipt "${source_receipt}")
-        list(GET source_receipt 0 expected_hash)
-        list(GET source_receipt 1 relative_source)
-        file(SHA256 "${effective}/${relative_source}" source_hash)
-        if(NOT source_hash STREQUAL expected_hash)
-            message(FATAL_ERROR "Anamorph: invalid effective JUCE source ${relative_source}")
+            "${GIT_EXECUTABLE}" -c core.autocrlf=false diff --no-index --no-ext-diff --no-textconv
+            --no-renames --name-status -- "${staging}" "${effective}"
+            WORKING_DIRECTORY "${verification}"
+            RESULT_VARIABLE compare_code OUTPUT_VARIABLE differences ERROR_VARIABLE compare_error)
+        if(compare_code STREQUAL "0")
+            anamorph_juce_inventory("${effective}" retained_inventory)
         endif()
-    endforeach()
-    message(STATUS "Anamorph: effective JUCE X11 source ${base} plus SHA-256 ${patch_hash}")
+        file(REMOVE_RECURSE "${verification}")
+        if(NOT compare_code STREQUAL "0" OR NOT retained_inventory STREQUAL expected_inventory)
+            message(FATAL_ERROR "Anamorph: effective JUCE source integrity mismatch at ${effective}. Move the affected identity directory aside and configure again.\n${differences}${compare_error}")
+        endif()
+    else()
+        # The identity lock serializes preparation of this source directory.
+        if(EXISTS "${effective}" OR IS_SYMLINK "${effective}")
+            file(REMOVE_RECURSE "${verification}")
+            message(FATAL_ERROR "Anamorph: prepared JUCE source appeared during preparation at ${effective}. Reconfigure to verify it.")
+        endif()
+        file(RENAME "${staging}" "${effective}" RESULT published)
+        file(REMOVE_RECURSE "${verification}")
+        if(NOT published STREQUAL "0")
+            message(FATAL_ERROR "Anamorph: unable to publish the prepared JUCE source at ${effective}: ${published}")
+        endif()
+    endif()
+    message(STATUS "Anamorph: effective JUCE X11 source ${base} plus SHA-256 ${patch_hash}, inventory ${expected_inventory}")
     set(${source_result} "${effective}" PARENT_SCOPE)
     # juceaide configures its tools against the same source in a nested cache.
     set(${binary_result} "${identity_dir}/juce-build" PARENT_SCOPE)

@@ -55,9 +55,9 @@ index 77b3dd6..f2237ac 100644
 +                    eventConfirmation = KeyPress::X11Confirmation::repeatOrOverlap;
 +                else if (keyEvent.time != CurrentTime && state.physical == ConfirmationKeyState::released)
 +                {
-+                    if (other == 0 && X11Symbols::getInstance()->xKeysymToKeycode (display, sym) == keyEvent.keycode)
++                    if ((other == 0 || other == keyEvent.keycode) && X11Symbols::getInstance()->xKeysymToKeycode (display, sym) == keyEvent.keycode)
 +                    {
-+                        // The current map resolves this key and has no counterpart.
++                        // The current map resolves to a single physical confirmation key.
 +                        eventConfirmation = KeyPress::X11Confirmation::fresh;
 +                    }
 +                    else if (other >= 8 && other != keyEvent.keycode)

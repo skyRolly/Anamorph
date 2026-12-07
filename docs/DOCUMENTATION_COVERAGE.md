@@ -1,5 +1,9 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Multiband Enable interior arithmetic - 2026-12-06 UTC
+
+ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
+
 ## Ordered X11 Save confirmation - 2026-12-06 UTC
 
 ADR-0083 records the bounded native dispatch extension and dependency

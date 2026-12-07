@@ -49,10 +49,12 @@ requires final-head review and verification in supported hosts.
 ## Effective Linux dependency
 
 The local patch is `cmake/patches/juce-9.0.6-ordered-x11.patch`, SHA-256
-`58a72c28f96644358bccd10e852e2245f197e2bde1c8fd9f0dac3e23470549b7`.
+`c32bc4903309451ff3df3d7451281046b104e8d6a0786009703889bcb6b11c15`.
 `cmake/PrepareJuceX11.cmake` archives the exact verified Git tree into the
-build directory, applies the patch there and records both identities.
-Reconfiguration verifies the receipt and the applied patch. The fetched
+build directory, applies the patch there and records both identities and
+the complete inventory SHA-256
+`6107caa2791042d2e05792fddd5e94bec1325ae4ba545b0c2cdeab1fe2b6d33a`.
+Reconfiguration verifies the complete prepared tree. The fetched
 checkout remains pristine. The existing ADR-0071 provenance rejection
 still follows dependency configuration and precedes product creation.
 The effective directory ends in `juce-src` so the existing vendor-only
@@ -72,13 +74,18 @@ unknown and same-millisecond release/press cases cannot confirm. A later
 separate release and press reaches the normal focused text editor and
 Save transaction. Mapping notifications refresh the symbol interpretation
 while preserving physical state indexed by keycode. A successful lookup of
-the current key and an absent counterpart permit its ordered release and
-press on a single-confirmation-key mapping. This code does not change repeat settings or submit from
-an independent observer. The redundant dialog-owned Xlib connection is gone.
+the current key allows an absent counterpart or a counterpart mapped to the
+same physical keycode to use its ordered release and press. The focused
+editor remains the submission owner. The patch preserves repeat settings
+and needs no dialog-owned Xlib connection.
 
 The [earlier review patch](https://github.com/skyRolly/Anamorph/blob/b0f44b7d24a0284c34ab646b0a4215907c95406e/cmake/patches/juce-9.0.6-ordered-x11.patch)
 had SHA-256 `499005b2736623bfeddde6efab3186feb9c606eaf01cd168735397f425525d52`.
 Its separate receipt identifies the earlier native replay.
+
+The [HD-20 patch](https://github.com/skyRolly/Anamorph/blob/283f5783a5aaf13a25e33fd48279f48575651353/cmake/patches/juce-9.0.6-ordered-x11.patch)
+had SHA-256 `58a72c28f96644358bccd10e852e2245f197e2bde1c8fd9f0dac3e23470549b7`.
+Its build migration and native replay remain associated with that patch.
 
 ## Effective binary identity (owner decision HD-20, 2026-12-06 UTC)
 
@@ -97,3 +104,21 @@ still use their original binary directory. Keep separately identified
 receipts for comparisons between patched and unpatched binaries. Rolling
 back the ordered event implementation restores its recorded keyboard
 limitation.
+
+## Complete source receipt and shared physical key (HD-28 and HD-29)
+
+The upstream commit and approved patch define the complete effective
+source. Every pinned Linux configuration compares the prepared tree
+with a fresh expectation derived from that Git object and patch. The
+receipt includes the complete source-inventory digest. Reuse requires
+matching contents, inventory, file types and symlink targets. An altered
+prepared directory is reported before JUCE configuration and is left
+in place for inspection. The identity-specific source and tool-cache
+layout remains in effect. This check covers effective source integrity
+against accidental or unauthorized changes to a retained copy.
+
+If both confirmation keysyms resolve to the same physical keycode, the
+ordered classifier uses one confirmation identity. A genuine release
+and a separate press may confirm through the original focused key event.
+Repeat, synthetic and indeterminate events retain the existing
+fail-closed behavior.

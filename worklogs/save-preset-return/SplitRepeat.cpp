@@ -38,7 +38,7 @@ using namespace editor_return_key_tests;
 class SplitRepeat final : private juce::Timer, private juce::KeyListener
 {
 public:
-    SplitRepeat (unsigned long symbol, std::string_view mode)
+    SplitRepeat (unsigned long symbol, std::string_view mode, bool sharedKeycode)
         : keysym (symbol), abortHeld (mode == "--abort-held"), unknownState (mode == "--unknown-state"),
           observeOrder (mode == "--observe-order" || mode == "--alternate-confirm"
                         || mode == "--mapping-refresh" || mode == "--no-keypad"),
@@ -52,6 +52,8 @@ public:
         std::unique_ptr<Display, decltype (close)> candidate (open (nullptr), close);
         require (x.isPrivateDisplay (reinterpret_cast<X11::Display*> (candidate.get())),
                  "X11 observer must connect to the launcher-owned Xvfb");
+        if (sharedKeycode)
+            installSharedKeycode (candidate.get());
         observer = candidate.release();
     }
 
@@ -92,6 +94,53 @@ private:
     static void require (bool ok, const char* description)
     {
         if (! ok) throw std::runtime_error (description);
+    }
+
+    void installSharedKeycode (Display* mappingDisplay)
+    {
+        const auto lookup = X11::symbol<decltype (XKeysymToKeycode)> (x.xlib, "XKeysymToKeycode");
+        const auto code = lookup (mappingDisplay, XK_Return);
+        const auto keypad = lookup (mappingDisplay, XK_KP_Enter);
+        require (code >= 8 && keypad >= 8 && keypad != code, "initial private map has two physical keys");
+        int width = 0;
+        const auto get = X11::symbol<decltype (XGetKeyboardMapping)> (x.xlib, "XGetKeyboardMapping");
+        const auto free = X11::symbol<decltype (XFree)> (x.xlib, "XFree");
+        std::unique_ptr<KeySym, decltype (free)> previous (get (mappingDisplay, code, 1, &width), free);
+        require (previous && width >= 2, "private map has space for both keysyms");
+        std::vector<KeySym> symbols (static_cast<size_t> (width), NoSymbol);
+        const auto change = X11::symbol<decltype (XChangeKeyboardMapping)> (x.xlib, "XChangeKeyboardMapping");
+        symbols.front() = XK_F20;
+        change (mappingDisplay, keypad, width, symbols.data(), 1);
+        symbols[0] = XK_Return;
+        symbols[1] = XK_KP_Enter;
+        change (mappingDisplay, code, width, symbols.data(), 1);
+
+        const auto sync = X11::symbol<decltype (XSync)> (x.xlib, "XSync");
+        const auto checkMapping = X11::symbol<decltype (XCheckTypedEvent)> (x.xlib, "XCheckTypedEvent");
+        const auto refresh = X11::symbol<decltype (XRefreshKeyboardMapping)> (x.xlib, "XRefreshKeyboardMapping");
+        sync (mappingDisplay, False);
+        XEvent peerMapping {};
+        for (auto* connection : { mappingDisplay, reinterpret_cast<Display*> (x.display) })
+        {
+            sync (connection, False);
+            XEvent event {};
+            while (checkMapping (connection, MappingNotify, &event))
+            {
+                refresh (&event.xmapping);
+                if (connection == mappingDisplay)
+                    peerMapping = event;
+            }
+            require (lookup (connection, XK_Return) == code && lookup (connection, XK_KP_Enter) == code,
+                     "both verified clients resolve Return and keypad Enter to one physical keycode");
+        }
+        require (peerMapping.type == MappingNotify, "private remapping notified the observer");
+        const auto window = static_cast<Window> (reinterpret_cast<std::uintptr_t> (host.window.getPeer()->getNativeHandle()));
+        peerMapping.xmapping.window = window;
+        require (X11::symbol<decltype (XSendEvent)> (x.xlib, "XSendEvent") (
+                     mappingDisplay, window, False, NoEventMask, &peerMapping) != 0, "peer mapping notification queued");
+        sync (mappingDisplay, False);
+        std::printf ("native_mapping return=%u keypad=%u shared_physical_key=1\n",
+                     static_cast<unsigned int> (code), static_cast<unsigned int> (code));
     }
 
     bool keyStateChanged (bool isDown, juce::Component*) override
@@ -421,6 +470,8 @@ private:
 
 int main (int argc, char** argv)
 {
+    const bool sharedKeycode = argc >= 3 && std::string_view (argv[argc - 1]) == "--shared-keycode";
+    argc -= sharedKeycode ? 1 : 0;
     if (argc < 2 || argc > 3) return 2;
     const std::string_view key = argv[1];
     const std::string_view mode = argc == 3 ? argv[2] : "";
@@ -428,12 +479,12 @@ int main (int argc, char** argv)
     if (argc == 3 && mode != "--abort-held" && mode != "--unknown-state" && mode != "--observe-order"
         && mode != "--stale-repeat" && mode != "--alternate-confirm" && mode != "--mapping-refresh"
         && mode != "--no-keypad") return 2;
-    if (mode == "--no-keypad" && key != "return") return 2;
+    if (mode == "--no-keypad" && (key != "return" || sharedKeycode)) return 2;
     juce::ScopedJuceInitialiser_GUI gui;
     juce::TemporaryFile folder;
     if (! folder.getFile().createDirectory().wasOk()) return 2;
     anamorph::PresetManager::setTestPresetDirectory (folder.getFile());
-    try { SplitRepeat probe (key == "return" ? XK_Return : XK_KP_Enter, mode); probe.run(); }
+    try { SplitRepeat probe (key == "return" ? XK_Return : XK_KP_Enter, mode, sharedKeycode); probe.run(); }
     catch (const std::runtime_error& e) { check (false, e.what()); }
     folder.getFile().deleteRecursively();
     return failures == 0 ? 0 : 1;

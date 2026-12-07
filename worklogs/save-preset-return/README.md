@@ -45,6 +45,13 @@ corrected driver requires one Save callback, one file with the preceding
 text edit, and one metadata update. The rejected-key probes also check the
 Save callback directly, so an attempted write that fails cannot pass them.
 
+Append `--shared-keycode` after the regular driver arguments to map both
+confirmation keysyms to one verified physical key on the private display.
+With `--observe-order`, the driver queues the genuine release and later
+press behind a Space and letter edit. It requires the exact filename,
+one Save callback and one metadata update. The same mapping can be used
+with the split, stale-repeat and unknown-provenance controls.
+
 The suite also exercises actual continuous repeat, later physical
 confirmation, Space inside the name field, Escape, a two-instance focus
 handoff, mouse Save and teardown while a dialog owns focus. The overlapping
