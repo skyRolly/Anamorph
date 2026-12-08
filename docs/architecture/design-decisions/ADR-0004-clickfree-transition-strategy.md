@@ -162,7 +162,7 @@ and 140; DSP Test 75.
 - `:831-845` (SoloMonitor every-block); `src/dsp/SoloMonitor.cpp:61-111`
 
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.cpp:396-423, 1691-1917; src/dsp/SoloMonitor.cpp:61-111
+- Source: src/dsp/AnamorphEngine.cpp:396-423, 1694-1920; src/dsp/SoloMonitor.cpp:61-111
 - Tests: testNoClicksAcrossTransitions, testSoloNoGhostInSilence, testBypassCrossfadeClickFree,
   testMultibandEnableCrossfadeClickFree, testSoloMultibandEnableClickFree,
   testInertDiscreteChangeDoesNotDuck, testAlgoResetSurvivesMidFadeRetarget

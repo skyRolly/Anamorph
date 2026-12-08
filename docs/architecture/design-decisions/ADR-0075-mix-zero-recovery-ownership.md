@@ -342,3 +342,21 @@ fixtures. Named-host acceptance remains pending.
 
 The [review with the processor, landing and Wet findings](https://github.com/skyRolly/Anamorph/pull/265#pullrequestreview-6232227622)
 records the prior failure mechanisms.
+
+## A/B record and restore publication
+
+The A/B Recovery Authority and Bounded Native/LR4 Closure assignment
+applies the existing recovery restriction to the nonserialized destination
+record under ADR-0007. Slot recording takes the gain and restriction from
+one publication at the existing audio-owned boundary. Input and rate
+checks govern reuse of the recorded measurement and evidence. The slot's
+restriction survives loss of that evidence. Ordinary unmeasured destinations
+retain ordinary Apply eligibility.
+
+A restored measurement can lift an existing restriction only after the
+predictor and Measure have completed a valid interval. A provisional floor
+cannot authorize Apply or a later audible-edge snap. The existing A/B
+destination landing still uses the remembered gain. Apply refusal queues
+no work. The processor requires a fresh explicit invocation after
+confirmation. The source path and failing ordering are recorded in the
+[review for PR #265](https://github.com/skyRolly/Anamorph/pull/265#discussion_r4840965582).

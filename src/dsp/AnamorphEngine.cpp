@@ -456,7 +456,7 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         || a.algorithm        != b.algorithm
         || a.haasSide         != b.haasSide
         // dimMode is READ BY ONE LINE, and only under one algorithm:
-        // src/dsp/AnamorphEngine.cpp:1177 (`chorus.setDimMode`), inside
+        // src/dsp/AnamorphEngine.cpp:1180 (`chorus.setDimMode`), inside
         // `else if (p.algorithm == Algorithm::Dimensional)`.
         // With any other algorithm adopted the value reaches no module, so a duck for it
         // buys nothing and costs the whole fade -- measured, on the real wrapper path, at
@@ -479,7 +479,7 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         // already in `p`. ADR-0004 §"Correction, 2026-09-21" records the measurement.
         //
         // haasSide is NOT given the same treatment, and the asymmetry is the point:
-        // src/dsp/AnamorphEngine.cpp:1162 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
+        // src/dsp/AnamorphEngine.cpp:1165 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
         // whatever the algorithm is. The test for this exclusion is "does the field reach
         // a module", not "does the algorithm use it".
         || (a.dimMode != b.dimMode && (a.algorithm == Algorithm::Dimensional
@@ -782,11 +782,13 @@ void AnamorphEngine::switchAbSlots (int fromSlot, int toSlot, bool record) noexc
     {
         AbMatchMemory& m = abMemory[from];
         const bool changeInFlight = switchState != SwitchState::Normal && duckMeasDirty;
-        m.gainDb      = loudness.getMatchGainDb();
-        m.measured    = loudness.isResultMeasured() && ! changeInFlight;
-        m.evidence    = changeInFlight ? LoudnessMatch::Evidence {} : loudness.getEvidence();
+        const auto publication = loudness.getPublication();
+        m.gainDb = publication.gainDb;
+        m.recoveryConfirmationPending = publication.recoveryConfirmationPending;
+        m.measured = loudness.isResultMeasured() && ! changeInFlight;
+        m.evidence = changeInFlight ? LoudnessMatch::Evidence {} : loudness.getEvidence();
         m.measuredFor = withPlayedVelvetDensity (p, velvet.getTargetDensity());   // the Density it played
-        m.measuredAt  = sr;   // a prime runs before its prepare: still the rate the result was measured at
+        m.measuredAt = sr;   // a prime runs before its prepare: still the rate the result was measured at
     }
     abRestoreSlot = to;
 }
@@ -809,11 +811,13 @@ bool AnamorphEngine::restoreAbSlot (bool rearm) noexcept
     // another slot moved in between is not (ADR-0007, Note of 2026-09-26, the non-finite Velvet Density).
     const bool valid = juce::exactlyEqual (m.measuredAt, sr)
                     && ! measurementInputsDiffer (m.measuredFor, withPlayedVelvetDensity (p, velvet.getTargetDensity()));
-    adoptRememberedMatch (m.gainDb, m.measured && valid, rearm, valid ? m.evidence : LoudnessMatch::Evidence {});
+    adoptRememberedMatch (m.gainDb, m.measured && valid, rearm, valid ? m.evidence : LoudnessMatch::Evidence {},
+                          m.recoveryConfirmationPending);
     return true;
 }
 
-void AnamorphEngine::adoptRememberedMatch (float db, bool measured, bool rearm, LoudnessMatch::Evidence evidence) noexcept
+void AnamorphEngine::adoptRememberedMatch (float db, bool measured, bool rearm, LoudnessMatch::Evidence evidence,
+                                           bool recoveryConfirmationPending) noexcept
 {
     // The restored value describes the DESTINATION slot; the analysis still holds the source slot's
     // audio. When the two slots differ in anything the measurement reads, that analysis would drag
@@ -825,8 +829,7 @@ void AnamorphEngine::adoptRememberedMatch (float db, bool measured, bool rearm, 
     // measured comes back with its evidence (empty from a record that does not describe this state), and
     // the matcher decides what it publishes: the applied gain snaps to that.
     if (rearm) loudness.softReset();
-    if (measured) loudness.setDisplayedGainDb (db, true);
-    else          loudness.restoreUnmeasured (db, evidence);
+    loudness.restoreResult (db, measured, evidence, recoveryConfirmationPending);
     matchPresentationHeld = false;
     matchGainSmooth.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (loudness.getMatchGainDb()));
 }
@@ -1014,9 +1017,9 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
             // ORDINARY DUCK, RETARGETED DURING THE FADE-OUT (R4, Part 6). This is
             // the fourth path into `pendingP` and the only one that used to leave
             // `pendingAlgoReset` alone. The other three -- the forced entry
-            // (src/dsp/AnamorphEngine.cpp:930), the discrete entry
-            // (src/dsp/AnamorphEngine.cpp:943) and the FadeIn re-arm
-            // (src/dsp/AnamorphEngine.cpp:980) -- all recompute
+            // (src/dsp/AnamorphEngine.cpp:933), the discrete entry
+            // (src/dsp/AnamorphEngine.cpp:946) and the FadeIn re-arm
+            // (src/dsp/AnamorphEngine.cpp:983) -- all recompute
             // it; this one did not, because the re-arm guard above tests
             // `switchState == FadeIn` and a change arriving during FADE-OUT
             // therefore falls straight through to `pendingP = np` at the top.
@@ -1025,7 +1028,7 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
             //     block N    : change the band count   -> duck opens, flag = false
             //     block N+1  : change the algorithm    -> pendingP retargeted
             // -- reached the silent bottom, adopted the new algorithm with
-            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1502) and skipped `haas/velvet/chorus.reset()`
+            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1505) and skipped `haas/velvet/chorus.reset()`
             // because the flag still described the FIRST change. The incoming
             // algorithm then started on the outgoing one's delay-line and LFO
             // state. Measured, 400 Hz through an 18 ms Haas line at 48 kHz:

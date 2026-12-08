@@ -543,6 +543,7 @@ private:
     {
         float gainDb = 0.0f;           // 0 dB: a slot never left (the fresh-instance value)
         bool  measured = false;        // the value was the measure's confirmed answer for `measuredFor`
+        bool  recoveryConfirmationPending = false;  // authority belongs to this slot
         EngineParameters measuredFor;  // the adopted state when the slot was left, with the Velvet Density it played
         double measuredAt = 0.0;       // ...and the sample rate it was measured at
         LoudnessMatch::Evidence evidence;   // not measured: the post-change evidence for `measuredFor`
@@ -557,7 +558,8 @@ private:
     // Restores the armed slot's remembered value; `rearm` is the F13(2) re-arm (P1b). Returns
     // whether a value was adopted.
     bool restoreAbSlot (bool rearm) noexcept;
-    void adoptRememberedMatch (float db, bool measured, bool rearm, LoudnessMatch::Evidence evidence = {}) noexcept;
+    void adoptRememberedMatch (float db, bool measured, bool rearm, LoudnessMatch::Evidence evidence = {},
+                               bool recoveryConfirmationPending = false) noexcept;
 
     // Dry-path delay (integer) to align dry with wet latency in the mix.
     juce::AudioBuffer<float> dryDelayBuffer;

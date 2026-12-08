@@ -92,13 +92,7 @@ public:
     // had confirmed it, or restored into a state that reads different inputs -- is a value from
     // another time, so it starts not current, exactly as a change reported by inputsChanged()
     // does, and the measure confirms it from there.
-    void setDisplayedGainDb (float db, bool measured) noexcept
-    {
-        displayedGainDb = (double) db;
-        if (measured) { resultStale = false; resultMeasured = true; }
-        else          inputsChanged();
-        publish (db);
-    }
+    void setDisplayedGainDb (float db, bool measured) noexcept;
 
     // IS THE PUBLISHED RESULT A MEASUREMENT OF THE CURRENT INPUTS? (ADR-0007, Amendment of
     // 2026-09-25.) The engine calls inputsChanged() whenever it adopts a change to anything this
@@ -159,6 +153,10 @@ public:
     // (db, false) restores it, and the measure carries on from the evidence, so the next visit adds to it.
     // An empty Evidence restores exactly what setDisplayedGainDb (db, false) does.
     void restoreUnmeasured (float db, Evidence e) noexcept;
+
+    // Restore the slot's gain, evidence and recovery authority together. If a confirmed
+    // value could lift an existing restriction, process() must first run prediction.
+    void restoreResult (float db, bool measured, Evidence e, bool destinationPending) noexcept;
 
     // Tell the matcher the current state of the two big-gain controls. estBoostDb()
     // turns these into an ABSOLUTE predicted boost (no internal accumulation), so the

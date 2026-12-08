@@ -148,12 +148,16 @@ freed while another thread can reach it, because a pointer is reachable from exa
 **The A/B Level-Match memory is not shared state** (ADR-0007, Amendment of 2026-09-25, A/B provenance). Each
 slot's record -- the value published when the slot was left, whether it was measured, the state and rate it
 was measured for, and, when it was not measured, the measure's post-change evidence (two doubles; revision of
-2026-09-26) -- lives in the engine (`AnamorphEngine::abMemory`) and is written and read only by
+2026-09-26) -- lives in the engine (`AnamorphEngine::abMemory`). The record also carries the
+recovery status captured with the published gain. The record is written and read only by
 the request takes (`takeRequestWord()`, `takeRequests()`, `switchAbSlots()`) and `restoreAbSlot()`, on the audio
 thread or the prepare path, which the host never runs concurrently with `processBlock`. Only the two slot indices,
 the forget bit and -- since ADR-0057 -- the swap's sequence and completion cross, in the request word above; the
 message thread reads no engine state for an A/B switch. The slot being left is recorded when the swap STARTS (its
 completion taken, on a trusted snapshot), against the source, which nothing has changed since the request.
+The destination can land its remembered audio gain at adoption. When a restored measurement could
+lift a recovery restriction, the same packed publication keeps Apply blocked until prediction has
+left a finite confirmed result. The record remains outside session serialization.
 
 ## Forbidden
 

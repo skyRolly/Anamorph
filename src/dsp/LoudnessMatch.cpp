@@ -81,28 +81,46 @@ void LoudnessMatch::reset()
 
 void LoudnessMatch::publish (float gainDb) noexcept
 {
-    // Ordinary predictor and measurement publications keep their existing authority.
-    // After an invalidation, only a confirmed finite result lifts the refusal.
-    if (recoveryConfirmationPending && resultMeasured && std::isfinite (gainDb))
-        recoveryConfirmationPending = false;
-
     const std::uint64_t bits = std::bit_cast<std::uint32_t> (gainDb);
     publishedMatch.store (bits | (recoveryConfirmationPending ? recoveryBit : 0), std::memory_order_relaxed);
 }
 
+void LoudnessMatch::setDisplayedGainDb (float db, bool measured) noexcept
+{
+    restoreResult (db, measured, {}, recoveryConfirmationPending);
+}
+
 void LoudnessMatch::restoreUnmeasured (float db, Evidence e) noexcept
 {
-    if (e.share >= kMeasuredShare && std::isfinite (e.share) && std::isfinite (e.sum / e.share))
+    restoreResult (db, false, e, recoveryConfirmationPending);
+}
+
+void LoudnessMatch::restoreResult (float db, bool measured, Evidence e, bool destinationPending) noexcept
+{
+    displayedGainDb = (double) db;
+    if (measured)
+    {
+        resultStale    = false;
+        resultMeasured = true;
+    }
+    else if (e.share >= kMeasuredShare && std::isfinite (e.share) && std::isfinite (e.sum / e.share))
     {
         displayedGainDb = e.sum / e.share;
+        db = (float) displayedGainDb;
         resultStale    = false;
         resultMeasured = true;
         evidence = e;   // frozen with the rest of the bookkeeping while measured
-        publish ((float) displayedGainDb);
-        return;
     }
-    setDisplayedGainDb (db, false);
-    evidence = e;       // not current; the measure adds to the slot's evidence from here
+    else
+    {
+        inputsChanged();
+        evidence = e;   // not current; the measure adds to the slot's evidence from here
+    }
+
+    // An ordinary unmeasured destination owns its eligibility. A measured restoration
+    // can lift a restriction only after prediction has left its measurement intact.
+    recoveryConfirmationPending = destinationPending || (recoveryConfirmationPending && resultMeasured);
+    publish (db);
 }
 
 // Estimated K-weighted loudness boost (dB) the peak-preserving tanh Drive adds.
@@ -296,7 +314,10 @@ bool LoudnessMatch::process (const float* dryL, const float* dryR,
         }
     }
 
-    publish ((float) displayedGainDb);
+    const auto gainDb = (float) displayedGainDb;
+    if (recoveryConfirmationPending && resultMeasured && std::isfinite (gainDb))
+        recoveryConfirmationPending = false;
+    publish (gainDb);
     return ! silent;
 }
 

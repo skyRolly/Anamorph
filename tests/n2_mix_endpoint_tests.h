@@ -1021,6 +1021,7 @@ static void hiddenWetCrossoverState()
                 check (Tap::isFading (mb) == incoming, "N2-05 Wet premise: chosen bank remains eligible for consumption");
                 auto& leaf = Tap::leaf (mb, incoming, 1, split);
                 auto& upstream = Tap::leaf (mb, incoming, 0, true);
+                auto& companion = Tap::leaf (mb, ! incoming, 1, split);
                 const auto advance = [split] (auto& filter, int ch, float input) {
                     if (! split)
                         return filter.processSampleAllpass (ch, input);
@@ -1029,11 +1030,22 @@ static void hiddenWetCrossoverState()
                     return low + high;
                 };
                 advance (leaf, 1 - lane, .021f);
+                float low = 0.f, high = 0.f;
+                upstream.processSample (lane, .033f, low, high);
+                advance (companion, lane, -.073f);
                 if (! split)
                     Tap::setSecondSection (leaf, lane, unused);
                 const auto healthy = Tap::state (leaf, 1 - lane);
                 const auto healthyUpstream = Tap::state (upstream, lane);
-                const auto otherBank = Tap::state (Tap::leaf (mb, ! incoming, 1, split), lane);
+                const auto otherBank = Tap::state (companion, lane);
+                const auto primed = [] (const auto& state, int sections) {
+                    return std::all_of (state.begin(), state.begin() + sections,
+                                       [] (float value) { return std::isfinite (value) && ! juce::exactlyEqual (value, 0.f); });
+                };
+                check (primed (healthy, split ? 4 : 2) && primed (healthyUpstream, 4) && primed (otherBank, split ? 4 : 2)
+                           && ! exact (healthy, healthyUpstream) && ! exact (healthy, otherBank)
+                           && ! exact (healthyUpstream, otherBank),
+                       "N2-05 Wet premise: protected trajectories hold distinct finite nonzero consumed state");
                 const float last = advance (leaf, lane, extreme);
                 const auto invalid = Tap::state (leaf, lane);
                 check (std::isfinite (last) && ! std::isfinite (invalid[1]),
@@ -1044,10 +1056,9 @@ static void hiddenWetCrossoverState()
                            && (split || bits (recovered[3], unused))
                            && ! mb.repairInvalidWetState (false),
                        "N2-05 Wet: audit is repeatable and ignores the unused allpass section");
-                check (exact (healthy, Tap::state (leaf, 1 - lane))
-                           && exact (healthyUpstream, Tap::state (upstream, lane))
-                           && exact (otherBank, Tap::state (Tap::leaf (mb, ! incoming, 1, split), lane)),
-                       "N2-05 Wet: ladder repair preserves the other lane, upstream ladder and companion bank");
+                check (exact (healthy, Tap::state (leaf, 1 - lane)), "N2-05 Wet: ladder audit preserves the healthy opposite lane");
+                check (exact (healthyUpstream, Tap::state (upstream, lane)), "N2-05 Wet: ladder audit preserves the healthy upstream ladder");
+                check (exact (otherBank, Tap::state (companion, lane)), "N2-05 Wet: ladder audit preserves the healthy companion bank");
             }
 }
 

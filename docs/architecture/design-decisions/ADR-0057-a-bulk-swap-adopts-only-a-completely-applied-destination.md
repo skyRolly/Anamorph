@@ -636,8 +636,8 @@ preset completion point; the A/B completion point after the Bypass / view write-
   `src/dsp/AnamorphEngine.h:230-248` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:484-531` (the word
   and the handshake state).
 - `src/dsp/AnamorphEngine.cpp:613-633` (`requestAbSwitch`), `src/dsp/AnamorphEngine.cpp:635-660` (`requestDuck`,
-  `completeBulkApply`), `src/dsp/AnamorphEngine.cpp:674-729` (`takeRequestWord`), `src/dsp/AnamorphEngine.cpp:731-792`
-  (`startTakenRequests`, `takeRequests`, `switchAbSlots`), `src/dsp/AnamorphEngine.cpp:857-881` (`setParameters`,
+  `completeBulkApply`), `src/dsp/AnamorphEngine.cpp:674-729` (`takeRequestWord`), `src/dsp/AnamorphEngine.cpp:731-794`
+  (`startTakenRequests`, `takeRequests`, `switchAbSlots`), `src/dsp/AnamorphEngine.cpp:860-884` (`setParameters`,
   `primeSnapshot`, `adoptSnapshot`).
 - `src/PluginParameters.cpp:388` (`toEngine`, precondition 2); `scripts/check-realtime.py` (the seeds, `WEAK_ORDER`).
 

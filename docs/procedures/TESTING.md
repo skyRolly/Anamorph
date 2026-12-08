@@ -8283,8 +8283,15 @@ with its existing less-than-3-dB threshold. Native host checks are separate.
 admission during reset, predictor-only and provisional publication.
 It checks parameter and gesture counts, Undo and Redo availability,
 saved sound, metadata, deferred-command admission, an intervening fault
-and a successful explicit Apply after fresh measurement. State test 129
-retains the existing non-finite reading control.
+and a successful explicit Apply after fresh measurement. It compares the
+actual raw parameter bits before and after each attempt, with a separate
+check of the requested 3 dB setup. The trace records the gain and recovery
+bits, notifications, gestures, commands, Undo and Redo, and saved bytes.
+The A/B cases exercise both slot roles, confirmed and unconfirmed destinations,
+silence, post-predictor eligibility, evidence and rate validity, Copy,
+superseded switches, host reset and project recall. The protected Wet state
+uses three distinct nonzero finite histories before the split and allpass
+audit. State test 129 retains the existing non-finite reading control.
 
 The phase-alignment audit compares exact Mix-zero output after extreme
 finite inputs invalidate Wet arithmetic. The oversampler fixture injects
