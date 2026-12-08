@@ -63,7 +63,7 @@ Format-agnostic DSP orchestrator. Driven only by `EngineParameters`.
 | `completeBulkApply` / `kBulkSeqCount` | `void (int bulkSeq) noexcept` / `static constexpr int = 15` | A bulk swap's completion (message thread, lock-free): a RELEASE CAS, called after the swap's last parameter store; exactly one per request, on every exit path. Sequences run 1–15; an older sequence's completion is ignored (ADR-0057). |
 | `getAdoptedParameters` / `isMatchResultMeasured` / `isBulkSwapPending` | read-only observers | For tests and diagnostics; they read audio-thread state, so call them on the audio thread or where the host contract keeps `process()` from running concurrently. |
 
-Evidence [Verified]: src/dsp/AnamorphEngine.h:47-266.
+Evidence [Verified]: src/dsp/AnamorphEngine.h:47-267.
 
 ## `ParamPointers` / layout — `src/PluginParameters.h`
 

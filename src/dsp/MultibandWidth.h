@@ -49,7 +49,7 @@ class MultibandWidth
 public:
     void prepare (double sampleRate, int maxBlock);
     void reset();
-    void repairInvalidWetState() noexcept;
+    bool repairInvalidWetState (bool repairWidths) noexcept;
 
     // Active band count (1..4). Only (bandCount - 1) crossovers and bandCount
     // widths are used; changing it is a structural change and is routed through
@@ -85,6 +85,7 @@ public:
 
 private:
     friend struct WarmDryTestAccess;
+    friend struct WetRecoveryTestAccess;
     // One complete crossover bank at ONE FIXED set of cutoffs (flat-state
     // LR4Xover units, H6):
     //   x[]   -- the wet crossovers (x[0]: band1 vs rest, x[1]: band2 vs rest,

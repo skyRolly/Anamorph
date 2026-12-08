@@ -226,8 +226,8 @@ against a fresh instance at the destination state:
   input sample and the self-heal's `loudness.reset()` (ADR-0009), and `applyAutoGain`'s `jlimit`
   passes NaN: Output Gain became NaN (silence through a host reset and a re-prepare, `value="nan"`
   saved, Undo to 0 dB instead of the user's value). "Apply locks the measured gain" has nothing to
-  lock there, so Apply now does nothing (`src/PluginProcessor.cpp:521`); every finite Apply is
-  unchanged. State test 129.
+  lock there, so Apply does nothing (`src/PluginProcessor.cpp:517-529`). The original F13 fix kept
+  all finite Apply values eligible. State test 129.
 
 **Recorded for the owner, not decided here** (each is a change to this ADR, not a defect of it):
 1. At a silent duck bottom that turns Level Match on, what applied gain should the fade-in carry —
@@ -277,7 +277,7 @@ ordinary (the toggle itself) — the applied gain `matchGainSmooth` takes one of
   starts from the value it publishes, converged or still converging on an earlier edit (*Note of
   2026-09-25, stale engage*, below): right after
   that block's `loudness.process` the smoother is landed, current and target, on the target the
-  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2229-2243`). This is an **alignment
+  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2230-2246`). This is an **alignment
   of an existing result, not a new measurement**: nothing in `LoudnessMatch` is reset, re-armed,
   written or read differently. Case A holds only when all of these do:
   1. nothing the measurement reads differs between the state heard before the switch and the state
@@ -306,8 +306,14 @@ If neither result is trustworthy, the next valid measurement resumes the
 normal smoothing. HD-42 retains HD-23 and HD-36. Under the HD-44
 refinement, a block that releases a structural recovery hold through
 fresh Measure progress resumes ordinary smoothing even at this edge.
-Gain-only engagement and an explicit A/B restore keep their own landing
-authority.
+Later edges also use ordinary smoothing until recovery confirmation is
+restored. Gain-only engagement and explicit A/B restore retain their
+existing authority for eligible results.
+
+The N2-05 candidate reads the recovery flag and gain from one
+lock-free publication. Apply refuses a recovery-invalidated or provisional
+publication before deferral and checks the current publication again after
+command admission. Ordinary finite Apply keeps its existing eligibility.
 
 - **Case B — anything else.** Exactly the behaviour before this amendment: the smoother starts where
   it rests while Level Match is off (unity) and glides to the matcher's value — or, at an A/B switch
@@ -752,7 +758,7 @@ candidate, not adopted.
 
 Related code (this amendment): `src/dsp/LoudnessMatch.h:94-103` (`inputsChanged`, `isResultCurrent`;
 `setDisplayedGainDb` at `:73-79` makes the result current, since the A/B provenance amendment only when
-its caller says the value is measured); `src/dsp/LoudnessMatch.cpp:230-286`
+its caller says the value is measured); `src/dsp/LoudnessMatch.cpp:241-297`
 (the currency bookkeeping); `src/dsp/AnamorphEngine.cpp:61-65` (`keepMatch`: `adoptsMeasChange` and
 `isResultCurrent`); `:239-244` (a host reset's adoption); `:791` and `:880-882` (a live edit, a change
 heard during a duck); `:1264` (the duck bottom).
@@ -1505,7 +1511,7 @@ flag is audio-thread state, written in `process()` beside the report it retires.
 
 Related code (this note): `src/dsp/AnamorphEngine.cpp:1473-1481` (the bottom's report and the retirement),
 `:61-65` (`prepare()`'s guard), `:237-244` (`reset()` completing a duck), `:656-659` (the A/B record),
-`:767-771` and `:878-882` (the producers); `src/dsp/AnamorphEngine.h:425-430` (the flag). Tests: Test 72,
+`:767-771` and `:878-882` (the producers); `src/dsp/AnamorphEngine.h:426-431` (the flag). Tests: Test 72,
 State test 136.
 
 ## Note, 2026-09-26 — a non-finite Velvet Density is the density the Velvet plays (Devin review: "Identical Velvet slots lose matched levels"; "the non-finite Velvet Density")
@@ -1646,7 +1652,7 @@ never runs concurrently with `process()`. This is the guarantee under which the 
 | 3 | if the change is a decision, an ADR is added/updated | this Note, and the in-place clarifications it lists |
 | 4 | compatibility-affecting changes additionally run `RELEASE_COMPATIBILITY_CHECKLIST.md` | **not triggered**: no parameter, schema, thread, DSP-order or latency change |
 
-Related code (this note) includes `src/dsp/AnamorphEngine.h:354-361` and
+Related code (this note) includes `src/dsp/AnamorphEngine.h:355-362` and
 `src/dsp/AnamorphEngine.cpp:601-605` for the measurement-input comparison.
 The A/B capture and restore are at `src/dsp/AnamorphEngine.cpp:781-791, 794-813`.
 The prepare, reset, prime, continuous-edit and duck-bottom consumers are at
@@ -1663,15 +1669,15 @@ See also `src/dsp/AnamorphEngine.h:131-139` for the prime entry and
   un-measure), `:200-226` (measure/hold), `:124-133` (`softReset`: the analysis only), `:65-80` (`reset`:
   both halves), `:230-286` (the result's currency, its confirmation and the post-change evidence; the
   amendments of 2026-09-25 and the revision of 2026-09-26), `:82-95` (`restoreUnmeasured`)
-- `src/dsp/AnamorphEngine.cpp:2088-2089` (Measure reference scratch)
-- `src/dsp/AnamorphEngine.cpp:2137-2151, 2171-2186` (aligned Dry reference)
-- `src/dsp/AnamorphEngine.cpp:2222-2229, 2275-2292` (measurement validity and silence-edge landing)
+- `src/dsp/AnamorphEngine.cpp:2089-2090` (Measure reference scratch)
+- `src/dsp/AnamorphEngine.cpp:2138-2152, 2172-2187` (aligned Dry reference)
+- `src/dsp/AnamorphEngine.cpp:2223-2230, 2278-2295` (measurement validity and silence-edge landing)
 - `src/dsp/AnamorphEngine.cpp:781-791, 794-813, 827-831` (A/B capture, restore and gain adoption)
 - `src/dsp/AnamorphEngine.cpp:741-747, 753-762, 1592-1593, 1630-1631` (request and restore sites)
 - `src/PluginProcessor.cpp:507` (`applyAutoGain`)
 
 Evidence [Verified]:
-- Source: src/dsp/LoudnessMatch.cpp:16-290
+- Source: src/dsp/LoudnessMatch.cpp:16-301
 - Tests: testLevelMatchUnity, testLevelMatchNoRatchet, testLevelMatchMixCouplingNoSlam,
   testLevelMatchSilenceFreeze, testMultibandUnityMatch
 - History [Partially Verified]: CHANGELOG.md [0.8.1]

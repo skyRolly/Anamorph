@@ -23396,7 +23396,7 @@ static void testHostSaveInsideThePendingWindowCarriesTheEdit()
 //  State test 60 -- a restore that carries no baseline is clean against the sound
 //  IT restored, not against whatever is live when the adoption runs
 //  (D-2 round 15, ADR-0036 §22; review finding "pending edits become the clean
-//  baseline", src/PluginProcessor.cpp:2730).
+//  baseline", src/PluginProcessor.cpp:2736).
 //
 //  A session records `presetBaseline` so the modified-star survives a reload. Two
 //  real session shapes carry none: anything written before 0.6, and (since 0.9.2)
@@ -23629,7 +23629,7 @@ static void testRestoreWithoutBaselineIsCleanAgainstItsOwnSound()
 // ---------------------------------------------------------------------------
 //  State test 61 -- a relative operation acts on the session it observed
 //  (D-2 round 16, ADR-0036 §23; review finding "relative navigation uses stale
-//  targets", src/PluginProcessor.cpp:2257).
+//  targets", src/PluginProcessor.cpp:2263).
 //
 //  "The other slot" and "the next preset" are decisions ABOUT a session. Both are
 //  taken in two steps -- read the current slot / row, then apply the derived target
@@ -24006,7 +24006,7 @@ static void testRelativeNavigationActsOnTheSessionItObserved()
 // ---------------------------------------------------------------------------
 //  State test 62 -- a settled sound is one session's, never a mixture
 //  (D-2 round 17, ADR-0036 §24; review finding "overlapping restores expose
-//  mixed sound", src/PluginProcessor.cpp:2915).
+//  mixed sound", src/PluginProcessor.cpp:2921).
 //
 //  A whole-sound replacement is `apvts.replaceState` -- which JUCE locks -- followed
 //  by a LOOP of per-parameter writes that runs OUTSIDE that lock. Two of them running
@@ -45951,6 +45951,7 @@ static int runBulkSwapStress (int trials, int stallUs)
 #include "editor_return_key_tests.h"
 
 #include "n2_processor_control_tests.h"
+#include "match_recovery_apply_tests.h"
 #include "chorus_depth_default_tests.h"
 
 int main (int argc, char* argv[])
@@ -46352,6 +46353,12 @@ int main (int argc, char* argv[])
         std::printf ("%d checks, %d failure(s)\n", checks, failures);
         return failures == 0 ? 0 : 1;
     }
+    if (argc > 1 && std::strcmp (argv[1], "--match-recovery-apply") == 0)
+    {
+        match_recovery_apply_tests::run();
+        std::printf ("%d checks, %d failure(s)\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
 
     const bool writeSnapshot = argc > 1 && std::strcmp (argv[1], "--write-snapshot") == 0;
 
@@ -46468,6 +46475,7 @@ int main (int argc, char* argv[])
     testAHostResetInsideAForcedSwapLandsSettled();
     testANonFiniteVelvetDensityDoesNotFreezeTheDensity();
     testApplyNeverWritesANonFiniteGain();
+    match_recovery_apply_tests::run();
     testLevelMatchEngagesAtTheLevelItMeasured();
     testLevelMatchReArmsWhatAnAbInjectsAndKeepsWhatAPrepareKept();
     testLevelMatchKeptResultPlaysFromTheFirstQuietBlock();

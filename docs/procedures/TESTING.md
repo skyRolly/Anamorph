@@ -3425,7 +3425,7 @@ mutation-tested — its fix reverted in isolation makes it fail, 42 alongside 37
   the disposition of RISK-014: the host session blob and the A/B slot payload reach the same parser
   the preset boundary now guards. Investigation first, and the investigation changed the entry in
   both directions. **The call graphs.** `setStateInformation` → `decodeRestore`
-  (`src/PluginProcessor.cpp:2927-2935`) → `getXmlFromBinary` → `juce::parseXML`; and inside the same
+  (`src/PluginProcessor.cpp:2933-2941`) → `getXmlFromBinary` → `juce::parseXML`; and inside the same
   decode, `readSlot`'s `adoptIfAnamorph` (`:2855-2862`) → `juce::parseXML (slotPayload)` on a string
   attribute value of the already-parsed session document. `getXmlFromBinary` validates exactly two
   things — chunk longer than 8 bytes, first four bytes `0x21324356` — and the A/B payload is not
@@ -8263,18 +8263,28 @@ evidence. In both lanes at OS Off and 4x, the old target differs from the
 current gain. Subsequent consumed Chorus delay faults, a continuous
 parameter edit and a rejected silence-to-audio edge must preserve the
 held gain and exact selected audio. Separate controls observe quiet Dry
-below the Measure gate and boosted Wet above it, predictor-only updates
-during silence, and the first audible block with provisional evidence.
-Each checks the gain smoother and output against an independent ungained
-render. The crossover control restores a valid target after invalid direct
-engine preparation and during an incoming-bank fade. The fully Wet Chorus
-comparison distinguishes recovering modulation from a parked trajectory.
+below the Measure gate and boosted Wet above it. The predictor-only
+silence leg checks publication, the presentation hold and applied target.
+After Measure progresses, the tests compare the per-sample gain and output
+against an independent ungained render through the first release and later
+provisional audible edges. The crossover control restores a valid target
+after invalid direct engine preparation and during an incoming-bank fade.
+The recovered engine then reaches full Wet with Match off and is compared
+against a healthy Wet control on both lanes. A separate fixture demonstrates
+hidden Wet integrator overflow with a finite last sample and tests the
+active and incoming split and allpass audit.
 The joined H4 test also compares the actual Measure reference against
 reconstructed Dry in both lanes.
 A downstream Output Balance fault with valid Measure inputs compares
 analysis, result, gain and following silence with the fault-free reference.
 `AnamorphTests --match-burst-test65` runs the original sustained-burst oracle
 with its existing less-than-3-dB threshold. Native host checks are separate.
+`AnamorphStateTests --match-recovery-apply` exercises actual Apply
+admission during reset, predictor-only and provisional publication.
+It checks parameter and gesture counts, Undo and Redo availability,
+saved sound, metadata, deferred-command admission, an intervening fault
+and a successful explicit Apply after fresh measurement. State test 129
+retains the existing non-finite reading control.
 
 The phase-alignment audit compares exact Mix-zero output after extreme
 finite inputs invalidate Wet arithmetic. The oversampler fixture injects

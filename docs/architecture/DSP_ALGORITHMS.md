@@ -123,8 +123,13 @@ re-adding the dry signal. For other amounts, `blendDryWetSample` uses the
 historical float expression when the difference is representable. If finite
 opposing operands overflow the float difference, it selects the exact endpoint
 at weights zero and one and computes the interior blend in double precision.
-A non-finite operand remains visible to the existing final-output self-heal. The phase-matched dry history, Level-Match
-reference, Mix clock and H4 full-wet gate keep their existing ownership.
+In the N2-05 candidate, Wet output and the Multiband states that can still be
+consumed are checked before Mix. A contained Wet fault rejects the Measure
+interval, including when the Wet sample is finite and subsequent ladder
+state is invalid. At Mix zero, valid clean Dry is selected exactly.
+Non-finite samples that reach final output still trigger structural recovery.
+The phase-matched Dry history, Level Match reference, Mix clock and H4
+full-Wet gate keep their existing ownership.
 When H4 selects exact Wet, the recursive aligned-Dry bank and its delay
 history continue. The measurement still uses the clean Dry ring. An
 invalid reconstruction uses clean Dry at its matching delay position.
@@ -239,11 +244,11 @@ Perceptual Auto-Gain (Kraftur-style Match/Apply). Publishes `matchGainDb = LUFS(
   stage-2 RLB high-pass (f0≈38.135 Hz, Q≈0.5), TDF-II biquads (`src/dsp/LoudnessMatch.cpp:16-46`).
   Mean-square loudness integrated with a ~400 ms one-pole; LUFS `= −0.691 + 10·log10(meanSq)`.
 - **MEASURE**: one-pole toward `clamp(dLufs − wLufs, ±24)` with adaptive tau (0.06 s if |Δ|>2 dB
-  else 0.9 s); on silence it **holds** (no drift) (`src/dsp/LoudnessMatch.cpp:200-226`).
+  else 0.9 s); on silence it **holds** (no drift) (`src/dsp/LoudnessMatch.cpp:211-237`).
 - **PREDICT**: absolute feed-forward `estBoost(drive, mix)` from the tanh-Drive makeup
-  `20·log10(g/tanh g)` blended 0..2 dB and Mix-scaled (`src/dsp/LoudnessMatch.cpp:101-122`); floor-only
+  `20·log10(g/tanh g)` blended 0..2 dB and Mix-scaled (`src/dsp/LoudnessMatch.cpp:112-133`); floor-only
   pre-duck `displayed = min(displayed, predicted)` only when the estimate **rises**
-  (`src/dsp/LoudnessMatch.cpp:158-198`).
+  (`src/dsp/LoudnessMatch.cpp:169-209`).
 - **Two halves, and who clears which** (ADR-0007): the *analysis* (the four K-weighting biquads and
   both integrators) and the *result* (`displayedGainDb`, `prevPredictedGainDb`, the published
   `matchGainDb`). `softReset()` clears the analysis and keeps the result; `reset()` clears both;
@@ -252,10 +257,20 @@ Perceptual Auto-Gain (Kraftur-style Match/Apply). Publishes `matchGainDb = LUFS(
   that changes the signal path, at an A/B restore whose slots differ in anything the measurement
   reads, on every host reset, and on a re-prepare at an unchanged sample rate whose measurement
   inputs did not change and whose result is current (below); it flushes (`reset`, via `prepare`) on
-  any other re-prepare and in the NaN self-heal. An A/B switch overwrites the result with the slot's
+  any other re-prepare. A final-output fault resets the matcher only when
+  the Measure inputs or publication are invalid. A downstream fault with a
+  valid observation keeps the analysis and result. An A/B switch overwrites the result with the slot's
   remembered gain, which the engine keeps per slot with its provenance (below). The applied gain (`matchGainSmooth`) is the engine's: a kept re-prepare with Level
   Match on starts it on the kept result (quiet audio never fires the silence→audio snap; Test 68), a
   flush starts it at unity.
+- **Recovery authority** (ADR-0075): when a structural fault invalidates
+  Measure, the engine holds the current finite applied gain. The reset or
+  silent predictor publication can update the readout. Only fresh,
+  non-silent Measure progress releases the hold into ordinary smoothing.
+  A provisional result remains ineligible for a silence-to-audio snap,
+  even in later blocks. Apply Gain refuses a recovery-invalidated or
+  provisional reading without enqueuing it. The reading and recovery
+  authority share one lock-free publication.
 - **Currency** (ADR-0007, Amendment of 2026-09-25): `inputsChanged()`, which the engine calls whenever
   it adopts a change to anything the measurement reads (a live edit, a change heard during a duck, a
   duck bottom, a host reset that lands a duck), marks the result as describing the
@@ -266,7 +281,7 @@ Perceptual Auto-Gain (Kraftur-style Match/Apply). Publishes `matchGainDb = LUFS(
   integrator: pre-change audio still in the pipeline, such as a wet tail after the input stopped, is no
   measurement. `isResultCurrent()`
   is true again once those post-change measurements make up at least half of the published value and
-  it is within 0.1 dB of their glide-weighted mean (`src/dsp/LoudnessMatch.cpp:230-286`). A flush clears
+  it is within 0.1 dB of their glide-weighted mean (`src/dsp/LoudnessMatch.cpp:241-297`). A flush clears
   the question; `softReset()` keeps it. `prepare()` keeps a result only while it is current. None of
   this changes what is published.
 - **Measured** (ADR-0007, Amendment of 2026-09-25, A/B provenance): `isResultMeasured()` is stricter and

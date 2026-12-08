@@ -1099,7 +1099,7 @@ State test 112, legs A–F. Mutation coverage M213–M219.
 - `src/PluginParameters.h:66-89` (view/preset exclusion lists)
 
 Evidence [Verified]:
-- Source: src/PluginProcessor.cpp:576-1036, :340-520
+- Source: src/PluginProcessor.cpp:582-1042, :340-520
 - History [Partially Verified]: CHANGELOG.md [0.6.x and earlier] (0.5.1, "Replaces JUCE's global undo manager")
 
 ## Implementation correction — NR-022 (2026-10-31, Asia/Shanghai)

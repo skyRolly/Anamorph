@@ -315,3 +315,30 @@ landing keep their existing authority. The engine checks the hold as it
 stood before Measure release at the silence-to-audio edge.
 See the [recovery review](https://github.com/skyRolly/Anamorph/pull/265#pullrequestreview-6231280598)
 and [ADR-0009](ADR-0009-nan-selfheal-nyquist-clamp.md).
+
+## Follow-up recovery authority and Wet state validation
+
+The Native Confirmation, Match Recovery and LR4 Cost Closure assignment
+authorizes the bounded Match recovery and Wet audit changes below. The
+existing HD-23, HD-36, HD-42 and HD-44 decisions still govern the gain and
+predictor. The evidence is scoped to the offline engine and processor
+fixtures. Named-host acceptance remains pending.
+
+- A structural Measure reset revokes the publication's recovery authority
+  in the same lock-free word as the displayed gain. Valid Measure progress
+  can release the presentation hold. Confirmation admits later audible-edge
+  landings and explicit Apply. An eligible A/B restore retains its existing
+  provenance rules. Valid downstream observations keep the matcher and its
+  authority.
+- Apply refuses during recovery before entering the deferred-command gate.
+  After admission, it reads the authoritative word again before a host
+  gesture or a user transaction. A refused click leaves no queued work.
+- The Multiband Wet owner checks consumed split and dedicated allpass
+  state at the block boundary. Only the active bank and a still-admitted
+  incoming bank can be consumed next. The owner repairs the affected
+  section and lane, preserves independently valid state, and reports a
+  fault before Measure admission even when the last Wet sample was finite.
+  H4 continues to own recursive aligned-Dry recovery.
+
+The [review with the processor, landing and Wet findings](https://github.com/skyRolly/Anamorph/pull/265#pullrequestreview-6232227622)
+records the prior failure mechanisms.

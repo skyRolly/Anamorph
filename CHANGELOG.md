@@ -60,7 +60,8 @@ including in entries written before 0.9.9 gave it that name.
   healthy oversampler lane in a Wet-only fault. If a structural fault
   invalidates Level Match, the audible gain holds until measurement can
   guide it again. Fresh measurement can resume smoothing before
-  the reading is confirmed. Evidence in PR #265, ADR-0075 and the N2-05
+  the reading is confirmed. Apply Gain waits for confirmation after
+  structural recovery. Evidence in PR #265, ADR-0075 and the N2-05
   DSP regression.
   [Verified]
 

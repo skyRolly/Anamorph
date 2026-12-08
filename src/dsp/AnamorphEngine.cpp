@@ -2056,9 +2056,10 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     // Only active source nodes are eligible for exceptional state repair.
     const bool invalidLeftWet = hasNonFiniteWet (L, n);
     const bool invalidRightWet = hasNonFiniteWet (R, n);
+    if (mbActive)
+        invalidWetInterval |= multiband.repairInvalidWetState (invalidLeftWet || invalidRightWet);
     if (invalidLeftWet || invalidRightWet) [[unlikely]]
     {
-        if (mbActive) multiband.repairInvalidWetState();
         switch (p.algorithm)
         {
             case Algorithm::Haas: haas.repairInvalidWetState(); break;
@@ -2227,9 +2228,11 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     const bool measureValid = ! invalidWetInterval && ! invalidMeasureInput;
     const bool measureUpdated = measureValid && loudness.process (measureDryL, measureDryR, L, R, n);
     const float publishedMatch = loudness.getMatchGainDb();
+    const bool landingEligible = ! loudness.isRecoveryConfirmationPending();
     // A gain-only engage can land on its retained result when a Wet fault
     // rejects this measurement. No measurement value is published here.
-    const bool landMatch = landMatchAfterMeasure && ! invalidDryReference && std::isfinite (publishedMatch);
+    const bool landMatch = landMatchAfterMeasure && landingEligible && ! invalidDryReference
+        && std::isfinite (publishedMatch);
     // Fresh Measure can resume smoothing before enough Dry evidence has been
     // collected to confirm the result. Preserve the prior hold for the edge check.
     const bool wasHoldingMatch = matchPresentationHeld;
@@ -2277,9 +2280,9 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             const bool inSilentNow = inSq < 1.0e-6 * (double) juce::jmax (1, n); // ~ -60 dBFS mean-square
             if (prevInputSilent && ! inSilentNow && p.autoGainMatch)
             {
-                if (measureValid && ! wasHoldingMatch)
+                if (measureValid && landingEligible && ! wasHoldingMatch)
                     matchGainSmooth.setCurrentAndTargetValue (matchTarget);
-                else if (! measureValid && ! invalidDryReference && loudness.isResultMeasured() && std::isfinite (publishedMatch)
+                else if (! measureValid && landingEligible && ! invalidDryReference && loudness.isResultMeasured() && std::isfinite (publishedMatch)
                          && ! hasNonFiniteWet (L, n) && ! hasNonFiniteWet (R, n))
                 {
                     const float retainedGain = juce::Decibels::decibelsToGain (publishedMatch);
@@ -2429,7 +2432,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         // A fault after the Measure tap can leave its result valid.
         if (invalidMeasureInput || ! std::isfinite (publishedMatch))
         {
-            loudness.reset();
+            loudness.resetAfterInvalidObservation();
             if (p.autoGainMatch)
             {
                 const float currentGain = matchGainSmooth.getCurrentValue();

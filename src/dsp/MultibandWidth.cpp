@@ -38,18 +38,25 @@ void MultibandWidth::prepare (double sampleRate, int maxBlock)
     reset();
 }
 
-void MultibandWidth::repairInvalidWetState() noexcept
+bool MultibandWidth::repairInvalidWetState (bool repairWidths) noexcept
 {
-    for (int i = 0; i < bands; ++i)
-        if (! std::isfinite (currentW[i]) && std::isfinite (targetW[i]))
-            currentW[i] = targetW[i];
+    if (repairWidths)
+        for (int i = 0; i < bands; ++i)
+            if (! std::isfinite (currentW[i]) && std::isfinite (targetW[i]))
+                currentW[i] = targetW[i];
+
+    // Inspect only ladders that can still be consumed. A retired bank is
+    // overwritten from the active bank before it can become incoming again.
+    // A finite final Wet sample does not establish the next state is valid.
+    bool repaired = false;
     for (int b = 0; b < 2; ++b)
         if (b == active || fading)
             for (int i = 0; i < bands - 1; ++i)
             {
-                bank[b].x[i].repairInvalidLadder (true);
-                if (i > 0) bank[b].ax[i].repairInvalidLadder (false);
+                repaired |= bank[b].x[i].repairInvalidLadder (true);
+                if (i > 0) repaired |= bank[b].ax[i].repairInvalidLadder (false);
             }
+    return repaired;
 }
 
 void MultibandWidth::reset()

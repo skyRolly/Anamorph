@@ -1,8 +1,27 @@
 #pragma once
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <limits>
 #include <numbers>
+
+namespace anamorph
+{
+struct WetRecoveryTestAccess
+{
+    static bool isFading (const MultibandWidth& mb) { return mb.fading; }
+    static LR4Xover& leaf (MultibandWidth& mb, bool incoming, int index, bool split)
+    {
+        auto& bank = mb.bank[incoming ? 1 - mb.active : mb.active];
+        return split ? bank.x[index] : bank.ax[index];
+    }
+    static std::array<float, 4> state (const LR4Xover& leaf, int ch)
+    {
+        return { leaf.s1[ch], leaf.s2[ch], leaf.s3[ch], leaf.s4[ch] };
+    }
+    static void setSecondSection (LR4Xover& leaf, int ch, float value) { leaf.s4[ch] = value; }
+};
+}
 
 namespace n2_mix_endpoint_tests
 {
@@ -881,6 +900,157 @@ template struct Access<WetEnergy, &anamorph::LoudnessMatch::meanSqWet>;
 template struct Access<MatchHold, &Engine::matchPresentationHeld>;
 template struct Access<CrossoverOwner, &Engine::multiband>;
 
+static void hiddenWetCrossoverState()
+{
+    std::puts ("N2-05: a finite final Wet sample can conceal crossover state loss");
+    using Tap = anamorph::WetRecoveryTestAccess;
+    constexpr int frames = 128;
+    constexpr float extreme = 3.2e38f;
+    juce::ScopedNoDenormals noDenormals;
+    const auto finite = [] (float value) { return std::isfinite (value); };
+    const auto exact = [] (const auto& first, const auto& second) {
+        return std::memcmp (first.data(), second.data(), sizeof (float) * first.size()) == 0;
+    };
+    for (int lane : { 0, 1 })
+        for (bool hidden : { true, false })
+        {
+            anamorph::EngineParameters p;
+            p.algorithm = anamorph::Algorithm::Haas;
+            p.algoAmount = 0.f;
+            p.mix = 0.f;
+            p.mbEnable = true;
+            p.mbBands = 2;
+            p.mbFreqLow = 20000.f;
+            auto subject = std::make_unique<Engine>();
+            auto peer = std::make_unique<Engine>();
+            for (auto* engine : { subject.get(), peer.get() })
+            {
+                engine->primeParameters (p);
+                engine->prepare (48000., frames);
+            }
+            auto& mb = subject.get()->*member (CrossoverOwner {});
+            auto& matcher = subject.get()->*member (Matcher {});
+            auto arithmetic = Tap::leaf (mb, false, 0, true);
+            auto peerWet = arithmetic;
+            float low = 0.f, high = 0.f;
+            arithmetic.processSample (lane, extreme, low, high);
+            const float first = low + high;
+            const auto lost = Tap::state (arithmetic, lane);
+            arithmetic.processSample (lane, 0.f, low, high);
+            check (mb.getLiveCutoff (0) < p.mbFreqLow && std::isfinite (first)
+                       && ! std::isfinite (lost[1]) && ! std::isfinite (low + high),
+                   "N2-05 Wet premise: clamped production split first returns a finite sample and stores invalid state");
+
+            juce::AudioBuffer<float> audio (2, frames), healthy (2, frames);
+            audio.clear();
+            for (int i = 0; i < frames; ++i) audio.setSample (1 - lane, i, .025f);
+            healthy.makeCopyOf (audio, true);
+            const int lossSample = hidden ? frames - 1 : frames - 2;
+            audio.setSample (lane, lossSample, extreme);
+            // At the extreme sample, the ordinary upstream M/S transform
+            // rounds away the tiny peer input. Its Wet ladder must still
+            // advance from that valid zero, while the Dry twin sees .025.
+            for (int i = 0; i < frames; ++i)
+                peerWet.processSample (1 - lane, i == lossSample ? 0.f : .025f, low, high);
+            const auto input = audio;
+            const double previousWetEnergy = matcher.*member (WetEnergy {});
+            subject->process (audio);
+            peer->process (healthy);
+            const auto& leaf = Tap::leaf (mb, false, 0, true);
+            const auto repaired = Tap::state (leaf, lane);
+            const auto peerState = Tap::state (peerWet, 1 - lane);
+            const auto& subjectAligned = subject.get()->*member (AlignedScratch {});
+            const auto& peerAligned = peer.get()->*member (AlignedScratch {});
+            check (std::all_of (repaired.begin(), repaired.end(), finite),
+                   "N2-05 Wet: the consumed lane is repaired before the next block");
+            check (juce::exactlyEqual (matcher.*member (WetEnergy {}), previousWetEnergy),
+                   "N2-05 Wet: a visible or hidden crossover fault rejects the entire Measure interval");
+            for (int ch : { 0, 1 })
+                check (std::memcmp (audio.getReadPointer (ch), input.getReadPointer (ch), frames * sizeof (float)) == 0,
+                       "N2-05 Wet: exact selected clean Dry survives crossover loss on either lane");
+            check (exact (Tap::state (leaf, 1 - lane), peerState)
+                       && std::memcmp (subjectAligned.getReadPointer (1 - lane),
+                                       peerAligned.getReadPointer (1 - lane), frames * sizeof (float)) == 0,
+                   "N2-05 Wet: the healthy Wet ladder and aligned Dry peer are preserved exactly");
+            if (hidden && std::isfinite (lost[2]) && std::isfinite (lost[3]))
+                check (bits (repaired[2], lost[2]) && bits (repaired[3], lost[3]),
+                       "N2-05 Wet: valid next state of the companion section survives the audit");
+
+            p.mix = 1.f;
+            subject->setParameters (p);
+            for (int b = 0; b < 36; ++b)
+            {
+                for (int i = 0; i < frames; ++i)
+                {
+                    const auto x = static_cast<float> (b * frames + i);
+                    audio.setSample (0, i, .11f * std::sin (.14f * x));
+                    audio.setSample (1, i, .13f * std::cos (.13f * x));
+                }
+                subject->process (audio);
+            }
+            check ((matcher.*member (WetEnergy {})) > previousWetEnergy
+                       && bits ((subject.get()->*member (Mix {})).getCurrentValue(), 1.f),
+                   "N2-05 Wet: valid Measure resumes and the same engine reaches full Wet");
+            for (int ch : { 0, 1 })
+                check (audio.getMagnitude (ch, 0, frames) > .01f
+                           && std::all_of (audio.getReadPointer (ch), audio.getReadPointer (ch) + frames, finite),
+                       "N2-05 Wet: both fully Wet lanes are finite and audible after repair");
+            std::printf ("  lane=%d hidden=%d cutoff=%.9g first=%.9g next_s2=%.9g\n",
+                         lane, int (hidden), double (mb.getLiveCutoff (0)), double (first), double (lost[1]));
+        }
+
+    for (bool incoming : { false, true })
+        for (bool split : { false, true })
+            for (int lane : { 0, 1 })
+            {
+                // Exercise the block owner with a controlled last consumption
+                // in each bank and in each leaf implementation separately.
+                constexpr float unused = std::numeric_limits<float>::infinity();
+                anamorph::MultibandWidth mb;
+                mb.prepare (48000., frames);
+                mb.setBandCount (3);
+                mb.setCrossovers (900.f, 20000.f, 22000.f);
+                mb.reset();
+                if (incoming)
+                {
+                    mb.setCrossovers (3000.f, 20000.f, 22000.f);
+                    juce::AudioBuffer<float> audio (2, frames);
+                    audio.clear();
+                    mb.processBlock (audio.getWritePointer (0), audio.getWritePointer (1), frames);
+                }
+                check (Tap::isFading (mb) == incoming, "N2-05 Wet premise: chosen bank remains eligible for consumption");
+                auto& leaf = Tap::leaf (mb, incoming, 1, split);
+                auto& upstream = Tap::leaf (mb, incoming, 0, true);
+                const auto advance = [split] (auto& filter, int ch, float input) {
+                    if (! split)
+                        return filter.processSampleAllpass (ch, input);
+                    float low = 0.f, high = 0.f;
+                    filter.processSample (ch, input, low, high);
+                    return low + high;
+                };
+                advance (leaf, 1 - lane, .021f);
+                if (! split)
+                    Tap::setSecondSection (leaf, lane, unused);
+                const auto healthy = Tap::state (leaf, 1 - lane);
+                const auto healthyUpstream = Tap::state (upstream, lane);
+                const auto otherBank = Tap::state (Tap::leaf (mb, ! incoming, 1, split), lane);
+                const float last = advance (leaf, lane, extreme);
+                const auto invalid = Tap::state (leaf, lane);
+                check (std::isfinite (last) && ! std::isfinite (invalid[1]),
+                       "N2-05 Wet premise: last split or allpass output is finite with invalid consumed state");
+                check (mb.repairInvalidWetState (false), "N2-05 Wet: the eligible bank reports a consumed-state fault");
+                const auto recovered = Tap::state (leaf, lane);
+                check (std::all_of (recovered.begin(), recovered.begin() + (split ? 4 : 2), finite)
+                           && (split || bits (recovered[3], unused))
+                           && ! mb.repairInvalidWetState (false),
+                       "N2-05 Wet: audit is repeatable and ignores the unused allpass section");
+                check (exact (healthy, Tap::state (leaf, 1 - lane))
+                           && exact (healthyUpstream, Tap::state (upstream, lane))
+                           && exact (otherBank, Tap::state (Tap::leaf (mb, ! incoming, 1, split), lane)),
+                       "N2-05 Wet: ladder repair preserves the other lane, upstream ladder and companion bank");
+            }
+}
+
 static void finalOutputRecoveryAndMatch()
 {
     std::puts ("N2-05: structural final-output recovery clears Measure evidence");
@@ -977,6 +1147,8 @@ static void consecutiveMatchFaults()
             mixZero->prepare (48000., block);
 
             juce::AudioBuffer<float> audio (2, block), zeroAudio (2, block), expectedDry (2, block);
+            juce::AudioBuffer<float> wetReference (2, block);
+            std::unique_ptr<Engine> healthyWet;
             const int latency = engine->getLatencySamples();
             juce::AudioBuffer<float> inputDelay (2, juce::jmax (1, latency));
             inputDelay.clear();
@@ -996,8 +1168,12 @@ static void consecutiveMatchFaults()
                     if (++inputWrite >= inputDelay.getNumSamples()) inputWrite = 0;
                 }
                 zeroAudio.makeCopyOf (audio, true);
+                if (healthyWet != nullptr)
+                    wetReference.makeCopyOf (audio, true);
                 engine->process (audio);
                 mixZero->process (zeroAudio);
+                if (healthyWet != nullptr)
+                    healthyWet->process (wetReference);
             };
             const auto finiteAudio = [&] {
                 for (int ch = 0; ch < 2; ++ch)
@@ -1118,7 +1294,32 @@ static void consecutiveMatchFaults()
                            && bits ((engine.get()->*member (Mix {})).getCurrentValue(), .5f)
                            && bits ((mixZero.get()->*member (Mix {})).getCurrentValue(), 0.f)
                            && finiteAudio() && difference > .001f,
-                       "N2-05: settled x4 Mix re-entry contributes Wet against the event-matched Dry control");
+                       "N2-05: x4 partial Mix re-entry differs from the event-matched Dry control");
+            }
+            // Render from the same recovered engine at the exact Wet endpoint.
+            // Nonzero Drive distinguishes it from a selector stuck on Dry.
+            p.autoGainMatch = false;
+            p.driveDb = 6.f;
+            p.mix = 1.f;
+            engine->setParameters (p);
+            healthyWet = std::make_unique<Engine>();
+            healthyWet->primeParameters (p);
+            healthyWet->prepare (48000., block);
+            p.mix = 0.f;
+            mixZero->setParameters (p);
+            for (int b = 0; b < 96; ++b) render();
+            for (int ch : { 0, 1 })
+            {
+                float fromDry = 0.f, fromWet = 0.f;
+                for (int i = 0; i < block; ++i)
+                {
+                    fromDry = std::max (fromDry, std::abs (audio.getSample (ch, i) - zeroAudio.getSample (ch, i)));
+                    fromWet = std::max (fromWet, std::abs (audio.getSample (ch, i) - wetReference.getSample (ch, i)));
+                }
+                check (bits ((engine.get()->*member (Mix {})).getCurrentValue(), 1.f)
+                           && ! engine->getAdoptedParameters().autoGainMatch && finiteAudio()
+                           && audio.getMagnitude (ch, 0, block) > .01f && fromDry > .001f && fromWet < .0001f,
+                       "N2-05: recovered fully Wet output matches a healthy control on each lane");
             }
             std::printf ("  lane=%d factor=%u pre-fault target=%.9g held gain=%.9g final target=%.9g\n", lane,
                          factor == Factor::Off ? 1u : 4u, double (obsoleteTarget), double (heldGain),
@@ -1227,6 +1428,40 @@ static void measureResumesGainWithoutLanding()
                                  double (reading), double (gain.getCurrentValue()), double (target));
                 }
                 check (observed, "N2-05: test audio actually reaches the Measure gate");
+                if (! quietDry)
+                    continue;
+
+                // The next audible edge occurs after the presentation hold has
+                // already ended. Compare to the same smoother one sample at a time.
+                for (int edge = 0; edge < 2; ++edge)
+                {
+                    if (edge != 0)
+                        for (int b = 0; b < 4; ++b) render (0.f);
+                    const auto before = matcher.getEvidence();
+                    const bool wasSilent = subject.get()->*member (InputSilent {});
+                    auto expected = gain;
+                    render (.075f);
+                    const auto publication = matcher.getPublication();
+                    const auto target = juce::Decibels::decibelsToGain (publication.gainDb);
+                    expected.setTargetValue (target);
+                    bool exact = true;
+                    for (int i = 0; i < block; ++i)
+                    {
+                        const auto perSample = expected.getNextValue();
+                        for (int ch : { 0, 1 })
+                            exact &= bits (audio.getSample (ch, i), reference.getSample (ch, i) * perSample);
+                    }
+                    check (wasSilent && ! (subject.get()->*member (InputSilent {}))
+                               && ! (subject.get()->*member (MatchHold {})) && ! matcher.isResultMeasured()
+                               && publication.recoveryConfirmationPending && matcher.getEvidence().share > before.share,
+                           "N2-05: a later audible edge still has only provisional recovery evidence");
+                    check (gain.isSmoothing() && bits (gain.getTargetValue(), target)
+                               && bits (gain.getCurrentValue(), expected.getCurrentValue()) && exact,
+                           "N2-05: later provisional edges preserve the independent per-sample smoother");
+                }
+                for (int b = 0; b < 2400 && ! matcher.isResultMeasured(); ++b) render (.075f);
+                check (matcher.isResultMeasured() && ! matcher.getPublication().recoveryConfirmationPending,
+                       "N2-05: fresh confirmed Measure restores landing authority");
             }
 }
 
@@ -1361,6 +1596,43 @@ static void recoverDirectEngineCutoff()
         check (finite && heard && std::isfinite (matcher.getMatchGainDb())
                    && (matcher.*member (WetEnergy {})) > 1.e-6,
                "N2-05: finite target restores Wet and Measure without a reset or lost block");
+
+        p.mix = 1.f;
+        p.autoGainMatch = false;
+        subject->setParameters (p);
+        auto healthy = std::make_unique<Engine>();
+        healthy->primeParameters (p);
+        healthy->prepare (48000., block);
+        juce::AudioBuffer<float> reference (2, block), input (2, block);
+        for (int b = 0; b < 96; ++b)
+        {
+            for (int i = 0; i < block; ++i)
+            {
+                const auto x = static_cast<float> (b * block + i);
+                audio.setSample (0, i, .13f * std::sin (.095f * x));
+                audio.setSample (1, i, -.22f * std::cos (.073f * x));
+            }
+            input.makeCopyOf (audio, true);
+            reference.makeCopyOf (audio, true);
+            subject->process (audio);
+            healthy->process (reference);
+        }
+        for (int ch : { 0, 1 })
+        {
+            bool valid = true;
+            float fromDry = 0.f, fromWet = 0.f;
+            for (int i = 0; i < block; ++i)
+            {
+                const float output = audio.getSample (ch, i);
+                valid &= std::isfinite (output);
+                fromDry = std::max (fromDry, std::abs (output - input.getSample (ch, i)));
+                fromWet = std::max (fromWet, std::abs (output - reference.getSample (ch, i)));
+            }
+            check (bits ((subject.get()->*member (Mix {})).getCurrentValue(), 1.f)
+                       && ! subject->getAdoptedParameters().autoGainMatch && valid
+                       && audio.getMagnitude (ch, 0, block) > .01f && fromDry > .001f && fromWet < .0001f,
+                   "N2-05: restored cutoff yields independent non-silent fully Wet output on each lane");
+        }
     }
 }
 

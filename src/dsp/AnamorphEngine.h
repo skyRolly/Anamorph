@@ -205,6 +205,7 @@ public:
     CorrelationMeter& getCorrelation() noexcept   { return correlation; }
     LevelMeters&      getLevels() noexcept         { return levels; }
     float getMatchGainDb() const noexcept         { return loudness.getMatchGainDb(); }
+    LoudnessMatch::Publication getMatchPublication() const noexcept { return loudness.getPublication(); }
 
     // A/B SWITCH (feedback #1 and #23; ADR-0007, Amendment of 2026-09-25, A/B provenance). Call
     // BEFORE applying the destination slot's parameters, in place of requestDuck(): it requests

@@ -623,9 +623,9 @@ preset completion point; the A/B completion point after the Bypass / view write-
 
 ## Related code
 
-- `src/PluginProcessor.cpp:2256-2279` (`abSwitchToAdopted`: the guard, the request, the capture, the apply, the
-  completion); `src/PluginProcessor.cpp:2131-2172`, `src/PluginProcessor.cpp:2174-2199` (undo, redo);
-  `src/PluginProcessor.cpp:2117-2129` (`beginBulkApply`, `endBulkApply`); `src/PluginProcessor.cpp:86-87` (the
+- `src/PluginProcessor.cpp:2262-2285` (`abSwitchToAdopted`: the guard, the request, the capture, the apply, the
+  completion); `src/PluginProcessor.cpp:2137-2178`, `src/PluginProcessor.cpp:2180-2205` (undo, redo);
+  `src/PluginProcessor.cpp:2123-2135` (`beginBulkApply`, `endBulkApply`); `src/PluginProcessor.cpp:86-87` (the
   preset hooks); `src/PluginProcessor.cpp:240` (`prepareFrom`); `src/PluginProcessor.cpp:496-502` (`setParametersFrom`).
 - `src/PluginProcessor.h:185` (`readEngineSnapshot`); `src/PluginProcessor.h:972-1003` (the handshake block and
   `BulkApply`).
@@ -633,7 +633,7 @@ preset completion point; the A/B completion point after the Bypass / view write-
   `src/PresetManager.cpp:867`, `src/PresetManager.cpp:895`, `src/PresetManager.cpp:912`, `src/PresetManager.cpp:1035-1037` (each loader's guard and its explicit completion points: `loadAdopted`'s factory and user-file branches, `applyParsedFile`'s one);
   `src/PresetManager.h:326-331` (`onSoundApplied`).
 - `src/dsp/AnamorphEngine.h:131-173` (the prime, `setParameters`, `setParametersFrom`, `prepareFrom`),
-  `src/dsp/AnamorphEngine.h:229-247` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:483-530` (the word
+  `src/dsp/AnamorphEngine.h:230-248` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:484-531` (the word
   and the handshake state).
 - `src/dsp/AnamorphEngine.cpp:613-633` (`requestAbSwitch`), `src/dsp/AnamorphEngine.cpp:635-660` (`requestDuck`,
   `completeBulkApply`), `src/dsp/AnamorphEngine.cpp:674-729` (`takeRequestWord`), `src/dsp/AnamorphEngine.cpp:731-792`

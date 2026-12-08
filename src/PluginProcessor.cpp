@@ -506,6 +506,9 @@ void AnamorphAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
 // ----------------------------------------------------------------------------
 void AnamorphAudioProcessor::applyAutoGain()
 {
+    // A refused recovery publication must never become a deferred user command.
+    if (engine.getMatchPublication().recoveryConfirmationPending) return;
+
     // ROUND 28 (R802-807). Apply is a pumped-click door like Undo, and its drain was BLOCKING --
     // `adoptPendingHostState()`'s own acquisition of `soundReplacement`, reachable from inside a
     // parameter dispatch this plug-in cannot see. It passes the same admission every state
@@ -514,9 +517,12 @@ void AnamorphAudioProcessor::applyAutoGain()
     const auto admit = admitStateCommand ([this] { applyAutoGain(); });
     if (! admit.admitted()) return;
 
+    const auto publication = engine.getMatchPublication();
+    if (publication.recoveryConfirmationPending) return;
+
     // "Apply": OVERRIDE (not add -- repeated presses would keep dropping it) Output Gain with the measured,
     // pre-output-gain loudness compensation, so the output sits at the dry loudness (feedback #18). NaN is
-    float matchDb = engine.getMatchGainDb();   // no measurement, and the one value `jlimit` below cannot bound
+    float matchDb = publication.gainDb;        // no measurement, and the one value `jlimit` below cannot bound
     if (seams.atApplyMeasurement) seams.atApplyMeasurement (matchDb);   // test seam: State test 129
     if (std::isnan (matchDb)) return;
 

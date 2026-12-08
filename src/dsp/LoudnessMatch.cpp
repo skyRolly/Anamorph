@@ -68,7 +68,6 @@ void LoudnessMatch::reset()
     meanSqDry = meanSqWet = 1.0e-9;
     displayedGainDb = 0.0;
     prevPredictedGainDb = 0.0; // default state = no boost
-    matchGainDb.store (0.0f, std::memory_order_relaxed);
     // A flush is no measurement of a previous state -- the measure restarts on the current one --
     // and no measurement of this one either, until the measure confirms it (isResultMeasured).
     resultStale = false;
@@ -77,6 +76,18 @@ void LoudnessMatch::reset()
     stalePreWeight = 1.0;
     postShare = postSum = 0.0;
     evidence = {};
+    publish (0.0f);
+}
+
+void LoudnessMatch::publish (float gainDb) noexcept
+{
+    // Ordinary predictor and measurement publications keep their existing authority.
+    // After an invalidation, only a confirmed finite result lifts the refusal.
+    if (recoveryConfirmationPending && resultMeasured && std::isfinite (gainDb))
+        recoveryConfirmationPending = false;
+
+    const std::uint64_t bits = std::bit_cast<std::uint32_t> (gainDb);
+    publishedMatch.store (bits | (recoveryConfirmationPending ? recoveryBit : 0), std::memory_order_relaxed);
 }
 
 void LoudnessMatch::restoreUnmeasured (float db, Evidence e) noexcept
@@ -84,10 +95,10 @@ void LoudnessMatch::restoreUnmeasured (float db, Evidence e) noexcept
     if (e.share >= kMeasuredShare && std::isfinite (e.share) && std::isfinite (e.sum / e.share))
     {
         displayedGainDb = e.sum / e.share;
-        matchGainDb.store ((float) displayedGainDb, std::memory_order_relaxed);
         resultStale    = false;
         resultMeasured = true;
         evidence = e;   // frozen with the rest of the bookkeeping while measured
+        publish ((float) displayedGainDb);
         return;
     }
     setDisplayedGainDb (db, false);
@@ -285,7 +296,7 @@ bool LoudnessMatch::process (const float* dryL, const float* dryR,
         }
     }
 
-    matchGainDb.store ((float) displayedGainDb, std::memory_order_relaxed);
+    publish ((float) displayedGainDb);
     return ! silent;
 }
 

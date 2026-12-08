@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <bit>
 #include <cstdint>
 
 namespace anamorph
@@ -48,6 +49,11 @@ class LoudnessMatch
 public:
     void prepare (double sampleRate);
     void reset();
+    void resetAfterInvalidObservation()
+    {
+        recoveryConfirmationPending = true;
+        reset();
+    }
 
     // Re-arm the measurement (clear filter state + integrators) WITHOUT zeroing
     // the published gain, so a re-arm (a swap that changes the signal path, an A/B injection
@@ -61,7 +67,22 @@ public:
     bool process (const float* dryL, const float* dryR,
                   const float* wetL, const float* wetR, int numSamples) noexcept;
 
-    float getMatchGainDb() const noexcept { return matchGainDb.load (std::memory_order_relaxed); }
+    struct Publication
+    {
+        float gainDb;
+        bool recoveryConfirmationPending;
+    };
+
+    Publication getPublication() const noexcept
+    {
+        const auto snapshot = publishedMatch.load (std::memory_order_relaxed);
+        return { std::bit_cast<float> (static_cast<std::uint32_t> (snapshot)), (snapshot & recoveryBit) != 0 };
+    }
+
+    float getMatchGainDb() const noexcept { return getPublication().gainDb; }
+
+    // Audio owner only. Other threads use the single-word publication.
+    bool isRecoveryConfirmationPending() const noexcept { return recoveryConfirmationPending; }
 
     // Restore a remembered match value (per A/B slot) so a switch doesn't have to
     // re-converge from scratch and lurch in level (feedback #23). Restoring the value and
@@ -74,9 +95,9 @@ public:
     void setDisplayedGainDb (float db, bool measured) noexcept
     {
         displayedGainDb = (double) db;
-        matchGainDb.store (db, std::memory_order_relaxed);
         if (measured) { resultStale = false; resultMeasured = true; }
         else          inputsChanged();
+        publish (db);
     }
 
     // IS THE PUBLISHED RESULT A MEASUREMENT OF THE CURRENT INPUTS? (ADR-0007, Amendment of
@@ -208,7 +229,11 @@ private:
     int    decayForN = -1;
     double decayPerBlock = 1.0;
 
-    std::atomic<float> matchGainDb { 0.0f };
+    void publish (float gainDb) noexcept;
+    bool recoveryConfirmationPending = false;
+    static constexpr std::uint64_t recoveryBit = std::uint64_t { 1 } << 32;
+    static_assert (std::atomic<std::uint64_t>::is_always_lock_free);
+    std::atomic<std::uint64_t> publishedMatch { 0 };
 };
 
 } // namespace anamorph

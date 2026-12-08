@@ -86,7 +86,7 @@ value-box text).
   guard never saw it, and it does not reset `matchGainSmooth`. A burst (a NaN in every 97th sample
   for 1 s) therefore ramped the applied gain to silence with Level Match on — 164–165 of 187 blocks
   exact zeros against 0–2 with it off. A NaN reading now keeps the current target
-  (`src/dsp/AnamorphEngine.cpp:2229-2243`); every finite reading is unchanged. Test 65. The gain the
+  (`src/dsp/AnamorphEngine.cpp:2230-2246`); every finite reading is unchanged. Test 65. The gain the
   full `loudness.reset()` discards after the burst is the owner question below, not changed.
 
 **Recorded, not changed:**
@@ -112,8 +112,9 @@ its result evidence. That reset publication has no authority over the
 applied gain. The engine holds the current finite gain through rejected
 and silent intervals. A valid non-silent Measure update with a finite
 result releases the hold through the existing smoother. Confirmed Dry
-evidence can arrive later. The release carries no new gain landing
-authority. A downstream output fault with a valid Measure observation
+evidence can arrive later. Until confirmation, subsequent silence-to-audio
+edges continue smoothing and Apply refuses the recovery publication.
+A downstream output fault with a valid Measure observation
 preserves the matcher's analysis and publication.
 See [ADR-0075](ADR-0075-mix-zero-recovery-ownership.md).
 
@@ -125,8 +126,8 @@ API witness does not establish reachability through the registered
 parameter reader.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:115-134` (clamp and ordering), `src/dsp/SoloMonitor.cpp:65-83`, `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
-- `src/dsp/AnamorphEngine.cpp:2390-2462` (NaN/Inf self-heal)
+- `src/dsp/MultibandWidth.cpp:122-141` (clamp and ordering), `src/dsp/SoloMonitor.cpp:65-83`, `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
+- `src/dsp/AnamorphEngine.cpp:2393-2465` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
 The direct Multiband Width and Solo Monitor `prepare` calls clamp an
@@ -138,7 +139,7 @@ check covers both direct calls and the engine route for 96 to 32 kHz.
 The retained 17 kHz split becomes 14.4 kHz and an in-range split stays exact.
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:115-134, src/dsp/AnamorphEngine.cpp:2390-2462, src/dsp/LevelMeters.h
+- Source: src/dsp/MultibandWidth.cpp:122-141, src/dsp/AnamorphEngine.cpp:2393-2465, src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),
