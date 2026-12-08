@@ -41,7 +41,7 @@ Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1211-1273, src/dsp/AnamorphEngin
 | `dimMode` (Dimensional Style) | Dimensional voicing: Subtle/Classic/Wide/Lush → engine modes 1..4. Read only by the Dimensional algorithm, so a move made under any other algorithm is adopted without a transition duck (ADR-0004, Correction of 2026-09-21). |
 | `width` | Global MS width: 0 = mono, 1.0 = identity, 2 = wide. |
 
-Evidence [Verified]: src/dsp/AnamorphEngine.cpp:955-1063, :445-472, :651-656; src/PluginParameters.cpp:309.
+Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1147-1195 (widening and Width targets); src/PluginParameters.cpp:309.
 
 ## Multiband (Advanced)
 
@@ -55,7 +55,7 @@ Driven primarily by the drag-to-split `SpectrumImager` display.
 | `mbFreqLow/Mid/High` | The three crossover splits (band 1\|2, 2\|3, 3\|4). Log range 20..20 kHz; DSP re-orders + Nyquist-clamps. |
 | `mbWidthLow/Mid/HiMid/High` | Per-band MS width 0..2 (bands 1..4). |
 
-Evidence [Verified]: src/dsp/EngineParameters.h:67-81; src/dsp/AnamorphEngine.cpp:994-1003.
+Evidence [Verified]: src/dsp/EngineParameters.h:67-81; src/dsp/AnamorphEngine.cpp:1183-1185 (Multiband targets).
 
 Multiband split text entry (inline and host converters): positive bare values below
 20 mean kHz; `20` and larger values mean Hz. Explicit `Hz`, `k` or `kHz` units take

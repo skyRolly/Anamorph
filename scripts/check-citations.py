@@ -323,8 +323,18 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
+    # Semantic audit targets for the transition predicate and parameter stages.
+    ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:991-1000", "src/dsp/AnamorphEngine.cpp:1183-1185"): "multiband.setBandCount",
+    ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/AnamorphEngine.cpp:393-420", "src/dsp/AnamorphEngine.cpp:449-512"): "discreteDiffers",
+    ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/AnamorphEngine.cpp:394-421", "src/dsp/AnamorphEngine.cpp:449-512"): "discreteDiffers",
+    ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/AnamorphEngine.cpp:396-423, 1691-1917", "src/dsp/AnamorphEngine.cpp:449-512, 1472-1650"): "discreteDiffers",
+    ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/AnamorphEngine.cpp:393-420, 1684-1910", "src/dsp/AnamorphEngine.cpp:449-512, 1472-1650"): "discreteDiffers",
+    ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:955-1063", "src/dsp/AnamorphEngine.cpp:1147-1195"): "widthSmooth",
+    ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:994-1003", "src/dsp/AnamorphEngine.cpp:1183-1185"): "multiband.setBandCount",
+    ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/AnamorphEngine.cpp:396-423", "src/dsp/AnamorphEngine.cpp:449-512"): "discreteDiffers",
+    ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/AnamorphEngine.cpp:396-423, 1694-1920", "src/dsp/AnamorphEngine.cpp:449-512, 1472-1650"): "discreteDiffers",
     # A/B recovery update and reviewed Mix/Mono Maker/output stage correction.
-    ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:952-1060", "src/dsp/AnamorphEngine.cpp:955-1063"): "updateDerived",
+    ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:952-1060", "src/dsp/AnamorphEngine.cpp:1147-1195"): "widthSmooth",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:449-512", "src/dsp/AnamorphEngine.cpp:449-511"): "discreteDiffers",
     ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:1629-1707", "src/dsp/AnamorphEngine.cpp:2096-2376"): "mixSample",
     ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:1622-1700", "src/dsp/AnamorphEngine.cpp:2096-2376"): "mixSample",
@@ -377,7 +387,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.cpp:2228-2234", "src/dsp/AnamorphEngine.cpp:2233-2249"): "matchTarget",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.cpp:2225-2231", "src/dsp/AnamorphEngine.cpp:2233-2249"): "matchTarget",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:446-509", "src/dsp/AnamorphEngine.cpp:449-511"): "discreteDiffers",
-    ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:948-1056", "src/dsp/AnamorphEngine.cpp:955-1063"): "updateDerived",
+    ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:948-1056", "src/dsp/AnamorphEngine.cpp:1147-1195"): "widthSmooth",
     ("docs/DOCUMENTATION_COVERAGE.md", "src/dsp/AnamorphEngine.cpp:2379-2443", "src/dsp/AnamorphEngine.cpp:2396-2468"): "nonFinite",
     ("docs/architecture/DSP_GRAPH_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:1421-2503", "src/dsp/AnamorphEngine.cpp:1431-2527"): "AnamorphEngine::process",
     ("docs/architecture/PERFORMANCE_BUDGET.md", "src/dsp/AnamorphEngine.cpp:41-165", "src/dsp/AnamorphEngine.cpp:43-166"): "AnamorphEngine::prepare",
@@ -445,7 +455,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/AnamorphEngine.cpp:2070-2133", "src/dsp/AnamorphEngine.cpp:2136-2203"): "kAlignMix",
 
     ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:948-1045",
-     "src/dsp/AnamorphEngine.cpp:955-1063"): "measurementChangeFrom",
+     "src/dsp/AnamorphEngine.cpp:1147-1195"): "widthSmooth",
 
     # Wet history observation and the invalid-measurement landing changed
     # these spans since the previous pushed recovery candidate.
@@ -456,10 +466,10 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2207-2352", "src/dsp/AnamorphEngine.cpp:2213-2376"): "loudness.process",
     ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md",
      "src/dsp/AnamorphEngine.cpp:393-420, 1683-1913",
-     "src/dsp/AnamorphEngine.cpp:396-423, 1694-1920"): "processNonlinearRegion",
+     "src/dsp/AnamorphEngine.cpp:449-512, 1472-1650"): "discreteDiffers",
     ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1718-2368", "src/dsp/AnamorphEngine.cpp:1730-2376"): "applyInputConditioning",
     ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:950-1047",
-     "src/dsp/AnamorphEngine.cpp:955-1063"): "measurementChangeFrom",
+     "src/dsp/AnamorphEngine.cpp:1147-1195"): "widthSmooth",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:447-510",
      "src/dsp/AnamorphEngine.cpp:449-511"): "discreteDiffers",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:55-71", "src/dsp/MultibandWidth.cpp:122-141"): "0.45f",
@@ -493,7 +503,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0003-oversampling-strategy.md", "src/dsp/AnamorphEngine.cpp:29-40, 79-93, 905-948",
      "src/dsp/AnamorphEngine.cpp:29-40, 80-93, 911-954"): "getLatencyInSamples",
     ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/AnamorphEngine.cpp:394-421, 1660-1877",
-     "src/dsp/AnamorphEngine.cpp:396-423, 1694-1920"): "processNonlinearRegion",
+     "src/dsp/AnamorphEngine.cpp:449-512, 1472-1650"): "discreteDiffers",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.cpp:2161", "src/dsp/AnamorphEngine.cpp:2233-2249"): "landMatchAfterMeasure",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/AnamorphEngine.cpp:2158-2159", "src/dsp/AnamorphEngine.cpp:2233-2249"): "matchTarget",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/AnamorphEngine.cpp:2294-2356", "src/dsp/AnamorphEngine.cpp:2396-2468"): "nonFinite",

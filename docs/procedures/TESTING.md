@@ -8283,10 +8283,12 @@ with its existing less-than-3-dB threshold. Native host checks are separate.
 admission during reset, predictor-only and provisional publication.
 It checks parameter and gesture counts, Undo and Redo availability,
 saved sound, metadata, deferred-command admission, an intervening fault
-and a successful explicit Apply after fresh measurement. It compares the
-actual raw parameter bits before and after each attempt, with a separate
-check of the requested 3 dB setup. The trace records the gain and recovery
-bits, notifications, gestures, commands, Undo and Redo, and saved bytes.
+and a successful explicit Apply after fresh measurement. Refusal checks
+compare the raw parameter bits before and after exactly. A separate check
+validates the requested 3 dB setup. The successful Apply check compares
+Output Gain to the clamped result within 0.02 dB. The refusal trace records
+gain and recovery bits, notifications, gestures, commands, Undo and Redo,
+and whether the saved bytes match.
 The A/B cases exercise both slot roles, confirmed and unconfirmed destinations,
 silence, post-predictor eligibility, evidence and rate validity, Copy,
 superseded switches, host reset and project recall. The protected Wet state
