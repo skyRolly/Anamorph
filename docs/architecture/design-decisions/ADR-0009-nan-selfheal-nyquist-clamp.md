@@ -86,7 +86,7 @@ value-box text).
   guard never saw it, and it does not reset `matchGainSmooth`. A burst (a NaN in every 97th sample
   for 1 s) therefore ramped the applied gain to silence with Level Match on — 164–165 of 187 blocks
   exact zeros against 0–2 with it off. A NaN reading now keeps the current target
-  (`src/dsp/AnamorphEngine.cpp:2233-2243`); every finite reading is unchanged. Test 65. The gain the
+  (`src/dsp/AnamorphEngine.cpp:2229-2243`); every finite reading is unchanged. Test 65. The gain the
   full `loudness.reset()` discards after the burst is the owner question below, not changed.
 
 **Recorded, not changed:**
@@ -102,6 +102,28 @@ value-box text).
   stateless guard in `ParamPointers::toEngine`, non-finite → the parameter default, covering all
   three callers — removes every mute, but chooses a meaning (an Output Gain NaN would play at
   0 dB), so it is not applied here. The worklog states the options.
+
+## Structural Level Match recovery (HD-44 refinement)
+
+The 2026-09-22 finite-reading comparison above describes the original
+NaN-target guard. On the Mix-zero candidate, a structural output fault
+with invalid Measure input or publication resets the matcher and clears
+its result evidence. That reset publication has no authority over the
+applied gain. The engine holds the current finite gain through rejected
+and silent intervals. A valid non-silent Measure update with a finite
+result releases the hold through the existing smoother. Confirmed Dry
+evidence can arrive later. The release carries no new gain landing
+authority. A downstream output fault with a valid Measure observation
+preserves the matcher's analysis and publication.
+See [ADR-0075](ADR-0075-mix-zero-recovery-ownership.md).
+
+The Mix-zero candidate also repairs an invalid live Multiband split
+left by a malformed direct engine request. Its next finite, clamped
+target must fit the bank's live order. The affected split and its Dry
+and Wet companions then share the repaired coefficients. This direct
+API witness does not establish reachability through the registered
+parameter reader.
+
 ## Related code
 - `src/dsp/MultibandWidth.cpp:115-134` (clamp and ordering), `src/dsp/SoloMonitor.cpp:65-83`, `src/dsp/MonoMaker.h:41-44` (setFrequency clamp)
 - `src/dsp/AnamorphEngine.cpp:2390-2462` (NaN/Inf self-heal)

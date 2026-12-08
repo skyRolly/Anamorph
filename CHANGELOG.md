@@ -59,7 +59,9 @@ including in entries written before 0.9.9 gave it that name.
   Wet processing and recovery continue. Selective recovery preserves the
   healthy oversampler lane in a Wet-only fault. If a structural fault
   invalidates Level Match, the audible gain holds until measurement can
-  guide it again. Evidence in PR #265, ADR-0075 and the N2-05 DSP regression.
+  guide it again. Fresh measurement can resume smoothing before
+  the reading is confirmed. Evidence in PR #265, ADR-0075 and the N2-05
+  DSP regression.
   [Verified]
 
 - **The Level Meter RMS readout recovers after extreme input.** A finite

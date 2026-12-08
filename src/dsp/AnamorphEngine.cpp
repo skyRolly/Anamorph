@@ -2225,15 +2225,15 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     const bool invalidMeasureInput = invalidDryReference
         || hasNonFiniteWet (L, n) || hasNonFiniteWet (R, n);
     const bool measureValid = ! invalidWetInterval && ! invalidMeasureInput;
-    if (measureValid)
-        loudness.process (measureDryL, measureDryR, L, R, n);
+    const bool measureUpdated = measureValid && loudness.process (measureDryL, measureDryR, L, R, n);
     const float publishedMatch = loudness.getMatchGainDb();
     // A gain-only engage can land on its retained result when a Wet fault
     // rejects this measurement. No measurement value is published here.
     const bool landMatch = landMatchAfterMeasure && ! invalidDryReference && std::isfinite (publishedMatch);
-    // A valid but silent block can still leave the reset publication unmeasured.
-    if (matchPresentationHeld && (landMatch || (measureValid && std::isfinite (publishedMatch)
-            && (loudness.isResultMeasured() || loudness.getEvidence().share > 0.0))))
+    // Fresh Measure can resume smoothing before enough Dry evidence has been
+    // collected to confirm the result. Preserve the prior hold for the edge check.
+    const bool wasHoldingMatch = matchPresentationHeld;
+    if (wasHoldingMatch && (landMatch || (measureUpdated && std::isfinite (publishedMatch))))
         matchPresentationHeld = false;
     const float matchTarget = ! p.autoGainMatch ? 1.0f
         : matchPresentationHeld || (! measureValid && ! landMatch) || std::isnan (publishedMatch) ? matchGainSmooth.getTargetValue()
@@ -2277,9 +2277,9 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             const bool inSilentNow = inSq < 1.0e-6 * (double) juce::jmax (1, n); // ~ -60 dBFS mean-square
             if (prevInputSilent && ! inSilentNow && p.autoGainMatch)
             {
-                if (measureValid && ! matchPresentationHeld)
+                if (measureValid && ! wasHoldingMatch)
                     matchGainSmooth.setCurrentAndTargetValue (matchTarget);
-                else if (! invalidDryReference && loudness.isResultMeasured() && std::isfinite (publishedMatch)
+                else if (! measureValid && ! invalidDryReference && loudness.isResultMeasured() && std::isfinite (publishedMatch)
                          && ! hasNonFiniteWet (L, n) && ! hasNonFiniteWet (R, n))
                 {
                     const float retainedGain = juce::Decibels::decibelsToGain (publishedMatch);

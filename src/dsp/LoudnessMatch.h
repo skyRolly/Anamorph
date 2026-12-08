@@ -56,8 +56,9 @@ public:
     // snapping (feedback #16).
     void softReset() noexcept;
 
-    // Feeds both signals; updates the published match gain. Audio-thread safe.
-    void process (const float* dryL, const float* dryR,
+    // Feeds both signals and reports whether the non-silent Measure step ran.
+    // Prediction and confirmation of measured evidence remain independent.
+    bool process (const float* dryL, const float* dryR,
                   const float* wetL, const float* wetR, int numSamples) noexcept;
 
     float getMatchGainDb() const noexcept { return matchGainDb.load (std::memory_order_relaxed); }

@@ -300,3 +300,18 @@ is held during that interval. A confirmed retained result can complete
 the genuine audible-edge landing, and normal smoothing resumes when a
 valid interval arrives. The source observation has no demonstrated
 audible defect. See the [prediction review](https://github.com/skyRolly/Anamorph/pull/265#pullrequestreview-6212973205).
+
+## Measure progress and applied gain recovery (HD-44 refinement)
+
+The Match recovery closure assignment authorizes the existing
+recovery-only hold to resume smoothing on fresh Measure progress.
+A rejected observation never calls Measure. An accepted silent interval
+can update the coupled predictor while the hold stays active. The matcher
+reports when its non-silent measurement step ran. A finite publication from
+that step can release the hold before the result gains confirmed Dry
+evidence. Measure retains its existing silence and evidence thresholds.
+A/B restores, gain-only engagement and trustworthy retained-result
+landing keep their existing authority. The engine checks the hold as it
+stood before Measure release at the silence-to-audio edge.
+See the [recovery review](https://github.com/skyRolly/Anamorph/pull/265#pullrequestreview-6231280598)
+and [ADR-0009](ADR-0009-nan-selfheal-nyquist-clamp.md).

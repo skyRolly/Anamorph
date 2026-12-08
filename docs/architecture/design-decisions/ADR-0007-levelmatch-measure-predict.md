@@ -277,7 +277,7 @@ ordinary (the toggle itself) — the applied gain `matchGainSmooth` takes one of
   starts from the value it publishes, converged or still converging on an earlier edit (*Note of
   2026-09-25, stale engage*, below): right after
   that block's `loudness.process` the smoother is landed, current and target, on the target the
-  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2233-2243`). This is an **alignment
+  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2229-2243`). This is an **alignment
   of an existing result, not a new measurement**: nothing in `LoudnessMatch` is reset, re-armed,
   written or read differently. Case A holds only when all of these do:
   1. nothing the measurement reads differs between the state heard before the switch and the state
@@ -303,7 +303,11 @@ valid selected audio and a valid Dry reference. In that case a trustworthy
 retained Match result may complete the landing without publishing a new
 measurement. An invalid Dry reference disallows the retained-result path.
 If neither result is trustworthy, the next valid measurement resumes the
-normal smoothing. HD-42 retains HD-23 and HD-36.
+normal smoothing. HD-42 retains HD-23 and HD-36. Under the HD-44
+refinement, a block that releases a structural recovery hold through
+fresh Measure progress resumes ordinary smoothing even at this edge.
+Gain-only engagement and an explicit A/B restore keep their own landing
+authority.
 
 - **Case B — anything else.** Exactly the behaviour before this amendment: the smoother starts where
   it rests while Level Match is off (unity) and glides to the matcher's value — or, at an A/B switch
@@ -1661,13 +1665,13 @@ See also `src/dsp/AnamorphEngine.h:131-139` for the prime entry and
   amendments of 2026-09-25 and the revision of 2026-09-26), `:82-95` (`restoreUnmeasured`)
 - `src/dsp/AnamorphEngine.cpp:2088-2089` (Measure reference scratch)
 - `src/dsp/AnamorphEngine.cpp:2137-2151, 2171-2186` (aligned Dry reference)
-- `src/dsp/AnamorphEngine.cpp:2221-2229, 2275-2293` (measurement validity and silence-edge landing)
+- `src/dsp/AnamorphEngine.cpp:2222-2229, 2275-2292` (measurement validity and silence-edge landing)
 - `src/dsp/AnamorphEngine.cpp:781-791, 794-813, 827-831` (A/B capture, restore and gain adoption)
 - `src/dsp/AnamorphEngine.cpp:741-747, 753-762, 1592-1593, 1630-1631` (request and restore sites)
 - `src/PluginProcessor.cpp:507` (`applyAutoGain`)
 
 Evidence [Verified]:
-- Source: src/dsp/LoudnessMatch.cpp:16-289
+- Source: src/dsp/LoudnessMatch.cpp:16-290
 - Tests: testLevelMatchUnity, testLevelMatchNoRatchet, testLevelMatchMixCouplingNoSlam,
   testLevelMatchSilenceFreeze, testMultibandUnityMatch
 - History [Partially Verified]: CHANGELOG.md [0.8.1]

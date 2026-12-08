@@ -25,7 +25,7 @@ Evidence [Verified]: src/PluginParameters.cpp:388-475.
 | `msMode` | Treats the chain as M/S: Input is decoded Mid/Side→L/R; Balance/polarity act in the M/S domain. |
 | `solo` (M/S Solo) | Off / Mid / Side. Isolates Mid or Side **before** the widener (monitoring aid). |
 
-Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1053-1131, :614-617.
+Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1208-1270, src/dsp/AnamorphEngine.cpp:1726-1735.
 
 ## Effect / widening engine (always active)
 

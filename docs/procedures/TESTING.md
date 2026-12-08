@@ -8262,7 +8262,15 @@ checks that the guard clears the displayed Match result and its accumulated
 evidence. In both lanes at OS Off and 4x, the old target differs from the
 current gain. Subsequent consumed Chorus delay faults, a continuous
 parameter edit and a rejected silence-to-audio edge must preserve the
-held gain and exact selected audio. Valid Measure then resumes smoothing.
+held gain and exact selected audio. Separate controls observe quiet Dry
+below the Measure gate and boosted Wet above it, predictor-only updates
+during silence, and the first audible block with provisional evidence.
+Each checks the gain smoother and output against an independent ungained
+render. The crossover control restores a valid target after invalid direct
+engine preparation and during an incoming-bank fade. The fully Wet Chorus
+comparison distinguishes recovering modulation from a parked trajectory.
+The joined H4 test also compares the actual Measure reference against
+reconstructed Dry in both lanes.
 A downstream Output Balance fault with valid Measure inputs compares
 analysis, result, gain and following silence with the fault-free reference.
 `AnamorphTests --match-burst-test65` runs the original sustained-burst oracle

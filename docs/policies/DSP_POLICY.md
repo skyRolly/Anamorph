@@ -8,7 +8,7 @@ architecture docs, and the ADRs. These must hold across releases.
 1. **The signal chain is strictly serial, in this fixed order** (see `SIGNAL_FLOW.md`):
    Input conditioning → Effect engine (Drive → algorithm → global Width → Multiband) →
    Dry/Wet Mix → Mono Maker → Output stage → Band Solo monitor → metering.
-   Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1726-2370 (conditioning through output), src/dsp/AnamorphEngine.cpp:2388, 2512-2521 (Solo and metering).
+   Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1727-2370 (conditioning through output), src/dsp/AnamorphEngine.cpp:2388, 2512-2521 (Solo and metering).
 
 2. **Mono Maker runs post-Mix, in place.** It collapses the lows of the *mixed* signal so the
    low end is mono at any Mix amount. (ADR-0006) Evidence: AnamorphEngine.cpp:761-766; test

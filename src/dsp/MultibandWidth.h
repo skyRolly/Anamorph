@@ -190,6 +190,7 @@ private:
     static constexpr float kRateRefHz = 300.0f;
 
     void setBankCutoffs (XoverBank& b) noexcept;                       // -> targetF
+    static void setSplitCutoff (XoverBank& b, int split, float cutoff) noexcept;
     void copyBankState  (XoverBank& to, const XoverBank& from) noexcept;
     void recoverDryLane (int channel, const float* clean, float* aligned, int count) noexcept;
 

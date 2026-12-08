@@ -132,7 +132,7 @@ void LoudnessMatch::softReset() noexcept
     stalePreWeight = 1.0;
 }
 
-void LoudnessMatch::process (const float* dryL, const float* dryR,
+bool LoudnessMatch::process (const float* dryL, const float* dryR,
                              const float* wetL, const float* wetR, int numSamples) noexcept
 {
     for (int n = 0; n < numSamples; ++n)
@@ -286,6 +286,7 @@ void LoudnessMatch::process (const float* dryL, const float* dryR,
     }
 
     matchGainDb.store ((float) displayedGainDb, std::memory_order_relaxed);
+    return ! silent;
 }
 
 } // namespace anamorph
