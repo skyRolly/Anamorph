@@ -107,7 +107,7 @@ value-box text).
   documentation pass.
 
 ## Related code
-- `src/dsp/lr4_production/MultibandWidth.cpp:101-120` and `src/dsp/lr4_production/SoloMonitor.cpp:65-83` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:138-160`.
+- `src/dsp/lr4_production/MultibandWidth.cpp:101-120` and `src/dsp/lr4_production/SoloMonitor.cpp:65-83` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:139-161`.
 - `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
@@ -368,8 +368,22 @@ it with `ANAMORPH_LR4_DIAGNOSTIC_TOOLS=ON`. Every profile selects matching
 sources and headers at build time. Hosted sanitizer and fuzz matrices
 exercise both profiles. The H4 regression remains in production verification.
 
-The Dry handoff must identify the first lost sample before the aligned
-history write. A combined candidate must pass the repaired-block
-reference and history-preservation controls, and meet all three HD-15
-instruction ceilings. The last combined diagnostic exceeded all three
-ceilings and failed four H4 comparisons.
+### Diagnostic Dry correction
+
+The maintainer authorized ChatGPT's technical review of the test-only
+H4 reference binding (D268-REF) and the diagnostic Dry correction
+(D268-DRY). ADR-0074 continues to define affected-lane ownership, first
+loss, and the repaired-block return.
+
+The diagnostic LR4 leaf distinguishes a lost current reconstruction from
+loss of continuation after a valid finite output. MultibandWidth retains
+that finite sample and repairs the lost continuation before the next
+block reads it. Unusable reconstruction uses the same-index clean Dry
+before the aligned history write. The owner also checks an overflowing
+fade blend independently of leaf status because both banks can be healthy.
+A surviving bank keeps its history. The 12 ms Dry return and 20 ms Mix
+ramp retain their timing.
+
+D268-PRODUCTION retains the shipped source selection. HD-15 and HD-37
+still gate production activation. The historical combined experiment
+exceeded all three production ceilings and failed four H4 comparisons.

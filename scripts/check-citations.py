@@ -329,8 +329,9 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
-    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:159-173", "src/dsp/MultibandWidth.cpp:407-413"): "bk.dx[i].copyCoefficientsFrom",
-    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:159-173", "src/dsp/MultibandWidth.cpp:322-347"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:322-347", "src/dsp/MultibandWidth.cpp:333-381"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:159-173", "src/dsp/MultibandWidth.cpp:441-447"): "bk.dx[i].copyCoefficientsFrom",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:159-173", "src/dsp/MultibandWidth.cpp:333-381"): "auto runDry",
     ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/SoloMonitor.cpp:61-111", "src/dsp/SoloMonitor.cpp:99-151"): "passGain.setTargetValue",
     # ADR-0074: reviewed warm Dry, aligned ring and Mix consumers.
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md",
@@ -374,14 +375,14 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/ARCHITECTURE.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
     ("docs/architecture/design-decisions/ADR-0001-format-agnostic-dsp-core.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
     ("docs/procedures/TROUBLESHOOTING.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
-    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:154-168", "src/dsp/MultibandWidth.cpp:322-347"): "auto runDry",
-    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:188-202", "src/dsp/MultibandWidth.cpp:322-347"): "auto runDry",
-    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:157-171", "src/dsp/MultibandWidth.cpp:322-347"): "auto runDry",
-    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:157-171", "src/dsp/MultibandWidth.cpp:407-413"): "bk.dx[i].copyCoefficientsFrom",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:154-168", "src/dsp/MultibandWidth.cpp:333-381"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:188-202", "src/dsp/MultibandWidth.cpp:333-381"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:157-171", "src/dsp/MultibandWidth.cpp:333-381"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:157-171", "src/dsp/MultibandWidth.cpp:441-447"): "bk.dx[i].copyCoefficientsFrom",
     ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/SoloMonitor.cpp:59-109", "src/dsp/SoloMonitor.cpp:99-151"): "passGain.setTargetValue",
-    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:55-71", "src/dsp/MultibandWidth.cpp:138-160"): "0.45f",
-    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:121-153", "src/dsp/MultibandWidth.cpp:138-160"): "0.45f",
-    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:124-160", "src/dsp/MultibandWidth.cpp:138-160"): "0.45f",
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:55-71", "src/dsp/MultibandWidth.cpp:139-161"): "0.45f",
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:121-153", "src/dsp/MultibandWidth.cpp:139-161"): "0.45f",
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:124-160", "src/dsp/MultibandWidth.cpp:139-161"): "0.45f",
     # Follow the level meter's publication path after the RMS recovery edit.
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:150-241", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:157-270", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",

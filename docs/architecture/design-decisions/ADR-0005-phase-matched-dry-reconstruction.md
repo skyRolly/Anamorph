@@ -81,7 +81,7 @@ control; it fails against the pre-correction engine on 20 of its 22 checks.
 
 ## Related code
 - `src/dsp/lr4_production/MultibandWidth.cpp:252-277` (production Dry reconstruction) and `src/dsp/lr4_production/MultibandWidth.cpp:332-343` (lockstep glide).
-- `src/dsp/MultibandWidth.cpp:322-347` (diagnostic Dry reconstruction) and `src/dsp/MultibandWidth.cpp:407-413` (diagnostic lockstep updates). The diagnostic LR4 Dry handoff remains deferred under HD-37.
+- `src/dsp/MultibandWidth.cpp:333-381` (diagnostic Dry reconstruction) and `src/dsp/MultibandWidth.cpp:441-447` (diagnostic lockstep updates). Diagnostic Dry recovery follows ADR-0074. Production activation remains deferred under HD-37.
 - `src/dsp/AnamorphEngine.cpp:1894-1962` (production of A(dry)), `src/dsp/AnamorphEngine.cpp:2072-2133` (smoothstep Mix).
 
 Evidence [Verified]:

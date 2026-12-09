@@ -16,8 +16,11 @@ The deferred LR4 diagnostic executes the JUCE-equivalent float recurrence
 for split and dedicated allpass processing. If tentative results are
 non-finite despite finite input and prior state, a double retry checks the
 representability of the output and every consumed next-state value. An
-invalid or unrepresentable lane recovers locally. Production continues
-to use the approved float LR4 implementation. See ADR-0009 HD-07 and HD-37.
+invalid or unrepresentable lane recovers locally. The diagnostic Dry owner
+retains a finite current output if only its recursive continuation is lost.
+It replaces unusable reconstruction or an overflowing fade blend with
+same-index clean Dry before aligned history. Production continues to use
+the approved float LR4 implementation. See ADR-0009 HD-07 and HD-37.
 
 Mathematical/implementation reference for each DSP module. Interfaces are in
 `API_REFERENCE.md`; chain order in `SIGNAL_FLOW.md`; invariants enforced in

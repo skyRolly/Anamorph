@@ -14846,10 +14846,10 @@ static void testBypassExactEndpoints()
 #include "lrv2_g50_tests.h"
 #include "enable_interior_tests.h"
 #include "dimensional_clock_tests.h"
+#include "h4_warm_dry_tests.h"
 #if defined (ANAMORPH_LR4_DIAGNOSTIC)
 #include "lr4_exceptional_tests.h"
 #else
-#include "h4_warm_dry_tests.h"
 #include "crossover_reprepare_tests.h"
 #endif
 #include "meter_rms_clip_tests.h"
@@ -14872,14 +14872,9 @@ int main (int argc, char* argv[])
 
     if (argc > 1 && std::strcmp (argv[1], "--h4-warm-dry") == 0)
     {
-#if defined (ANAMORPH_LR4_DIAGNOSTIC)
-        std::fputs ("--h4-warm-dry requires the approved production crossover profile.\n", stderr);
-        return 2;
-#else
         h4_warm_dry_tests::test();
         std::printf ("%d checks, %d failures\n", checks, failures);
         return failures == 0 ? 0 : 1;
-#endif
     }
     if (argc > 1 && std::strcmp (argv[1], "--crossover-reprepare") == 0)
     {
@@ -14991,10 +14986,10 @@ int main (int argc, char* argv[])
     lrv2_g50_tests::test();
     enable_interior_tests::test();
     dimensional_clock_tests::test();
+    h4_warm_dry_tests::test();
 #if defined (ANAMORPH_LR4_DIAGNOSTIC)
     lr4_exceptional_tests::test();
 #else
-    h4_warm_dry_tests::test();
     crossover_reprepare_tests::run();
 #endif
     testRmsOverflowPreservesClip();

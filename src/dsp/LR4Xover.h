@@ -36,7 +36,7 @@ namespace anamorph
 class LR4Xover
 {
 public:
-    enum class Fault { valid, widerRecovered, invalidInput, invalidCoefficients, stateLost };
+    enum class Fault { valid, widerRecovered, invalidInput, invalidCoefficients, stateLostAfterOutput, stateLost };
 
     float getCutoffFrequency() const noexcept { return cutoffFrequency; }
 
@@ -121,6 +121,9 @@ public:
 
     // Low/high split, one channel (0 or 1). Identical arithmetic to
     // juce::dsp::LinkwitzRileyFilter<float>::processSample (in, low, high).
+    // The Dry owner opts into the last finite output and always consumes
+    // its fault status before allowing the repaired state to run again.
+    template<bool retainLastOutput = false>
     void processSample (int channel, float inputValue, float& outputLow, float& outputHigh, Fault* fault = nullptr) noexcept
     {
         auto yH = (inputValue - (R2 + g) * s1[channel] - s2[channel]) * h;
@@ -143,7 +146,7 @@ public:
         outputHigh = yL - R2 * yB + yH - yL2;
         if (! allFinite (next1, next2, next3, next4, outputLow, outputHigh)) [[unlikely]]
         {
-            recover<true> (channel, inputValue, outputLow, outputHigh, fault);
+            recover<true, retainLastOutput> (channel, inputValue, outputLow, outputHigh, fault);
             return;
         }
         s1[channel] = next1;
@@ -166,6 +169,7 @@ public:
     // and a bank that mixes processSample and processSampleAllpass on the SAME
     // instance would desync -- the Multiband uses dedicated ax/dax instances
     // that only ever call this.
+    template<bool retainLastOutput = false>
     float processSampleAllpass (int channel, float inputValue, Fault* fault = nullptr) noexcept
     {
         auto yH = (inputValue - (R2 + g) * s1[channel] - s2[channel]) * h;
@@ -180,7 +184,7 @@ public:
         if (! allFinite (next1, next2, output)) [[unlikely]]
         {
             float unused {};
-            recover<false> (channel, inputValue, unused, output, fault);
+            recover<false, retainLastOutput> (channel, inputValue, unused, output, fault);
             return output;
         }
         s1[channel] = next1;
@@ -188,7 +192,26 @@ public:
         return output;
     }
 
+    // At the dry-bank boundary only the consumed sections can invalidate a lane.
+    bool resetInvalidDryState (int channel, bool split) noexcept
+    {
+        if (std::isfinite (s1[channel]) && std::isfinite (s2[channel])
+            && (! split || (std::isfinite (s3[channel]) && std::isfinite (s4[channel]))))
+            return false;
+
+        clearDryLane (channel, split);
+        return true;
+    }
+
+    void clearDryLane (int channel, bool split) noexcept
+    {
+        s1[channel] = s2[channel] = 0.0f;
+        if (split)
+            s3[channel] = s4[channel] = 0.0f;
+    }
+
 private:
+    friend struct WarmDryTestAccess;
     friend struct LR4ExceptionalTestAccess;
     template<class... Values>
     static bool allFinite (Values... values) noexcept
@@ -201,7 +224,7 @@ private:
         return (combined & exponent) != exponent || (std::isfinite (values) && ...);
     }
 
-    template<bool split>
+    template<bool split, bool retainLastOutput>
     void recover (int channel, float input, float& low, float& high, Fault* fault) noexcept
     {
         const auto report = [fault] (Fault observed) {
@@ -224,8 +247,9 @@ private:
             low = high = 0.0f;
             return;
         }
-        if (std::isfinite (s1[channel]) && std::isfinite (s2[channel])
-            && (! split || (std::isfinite (s3[channel]) && std::isfinite (s4[channel]))))
+        const bool previousStateValid = std::isfinite (s1[channel]) && std::isfinite (s2[channel])
+            && (! split || (std::isfinite (s3[channel]) && std::isfinite (s4[channel])));
+        if (previousStateValid)
         {
             const double gWide = g, rWide = R2, hWide = h;
             const auto fits = [] (double value) { return std::abs (value) <= std::numeric_limits<float>::max(); };
@@ -262,11 +286,14 @@ private:
             }
         }
         // There is no representable continuation. The peer lane keeps its state.
-        report (Fault::stateLost);
+        const bool validLastOutput = retainLastOutput && previousStateValid
+            && std::isfinite (high) && (! split || std::isfinite (low));
+        report (validLastOutput ? Fault::stateLostAfterOutput : Fault::stateLost);
         s1[channel] = s2[channel] = 0.0f;
         if constexpr (split)
             s3[channel] = s4[channel] = 0.0f;
-        low = high = 0.0f;
+        if (! validLastOutput)
+            low = high = 0.0f;
     }
 
     std::array<std::uint32_t, 4> coefficientBits() const noexcept

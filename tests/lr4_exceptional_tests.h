@@ -225,6 +225,165 @@ static auto processBank (BankOwner& owner, int frames, int soloMask = 1)
     return std::array { left, right, dryLeft, dryRight };
 }
 
+static void checkDryFadeOverflow (int lane, float sign)
+{
+    using Owner = anamorph::MultibandWidth;
+    Owner subject;
+    subject.prepare (48000., 128);
+    subject.setBandCount (2);
+    subject.setCrossovers (1000.f, 5000.f, 9000.f);
+    subject.reset();
+    processBank (subject, 128);
+    subject.setCrossovers (4000.f, 6500.f, 10000.f);
+    processBank (subject, 32);
+    auto healthy = subject;
+
+    auto& outgoing = Access::selectedBank (subject, false).dx[0];
+    auto& incoming = Access::selectedBank (subject, true).dx[0];
+    Access::setState (outgoing, lane, { sign * .28f * limit, 0.f, 0.f, 0.f });
+    Access::setState (incoming, lane, { -sign * .44f * limit, 0.f, 0.f, 0.f });
+    auto expectedOutgoing = outgoing;
+    auto expectedIncoming = incoming;
+    const float clean = lane == 0 ? .125f : -.25f;
+    const auto advance = [lane, clean] (Filter& filter) {
+        auto fault = Filter::Fault::valid;
+        float low = 0.f, high = 0.f;
+        filter.processSample<true> (lane, clean, low, high, &fault);
+        check (fault == Filter::Fault::valid, "H4: the Dry fade endpoint leaf consumes the sample without a fault");
+        const auto integrators = state (filter, lane);
+        check (std::all_of (integrators.begin(), integrators.end(), [] (float f) { return std::isfinite (f); }),
+               "H4: the Dry fade endpoint leaf retains finite integrators");
+        return low + high;
+    };
+    const float from = advance (expectedOutgoing);
+    const float to = advance (expectedIncoming);
+    constexpr float weight = 33.f / 576.f;
+    const float difference = to - from;
+    const float wider = static_cast<float> (double (from) + double (weight) * (double (to) - double (from)));
+    check (Access::fading (subject) && std::isfinite (from) && std::isfinite (to)
+               && ! std::isfinite (difference) && std::isfinite (wider),
+           "H4 premise: healthy Dry fade endpoints overflow only the float difference");
+
+    const auto audio = processBank (subject, 1);
+    const auto reference = processBank (healthy, 1);
+    const auto dryLane = static_cast<std::size_t> (2 + lane);
+    const auto peerDryLane = static_cast<std::size_t> (3 - lane);
+    check (juce::exactlyEqual (audio[dryLane][0], clean),
+           "H4: the nonfinite Dry fade sample uses same-index clean Dry before aligned history");
+    check (state (outgoing, lane) == state (expectedOutgoing, lane)
+               && state (incoming, lane) == state (expectedIncoming, lane) && Access::fading (subject),
+           "H4: output-only failure preserves both independently advanced Dry fade trajectories");
+    check (audio[0] == reference[0] && audio[1] == reference[1] && audio[peerDryLane] == reference[peerDryLane],
+           "H4: Dry fade recovery preserves Wet and opposite Dry output");
+}
+
+static void checkDryFiniteLastOutput (int lane, bool split)
+{
+    constexpr float cutoff = 48000.f * .45f / 1.21f;
+    constexpr float input = .95f * limit;
+    Filter candidate, peer;
+    anamorph::H4OracleLR4Xover approved;
+    for (auto* filter : { &candidate, &peer })
+    {
+        filter->prepare (48000.);
+        filter->setCutoffFrequency (cutoff);
+    }
+    approved.prepare (48000.);
+    approved.setCutoffFrequency (cutoff);
+
+    const auto bits = [] (float value) { return std::bit_cast<std::uint32_t> (value); };
+    const auto process = [split] (Filter& filter, int channel, float sample, Filter::Fault* fault = nullptr) {
+        std::array<float, 2> out {};
+        if (split)
+            filter.processSample<true> (channel, sample, out[0], out[1], fault);
+        else
+            out[1] = filter.processSampleAllpass<true> (channel, sample, fault);
+        return out;
+    };
+    for (auto* filter : { &candidate, &peer })
+        (void) process (*filter, 1 - lane, .1f);
+    const auto repaired = split ? std::array<float, 4> {} : std::array { 0.f, 0.f, .25f, -.125f };
+    Access::setState (candidate, lane, repaired); // The allpass must leave the inactive second section alone.
+
+    std::array<float, 2> expected {};
+    if (split)
+        approved.processSample (lane, input, expected[0], expected[1]);
+    else
+        expected[1] = approved.processSampleAllpass (lane, input);
+    check (std::isfinite (expected[0]) && std::isfinite (expected[1]) && approved.resetInvalidDryState (lane, split),
+           "H4 premise: the approved leaf has a finite output and invalid consumed next state");
+
+    auto fault = Filter::Fault::valid;
+    const auto actual = process (candidate, lane, input, &fault);
+    check (bits (actual[0]) == bits (expected[0]) && bits (actual[1]) == bits (expected[1]),
+           "H4: the diagnostic Dry leaf preserves the exact finite last output");
+    check (fault == Filter::Fault::stateLostAfterOutput,
+           "H4: finite-output next-state loss is reported before the next call");
+    check (state (candidate, lane) == repaired,
+           "H4: the affected consumed state has been repaired and the inactive allpass state is unchanged");
+    check (process (candidate, 1 - lane, -.125f) == process (peer, 1 - lane, -.125f)
+               && state (candidate, 1 - lane) == state (peer, 1 - lane),
+           "H4: the unaffected channel retains its independent, nonzero history");
+}
+
+static void checkDryUpstreamPreservation (int lane, bool loseAllpass)
+{
+    using Owner = anamorph::MultibandWidth;
+    constexpr int frames = 128;
+    auto subject = std::make_unique<Owner>();
+    auto peer = std::make_unique<Owner>();
+    for (auto* owner : { subject.get(), peer.get() })
+    {
+        owner->prepare (48000., frames);
+        owner->setBandCount (4);
+        owner->setCrossovers (250.f, 1000.f, 4500.f);
+        owner->reset();
+    }
+    const auto render = [] (Owner& owner, int block) {
+        std::array<std::array<float, frames>, 2> clean {};
+        for (std::size_t i = 0; i < frames; ++i)
+        {
+            const auto offset = static_cast<float> (block * frames) + static_cast<float> (i);
+            clean[0][i] = .125f * std::cos (.065f * offset);
+            clean[1][i] = -.25f * std::cos (.073f * offset);
+        }
+        auto wet = clean;
+        auto aligned = clean;
+        owner.processBlock (wet[0].data(), wet[1].data(), frames, clean[0].data(), clean[1].data(),
+                            aligned[0].data(), aligned[1].data());
+        return std::array { clean, wet, aligned };
+    };
+    for (int block = 0; block < 12; ++block)
+    {
+        render (*subject, block);
+        render (*peer, block);
+    }
+
+    const auto dry = [] (Owner& owner, int split, bool allpass) -> Filter& {
+        auto& bank = Access::selectedBank (owner, false);
+        return allpass ? bank.dax[split] : bank.dx[split];
+    };
+    const bool premise = state (dry (*subject, 0, false), lane) == state (dry (*peer, 0, false), lane)
+        && state (dry (*subject, 1, true), lane) == state (dry (*peer, 1, true), lane);
+    auto& lost = dry (*subject, 1, loseAllpass);
+    auto lostState = state (lost, lane);
+    lostState[0] = std::numeric_limits<float>::infinity();
+    Access::setState (lost, lane, lostState);
+
+    const auto fault = render (*subject, 12);
+    const auto healthy = render (*peer, 12);
+    const auto dryLane = static_cast<std::size_t> (lane);
+    const auto peerLane = static_cast<std::size_t> (1 - lane);
+    const bool fallback = fault[2][dryLane] == fault[0][dryLane];
+    const bool exactWetAndPeer = fault[1] == healthy[1] && fault[2][peerLane] == healthy[2][peerLane];
+    const bool earlySplit = state (dry (*subject, 0, false), lane) == state (dry (*peer, 0, false), lane);
+    const bool independent = loseAllpass
+        ? state (dry (*subject, 2, false), lane) == state (dry (*peer, 2, false), lane)
+        : state (dry (*subject, 1, true), lane) == state (dry (*peer, 1, true), lane);
+    check (premise && fallback && exactWetAndPeer && earlySplit && independent,
+           "H4: a split or allpass loss falls back to clean Dry and preserves both reachable Dry histories, Wet and the peer lane");
+}
+
 template <typename BankOwner>
 static void checkMixedCutoffUpdates()
 {
@@ -1157,5 +1316,15 @@ static void test()
     checkBankRestartRate<anamorph::SoloMonitor>();
     checkDirectReprepare<anamorph::MultibandWidth>();
     checkDirectReprepare<anamorph::SoloMonitor>();
+    for (int lane : { 0, 1 })
+    {
+        for (float sign : { -1.f, 1.f })
+            checkDryFadeOverflow (lane, sign);
+        for (bool split : { false, true })
+        {
+            checkDryFiniteLastOutput (lane, split);
+            checkDryUpstreamPreservation (lane, ! split);
+        }
+    }
 }
 }

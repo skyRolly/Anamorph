@@ -1,5 +1,9 @@
 #pragma once
 
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+#include "approved-lr4-reference.h"
+#endif
+
 namespace anamorph
 {
 // Inject a fault into one Dry section without touching Wet or input history.
@@ -27,7 +31,12 @@ struct WarmDryTestAccess
         return allpass ? owner.bank[bank].dax[split] : owner.bank[bank].dx[split];
     }
     static float cutoff (const LR4Xover& f) { return f.cutoffFrequency; }
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+    template <typename Leaf>
+    static std::array<float*, 4> integrators (Leaf& f, int lane)
+#else
     static std::array<float*, 4> integrators (LR4Xover& f, int lane)
+#endif
     {
         return { &f.s1[lane], &f.s2[lane], &f.s3[lane], &f.s4[lane] };
     }
@@ -394,7 +403,11 @@ static void hiddenStateAtBlockEnd()
             engine->prepare (48000., block);
             auto& bank = Access::dryBank (*engine);
             auto& live = Access::dryFilter (bank, Access::activeBank (bank), 0, false);
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+            anamorph::H4OracleLR4Xover leaf;
+#else
             anamorph::LR4Xover leaf;
+#endif
             leaf.prepare (48000.);
             leaf.setCutoffFrequency (Access::cutoff (live));
 

@@ -57,6 +57,7 @@ void MultibandWidth::reset()
     fading      = false;
     fadePos     = 0;
     pendingJump = false;
+    dryRecoveryRemaining[0] = dryRecoveryRemaining[1] = 0;
     // Settle the width glide to its target (same silent-reset argument).
     for (int i = 0; i < 4; ++i) { currentW[i] = targetW[i]; }
 }
@@ -319,31 +320,64 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
     // width -- the full A(dry) -- so it is phase-identical to the wet at every
     // instant, including mid-fade (both sides of the fade are blended with the
     // same weights), and the dry/wet Mix never combs (KI #1 + flat recombination).
-    auto runDry = [crossovers] (XoverBank& bk, float inL, float inR,
-                                float& outL, float& outR) noexcept
+    struct DryLoss
     {
-        float curL = inL, curR = inR;
-        float loL, hiL, loR, hiR;
+        int firstUnusable;
+        unsigned unavailableSplits = 0;
+        unsigned unavailableAllpasses = 0;
+        bool trajectoryLost = false;
+    };
+    DryLoss losses[2][2] { { { numSamples }, { numSamples } }, { { numSamples }, { numSamples } } };
+    const int startingBank = active;
+    int retiredEnd = 0;
+    auto runDry = [crossovers] (XoverBank& filters, int lane, float clean, int frame, DryLoss& loss) noexcept
+    {
+        if (! std::isfinite (clean))
+            return clean;
 
-        bk.dx[0].processSample (0, curL, loL, hiL);
-        bk.dx[0].processSample (1, curR, loR, hiR);
-        float accL = loL, accR = loR;   // unit width -> just the band itself
-        curL = hiL; curR = hiR;
-
-        for (int i = 1; i < crossovers; ++i)
+        using Fault = LR4Xover::Fault;
+        const auto recordLeafFault = [&loss, frame] (Fault fault, unsigned& unavailable, unsigned bit) {
+            if (fault == Fault::valid || fault == Fault::widerRecovered)
+                return true;
+            unavailable |= bit;
+            loss.trajectoryLost = true;
+            // Keep this sample if only the continuation was lost. The
+            // cleared integrators must wait for the repaired block boundary.
+            const bool lastIsValid = fault == Fault::stateLostAfterOutput;
+            loss.firstUnusable = juce::jmin (loss.firstUnusable, frame + (lastIsValid ? 1 : 0));
+            return lastIsValid;
+        };
+        float acc = 0.0f, current = clean;
+        bool accAvailable = true, highAvailable = true;
+        unsigned bit = 1;
+        for (int i = 0; i < crossovers; ++i, bit <<= 1)
         {
-            // Same first-section allpass as the wet (Wave 3): dry stays
-            // phase-identical to the wet by construction.
-            accL = bk.dax[i].processSampleAllpass (0, accL);
-            accR = bk.dax[i].processSampleAllpass (1, accR);
-
-            bk.dx[i].processSample (0, curL, loL, hiL);
-            bk.dx[i].processSample (1, curR, loR, hiR);
-            accL += loL; accR += loR;
-            curL = hiL; curR = hiR;
+            // An unavailable accumulated low path cannot feed its next allpass.
+            // The independently available high path can still advance its split.
+            if (i > 0)
+            {
+                Fault fault = Fault::invalidInput;
+                if (accAvailable && (loss.unavailableAllpasses & bit) == 0 && std::isfinite (acc))
+                {
+                    fault = Fault::valid;
+                    acc = filters.dax[i].processSampleAllpass<true> (lane, acc, &fault);
+                }
+                accAvailable = recordLeafFault (fault, loss.unavailableAllpasses, bit);
+            }
+            Fault fault = Fault::invalidInput;
+            float low = 0.0f, high = 0.0f;
+            if (highAvailable && (loss.unavailableSplits & bit) == 0)
+            {
+                fault = Fault::valid;
+                filters.dx[i].processSample<true> (lane, current, low, high, &fault);
+            }
+            highAvailable = recordLeafFault (fault, loss.unavailableSplits, bit);
+            accAvailable = accAvailable && highAvailable;
+            if (accAvailable)
+                acc = i == 0 ? low : acc + low;
+            current = high;
         }
-        outL = accL + curL;
-        outR = accR + curR;
+        return frame < loss.firstUnusable ? acc + current : clean;
     };
 
     for (int n = 0; n < numSamples; ++n)
@@ -435,15 +469,17 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
 
             if (align)
             {
-                float daL, daR, dbL, dbR;
-                runDry (from, dryInL[n], dryInR[n], daL, daR);
-                runDry (to,   dryInL[n], dryInR[n], dbL, dbR);
+                const float daL = runDry (from, 0, dryInL[n], n, losses[active][0]);
+                const float daR = runDry (from, 1, dryInR[n], n, losses[active][1]);
+                const float dbL = runDry (to,   0, dryInL[n], n, losses[1 - active][0]);
+                const float dbR = runDry (to,   1, dryInR[n], n, losses[1 - active][1]);
                 dryOutL[n] = daL + w * (dbL - daL);
                 dryOutR[n] = daR + w * (dbR - daR);
             }
 
             if (fadePos >= fadeLen)
             {
+                retiredEnd = n + 1;
                 active = 1 - active; // the new-cutoff bank takes over
                 fading = false;      // a further move retriggers next block
             }
@@ -452,13 +488,82 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
         {
             runWet (bank[active], left[n], right[n], left[n], right[n]);
             if (align)
-                runDry (bank[active], dryInL[n], dryInR[n], dryOutL[n], dryOutR[n]);
+            {
+                dryOutL[n] = runDry (bank[active], 0, dryInL[n], n, losses[active][0]);
+                dryOutR[n] = runDry (bank[active], 1, dryInR[n], n, losses[active][1]);
+            }
         }
     }
+    if (align)
+        for (int lane = 0; lane < 2; ++lane)
+        {
+            // Clear only filters whose trajectory did not reach the block
+            // boundary. A retired bank's state is overwritten before reuse.
+            for (int b = 0; b < 2; ++b)
+                if (b == active || fading)
+                    for (int i = 0; i < crossovers; ++i)
+                    {
+                        const unsigned bit = 1u << i;
+                        if ((losses[b][lane].unavailableSplits & bit) != 0)
+                            bank[b].dx[i].clearDryLane (lane, true);
+                        if ((losses[b][lane].unavailableAllpasses & bit) != 0)
+                            bank[b].dax[i].clearDryLane (lane, false);
+                    }
+            const auto& live = losses[active][lane];
+            const auto& other = losses[1 - active][lane];
+            const int firstLiveLoss = fading ? juce::jmin (live.firstUnusable, other.firstUnusable) : live.firstUnusable;
+            const int firstRetiredLoss = retiredEnd == 0 ? numSamples : losses[startingBank][lane].firstUnusable;
+            recoverDryLane (lane, lane == 0 ? dryInL : dryInR, lane == 0 ? dryOutL : dryOutR, numSamples,
+                            firstLiveLoss, firstRetiredLoss, retiredEnd,
+                            live.trajectoryLost || (fading && other.trajectoryLost));
+        }
+
     auto& completed = bank[active];
     rememberCrossoverCutoffs (completed.f, completed.latched, completed.latchedBits, crossovers);
     if (align)
         std::copy_n (completed.latchedBits, crossovers, completed.dryCutoffBits);
+}
+
+void MultibandWidth::recoverDryLane (int channel, const float* clean, float* aligned, int count,
+                                       int firstLiveLoss, int firstRetiredLoss,
+                                       int retiredEnd, bool liveTrajectoryLost) noexcept
+{
+    auto& remaining = dryRecoveryRemaining[channel];
+    uint32_t worst = 0;
+    for (int i = 0; i < count; ++i)
+        worst = juce::jmax (worst, std::bit_cast<uint32_t> (aligned[i]) & 0x7f800000u);
+    if (remaining != 0 || worst == 0x7f800000u || firstLiveLoss < count || firstRetiredLoss < retiredEnd)
+        for (int i = 0; i < count; ++i)
+        {
+            const bool lost = i >= firstLiveLoss || (i >= firstRetiredLoss && i < retiredEnd);
+            // A float blend can overflow with two healthy banks. The output
+            // check still substitutes clean Dry even with no leaf fault.
+            if (lost || ! std::isfinite (aligned[i]))
+            {
+                aligned[i] = clean[i];
+                remaining = fadeLen;
+            }
+            else if (remaining > 0 && std::isfinite (clean[i]))
+            {
+                const double a = double (--remaining) / double (fadeLen);
+                aligned[i] = static_cast<float> (a * clean[i] + (1.0 - a) * aligned[i]);
+            }
+        }
+
+    if (liveTrajectoryLost)
+        remaining = fadeLen;
+
+    // Audit the state that can still be consumed. A retired bank is overwritten
+    // from the live bank before use. A finite final sample does not prove state.
+    for (int b = 0; b < 2; ++b)
+        if (b == active || fading)
+            for (int i = 0; i < bands - 1; ++i)
+            {
+                if (bank[b].dx[i].resetInvalidDryState (channel, true))
+                    remaining = fadeLen;
+                if (i > 0 && bank[b].dax[i].resetInvalidDryState (channel, false))
+                    remaining = fadeLen;
+            }
 }
 
 } // namespace anamorph

@@ -5,6 +5,7 @@
 #else
 
 #include <juce_dsp/juce_dsp.h>
+#include <limits>
 #include "LR4Xover.h"
 
 namespace anamorph
@@ -87,6 +88,7 @@ public:
     float getLiveCutoff (int i) const noexcept { return bank[active].f[juce::jlimit (0, 2, i)]; }
 
 private:
+    friend struct WarmDryTestAccess;
     friend struct LR4ExceptionalTestAccess;
     // One complete crossover bank at ONE FIXED set of cutoffs (flat-state
     // LR4Xover units, H6):
@@ -198,6 +200,12 @@ private:
     void setBankCutoffs (XoverBank& b, const float* cutoffs, int count = 3) noexcept;
     bool repairBankCutoffs (XoverBank& bankToRepair, int count) noexcept;
     void copyBankState  (XoverBank& to, const XoverBank& from) noexcept;
+
+    void recoverDryLane (int channel, const float* clean, float* aligned, int count,
+                         int firstLiveLoss = std::numeric_limits<int>::max(),
+                         int firstRetiredLoss = std::numeric_limits<int>::max(),
+                         int retiredEnd = 0, bool liveTrajectoryLost = false) noexcept;
+    int dryRecoveryRemaining[2] {};
 
     double sr = 44100.0;
     float  glideStep = 1.0f;   // per-sample multiplicative BASE cap, 2^(4/sr) (~4 oct/s at f <= kRateRefHz)

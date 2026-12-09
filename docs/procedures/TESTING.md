@@ -8078,9 +8078,12 @@ source selection. The H4 repaired-block checks exercise the integrated
 approved crossover in that profile. Configure a separate build with
 `-DANAMORPH_LR4_DIAGNOSTIC_TESTS=ON` to run the diagnostic DSP and State
 suites, the optional fuzzer and the focused `--lr4-exceptional` command.
-The production suite rejects that diagnostic command, and the diagnostic
-suite rejects `--h4-warm-dry` because that command requires the integrated
-production recovery owner. The joined H4/LR4 evaluations remain pending.
+The production suite rejects that diagnostic command. Both profiles run
+`--h4-warm-dry` and return failure when an assertion fails. The H4 fixture
+uses a test-only copy of the approved LR4 leaf for its independent
+reference. Reversing the four reference class names restores the approved
+source byte for byte. The fixture retains its original stimuli, tolerances,
+history comparisons, and repaired-block return.
 
 `lr4_exceptional_tests::test` replays the 48 kHz, 17,851.238 Hz
 finite-state trigger for split and allpass. It compares committed
@@ -8280,6 +8283,11 @@ is the focused entry point in this profile. Default test builds and all plugin
 formats use the approved implementation. The bank and lane checks are
 diagnostic evidence for ADR-0009 HD-37.
 
+The diagnostic Dry controls isolate finite-current next-state loss in
+both lanes and both LR4 leaf forms. A separate fade control establishes
+finite endpoint outputs and healthy recursive state before triggering
+an overflowing blend and checking the same-index clean fallback.
+
 The exceptional LR4 tests identify an otherwise representable wide retry,
 an unrepresentable output with representable next state, and an
 unrepresentable next state with representable output. The latter two use
@@ -8291,5 +8299,5 @@ after the setter has accepted a request and before any samples consume it.
 It compares the completed partial request and exact fade with an equivalent
 complete request, including after a lower-rate re-prepare. All-invalid
 updates, surviving banks, simultaneous bank loss and inactive split state
-are checked independently. The candidate must also satisfy the combined
-recovery and instruction budget recorded in ADR-0074.
+are checked independently. Production activation remains subject to the
+combined recovery and instruction budget recorded in ADR-0074.

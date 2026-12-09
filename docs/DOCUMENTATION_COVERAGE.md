@@ -36,7 +36,10 @@ production sources, with independent diagnostic sanitizer and fuzz
 variants in CI_CD and TESTING. The DSP console target remains declared at
 `CMakeLists.txt:545-546` (`AnamorphTests`). HD-43 verifies owner-rate restart and
 retired-bank admission for Multiband Width and Solo Monitor. Direct
-re-prepare also preserves splits that are legal at the new rate.
+re-prepare also preserves splits that are legal at the new rate. ADR-0009
+and Testing record the diagnostic Dry handoff, independent approved-leaf
+reference and output-only fade control. The default profile retains
+the production H4 tests and processing sources.
 
 ## JUCE 9.0.6 retention - 2026-12-06 UTC
 
