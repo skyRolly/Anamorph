@@ -506,14 +506,27 @@ static void nestedOrigin()
         HostApplyObserver host;
         host.outputIndex = f.output->getParameterIndex();
         host.matchIndex = f.match->getParameterIndex();
-        bool replaced = false, nested = false;
+        bool replaced = false, nested = false, afterOriginalBegin = false;
+        int restoredOutputValues = 0, restoredMatchValues = 0, valuesBeforeNested = 0;
+        unsigned restoredOutputBits = 0;
+        const auto recordApplyStore = f.processor.seams.beforeApplyStore;
+        f.processor.seams.beforeApplyStore = [&] (const juce::RangedAudioParameter& parameter)
+        {
+            recordApplyStore (parameter);
+            if (&parameter != f.output || replaced) return;
+            // Install after the original native Begin has returned. The
+            // synthetic earlier End callback below still sees the active
+            // stale origin. It need not install a host state under the
+            // parameter listener lock to test nested dispatch depth.
+            afterOriginalBegin = host.output.begin == 1 && host.output.end == 0;
+            f.processor.setStateInformation (blob.getData(), static_cast<int> (blob.getSize()));
+            replaced = true;
+            restoredOutputValues = f.outputObserver.values;
+            restoredMatchValues = f.matchObserver.values;
+            restoredOutputBits = ProcessorFixture::bits (f.raw (pid::outputGain));
+        };
         earlier.hook = [&] (Edge edge)
         {
-            if (edge == Edge::begin && ! replaced)
-            {
-                replaced = true;
-                f.processor.setStateInformation (blob.getData(), static_cast<int> (blob.getSize()));
-            }
             if (edge == Edge::end && replaced && ! nested)
             {
                 // Synthetic earlier-listener stress: JUCE has retired the
@@ -521,6 +534,7 @@ static void nestedOrigin()
                 // new wrapped edit of the same parameter can now begin and
                 // end deeper than the still-live original Apply origin.
                 nested = true;
+                valuesBeforeNested = f.outputObserver.values;
                 const float value = f.output->convertTo0to1 (12.f);
                 anamorph::param::beginChangeGesture (f.output);
                 anamorph::param::setValueNotifyingHost (f.output, value);
@@ -534,13 +548,16 @@ static void nestedOrigin()
         f.processor.removeListener (&host);
         f.output->removeListener (&earlier);
         const auto final = ProcessorFixture::bits (f.raw (pid::outputGain));
-        check (replaced && nested && f.applyWrites == 0 && host.output.begin == 2 && host.output.end == 2
-                   && host.match.begin == 0 && f.processor.applyOpenGestureCountForTesting() == 0,
+        check (afterOriginalBegin && replaced && nested && host.output.begin == 2 && host.output.end == 2
+                   && host.match.begin == 0 && host.match.end == 0 && f.processor.applyOpenGestureCountForTesting() == 0,
                "Apply origin: same-parameter deeper synthetic End stays ordinary while the original stale End is balanced");
+        check (f.applyWrites == 1 && valuesBeforeNested == restoredOutputValues && f.outputObserver.values == restoredOutputValues + 1
+                   && f.matchObserver.values == restoredMatchValues && final != restoredOutputBits,
+               "Apply origin: only the nested value is sent after replacement, with no stale Apply store or suffix");
         f.processor.pollUndoCoalesce();
         const bool undoable = f.processor.canUndo();
         f.processor.undo();
-        check (undoable && ProcessorFixture::bits (f.raw (pid::outputGain)) != final && ! f.processor.canUndo(),
+        check (undoable && ProcessorFixture::bits (f.raw (pid::outputGain)) == restoredOutputBits && ! f.processor.canUndo(),
                "Apply origin: deeper same-parameter edit owns the only replacement Undo");
         f.processor.redo();
         check (ProcessorFixture::bits (f.raw (pid::outputGain)) == final,
