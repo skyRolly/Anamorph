@@ -575,7 +575,7 @@ def invalidated_reaim_controls(root):
     owner.parent.mkdir(parents=True, exist_ok=True)
     owner.write_bytes(subject.read_bytes(str(SOURCE_ROOT / name)))
     check("re-aim owner has the current declared source span",
-          "src/dsp/LoudnessMatch.cpp:16-322" in owner.read_text(encoding="utf-8"), True)
+          "src/dsp/LoudnessMatch.cpp:16-333" in owner.read_text(encoding="utf-8"), True)
     base = commit(repo, "Re-aim invalidation baseline")
     source = repo / "src/dsp/LoudnessMatch.cpp"
     lines = source.read_bytes().splitlines(keepends=True)
@@ -585,7 +585,7 @@ def invalidated_reaim_controls(root):
     result = cli(repo, "--fix", base, expected=2, marker="re-aim declaration(s) were invalidated by repair")
     check("re-aim invalidation is separate from unmappable citations", "0 need a human" in result.stdout, True)
     check("repair moved the re-aim owner's source span",
-          "src/dsp/LoudnessMatch.cpp:17-323" in owner.read_text(encoding="utf-8"), True)
+          "src/dsp/LoudnessMatch.cpp:17-334" in owner.read_text(encoding="utf-8"), True)
 
 
 def reviewed_content_controls(root):
