@@ -651,13 +651,16 @@ last stores, it can reserve the unchanged canceled version for prospective
 slot custody and then release the existing short completion. The reserved
 version opens only when metadata and callbacks settle successfully. A failed
 command revokes that exact reservation. Final audio publication requires the
-ready version and a valid destination pass.
+ready version and a valid destination pass. When the processor's visit
+identities are exhausted, a settled install or independent bulk completion
+can still establish its selected slot's custody with a floor above the
+maximum visit. Apply remains unavailable.
 
 ## Related code
 
-- `src/PluginProcessor.cpp:2434-2458` (`abSwitchToAdopted`: the guard, the request, the capture, the apply, the
-  completion); `src/PluginProcessor.cpp:2305-2349`, `src/PluginProcessor.cpp:2351-2377` (undo, redo);
-  `src/PluginProcessor.cpp:2197-2303` (`beginBulkApply`, `endBulkApply`); `src/PluginProcessor.cpp:110-117` (the
+- `src/PluginProcessor.cpp:2435-2459` (`abSwitchToAdopted`: the guard, the request, the capture, the apply, the
+  completion); `src/PluginProcessor.cpp:2306-2350`, `src/PluginProcessor.cpp:2352-2378` (undo, redo);
+  `src/PluginProcessor.cpp:2197-2304` (`beginBulkApply`, `endBulkApply`); `src/PluginProcessor.cpp:110-117` (the
   preset hooks); `src/PluginProcessor.cpp:271` (`prepareFrom`); `src/PluginProcessor.cpp:527-533` (`setParametersFrom`).
 - `src/PluginProcessor.h:183-186` (`readEngineSnapshot`); `src/PluginProcessor.h:999-1062` (the handshake block and
   `BulkApply`).
@@ -667,8 +670,8 @@ ready version and a valid destination pass.
   `src/dsp/AnamorphEngine.h:235-253` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:500-607` (the word
   and the handshake state).
 - `src/dsp/AnamorphEngine.cpp:616-645` (`requestAbSwitch`), `src/dsp/AnamorphEngine.cpp:647-679` (`requestDuck`,
-  `completeBulkApply`), `src/dsp/AnamorphEngine.cpp:691-889` (`takeRequestWord`), `src/dsp/AnamorphEngine.cpp:891-957`
-  (`startTakenRequests`, `takeRequests`, `switchAbSlots`), `src/dsp/AnamorphEngine.cpp:1033-1060` (`setParameters`,
+  `completeBulkApply`), `src/dsp/AnamorphEngine.cpp:691-891` (`takeRequestWord`), `src/dsp/AnamorphEngine.cpp:893-959`
+  (`startTakenRequests`, `takeRequests`, `switchAbSlots`), `src/dsp/AnamorphEngine.cpp:1035-1062` (`setParameters`,
   `primeSnapshot`, `adoptSnapshot`).
 - `src/PluginParameters.cpp:388` (`toEngine`, precondition 2); `scripts/check-realtime.py` (the seeds, `WEAK_ORDER`).
 

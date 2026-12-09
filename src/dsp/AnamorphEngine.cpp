@@ -459,7 +459,7 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         || a.algorithm        != b.algorithm
         || a.haasSide         != b.haasSide
         // dimMode is READ BY ONE LINE, and only under one algorithm:
-        // src/dsp/AnamorphEngine.cpp:1362 (`chorus.setDimMode`), inside
+        // src/dsp/AnamorphEngine.cpp:1364 (`chorus.setDimMode`), inside
         // `else if (p.algorithm == Algorithm::Dimensional)`.
         // With any other algorithm adopted the value reaches no module, so a duck for it
         // buys nothing and costs the whole fade -- measured, on the real wrapper path, at
@@ -482,7 +482,7 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         // already in `p`. ADR-0004 §"Correction, 2026-09-21" records the measurement.
         //
         // haasSide is NOT given the same treatment, and the asymmetry is the point:
-        // src/dsp/AnamorphEngine.cpp:1347 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
+        // src/dsp/AnamorphEngine.cpp:1349 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
         // whatever the algorithm is. The test for this exclusion is "does the field reach
         // a module", not "does the algorithm use it".
         || (a.dimMode != b.dimMode && (a.algorithm == Algorithm::Dimensional
@@ -721,20 +721,22 @@ std::uint32_t AnamorphEngine::unsettledRestoreMatchInstall() const noexcept
 bool AnamorphEngine::reserveIndependentBulkMatchAuthority (std::uint32_t installVersion,
                                                           std::uint32_t visit) noexcept
 {
-    if (installVersion == 0 || visit == 0)
+    if (installVersion == 0)
         return false;
     auto revoked = RequestWord { installVersion } << kRestoreVersionShift;
-    return matchInstallFence.compare_exchange_strong (revoked, revoked | visit,
+    const auto floor = visit != 0 ? RequestWord { visit } : kReqVisitMask + 1;
+    return matchInstallFence.compare_exchange_strong (revoked, revoked | floor,
                                                        std::memory_order_acq_rel);
 }
 
 bool AnamorphEngine::finishIndependentBulkMatchAuthority (std::uint32_t installVersion,
                                                          std::uint32_t visit, bool settled) noexcept
 {
-    if (installVersion == 0 || visit == 0)
+    if (installVersion == 0)
         return false;
     const auto revoked = RequestWord { installVersion } << kRestoreVersionShift;
-    auto reserved = revoked | visit;
+    const auto floor = visit != 0 ? RequestWord { visit } : kReqVisitMask + 1;
+    auto reserved = revoked | floor;
     const auto next = settled ? reserved | kRestoreReady : revoked;
     return matchInstallFence.compare_exchange_strong (reserved, next, std::memory_order_acq_rel);
 }
@@ -1199,9 +1201,9 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, SnapshotTrust tr
             // ORDINARY DUCK, RETARGETED DURING THE FADE-OUT (R4, Part 6). This is
             // the fourth path into `pendingP` and the only one that used to leave
             // `pendingAlgoReset` alone. The other three -- the forced entry
-            // (src/dsp/AnamorphEngine.cpp:1111), the discrete entry
-            // (src/dsp/AnamorphEngine.cpp:1125) and the FadeIn re-arm
-            // (src/dsp/AnamorphEngine.cpp:1165) -- all recompute
+            // (src/dsp/AnamorphEngine.cpp:1113), the discrete entry
+            // (src/dsp/AnamorphEngine.cpp:1127) and the FadeIn re-arm
+            // (src/dsp/AnamorphEngine.cpp:1167) -- all recompute
             // it; this one did not, because the re-arm guard above tests
             // `switchState == FadeIn` and a change arriving during FADE-OUT
             // therefore falls straight through to `pendingP = np` at the top.
@@ -1210,7 +1212,7 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, SnapshotTrust tr
             //     block N    : change the band count   -> duck opens, flag = false
             //     block N+1  : change the algorithm    -> pendingP retargeted
             // -- reached the silent bottom, adopted the new algorithm with
-            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1704) and skipped `haas/velvet/chorus.reset()`
+            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1706) and skipped `haas/velvet/chorus.reset()`
             // because the flag still described the FIRST change. The incoming
             // algorithm then started on the outgoing one's delay-line and LFO
             // state. Measured, 400 Hz through an 18 ms Haas line at 48 kHz:

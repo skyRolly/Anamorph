@@ -2230,10 +2230,10 @@ void AnamorphAudioProcessor::endBulkApply (bool soundComplete) noexcept
         // request and sequence. Reserve custody before releasing the sound completion so
         // the first completing A/B read can remember its slot before the metadata returns.
         if (soundComplete && bulkUnsettledVersion != 0 && ! bulkInterrupted && ! bulkNested
-            && desiredApplyVisit != 0 && abActive == bulkDestinationSlot && pendingRestore.empty()
+            && abActive == bulkDestinationSlot && pendingRestore.empty()
             && applyHostMarker.load (std::memory_order_acquire) == bulkInitialHostMarker
             && engine.reserveIndependentBulkMatchAuthority (bulkUnsettledVersion, desiredApplyVisit))
-            bulkReservedVisit = desiredApplyVisit;
+            bulkReservedVisit = desiredApplyVisit != 0 ? desiredApplyVisit : maxApplyVisit + 1;
         engine.completeBulkApply (bulkSeq);
     }
 }
@@ -2271,8 +2271,9 @@ void AnamorphAudioProcessor::finishBulkApply (bool settled) noexcept
     jassert (bulkApplyScopeDepth > 0);
     if (--bulkApplyScopeDepth != 0) return;
 
-    if (const auto reserved = std::exchange (bulkReservedVisit, 0u); reserved != 0)
+    if (const auto reservation = std::exchange (bulkReservedVisit, 0u); reservation != 0)
     {
+        const auto reserved = reservation <= maxApplyVisit ? reservation : 0u;
         const bool ownsCommand = settled && ! bulkInterrupted && ! bulkNested && bulkDepth == 0
             && stateCommandDepth != 0 && ! writingRestore && restoreApplicationDepth == 0
             && desiredApplyVisit == reserved && abActive == bulkDestinationSlot && pendingRestore.empty()
@@ -2298,7 +2299,7 @@ void AnamorphAudioProcessor::finishBulkApply (bool settled) noexcept
     // that restore's selected slot and Forget, and the remaining writes left its sound intact.
     // Publish an authority descriptor only. The original forced duck keeps its sequence.
     const auto visit = issueApplyVisit();
-    if (visit != 0 && ! engine.publishRestoreMatchAuthority (proof->version, visit, abActive))
+    if (! engine.publishRestoreMatchAuthority (proof->version, visit, abActive))
         desiredApplyVisit = 0;
 }
 

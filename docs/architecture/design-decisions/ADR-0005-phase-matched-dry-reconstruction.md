@@ -83,10 +83,10 @@ control; it fails against the pre-correction engine on 20 of its 22 checks.
 - `src/dsp/lr4_production/MultibandWidth.cpp:288-313` (production Dry reconstruction) and `src/dsp/lr4_production/MultibandWidth.cpp:368-379` (lockstep glide).
 - `src/dsp/lr4_production/MultibandWidth.cpp:402-409, 417-422` (production fading and settled reconstruction calls).
 - `src/dsp/MultibandWidth.cpp:361-409` (diagnostic Dry reconstruction) and `src/dsp/MultibandWidth.cpp:469-475` (diagnostic lockstep updates). Diagnostic Dry recovery follows ADR-0074. Production activation remains deferred under HD-37.
-- `src/dsp/AnamorphEngine.cpp:2196-2204` (A(dry) production), `src/dsp/AnamorphEngine.cpp:2337-2404` (smoothstep Mix)
+- `src/dsp/AnamorphEngine.cpp:2198-2206` (A(dry) production), `src/dsp/AnamorphEngine.cpp:2339-2406` (smoothstep Mix)
 
 Evidence [Verified]:
-- Source: src/dsp/lr4_production/MultibandWidth.cpp:288-313 and src/dsp/AnamorphEngine.cpp:2196-2204
+- Source: src/dsp/lr4_production/MultibandWidth.cpp:288-313 and src/dsp/AnamorphEngine.cpp:2198-2206
 - Tests: testMultibandMonoCompat, testMultibandUnityMatch, testMultibandEnableDrySourceNoStep
 - History [Partially Verified]: CHANGELOG.md [0.7.5]-[0.7.0] (0.7.2)
 

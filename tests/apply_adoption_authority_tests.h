@@ -858,7 +858,8 @@ static void presetReentry()
         if (scenario == Case::differentSlot) donor.visit (1);
         check (donor.processor.getPresets().loadFile (preset) == Result::completed,
                "Apply preset reentry: the host donor loaded the same preset through its real loader");
-        if (scenario == Case::laterSoundWrite) donor.set (pid::outputGain, 11.f);
+        if (scenario == Case::laterSoundWrite || scenario == Case::exhausted)
+            donor.set (pid::outputGain, 11.f);
         const auto hostName = scenario == Case::laterSoundWrite ? preset.getFileNameWithoutExtension()
                                                                    : juce::String { "Inline host restore" };
         if (scenario != Case::laterSoundWrite)
@@ -1044,6 +1045,18 @@ static void presetReentry()
             f.silence();
             check (f.applyWrites == 0 && f.refused (0, "unproven-preset", false),
                    "Apply preset reentry: rendering without a proven destination neither authorizes nor replays Apply");
+            if (scenario == Case::exhausted)
+            {
+                f.visit (1);
+                f.injectMeasurement (-8.f);
+                f.visit (0);
+                check (! juce::exactlyEqual (f.engine.getMatchGainDb(), -8.f),
+                       "Apply preset reentry: the peer slot has its own Match result after exhaustion");
+                f.visit (1);
+                check (f.engine.isMatchResultMeasured() && juce::exactlyEqual (f.engine.getMatchGainDb(), -8.f)
+                           && p.currentApplyVisitForTesting() == 0 && f.refused (1, "preset-exhausted-slot", false),
+                       "Apply preset reentry: exhausted visits retain ordinary slot Match recall while Apply remains unavailable");
+            }
             if (scenario == Case::laterSoundWrite)
             {
                 bool callbackAborted = false, refusedBeforeAbort = false;
@@ -1094,6 +1107,14 @@ static void abAndUndoReentry()
                 f.visit (0);
                 donor.visit (1);
                 donor.set (pid::width, 1.25f);
+                const auto intended = donor.processor.readEngineSnapshot();
+                // Session saves carry the live sound and the stored B slot
+                // separately. Leaving and revisiting B writes its actual
+                // target before the interrupted reassertions can read it.
+                donor.visit (0);
+                donor.visit (1);
+                check (bulkswap::same (intended, donor.processor.readEngineSnapshot()),
+                       "Apply A/B reentry: the donor's stored B recalls the exact live target");
             }
             f.silence();
             f.injectMeasurement (-4.f);
