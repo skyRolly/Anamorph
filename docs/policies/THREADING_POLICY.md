@@ -21,7 +21,7 @@ Audio · Message/GUI · OpenGL render (macOS/Windows only) · (no worker threads
 | Audio / host state thread → GUI (automatable param VALUES) | the same APVTS `std::atomic<float>` the row above uses, written from the other end | **The direction this table used to describe only in one direction.** Host automation reaches `setValueNotifyingHost` on the **audio** thread through the format wrapper (the KI-027 note below records the same fact for the latency path), and `setStateInformation` reaches the APVTS on the **host state** thread, so a value the GUI reads can change under it between any two reads. No new mechanism and no new hazard class — the atomics were always written from both ends; what the table lacked was a row saying so. The GUI's rule is ADR-0047: any place that plans from a value and proves ownership against it takes **one** reading and derives both, so there is no pair of reads for a foreign write to fall between. Measured before that rule: 92 laundered splits in 1200 drags against a moving lane (`AnamorphStateTests --split-snapshot-probe`). |
 | GUI → Audio (momentary solo) | `std::atomic<int> soloPreviewMask` | −1 = use the param; relaxed. |
 | GUI → Audio (meter reset) | `std::atomic<int> resetReq` | `exchange` consumed on the audio thread. |
-| GUI → Audio (forced duck / A/B switch / A/B forget / a bulk swap's completion) | `std::atomic<int> duckRequest` | One request word: the duck bit, the A/B switch bit with its two slot indices, the forget bit, and — ADR-0057, Accepted 2026-09-27 — a bulk swap's sequence and its completion. The message thread writes it ONLY with read-modify-writes (`fetch_or` / CAS; no plain store), so no request clobbers another and every modification continues a completion's release sequence; the requests are relaxed, and **`completeBulkApply` is a RELEASE CAS, published after the swap's last parameter store**. The audio thread (`setParametersFrom`) and the prepare path (`prepareFrom`) take it whole with an **ACQUIRE `exchange`** twice — before and after reading the snapshot — and adopt nothing while a swap's completion is awaited. The per-slot Level-Match records it drives are engine-owned, audio-thread / prepare-path state; nothing engine-side is read back on the message thread (ADR-0007, Amendment of 2026-09-25, A/B provenance). |
+| GUI to Audio (forced duck, A/B switch, A/B Forget, bulk completion and destination authority) | `std::atomic<std::uint64_t> duckRequest` | One request word carries the legacy DSP requests and completion plus a processor visit and selected-slot descriptor. Writers use only read-modify-writes. Bulk completion uses a release CAS after the last parameter store. Lifecycle cancellation and ready descriptors also use release ordering. `setParametersFrom` and `prepareFrom` bracket the fresh snapshot with two acquire exchanges. The engine owns the audio-side slot records and custody. |
 | GUI → Audio (engine-API match injection) | `std::atomic<float> matchInject` | Relaxed store / `exchange`; an engine API the processor no longer calls. |
 | Audio → GUI (scope) | `ScopeBuffer` fixed atomic stereo/tag ring, release/acquire publication and per-frame validation (Accepted ADR-0070) | One audio producer. GUI reads run on the message thread or the existing JUCE OpenGL component-paint path while holding its message-manager lock; those GUI accesses are serialized. A copy accepts exactly the selected committed positions or rejects once on reuse. Rejected scratch never reaches painting, FFT or silence/freshness counters. |
 | Audio → GUI (meters/correlation/match) | published `std::atomic<float>` (relaxed) | Audio writes in `publish()`; GUI reads via getters. The meter and correlation resets also publish once each — `reset()` from a prepare, `levels.resetLive()` / `correlation.reset()` from a host reset — on the host's thread, which the format contract keeps from running concurrently with `processBlock` (`THREAD_MODEL.md` host rows). |
@@ -215,7 +215,14 @@ or it is queued.** `src/StateCommandGate.h` (ADR-0036 §31) is the one door, and
 `deferWhileUserTransactionActive` is deleted rather than kept beside it. The ten commands that go
 through it are `undo`, `redo`, `abSwitchTo`, `abToggle`, `abCopyToOther` and `PresetManager`'s
 `load` / `loadAdopted` / `loadFile` / `step` / `saveUser`; `applyAutoGain` and `pollUndoCoalesce`
-join them because their own drains were blocking acquisitions by the same route.
+joined them in round 28 because their own drains were blocking acquisitions by the same route.
+The Apply action now uses a try-only admission. It uses the nonblocking replacement
+lock and one coherent Match sample, then validates a settled host marker with one
+strong CAS. A refusal leaves pending commands and restores unconsumed. An admitted
+Apply keeps the sampled gain for the same program. Genuine inline replacement stops
+the old suffix and preserves native End balance. The scoped processor, parameter,
+phase, visit and dispatch depth identify the old callback for Undo bookkeeping so
+supported deeper edits keep their own ownership.
 
 | clause (round 28) | enforced by |
 |---|---|
@@ -350,9 +357,10 @@ relies on.
   thread / prepare path — the fourth ordering-critical pair. The completion PUBLISHES every parameter
   store of its bulk swap (an A/B switch, undo, redo, a preset load) to the take that reads it, and the
   engine starts the swap's forced duck only on a snapshot read between two such takes after it, so the
-  forced bottom adopts the complete destination or nothing. Its requests (`requestDuck`,
-  `requestAbSwitch`, `forgetAbMatchMemory`) stay relaxed: they order nothing, and a request that a
-  snapshot's read may have raced is caught by the second take. The proof (ADR-0057, Claims 1–4) holds
+  forced bottom adopts the complete destination or nothing. Ordinary `requestDuck` and
+  `requestAbSwitch` writes use relaxed RMWs. Forget and ready authority descriptors use release
+  RMWs. The second take detects requests published during the snapshot read. A descriptor caught
+  by this take cannot establish authority from that snapshot. The proof (ADR-0057, Claims 1-4) holds
   only under five preconditions, which are binding here:
   1. every parameter store of a bulk swap is sequenced before its completion, on the thread that
      publishes it (the swaps are synchronous message-thread commands: `BulkApply::complete()` after
@@ -382,7 +390,7 @@ relies on.
 
 Evidence [Verified]:
 - Source: src/dsp/ScopeBuffer.h (`pushImpl`, `copyAt`); src/dsp/LevelMeters.h:157-269; src/dsp/Correlation.h:62-202;
-  src/PluginProcessor.cpp:166-188, 421; src/InternalState.h:175, 548-571
+  src/PluginProcessor.cpp:194-217, 450; src/InternalState.h:175, 548-571
 - D-2: src/PluginProcessor.h (the ownership boundary comment, `ExchangeCell`, the cells and
   generations); src/PluginProcessor.cpp (`adoptPendingHostState`, `setStateInformation`,
   `getStateInformation`); ADR-0036; State tests 37–41; the `tsan` job in

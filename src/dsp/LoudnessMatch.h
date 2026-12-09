@@ -71,15 +71,22 @@ public:
     {
         float gainDb;
         bool recoveryConfirmationPending;
+        std::uint32_t visit;
     };
 
     Publication getPublication() const noexcept
     {
-        const auto snapshot = publishedMatch.load (std::memory_order_relaxed);
-        return { std::bit_cast<float> (static_cast<std::uint32_t> (snapshot)), (snapshot & recoveryBit) != 0 };
+        const auto snapshot = publishedMatch.load (std::memory_order_acquire);
+        return { std::bit_cast<float> (static_cast<std::uint32_t> (snapshot)),
+                 (snapshot & recoveryBit) != 0,
+                 static_cast<std::uint32_t> (snapshot >> visitShift) };
     }
 
     float getMatchGainDb() const noexcept { return getPublication().gainDb; }
+
+    // Audio or serialized lifecycle owner only. A tag change keeps the
+    // published gain and recovery bits exactly as they were.
+    void setPublicationVisit (std::uint32_t visit) noexcept;
 
     // Audio owner only. Other threads use the single-word publication.
     bool isRecoveryConfirmationPending() const noexcept { return recoveryConfirmationPending; }
@@ -229,7 +236,9 @@ private:
 
     void publish (float gainDb) noexcept;
     bool recoveryConfirmationPending = false;
+    std::uint32_t publicationVisit = 0;
     static constexpr std::uint64_t recoveryBit = std::uint64_t { 1 } << 32;
+    static constexpr int visitShift = 33;
     static_assert (std::atomic<std::uint64_t>::is_always_lock_free);
     std::atomic<std::uint64_t> publishedMatch { 0 };
 };

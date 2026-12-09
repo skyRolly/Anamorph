@@ -10,6 +10,7 @@
 
 #include <memory>
 #include <functional>
+#include <cstdint>
 #include <vector>
 
 // ============================================================================
@@ -575,11 +576,36 @@ public:
                                         afterRestoreSoundApplied, beforeSoundReplacementWrites,
                                         atRelativeDecision, insideSoundReplacement,
                                         insideDurableCapture, betweenStateSetApplyAndMeta, insidePollBody; // ADR-0037: proves no live read
-                   std::function<void (float&)> atApplyMeasurement; };   // Apply's reading, by reference (State test 129)
+                   // Test-only scheduling after the decisive Match read, before host admission.
+                   std::function<void()> atApplyHostAdmission, atApplyHostRestoreEntry;
+                   std::function<void (float&)> atApplyMeasurement;   // State test 129
+                   std::function<void (const juce::RangedAudioParameter&)> beforeApplyStore; };
     Seams seams;
 
     // Auto-Gain "Apply": locks the measured loudness-match gain into Output Gain.
     void applyAutoGain();
+
+    // Test-facing state, read or seeded on the message owner unless atomic.
+    std::uint32_t currentApplyVisitForTesting() const noexcept { return desiredApplyVisit; }
+    int applyOpenGestureCountForTesting() const noexcept { return openGestures; }
+    bool applyGestureCommitPendingForTesting() const noexcept { return pendingGestureCommit; }
+    void setApplyVisitCounterForTesting (std::uint32_t value) noexcept
+    {
+        jassert (value >= applyVisitCounter && value <= maxApplyVisit);
+        if (value >= applyVisitCounter && value <= maxApplyVisit) applyVisitCounter = value;
+    }
+    std::uint64_t applyHostMarkerForTesting() const noexcept
+    {
+        return applyHostMarker.load (std::memory_order_acquire);
+    }
+    void setApplyHostSerialForTesting (std::uint64_t serial) noexcept
+    {
+        auto current = applyHostMarker.load (std::memory_order_acquire);
+        const auto previousSerial = current >> applyHostSerialShift;
+        if ((current & applyHostFlags) == 0 && serial >= previousSerial && serial <= maxApplyHostSerial)
+            applyHostMarker.compare_exchange_strong (current, serial << applyHostSerialShift,
+                                                      std::memory_order_acq_rel);
+    }
 
     // Momentary solo audition (press-and-hold a Multiband headphone): overrides the
     // engine's solo mask WITHOUT touching the mbSolo parameter, so a hold never lands
@@ -983,6 +1009,12 @@ private:
     //  bulk swap is a message-thread command, and the admission gate runs them one at a time.
     int  bulkSeq   = 0;   // the sequence of the swap in flight (or of the last one)
     int  bulkDepth = 0;   // bulk swaps open (0: none)
+    // Processor destination identity has a longer lifetime than the bulk completion sequence.
+    // Same-program edits leave it alone. Zero is unavailable, including after exhaustion.
+    static constexpr std::uint32_t maxApplyVisit = 0x7fffffffu;
+    std::uint32_t applyVisitCounter = 0, desiredApplyVisit = 0;
+    bool writingRestore = false; // message-owner restore currently installing sound or its tail
+    std::uint32_t issueApplyVisit() noexcept;
     int  beginBulkApply() noexcept;
     void endBulkApply() noexcept;
     // One swap, scoped: its completion is published at `complete()` -- called right after the last
@@ -1101,6 +1133,7 @@ private:
     struct RestoreDecode
     {
         juce::uint32 generation = 0;                   // set only for the H -> M handoff
+        std::uint64_t applyHostSerial = 0;             // runtime authority, separate from D-2 generation
         juce::String restoredName, restoredBaseline;
         bool haveName = false, haveBaseline = false;   // property PRESENT, as opposed to non-empty
         anamorph::PresetManager::Selection restoredSelection;
@@ -1206,6 +1239,31 @@ private:
         AnamorphAudioProcessor& owner;
         JUCE_DECLARE_NON_COPYABLE (OffThreadStateCall)
     };
+    // Apply-only host restore barrier. The existing D-2 generation still owns sound/metadata
+    // ordering. The host owns entry and announcement; the message owner completes an exact tail.
+    static constexpr std::uint64_t applyHostActive = 1, applyHostUnresolved = 2, applyHostPoison = 4;
+    static constexpr unsigned applyHostSerialShift = 3;
+    static constexpr auto maxApplyHostSerial = ~std::uint64_t { 0 } >> applyHostSerialShift;
+    static constexpr auto applyHostFlags = applyHostActive | applyHostUnresolved | applyHostPoison;
+    static_assert (std::atomic<std::uint64_t>::is_always_lock_free);
+    std::atomic<std::uint64_t> applyHostMarker { 0 };
+    bool enterApplyHostRestore() noexcept;
+    std::uint64_t announceApplyHostRestore() noexcept;
+    void finishApplyHostRestore (const RestoreDecode&, juce::uint32 soundToken, std::uint32_t visit) noexcept;
+
+    struct ScopedApplyHostRestore
+    {
+        explicit ScopedApplyHostRestore (AnamorphAudioProcessor& p) noexcept
+            : owner (p), entered (p.enterApplyHostRestore()) {}
+        ~ScopedApplyHostRestore()
+        {
+            if (entered) owner.applyHostMarker.fetch_and (~applyHostActive, std::memory_order_acq_rel);
+        }
+        AnamorphAudioProcessor& owner;
+        const bool entered;
+        JUCE_DECLARE_NON_COPYABLE (ScopedApplyHostRestore)
+    };
+
     bool adoptingRestore = false;                    // M: suppress per-field publishes inside an adoption
     int restoreApplicationDepth = 0;                 // M only; ADR-0068 completion/callout boundary
     struct ScopedRestoreApplication
@@ -1267,7 +1325,7 @@ private:
     // holds `soundReplacement` across this AND the `pendingRestore.take()` that produced `d`:
     // the two are one step, because a take that is not followed by the re-install has already
     // emptied the cell and leaves the mixed session permanently.
-    void reinstallRestoredSound (const RestoreDecode& d);
+    juce::uint32 reinstallRestoredSound (const RestoreDecode& d);
     // The adoption tail, message thread only: today's restore tail, verbatim.
     void adoptRestoreTail (const RestoreDecode&, bool mayBlock = true);
     // `mayBlock` as above, and it reaches exactly one line: the baseline snapshot, which

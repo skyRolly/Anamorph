@@ -25,7 +25,7 @@ Evidence [Verified]: src/PluginParameters.cpp:388-475.
 | `msMode` | Treats the chain as M/S: Input is decoded Mid/Side→L/R; Balance/polarity act in the M/S domain. |
 | `solo` (M/S Solo) | Off / Mid / Side. Isolates Mid or Side **before** the widener (monitoring aid). |
 
-Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1211-1273, src/dsp/AnamorphEngine.cpp:1729-1738.
+Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1318-1380, src/dsp/AnamorphEngine.cpp:1849-1858.
 
 ## Effect / widening engine (always active)
 
@@ -41,7 +41,7 @@ Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1211-1273, src/dsp/AnamorphEngin
 | `dimMode` (Dimensional Style) | Dimensional voicing: Subtle/Classic/Wide/Lush → engine modes 1..4. Read only by the Dimensional algorithm, so a move made under any other algorithm is adopted without a transition duck (ADR-0004, Correction of 2026-09-21). |
 | `width` | Global MS width: 0 = mono, 1.0 = identity, 2 = wide. |
 
-Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1147-1195 (widening and Width targets); src/PluginParameters.cpp:309.
+Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1254-1302 (widening and Width targets); src/PluginParameters.cpp:309.
 
 ## Multiband (Advanced)
 
@@ -55,7 +55,7 @@ Driven primarily by the drag-to-split `SpectrumImager` display.
 | `mbFreqLow/Mid/High` | The three crossover splits (band 1\|2, 2\|3, 3\|4). Log range 20..20 kHz; DSP re-orders + Nyquist-clamps. |
 | `mbWidthLow/Mid/HiMid/High` | Per-band MS width 0..2 (bands 1..4). |
 
-Evidence [Verified]: src/dsp/EngineParameters.h:67-81; src/dsp/AnamorphEngine.cpp:1183-1185 (Multiband targets).
+Evidence [Verified]: src/dsp/EngineParameters.h:67-81; src/dsp/AnamorphEngine.cpp:1290-1292 (Multiband targets).
 
 Multiband split text entry (inline and host converters): positive bare values below
 20 mean kHz; `20` and larger values mean Hz. Explicit `Hz`, `k` or `kHz` units take
@@ -82,7 +82,7 @@ parameter text conversion); src/gui/SpectrumImager.cpp (`commitFreqEditor`, `pai
 | `outputBalance` | Whole-plugin output balance (signed %). |
 | `autoGainMatch` (Level Match) | Real-time BS.1770 loudness match for fair A/B. "Apply" locks the measured gain into Output Gain. |
 
-Evidence [Verified]: src/dsp/AnamorphEngine.cpp:2096-2376 (Mix, Mono Maker and output); src/PluginProcessor.cpp:507-579 (`applyAutoGain`).
+Evidence [Verified]: src/dsp/AnamorphEngine.cpp:2216-2498 (Mix, Mono Maker and output); src/PluginProcessor.cpp:536-633 (`applyAutoGain`).
 
 ## Bypass / view
 

@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <bit>
 #include <cstdint>
 #include <cstring>
 #include <limits>
@@ -20,6 +21,17 @@ struct WetRecoveryTestAccess
         return { leaf.s1[ch], leaf.s2[ch], leaf.s3[ch], leaf.s4[ch] };
     }
     static void setSecondSection (LR4Xover& leaf, int ch, float value) { leaf.s4[ch] = value; }
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+    static void loseFirstSection (LR4Xover& leaf, int ch) { leaf.s2[ch] = std::numeric_limits<float>::infinity(); }
+    static LR4Xover& dryLeaf (MultibandWidth& mb) { return mb.bank[mb.active].dx[0]; }
+    static LR4Xover& monitorLeaf (SoloMonitor& monitor) { return monitor.bank[monitor.active].x[0]; }
+    static void loseWetBank (MultibandWidth& mb, bool incoming)
+    {
+        auto& bank = mb.bank[incoming ? 1 - mb.active : mb.active];
+        bank.f[0] = bank.latched[0] = bank.x[0].cutoffFrequency = bank.x[0].g
+            = std::numeric_limits<float>::quiet_NaN();
+    }
+#endif
 };
 }
 
@@ -900,9 +912,105 @@ template struct Access<WetEnergy, &anamorph::LoudnessMatch::meanSqWet>;
 template struct Access<MatchHold, &Engine::matchPresentationHeld>;
 template struct Access<CrossoverOwner, &Engine::multiband>;
 
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+struct MonitorOwner { using type = anamorph::SoloMonitor Engine::*; friend type member (MonitorOwner); };
+template struct Access<MonitorOwner, &Engine::soloMonitor>;
+
+static void diagnosticLr4MatchOwnership()
+{
+    using Tap = anamorph::WetRecoveryTestAccess;
+    using Fault = anamorph::LR4Xover::Fault;
+    constexpr int frames = 128;
+    constexpr float primingInput = .475f * std::numeric_limits<float>::max();
+    anamorph::EngineParameters p;
+    p.algorithm = anamorph::Algorithm::Haas;
+    p.algoAmount = 0.f;
+    p.mix = 0.f;
+    p.mbEnable = true;
+    p.mbBands = 2;
+    p.mbFreqLow = 17851.238f;
+    p.mbFreqMid = 20000.f;
+    p.mbFreqHigh = 21600.f;
+    auto engine = std::make_unique<Engine>();
+    engine->primeParameters (p);
+    engine->prepare (48000., frames);
+    auto& mb = engine.get()->*member (CrossoverOwner {});
+    auto& matcher = engine.get()->*member (Matcher {});
+    auto& split = Tap::leaf (mb, false, 0, true);
+    auto status = Fault::valid;
+    float low {}, high {};
+    split.processSample<false, true> (0, primingInput, low, high, &status);
+    auto reference = split;
+    check (status == Fault::valid, "N2-05 premise: diagnostic wider-retry fixture starts with finite Wet history");
+    reference.processSample<false, true> (0, .15f, low, high, &status);
+    check (status == Fault::widerRecovered && std::isfinite (low) && std::isfinite (high),
+           "N2-05 premise: this Multiband Wet state and input need a representable wider retry");
+
+    const double beforeRetry = matcher.*member (WetEnergy {});
+    juce::AudioBuffer<float> single (2, 1);
+    single.setSample (0, 0, .15f);
+    single.setSample (1, 0, .15f);
+    engine->process (single);
+    check ((matcher.*member (WetEnergy {})) > beforeRetry
+               && bits (single.getSample (0, 0), .15f) && bits (single.getSample (1, 0), .15f),
+           "N2-05: diagnostic wider recovery updates Measure and preserves exact selected clean Dry");
+    check (Tap::state (split, 0) == Tap::state (reference, 0),
+           "N2-05: the actual Wet owner follows the independently exercised wider retry");
+
+    // Arm only the aligned Dry ladder. Wet and the clean Mix-zero selection
+    // remain independently valid, so Dry's bounded repair cannot block Measure.
+    engine->prepare (48000., frames);
+    Tap::loseFirstSection (Tap::dryLeaf (mb), 1);
+    const double beforeDryFault = matcher.*member (WetEnergy {});
+    single.setSample (0, 0, .18f);
+    single.setSample (1, 0, .18f);
+    engine->process (single);
+    check ((matcher.*member (WetEnergy {})) > beforeDryFault
+               && bits (single.getSample (0, 0), .18f) && bits (single.getSample (1, 0), .18f),
+           "N2-05: a Dry-only diagnostic loss leaves valid Wet and Measure available");
+
+    // The solo split consumes an injected fault after the Measure tap.
+    p.mbSolo = 1;
+    auto peer = std::make_unique<Engine>();
+    for (auto* owner : { engine.get(), peer.get() })
+    {
+        owner->primeParameters (p);
+        owner->prepare (48000., frames);
+    }
+    juce::AudioBuffer<float> audio (2, frames), twin (2, frames);
+    const auto render = [&] {
+        for (int i = 0; i < frames; ++i)
+        {
+            audio.setSample (0, i, .12f);
+            audio.setSample (1, i, -.07f);
+        }
+        twin.makeCopyOf (audio, true);
+        engine->process (audio);
+        peer->process (twin);
+    };
+    for (int i = 0; i < 8; ++i) render();
+    auto& monitor = engine.get()->*member (MonitorOwner {});
+    Tap::loseFirstSection (Tap::monitorLeaf (monitor), 0);
+    auto independent = monitor;
+    float left = .12f, right = -.07f;
+    check (independent.process (&left, &right, 1, 1) && std::isfinite (left) && std::isfinite (right),
+           "N2-05 premise: the downstream solo consumes and contains an actual diagnostic LR4 fault");
+    auto& peerMatcher = peer.get()->*member (Matcher {});
+    for (auto* m : { &matcher, &peerMatcher }) m->setDisplayedGainDb (-3.f, true);
+    render();
+    check (matcher.isResultMeasured() && ! matcher.isRecoveryConfirmationPending()
+               && juce::exactlyEqual (matcher.*member (WetEnergy {}), peerMatcher.*member (WetEnergy {}))
+               && bits (matcher.getMatchGainDb(), peerMatcher.getMatchGainDb()),
+           "N2-05: contained solo loss preserves the valid Measure result and advance before the monitor");
+}
+#endif
+
 static void hiddenWetCrossoverState()
 {
     std::puts ("N2-05: a finite final Wet sample can conceal crossover state loss");
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+    diagnosticLr4MatchOwnership();
+#endif
     using Tap = anamorph::WetRecoveryTestAccess;
     constexpr int frames = 128;
     constexpr float extreme = 3.2e38f;
@@ -933,6 +1041,17 @@ static void hiddenWetCrossoverState()
             auto arithmetic = Tap::leaf (mb, false, 0, true);
             auto peerWet = arithmetic;
             float low = 0.f, high = 0.f;
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+            using Fault = anamorph::LR4Xover::Fault;
+            auto observed = Fault::valid;
+            arithmetic.processSample<false, true> (lane, extreme, low, high, &observed);
+            const float first = low + high;
+            const auto lost = Tap::state (arithmetic, lane);
+            check (mb.getLiveCutoff (0) < p.mbFreqLow && observed == Fault::stateLost && std::isfinite (first)
+                       && bits (lost[1], 0.f) && std::isfinite (lost[2]) && std::isfinite (lost[3])
+                       && (! bits (lost[2], 0.f) || ! bits (lost[3], 0.f)),
+                   "N2-05 Wet premise: diagnostic split reports lost consumed state while returning a finite sample");
+#else
             arithmetic.processSample (lane, extreme, low, high);
             const float first = low + high;
             const auto lost = Tap::state (arithmetic, lane);
@@ -940,6 +1059,7 @@ static void hiddenWetCrossoverState()
             check (mb.getLiveCutoff (0) < p.mbFreqLow && std::isfinite (first)
                        && ! std::isfinite (lost[1]) && ! std::isfinite (low + high),
                    "N2-05 Wet premise: clamped production split first returns a finite sample and stores invalid state");
+#endif
 
             juce::AudioBuffer<float> audio (2, frames), healthy (2, frames);
             audio.clear();
@@ -1046,10 +1166,25 @@ static void hiddenWetCrossoverState()
                            && ! exact (healthy, healthyUpstream) && ! exact (healthy, otherBank)
                            && ! exact (healthyUpstream, otherBank),
                        "N2-05 Wet premise: protected trajectories hold distinct finite nonzero consumed state");
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+                auto observed = anamorph::LR4Xover::Fault::valid;
+                float last {};
+                if (split)
+                {
+                    leaf.processSample<false, true> (lane, extreme, low, high, &observed);
+                    last = low + high;
+                }
+                else
+                    last = leaf.processSampleAllpass (lane, extreme, &observed);
+                check (std::isfinite (last) && observed == anamorph::LR4Xover::Fault::stateLost,
+                       "N2-05 Wet premise: diagnostic split or allpass contains lost state behind a finite sample");
+                Tap::loseFirstSection (leaf, lane); // Exercise the retained-state audit independently.
+#else
                 const float last = advance (leaf, lane, extreme);
                 const auto invalid = Tap::state (leaf, lane);
                 check (std::isfinite (last) && ! std::isfinite (invalid[1]),
                        "N2-05 Wet premise: last split or allpass output is finite with invalid consumed state");
+#endif
                 check (mb.repairInvalidWetState (false), "N2-05 Wet: the eligible bank reports a consumed-state fault");
                 const auto recovered = Tap::state (leaf, lane);
                 check (std::all_of (recovered.begin(), recovered.begin() + (split ? 4 : 2), finite)
@@ -1061,6 +1196,15 @@ static void hiddenWetCrossoverState()
                 check (exact (otherBank, Tap::state (companion, lane)), "N2-05 Wet: ladder audit preserves the healthy companion bank");
             }
 }
+
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+static bool diagnosticMonoMakerContainsLoss (anamorph::MonoMaker maker)
+{
+    float left[] { .03f, .03f }, right[] { -.02f, -.02f };
+    return maker.process (left, right, 2) && std::isfinite (left[0]) && std::isfinite (right[0])
+        && std::isfinite (left[1]) && std::isfinite (right[1]);
+}
+#endif
 
 static void finalOutputRecoveryAndMatch()
 {
@@ -1078,6 +1222,9 @@ static void finalOutputRecoveryAndMatch()
     auto& split = maker.*member (MonoMakerSplit {});
     auto& state = (split.*member (MonoMakerIntegrators {}))[0];
     state = std::numeric_limits<float>::infinity();
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+    check (diagnosticMonoMakerContainsLoss (maker), "N2-05 premise: diagnostic Mono Maker reports a locally contained loss");
+#endif
 
     juce::AudioBuffer<float> audio (2, frames);
     for (int i = 0; i < frames; ++i)
@@ -1085,28 +1232,61 @@ static void finalOutputRecoveryAndMatch()
         audio.setSample (0, i, 0.03f);
         audio.setSample (1, i, -0.02f);
     }
+#if ! defined (ANAMORPH_LR4_DIAGNOSTIC)
     const auto input = audio;
+#endif
     juce::ScopedNoDenormals noDenormals;
     engine->process (audio);
     const auto& reference = engine.get()->*member (MatchReference {});
     check (bits (reference.getSample (0, 0), 0.03f) && bits (reference.getSample (1, 0), -0.02f),
            "N2-05: injected Mono Maker fault leaves the measurement reference valid");
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+    check (std::isfinite (state) && audio.getMagnitude (0, 0, frames) > 0.01f
+               && audio.getMagnitude (1, 0, frames) > 0.01f,
+           "N2-05: diagnostic Mono Maker contains loss without discarding valid later frames");
+#else
     check (bits (state, 0.f) && bits (audio.getMagnitude (0, 0, frames), 0.f)
                && bits (audio.getMagnitude (1, 0, frames), 0.f),
            "N2-05: the final guard scrubs the injected output and resets Mono Maker");
+#endif
     const auto evidence = matcher.getEvidence();
     check (bits (engine->getMatchGainDb(), 0.f) && ! matcher.isResultMeasured()
                && juce::exactlyEqual (evidence.share, 0.0) && juce::exactlyEqual (evidence.sum, 0.0),
            "N2-05: the structural reset clears the display and pre-fault Measure evidence");
 
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+    // The contained leaf has already rendered the remainder of the fault block.
+    // Exercise its continued history with audible input instead of settled mono DC.
+    auto continuation = maker;
+    for (int i = 0; i < frames; ++i)
+    {
+        const auto sample = static_cast<float> (i);
+        audio.setSample (0, i, .07f * std::sin (.23f * sample));
+        audio.setSample (1, i, .04f * std::cos (.31f * sample));
+    }
+    juce::AudioBuffer<float> expected (audio);
+    const bool repeatFault = continuation.process (expected.getWritePointer (0), expected.getWritePointer (1), frames);
+#else
     audio.makeCopyOf (input);
+#endif
     engine->process (audio);
     bool finite = true;
     for (int lane : { 0, 1 })
         for (int i = 0; i < frames; ++i)
             finite &= std::isfinite (audio.getSample (lane, i));
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+    const float leftPeak = audio.getMagnitude (0, 0, frames), rightPeak = audio.getMagnitude (1, 0, frames);
+    const auto sameLane = [&] (int lane) {
+        return std::memcmp (audio.getReadPointer (lane), expected.getReadPointer (lane), frames * sizeof (float)) == 0;
+    };
+    std::printf ("  continued Mono Maker: peaks %.9g / %.9g, repeat fault=%d, exact lanes=%d / %d\n",
+                 double (leftPeak), double (rightPeak), int (repeatFault), int (sameLane (0)), int (sameLane (1)));
+    check (finite && ! repeatFault && leftPeak > .01f && rightPeak > .01f && sameLane (0) && sameLane (1),
+           "N2-05: ordinary input resumes after the contained Mono Maker fault with exact continued history");
+#else
     check (finite && audio.getMagnitude (0, 0, frames) > 0.01f,
            "N2-05: ordinary input resumes after the structural reset");
+#endif
 
     // A fault after the Measure tap still reaches the final guard.
     auto postMeasureFault = std::make_unique<Engine>();
@@ -1134,7 +1314,8 @@ static void consecutiveMatchFaults()
     constexpr float confirmedDb = -6.f;
     const float obsoleteTarget = juce::Decibels::decibelsToGain (confirmedDb);
     constexpr float beforeFault = .625f;
-    const float invalid = std::numeric_limits<float>::infinity();
+    constexpr float invalid = std::numeric_limits<float>::infinity();
+    static_assert (std::bit_cast<std::uint32_t> (invalid) == 0x7f800000u);
     using Factor = anamorph::OversampleFactor;
     juce::ScopedNoDenormals noDenormals;
 
@@ -1218,10 +1399,19 @@ static void consecutiveMatchFaults()
             makerState = invalid;
             auto& zeroMaker = mixZero.get()->*member (MonoMakerOwner {});
             ((zeroMaker.*member (MonoMakerSplit {})).*member (MonoMakerIntegrators {}))[lane] = invalid;
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+            check (diagnosticMonoMakerContainsLoss (maker), "N2-05 premise: diagnostic Mono Maker contains the original fault");
+#endif
             render();
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+            check (std::isfinite (makerState) && audio.getMagnitude (0, 0, block) > 0.01f
+                       && audio.getMagnitude (1, 0, block) > 0.01f && ! matcher.isResultMeasured(),
+                   "N2-05: contained Mono Maker loss reaches Match while later frames stay audible");
+#else
             check (bits (makerState, 0.f) && bits (audio.getMagnitude (0, 0, block), 0.f)
                        && bits (audio.getMagnitude (1, 0, block), 0.f) && ! matcher.isResultMeasured(),
                    "N2-05: injected Mono Maker fault reaches the structural guard and invalidates Measure");
+#endif
             check (bits (applied.getTargetValue(), heldGain) && bits (applied.getCurrentValue(), heldGain)
                        && ! applied.isSmoothing() && bits (matcher.getMatchGainDb(), 0.f),
                    "N2-05: structural recovery holds the presented gain and clears the obsolete target and result");
@@ -1533,7 +1723,8 @@ static void recoverDirectEngineCutoff()
     {
         const bool duringFade = scenario == 1;
         const bool waitForPeerGlide = scenario == 2;
-        const float invalid = std::numeric_limits<float>::quiet_NaN();
+        constexpr float invalid = std::numeric_limits<float>::quiet_NaN();
+        static_assert ((std::bit_cast<std::uint32_t> (invalid) & 0x7fc00000u) == 0x7fc00000u);
         anamorph::EngineParameters p;
         p.algorithm = anamorph::Algorithm::Haas;
         p.algoAmount = 0.f;
@@ -1560,9 +1751,27 @@ static void recoverDirectEngineCutoff()
         }
         audio.clear();
         subject->process (audio);
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+        using Tap = anamorph::WetRecoveryTestAccess;
+        check (Tap::isFading (mb) == duringFade && std::isfinite (mb.getLiveCutoff (0)),
+               "N2-05 premise: the diagnostic setter retains a valid cutoff and may fade a valid peer request");
+        // Public diagnostic requests reject malformed bank targets. Inject loss
+        // in the selected bank so the actual restart/survivor path is consumed.
+        Tap::loseWetBank (mb, duringFade);
+        const double beforeFault = matcher.*member (WetEnergy {});
+        for (int i = 0; i < block; ++i)
+        {
+            audio.setSample (0, i, .0625f);
+            audio.setSample (1, i, -.04f);
+        }
+        subject->process (audio);
+        check (std::isfinite (mb.getLiveCutoff (0)) && juce::exactlyEqual (matcher.*member (WetEnergy {}), beforeFault),
+               "N2-05: diagnostic Wet bank loss rejects Measure despite a usable restart or survivor");
+#else
         check (duringFade ? bits (mb.getLiveCutoff (0), 200.f) && bits (mb.getLiveCutoff (1), 900.f)
                           : std::isnan (mb.getLiveCutoff (0)),
                "N2-05 premise: direct preparation poisons a split or admits it in the incoming bank");
+#endif
         p.mbFreqLow = waitForPeerGlide ? 1300.f : 200.f;
         if (waitForPeerGlide)
         {
@@ -1572,6 +1781,10 @@ static void recoverDirectEngineCutoff()
             subject->setParameters (p);
             audio.clear();
             subject->process (audio);
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+            check (std::isfinite (mb.getLiveCutoff (0)) && mb.getLiveCutoff (0) < mb.getLiveCutoff (1),
+                   "N2-05: the diagnostic bank remains finite and ordered through a peer cutoff transition");
+#else
             check (std::isnan (mb.getLiveCutoff (0)) && mb.getLiveCutoff (1) < 1300.f,
                    "N2-05: a restore waits for live neighbors without installing a misordered split");
             for (int b = 0; b < 192 && ! std::isfinite (mb.getLiveCutoff (0)); ++b)
@@ -1581,11 +1794,20 @@ static void recoverDirectEngineCutoff()
             }
             check (bits (mb.getLiveCutoff (0), 1300.f) && mb.getLiveCutoff (1) > 1300.f,
                    "N2-05: ordinary peer glide admits the repaired split without a new target");
+#endif
         }
         p.mix = .5f;
         subject->setParameters (p);
         bool finite = true, heard = true;
-        for (int b = 0; b < 16; ++b)
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+        // After restart the retained 180 Hz target moves to 200 Hz through
+        // the ordinary slew, unlike the production NaN slot repaired in place.
+        const int observationBlocks = scenario == 0 ? 64 : 16;
+        int arrivalBlock = 0;
+#else
+        constexpr int observationBlocks = 16;
+#endif
+        for (int b = 0; b < observationBlocks; ++b)
         {
             for (int i = 0; i < block; ++i)
             {
@@ -1600,7 +1822,15 @@ static void recoverDirectEngineCutoff()
                 finite &= std::all_of (audio.getReadPointer (ch), audio.getReadPointer (ch) + block,
                                        [] (float sample) { return std::isfinite (sample); });
             }
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+            if (arrivalBlock == 0 && bits (mb.getLiveCutoff (0), p.mbFreqLow)) arrivalBlock = b + 1;
+#endif
         }
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+        std::printf ("  cutoff scenario=%d destination block=%d/%d live=%.9g/%.9g target=%.9g/%.9g Mix=%.9g\n",
+                     scenario, arrivalBlock, observationBlocks, double (mb.getLiveCutoff (0)), double (mb.getLiveCutoff (1)),
+                     double (p.mbFreqLow), double (p.mbFreqMid), double ((subject.get()->*member (Mix {})).getCurrentValue()));
+#endif
         check (bits (mb.getLiveCutoff (0), p.mbFreqLow) && (! duringFade || bits (mb.getLiveCutoff (1), 5000.f))
                    && bits ((subject.get()->*member (Mix {})).getCurrentValue(), .5f),
                "N2-05: the repaired split becomes live without resetting a valid destination");

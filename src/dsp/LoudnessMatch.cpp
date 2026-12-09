@@ -82,7 +82,18 @@ void LoudnessMatch::reset()
 void LoudnessMatch::publish (float gainDb) noexcept
 {
     const std::uint64_t bits = std::bit_cast<std::uint32_t> (gainDb);
-    publishedMatch.store (bits | (recoveryConfirmationPending ? recoveryBit : 0), std::memory_order_relaxed);
+    publishedMatch.store (bits | (recoveryConfirmationPending ? recoveryBit : 0)
+                          | (std::uint64_t { publicationVisit } << visitShift), std::memory_order_release);
+}
+
+void LoudnessMatch::setPublicationVisit (std::uint32_t visit) noexcept
+{
+    if (publicationVisit == visit)
+        return;
+    publicationVisit = visit;
+    constexpr auto resultMask = (std::uint64_t { 1 } << visitShift) - 1;
+    const auto result = publishedMatch.load (std::memory_order_relaxed) & resultMask;
+    publishedMatch.store (result | (std::uint64_t { visit } << visitShift), std::memory_order_release);
 }
 
 void LoudnessMatch::setDisplayedGainDb (float db, bool measured) noexcept

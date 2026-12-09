@@ -330,9 +330,10 @@ fixtures. Named-host acceptance remains pending.
   landings and explicit Apply. An eligible A/B restore retains its existing
   provenance rules. Valid downstream observations keep the matcher and its
   authority.
-- Apply refuses during recovery before entering the deferred-command gate.
-  After admission, it reads the authoritative word again before a host
-  gesture or a user transaction. A refused click leaves no queued work.
+- At the recovery-authority review checkpoint, Apply refused during recovery
+  before entering the deferred-command gate, then rechecked the publication
+  before making a host gesture. The adopted-destination gate below now uses
+  one coherent decisive sample and try-only admission.
 - The Multiband Wet owner checks consumed split and dedicated allpass
   state at the block boundary. Only the active bank and a still-admitted
   incoming bank can be consumed next. The owner repairs the affected
@@ -360,3 +361,34 @@ destination landing still uses the remembered gain. Apply refusal queues
 no work. The processor requires a fresh explicit invocation after
 confirmation. The source path and failing ordering are recorded in the
 [review for PR #265](https://github.com/skyRolly/Anamorph/pull/265#discussion_r4840965582).
+
+### Adopted destination authority
+
+The owner-authorized D265-PROTOCOL revision binds Apply to actual audio
+installation of the desired visit and to one coherent gain, restriction and
+visit publication. The audio owner commits a new visit at the outer-buffer
+boundary after the destination's applicable remembered-result treatment and
+valid predictor or Measure disposition. A restricted provisional result
+still refuses. Ordinary unmeasured destinations and applicable confirmed
+results retained through valid silence can become eligible without an
+extra A/B visit.
+
+Processor-tagged source capture requires known installed-state and live
+recovery-restriction owners that both match the requested source in the
+current slot set, in addition to the existing recording conditions. Forget
+can invalidate both owners before a later, separately taken switch. Such a
+switch preserves the slot's current record or forgotten default. This can
+change the later recalled gain in that exceptional path. Ordinary matching
+source capture, direct engine use and take, adoption and fade timing retain
+their existing behavior. Restriction ownership follows the destination slot
+even if rate or input mismatch invalidates its measured evidence.
+
+The try-only processor gate checks the settled host marker and the selected
+visit. A refusal leaves pending work, parameters, native gestures and Undo
+untouched. An admitted call uses the selected gain for the same program.
+Inline replacement stops the interrupted Apply suffix and retains the
+completed prefix and native End. Its scoped origin preserves a genuine
+nested or held gesture's Undo ownership.
+
+The [frozen protocol clarification](https://github.com/skyRolly/Anamorph/pull/265#issuecomment-7535962477)
+identifies the exact qualified proof and its selected exception.

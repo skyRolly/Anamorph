@@ -3425,7 +3425,7 @@ mutation-tested — its fix reverted in isolation makes it fail, 42 alongside 37
   the disposition of RISK-014: the host session blob and the A/B slot payload reach the same parser
   the preset boundary now guards. Investigation first, and the investigation changed the entry in
   both directions. **The call graphs.** `setStateInformation` → `decodeRestore`
-  (`src/PluginProcessor.cpp:2933-2941`) → `getXmlFromBinary` → `juce::parseXML`; and inside the same
+  (`src/PluginProcessor.cpp:3017-3025`) → `getXmlFromBinary` → `juce::parseXML`; and inside the same
   decode, `readSlot`'s `adoptIfAnamorph` (`:2855-2862`) → `juce::parseXML (slotPayload)` on a string
   attribute value of the already-parsed session document. `getXmlFromBinary` validates exactly two
   things — chunk longer than 8 bytes, first four bytes `0x21324356` — and the A/B payload is not
@@ -5872,8 +5872,8 @@ rise at its bottom, two blocks after the live edit (Q2, unchanged); (d) Undo of 
 at Drive 8 keeps the published value bit-exact (−6.03 dB; pre-change 0 dB), plays within 0.1 dB of
 the fresh processor from its first proportional block (0.017; pre-change 1.95 dB) and re-arms; a
 512-sample re-prepare and a restore of Output Gain alone keep too; a new rate (44.1 kHz) and a restore
-that moved Drive flush to exactly 0 dB; Apply right after the re-prepare writes the kept value (−6.03;
-pre-change 0.00); (f) a settled host reset keeps and re-arms, and a host reset one block into (a)'s
+that moved Drive flush to exactly 0 dB. A fresh Apply after a valid callback writes the kept value
+(−6.03; pre-change 0.00); (f) a settled host reset keeps and re-arms, and a host reset one block into (a)'s
 fade-out stays within 0.3 dB of the fresh destination (0.080); (g) Apply 0.5 s after (a)'s first A/B
 writes within 0.2 dB of the fresh destination's match (−2.770 against −2.826; pre-change −4.400), and
 Undo restores Level Match on at −3 dB. Preset files use unique names; a same-named user file is parked
@@ -5905,8 +5905,9 @@ Output Gain alone (both keep); (5) a restore that turns Level Match on across a 
 kept, the consistent answer (a loud resume snaps there too); (6) right after a kept re-prepare, an A/B
 (the slot's gain wins; since 2026-09-25 that pair plays a 4 s pre-roll of its own first, so slot A is
 MEASURED when its early visit leaves it and the kept premise is the measure's — ADR-0007, Amendment of
-2026-09-25, A/B provenance), a host reset (the applied gain continuous and still kept) and Apply (writes the
-kept value); (7) Level Match off across the re-prepare, then a hand Case-A engage (lands) and Case-B
+2026-09-25, A/B provenance) and a host reset (the applied gain continuous and still kept). A fresh Apply
+after a valid callback writes the kept value. The output comparison starts eight blocks after the
+accepted Apply. (7) Level Match off across the re-prepare, then a hand Case-A engage (lands) and Case-B
 engage (glides from unity, φ 0.78); (8) 44.1 kHz — the unchanged flush, a quiet glide and a loud snap;
 (9) invalid results — a restore that moves Drive (flush), a NaN input sample the self-heal flushes, and
 `injectMatchGainDb (+Inf)` with Level Match off leaving a NaN published value at the boundary (flushed
@@ -8071,6 +8072,34 @@ endpoint rounding is checked separately. An isolated bad slot is replaced
 from its matching finite clean sample while adjacent and peer data remain
 valid. The recurrent Dry-bank witness is separate from the slot test.
 
+## LR4 exceptional arithmetic (N2-08)
+
+Run the production DSP suite, State suite and fuzzer with their default
+source selection. The H4 repaired-block checks exercise the integrated
+approved crossover in that profile. Configure a separate build with
+`-DANAMORPH_LR4_DIAGNOSTIC_TESTS=ON` to run the diagnostic DSP and State
+suites, the optional fuzzer and the focused `--lr4-exceptional` command.
+The production suite rejects that diagnostic command. Both profiles run
+`--h4-warm-dry` and return failure when an assertion fails. The H4 fixture
+uses a test-only copy of the approved LR4 leaf for its independent
+reference. Reversing the four reference class names restores the approved
+source byte for byte. The fixture retains its original stimuli, tolerances,
+history comparisons, and repaired-block return.
+
+`lr4_exceptional_tests::test` replays the 48 kHz, 17,851.238 Hz
+finite-state trigger for split and allpass. It compares committed
+state to an independent extended-precision calculation and distinguishes
+output overflow, state overflow and already invalid state. The peer
+lane and the next finite sample are checked separately. Normal filter
+coverage and twin-dump equivalence remain in force.
+Owner-rate checks inject a mismatched rate into both bank owners. They
+verify preserved state on metadata repair, first-sample results on an
+exceptional restart, and the coefficient sets before a retired bank is
+reused. The oracle compares against a bank at the correct rate.
+Direct re-prepare also compares retained targets at 96 kHz and 44.1 kHz
+against the public target setters. It verifies both banks before audio and
+the first rendered block, with both in-range and out-of-range high splits.
+
 ## H4 claim boundary (N2-01 / V2-01)
 
 Test 25 retains both original RMS assertions and its default noise/crossover
@@ -8256,10 +8285,16 @@ at Mix zero, followed by finite audio. The test requires bit-exact selected
 Dry for all 1,424 samples, finite aligned and Measure-reference tails,
 resumed Measure, exact peer and history comparisons, and zero lost blocks
 when Mix rises to 50%. The pre-H4 candidate retained 1,280 invalid reference
-samples and lost a block. A separate injected Mono Maker state fault reaches
-the structural final-output guard with a finite Dry reference. This control
-checks that the guard clears the displayed Match result and its accumulated
-evidence. In both lanes at OS Off and 4x, the old target differs from the
+samples and lost a block. In the production profile, a separate injected
+Mono Maker state fault reaches the structural final-output guard with a
+finite Dry reference. The diagnostic leaf can contain the same loss before
+the output guard. Its test verifies the contained loss independently and
+requires that it reaches the Measure owner while later finite frames remain
+audible. The common assertions check that each path clears the invalid
+Match observation and its accumulated evidence. Diagnostic tests distinguish
+actual Wet history loss from a valid wider recovery, Dry-only loss and a
+contained Solo Monitor fault downstream of Measure. In both lanes at OS Off
+and 4x, the old target differs from the
 current gain. Subsequent consumed Chorus delay faults, a continuous
 parameter edit and a rejected silence-to-audio edge must preserve the
 held gain and exact selected audio. Separate controls observe quiet Dry
@@ -8293,7 +8328,19 @@ The A/B cases exercise both slot roles, confirmed and unconfirmed destinations,
 silence, post-predictor eligibility, evidence and rate validity, Copy,
 superseded switches, host reset and project recall. The protected Wet state
 uses three distinct nonzero finite histories before the split and allpass
-audit. State test 129 retains the existing non-finite reading control.
+audit. State test 129 injects the non-finite value into the same decisive
+local gain that Apply validates and uses. Its finite counterpart exercises
+successful admission.
+
+The focused Apply runner and full State suite exercise destination adoption
+in both source profiles. They check refusal before the first take and while
+an admitted request is fading toward its destination, then require a fresh
+eligible click after actual adoption. The tests inspect raw bits, gestures,
+Undo ownership and deferred work without draining a live restore to observe
+it. Controls exercise the scoped stale native End, supported deeper edits,
+A/B and Forget custody, and final outer-buffer publication. The production
+and diagnostic builds use their respective fault premises with common
+Apply assertions.
 
 The phase-alignment audit compares exact Mix-zero output after extreme
 finite inputs invalidate Wet arithmetic. The oversampler fixture injects
@@ -8302,3 +8349,30 @@ next blocks. Both Dry channels remain exact. The repaired lane becomes
 finite and both peer histories match the independent twin when fed the
 same signal. The fixture covers both lanes at 2x, 4x and 8x. The existing
 sustained fault and invalid-Dry re-prepare assertions remain active.
+
+### LR4 cutoff repair and explicit exceptional outcomes
+
+`-DANAMORPH_LR4_DIAGNOSTIC_TESTS=ON` selects the deferred LR4 implementation
+for the DSP, State and fuzz test executables. `AnamorphTests --lr4-exceptional`
+is the focused entry point in this profile. Default test builds and all plugin
+formats use the approved implementation. The bank and lane checks are
+diagnostic evidence for ADR-0009 HD-37.
+
+The diagnostic Dry controls isolate finite-current next-state loss in
+both lanes and both LR4 leaf forms. A separate fade control establishes
+finite endpoint outputs and healthy recursive state before triggering
+an overflowing blend and checking the same-index clean fallback.
+
+The exceptional LR4 tests identify an otherwise representable wide retry,
+an unrepresentable output with representable next state, and an
+unrepresentable next state with representable output. The latter two use
+controlled state injection. A poisoned active or incoming Multiband
+coefficient set is restored from finite cutoffs without clearing valid
+integrators. The incoming-bank test asserts that a cutoff fade is actually
+active before injecting the fault. A separate fixture corrupts the target
+after the setter has accepted a request and before any samples consume it.
+It compares the completed partial request and exact fade with an equivalent
+complete request, including after a lower-rate re-prepare. All-invalid
+updates, surviving banks, simultaneous bank loss and inactive split state
+are checked independently. Production activation remains subject to the
+combined recovery and instruction budget recorded in ADR-0074.

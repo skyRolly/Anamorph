@@ -1,5 +1,15 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Adopted destination Match authority
+
+ADR-0075, Thread Model and Threading Policy record the try-only Apply
+admission, destination visit, callback origin and slot custody. DSP Graph
+Reference and Testing distinguish shipping recovery from diagnostic fault
+routing. `tests/apply_adoption_authority_tests.h` exercises the shared
+contract through the focused Match-recovery Apply runner and the full
+State suite. The separate N2 fault premises require a pre-Measure loss
+to reach the Measure owner in each profile.
+
 ## Match recovery authority and Wet ladder state
 
 ADR-0075 records the bounded recovery authority and Multiband audit.
@@ -60,6 +70,22 @@ retained-result silence-edge exception under HD-42.
 
 ADR-0075 records HD-06's approved output selection, independent Wet
 observation and Level Match validity requirements.
+
+## LR4 exceptional arithmetic - 2026-12-06 UTC
+
+ADR-0009 records HD-07 and keeps ordinary LR4 equivalence in scope.
+The DSP records and Testing identify the diagnostic operations and their
+regression coverage. BUILD and ADR-0009 describe the HD-37 source
+selection that keeps the LR4 candidate out of the standard plugin and
+Standalone. The default verification targets cover the integrated H4
+production sources, with independent diagnostic sanitizer and fuzz
+variants in CI_CD and TESTING. The DSP console target remains declared at
+`CMakeLists.txt:545-546` (`AnamorphTests`). HD-43 verifies owner-rate restart and
+retired-bank admission for Multiband Width and Solo Monitor. Direct
+re-prepare also preserves splits that are legal at the new rate. ADR-0009
+and Testing record the diagnostic Dry handoff, independent approved-leaf
+reference and output-only fade control. The default profile retains
+the production H4 tests and processing sources.
 
 ## JUCE 9.0.6 retention - 2026-12-06 UTC
 
@@ -1905,7 +1931,7 @@ Correlation 3.4 % vs 3.8 %. Two independent harnesses two rounds apart agreeing 
 
 **Two prices quoted for the first time, both maintainer decisions and neither reopened here.** A
 host-bypassed instance costs **101 % of an active one** (85.1M vs 84.0M Ir/s) because the Issue-2
-contract at `src/dsp/AnamorphEngine.cpp:1650-1656` keeps Measure + Predict running while bypassed, and
+contract at `src/dsp/AnamorphEngine.cpp:1770-1776` keeps Measure + Predict running while bypassed, and
 `loudness.process()` is handed the *processed* signal (`:1137`). And **59.3 % of the transparent idle
 floor is metering and loudness analysis**, running with Level Match off and with no editor in
 existence. W3-7 and W3-8 rejected gating those for reasons that still hold; what was missing was the
@@ -3325,7 +3351,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3910` and `.github/workflows/build.yml:3995`, this round being
+`.github/workflows/build.yml:3921` and `.github/workflows/build.yml:4006`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -3376,10 +3402,10 @@ enumerates four lints where its own table lists seven. Both are real; neither is
 subject, and the second is a stale COUNT rather than the placement claim.
 
 **The CI-target report was investigated and required no change.** It read the visible diff as adding
-only three `option()` declarations and asked whether `AnamorphFuzzState`, `AnamorphBench` and
-`AnamorphDspDump` resolve to anything. They do: `CMakeLists.txt:631-652`, `:560-577` and `:597-623`
-define them, the last including the target-scoped `-fsanitize=fuzzer` the workflow comment relies
-on. Verified by building rather than by reading — all three configure and compile from the same
+only three `option()` declarations and asked whether `AnamorphBench`, `AnamorphDspDump` and
+`AnamorphFuzzState` resolve to anything. Their current declarations are at
+`CMakeLists.txt:631-651`, `:674-694` and `:714-744`. The fuzzer has the target-scoped
+`-fsanitize=fuzzer` flag. Verified by building rather than by reading — all three configure and compile from the same
 option and compiler flags CI passes (JUCE supplied from the already-fetched checkout rather than
 re-cloned): the benchmark builds and smoke-runs, `AnamorphFuzzState` builds under
 clang-22 + ASan/UBSan/libFuzzer and completes 1,161 runs over the committed corpus at exit 0, and
@@ -3399,10 +3425,10 @@ No other approval is claimed by this entry.
 
 **Test 38 never armed a parameter CHANGE.** The per-configuration `setParameters (p); reset();` ran
 *before* the block loop, and `reset()` flushes an in-flight duck straight to its target
-(`src/dsp/AnamorphEngine.cpp:239-247`) — so by the time the counters were armed the switch was over,
+(`src/dsp/AnamorphEngine.cpp:241-250`) — so by the time the counters were armed the switch was over,
 `switchState` was `Normal`, and the `setParameters (p)` inside the armed region hit the steady-state
 no-change gate every time. The whole structural half of a switch lives in the adopt block
-(`src/dsp/AnamorphEngine.cpp:1474-1615`: algorithm tails cleared, the three oversamplers and the
+(`src/dsp/AnamorphEngine.cpp:1592-1735`: algorithm tails cleared, the three oversamplers and the
 chorus reset on an oversampling-path change, the crossover cleared on a topology change) and it runs
 inside `process()`, at the silent bottom of the duck. So 3,840 armed calls proved the audio path
 allocation-free while nothing was changing, and `REALTIME_SAFETY_AUDIT.md` presented that gate as
@@ -3513,7 +3539,7 @@ the self-heal block and restating the leaf-layer `-Werror=function-effects` gate
 liveness evidence to name the mechanism the tree actually ran. At sign-off, the
 re-aim to `14422edb:src/dsp/AnamorphEngine.cpp:1269-1313` was declared in
 `DELIBERATE_REAIMS` and checked against `Defensive NaN / Inf self-heal`.
-The current live range is `src/dsp/AnamorphEngine.cpp:2396-2468`. Ordinary
+The current live range is `src/dsp/AnamorphEngine.cpp:2520-2597`. Ordinary
 citation mapping tracks its line identity against the selected base.
 The explicit re-aim declarations cover the earlier self-heal ranges and
 check the destination for the `nonFinite` token.
@@ -4452,7 +4478,7 @@ happened. Another sits two lines from a sibling reference in the *same* historic
 already been protected, so a `--fix` would have rewritten half a paired record and frozen the other
 half. The discriminator that survives: **is the number the subject of the sentence, or a pointer to a
 thing?** Exactly one `CMakeLists.txt` citation in this document is the latter — "*it is*
-`CMakeLists.txt:556-565`", present tense, where re-anchoring preserves truth — and it is deliberately
+`CMakeLists.txt:556-559`", present tense, where re-anchoring preserves truth. It is deliberately
 left live so the gate still demonstrably checks real evidence here.
 
 Verified by mutation rather than by reading: a line inserted into `CMakeLists.txt` above all of them,
@@ -4477,7 +4503,8 @@ Review found two anchors the previous round missed, both below its insertion poi
 to the new gate for the same reason: they are spelled as **bare continuations**
 (`` `path/to/file:188-199` … `:292-301` ``), which the parser only recognises in the
 `path:a,b,c` form. `ADR-0001`'s "tests link the core" pointed at `juce::juce_opengl` inside the
-*plugin*'s link block; it is `CMakeLists.txt:556-565`. `BUILD.md`'s compile-definition list cited
+*plugin*'s link block. The DSP test link block is at `CMakeLists.txt:556-559`.
+`BUILD.md`'s compile-definition list cited
 `:277-284` while listing `ANAMORPH_BUILD_NUMBER` — a definition that range no longer contains, since
 scoping moved it to `:274-275`; widened to `:274-284`, deliberately as **one** anchor, because a
 citation whose anchor *count* changes lands in the "review by hand" branch no declaration can excuse.
@@ -9740,7 +9767,7 @@ draining shells over `abSwitchToAdopted` / `pollUndoCoalesceAdopted`, `abToggle`
 `beforeRelativeTarget` test seam; `src/PluginEditor.cpp` — `showPresetMenu` adopts before reading the
 row its tick is drawn on; `tests/state_tests.cpp` — State test 61.
 
-**Why.** Review finding *"relative navigation uses stale targets"* (`src/PluginProcessor.cpp:2263`).
+**Why.** Review finding *"relative navigation uses stale targets"* (`src/PluginProcessor.cpp:2338`).
 `abToggle` and `step` each derive a target and then call a primitive that drains on the way in
 (`abSwitchTo`; `load`, and `pollUndoCoalesce` inside it). A restore landing in that gap was adopted
 after the target had been derived from the session it replaced, so the A/B toggle could be a NO-OP —
@@ -9773,7 +9800,7 @@ write it guards) the adoption's §14 re-install, plus the `insideSoundReplacemen
 supplies, taken by `applySoundTree`, by `applyDefaults`, and across BOTH halves of the factory apply,
 plus the `insideReplacement` seam wired to the processor's; `tests/state_tests.cpp` — State test 62.
 
-**Why.** Review finding *"overlapping restores expose mixed sound"* (`src/PluginProcessor.cpp:2921`).
+**Why.** Review finding *"overlapping restores expose mixed sound"* (`src/PluginProcessor.cpp:3005`).
 A whole-sound replacement is `apvts.replaceState` — locked by JUCE — followed by a LOOP of
 per-parameter writes that was locked by nothing. A host thread's restore decode installs its sound on
 H; an A/B apply, an undo, or a preset load installs one on M; interleaved, the settled parameter set
@@ -9863,7 +9890,7 @@ adoption. `src/PresetManager.h` / `.cpp` — `adoptRestoredState` is DELETED (it
 and `setMeta`'s empty-baseline fallback is documented as no longer reachable from a host restore.
 `tests/state_tests.cpp` — State test 60.
 
-**Why.** Review finding *"pending edits become the clean baseline"* (`src/PluginProcessor.cpp:2736`).
+**Why.** Review finding *"pending edits become the clean baseline"* (`src/PluginProcessor.cpp:2820`).
 A session that records no `presetBaseline` — written before 0.6, or saved on a nameless A/B slot,
 which stores the property present-but-empty — had its clean baseline read off the LIVE parameters at
 the moment the message thread adopted the restore. For a host thread's restore that is an unbounded
@@ -11437,7 +11464,7 @@ probe and the editor-lifetime test both do it. `SpectrumImager`'s mouse handlers
 overrides, so no seam was ever needed and none was added. The out-of-tree harness was the right
 proof for the hour it took to write, and the wrong thing to leave standing.
 
-**BENIGN — the four `C6001` PREfast reported.** `src/PluginProcessor.cpp:1174`: `pid::viewParams`
+**BENIGN — the four `C6001` PREfast reported.** `src/PluginProcessor.cpp:1228`: `pid::viewParams`
 (src/PluginParameters.h:72) is an `inline constexpr` array of **one** element, so `saved` is
 `float[1]` and both loops run exactly once; PREfast's own flow is self-contradictory, taking
 `0 < std::size (viewParams)` as false at :511 and true at :525 for the identical condition, because
@@ -12261,7 +12288,7 @@ and the live count together. Recorded in `TESTING.md` beside the test rather tha
 **A correction this round made to its own work.** The comment first written at the wheel's width
 store copied ADR-0045's wording — *"an automation touch and an undo step"* — onto a store that opens
 no gesture. `parameterGestureChanged` counts gesture opens and `pollUndoCoalesce` turns the return
-to zero into the undo entry (`src/PluginProcessor.cpp:1466-1642`), so a bare `setParam` makes **no**
+to zero into the undo entry (`src/PluginProcessor.cpp:1520-1708`), so a bare `setParam` makes **no**
 undo step: the value reaches the host and is folded into the committed baseline with nothing to
 reverse it, which is worse than the sentence claimed rather than better. Caught by the round's own
 audit workflow and corrected in place, with the reason `resetParam`'s wording is right where it
@@ -13784,7 +13811,7 @@ empty-directory mistake and MB1–MB6);
 
 **Trigger.** Two items on PR #144 at head `988ff3b`: `src/PluginProcessor.cpp:R802-807`, *"direct
 program commands can deadlock"*, and PREfast `C6001` **272/273** on the view-param
-write-back, `src/PluginProcessor.cpp:1174` (line 960 in the pre-fix file, which is the line the
+write-back, `src/PluginProcessor.cpp:1228` (line 960 in the pre-fix file, which is the line the
 alerts name), *"using uninitialized memory 'saved'"*. The first is confirmed; the
 second is a false positive, and was removed rather than dismissed.
 
@@ -17599,7 +17626,7 @@ suppression. One new file (`ADR-0056`, **Proposed**), one new opt-in instrument
 (`--risk014-probe`), and four documents corrected to the measurements.
 
 **The two call graphs, from the API rather than the names.** `setStateInformation` →
-`decodeRestore` (`src/PluginProcessor.cpp:2933-2941`) → `AudioProcessor::getXmlFromBinary` →
+`decodeRestore` (`src/PluginProcessor.cpp:3017-3025`) → `AudioProcessor::getXmlFromBinary` →
 `juce::parseXML`; and, inside the same decode, `readSlot`'s `adoptIfAnamorph` (`:2855-2862`) →
 `juce::parseXML (slotPayload)` on a string attribute value of the already-parsed session document —
 a second, independently framed document. `getXmlFromBinary` validates exactly two things: chunk
@@ -18194,7 +18221,7 @@ occurrence only where source and context prove it describes the CURRENT reposito
   `clang::nonblocking` / `clang::nonallocating` occurrences across `modules/`. ADR-0029's rule and the
   52-warning figure stand.
 
-**What was deliberately NOT touched.** `src/PluginProcessor.cpp:1285` records a dated act of checking
+**What was deliberately NOT touched.** `src/PluginProcessor.cpp:1339` records a dated act of checking
 ("CORRECTED 2026-08-31 … after checking the pinned JUCE 9.0.1"); `build.yml:1210` records the
 2026-08-18 leak retest on the configuration it names; `build.yml:2682` already says "the JUCE 9.0.1
 pin this repository carried until ADR-0054"; `README.md:28` describes the 0.9.4 release;

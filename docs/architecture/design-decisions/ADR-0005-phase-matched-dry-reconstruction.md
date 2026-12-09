@@ -80,11 +80,13 @@ control; it fails against the pre-correction engine on 20 of its 22 checks.
 - Cost: a second crossover bank running in lockstep.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:288-313` (Dry reconstruction), `src/dsp/MultibandWidth.cpp:402-409, 417-422` (fading and settled calls)
-- `src/dsp/AnamorphEngine.cpp:1995-2003` (A(dry) production), `src/dsp/AnamorphEngine.cpp:2136-2203` (smoothstep Mix)
+- `src/dsp/lr4_production/MultibandWidth.cpp:288-313` (production Dry reconstruction) and `src/dsp/lr4_production/MultibandWidth.cpp:368-379` (lockstep glide).
+- `src/dsp/lr4_production/MultibandWidth.cpp:402-409, 417-422` (production fading and settled reconstruction calls).
+- `src/dsp/MultibandWidth.cpp:361-409` (diagnostic Dry reconstruction) and `src/dsp/MultibandWidth.cpp:469-475` (diagnostic lockstep updates). Diagnostic Dry recovery follows ADR-0074. Production activation remains deferred under HD-37.
+- `src/dsp/AnamorphEngine.cpp:2115-2123` (A(dry) production), `src/dsp/AnamorphEngine.cpp:2256-2323` (smoothstep Mix)
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:288-313 and src/dsp/AnamorphEngine.cpp:1995-2003
+- Source: src/dsp/lr4_production/MultibandWidth.cpp:288-313 and src/dsp/AnamorphEngine.cpp:2115-2123
 - Tests: testMultibandMonoCompat, testMultibandUnityMatch, testMultibandEnableDrySourceNoStep
 - History [Partially Verified]: CHANGELOG.md [0.7.5]-[0.7.0] (0.7.2)
 

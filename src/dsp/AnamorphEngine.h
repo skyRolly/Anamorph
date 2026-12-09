@@ -3,6 +3,7 @@
 #include <juce_dsp/juce_dsp.h>
 #include <atomic>
 #include <memory>
+#include <optional>
 
 #include "EngineParameters.h"
 #include "RealtimeAnnotations.h"
@@ -168,6 +169,7 @@ public:
     template <typename ReadSnapshot>
     void prepareFrom (double sampleRate, int maxBlockSize, ReadSnapshot&& read)
     {
+        loudness.setPublicationVisit (0);
         primeParametersFrom (read);
         prepare (sampleRate, maxBlockSize);
         setParametersFrom (read);
@@ -221,7 +223,8 @@ public:
     // stashed until the swap's completion and starts, with its slot bookkeeping, on the complete
     // destination (ADR-0057, below).
     static constexpr int kAbSlots = 2;   // the processor asserts it equals anamorph::kNumAbSlots
-    void requestAbSwitch (int fromSlot, int toSlot, int bulkSeq = 0) noexcept;
+    void requestAbSwitch (int fromSlot, int toSlot, int bulkSeq = 0,
+                          std::optional<std::uint32_t> visit = std::nullopt) noexcept;
     // A session restore replaced both slots: every remembered result belongs to the previous
     // project, so the next block forgets them (ER-STATE-20) and drops any restore still pending.
     // It keeps a pending duck and a bulk swap's sequence and completion (ADR-0057).
@@ -262,7 +265,8 @@ public:
     // (completeBulkApply), and the duck starts then, on the complete destination (ADR-0057). It
     // only adds to the request word (one read-modify-write), so it never cancels an A/B switch
     // still pending.
-    void requestDuck (int bulkSeq = 0) noexcept;
+    void requestDuck (int bulkSeq = 0, std::uint32_t visit = 0, int selectedSlot = -1) noexcept;
+    void publishMatchAuthority (std::uint32_t visit, int selectedSlot) noexcept;
 
 private:
     friend struct EnableBlendTestAccess;
@@ -488,14 +492,25 @@ private:
     // completion. Taken whole by an ACQUIRE exchange, so the fields never tear:
     //   bits 0-2   duck, A/B switch, forget      bits 4-7 / 8-11   the switch's source / destination slot
     //   bit  12    the completion flag           bits 13-16        the request's sequence (0: engine API)
-    //   bits 17-20 the completion's sequence
-    std::atomic<int>   duckRequest { 0 };
+    //   bits 17-20 completion sequence; bits 21-51 non-reused Match visit
+    //   bit 3 ready authority descriptor; bit 52 same-visit switch
+    //   bits 53-54 selected slot (0 unknown, 1 A, 2 B)
+    using RequestWord = std::uint64_t;
+    static_assert (std::atomic<RequestWord>::is_always_lock_free);
+    std::atomic<RequestWord> duckRequest { 0 };
     static constexpr int kReqDuck = 1, kReqAbSwitch = 2, kReqAbForget = 4;
     static constexpr int kReqFromShift = 4, kReqToShift = 8, kReqSlotMask = 0xF;
     static constexpr int kReqSlotBits = (kReqSlotMask << kReqFromShift) | (kReqSlotMask << kReqToShift);
     static constexpr int kReqDone = 1 << 12, kReqSeqShift = 13, kReqDoneShift = 17, kReqSeqMask = 0xF;
     static constexpr int kReqSeqBits  = kReqSeqMask << kReqSeqShift;
     static constexpr int kReqDoneBits = kReqDone | (kReqSeqMask << kReqDoneShift);
+    static constexpr RequestWord kReqAuthority = RequestWord { 1 } << 3;
+    static constexpr RequestWord kReqSameVisitSwitch = RequestWord { 1 } << 52;
+    static constexpr int kReqVisitShift = 21, kReqSelectedSlotShift = 53;
+    static constexpr RequestWord kReqVisitMask = 0x7fffffffu;
+    static constexpr RequestWord kReqLowerMask = (RequestWord { 1 } << kReqVisitShift) - 1;
+    static constexpr RequestWord kReqAuthorityBits = ~kReqLowerMask | kReqAuthority;
+    static RequestWord matchDescriptor (std::uint32_t visit, int selectedSlot) noexcept;
     static_assert (kAbSlots <= kReqSlotMask + 1, "an A/B slot index fits its field of the request word");
     static_assert (kBulkSeqCount == kReqSeqMask, "a bulk swap's sequence fits its field of the request word");
 
@@ -507,28 +522,61 @@ private:
     bool stashNoRecord = false;          // ...whose request came with a forget: nothing recorded for the source
     int  stashFrom = 0, stashTo = 0;
     int  legacyReq = 0;                  // engine-API (sequence 0) requests, applied with the next trusted snapshot
-    // Takes the word (ACQUIRE) and processes it. Returns whether it held a new bulk-swap request.
-    bool takeRequestWord() noexcept;
+    struct MatchVisit
+    {
+        std::uint32_t visit = 0;
+        int slot = -1;
+        bool operator== (const MatchVisit&) const noexcept = default;
+    };
+    struct AbRestoreOrigin
+    {
+        bool processor = false;
+        std::uint32_t sameVisit = 0;
+    };
+    struct RequestTake { bool bulk = false; bool authority = false; };
+    struct SnapshotTrust { bool dsp; bool authority; };
+    MatchVisit takenMatchVisit, readMatchVisit, pendingMatchVisit, playedMatchVisit;
+    int matchVisitAwaitSeq = 0;
+    bool matchVisitReady = false;
+    AbRestoreOrigin stashOrigin, restoreOrigin;
+    int matchRestrictionSlot = -1;
+    // The first tagged install after boot or Forget can continue the live
+    // matcher policy into its own slot; obsolete snapshots have no slot.
+    bool matchNamespaceCut = true;
+    void bindMatchSnapshot (bool trusted) noexcept;
+    bool installMatchVisit (MatchVisit visit) noexcept;
+    void clearMatchNamespace() noexcept;
+    void processSlice (juce::AudioBuffer<float>& buffer, bool& validVisitPass) noexcept;
+
+    // Takes the whole word (ACQUIRE). Lower requests govern DSP trust; a new
+    // authority-only descriptor in the second take disqualifies only its tag.
+    RequestTake takeRequestWord() noexcept;
     // The first take, before the snapshot is read: true when no swap is awaited after it.
     bool acquireBeforeSnapshot() noexcept { (void) takeRequestWord(); return awaitSeq == 0; }
     // The second take, after the read. The snapshot is TRUSTED -- it holds every write of every swap
     // whose request was taken, and none of a newer one's -- only if no swap was awaited after the first
     // take (`clear`) and this take found no new request.
-    bool acquireAfterSnapshot (bool clear) noexcept      { const bool newRequest = takeRequestWord(); return clear && ! newRequest; }
+    SnapshotTrust acquireAfterSnapshot (bool clear) noexcept
+    {
+        const auto taken = takeRequestWord();
+        const bool dsp = clear && ! taken.bulk;
+        return { dsp, dsp && ! taken.authority };
+    }
     // One take for a snapshot read before the call (and after the previous take): trusted only if no
     // swap was awaited before it and it finds no new request.
-    bool acquireForEarlierSnapshot() noexcept
+    SnapshotTrust acquireForEarlierSnapshot() noexcept
     {
         const bool wasAwaiting = awaitSeq != 0;
-        const bool newRequest = takeRequestWord();
-        return ! wasAwaiting && ! newRequest;
+        const auto taken = takeRequestWord();
+        const bool dsp = ! wasAwaiting && ! taken.bulk;
+        return { dsp, dsp && ! taken.authority };
     }
     // Applies what the takes left for a trusted snapshot: the engine-API requests, then a completed
     // swap's A/B bookkeeping (against the state playing, which only an in-flight duck can move). Returns
     // whether a forced duck was asked for.
     bool startTakenRequests() noexcept;
-    void adoptSnapshot (const EngineParameters& np, bool trusted) noexcept;   // setParameters' body
-    void primeSnapshot (const EngineParameters& np, bool trusted) noexcept;   // primeParameters' body
+    void adoptSnapshot (const EngineParameters& np, SnapshotTrust trusted) noexcept;
+    void primeSnapshot (const EngineParameters& np, SnapshotTrust trusted) noexcept;
 
     // THE A/B LEVEL-MATCH MEMORY (feedback #23; ADR-0007, Amendment of 2026-09-25, A/B provenance).
     // One record per slot: the value the matcher published when the slot was left, whether it was
@@ -554,7 +602,7 @@ private:
     // never adopted it) and arms its destination's restore. Returns whether a forced duck was asked for.
     bool takeRequests (int req) noexcept;
     // The switch half of it: records the slot being left (when `record`) and arms `to`'s restore.
-    void switchAbSlots (int from, int to, bool record) noexcept;
+    void switchAbSlots (int from, int to, bool record, AbRestoreOrigin origin) noexcept;
     // Restores the armed slot's remembered value; `rearm` is the F13(2) re-arm (P1b). Returns
     // whether a value was adopted.
     bool restoreAbSlot (bool rearm) noexcept;

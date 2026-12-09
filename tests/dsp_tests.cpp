@@ -14847,7 +14847,11 @@ static void testBypassExactEndpoints()
 #include "enable_interior_tests.h"
 #include "dimensional_clock_tests.h"
 #include "h4_warm_dry_tests.h"
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+#include "lr4_exceptional_tests.h"
+#else
 #include "crossover_reprepare_tests.h"
+#endif
 #include "meter_rms_clip_tests.h"
 
 int main (int argc, char* argv[])
@@ -14896,9 +14900,14 @@ int main (int argc, char* argv[])
     }
     if (argc > 1 && std::strcmp (argv[1], "--crossover-reprepare") == 0)
     {
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+        std::fputs ("--crossover-reprepare requires the approved production crossover profile.\n", stderr);
+        return 2;
+#else
         crossover_reprepare_tests::run();
         std::printf ("%d checks, %d failures\n", checks, failures);
         return failures != 0 ? 1 : 0;
+#endif
     }
 
     if (argc > 1 && std::strcmp (argv[1], "--chorus-centre") == 0)
@@ -14913,6 +14922,18 @@ int main (int argc, char* argv[])
         testN204ConditionedHistoryRecovery();
         std::printf ("%d checks, %d failures\n", checks, failures);
         return failures == 0 ? 0 : 1;
+    }
+
+    if (argc > 1 && std::strcmp (argv[1], "--lr4-exceptional") == 0)
+    {
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+        lr4_exceptional_tests::test();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+#else
+        std::fputs ("--lr4-exceptional requires ANAMORPH_LR4_DIAGNOSTIC_TESTS=ON.\n", stderr);
+        return 2;
+#endif
     }
 
     if (argc > 1 && std::strcmp (argv[1], "--multiband-endpoints") == 0)
@@ -14988,7 +15009,11 @@ int main (int argc, char* argv[])
     enable_interior_tests::test();
     dimensional_clock_tests::test();
     h4_warm_dry_tests::test();
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+    lr4_exceptional_tests::test();
+#else
     crossover_reprepare_tests::run();
+#endif
     testRmsOverflowPreservesClip();
     testMidSideRoundTrip();
     testNoBadSamples();

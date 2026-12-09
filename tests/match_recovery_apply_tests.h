@@ -49,7 +49,7 @@ struct ProcessorFixture
     juce::AudioBuffer<float> audio { 2, frames };
     juce::MidiBuffer midi;
     HostObserver outputObserver, matchObserver;
-    int frame = 0, drains = 0, admittedReads = 0;
+    int frame = 0, drains = 0, admittedReads = 0, applyWrites = 0;
 
     ProcessorFixture()
     {
@@ -65,6 +65,7 @@ struct ProcessorFixture
         const auto original = processor.stateCommandHooks.drainToFixedPoint;
         processor.stateCommandHooks.drainToFixedPoint = [this, original] { ++drains; return original(); };
         processor.seams.atApplyMeasurement = [this] (float&) { ++admittedReads; };
+        processor.seams.beforeApplyStore = [this] (const juce::RangedAudioParameter&) { ++applyWrites; };
     }
 
     ~ProcessorFixture()
@@ -111,8 +112,22 @@ struct ProcessorFixture
 
     void fault (int lane)
     {
-        auto& filter = (engine.*member (Mono {})).*member (Filter {});
-        (filter.*member (State {}))[lane] = std::numeric_limits<float>::infinity();
+        auto& maker = engine.*member (Mono {});
+        auto& filter = maker.*member (Filter {});
+        const float invalid = std::numeric_limits<float>::infinity();
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+        // The diagnostic leaf contains this actual state loss on the first
+        // read. Independently prove the pre-Measure fault is reported while
+        // the selected audio can stay finite. The engine still gets the same
+        // injected Mono Maker state as the production fixture.
+        auto control = maker;
+        ((control.*member (Filter {})).*member (State {}))[lane] = invalid;
+        float left[] { .01f, .02f }, right[] { -.02f, -.01f };
+        check (control.process (left, right, 2) && std::isfinite (left[0]) && std::isfinite (right[0])
+                   && std::isfinite (left[1]) && std::isfinite (right[1]),
+               "N2-05 diagnostic Mono Maker independently reports contained pre-Measure state loss");
+#endif
+        (filter.*member (State {}))[lane] = invalid;
         render();
     }
 
@@ -131,62 +146,64 @@ struct ProcessorFixture
         Matcher::Publication publication;
         int outputValues, outputGestures, matchValues, matchGestures;
         std::size_t deferred;
-        int drains, reads;
+        int drains, reads, writes;
         bool undo, redo;
         juce::String name, baseline;
         juce::MemoryBlock bytes;
     };
 
-    Snapshot snapshot()
+    Snapshot snapshot (bool settled = true)
     {
         Snapshot value { bits (raw (pid::outputGain)), bits (raw (pid::autoGainMatch)), engine.getMatchPublication(),
                          outputObserver.values, outputObserver.gestures, matchObserver.values, matchObserver.gestures,
-                         processor.deferredCommandCount(), drains, admittedReads, processor.canUndo(), processor.canRedo(),
+                         processor.deferredCommandCount(), drains, admittedReads, applyWrites, processor.canUndo(), processor.canRedo(),
                          processor.getPresets().currentName(), processor.getPresets().baseline(), {} };
-        processor.getStateInformation (value.bytes);
+        if (settled) processor.getStateInformation (value.bytes);
         return value;
     }
 
-    bool unchanged (const Snapshot& before, int lane, const char* label, int expectedDrains = 0)
+    bool unchanged (const Snapshot& before, int lane, const char* label, bool settled = true)
     {
-        const auto after = snapshot();
+        const auto after = snapshot (settled);
         const bool sameBytes = before.bytes == after.bytes;
         const bool sameSelection = before.name == after.name && before.baseline == after.baseline;
         std::printf ("  Apply trace lane=%d action=%s gain=%08x/%08x match=%08x/%08x "
                      "publication=%08x:%d/%08x:%d values=%d/%d,%d/%d gestures=%d/%d,%d/%d "
-                     "deferred=%zu/%zu undo=%d/%d redo=%d/%d saved=%d selection=%d drains=%d reads=%d\n",
+                     "deferred=%zu/%zu undo=%d/%d redo=%d/%d saved=%s selection=%d drains=%d reads=%d writes=%d\n",
                      lane, label, before.outputBits, after.outputBits, before.matchBits, after.matchBits,
                      bits (before.publication.gainDb), int (before.publication.recoveryConfirmationPending),
                      bits (after.publication.gainDb), int (after.publication.recoveryConfirmationPending),
                      before.outputValues, after.outputValues, before.matchValues, after.matchValues,
                      before.outputGestures, after.outputGestures, before.matchGestures, after.matchGestures,
                      before.deferred, after.deferred, int (before.undo), int (after.undo), int (before.redo), int (after.redo),
-                     int (sameBytes), int (sameSelection), after.drains - before.drains, after.reads - before.reads);
+                     settled ? (sameBytes ? "same" : "changed") : "not-observed", int (sameSelection), after.drains - before.drains, after.reads - before.reads,
+                     after.writes - before.writes);
         return before.outputBits == after.outputBits && before.matchBits == after.matchBits
             && before.outputValues == after.outputValues && before.matchValues == after.matchValues
             && before.outputGestures == after.outputGestures && before.matchGestures == after.matchGestures
-            && before.deferred == after.deferred && after.drains - before.drains == expectedDrains
+            && before.deferred == after.deferred && before.drains == after.drains && before.writes == after.writes
             && before.reads == after.reads && before.undo == after.undo && before.redo == after.redo
             && sameBytes && sameSelection;
     }
 
-    bool refused (int lane, const char* label)
+    bool refused (int lane, const char* label, bool settled = true)
     {
-        const auto before = snapshot();
+        const auto before = snapshot (settled);
         processor.applyAutoGain();
-        return unchanged (before, lane, label);
+        return unchanged (before, lane, label, settled);
     }
 
     bool appliedOnce()
     {
         const auto before = snapshot();
-        const auto expected = std::clamp (before.publication.gainDb, -24.f, 24.f);
+        const auto expected = output->convertFrom0to1 (output->convertTo0to1 (std::clamp (before.publication.gainDb, -24.f, 24.f)));
         processor.applyAutoGain();
-        return std::abs (raw (pid::outputGain) - expected) < .02f
+        return bits (raw (pid::outputGain)) == bits (expected)
             && juce::exactlyEqual (raw (pid::autoGainMatch), 0.f)
             && outputObserver.values == before.outputValues + 1 && matchObserver.values == before.matchValues + 1
             && outputObserver.gestures == before.outputGestures + 2 && matchObserver.gestures == before.matchGestures + 2
-            && admittedReads == before.reads + 1 && processor.deferredCommandCount() == before.deferred;
+            && admittedReads == before.reads + 1 && applyWrites == before.writes + 2
+            && drains == before.drains && processor.deferredCommandCount() == before.deferred;
     }
 };
 
@@ -227,7 +244,7 @@ static void recoveryRefusal()
         HostObserver reentrant;
         auto* width = f.parameters.getParameter (pid::width);
         bool refusedInCallback = false;
-        reentrant.onValue = [&] { refusedInCallback = f.refused (lane, "host-callback"); };
+        reentrant.onValue = [&] { refusedInCallback = f.refused (lane, "host-callback", false); };
         width->addListener (&reentrant);
         f.set (pid::width, .8f);
         width->removeListener (&reentrant);
@@ -242,38 +259,30 @@ static void recoveryRefusal()
         auto beforeFlush = f.snapshot();
         {
             const AnamorphAudioProcessor::ScopedUserTransaction transaction (processor);
-            beforeFlush = f.snapshot();
+            beforeFlush = f.snapshot (false);
             processor.applyAutoGain();
-            check (f.unchanged (beforeFlush, lane, "open-transaction"),
+            check (f.unchanged (beforeFlush, lane, "open-transaction", false),
                    "N2-05 Apply refusal leaves no deferred work in an open transaction");
             check (f.confirm(), "N2-05 Apply premise: real audio can confirm Measure before transaction close");
         }
         processor.flushDeferredCommands();
-        check (f.unchanged (beforeFlush, lane, "after-confirmation"),
+        check (f.unchanged (beforeFlush, lane, "after-confirmation", false),
                "N2-05 Apply does not execute when fresh authority returns");
 
         auto& drain = processor.stateCommandHooks.drainToFixedPoint;
         const auto original = drain;
-        int injected = 0;
-        drain = [&] {
-            const bool admitted = original();
-            f.fault (lane);
-            ++injected;
-            return admitted;
-        };
-        const auto beforeAdmission = f.snapshot();
-        processor.applyAutoGain();
-        drain = original;
-        check (injected == 1 && engine.getMatchPublication().recoveryConfirmationPending
-                   && f.unchanged (beforeAdmission, lane, "after-admission", 1),
-               "N2-05 Apply rechecks authority after admission when a new structural fault intervenes");
         f.prepare (48000.);
+        check (f.refused (lane, "before-first-render", false),
+               "N2-05 lifecycle invalidation refuses before the first render");
         f.render();
-        check (engine.getMatchPublication().recoveryConfirmationPending && f.refused (lane, "re-prepare"),
-               "N2-05 Apply prepare during recovery does not authorize a reset publication");
+        check (! engine.getMatchPublication().recoveryConfirmationPending,
+               "N2-05 a previously confirmed result stays unrestricted after same-rate prepare");
 
-        check (f.confirm(), "N2-05 Apply premise: subsequent processing confirms a new result");
-        check (f.appliedOnce(), "N2-05 Apply commits a fresh result once, only after explicit activation");
+        int injected = 0;
+        drain = [&] { ++injected; return original(); };
+        check (f.confirm() && f.appliedOnce() && injected == 0,
+               "N2-05 fresh Apply commits once without calling the ordinary command drain");
+        drain = original;
     }
 }
 

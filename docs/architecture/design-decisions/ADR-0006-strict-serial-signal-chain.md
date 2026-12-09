@@ -32,11 +32,11 @@ analysis continue during Bypass; output metering follows the crossfade. The effe
   reorder prohibitions.
 
 ## Related code
-- `src/dsp/MultibandWidth.h:29-32` (solo-agnostic)
+- `src/dsp/lr4_production/MultibandWidth.h:43-45` (solo-agnostic)
 
 Evidence [Verified]:
-- Source: `src/dsp/AnamorphEngine.cpp:2210` (`monoMaker.process`),
-  `src/dsp/AnamorphEngine.cpp:2394` (`soloMonitor.process`),
-  `src/dsp/AnamorphEngine.cpp:2470-2516`, `src/dsp/AnamorphEngine.cpp:2518-2527`
+- Source: `src/dsp/AnamorphEngine.cpp:2329` (`monoMaker.process`),
+  `src/dsp/AnamorphEngine.cpp:2518` (`soloMonitor.process`),
+  `src/dsp/AnamorphEngine.cpp:2599-2645`, `src/dsp/AnamorphEngine.cpp:2647-2656`
 - Tests: testMonoMakerPostMix, testSoloMonitor, testLevelMatchAndSolo, testBypassExactEndpoints
 - History [Partially Verified]: CHANGELOG.md [0.8.0]; commit 018dcdd

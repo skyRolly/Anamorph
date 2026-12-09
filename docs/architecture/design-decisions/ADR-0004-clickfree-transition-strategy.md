@@ -157,12 +157,12 @@ and the class of every other control are unchanged. Evidence: ADR-0057, *Evidenc
 and 140; DSP Test 75.
 
 ## Related code
-- `src/dsp/AnamorphEngine.cpp:449-512` (`discreteDiffers` and its exclusions), `:1472-1650` (switch machine)
+- `src/dsp/AnamorphEngine.cpp:452-515` (`discreteDiffers` and its exclusions), `:1590-1770` (switch machine)
 - `:2356-2375` (raised-cosine duck), `:2470-2516` (`bypassBlend`), `:1941-2054` (`mbEnableBlend`)
-- `:2394` (SoloMonitor call); `src/dsp/SoloMonitor.cpp:61-111`
+- `:2518` (SoloMonitor call); `src/dsp/lr4_production/SoloMonitor.cpp:85-137` (production), `src/dsp/SoloMonitor.cpp:99-152` (diagnostic)
 
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.cpp:449-512, 1472-1650; src/dsp/SoloMonitor.cpp:61-111
+- Source: src/dsp/AnamorphEngine.cpp:452-515, 1590-1770; src/dsp/lr4_production/SoloMonitor.cpp:85-137 (production); src/dsp/SoloMonitor.cpp:99-152 (diagnostic)
 - Tests: testNoClicksAcrossTransitions, testSoloNoGhostInSilence, testBypassCrossfadeClickFree,
   testMultibandEnableCrossfadeClickFree, testSoloMultibandEnableClickFree,
   testInertDiscreteChangeDoesNotDuck, testAlgoResetSurvivesMidFadeRetarget
