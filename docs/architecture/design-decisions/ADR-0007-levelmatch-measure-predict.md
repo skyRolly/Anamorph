@@ -331,10 +331,12 @@ from sufficient evidence. See src/dsp/AnamorphEngine.cpp:944-1009 and
 src/dsp/LoudnessMatch.cpp:109-135, 328-332.
 
 The processor can install destination parameters before the engine adopts
-the destination's Match record. During that window the publication still
-describes the outgoing slot. Apply during the window is an open ownership
-issue. The completed parameter request does not establish audio adoption.
-[Pre-adoption review](https://github.com/skyRolly/Anamorph/pull/265#pullrequestreview-6246930979)
+the destination's Match record. The historical defect allowed Apply to use
+the outgoing slot's publication during this window. Apply now refuses until
+audio adopts the destination and publishes eligible authority for the
+selected visit. Completion of the parameter request alone does not establish
+audio adoption. A refused click has no side effects and is never retried.
+[Historical pre-adoption review](https://github.com/skyRolly/Anamorph/pull/265#pullrequestreview-6246930979)
 
 - **Case B — anything else.** Exactly the behaviour before this amendment: the smoother starts where
   it rests while Level Match is off (unity) and glides to the matcher's value — or, at an A/B switch

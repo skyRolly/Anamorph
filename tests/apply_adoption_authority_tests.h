@@ -858,6 +858,13 @@ static void presetReentry()
         if (scenario == Case::differentSlot) donor.visit (1);
         check (donor.processor.getPresets().loadFile (preset) == Result::completed,
                "Apply preset reentry: the host donor loaded the same preset through its real loader");
+        if (scenario == Case::exhausted)
+        {
+            // Both saved slots keep the Width used by the real restore callback.
+            // The later A/B switches must exercise Match memory without
+            // re-notifying that same parameter under JUCE's APVTS lock.
+            donor.processor.abCopyToOther();
+        }
         if (scenario == Case::laterSoundWrite || scenario == Case::exhausted)
             donor.set (pid::outputGain, 11.f);
         const auto hostName = scenario == Case::laterSoundWrite ? preset.getFileNameWithoutExtension()
@@ -878,13 +885,17 @@ static void presetReentry()
         if (scenario == Case::exhausted) p.setApplyVisitCounterForTesting (static_cast<std::uint32_t> (visitMask) - 1);
         if (scenario == Case::poisoned)
         {
+            // Poisoning depends on the valid host announcement and serial,
+            // so this setup can restore the sound already present.
+            const auto beforePoison = f.snapshot().bytes;
+            const auto initialWidth = ProcessorFixture::bits (f.raw (pid::width));
             p.setApplyHostSerialForTesting (~std::uint64_t { 0 } >> 3);
-            std::thread overflow ([&] { p.setStateInformation (hostProject.getData(), static_cast<int> (hostProject.getSize())); });
+            std::thread overflow ([&] { p.setStateInformation (beforePoison.getData(), static_cast<int> (beforePoison.getSize())); });
             overflow.join();
             p.pollUndoCoalesce();
-            f.set (pid::width, .5f);
-            check ((p.applyHostMarkerForTesting() & 4u) != 0,
-                   "Apply preset reentry: the earlier valid restore exhausted and poisoned host admission");
+            check ((p.applyHostMarkerForTesting() & 4u) != 0
+                       && ProcessorFixture::bits (f.raw (pid::width)) == initialWidth,
+                   "Apply preset reentry: the earlier valid restore poisoned host admission and kept the current Width");
         }
 
         std::uint32_t interruptedVisit = 0;
@@ -1047,12 +1058,20 @@ static void presetReentry()
                    "Apply preset reentry: rendering without a proven destination neither authorizes nor replays Apply");
             if (scenario == Case::exhausted)
             {
+                match_recovery_apply_tests::HostObserver widthNotifications;
+                width->addListener (&widthNotifications);
                 f.visit (1);
+                const bool firstB = p.abActiveSlot() == 1 && ProcessorFixture::bits (f.raw (pid::width)) == expectedWidth;
                 f.injectMeasurement (-8.f);
                 f.visit (0);
-                check (! juce::exactlyEqual (f.engine.getMatchGainDb(), -8.f),
-                       "Apply preset reentry: the peer slot has its own Match result after exhaustion");
+                check (p.abActiveSlot() == 0 && ProcessorFixture::bits (f.raw (pid::width)) == expectedWidth
+                           && ! juce::exactlyEqual (f.engine.getMatchGainDb(), -8.f),
+                       "Apply preset reentry: the peer slot has its own Match result at the same Width");
                 f.visit (1);
+                width->removeListener (&widthNotifications);
+                check (firstB && p.abActiveSlot() == 1 && ProcessorFixture::bits (f.raw (pid::width)) == expectedWidth
+                           && widthNotifications.values == 0,
+                       "Apply preset reentry: real B/A/B switching preserves the callback Width without a new notification");
                 check (f.engine.isMatchResultMeasured() && juce::exactlyEqual (f.engine.getMatchGainDb(), -8.f)
                            && p.currentApplyVisitForTesting() == 0 && f.refused (1, "preset-exhausted-slot", false),
                        "Apply preset reentry: exhausted visits retain ordinary slot Match recall while Apply remains unavailable");
