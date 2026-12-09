@@ -1,5 +1,9 @@
 #pragma once
 
+#if !defined (ANAMORPH_LR4_DIAGNOSTIC)
+#include "lr4_production/SoloMonitor.h"
+#else
+
 #include <juce_dsp/juce_dsp.h>
 #include "LR4Xover.h"
 
@@ -67,6 +71,8 @@ public:
     bool  isSettledCold() const noexcept       { return ! running; }
 
 private:
+    friend struct LR4ExceptionalTestAccess;
+
     // One crossover bank (flat-state LR4Xover, H6). Cutoff changes use the same
     // strategy as the Multiband (0.8.10 final, full rationale in
     // MultibandWidth.h): continuous movement is a slew-limited smoother -- per
@@ -82,6 +88,8 @@ private:
     {
         LR4Xover x[3];
         float    f[3] { 180.0f, 800.0f, 3000.0f };
+        float    latched[3] { 180.0f, 800.0f, 3000.0f };
+        std::uint32_t latchedBits[3] {};
     };
     XoverBank bank[2];
     int       active  = 0;
@@ -93,12 +101,13 @@ private:
     static constexpr float kFadeThresholdOct = 1.5f;  // matches MultibandWidth
     static constexpr float kRateRefHz        = 300.0f; // rate-cap anchor, matches MultibandWidth
 
-    void setBankCutoffs (XoverBank& b) noexcept;
+    void setBankCutoffs (XoverBank& b, const float* cutoffs, int count = 3) noexcept;
 
     double sr = 44100.0;
     float  glideStep = 1.0f; // per-sample multiplicative BASE cap, 2^(4/sr) (~4 oct/s at f <= kRateRefHz)
     float  targetF[3]     { 180.0f, 800.0f, 3000.0f };
     float  prevTargetF[3] { 180.0f, 800.0f, 3000.0f }; // last block's targets (step detector)
+    float  lastRequestedF[3] { 180.0f, 800.0f, 3000.0f }; // last eligible setter request
 
     // One-pole demand coefficient of the slew-limited smoother (~20 ms),
     // mirroring MultibandWidth (full rationale there): per sample each cutoff
@@ -121,3 +130,5 @@ private:
 };
 
 } // namespace anamorph
+
+#endif

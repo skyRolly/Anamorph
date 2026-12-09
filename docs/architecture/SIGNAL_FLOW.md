@@ -86,8 +86,8 @@ which is what it is for and what does not rot.
 | Invariant | Where enforced | Test |
 |---|---|---|
 | **Mono Maker runs POST-Mix**, on the mixed signal, in place. | src/dsp/AnamorphEngine.cpp:2140 (`monoMaker.process`) | testMonoMakerPostMix |
-| **Band Solo is the very last audio stage and is monitoring-only** -- it never changes any effect stage; `mask==0` -> bit-exact true output. | src/dsp/AnamorphEngine.cpp:2292 (`soloMonitor.process`); src/dsp/SoloMonitor.h:12-16, 33 | testSoloMonitor, testSoloNoGhostInSilence |
-| **Effect engine is solo-agnostic** — the Multiband always sums every band; solo is a downstream monitor. | src/dsp/MultibandWidth.h:43-45 | testSoloMonitor (energy-transparent) |
+| **Band Solo is the very last audio stage and is monitoring-only** -- it never changes any effect stage; `mask==0` -> bit-exact true output. | src/dsp/AnamorphEngine.cpp:2292 (`soloMonitor.process`); src/dsp/lr4_production/SoloMonitor.h:12-16, 33 | testSoloMonitor, testSoloNoGhostInSilence |
+| **Effect engine is solo-agnostic** — the Multiband always sums every band; solo is a downstream monitor. | src/dsp/lr4_production/MultibandWidth.h:43-45 | testSoloMonitor (energy-transparent) |
 | **Dry path is delay-compensated** to the wet (oversampling) latency. | src/dsp/AnamorphEngine.cpp:2047-2133 (`dryDelayWrite`), getLatencySamples | testBypassNullAndLatency |
 | **Dry path requires phase-matched reconstruction** through the same crossovers as Wet for partial Mix. The H4 shortcut retains the warm bank while selecting exact Wet and the clean measurement reference under its settled full-Mix, Match-off and transition conditions. | src/dsp/AnamorphEngine.cpp:1894-2014, 2015-2135 (`dryAlignScratch`); ADR-0074 | `testDryAlignGateRecomb`, `h4_warm_dry_tests::test` |
 | **Mix = 0 is a bit-exact null** (smoothstep clean->aligned crossfade over first ~5% of Mix). | src/dsp/AnamorphEngine.cpp:2038, 2061-2133 (`kAlignMix`) | testBypassNullAndLatency / testTransparentDefault |

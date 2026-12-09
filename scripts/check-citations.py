@@ -159,6 +159,12 @@ TRACKED = (
     "src/dsp/HaasProcessor.cpp",
     "src/dsp/LevelMeters.h",
     "src/dsp/LoudnessMatch.cpp",
+    "src/dsp/lr4_production/LR4Xover.h",
+    "src/dsp/lr4_production/MonoMaker.h",
+    "src/dsp/lr4_production/MultibandWidth.cpp",
+    "src/dsp/lr4_production/MultibandWidth.h",
+    "src/dsp/lr4_production/SoloMonitor.cpp",
+    "src/dsp/lr4_production/SoloMonitor.h",
     "src/dsp/MonoMaker.h",
     "src/dsp/MultibandWidth.cpp",
     "src/dsp/MultibandWidth.h",
@@ -323,6 +329,11 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:333-381", "src/dsp/MultibandWidth.cpp:338-386"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:322-347", "src/dsp/MultibandWidth.cpp:338-386"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:159-173", "src/dsp/MultibandWidth.cpp:446-452"): "bk.dx[i].copyCoefficientsFrom",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:159-173", "src/dsp/MultibandWidth.cpp:338-386"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/SoloMonitor.cpp:61-111", "src/dsp/SoloMonitor.cpp:99-151"): "passGain.setTargetValue",
     # ADR-0074: reviewed warm Dry, aligned ring and Mix consumers.
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md",
      "src/dsp/AnamorphEngine.cpp:1894-2013", "src/dsp/AnamorphEngine.cpp:1894-2014"): "dryAlignScratch",
@@ -358,6 +369,21 @@ DELIBERATE_REAIMS = {
      "src/dsp/AnamorphEngine.cpp:1993-2009"): "mbEnableBlend",
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/AnamorphEngine.cpp:2070-2133",
      "src/dsp/AnamorphEngine.cpp:2072-2133"): "kAlignMix",
+
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:631-652", "CMakeLists.txt:631-651"): "juce_add_console_app(AnamorphBench",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-565", "CMakeLists.txt:556-559"): "target_link_libraries(AnamorphTests",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-566", "CMakeLists.txt:556-559"): "target_link_libraries(AnamorphTests",
+    ("docs/architecture/ARCHITECTURE.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
+    ("docs/architecture/design-decisions/ADR-0001-format-agnostic-dsp-core.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
+    ("docs/procedures/TROUBLESHOOTING.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:154-168", "src/dsp/MultibandWidth.cpp:338-386"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:188-202", "src/dsp/MultibandWidth.cpp:338-386"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:157-171", "src/dsp/MultibandWidth.cpp:338-386"): "auto runDry",
+    ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:157-171", "src/dsp/MultibandWidth.cpp:446-452"): "bk.dx[i].copyCoefficientsFrom",
+    ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/SoloMonitor.cpp:59-109", "src/dsp/SoloMonitor.cpp:99-151"): "passGain.setTargetValue",
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:55-71", "src/dsp/MultibandWidth.cpp:139-161"): "0.45f",
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:121-153", "src/dsp/MultibandWidth.cpp:139-161"): "0.45f",
+    ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:124-160", "src/dsp/MultibandWidth.cpp:139-161"): "0.45f",
     # Follow the level meter's publication path after the RMS recovery edit.
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:150-241", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:157-270", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
@@ -2682,6 +2708,12 @@ def self_test():
     check("a script anchor is claimed by the parser",
           [c[1] for c in citations("see `scripts/run-pluginval.sh:154-176` for the retry")],
           ["scripts/run-pluginval.sh"])
+    for filename in ("LR4Xover.h", "MonoMaker.h", "MultibandWidth.cpp",
+                     "MultibandWidth.h", "SoloMonitor.cpp", "SoloMonitor.h"):
+        production = f"src/dsp/lr4_production/{filename}"
+        check(f"{production} is a citation target",
+              [c[1] for c in citations(f"see `{production}:1` for the source")], [production])
+        check(f"{production} is scanned for its own citations too", production in scanned, True)
     # ...and the guard rails that made scripts safe to add still hold: a fetched
     # or generated file must never become a rewrite target, and a bare file name
     # is still ambiguous across checkouts however governed the file is.

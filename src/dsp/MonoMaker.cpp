@@ -30,6 +30,14 @@ void MonoMaker::reset()
 
 void MonoMaker::process (float* left, float* right, int numSamples) noexcept
 {
+    if (! xover.coefficientsAreCurrent (sr)) [[unlikely]]
+    {
+        const float ceiling = juce::jmax (1000.0f, 0.45f * static_cast<float> (sr));
+        const auto valid = [ceiling] (float value) { return value >= 20.0f && value <= ceiling; };
+        if (! valid (currentFreq))
+            currentFreq = valid (targetFreq) ? targetFreq : 120.0f;
+        xover.restoreCoefficients (sr, currentFreq);
+    }
     for (int i = 0; i < numSamples; ++i)
     {
         // Glide the cutoff toward the target, capped at a fixed octaves/second

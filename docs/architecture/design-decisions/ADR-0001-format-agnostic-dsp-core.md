@@ -21,14 +21,15 @@ wrapper fills once per block (`ParamPointers::toEngine`). The DSP core is compil
 the plugin wrapper. The engine "knows nothing about parameter IDs or hosts."
 
 ## Consequences
-- The headless `AnamorphTests` console app links the same DSP core directly (no wrapper).
+- The headless `AnamorphTests` console app links the DSP core directly. ADR-0009 HD-37 selects
+  the deferred LR4 implementation for that diagnostic target.
 - An AU/AAX wrapper is near-zero work (the README's stated payoff).
 - Cost: every parameter must be marshalled through `EngineParameters` and `toEngine`.
 
 ## Related code
 - `src/dsp/EngineParameters.h:3-17`, `src/dsp/AnamorphEngine.h:40-41`
 - `src/PluginParameters.cpp:388-475` (`toEngine`)
-- `CMakeLists.txt:396-407` (INTERFACE lib), `:452-461` (tests link the core)
+- `CMakeLists.txt:396-408` (production INTERFACE library), `:556-565` (DSP test link)
 
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.h:40-41; src/dsp/EngineParameters.h:3-17; CMakeLists.txt:396-407
+- Source: src/dsp/AnamorphEngine.h:40-41; src/dsp/EngineParameters.h:3-17; CMakeLists.txt:396-408

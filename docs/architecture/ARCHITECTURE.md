@@ -29,7 +29,7 @@ near-zero-cost addition.
 Evidence [Verified]:
 - Source: src/dsp/AnamorphEngine.h:40-41 ("Knows nothing about JUCE's plugin wrapper / APVTS")
 - Source: src/dsp/EngineParameters.h:3-17 (POD decoupling rationale)
-- Source: CMakeLists.txt:396-407 (`AnamorphDSP` INTERFACE library, depends only on juce_dsp)
+- Source: CMakeLists.txt:396-408 (`AnamorphDSP` INTERFACE library and the separate LR4 diagnostic selection)
 
 ## 2. The decoupling boundary: `EngineParameters`
 

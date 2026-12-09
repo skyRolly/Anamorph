@@ -80,11 +80,12 @@ control; it fails against the pre-correction engine on 20 of its 22 checks.
 - Cost: a second crossover bank running in lockstep.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:159-173` (dry bank), `:104-123` (lockstep glide)
-- `src/dsp/AnamorphEngine.cpp:1894-1962` (A(dry) production), `src/dsp/AnamorphEngine.cpp:2072-2133` (smoothstep Mix)
+- `src/dsp/lr4_production/MultibandWidth.cpp:252-277` (production Dry reconstruction) and `src/dsp/lr4_production/MultibandWidth.cpp:332-343` (lockstep glide).
+- `src/dsp/MultibandWidth.cpp:338-386` (diagnostic Dry reconstruction) and `src/dsp/MultibandWidth.cpp:446-452` (diagnostic lockstep updates). Diagnostic Dry recovery follows ADR-0074. Production activation remains deferred under HD-37.
+- `src/dsp/AnamorphEngine.cpp:1894-1962` (production of A(dry)), `src/dsp/AnamorphEngine.cpp:2072-2133` (smoothstep Mix).
 
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:159-173; src/dsp/AnamorphEngine.cpp:1894-2014 (Multiband reconstruction)
+- Source: src/dsp/lr4_production/MultibandWidth.cpp:252-277; src/dsp/AnamorphEngine.cpp:1894-2014 (Multiband reconstruction)
 - Tests: testMultibandMonoCompat, testMultibandUnityMatch, testMultibandEnableDrySourceNoStep
 - History [Partially Verified]: CHANGELOG.md [0.7.5]-[0.7.0] (0.7.2)
 

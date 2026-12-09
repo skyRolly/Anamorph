@@ -4,6 +4,10 @@ The Multiband Enable stage's shared blend uses wider exceptional
 arithmetic for overflowing finite operands. Its location, exact endpoints
 and transition curve are unchanged under ADR-0009 HD-08.
 
+Production LR4 retains its existing graph position and float recurrence.
+ADR-0009 HD-07 records the diagnostic exceptional retry and lane-local
+recovery. HD-37 governs production deferral.
+
 Node dependency topology of the serial DSP chain. Purpose: prevent unsafe reordering. A
 node may only be moved if **Can Reorder? = Yes** and the move preserves every invariant in
 `SIGNAL_FLOW.md`. Any "No" reorder requires an ADR + Architecture Review.
@@ -74,7 +78,7 @@ factor) but the stage's position in the chain is fixed.
 ## Shared crossover sub-bank
 
 `MonoMaker`, `MultibandWidth`, and `SoloMonitor` all use the local flat-state `LR4Xover`
-(src/dsp/LR4Xover.h, Wave 2 / H6 — bit-identical arithmetic to the
+(src/dsp/lr4_production/LR4Xover.h:81-103, 119-130, Wave 2 / H6, bit-identical split arithmetic to the
 `juce::dsp::LinkwitzRileyFilter` it replaced, LP/HP dual output). Cutoff-change smoothing
 differs by stage (0.8.10): `MonoMaker` keeps the per-sample multiplicative glide
 (`glideCoeff = exp2(8/sr)`, ~8 oct/s); `MultibandWidth` and `SoloMonitor` run a **slew-limited
@@ -89,7 +93,7 @@ Test 29).
 `MultibandWidth` and `SoloMonitor` share the identical
 Nyquist-safe clamp `[20, max(1000, 0.45·sr)]` + 1.1× top-down ordering.
 
-Evidence [Verified]: src/dsp/MonoMaker.h:43; MultibandWidth.cpp (fade trigger +
+Evidence [Verified]: src/dsp/lr4_production/MonoMaker.h:43; MultibandWidth.cpp (fade trigger +
 `setBankCutoffs`); SoloMonitor.cpp (same pattern).
 
 N2-02 changes target adoption inside the existing control layer, not this graph: ordinary ducks retain live Bypass/Multiband Enable crossfades; forced bulk swaps retain whole-destination deferral. Tests 77/159.

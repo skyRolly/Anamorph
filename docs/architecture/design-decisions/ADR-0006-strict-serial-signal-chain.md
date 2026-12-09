@@ -32,7 +32,7 @@ analysis continue during Bypass; output metering follows the crossfade. The effe
   reorder prohibitions.
 
 ## Related code
-- `src/dsp/MultibandWidth.h:29-32` (solo-agnostic)
+- `src/dsp/lr4_production/MultibandWidth.h:43-45` (solo-agnostic)
 
 Evidence [Verified]:
 - Source: `src/dsp/AnamorphEngine.cpp:2140` (`monoMaker.process`),
