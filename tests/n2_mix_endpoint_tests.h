@@ -699,6 +699,13 @@ static void amountRecovery()
 {
     constexpr int block = 64;
     constexpr float wet = .7f;
+    juce::AudioBuffer<float> input (2, block);
+    for (int i = 0; i < block; ++i)
+    {
+        const auto x = static_cast<float> (i);
+        input.setSample (0, i, .125f * std::cos (.031f * x));
+        input.setSample (1, i, .25f * std::sin (.071f * x));
+    }
     for (auto voice : { anamorph::Algorithm::Chorus, anamorph::Algorithm::Dimensional })
     for (float mix : { 0.f, 1.f })
     {
@@ -714,17 +721,9 @@ static void amountRecovery()
             e->prepare (48000., block);
         }
         juce::AudioBuffer<float> observed (2, block), expected (2, block);
-        const auto sample = [] (int lane, int i) {
-            const auto x = static_cast<float> (i);
-            return lane == 0 ? .125f * std::cos (.031f * x) : .25f * std::sin (.071f * x);
-        };
         const auto render = [&] {
-            for (int i = 0; i < block; ++i)
-            {
-                observed.setSample (0, i, sample (0, i));
-                observed.setSample (1, i, sample (1, i));
-            }
-            expected.makeCopyOf (observed);
+            observed.makeCopyOf (input);
+            expected.makeCopyOf (input);
             engine->process (observed);
             reference->process (expected);
         };
@@ -755,11 +754,17 @@ static void amountRecovery()
                "N2-05: malformed Amount does not change either Measure accumulator on the fault block");
         if (juce::exactlyEqual (mix, 0.f))
         {
-            bool exact = true;
-            for (int lane : { 0, 1 })
-                for (int i = 0; i < block; ++i)
-                    exact &= bits (observed.getSample (lane, i), sample (lane, i));
-            check (exact, "N2-05: malformed Amount rejects Measure while both Mix-zero lanes remain exact");
+            // Compare against the actual supplied bits without reevaluating the waveform.
+            const auto equalsInput = [&] (const auto& rendered) {
+                for (int lane : { 0, 1 })
+                    if (std::memcmp (rendered.getReadPointer (lane), input.getReadPointer (lane),
+                                     block * sizeof (float)) != 0)
+                        return false;
+                return true;
+            };
+            check (engine->getLatencySamples() == 0 && reference->getLatencySamples() == 0 && equalsInput (expected),
+                   "N2-05 Amount premise: zero-latency healthy Mix-zero lanes equal the supplied input");
+            check (equalsInput (observed), "N2-05: malformed Amount rejects Measure while both Mix-zero lanes remain exact");
         }
         p.algoAmount = wet;
         p.mix = 1.f;
