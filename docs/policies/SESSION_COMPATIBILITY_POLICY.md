@@ -72,8 +72,15 @@ scope and release verification in [ADR-0081](../architecture/design-decisions/AD
 These same checks are enforced at release time via the release compatibility checklist
 (`docs/procedures/RELEASE_COMPATIBILITY_CHECKLIST.md`).
 
-Evidence [Verified]: src/PluginProcessor.cpp:2516-2911 (write), :595-685 (read), :540-561
-(the identity helpers); src/InternalState.h:197-321.
+Evidence [Verified]:
+
+- src/PluginProcessor.cpp:2981-3030 writes the `AnamorphRoot`, APVTS, Settings,
+  both A/B slots and the final XML binary. `getStateInformation` selects the
+  program snapshot used for that write at src/PluginProcessor.cpp:3032-3121.
+- src/PluginProcessor.cpp:3123-3367 decodes the binary and its current and
+  legacy state forms.
+- src/PluginProcessor.cpp:2610-2626 contains the preset and slot identity
+  helpers. src/InternalState.h:204-328 covers Settings migration and restore.
 
 ## Enforcement
 

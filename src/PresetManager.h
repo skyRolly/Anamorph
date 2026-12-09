@@ -328,7 +328,10 @@ public:
     // publishes the swap's completion there. The manager fires it EXACTLY ONCE for every
     // onAboutToLoad, on every exit path an exception included (SoundAppliedGuard), extending the
     // pairing rule above: a completion never missing, so the audio thread never waits for one.
-    std::function<void()> onSoundApplied;
+    std::function<void (bool)> onSoundApplied;        // false when unwound before the last store
+    // Separate authority boundary after all metadata and caller completion callbacks.
+    // False on scope exit before success, including an exception from a callback.
+    std::function<void (bool)> onLoadFinished;
 
     // ADR-0008, ROUND 25 (Devin R1279-1283). A LOAD, A STEP AND A SAVE ARE STATE-REPLACING USER
     // COMMANDS, and one of them arriving from inside a multi-store user transaction is the same
@@ -486,7 +489,8 @@ private:
     // everything `loadFile` used to do after its parse, and `writeUserPreset` everything
     // `saveUser` used to do after its name check -- so the deferred execution and the synchronous
     // one run the SAME code and cannot drift apart.
-    void applyParsedFile (const juce::File&, const juce::ValueTree& sound);
+    void applyParsedFile (const juce::File&, const juce::ValueTree& sound,
+                          const std::function<void (bool)>& completion);
     bool writeUserPreset (const juce::String& legalName);
 
     // ROUND 28 (R802-807): the DEFERRED halves of the two above, each re-taking the admission its

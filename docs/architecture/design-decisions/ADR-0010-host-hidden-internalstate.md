@@ -32,9 +32,9 @@ parameters.
 - This is the one precedent for removing IDs from the APVTS surface; it was done *with* migration.
 
 ## Related code
-- `src/InternalState.h:13-539` (whole class), `:100-122` (migration)
-- `src/PluginParameters.cpp:314-322` (rationale comment); `src/PluginProcessor.cpp:1445, 1902-1906`
+- `src/InternalState.h:13-546` (whole class), `:100-122` (migration)
+- `src/PluginParameters.cpp:314-322` (rationale comment); `src/PluginProcessor.cpp:1447, 1904-1908`
 
 Evidence [Verified]:
-- Source: src/InternalState.h:13-539; src/PluginProcessor.cpp:1379-1486
+- Source: src/InternalState.h:13-546; src/PluginProcessor.cpp:1381-1488
 - History [Partially Verified]: CHANGELOG.md [0.8.4]; commit 6bd158b

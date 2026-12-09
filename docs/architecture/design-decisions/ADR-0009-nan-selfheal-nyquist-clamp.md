@@ -86,7 +86,7 @@ value-box text).
   guard never saw it, and it does not reset `matchGainSmooth`. A burst (a NaN in every 97th sample
   for 1 s) therefore ramped the applied gain to silence with Level Match on — 164–165 of 187 blocks
   exact zeros against 0–2 with it off. A NaN reading now keeps the current target
-  (`src/dsp/AnamorphEngine.cpp:2352-2371`); every finite reading is unchanged. Test 65. The gain the
+  (`src/dsp/AnamorphEngine.cpp:2433-2452`); every finite reading is unchanged. Test 65. The gain the
   full `loudness.reset()` discards after the burst is the owner question below, not changed.
 
 **Recorded, not changed:**
@@ -106,16 +106,21 @@ value-box text).
 ## Structural Level Match recovery (HD-44 refinement)
 
 The 2026-09-22 finite-reading comparison above describes the original
-NaN-target guard. On the Mix-zero candidate, a structural output fault
-with invalid Measure input or publication resets the matcher and clears
-its result evidence. That reset publication has no authority over the
-applied gain. The engine holds the current finite gain through rejected
-and silent intervals. A valid non-silent Measure update with a finite
-result releases the hold through the existing smoother. Confirmed Dry
-evidence can arrive later. Until confirmation, subsequent silence-to-audio
-edges continue smoothing and Apply refuses the recovery publication.
-A downstream output fault with a valid Measure observation
-preserves the matcher's analysis and publication.
+NaN-target guard. On the Mix-zero candidate, Match recovery resets the
+matcher and clears its evidence on `monoMakerFault` or on
+`nonFinite && (invalidMeasureInput || !std::isfinite(publishedMatch))`.
+A diagnostic Mono Maker can report lost pre-Measure state while the final
+output is finite. A downstream output fault with a valid Measure
+observation preserves the matcher's analysis and publication. See
+src/dsp/AnamorphEngine.cpp:2664-2678.
+
+The reset leaves the current finite gain held through rejected and silent
+intervals. A valid non-silent Measure update with a finite result releases
+the hold through the existing smoother. An actual A/B remembered-result
+restore also clears the presentation hold and lands the destination gain,
+including during silence. The destination recovery restriction still
+controls later audible-edge landing and Apply. See
+src/dsp/AnamorphEngine.cpp:992-1008.
 See [ADR-0075](ADR-0075-mix-zero-recovery-ownership.md).
 
 The Mix-zero candidate also repairs an invalid live Multiband split
@@ -127,7 +132,7 @@ parameter reader.
 
 ## Related code
 - `src/dsp/lr4_production/MultibandWidth.cpp:122-141` and `src/dsp/lr4_production/SoloMonitor.cpp:65-83` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:160-182`.
-- `src/dsp/AnamorphEngine.cpp:2520-2597` (NaN/Inf self-heal)
+- `src/dsp/AnamorphEngine.cpp:2601-2678` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
 The direct Multiband Width and Solo Monitor `prepare` calls clamp an
@@ -139,7 +144,7 @@ check covers both direct calls and the engine route for 96 to 32 kHz.
 The retained 17 kHz split becomes 14.4 kHz and an in-range split stays exact.
 
 Evidence [Verified]:
-- Source: src/dsp/lr4_production/MultibandWidth.cpp:122-141; src/dsp/AnamorphEngine.cpp:2520-2597; src/dsp/LevelMeters.h
+- Source: src/dsp/lr4_production/MultibandWidth.cpp:122-141; src/dsp/AnamorphEngine.cpp:2601-2678; src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),

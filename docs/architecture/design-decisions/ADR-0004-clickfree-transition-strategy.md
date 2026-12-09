@@ -157,12 +157,14 @@ and the class of every other control are unchanged. Evidence: ADR-0057, *Evidenc
 and 140; DSP Test 75.
 
 ## Related code
-- `src/dsp/AnamorphEngine.cpp:452-515` (`discreteDiffers` and its exclusions), `:1590-1770` (switch machine)
-- `:2356-2375` (raised-cosine duck), `:2470-2516` (`bypassBlend`), `:1941-2054` (`mbEnableBlend`)
-- `:2518` (SoloMonitor call); `src/dsp/lr4_production/SoloMonitor.cpp:85-137` (production), `src/dsp/SoloMonitor.cpp:99-152` (diagnostic)
+- `src/dsp/AnamorphEngine.cpp:452-514` (`discreteDiffers` and its exclusions), `:1590-1770` (switch machine)
+- `src/dsp/AnamorphEngine.cpp:2559-2577` (raised-cosine duck and forced Dry fill),
+  `src/dsp/AnamorphEngine.cpp:2695-2726` (`bypassBlend`),
+  `src/dsp/AnamorphEngine.cpp:2240-2251` (`mbEnableBlend`).
+- `src/dsp/AnamorphEngine.cpp:2599` (`soloMonitor.process`), `src/dsp/lr4_production/SoloMonitor.cpp:85-137` (production), `src/dsp/SoloMonitor.cpp:99-152` (diagnostic)
 
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.cpp:452-515, 1590-1770; src/dsp/lr4_production/SoloMonitor.cpp:85-137 (production); src/dsp/SoloMonitor.cpp:99-152 (diagnostic)
+- Source: src/dsp/AnamorphEngine.cpp:452-515, 1671-1851; src/dsp/lr4_production/SoloMonitor.cpp:85-137 (production); src/dsp/SoloMonitor.cpp:99-152 (diagnostic)
 - Tests: testNoClicksAcrossTransitions, testSoloNoGhostInSilence, testBypassCrossfadeClickFree,
   testMultibandEnableCrossfadeClickFree, testSoloMultibandEnableClickFree,
   testInertDiscreteChangeDoesNotDuck, testAlgoResetSurvivesMidFadeRetarget

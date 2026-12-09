@@ -183,7 +183,7 @@ public:
     // The engine snapshot the processor reads -- every automatable parameter's atomic and the
     // Oversampling Setting (processBlock adds the momentary solo audition). Any thread; lock-free.
     // A harness hands it to the engine at an interleaving it chooses (ADR-0057's tests).
-    anamorph::EngineParameters readEngineSnapshot() const   { return params.toEngine (internal.oversampleIndex()); }
+    anamorph::EngineParameters readEngineSnapshot() const   { return params.toEngine (internal.oversampleIndexForSnapshot()); }
     anamorph::PresetManager&  getPresets() noexcept         { return presets; }
     anamorph::InternalState&  getInternal() noexcept        { return internal; } // host-hidden Settings/view state
 
@@ -578,6 +578,7 @@ public:
                                         insideDurableCapture, betweenStateSetApplyAndMeta, insidePollBody; // ADR-0037: proves no live read
                    // Test-only scheduling after the decisive Match read, before host admission.
                    std::function<void()> atApplyHostAdmission, atApplyHostRestoreEntry;
+                   std::function<void()> beforeRestoreMatchPublication;
                    std::function<void (float&)> atApplyMeasurement;   // State test 129
                    std::function<void (const juce::RangedAudioParameter&)> beforeApplyStore; };
     Seams seams;
@@ -1009,29 +1010,55 @@ private:
     //  bulk swap is a message-thread command, and the admission gate runs them one at a time.
     int  bulkSeq   = 0;   // the sequence of the swap in flight (or of the last one)
     int  bulkDepth = 0;   // bulk swaps open (0: none)
+    // The command remains open through metadata and completion callbacks.
+    int bulkApplyScopeDepth = 0;
+    int bulkDestinationSlot = -1;
+    bool bulkInterrupted = false;
+    bool bulkNested = false;
+    bool bulkCanRequalify = false;
+    std::uint32_t bulkUnsettledVersion = 0;
+    std::uint32_t bulkReservedVisit = 0;
+    std::uint64_t bulkInitialHostMarker = 0;
+    struct InterruptedBulkRestore
+    {
+        std::uint32_t version;
+        juce::uint32 soundToken, settingsGeneration;
+        std::uint64_t hostMarker;
+        std::vector<std::pair<const std::atomic<float>*, float>> values;
+    };
+    std::optional<InterruptedBulkRestore> interruptedBulkRestore;
     // Processor destination identity has a longer lifetime than the bulk completion sequence.
     // Same-program edits leave it alone. Zero is unavailable, including after exhaustion.
     static constexpr std::uint32_t maxApplyVisit = 0x7fffffffu;
     std::uint32_t applyVisitCounter = 0, desiredApplyVisit = 0;
     bool writingRestore = false; // message-owner restore currently installing sound or its tail
     std::uint32_t issueApplyVisit() noexcept;
-    int  beginBulkApply() noexcept;
-    void endBulkApply() noexcept;
+    int  beginBulkApply (int destinationSlot, bool canRequalify = true) noexcept;
+    void endBulkApply (bool soundComplete) noexcept;
+    void finishBulkApply (bool settled) noexcept;
+    void rememberInterruptedBulkRestore (std::uint32_t version, juce::uint32 soundToken,
+                                         std::uint64_t hostMarker);
     // One swap, scoped: its completion is published at `complete()` -- called right after the last
     // store -- or, on every other exit path (an exception included), when the scope ends. Once.
     class BulkApply
     {
     public:
-        explicit BulkApply (AnamorphAudioProcessor& p) noexcept : proc (p), seq (p.beginBulkApply()) {}
-        ~BulkApply() { complete(); }
+        BulkApply (AnamorphAudioProcessor& p, int slot, bool canRequalify = true) noexcept
+            : proc (p), seq (p.beginBulkApply (slot, canRequalify)) {}
+        ~BulkApply() { complete (false); proc.finishBulkApply (settled); }
         BulkApply (const BulkApply&) = delete;
         BulkApply& operator= (const BulkApply&) = delete;
         int sequence() const noexcept { return seq; }
-        void complete() noexcept { if (open) { open = false; proc.endBulkApply(); } }
+        void complete (bool soundComplete = true) noexcept
+        {
+            if (open) { open = false; proc.endBulkApply (soundComplete); }
+        }
+        void settle() noexcept { settled = true; }
     private:
         AnamorphAudioProcessor& proc;
         const int seq;
         bool open = true;
+        bool settled = false;
     };
 
     // ------------------------------------------------------------------------
@@ -1134,6 +1161,7 @@ private:
     {
         juce::uint32 generation = 0;                   // set only for the H -> M handoff
         std::uint64_t applyHostSerial = 0;             // runtime authority, separate from D-2 generation
+        std::uint32_t matchInstallVersion = 0;          // captured before the first sound write
         juce::String restoredName, restoredBaseline;
         bool haveName = false, haveBaseline = false;   // property PRESENT, as opposed to non-empty
         anamorph::PresetManager::Selection restoredSelection;
@@ -1219,11 +1247,11 @@ private:
     // are OUTSIDE supported operation, Anamorph assumes nothing stronger than JUCE
     // itself, and rather than paying for a broken host on every save the two off-thread
     // branches count themselves in and a debug build asserts if a second one ever
-    // overlaps. The assertion is diagnostic only -- nothing reads the counter in a
-    // release build, and it neither changes state nor imposes ordering -- so it is not
-    // the synchronisation mechanism and is not standing in for one. Never blocks, never
-    // affects the result, and same-thread nesting cannot occur (no state call re-enters
-    // another off the message thread).
+    // overlaps. This counter supplies a debug diagnostic for off-thread get/set calls.
+    // The separate Apply host marker detects overlapping off-thread restore entry
+    // before decode, poisons Apply admission and refuses the competing restore.
+    // This containment covers restore entry. The counter still diagnoses unsupported
+    // off-thread save/restore overlap under the existing host-call contract.
     std::atomic<int> offThreadStateCalls { 0 };
     struct OffThreadStateCall
     {

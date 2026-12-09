@@ -459,7 +459,7 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         || a.algorithm        != b.algorithm
         || a.haasSide         != b.haasSide
         // dimMode is READ BY ONE LINE, and only under one algorithm:
-        // src/dsp/AnamorphEngine.cpp:1287 (`chorus.setDimMode`), inside
+        // src/dsp/AnamorphEngine.cpp:1362 (`chorus.setDimMode`), inside
         // `else if (p.algorithm == Algorithm::Dimensional)`.
         // With any other algorithm adopted the value reaches no module, so a duck for it
         // buys nothing and costs the whole fade -- measured, on the real wrapper path, at
@@ -482,7 +482,7 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         // already in `p`. ADR-0004 §"Correction, 2026-09-21" records the measurement.
         //
         // haasSide is NOT given the same treatment, and the asymmetry is the point:
-        // src/dsp/AnamorphEngine.cpp:1272 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
+        // src/dsp/AnamorphEngine.cpp:1347 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
         // whatever the algorithm is. The test for this exclusion is "does the field reach
         // a module", not "does the algorithm use it".
         || (a.dimMode != b.dimMode && (a.algorithm == Algorithm::Dimensional
@@ -696,6 +696,65 @@ void AnamorphEngine::publishMatchAuthority (std::uint32_t visit, int selectedSlo
                                                 std::memory_order_release, std::memory_order_relaxed)) {}
 }
 
+std::uint32_t AnamorphEngine::beginRestoreMatchInstall() noexcept
+{
+    auto current = matchInstallFence.load (std::memory_order_acquire);
+    for (;;)
+    {
+        const auto version = current >> kRestoreVersionShift;
+        if (version == kRestoreVersionLimit)
+            return 0;
+        const auto next = (version + 1) << kRestoreVersionShift;
+        if (matchInstallFence.compare_exchange_weak (current, next, std::memory_order_acq_rel))
+            return version + 1 < kRestoreVersionLimit ? static_cast<std::uint32_t> (version + 1) : 0;
+    }
+}
+
+std::uint32_t AnamorphEngine::unsettledRestoreMatchInstall() const noexcept
+{
+    const auto current = matchInstallFence.load (std::memory_order_acquire);
+    const auto version = current >> kRestoreVersionShift;
+    const auto flags = current & (kRestoreReady | kRestoreVisitFloorMask);
+    return flags == 0 && version < kRestoreVersionLimit ? static_cast<std::uint32_t> (version) : 0;
+}
+
+bool AnamorphEngine::reserveIndependentBulkMatchAuthority (std::uint32_t installVersion,
+                                                          std::uint32_t visit) noexcept
+{
+    if (installVersion == 0 || visit == 0)
+        return false;
+    auto revoked = RequestWord { installVersion } << kRestoreVersionShift;
+    return matchInstallFence.compare_exchange_strong (revoked, revoked | visit,
+                                                       std::memory_order_acq_rel);
+}
+
+bool AnamorphEngine::finishIndependentBulkMatchAuthority (std::uint32_t installVersion,
+                                                         std::uint32_t visit, bool settled) noexcept
+{
+    if (installVersion == 0 || visit == 0)
+        return false;
+    const auto revoked = RequestWord { installVersion } << kRestoreVersionShift;
+    auto reserved = revoked | visit;
+    const auto next = settled ? reserved | kRestoreReady : revoked;
+    return matchInstallFence.compare_exchange_strong (reserved, next, std::memory_order_acq_rel);
+}
+
+bool AnamorphEngine::publishRestoreMatchAuthority (std::uint32_t installVersion, std::uint32_t visit,
+                                                   int selectedSlot) noexcept
+{
+    if (installVersion == 0)
+        return false;
+    auto revoked = RequestWord { installVersion } << kRestoreVersionShift;
+    // An exhausted visit still carries its slot, but no earlier visit can qualify.
+    const auto reserved = revoked | (visit != 0 ? RequestWord { visit } : kReqVisitMask + 1);
+    if (! matchInstallFence.compare_exchange_strong (revoked, reserved, std::memory_order_acq_rel))
+        return false;
+    publishMatchAuthority (visit, selectedSlot);
+    auto expected = reserved;
+    return matchInstallFence.compare_exchange_strong (expected, reserved | kRestoreReady,
+                                                       std::memory_order_acq_rel);
+}
+
 void AnamorphEngine::clearMatchNamespace() noexcept
 {
     for (auto& m : abMemory) m = AbMatchMemory {};
@@ -784,15 +843,31 @@ AnamorphEngine::RequestTake AnamorphEngine::takeRequestWord() noexcept
     return { bulk, ready || bulk };
 }
 
-void AnamorphEngine::bindMatchSnapshot (bool trusted) noexcept
+void AnamorphEngine::bindMatchSnapshot (SnapshotTrust trust) noexcept
 {
-    if (! trusted)
+    if (! trust.authority || trust.installFence == 0)
+    {
         readMatchVisit = {};
-    else if (matchVisitReady)
+        return;
+    }
+    if (matchVisitReady)
     {
         readMatchVisit = takenMatchVisit;
         matchVisitReady = false;
     }
+    // Terminal authority exhaustion still allows a completed ordinary switch
+    // to carry its selected slot. It cannot carry an Apply visit.
+    if (trust.installFence == kRestoreExhausted)
+    {
+        readMatchVisit.visit = 0;
+        readMatchVisit.installFence = 0;
+        return;
+    }
+    // Visits rise across restore and ordinary destination changes. A delayed descriptor
+    // or carried snapshot older than the settled restore cannot describe this read.
+    if (readMatchVisit.visit != 0 && readMatchVisit.visit < (trust.installFence & kRestoreVisitFloorMask))
+        readMatchVisit = {};
+    readMatchVisit.installFence = readMatchVisit.visit != 0 ? trust.installFence : 0;
 }
 
 bool AnamorphEngine::installMatchVisit (MatchVisit visit) noexcept
@@ -966,7 +1041,7 @@ void AnamorphEngine::primeSnapshot (const EngineParameters& np, SnapshotTrust tr
     // keeps the state it has, and the swap starts, ducked, at the first adoption that reads it complete.
     if (! trusted.dsp)
         return;
-    bindMatchSnapshot (trusted.authority);
+    bindMatchSnapshot (trusted);
     primeMeasChanged = primeMeasChanged || measurementChangeFrom (np);
     (void) startTakenRequests();   // a swap the prime takes: its A/B bookkeeping; its duck dropped, as always
     p = np;
@@ -983,7 +1058,7 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, SnapshotTrust tr
     // trusted snapshot set. Real-time bound: two takes and a few branches; nothing waits.
     if (! trusted.dsp)
         return;
-    bindMatchSnapshot (trusted.authority);
+    bindMatchSnapshot (trusted);
 
     // A bulk swap (A/B, preset, undo) asks for a masking duck even when only
     // continuous controls move, and -- crucially -- is applied ENTIRELY at the
@@ -1124,9 +1199,9 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, SnapshotTrust tr
             // ORDINARY DUCK, RETARGETED DURING THE FADE-OUT (R4, Part 6). This is
             // the fourth path into `pendingP` and the only one that used to leave
             // `pendingAlgoReset` alone. The other three -- the forced entry
-            // (src/dsp/AnamorphEngine.cpp:1036), the discrete entry
-            // (src/dsp/AnamorphEngine.cpp:1050) and the FadeIn re-arm
-            // (src/dsp/AnamorphEngine.cpp:1090) -- all recompute
+            // (src/dsp/AnamorphEngine.cpp:1111), the discrete entry
+            // (src/dsp/AnamorphEngine.cpp:1125) and the FadeIn re-arm
+            // (src/dsp/AnamorphEngine.cpp:1165) -- all recompute
             // it; this one did not, because the re-arm guard above tests
             // `switchState == FadeIn` and a change arriving during FADE-OUT
             // therefore falls straight through to `pendingP = np` at the top.
@@ -1135,7 +1210,7 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, SnapshotTrust tr
             //     block N    : change the band count   -> duck opens, flag = false
             //     block N+1  : change the algorithm    -> pendingP retargeted
             // -- reached the silent bottom, adopted the new algorithm with
-            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1623) and skipped `haas/velvet/chorus.reset()`
+            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1704) and skipped `haas/velvet/chorus.reset()`
             // because the flag still described the FIRST change. The incoming
             // algorithm then started on the outgoing one's delay-line and LFO
             // state. Measured, 400 Hz through an 18 ms Haas line at 48 kHz:
@@ -1565,8 +1640,14 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
 
     // Commit only after the final output and observation disposition of the
     // entire host buffer. Earlier internal slices cannot expose a new visit.
-    if (validVisitPass && playedMatchVisit.visit != 0)
-        loudness.setPublicationVisit (playedMatchVisit.visit);
+    if (playedMatchVisit.visit != 0)
+    {
+        const auto installed = matchInstallFence.load (std::memory_order_acquire);
+        if (installed != (playedMatchVisit.installFence | kRestoreReady))
+            loudness.setPublicationVisit (0);
+        else if (validVisitPass)
+            loudness.setPublicationVisit (playedMatchVisit.visit);
+    }
 }
 
 void AnamorphEngine::processSlice (juce::AudioBuffer<float>& buffer, bool& validVisitPass) noexcept
@@ -2356,7 +2437,7 @@ void AnamorphEngine::processSlice (juce::AudioBuffer<float>& buffer, bool& valid
     const bool landingEligible = ! monoMakerFault && ! loudness.isRecoveryConfirmationPending();
     // A gain-only engage can land on its retained result when a Wet fault
     // rejects this measurement. No measurement value is published here.
-    const bool landMatch = landMatchAfterMeasure && landingEligible && ! invalidDryReference
+    const bool landMatch = landMatchAfterMeasure && landingEligible && ! invalidMeasureInput
         && std::isfinite (publishedMatch);
     // Fresh Measure can resume smoothing before enough Dry evidence has been
     // collected to confirm the result. Preserve the prior hold for the edge check.

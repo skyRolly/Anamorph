@@ -14881,8 +14881,10 @@ int main (int argc, char* argv[])
     {
         n2_mix_endpoint_tests::hiddenWetCrossoverState();
         n2_mix_endpoint_tests::retainedChorusAndMatch();
+        n2_mix_endpoint_tests::amountRecovery();
         n2_mix_endpoint_tests::joinedDryRecovery();
         n2_mix_endpoint_tests::finalOutputRecoveryAndMatch();
+        n2_mix_endpoint_tests::outerBufferRetainsOnlyValidMeasure();
         n2_mix_endpoint_tests::consecutiveMatchFaults();
         n2_mix_endpoint_tests::measureResumesGainWithoutLanding();
         n2_mix_endpoint_tests::abMatchRestoreOverridesRecoveryHold();
@@ -15100,6 +15102,7 @@ int main (int argc, char* argv[])
     n2_mix_endpoint_tests::joinedDryRecovery();
     n2_mix_endpoint_tests::hiddenWetCrossoverState();
     n2_mix_endpoint_tests::finalOutputRecoveryAndMatch();
+    n2_mix_endpoint_tests::outerBufferRetainsOnlyValidMeasure();
     n2_mix_endpoint_tests::consecutiveMatchFaults();
     n2_mix_endpoint_tests::measureResumesGainWithoutLanding();
     n2_mix_endpoint_tests::abMatchRestoreOverridesRecoveryHold();

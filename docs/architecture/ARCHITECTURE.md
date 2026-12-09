@@ -43,7 +43,7 @@ bound once beside the atomic pointers; finite values and the ADR-0057 ordering s
 
 Evidence [Verified]:
 - Source: src/PluginParameters.cpp:388-475 (`toEngine`)
-- Source: src/PluginProcessor.cpp:525-532 (per-block read inside `engine.setParametersFrom` → `engine.process`)
+- Source: src/PluginProcessor.cpp:527-534 (per-block read inside `engine.setParametersFrom` → `engine.process`)
 
 ## 3. Module inventory
 
@@ -78,7 +78,7 @@ Evidence [Verified]:
 Evidence [Verified]:
 - Source: src/PluginEditor.cpp:279-293 (OpenGL platform gate)
 - Source: src/dsp/ScopeBuffer.h (`pushImpl` / `copyAt`, Accepted ADR-0070)
-- Source: src/PluginProcessor.cpp:441 (`juce::ScopedNoDenormals`)
+- Source: src/PluginProcessor.cpp:443 (`juce::ScopedNoDenormals`)
 
 ## 5. I/O layouts
 
@@ -87,7 +87,7 @@ Evidence [Verified]:
 - Output is **always stereo**. **mono → mono is Not Supported** (deliberately rejected).
 
 Evidence [Verified]:
-- Source: src/PluginProcessor.cpp:242-252 (`isBusesLayoutSupported`), :94-95 (mono→stereo upmix)
+- Source: src/PluginProcessor.cpp:244-254 (`isBusesLayoutSupported`), :94-95 (mono→stereo upmix)
 
 ## 6. Cross-references
 

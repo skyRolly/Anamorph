@@ -134,8 +134,9 @@ public:
     void primeParametersFrom (ReadSnapshot&& read) noexcept
     {
         const bool clear = acquireBeforeSnapshot();
+        const auto installFence = matchInstallFence.load (std::memory_order_acquire);
         const EngineParameters np = read();
-        primeSnapshot (np, acquireAfterSnapshot (clear));
+        primeSnapshot (np, acquireAfterSnapshot (clear, installFence));
     }
 
     // Adopts a new parameter snapshot. Smoothed controls and independently
@@ -158,8 +159,9 @@ public:
     void setParametersFrom (ReadSnapshot&& read) noexcept
     {
         const bool clear = acquireBeforeSnapshot();
+        const auto installFence = matchInstallFence.load (std::memory_order_acquire);
         const EngineParameters np = read();
-        adoptSnapshot (np, acquireAfterSnapshot (clear));
+        adoptSnapshot (np, acquireAfterSnapshot (clear, installFence));
     }
 
     // The processor's activation, in its load-bearing order: prime from a fresh read, prepare, then
@@ -267,6 +269,16 @@ public:
     // still pending.
     void requestDuck (int bulkSeq = 0, std::uint32_t visit = 0, int selectedSlot = -1) noexcept;
     void publishMatchAuthority (std::uint32_t visit, int selectedSlot) noexcept;
+
+    // A valid restore revokes the previous Match authority before touching sound.
+    // Only the tail for this exact install can reopen it. Neither step controls DSP adoption.
+    std::uint32_t beginRestoreMatchInstall() noexcept;
+    std::uint32_t unsettledRestoreMatchInstall() const noexcept;
+    bool reserveIndependentBulkMatchAuthority (std::uint32_t installVersion, std::uint32_t visit) noexcept;
+    bool finishIndependentBulkMatchAuthority (std::uint32_t installVersion, std::uint32_t visit,
+                                              bool settled) noexcept;
+    bool publishRestoreMatchAuthority (std::uint32_t installVersion, std::uint32_t visit,
+                                       int selectedSlot) noexcept;
 
 private:
     friend struct EnableBlendTestAccess;
@@ -510,6 +522,15 @@ private:
     static constexpr RequestWord kReqVisitMask = 0x7fffffffu;
     static constexpr RequestWord kReqLowerMask = (RequestWord { 1 } << kReqVisitShift) - 1;
     static constexpr RequestWord kReqAuthorityBits = ~kReqLowerMask | kReqAuthority;
+
+    // High 31 bits: a non-reused restore install version. Low 32: the visit floor.
+    // The middle bit opens authority after the corresponding descriptor is published.
+    static constexpr unsigned kRestoreVersionShift = 33;
+    static constexpr RequestWord kRestoreReady = RequestWord { 1 } << 32;
+    static constexpr RequestWord kRestoreVisitFloorMask = kRestoreReady - 1;
+    static constexpr RequestWord kRestoreVersionLimit = ~RequestWord { 0 } >> kRestoreVersionShift;
+    static constexpr RequestWord kRestoreExhausted = kRestoreVersionLimit << kRestoreVersionShift;
+    std::atomic<RequestWord> matchInstallFence { kRestoreReady | 1 };
     static RequestWord matchDescriptor (std::uint32_t visit, int selectedSlot) noexcept;
     static_assert (kAbSlots <= kReqSlotMask + 1, "an A/B slot index fits its field of the request word");
     static_assert (kBulkSeqCount == kReqSeqMask, "a bulk swap's sequence fits its field of the request word");
@@ -526,6 +547,7 @@ private:
     {
         std::uint32_t visit = 0;
         int slot = -1;
+        RequestWord installFence = 0;
         bool operator== (const MatchVisit&) const noexcept = default;
     };
     struct AbRestoreOrigin
@@ -534,7 +556,7 @@ private:
         std::uint32_t sameVisit = 0;
     };
     struct RequestTake { bool bulk = false; bool authority = false; };
-    struct SnapshotTrust { bool dsp; bool authority; };
+    struct SnapshotTrust { bool dsp; bool authority; RequestWord installFence; };
     MatchVisit takenMatchVisit, readMatchVisit, pendingMatchVisit, playedMatchVisit;
     int matchVisitAwaitSeq = 0;
     bool matchVisitReady = false;
@@ -543,7 +565,7 @@ private:
     // The first tagged install after boot or Forget can continue the live
     // matcher policy into its own slot; obsolete snapshots have no slot.
     bool matchNamespaceCut = true;
-    void bindMatchSnapshot (bool trusted) noexcept;
+    void bindMatchSnapshot (SnapshotTrust) noexcept;
     bool installMatchVisit (MatchVisit visit) noexcept;
     void clearMatchNamespace() noexcept;
     void processSlice (juce::AudioBuffer<float>& buffer, bool& validVisitPass) noexcept;
@@ -556,11 +578,16 @@ private:
     // The second take, after the read. The snapshot is TRUSTED -- it holds every write of every swap
     // whose request was taken, and none of a newer one's -- only if no swap was awaited after the first
     // take (`clear`) and this take found no new request.
-    SnapshotTrust acquireAfterSnapshot (bool clear) noexcept
+    SnapshotTrust acquireAfterSnapshot (bool clear, RequestWord installFence) noexcept
     {
         const auto taken = takeRequestWord();
         const bool dsp = clear && ! taken.bulk;
-        return { dsp, dsp && ! taken.authority };
+        // Opening authority after valid metadata does not change snapshot custody.
+        const auto before = installFence & ~kRestoreReady;
+        const auto after = matchInstallFence.load (std::memory_order_acquire) & ~kRestoreReady;
+        const bool installStable = before == after
+            && ((before & kRestoreVisitFloorMask) != 0 || before == kRestoreExhausted);
+        return { dsp, dsp && ! taken.authority, installStable ? before : 0 };
     }
     // One take for a snapshot read before the call (and after the previous take): trusted only if no
     // swap was awaited before it and it finds no new request.
@@ -569,7 +596,8 @@ private:
         const bool wasAwaiting = awaitSeq != 0;
         const auto taken = takeRequestWord();
         const bool dsp = ! wasAwaiting && ! taken.bulk;
-        return { dsp, dsp && ! taken.authority };
+        // A read made by the engine API has no processor install fence before it.
+        return { dsp, dsp && ! taken.authority, 0 };
     }
     // Applies what the takes left for a trusted snapshot: the engine-API requests, then a completed
     // swap's A/B bookkeeping (against the state playing, which only an in-flight duck can move). Returns

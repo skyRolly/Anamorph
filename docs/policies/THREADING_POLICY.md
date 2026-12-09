@@ -17,14 +17,15 @@ Audio · Message/GUI · OpenGL render (macOS/Windows only) · (no worker threads
 | Direction | Mechanism | Rule |
 |---|---|---|
 | GUI → Audio (automatable params) | APVTS `std::atomic<float>*` | Read once per block into `EngineParameters`, with the default `seq_cst` loads, BETWEEN the engine's two acquire takes of the request word (`setParametersFrom` / `primeParametersFrom`), and never reused across two engine calls — ADR-0057 preconditions 2 and 5 (below). |
-| GUI → Audio (host-hidden) | `InternalState` ValueTree + the engine-config word | Only Oversampling crosses to audio, read as the low byte of one `std::atomic<uint64>` (`oversampleIndex()`, relaxed). Its writers — the message thread from the tree, a host-thread restore (D-2) — publish through one compare-exchange tagged with the generation of the arrival, and a publication lands only if no higher generation stands: the latest restore wins, an older restore's completion never overwrites it (ADR-0036 §8). A Settings edit is an arrival too: it publishes under the generation of the latest restore that had arrived, lands over it, and its field survives that restore's adoption (ADR-0036 §9). The same generation decides whether an adoption re-installs its own restore's SOUND (ADR-0036 §10), which a separate relaxed counter (`soundSetGen`, wholesale sound replacements only) narrows to the case that needs it, so a user's sound edit made while a restore is pending survives its adoption (§12). That counter is read as the value the allocating `fetch_add` RETURNS, never read back afterwards, so a replacement overlapping a restore's decode cannot be recorded as the restore's own (§13). |
+| GUI → Audio (host-hidden) | `InternalState` ValueTree + the engine-config word | Only Oversampling crosses to audio. The processor parameter snapshot reads the low byte of `engineConfig` using acquire `oversampleIndexForSnapshot()`. A snapshot that sees restored configuration also observes the earlier install-fence revocation. Other index reads use the relaxed `oversampleIndex()`. Its writers — the message thread from the tree, a host-thread restore (D-2) — publish through one compare-exchange tagged with the generation of the arrival, and a publication lands only if no higher generation stands: the latest restore wins, an older restore's completion never overwrites it (ADR-0036 §8). A Settings edit is an arrival too: it publishes under the generation of the latest restore that had arrived, lands over it, and its field survives that restore's adoption (ADR-0036 §9). The same generation decides whether an adoption re-installs its own restore's SOUND (ADR-0036 §10), which a separate relaxed counter (`soundSetGen`, wholesale sound replacements only) narrows to the case that needs it, so a user's sound edit made while a restore is pending survives its adoption (§12). That counter is read as the value the allocating `fetch_add` RETURNS, never read back afterwards, so a replacement overlapping a restore's decode cannot be recorded as the restore's own (§13). |
 | Audio / host state thread → GUI (automatable param VALUES) | the same APVTS `std::atomic<float>` the row above uses, written from the other end | **The direction this table used to describe only in one direction.** Host automation reaches `setValueNotifyingHost` on the **audio** thread through the format wrapper (the KI-027 note below records the same fact for the latency path), and `setStateInformation` reaches the APVTS on the **host state** thread, so a value the GUI reads can change under it between any two reads. No new mechanism and no new hazard class — the atomics were always written from both ends; what the table lacked was a row saying so. The GUI's rule is ADR-0047: any place that plans from a value and proves ownership against it takes **one** reading and derives both, so there is no pair of reads for a foreign write to fall between. Measured before that rule: 92 laundered splits in 1200 drags against a moving lane (`AnamorphStateTests --split-snapshot-probe`). |
 | GUI → Audio (momentary solo) | `std::atomic<int> soloPreviewMask` | −1 = use the param; relaxed. |
 | GUI → Audio (meter reset) | `std::atomic<int> resetReq` | `exchange` consumed on the audio thread. |
 | GUI to Audio (forced duck, A/B switch, A/B Forget, bulk completion and destination authority) | `std::atomic<std::uint64_t> duckRequest` | One request word carries the legacy DSP requests and completion plus a processor visit and selected-slot descriptor. Writers use only read-modify-writes. Bulk completion uses a release CAS after the last parameter store. Lifecycle cancellation and ready descriptors also use release ordering. `setParametersFrom` and `prepareFrom` bracket the fresh snapshot with two acquire exchanges. The engine owns the audio-side slot records and custody. |
 | GUI → Audio (engine-API match injection) | `std::atomic<float> matchInject` | Relaxed store / `exchange`; an engine API the processor no longer calls. |
 | Audio → GUI (scope) | `ScopeBuffer` fixed atomic stereo/tag ring, release/acquire publication and per-frame validation (Accepted ADR-0070) | One audio producer. GUI reads run on the message thread or the existing JUCE OpenGL component-paint path while holding its message-manager lock; those GUI accesses are serialized. A copy accepts exactly the selected committed positions or rejects once on reuse. Rejected scratch never reaches painting, FFT or silence/freshness counters. |
-| Audio → GUI (meters/correlation/match) | published `std::atomic<float>` (relaxed) | Audio writes in `publish()`; GUI reads via getters. The meter and correlation resets also publish once each — `reset()` from a prepare, `levels.resetLive()` / `correlation.reset()` from a host reset — on the host's thread, which the format contract keeps from running concurrently with `processBlock` (`THREAD_MODEL.md` host rows). |
+| Audio to GUI (meters and correlation) | Published `std::atomic<float>` (relaxed) | Audio writes in `publish()` and GUI reads via getters. Serialized prepare and host-reset paths also publish their respective resets. |
+| Audio to GUI (Level Match) | One lock-free `std::atomic<std::uint64_t>` | Release publication of gain bits, recovery restriction and committed visit. Apply reads one coherent value with acquire ordering. Audio commits newly staged authority only after its final buffer and restore fence checks. |
 | Audio → GUI (sound-param change generation) | `std::atomic<uint32> soundParamGen` (relaxed) | A monotonic staleness hint, **not** payload sync: bumped on any sound-param value change (the per-parameter listener, on whichever thread changes the value) and on host restore; the GUI compares it to skip rebuilding its 24 Hz signature caches. Carries no payload — the values themselves cross via the APVTS atomics above — so relaxed is sufficient (no ordering/publication role). |
 | Audio/host → Message (latency re-report request, D-1) | `std::atomic<int> latencyUpdateRequest` — **release** store, **acquire** `exchange` — plus the engine's `latency2/4/8` (relaxed `std::atomic<int>`) | An ordering-critical pair (the second of the four protocols listed under *Atomic usage rules*): the flag PUBLISHES the parameter, oversampling or (round 15) prepare write that raised it, and a processor-owned 20 Hz timer delivers `setLatencySamples` on the message thread. Raised by `requestLatencyUpdate()` from any non-message thread — the APVTS listener under host automation, `setStateInformation`'s tail, an off-message-thread `prepareToPlay` — and served synchronously on the message thread only after ADR-0068 safe-delivery admission: no restore application, enclosing state command or pending restore. Otherwise the existing flag remains pending; a recursively pumped timer must defer too. |
 | Audio → GUI (view-param / InternalState generations, Wave 2 / H15) | `std::atomic<uint32> viewParamGen`; `InternalState::gen` (relaxed) | The identical staleness-hint pattern, extended so the editor's 60 Hz micro-anim poll re-arms on counter loads instead of hashing every animated widget per frame: `viewParamGen` is bumped by a dedicated no-gesture listener on the view params (Bypass), `InternalState::gen` by its property-change callback (Settings values, incl. session restore). No payload, no ordering role. |
@@ -222,7 +223,11 @@ strong CAS. A refusal leaves pending commands and restores unconsumed. An admitt
 Apply keeps the sampled gain for the same program. Genuine inline replacement stops
 the old suffix and preserves native End balance. The scoped processor, parameter,
 phase, visit and dispatch depth identify the old callback for Undo bookkeeping so
-supported deeper edits keep their own ownership.
+supported deeper edits keep their own ownership. A successful outer bulk
+command can submit a fresh visit after an intact inline restore only when
+sound, slot and metadata custody remain proven at its final callback
+boundary. This message-owner validation is separate from the single DSP
+completion. See ADR-0057.
 
 | clause (round 28) | enforced by |
 |---|---|
@@ -381,16 +386,24 @@ relies on.
      themselves, so the order is structural; the engine API's `setParameters (np)` /
      `primeParameters (np)` make one take and trust `np` only when no swap was awaited before it, and
      their caller must have read `np` after the engine's previous call returned.
+- The restore Match fence (`AnamorphEngine::matchInstallFence`) uses lock-free
+  `acq_rel` changes on the restore and message-owner paths. Valid sound install
+  starts by revoking the previous version. The winning tail opens only its exact
+  version after releasing the corresponding mailbox descriptor. The processor
+  snapshot path samples the fence with acquire loads before and after raw reads.
+  Audio checks it again before publication. It carries Apply authority only.
+  The existing mailbox protocol continues to determine DSP adoption.
 - The engine-config word (`InternalState::engineConfig`): `compare_exchange` with `acq_rel` on
-  the writers (a host-thread restore, the message thread's tree writes), `relaxed` on the audio
-  reader — a value with no payload behind it. The tag is the generation of the arrival, and the
-  CAS refuses a lower one: "latest arrival wins" is decided and stored in one operation.
+  the writers (a host-thread restore and the message thread's tree writes). The processor's
+  snapshot reader acquires the word so it observes the earlier install-fence revocation before
+  accepting restored Oversampling. Other index reads remain relaxed. The generation tag and CAS
+  preserve latest-arrival precedence.
 - The OpenGL context is attached only on macOS/Windows; all Linux/BSD rendering is on the
   message thread (`docs/architecture/design-decisions/ADR-0011`).
 
 Evidence [Verified]:
 - Source: src/dsp/ScopeBuffer.h (`pushImpl`, `copyAt`); src/dsp/LevelMeters.h:157-269; src/dsp/Correlation.h:62-202;
-  src/PluginProcessor.cpp:194-217, 450; src/InternalState.h:175, 548-571
+  src/PluginProcessor.cpp:196-219, 452; src/InternalState.h:175, 555-578
 - D-2: src/PluginProcessor.h (the ownership boundary comment, `ExchangeCell`, the cells and
   generations); src/PluginProcessor.cpp (`adoptPendingHostState`, `setStateInformation`,
   `getStateInformation`); ADR-0036; State tests 37–41; the `tsan` job in

@@ -168,11 +168,16 @@ carve-out is unavailable and condition 2 proper is unsatisfiable for it.
 
 ## Backward-compatibility paths that must be preserved
 
-- 0.2 bare-APVTS session format (`setStateInformation` else-branch).
-- pre-0.6.4 A/B slots (params-only `slotA`/`slotB`).
-- pre-0.8.4 legacy APVTS view params (migrated to `InternalState`).
+- The 0.2 bare-APVTS session enters the legacy branch of `decodeRestore`.
+  See src/PluginProcessor.cpp:3319-3333.
+- Pre-0.6.4 A/B slots use params-only `slotA` and `slotB` keys when the current
+  payload keys are absent. See src/PluginProcessor.cpp:3248-3251.
+- Pre-0.8.4 view parameters fall back to `InternalState::resolveLegacy`.
+  See src/PluginProcessor.cpp:3168-3176 and src/InternalState.h:262-316.
 
-Evidence [Verified]: src/PluginProcessor.cpp:3330-3449 (`decodeRestore` + `setStateInformation`: the AnamorphRoot read path, the pre-0.6.4 `readSlot` legacy-key fallback at :1334-1335, and the 0.2 else-branch at :1388); src/InternalState.h:255-309.
+The `AnamorphRoot` read starts in `decodeRestore` at
+src/PluginProcessor.cpp:3123-3136. `setStateInformation` installs and adopts
+only a successful decode. See src/PluginProcessor.cpp:3439-3573.
 
 ## Runtime compatibility: the x86-64 ISA floor
 

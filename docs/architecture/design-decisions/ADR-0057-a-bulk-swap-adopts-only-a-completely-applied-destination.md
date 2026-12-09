@@ -621,23 +621,54 @@ engine API's one-take trust rule; join semantics for a nested swap; `onSoundAppl
 preset completion point; the A/B completion point after the Bypass / view write-back rather than at
 `reassertParameters`.
 
+## Apply authority after an interrupted bulk operation
+
+The outer program-command scope includes sound writes, metadata and completion
+callbacks. Its completion boundary for Apply is separate from the existing
+DSP completion immediately after the last parameter store.
+
+A valid inline restore inside the only active preset or A/B sound writer
+can leave an exact destination proof. The restore's metadata and Forget must settle,
+its selected slot must agree with the bulk destination, and the host marker
+must remain settled. The message owner records the install version, sound
+completion token, Settings generation and finite raw parameter values.
+
+After the outer command succeeds and its callbacks return, the message
+owner checks the same slot, Settings generation and host marker, and
+compares every captured raw value bit for bit. There must be one expected later sound completion without token
+wrap, and the command must have avoided a nested writer or unresolved
+restore. The message owner can then issue a fresh visit and publish its
+restore descriptor for the matching install version. Audio qualifies that
+visit from an eligible destination pass and its final outer-buffer
+outcome. Earlier refused Apply calls have no replay. The short DSP sequence
+still completes once, including on a failed command. An unproved final
+program leaves Apply unavailable. Interrupted Undo or Redo cannot requalify
+because its outer command can still hold an entry popped from the previous
+project after the restore replaces the Undo stacks. A subsequent
+independently completed bulk destination, including Undo or Redo, can qualify
+on its own request and completion. After its
+last stores, it can reserve the unchanged canceled version for prospective
+slot custody and then release the existing short completion. The reserved
+version opens only when metadata and callbacks settle successfully. A failed
+command revokes that exact reservation. Final audio publication requires the
+ready version and a valid destination pass.
+
 ## Related code
 
-- `src/PluginProcessor.cpp:2337-2360` (`abSwitchToAdopted`: the guard, the request, the capture, the apply, the
-  completion); `src/PluginProcessor.cpp:2212-2253`, `src/PluginProcessor.cpp:2255-2280` (undo, redo);
-  `src/PluginProcessor.cpp:2195-2210` (`beginBulkApply`, `endBulkApply`); `src/PluginProcessor.cpp:109-115` (the
-  preset hooks); `src/PluginProcessor.cpp:269` (`prepareFrom`); `src/PluginProcessor.cpp:525-531` (`setParametersFrom`).
-- `src/PluginProcessor.h:186` (`readEngineSnapshot`); `src/PluginProcessor.h:998-1035` (the handshake block and
+- `src/PluginProcessor.cpp:2434-2458` (`abSwitchToAdopted`: the guard, the request, the capture, the apply, the
+  completion); `src/PluginProcessor.cpp:2305-2349`, `src/PluginProcessor.cpp:2351-2377` (undo, redo);
+  `src/PluginProcessor.cpp:2197-2303` (`beginBulkApply`, `endBulkApply`); `src/PluginProcessor.cpp:110-117` (the
+  preset hooks); `src/PluginProcessor.cpp:271` (`prepareFrom`); `src/PluginProcessor.cpp:527-533` (`setParametersFrom`).
+- `src/PluginProcessor.h:183-186` (`readEngineSnapshot`); `src/PluginProcessor.h:999-1062` (the handshake block and
   `BulkApply`).
-- `src/PresetManager.cpp:64-84` (`SoundAppliedGuard`); `src/PresetManager.cpp:867`, `src/PresetManager.cpp:895`,
-  `src/PresetManager.cpp:867`, `src/PresetManager.cpp:895`, `src/PresetManager.cpp:912`, `src/PresetManager.cpp:1035-1037` (each loader's guard and its explicit completion points: `loadAdopted`'s factory and user-file branches, `applyParsedFile`'s one);
-  `src/PresetManager.h:326-331` (`onSoundApplied`).
-- `src/dsp/AnamorphEngine.h:132-175` (the prime, `setParameters`, `setParametersFrom`, `prepareFrom`),
-  `src/dsp/AnamorphEngine.h:233-251` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:488-579` (the word
+- `src/PresetManager.cpp:64-92` (`SoundAppliedGuard`); `src/PresetManager.cpp:875`, `src/PresetManager.cpp:903`, `src/PresetManager.cpp:920`, `src/PresetManager.cpp:1043-1045` (each loader's guard and its explicit completion points: `loadAdopted`'s factory and user-file branches, `applyParsedFile`'s one);
+  `src/PresetManager.h:326-334` (`onSoundApplied`).
+- `src/dsp/AnamorphEngine.h:132-177` (the prime, `setParameters`, `setParametersFrom`, `prepareFrom`),
+  `src/dsp/AnamorphEngine.h:235-253` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:500-607` (the word
   and the handshake state).
 - `src/dsp/AnamorphEngine.cpp:616-645` (`requestAbSwitch`), `src/dsp/AnamorphEngine.cpp:647-679` (`requestDuck`,
-  `completeBulkApply`), `src/dsp/AnamorphEngine.cpp:691-814` (`takeRequestWord`), `src/dsp/AnamorphEngine.cpp:816-882`
-  (`startTakenRequests`, `takeRequests`, `switchAbSlots`), `src/dsp/AnamorphEngine.cpp:958-985` (`setParameters`,
+  `completeBulkApply`), `src/dsp/AnamorphEngine.cpp:691-889` (`takeRequestWord`), `src/dsp/AnamorphEngine.cpp:891-957`
+  (`startTakenRequests`, `takeRequests`, `switchAbSlots`), `src/dsp/AnamorphEngine.cpp:1033-1060` (`setParameters`,
   `primeSnapshot`, `adoptSnapshot`).
 - `src/PluginParameters.cpp:388` (`toEngine`, precondition 2); `scripts/check-realtime.py` (the seeds, `WEAK_ORDER`).
 

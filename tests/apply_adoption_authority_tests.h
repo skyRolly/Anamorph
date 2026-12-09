@@ -642,6 +642,43 @@ static void detachDuringApply()
     }
 }
 
+class ParkedRestore
+{
+public:
+    ~ParkedRestore() { releaseAndJoin(); }
+
+    void parkOnHost()
+    {
+        std::unique_lock lock (mutex);
+        entered = true;
+        changed.notify_all();
+        changed.wait (lock, [this] { return released; });
+    }
+
+    bool waitForEntry()
+    {
+        std::unique_lock lock (mutex);
+        return changed.wait_for (lock, std::chrono::seconds (4), [this] { return entered; });
+    }
+
+    void releaseAndJoin()
+    {
+        {
+            const std::scoped_lock lock (mutex);
+            released = true;
+        }
+        changed.notify_all();
+        if (worker.joinable()) worker.join();
+    }
+
+    std::thread worker;
+
+private:
+    std::mutex mutex;
+    std::condition_variable changed;
+    bool entered = false, released = false;
+};
+
 static void sameProgramAndHostAdmission()
 {
     {
@@ -662,35 +699,33 @@ static void sameProgramAndHostAdmission()
     ProcessorFixture f;
     f.injectMeasurement (-4.f);
     auto& p = f.processor;
-    std::atomic<bool> inRestore { false }, letRestoreFinish { false };
-    auto boundedWait = [] (const std::atomic<bool>& flag)
-    {
-        const auto end = std::chrono::steady_clock::now() + std::chrono::seconds (4);
-        while (! flag.load() && std::chrono::steady_clock::now() < end)
-            std::this_thread::sleep_for (std::chrono::milliseconds (1));
-        return flag.load();
-    };
-    p.seams.atApplyHostRestoreEntry = [&] { inRestore.store (true); boundedWait (letRestoreFinish); };
-    bool active = false;
-    std::thread host;
+    ParkedRestore host;
+    p.seams.atApplyHostRestoreEntry = [&] { host.parkOnHost(); };
+    bool parked = false;
     const auto before = f.snapshot (false);
     p.seams.atApplyHostAdmission = [&]
     {
-        host = std::thread ([&] { p.setStateInformation (blob.getData(), static_cast<int> (blob.getSize())); });
-        active = boundedWait (inRestore);
+        host.worker = std::thread ([&] { p.setStateInformation (blob.getData(), static_cast<int> (blob.getSize())); });
+        parked = host.waitForEntry();
     };
     p.applyAutoGain();
     p.seams.atApplyHostAdmission = nullptr;
-    const auto after = f.snapshot (false);
-    check (active && (p.applyHostMarkerForTesting() & 1u) != 0 && after.reads == before.reads + 1
-               && after.outputBits == before.outputBits && after.matchBits == before.matchBits && after.writes == before.writes
-               && after.outputGestures == before.outputGestures && after.matchGestures == before.matchGestures
-               && after.undo == before.undo && after.redo == before.redo
-               && after.drains == before.drains && after.deferred == before.deferred
-               && f.refused (0, "host-announced", false),
-           "Apply admission: an off-thread marker change after the sampled tuple refuses without any effect");
-    letRestoreFinish.store (true);
-    if (host.joinable()) host.join();
+    check (parked, "Apply admission: the off-thread restore reached its entry before the deadline");
+    if (parked)
+    {
+        // The entry timeout cannot let the host install sound during these
+        // observer reads. The host waits for this scope's explicit release.
+        const auto after = f.snapshot (false);
+        check ((p.applyHostMarkerForTesting() & 1u) != 0 && after.reads == before.reads + 1
+                   && after.outputBits == before.outputBits && after.matchBits == before.matchBits && after.writes == before.writes
+                   && after.outputValues == before.outputValues && after.matchValues == before.matchValues
+                   && after.outputGestures == before.outputGestures && after.matchGestures == before.matchGestures
+                   && after.undo == before.undo && after.redo == before.redo
+                   && after.drains == before.drains && after.deferred == before.deferred
+                   && f.refused (0, "host-announced", false),
+               "Apply admission: the first click refuses after the marker change without writing or notifying");
+    }
+    host.releaseAndJoin();
     p.seams.atApplyHostRestoreEntry = nullptr;
     check ((p.applyHostMarkerForTesting() & 2u) != 0 && f.refused (0, "host-tail-unresolved", false),
            "Apply admission: unresolved restore tail cannot be drained by a refused click");
@@ -732,16 +767,24 @@ static void sameProgramAndHostAdmission()
     check (ip.applyHostMarkerForTesting() == markerBeforeMalformed
                && ip.currentApplyVisitForTesting() == isolated.engine.getMatchPublication().visit,
            "Apply admission: a serialized malformed restore neither poisons nor replaces the program");
-    std::atomic<bool> insideOwner { false }, allowOwnerExit { false };
-    ip.seams.atApplyHostRestoreEntry = [&] { insideOwner.store (true); boundedWait (allowOwnerExit); };
-    std::thread owner (hostRestore);
-    const bool ownerReached = boundedWait (insideOwner);
-    std::thread contender (hostRestore);
-    contender.join();
-    check (ownerReached && (ip.applyHostMarkerForTesting() & 5u) == 5u,
-           "Apply admission: unsupported entry overlap refuses before decode and leaves the first entry owning active");
-    allowOwnerExit.store (true);
-    owner.join();
+    std::atomic<int> entryCalls { 0 };
+    ParkedRestore owner;
+    ip.seams.atApplyHostRestoreEntry = [&]
+    {
+        if (entryCalls.fetch_add (1, std::memory_order_relaxed) == 0)
+            owner.parkOnHost();
+    };
+    owner.worker = std::thread (hostRestore);
+    const bool ownerReached = owner.waitForEntry();
+    check (ownerReached, "Apply admission: the original overlap owner reached its entry before the deadline");
+    if (ownerReached)
+    {
+        std::thread contender (hostRestore);
+        contender.join();
+        check (entryCalls.load (std::memory_order_relaxed) == 1 && (ip.applyHostMarkerForTesting() & 5u) == 5u,
+               "Apply admission: unsupported entry overlap refuses before decode and leaves the first entry owning active");
+    }
+    owner.releaseAndJoin();
     ip.seams.atApplyHostRestoreEntry = nullptr;
     isolated.prepare (48000.);
     isolated.silence();
@@ -786,6 +829,311 @@ static void secondTakeCannotAuthorizeEarlierRead()
         check (f.engine.getMatchPublication().visit == requested && f.appliedOnce(),
                "Apply two takes: the later actual read and valid outer pass make the host destination usable");
     }
+}
+
+static void presetReentry()
+{
+    enum class Case { settled, laterSoundWrite, differentSlot, nestedCompletion, lostSoundToken,
+                      incompleteMetadata, newerAnnouncement, poisoned, exhausted };
+    using Result = anamorph::PresetManager::OpResult;
+    ProcessorFixture author;
+    author.set (pid::width, 1.25f);
+    author.set (pid::outputGain, 8.f);
+    const auto expectedWidth = ProcessorFixture::bits (author.raw (pid::width));
+    const auto preset = state_test_filesystem::temporaryFile (anamorph::PresetManager::fileSuffix());
+    const auto xml = author.parameters.copyState().createXml();
+    const bool wrotePreset = xml != nullptr && preset.replaceWithText (xml->toString());
+    check (wrotePreset, "Apply preset reentry: the fixture's isolated sound file was written");
+    if (! wrotePreset) return;
+
+    constexpr std::uint64_t visitMask = 0x7fffffffu;
+    constexpr std::uint64_t completionBit = 1u << 12, readyBit = 1u << 3;
+    constexpr int requestSequenceShift = 13, completionSequenceShift = 17, visitShift = 21, slotShift = 53;
+
+    for (const auto scenario : { Case::settled, Case::laterSoundWrite, Case::differentSlot, Case::nestedCompletion,
+                                 Case::lostSoundToken, Case::incompleteMetadata, Case::newerAnnouncement,
+                                 Case::poisoned, Case::exhausted })
+    {
+        ProcessorFixture donor;
+        if (scenario == Case::differentSlot) donor.visit (1);
+        check (donor.processor.getPresets().loadFile (preset) == Result::completed,
+               "Apply preset reentry: the host donor loaded the same preset through its real loader");
+        if (scenario == Case::laterSoundWrite) donor.set (pid::outputGain, 11.f);
+        const auto hostName = scenario == Case::laterSoundWrite ? preset.getFileNameWithoutExtension()
+                                                                   : juce::String { "Inline host restore" };
+        if (scenario != Case::laterSoundWrite)
+            donor.processor.getPresets().setMeta (hostName, "host baseline", {});
+        const auto hostProject = donor.snapshot().bytes;
+
+        ProcessorFixture f;
+        f.set (pid::width, .5f);
+        f.injectMeasurement (-4.f);
+        auto& p = f.processor;
+        auto& manager = p.getPresets();
+        const auto& mailbox = f.engine.*member (DuckRequest {});
+        const auto initialVisit = p.currentApplyVisitForTesting();
+        check (initialVisit != 0 && f.engine.getMatchPublication().visit == initialVisit,
+               "Apply preset reentry: the outgoing visit is independently eligible");
+        if (scenario == Case::exhausted) p.setApplyVisitCounterForTesting (static_cast<std::uint32_t> (visitMask) - 1);
+        if (scenario == Case::poisoned)
+        {
+            p.setApplyHostSerialForTesting (~std::uint64_t { 0 } >> 3);
+            std::thread overflow ([&] { p.setStateInformation (hostProject.getData(), static_cast<int> (hostProject.getSize())); });
+            overflow.join();
+            p.pollUndoCoalesce();
+            f.set (pid::width, .5f);
+            check ((p.applyHostMarkerForTesting() & 4u) != 0,
+                   "Apply preset reentry: the earlier valid restore exhausted and poisoned host admission");
+        }
+
+        std::uint32_t interruptedVisit = 0;
+        std::uint64_t requestSequence = 0, soundCompletion = 0;
+        int completions = 0, metadataCallbacks = 0, completionCallbacks = 0;
+        bool restored = false, inPresetCallback = false, metadataRefused = false, completionRefused = false;
+        bool newerAnnounced = false, completeSound = false, nestedRestore = false;
+        anamorph::EngineParameters nestedSound;
+        std::thread newerHost;
+        juce::MemoryBlock newestProject;
+        if (scenario == Case::newerAnnouncement)
+        {
+            // Keep the Width notified by the first writer. The later host
+            // still supplies its own output and metadata and a new marker.
+            donor.set (pid::outputGain, -8.f);
+            donor.processor.getPresets().setMeta ("Later host restore", "later baseline", {});
+            newestProject = donor.snapshot().bytes;
+        }
+        const auto originalSoundApplied = manager.onSoundApplied;
+        manager.onSoundApplied = [&] (bool soundComplete)
+        {
+            ++completions;
+            completeSound = soundComplete;
+            originalSoundApplied (soundComplete);
+            soundCompletion = mailbox.load (std::memory_order_acquire);
+        };
+        manager.beforeStateCapture = [&]
+        {
+            ++metadataCallbacks;
+            // Consume the original DSP completion before metadata settles. A
+            // fresh authority descriptor cannot conceal a second completion.
+            f.silence();
+            metadataRefused = manager.currentName() == hostName && p.currentApplyVisitForTesting() == 0
+                && mailbox.load() == 0 && f.refused (0, "before-preset-metadata", false);
+            if (scenario == Case::incompleteMetadata)
+                throw std::runtime_error ("Apply fixture stopped before preset metadata");
+            if (scenario == Case::newerAnnouncement)
+            {
+                const auto oldMarker = p.applyHostMarkerForTesting();
+                newerHost = std::thread ([&]
+                {
+                    p.setStateInformation (newestProject.getData(), static_cast<int> (newestProject.getSize()));
+                });
+                // The original load holds soundReplacement, so the new host
+                // can announce but cannot install during this callback.
+                const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds (4);
+                while (std::chrono::steady_clock::now() < deadline)
+                {
+                    const auto marker = p.applyHostMarkerForTesting();
+                    if ((marker & 3u) == 3u && (marker >> 3) != (oldMarker >> 3))
+                    {
+                        newerAnnounced = true;
+                        break;
+                    }
+                    std::this_thread::sleep_for (std::chrono::milliseconds (1));
+                }
+            }
+        };
+
+        HostApplyObserver host;
+        auto* width = f.parameters.getParameter (pid::width);
+        host.hook = [&] (int index, Edge edge)
+        {
+            if (inPresetCallback || index != width->getParameterIndex() || edge != Edge::value) return;
+            inPresetCallback = true;
+            interruptedVisit = p.currentApplyVisitForTesting();
+            requestSequence = (mailbox.load() >> requestSequenceShift) & 0xfu;
+            const bool presetWriteReached = ProcessorFixture::bits (f.raw (pid::width)) == expectedWidth;
+            if (scenario == Case::lostSoundToken)
+                p.seams.insideSoundReplacement = [&]
+                {
+                    if (nestedRestore) return;
+                    nestedRestore = true;
+                    p.setStateInformation (hostProject.getData(), static_cast<int> (hostProject.getSize()));
+                };
+            p.setStateInformation (hostProject.getData(), static_cast<int> (hostProject.getSize()));
+            p.seams.insideSoundReplacement = nullptr;
+            nestedSound = p.readEngineSnapshot();
+            restored = presetWriteReached && manager.currentName() == hostName && p.currentApplyVisitForTesting() == 0;
+            check (f.refused (0, "inside-preset-callback", false),
+                   "Apply preset reentry: a host restore inside the real preset callback leaves the held bulk ineligible");
+            if (scenario == Case::nestedCompletion)
+            {
+                // Exercise the inner hooks while the real preset still owns
+                // its bulk. A separate user preset command would defer here.
+                manager.onAboutToLoad();
+                originalSoundApplied (true);
+                manager.onLoadFinished (true);
+                const auto afterInner = mailbox.load();
+                check ((afterInner & completionBit) == 0 && ((afterInner >> requestSequenceShift) & 0xfu) == requestSequence
+                           && p.currentApplyVisitForTesting() == 0,
+                       "Apply preset reentry: the inner boundary issues neither a new sequence nor a DSP completion nor a visit");
+            }
+        };
+
+        p.addListener (&host);
+        auto result = Result::failed;
+        bool metadataInterrupted = false;
+        try
+        {
+            result = manager.loadFile (preset, [&] (bool ok)
+            {
+                ++completionCallbacks;
+                completionRefused = ok && manager.currentName() == preset.getFileNameWithoutExtension()
+                    && f.refused (0, "preset-completion-callback", false);
+            });
+        }
+        catch (const std::runtime_error&) { metadataInterrupted = true; }
+        if (newerHost.joinable()) newerHost.join();
+        p.removeListener (&host);
+        manager.beforeStateCapture = nullptr;
+        manager.onSoundApplied = originalSoundApplied;
+
+        check (inPresetCallback && restored && interruptedVisit > initialVisit && requestSequence != 0,
+               "Apply preset reentry: actual preset notification installed a host restore and canceled the open visit");
+        check (completions == 1 && completeSound && (soundCompletion & completionBit) != 0
+                   && ((soundCompletion >> completionSequenceShift) & 0xfu) == requestSequence,
+               "Apply preset reentry: exactly one DSP completion belongs to the original preset request");
+        check (metadataCallbacks == 1 && metadataRefused,
+               "Apply preset reentry: the audio completion alone does not establish settled metadata authority");
+        const bool stoppedAtMetadata = scenario == Case::incompleteMetadata;
+        check (metadataInterrupted == stoppedAtMetadata
+                   && (stoppedAtMetadata ? completionCallbacks == 0 : result == Result::completed && completionCallbacks == 1 && completionRefused),
+               "Apply preset reentry: no automatic Apply runs in either the complete or abandoned metadata callback");
+
+        const auto finishedVisit = p.currentApplyVisitForTesting();
+        if (scenario == Case::settled)
+        {
+            const auto expectedDescriptor = readyBit | (std::uint64_t { 1 } << slotShift)
+                | (std::uint64_t { finishedVisit } << visitShift);
+            check (bulkswap::same (nestedSound, p.readEngineSnapshot()) && p.abActiveSlot() == 0
+                       && finishedVisit == interruptedVisit + 1 && mailbox.load() == expectedDescriptor,
+                   "Apply preset reentry: matching settled sound and slot produce one fresh authority-only visit");
+            check (f.refused (0, "settled-preset-before-audio", false),
+                   "Apply preset reentry: a settled preset still waits for a valid callback of its own");
+            f.silence();
+            check (f.engine.getMatchPublication().visit == finishedVisit && p.currentApplyVisitForTesting() == finishedVisit
+                       && f.applyWrites == 0 && f.appliedOnce(),
+                   "Apply preset reentry: refused work never replays and only the next explicit Apply writes");
+        }
+        else
+        {
+            if (scenario == Case::laterSoundWrite)
+                check (! bulkswap::same (nestedSound, p.readEngineSnapshot())
+                           && ! juce::exactlyEqual (nestedSound.outputGainDb, f.raw (pid::outputGain)),
+                       "Apply preset reentry: an actual resumed preset store changed the nested sound vector");
+            if (scenario == Case::differentSlot)
+                check (bulkswap::same (nestedSound, p.readEngineSnapshot()) && p.abActiveSlot() == 1,
+                       "Apply preset reentry: equal sound cannot establish authority for a different selected slot");
+            if (scenario == Case::newerAnnouncement)
+                check (newerAnnounced && (p.applyHostMarkerForTesting() & 2u) != 0,
+                       "Apply preset reentry: the newer valid host tail is still unresolved after the preset returns");
+            if (scenario == Case::lostSoundToken)
+                check (nestedRestore && bulkswap::same (nestedSound, p.readEngineSnapshot()) && p.abActiveSlot() == 0,
+                       "Apply preset reentry: restoring identical sound and slot inside the first restore invalidates its sound token");
+            check (finishedVisit == 0 && ((mailbox.load() >> visitShift) & visitMask) == 0,
+                   "Apply preset reentry: unproven, interrupted or exhausted authority never receives a usable visit");
+            f.silence();
+            check (f.applyWrites == 0 && f.refused (0, "unproven-preset", false),
+                   "Apply preset reentry: rendering without a proven destination neither authorizes nor replays Apply");
+            if (scenario == Case::laterSoundWrite)
+            {
+                bool callbackAborted = false, refusedBeforeAbort = false;
+                std::uint32_t abandonedVisit = 0;
+                manager.beforeStateCapture = [&]
+                {
+                    abandonedVisit = p.currentApplyVisitForTesting();
+                    f.silence();
+                    refusedBeforeAbort = f.engine.getMatchPublication().visit != abandonedVisit
+                        && f.refused (0, "independent-preset-before-abort", false);
+                    throw std::runtime_error ("Apply fixture abandoned an independent preset");
+                };
+                try { (void) manager.loadFile (preset); }
+                catch (const std::runtime_error&) { callbackAborted = true; }
+                manager.beforeStateCapture = nullptr;
+                f.silence();
+                check (abandonedVisit != 0 && callbackAborted && refusedBeforeAbort
+                           && f.engine.getMatchPublication().visit != abandonedVisit && f.applyWrites == 0
+                           && f.refused (0, "independent-preset-aborted", false),
+                       "Apply preset reentry: an independent sound completion cannot publish authority if its metadata aborts");
+                check (manager.loadFile (preset) == Result::completed && p.currentApplyVisitForTesting() != 0
+                           && f.refused (0, "independent-preset-before-audio", false),
+                       "Apply preset reentry: a later independent complete load receives its own pending visit");
+                f.silence();
+                check (p.currentApplyVisitForTesting() == f.engine.getMatchPublication().visit && f.appliedOnce(),
+                       "Apply preset reentry: a later independent valid load restores fresh Apply liveness");
+            }
+        }
+    }
+    check (preset.deleteFile(), "Apply preset reentry: the isolated sound file is removed after the fixture");
+}
+
+static void abAndUndoReentry()
+{
+    for (bool undo : { false, true })
+        for (bool afterSound : { false, true })
+        {
+            ProcessorFixture f, donor;
+            if (undo)
+            {
+                writeOwnedParameter (f, pid::width, .5f);
+                check (f.processor.canUndo(), "Apply Undo reentry: the ordinary outgoing Width edit is independently undoable");
+            }
+            else
+            {
+                f.visit (1);
+                f.set (pid::width, 1.25f);
+                f.visit (0);
+                donor.visit (1);
+                donor.set (pid::width, 1.25f);
+            }
+            f.silence();
+            f.injectMeasurement (-4.f);
+            const auto blob = donor.snapshot().bytes;
+            auto& p = f.processor;
+            const int slot = undo ? 0 : 1;
+            std::uint32_t canceledVisit = 0;
+            bool fired = false, received = false;
+            anamorph::EngineParameters nestedSound;
+            auto restore = [&]
+            {
+                if (fired) return; // a nested inline restore uses the same write seam
+                fired = true;
+                canceledVisit = p.currentApplyVisitForTesting();
+                p.setStateInformation (blob.getData(), static_cast<int> (blob.getSize()));
+                received = p.currentApplyVisitForTesting() == 0 && p.abActiveSlot() == slot;
+                nestedSound = p.readEngineSnapshot();
+                check (f.refused (slot, "ab-undo-held", false),
+                       "Apply A/B and Undo reentry: inline replacement leaves the held command ineligible");
+            };
+            if (afterSound) p.seams.betweenStateSetApplyAndMeta = restore;
+            else p.seams.insideSoundReplacement = restore;
+            if (undo) p.undo(); else p.abSwitchTo (1);
+            p.seams.betweenStateSetApplyAndMeta = nullptr;
+            p.seams.insideSoundReplacement = nullptr;
+
+            const auto request = (f.engine.*member (DuckRequest {})).load();
+            check (canceledVisit != 0 && received && bulkswap::same (nestedSound, p.readEngineSnapshot())
+                       && p.abActiveSlot() == slot && (request & (1u << 12)) != 0,
+                   "Apply A/B and Undo reentry: a same-sound and same-slot restore preserves the original DSP completion");
+            const auto finishedVisit = p.currentApplyVisitForTesting();
+            f.silence();
+            if (! undo && ! afterSound)
+                check (finishedVisit == canceledVisit + 1 && f.engine.getMatchPublication().visit == finishedVisit
+                           && f.applyWrites == 0 && f.appliedOnce(),
+                       "Apply A/B reentry: intact destination slot and a subsequent sound completion permit a fresh explicit Apply");
+            else
+                check (finishedVisit == 0 && f.applyWrites == 0 && f.refused (slot, "ab-undo-unproven", false),
+                       "Apply A/B and Undo reentry: late metadata or transferred Undo history cannot prove authority");
+        }
 }
 
 static void lateOuterBufferLoss()
@@ -852,6 +1200,8 @@ static void run()
     detachDuringApply();
     sameProgramAndHostAdmission();
     secondTakeCannotAuthorizeEarlierRead();
+    presetReentry();
+    abAndUndoReentry();
     lateOuterBufferLoss();
 }
 }

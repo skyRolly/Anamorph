@@ -3425,7 +3425,7 @@ mutation-tested — its fix reverted in isolation makes it fail, 42 alongside 37
   the disposition of RISK-014: the host session blob and the A/B slot payload reach the same parser
   the preset boundary now guards. Investigation first, and the investigation changed the entry in
   both directions. **The call graphs.** `setStateInformation` → `decodeRestore`
-  (`src/PluginProcessor.cpp:3017-3025`) → `getXmlFromBinary` → `juce::parseXML`; and inside the same
+  (`src/PluginProcessor.cpp:3121-3129`) → `getXmlFromBinary` → `juce::parseXML`; and inside the same
   decode, `readSlot`'s `adoptIfAnamorph` (`:2855-2862`) → `juce::parseXML (slotPayload)` on a string
   attribute value of the already-parsed session document. `getXmlFromBinary` validates exactly two
   things — chunk longer than 8 bytes, first four bytes `0x21324356` — and the A/B payload is not
@@ -8341,6 +8341,28 @@ it. Controls exercise the scoped stale native End, supported deeper edits,
 A/B and Forget custody, and final outer-buffer publication. The production
 and diagnostic builds use their respective fault premises with common
 Apply assertions.
+
+The review follow-up separates rejected Measure from structural invalidation
+in the outer-buffer controls. An oversized callback can preserve a valid
+staged pass through a later rejected slice when its retained result survives.
+The complementary controls require a fresh valid pass after fault
+invalidation and before authority after a rejected initial pass. The
+gain-only test injects a production Mono Maker fault at the actual duck
+bottom and checks the applied gain separately from the scrubbed output.
+The malformed Amount fixture requires exact Mix-zero output, unchanged
+Measure accumulators during rejection and independent progress on the
+healthy twin. Restoring Amount retains Wet history and resumes Measure.
+
+`tests/apply_restore_install_tests.h` exercises two serialized restore calls.
+The newer restore changes Width within the same selected slot. Audio must
+reject the older tail's visit with the newer sound and recover after the
+winning tail and a fresh valid pass. The fixture can move the restore
+fence around the processor snapshot and distinguishes malformed decode
+from installation. The interrupted-preset fixture in
+`tests/apply_adoption_authority_tests.h` checks final callbacks,
+proven and unproved settled sound, fresh visit adoption and immediate
+no-effect refusal. The host-entry fixture parks restore until its reader
+finishes and checks both parameter value notification counts on refusal.
 
 The phase-alignment audit compares exact Mix-zero output after extreme
 finite inputs invalidate Wet arithmetic. The oversampler fixture injects

@@ -44,6 +44,7 @@ struct Mix { using type = juce::SmoothedValue<float> Engine::*; friend type memb
 struct Dry { using type = juce::AudioBuffer<float> Engine::*; friend type member(Dry); };
 struct Write { using type = int Engine::*; friend type member(Write); };
 struct OS { using type = bool Engine::*; friend type member(OS); };
+struct DuckPhase { using type = float Engine::*; friend type member (DuckPhase); };
 struct InputSilent { using type = bool Engine::*; friend type member(InputSilent); };
 struct AppliedMatch { using type = juce::SmoothedValue<float> Engine::*; friend type member(AppliedMatch); };
 struct CurrentOversampler
@@ -54,6 +55,13 @@ struct CurrentOversampler
 using Chorus = anamorph::ChorusEngine;
 struct Modulation { using type = Chorus Engine::*; friend type member (Modulation); };
 struct Matcher { using type = anamorph::LoudnessMatch Engine::*; friend type member (Matcher); };
+struct DryEnergy { using type = double anamorph::LoudnessMatch::*; friend type member (DryEnergy); };
+struct WetEnergy { using type = double anamorph::LoudnessMatch::*; friend type member (WetEnergy); };
+struct ProcessSlice
+{
+    using type = void (Engine::*) (juce::AudioBuffer<float>&, bool&) noexcept;
+    friend type member (ProcessSlice);
+};
 struct LeftDelay { using type = std::vector<float> Chorus::*; friend type member (LeftDelay); };
 struct RightDelay { using type = std::vector<float> Chorus::*; friend type member (RightDelay); };
 struct LeftCursor { using type = int Chorus::*; friend type member (LeftCursor); };
@@ -65,11 +73,15 @@ template struct Access<Mix, &Engine::mixSmooth>;
 template struct Access<Dry, &Engine::dryDelayBuffer>;
 template struct Access<Write, &Engine::dryDelayWrite>;
 template struct Access<OS, &Engine::osRunning>;
+template struct Access<DuckPhase, &Engine::switchPhase>;
 template struct Access<InputSilent, &Engine::prevInputSilent>;
 template struct Access<AppliedMatch, &Engine::matchGainSmooth>;
 template struct Access<CurrentOversampler, &Engine::currentOversampler>;
 template struct Access<Modulation, &Engine::chorus>;
 template struct Access<Matcher, &Engine::loudness>;
+template struct Access<DryEnergy, &anamorph::LoudnessMatch::meanSqDry>;
+template struct Access<WetEnergy, &anamorph::LoudnessMatch::meanSqWet>;
+template struct Access<ProcessSlice, &Engine::processSlice>;
 template struct Access<LeftDelay, &Chorus::bufL>;
 template struct Access<RightDelay, &Chorus::bufR>;
 template struct Access<LeftCursor, &Chorus::writeL>;
@@ -681,11 +693,12 @@ static void amountRecovery()
     constexpr int block = 64;
     constexpr float wet = .7f;
     for (auto voice : { anamorph::Algorithm::Chorus, anamorph::Algorithm::Dimensional })
+    for (float mix : { 0.f, 1.f })
     {
         anamorph::EngineParameters p;
         p.algorithm = voice;
         p.algoAmount = wet;
-        p.mix = 1.f;
+        p.mix = mix;
         auto engine = std::make_unique<Engine>();
         auto reference = std::make_unique<Engine>();
         for (auto* e : { engine.get(), reference.get() })
@@ -694,24 +707,57 @@ static void amountRecovery()
             e->prepare (48000., block);
         }
         juce::AudioBuffer<float> observed (2, block), expected (2, block);
+        const auto sample = [] (int lane, int i) {
+            const auto x = static_cast<float> (i);
+            return lane == 0 ? .125f * std::cos (.031f * x) : .25f * std::sin (.071f * x);
+        };
         const auto render = [&] {
             for (int i = 0; i < block; ++i)
             {
-                observed.setSample (0, i, .125f * std::cos (.031f * static_cast<float> (i)));
-                observed.setSample (1, i, .25f * std::sin (.071f * static_cast<float> (i)));
+                observed.setSample (0, i, sample (0, i));
+                observed.setSample (1, i, sample (1, i));
             }
             expected.makeCopyOf (observed);
             engine->process (observed);
             reference->process (expected);
         };
         for (int i = 0; i < 16; ++i) render();
+        const auto measureEnergies = [] (const Engine& e) {
+            const auto& match = e.*member (Matcher {});
+            return std::array { match.*member (DryEnergy {}), match.*member (WetEnergy {}) };
+        };
+        const auto sameEnergies = [] (const auto& a, const auto& b) {
+            return juce::exactlyEqual (a[0], b[0]) && juce::exactlyEqual (a[1], b[1]);
+        };
+        const auto before = measureEnergies (*engine);
+        const auto healthyBefore = measureEnergies (*reference);
+        check (sameEnergies (before, healthyBefore) && before[0] > 1.e-6 && before[1] > 1.e-6,
+               "N2-05 Amount premise: both Measure accumulators start with the same audible history");
         p.algoAmount = std::numeric_limits<float>::quiet_NaN();
         engine->setParameters (p);
         render();
         check (std::isnan (engine->getAdoptedParameters().algoAmount),
                "N2-05 premise: the direct engine admitted a malformed Amount target");
+        const auto after = measureEnergies (*engine);
+        const auto healthyAfter = measureEnergies (*reference);
+        std::printf ("  malformed Amount voice=%d Mix=%.0f Dry/Wet before=%.9g/%.9g fault=%.9g/%.9g healthy=%.9g/%.9g\n",
+                     int (voice), double (mix), before[0], before[1], after[0], after[1], healthyAfter[0], healthyAfter[1]);
+        check (healthyAfter[0] > healthyBefore[0] && healthyAfter[1] > healthyBefore[1],
+               "N2-05 Amount premise: the same audible block advances both healthy Measure accumulators");
+        check (sameEnergies (after, before),
+               "N2-05: malformed Amount does not change either Measure accumulator on the fault block");
+        if (juce::exactlyEqual (mix, 0.f))
+        {
+            bool exact = true;
+            for (int lane : { 0, 1 })
+                for (int i = 0; i < block; ++i)
+                    exact &= bits (observed.getSample (lane, i), sample (lane, i));
+            check (exact, "N2-05: malformed Amount rejects Measure while both Mix-zero lanes remain exact");
+        }
         p.algoAmount = wet;
+        p.mix = 1.f;
         engine->setParameters (p);
+        reference->setParameters (p);
         bool matches = true;
         for (int i = 0; i < 16; ++i)
         {
@@ -721,7 +767,11 @@ static void amountRecovery()
                     && std::memcmp (observed.getReadPointer (lane), expected.getReadPointer (lane),
                                     block * sizeof (float)) == 0;
         }
-        check (matches, "N2-05: a valid Amount restores both Wet lanes with their retained history");
+        check (matches && bits ((engine.get()->*member (Mix {})).getCurrentValue(), 1.f),
+               "N2-05: a valid Amount restores both Wet lanes with their retained history");
+        const auto recovered = measureEnergies (*engine);
+        check (recovered[0] > after[0] && recovered[1] > after[1],
+               "N2-05: valid Amount resumes both Measure accumulators");
     }
 }
 
@@ -898,8 +948,6 @@ struct MonoMakerSplit { using type = anamorph::LR4Xover anamorph::MonoMaker::*; 
 struct MonoMakerIntegrators { using type = float (anamorph::LR4Xover::*)[2]; friend type member (MonoMakerIntegrators); };
 struct OutputGain { using type = Mix::type; friend type member (OutputGain); };
 struct OutputBalance { using type = Mix::type; friend type member (OutputBalance); };
-struct DryEnergy { using type = double anamorph::LoudnessMatch::*; friend type member (DryEnergy); };
-struct WetEnergy { using type = double anamorph::LoudnessMatch::*; friend type member (WetEnergy); };
 struct MatchHold { using type = bool Engine::*; friend type member (MatchHold); };
 struct CrossoverOwner { using type = anamorph::MultibandWidth Engine::*; friend type member (CrossoverOwner); };
 template struct Access<MonoMakerOwner, &Engine::monoMaker>;
@@ -907,8 +955,6 @@ template struct Access<MonoMakerSplit, &anamorph::MonoMaker::xover>;
 template struct Access<MonoMakerIntegrators, &anamorph::LR4Xover::s1>;
 template struct Access<OutputGain, &Engine::outGainSmooth>;
 template struct Access<OutputBalance, &Engine::outBalanceSmooth>;
-template struct Access<DryEnergy, &anamorph::LoudnessMatch::meanSqDry>;
-template struct Access<WetEnergy, &anamorph::LoudnessMatch::meanSqWet>;
 template struct Access<MatchHold, &Engine::matchPresentationHeld>;
 template struct Access<CrossoverOwner, &Engine::multiband>;
 
@@ -1206,8 +1252,206 @@ static bool diagnosticMonoMakerContainsLoss (anamorph::MonoMaker maker)
 }
 #endif
 
+static void gainOnlyMatchRejectsInvalidTap()
+{
+    std::puts ("N2-05: gain-only Match does not land on a structurally invalid Measure tap");
+    constexpr int block = 64;
+    constexpr float retainedDb = -6.f;
+    anamorph::EngineParameters p;
+    p.algorithm = anamorph::Algorithm::Haas;
+    p.algoAmount = 0.f;
+    p.mix = 0.f;
+    p.monoMakerEnable = true;
+    auto engine = std::make_unique<Engine>();
+    engine->primeParameters (p);
+    engine->prepare (48000., block);
+    auto& matcher = engine.get()->*member (Matcher {});
+    auto& gain = engine.get()->*member (AppliedMatch {});
+    auto& maker = engine.get()->*member (MonoMakerOwner {});
+    auto& state = ((maker.*member (MonoMakerSplit {})).*member (MonoMakerIntegrators {}))[0];
+    juce::AudioBuffer<float> audio (2, block);
+    const auto fill = [&] {
+        for (int i = 0; i < block; ++i)
+        {
+            const auto x = static_cast<float> (i);
+            audio.setSample (0, i, .22f * std::cos (.035f * x));
+            audio.setSample (1, i, .12f * std::sin (.049f * x));
+        }
+    };
+    juce::ScopedNoDenormals noDenormals;
+    p.autoGainMatch = true;
+    engine->setParameters (p);
+    for (int b = 0; b < 12 && (engine.get()->*member (DuckPhase {})) > 0.f; ++b)
+    {
+        fill();
+        engine->process (audio);
+    }
+    matcher.softReset();
+    matcher.setDisplayedGainDb (retainedDb, true);
+    const float retained = juce::Decibels::decibelsToGain (retainedDb);
+    check (bits (engine.get()->*member (DuckPhase {}), 0.f) && ! engine->getAdoptedParameters().autoGainMatch
+               && matcher.isResultMeasured() && ! matcher.isRecoveryConfirmationPending()
+               && bits (gain.getCurrentValue(), 1.f) && ! bits (gain.getCurrentValue(), retained),
+           "N2-05 landing premise: gain-only enable is at the bottom with a distinct retained result");
+    const double beforeDry = matcher.*member (DryEnergy {}), beforeWet = matcher.*member (WetEnergy {});
+    const auto finite = [] (const auto& buffer, int lane) {
+        const auto* samples = buffer.getReadPointer (lane);
+        return std::all_of (samples, samples + block, [] (float x) { return std::isfinite (x); });
+    };
+    state = std::numeric_limits<float>::infinity();
+    auto tappedMaker = maker;
+    fill();
+    juce::AudioBuffer<float> tap (audio);
+    const bool makerFault = tappedMaker.process (tap.getWritePointer (0), tap.getWritePointer (1), block);
+#if defined (ANAMORPH_LR4_DIAGNOSTIC)
+    check (makerFault && finite (tap, 0) && finite (tap, 1),
+           "N2-05 landing premise: diagnostic Mono Maker reports loss while containing its tap");
+#else
+    check (! makerFault && ! finite (tap, 0) && ! finite (tap, 1),
+           "N2-05 landing premise: production Mono Maker emits a nonfinite tap with no fault flag");
+#endif
+    auto ordinaryGain = gain;
+    ordinaryGain.setTargetValue (retained);
+    for (int i = 0; i < block; ++i) ordinaryGain.getNextValue();
+    const float expectedHeld = ordinaryGain.getCurrentValue();
+    engine->process (audio);
+    check (engine->getAdoptedParameters().autoGainMatch && finite (audio, 0) && finite (audio, 1),
+           "N2-05: the actual gain-only bottom consumes the fault without publishing nonfinite output");
+    check (juce::exactlyEqual (matcher.*member (DryEnergy {}), beforeDry)
+               && juce::exactlyEqual (matcher.*member (WetEnergy {}), beforeWet)
+               && matcher.isRecoveryConfirmationPending() && ! matcher.isResultMeasured()
+               && bits (matcher.getMatchGainDb(), 0.f),
+           "N2-05: the invalid tap contributes no Measure evidence and revokes the former result");
+    const float held = gain.getCurrentValue();
+    check ((engine.get()->*member (MatchHold {})) && ! gain.isSmoothing() && bits (held, expectedHeld)
+               && bits (gain.getTargetValue(), held) && ! bits (held, retained),
+           "N2-05: gain-only engage cannot snap to the old result on an invalid Measure tap");
+    fill();
+    engine->process (audio);
+    check (finite (audio, 0) && finite (audio, 1) && ! (engine.get()->*member (MatchHold {}))
+               && (matcher.*member (DryEnergy {})) > beforeDry && (matcher.*member (WetEnergy {})) > beforeWet
+               && gain.isSmoothing() && ! bits (gain.getCurrentValue(), gain.getTargetValue()),
+           "N2-05: the next valid interval resumes Measure and ordinary gain smoothing without a landing");
+    std::printf ("  Mono Maker reported=%d retained=%.9g held=%.9g expected=%.9g next=%.9g / %.9g\n",
+                 int (makerFault), double (retained), double (held), double (expectedHeld),
+                 double (gain.getCurrentValue()), double (gain.getTargetValue()));
+}
+
+static void outerBufferRetainsOnlyValidMeasure()
+{
+    std::puts ("N2-05: an oversized buffer commits only intact Measure authority");
+    constexpr int block = 64;
+    constexpr int slot = 0;
+    constexpr std::uint32_t visit = 2;
+    constexpr float extreme = 2.0e38f;
+    anamorph::EngineParameters p;
+    p.algorithm = anamorph::Algorithm::Haas;
+    p.algoAmount = 0.f;
+    p.width = 2.f;
+    p.mix = 0.f;
+    const auto stage = [&] {
+        auto engine = std::make_unique<Engine>();
+        engine->primeParameters (p);
+        engine->prepare (48000., block);
+        engine->publishMatchAuthority (visit, slot);
+        engine->setParametersFrom ([&] { return p; });
+        check (engine->getMatchPublication().visit == 0 && ! engine->isMatchResultMeasured(),
+               "N2-05 outer premise: the unmeasured destination is staged without publication authority");
+        return engine;
+    };
+    const auto energies = [] (const Engine& engine) {
+        const auto& match = engine.*member (Matcher {});
+        return std::array { match.*member (DryEnergy {}), match.*member (WetEnergy {}) };
+    };
+    const auto equalEnergy = [] (const auto& a, const auto& b) {
+        return juce::exactlyEqual (a[0], b[0]) && juce::exactlyEqual (a[1], b[1]);
+    };
+    const auto fillOverflow = [] (juce::AudioBuffer<float>& audio, int start) {
+        for (int i = start; i < audio.getNumSamples(); ++i)
+        {
+            audio.setSample (0, i, extreme);
+            audio.setSample (1, i, -extreme);
+        }
+    };
+    const auto exactOverflowDry = [] (const juce::AudioBuffer<float>& audio, int start) {
+        bool exact = true;
+        for (int i = start; i < audio.getNumSamples(); ++i)
+            exact &= bits (audio.getSample (0, i), extreme) && bits (audio.getSample (1, i), -extreme);
+        return exact;
+    };
+    auto prefix = stage();
+    auto retained = stage();
+    auto unqualified = stage();
+    auto structural = stage();
+    auto staged = stage();
+    juce::AudioBuffer<float> silence (2, block), late (2, 2 * block), onlyFaults (2, 2 * block);
+    silence.clear();
+    late.clear();
+    fillOverflow (late, block);
+    fillOverflow (onlyFaults, 0);
+    auto wetLeft = late.getSample (0, block), wetRight = late.getSample (1, block);
+    anamorph::applyWidth (wetLeft, wetRight, retained->getAdoptedParameters().width);
+    check (! std::isfinite (wetLeft) && ! std::isfinite (wetRight),
+           "N2-05 outer premise: finite opposing input overflows both Wet samples in the actual Width kernel");
+
+    juce::ScopedNoDenormals noDenormals;
+    const auto initial = energies (*prefix);
+    prefix->process (silence);
+    const auto accepted = prefix->getMatchPublication();
+    const auto acceptedEnergy = energies (*prefix);
+    check (accepted.visit == visit && ! accepted.recoveryConfirmationPending && ! prefix->isMatchResultMeasured()
+               && acceptedEnergy[0] < initial[0] && acceptedEnergy[1] < initial[1],
+           "N2-05 outer premise: the actual silent prefix advances Measure and qualifies the unmeasured destination");
+
+    const auto sameResult = [&] (const Engine& engine) {
+        const auto publication = engine.getMatchPublication();
+        return bits (publication.gainDb, accepted.gainDb)
+            && publication.recoveryConfirmationPending == accepted.recoveryConfirmationPending;
+    };
+    retained->process (late);
+    check (exactOverflowDry (late, block) && equalEnergy (energies (*retained), acceptedEnergy)
+               && sameResult (*retained) && retained->getMatchPublication().visit == visit,
+           "N2-05 outer: a contained Wet suffix preserves exactly the valid prefix's Measure and owner");
+
+    unqualified->process (onlyFaults);
+    check (exactOverflowDry (onlyFaults, 0) && equalEnergy (energies (*unqualified), initial)
+               && sameResult (*unqualified) && unqualified->getMatchPublication().visit == 0,
+           "N2-05 outer: contained Wet faults cannot create Measure authority without a valid prefix");
+    unqualified->process (silence);
+    check (unqualified->getMatchPublication().visit == visit && sameResult (*unqualified)
+               && equalEnergy (energies (*unqualified), acceptedEnergy),
+           "N2-05 outer: the next valid unmeasured buffer qualifies the previously blocked destination");
+
+    // Observe the same internal slice entry used by process() without finishing the outer buffer.
+    bool validPass = false;
+    (staged.get()->*member (ProcessSlice {})) (silence, validPass);
+    check (validPass && staged->getMatchPublication().visit == 0,
+           "N2-05 outer: an accepted slice never publishes its new visit before the buffer boundary");
+    juce::AudioBuffer<float> overflowSlice (2, block);
+    fillOverflow (overflowSlice, 0);
+    (staged.get()->*member (ProcessSlice {})) (overflowSlice, validPass);
+    check (validPass && staged->getMatchPublication().visit == 0 && sameResult (*staged)
+               && equalEnergy (energies (*staged), acceptedEnergy),
+           "N2-05 outer: a rejected slice retains the staged evidence without publishing it early");
+
+    late.clear();
+    late.setSample (0, late.getNumSamples() - 1, std::numeric_limits<float>::infinity());
+    structural->process (late);
+    const auto invalidated = structural->getMatchPublication();
+    check (bits (late.getSample (0, late.getNumSamples() - 1), 0.f) && invalidated.visit == 0
+               && invalidated.recoveryConfirmationPending && bits (invalidated.gainDb, 0.f)
+               && equalEnergy (energies (*structural), initial),
+           "N2-05 outer: a later structural fault invalidates earlier evidence before any visit can commit");
+    structural->process (silence);
+    const auto resumed = structural->getMatchPublication();
+    check (resumed.visit == visit && resumed.recoveryConfirmationPending && bits (resumed.gainDb, 0.f)
+               && equalEnergy (energies (*structural), acceptedEnergy),
+           "N2-05 outer: valid processing resumes while recovery confirmation remains required");
+}
+
 static void finalOutputRecoveryAndMatch()
 {
+    gainOnlyMatchRejectsInvalidTap();
     std::puts ("N2-05: structural final-output recovery clears Measure evidence");
     constexpr int frames = 128;
     anamorph::EngineParameters params;

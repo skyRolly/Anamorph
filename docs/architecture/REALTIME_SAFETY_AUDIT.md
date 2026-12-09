@@ -11,8 +11,8 @@ Audit basis: full read of `src/dsp/**` and `src/PluginProcessor.cpp` (two indepe
 | Module | Audio-path status | Allocation (prepare only) | Evidence |
 |---|---|---|---|
 | `ParamPointers::toEngine` | **Verified** — existing `seq_cst` loads plus bounded finite checks; declared defaults bound once; no lookup, allocation, lock, wait or mutable history on the audio path (ADR-0067; State 146/147 and realtime source closure) | none | src/PluginParameters.cpp:388-475 |
-| `AnamorphAudioProcessor::processBlock` | **Verified** — `ScopedNoDenormals`; param snapshot is atomic loads; no alloc/lock/IO. Since ADR-0057 the snapshot is read inside `engine.setParametersFrom`, between two acquire `exchange`s of the request word, plus O(1) branches: no wait, spin, lock or allocation (Test 75's armed guard counts 0 across every handshake path; `check-realtime.py` seeds `setParametersFrom` and `takeRequestWord`) | n/a (engine.prepare) | src/PluginProcessor.cpp:439-533 |
-| `AnamorphEngine::process` | **Verified** — all scratch pre-sized; no alloc/lock/IO | prepare(): all buffers + oversamplers | src/dsp/AnamorphEngine.cpp:43-214 (prepare) and src/dsp/AnamorphEngine.cpp:1538-2657 (process) |
+| `AnamorphAudioProcessor::processBlock` | **Verified** — `ScopedNoDenormals`; param snapshot is atomic loads; no alloc/lock/IO. Since ADR-0057 the snapshot is read inside `engine.setParametersFrom`, between two acquire `exchange`s of the request word, plus O(1) branches: no wait, spin, lock or allocation (Test 75's armed guard counts 0 across every handshake path; `check-realtime.py` seeds `setParametersFrom` and `takeRequestWord`) | n/a (engine.prepare) | src/PluginProcessor.cpp:441-535 |
+| `AnamorphEngine::process` | **Verified** — all scratch pre-sized; no alloc/lock/IO | prepare(): all buffers + oversamplers | src/dsp/AnamorphEngine.cpp:43-214 (prepare) and src/dsp/AnamorphEngine.cpp:1613-2738 (process) |
 | `MidSide` | **Verified** — pure arithmetic, `noexcept` | none | MidSide.h:21-42 |
 | `HaasProcessor` | **Verified** — `process`/`reset` use pre-sized vectors (`std::fill`, no resize) | prepare(): `bufL/bufR.assign` | HaasProcessor.cpp:15-22,46-63 |
 | `VelvetNoise` | **Verified** — no alloc/lock/IO; note O(64) per-sample loop + transport-stop `std::fill` (no alloc) | prepare(): `midHist.assign`, RNG construct | VelvetNoise.cpp:10-17,81-139 |
@@ -32,7 +32,7 @@ Audit basis: full read of `src/dsp/**` and `src/PluginProcessor.cpp` (two indepe
   `std::vector::assign` or `juce::dsp::*::prepare`).
 - **Non-finite guard:** an engine-wide per-sample NaN/Inf check replaces only non-finite
   samples with 0 and resets stateful nodes; it is not a level limiter and never alters valid
-  audio. Evidence: src/dsp/AnamorphEngine.cpp:2520-2597.
+  audio. Evidence: src/dsp/AnamorphEngine.cpp:2601-2678.
 - **`reset()` paths run `std::fill`/filter resets** but never allocate, and are invoked at safe
   points (prepare, host reset, the silent duck bottom, NaN self-heal).
 
@@ -95,7 +95,7 @@ calls per run) rather than once in a session.
 
 **The SWITCH is armed as well as the steady state, since 2026-08-19, and until then it was not.**
 Each of the 32 configurations is now applied *inside* the armed region, so the block that adopts a
-discrete change — `src/dsp/AnamorphEngine.cpp:1592-1735`: algorithm tails cleared, the three
+discrete change — `src/dsp/AnamorphEngine.cpp:1673-1816`: algorithm tails cleared, the three
 oversamplers and the chorus reset on an oversampling-path change, the crossover cleared on a
 topology change — runs with the counters watching. Before that the configuration was applied and
 then `reset()` *outside* the armed region, and `reset()` flushes an in-flight duck straight to its

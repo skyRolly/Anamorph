@@ -371,7 +371,10 @@ boundary after the destination's applicable remembered-result treatment and
 valid predictor or Measure disposition. A restricted provisional result
 still refuses. Ordinary unmeasured destinations and applicable confirmed
 results retained through valid silence can become eligible without an
-extra A/B visit.
+extra A/B visit. A rejected slice cannot establish a staged visit. It can
+preserve an earlier valid pass for the same staged visit when the retained
+result survives. Actual visit changes and structural Match invalidation
+clear the pass. A later valid pass can qualify the installed visit again.
 
 Processor-tagged source capture requires known installed-state and live
 recovery-restriction owners that both match the requested source in the
@@ -389,6 +392,14 @@ untouched. An admitted call uses the selected gain for the same program.
 Inline replacement stops the interrupted Apply suffix and retains the
 completed prefix and native End. Its scoped origin preserves a genuine
 nested or held gesture's Undo ownership.
+
+A valid restore revokes the audio-side install fence before sound writes.
+The winning tail publishes a descriptor for its matching install version.
+The two-take snapshot also verifies the fence around the raw parameter read.
+The installed fence must still match at outer-buffer publication. A stale
+host tail therefore cannot attach its visit to a newer sound, even when both
+restores select the same slot and Match input continuity would otherwise hold.
+Apply still performs its separate message-owner host-marker check.
 
 The [frozen protocol clarification](https://github.com/skyRolly/Anamorph/pull/265#issuecomment-7535962477)
 identifies the exact qualified proof and its selected exception.

@@ -24,7 +24,7 @@ The VST3/Standalone wrapper (`: juce::AudioProcessor, private APVTS::Listener`).
 | `abSwitchTo` / `abCopyToOther` / `abActiveSlot` | A/B API | A/B compare living in the processor (survives editor close). A switch is a bulk swap (ADR-0057): `requestAbSwitch` carries its sequence, and its completion follows the destination's last parameter store, so the engine adopts the slot whole. A Copy writes no parameter and raises no request. |
 | `abToggle` | `void ()` | The A/B toggle as its own operation (ADR-0036 §18). Drains any pending host restore, then derives the destination as the other slot of the **post-drain** active slot. The editor's toggle calls this; it used to compute `abSwitchTo (abActiveSlot() == 0 ? 1 : 0)` from a read taken before the drain, which a restore flipping the active slot turned into a no-op. `abSwitchTo (int)` stays the primitive for an explicit target, which is intent rather than a stale derivation. |
 
-Evidence [Verified]: src/PluginProcessor.h:24-631.
+Evidence [Verified]: src/PluginProcessor.h:24-632.
 
 Editor command lifetime: the Undo/Redo/A-B handlers keep a stack-owned weak
 editor handle across synchronous processor calls. The processor finishes its
@@ -63,7 +63,7 @@ Format-agnostic DSP orchestrator. Driven only by `EngineParameters`.
 | `completeBulkApply` / `kBulkSeqCount` | `void (int bulkSeq) noexcept` / `static constexpr int = 15` | A bulk swap's completion (message thread, lock-free): a RELEASE CAS, called after the swap's last parameter store; exactly one per request, on every exit path. Sequences run 1–15; an older sequence's completion is ignored (ADR-0057). |
 | `getAdoptedParameters` / `isMatchResultMeasured` / `isBulkSwapPending` | read-only observers | For tests and diagnostics; they read audio-thread state, so call them on the audio thread or where the host contract keeps `process()` from running concurrently. |
 
-Evidence [Verified]: src/dsp/AnamorphEngine.h:48-271.
+Evidence [Verified]: src/dsp/AnamorphEngine.h:48-283.
 
 ## `ParamPointers` / layout — `src/PluginParameters.h`
 
@@ -104,7 +104,7 @@ Host-hidden session/view state (not in APVTS).
 | `onChanged` | `std::function<void()>` | Fires on the message thread after any property change; the processor republishes its program snapshot from it. |
 | `onOversampleChanged` | `std::function<void()>` | Fires on the message thread so the wrapper re-reports PDC. |
 
-Evidence [Verified]: src/InternalState.h:165-435.
+Evidence [Verified]: src/InternalState.h:165-442.
 
 ## `PresetManager` — `src/PresetManager.h`
 

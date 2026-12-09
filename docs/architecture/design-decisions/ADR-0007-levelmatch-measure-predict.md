@@ -93,7 +93,7 @@ path: a host reset clears **audio**, and leaves **display and the user's own lat
 same pass found `levels.reset()` on this path wiping `peakHoldL/R` — a held peak `LevelMeters.h`
 documents as "never falls", with its reset rule stated in the same header: *"on a number click or a
 playback restart"*. The product has exactly two such paths and a transport stop is neither
-(`src/gui/LevelMeter.h:27`, `src/PluginProcessor.cpp:518`). Measured, a transport stop turned a held
+(`src/gui/LevelMeter.h:27`, `src/PluginProcessor.cpp:520`). Measured, a transport stop turned a held
 −0.92 dB into −100.00 dB — destroying the reading at the moment the user stopped to read it.
 `correlation` and `levels` are now cleared under `ResetScope::everything` only, and the play-edge
 and seek clears are measured intact (−0.92 dB kept across the stop, −33.98 dB after the next play).
@@ -226,7 +226,7 @@ against a fresh instance at the destination state:
   input sample and the self-heal's `loudness.reset()` (ADR-0009), and `applyAutoGain`'s `jlimit`
   passes NaN: Output Gain became NaN (silence through a host reset and a re-prepare, `value="nan"`
   saved, Undo to 0 dB instead of the user's value). "Apply locks the measured gain" has nothing to
-  lock there, so Apply does nothing (`src/PluginProcessor.cpp:567-571`). The original F13 fix kept
+  lock there, so Apply does nothing (`src/PluginProcessor.cpp:569-573`). The original F13 fix kept
   all finite Apply values eligible. State test 129.
 
 **Recorded for the owner, not decided here** (each is a change to this ADR, not a defect of it):
@@ -277,7 +277,7 @@ ordinary (the toggle itself) — the applied gain `matchGainSmooth` takes one of
   starts from the value it publishes, converged or still converging on an earlier edit (*Note of
   2026-09-25, stale engage*, below): right after
   that block's `loudness.process` the smoother is landed, current and target, on the target the
-  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2352-2371`). This is an **alignment
+  level-match stage has just computed (`src/dsp/AnamorphEngine.cpp:2433-2452`). This is an **alignment
   of an existing result, not a new measurement**: nothing in `LoudnessMatch` is reset, re-armed,
   written or read differently. Case A holds only when all of these do:
   1. nothing the measurement reads differs between the state heard before the switch and the state
@@ -307,13 +307,17 @@ normal smoothing. HD-42 retains HD-23 and HD-36. Under the HD-44
 refinement, a block that releases a structural recovery hold through
 fresh Measure progress resumes ordinary smoothing even at this edge.
 Later edges also use ordinary smoothing until recovery confirmation is
-restored. Gain-only engagement and explicit A/B restore retain their
-existing authority for eligible results.
+restored. Gain-only engagement retains its valid current or retained-result
+landing. Both the Dry reference and the selected post-Mono Maker audio
+must be valid. An eligible contained Wet rejection can preserve that
+premise. Explicit A/B restore retains its destination gain landing.
 
-The N2-05 candidate reads the recovery flag and gain from one
-lock-free publication. Apply refuses a recovery-invalidated or provisional
-publication before deferral and checks the current publication again after
-command admission. Ordinary finite Apply keeps its existing eligibility.
+Apply checks local and host admission before taking the try-only replacement
+lock, then samples the coherent Match publication once. The sample must
+carry the selected visit, a clear recovery restriction and a finite gain.
+Apply rechecks the selected visit and busy state and compares the settled
+host marker before using that same sample. A later same-program publication
+applies to a future click. See src/PluginProcessor.cpp:538-578.
 
 Each A/B measurement record carries its own recovery status. A change in
 sample rate or measurement inputs can invalidate the recorded measurement
@@ -323,7 +327,7 @@ uses the destination's remembered gain independently of Apply eligibility.
 When a restored measurement could lift a restriction, the publication
 keeps confirmation pending until the block's predictor and Measure have
 left a finite confirmed value. This also applies to a measurement restored
-from sufficient evidence. See src/dsp/AnamorphEngine.cpp:867-932 and
+from sufficient evidence. See src/dsp/AnamorphEngine.cpp:942-1007 and
 src/dsp/LoudnessMatch.cpp:109-135, 328-332.
 
 The processor can install destination parameters before the engine adopts
@@ -573,12 +577,18 @@ Gate: a text correction to this Accepted ADR, flagged in the PR #156 body and th
 compatibility trigger (no parameter, schema, thread, order or latency change — the write is on the
 prepare path).
 
-Related code (this amendment): `src/dsp/AnamorphEngine.cpp:1595` (`measChangedAtBottom`, one
-answer for the Case-A landing and the injection re-arm), `:705` (the re-arm, since the A/B provenance
-amendment in `adoptRememberedMatch`, which the two consumers call at `:1407-1414` and `:1445-1452`), `:63` (`keepMatch`), `:77` and `:167` (the kept matcher skips
-`loudness.prepare` and takes `softReset`), `:291` (`reset (everything)`), `:175-176` (the kept result
-becomes the applied gain; the correction); `src/dsp/AnamorphEngine.h:132-140` (`primeParameters` records
-`primeMeasChanged`).
+Related code for this amendment:
+
+- `src/dsp/AnamorphEngine.cpp:1675-1677` computes `measChangedAtBottom`
+  for Case A and remembered-result re-arm.
+- `src/dsp/AnamorphEngine.cpp:1796-1797, 1834-1835` invokes `restoreAbSlot`.
+  Eligibility and gain adoption are at `src/dsp/AnamorphEngine.cpp:959-1008`.
+- `src/dsp/AnamorphEngine.cpp:62-66` tests `keepMatch`, and
+  `src/dsp/AnamorphEngine.cpp:79` prepares the matcher when required.
+  `src/dsp/AnamorphEngine.cpp:168-177` passes the keep decision through
+  reset and lands the applied gain. `src/dsp/AnamorphEngine.cpp:296-297`
+  selects between `reset` and `softReset`.
+- `src/dsp/AnamorphEngine.h:132-141` records `primeMeasChanged`.
 
 ## Amendment, 2026-09-25 — a same-rate re-prepare keeps only a result that is current (Devin review: live edits)
 
@@ -1225,7 +1235,7 @@ Related code (this revision): `src/dsp/LoudnessMatch.h` (`Evidence`, `getEvidenc
 ## Note, 2026-09-25 — a gain-only engage lands on the published value, current or not (Devin review: "Level Match engages on stale compensation"; "stale engage")
 
 Devin's review of `1c22d51` (PR #156) found *"Level Match engages on stale compensation"* at
-`src/dsp/AnamorphEngine.cpp:1608-1609`. The sequence it gives:
+`src/dsp/AnamorphEngine.cpp:1689-1690`. The sequence it gives:
 1. With Level Match off, a live edit to something the measurement reads leaves the result not current
    (`inputsChanged`; the Amendment of 2026-09-25, live edits).
 2. Level Match is turned on before the measure has caught up.
@@ -1407,7 +1417,7 @@ against the currency the matcher now reports.
 | 3 | if the change is a decision, an ADR is added/updated | this Note, in place: the decision it records (Q4) stands |
 | 4 | compatibility-affecting changes additionally run `RELEASE_COMPATIBILITY_CHECKLIST.md` | **not triggered**: no parameter, schema, thread, DSP-order or latency change; no behaviour change |
 
-Related code (this note): `src/dsp/AnamorphEngine.cpp:1595-1609` (the bottom's answer and the landing
+Related code (this note): `src/dsp/AnamorphEngine.cpp:1676-1690` (the bottom's answer and the landing
 predicate), `:1991-1992` (the landing), `:2025-2026` (the edge snap); `src/dsp/LoudnessMatch.h:94-103`
 (`inputsChanged`, `isResultCurrent`). Tests: Test 71, State test 135.
 
@@ -1526,9 +1536,9 @@ flag is audio-thread state, written in `process()` beside the report it retires.
 | 3 | if the change is a decision, an ADR is added/updated | this Note, and the three in-place clarifications it lists |
 | 4 | compatibility-affecting changes additionally run `RELEASE_COMPATIBILITY_CHECKLIST.md` | **not triggered**: no parameter, schema, thread, DSP-order or latency change |
 
-Related code (this note): `src/dsp/AnamorphEngine.cpp:1594-1602` (the bottom's report and the retirement),
+Related code (this note): `src/dsp/AnamorphEngine.cpp:1675-1683` (the bottom's report and the retirement),
 `:61-65` (`prepare()`'s guard), `:237-244` (`reset()` completing a duck), `:656-659` (the A/B record),
-`:767-771` and `:878-882` (the producers); `src/dsp/AnamorphEngine.h:430-435` (the flag). Tests: Test 72,
+`:767-771` and `:878-882` (the producers); `src/dsp/AnamorphEngine.h:442-447` (the flag). Tests: Test 72,
 State test 136.
 
 ## Note, 2026-09-26 — a non-finite Velvet Density is the density the Velvet plays (Devin review: "Identical Velvet slots lose matched levels"; "the non-finite Velvet Density")
@@ -1669,12 +1679,12 @@ never runs concurrently with `process()`. This is the guarantee under which the 
 | 3 | if the change is a decision, an ADR is added/updated | this Note, and the in-place clarifications it lists |
 | 4 | compatibility-affecting changes additionally run `RELEASE_COMPATIBILITY_CHECKLIST.md` | **not triggered**: no parameter, schema, thread, DSP-order or latency change |
 
-Related code (this note) includes `src/dsp/AnamorphEngine.h:359-366` and
+Related code (this note) includes `src/dsp/AnamorphEngine.h:371-378` and
 `src/dsp/AnamorphEngine.cpp:604-608` for the measurement-input comparison.
-The A/B capture and restore are at `src/dsp/AnamorphEngine.cpp:867-880, 884-914`.
+The A/B capture and restore are at `src/dsp/AnamorphEngine.cpp:942-955, 959-989`.
 The prepare, reset, prime, continuous-edit and duck-bottom consumers are at
-`src/dsp/AnamorphEngine.cpp:62-65, 241-250, 968-971, 1051, 1072, 1164-1166, 1594-1596`.
-See also `src/dsp/AnamorphEngine.h:132-140` for the prime entry and
+`src/dsp/AnamorphEngine.cpp:62-65, 241-250, 1043-1046, 1126, 1147, 1239-1241, 1675-1677`.
+See also `src/dsp/AnamorphEngine.h:132-141` for the prime entry and
 `src/dsp/VelvetNoise.h:40-45` for the held density. See Test 74 and State test 138.
 
 ## Consequences
@@ -1682,16 +1692,17 @@ See also `src/dsp/AnamorphEngine.h:132-140` for the prime entry and
 - Deliberately **not** a continuously-adapting AGC.
 
 ## Related code
+
 - `src/dsp/LoudnessMatch.cpp:16-46` (K-weighting), `:130-151` and `:187-227` (prediction and its
   effect on measurement validity), `:229-255` (Measure), `:153-162` (`softReset`: the analysis only),
   `:65-80` (`reset`: analysis and result), `:259-321` (confirmation and post-change evidence),
   `:98-124` (`restoreResult`)
-- `src/dsp/AnamorphEngine.cpp:2212-2213` (Measure reference scratch)
-- `src/dsp/AnamorphEngine.cpp:2261-2275, 2295-2310` (aligned Dry reference)
-- `src/dsp/AnamorphEngine.cpp:2345-2352, 2403-2420` (measurement validity and silence-edge landing)
-- `src/dsp/AnamorphEngine.cpp:867-880, 884-914, 929-932` (A/B capture, restore and gain adoption)
-- `src/dsp/AnamorphEngine.cpp:826-833, 839-848, 1715-1716, 1753-1754` (request and restore sites)
-- `src/PluginProcessor.cpp:536` (`applyAutoGain`)
+- `src/dsp/AnamorphEngine.cpp:2293-2294` (Measure reference scratch)
+- `src/dsp/AnamorphEngine.cpp:2342-2356, 2376-2391` (aligned Dry reference)
+- `src/dsp/AnamorphEngine.cpp:2426-2433, 2484-2501` (measurement validity and silence-edge landing)
+- `src/dsp/AnamorphEngine.cpp:942-955, 959-989, 1004-1007` (A/B capture, restore and gain adoption)
+- `src/dsp/AnamorphEngine.cpp:901-908, 914-923, 1796-1797, 1834-1835` (request and restore sites)
+- `src/PluginProcessor.cpp:538` (`applyAutoGain`)
 
 Evidence [Verified]:
 - Source: src/dsp/LoudnessMatch.cpp:16-333
