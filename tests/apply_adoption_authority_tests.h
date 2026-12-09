@@ -835,10 +835,20 @@ static void ordinaryPresetAbort (const juce::File& preset, unsigned expectedWidt
 {
     using Result = anamorph::PresetManager::OpResult;
     struct MetadataAborted {};
+    ProcessorFixture completed;
+    const auto completedLoad = completed.processor.getPresets().loadFile (preset);
+    // Use the real preset round trip as the oracle for the parameter's raw bits.
+    const auto expectedGain = ProcessorFixture::bits (completed.raw (pid::outputGain));
     ProcessorFixture f;
     auto& p = f.processor;
     auto& manager = p.getPresets();
     f.set (pid::width, .5f);
+    const auto originalWidth = ProcessorFixture::bits (f.raw (pid::width));
+    const auto originalGain = ProcessorFixture::bits (f.raw (pid::outputGain));
+    check (completedLoad == Result::completed && std::isfinite (completed.raw (pid::outputGain))
+               && ProcessorFixture::bits (completed.raw (pid::width)) == expectedWidth
+               && originalWidth != expectedWidth && originalGain != expectedGain,
+           "Apply ordinary preset abort: the completed reference loads a different Width and Output Gain");
     manager.setMeta ("Before ordinary preset", "before ordinary preset", {});
     f.injectMeasurement (-4.f);
     const auto outgoing = p.currentApplyVisitForTesting();
@@ -853,7 +863,7 @@ static void ordinaryPresetAbort (const juce::File& preset, unsigned expectedWidt
     {
         abandoned = p.currentApplyVisitForTesting();
         reachedMetadata = ProcessorFixture::bits (f.raw (pid::width)) == expectedWidth
-            && juce::exactlyEqual (f.raw (pid::outputGain), 8.f)
+            && ProcessorFixture::bits (f.raw (pid::outputGain)) == expectedGain
             && manager.currentName() == originalName && manager.baseline() == originalBaseline
             && ((f.engine.*member (DuckRequest {})).load() & (1u << 12)) != 0;
         f.silence();
@@ -872,7 +882,8 @@ static void ordinaryPresetAbort (const juce::File& preset, unsigned expectedWidt
     const bool refusedAgain = f.refused (0, "ordinary-preset-aborted-second-click", false);
     check (p.currentApplyVisitForTesting() == 0 && f.applyWrites == 0 && refusedAfterAbort && refusedAgain
                && manager.currentName() == originalName && manager.baseline() == originalBaseline
-               && ProcessorFixture::bits (f.raw (pid::width)) == expectedWidth,
+               && ProcessorFixture::bits (f.raw (pid::width)) == expectedWidth
+               && ProcessorFixture::bits (f.raw (pid::outputGain)) == expectedGain,
            "Apply ordinary preset abort: completed audio stays installed but neither refused click modifies it or replays");
 
     const auto loaded = manager.loadFile (preset);
