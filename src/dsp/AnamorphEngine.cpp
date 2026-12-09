@@ -1618,19 +1618,19 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     if (buffer.getNumChannels() < 2 || n <= 0) return;
     bool validVisitPass = false;
 
-    // A host that exceeds the prepared maximum block size (JUCE documents this
-    // host class as real: prepareToPlay's samplesPerBlock is "a strong hint",
-    // to be handled defensively) would overrun every maxBlock-sized scratch
-    // buffer below and the oversamplers' initProcessing size. Split such a
-    // block into <= maxBlock slices: each slice takes the identical path a
-    // conforming host block takes, so behaviour for in-contract hosts is
-    // bit-unchanged (single slice), and out-of-contract hosts get correct
-    // audio instead of a heap overflow. Stack views only -- no allocation
-    // (AudioBuffer's preallocated-pointer constructor, 2 <= 32 channels).
+    // A host can exceed its prepared maximum block size (JUCE defines
+    // samplesPerBlock as a hint). Split oversized buffers to stay within
+    // the prepared scratch and oversampler capacity. Each slice uses the
+    // same path as a conforming host block. AudioBuffer views use preallocated
+    // pointers and stack storage only (two channels).
     if (n > maxBlock)
     {
         for (int start = 0; start < n; start += maxBlock)
         {
+#if defined (ANAMORPH_DSP_TEST_SLICE_OBSERVER)
+            if (start != 0 && testBetweenSlices != nullptr)
+                testBetweenSlices (*this, testBetweenSlicesContext);
+#endif
             float* slicePtrs[2] = { buffer.getWritePointer (0) + start,
                                     buffer.getWritePointer (1) + start };
             juce::AudioBuffer<float> slice (slicePtrs, 2, juce::jmin (maxBlock, n - start));
@@ -2737,6 +2737,17 @@ void AnamorphEngine::processSlice (juce::AudioBuffer<float>& buffer, bool& valid
     levels.output.process (L, R, n);
     correlation.publish();
     levels.publish();
+}
+
+LoudnessMatch::Publication AnamorphEngine::getMatchPublication() const noexcept
+{
+    auto publication = loudness.getPublication();
+    const auto fence = matchInstallFence.load (std::memory_order_acquire);
+    // A restore can revoke the fence after the audio writer checked it. Mask
+    // the stale visit on read while preserving the retained gain and evidence.
+    if ((fence & kRestoreReady) == 0 || publication.visit < (fence & kRestoreVisitFloorMask))
+        publication.visit = 0;
+    return publication;
 }
 
 } // namespace anamorph

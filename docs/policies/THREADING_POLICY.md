@@ -25,7 +25,7 @@ Audio · Message/GUI · OpenGL render (macOS/Windows only) · (no worker threads
 | GUI → Audio (engine-API match injection) | `std::atomic<float> matchInject` | Relaxed store / `exchange`; an engine API the processor no longer calls. |
 | Audio → GUI (scope) | `ScopeBuffer` fixed atomic stereo/tag ring, release/acquire publication and per-frame validation (Accepted ADR-0070) | One audio producer. GUI reads run on the message thread or the existing JUCE OpenGL component-paint path while holding its message-manager lock; those GUI accesses are serialized. A copy accepts exactly the selected committed positions or rejects once on reuse. Rejected scratch never reaches painting, FFT or silence/freshness counters. |
 | Audio to GUI (meters and correlation) | Published `std::atomic<float>` (relaxed) | Audio writes in `publish()` and GUI reads via getters. Serialized prepare and host-reset paths also publish their respective resets. |
-| Audio to GUI (Level Match) | One lock-free `std::atomic<std::uint64_t>` | Release publication of gain bits, recovery restriction and committed visit. Apply reads one coherent value with acquire ordering. Audio commits newly staged authority only after its final buffer and restore fence checks. |
+| Audio to GUI (Level Match) | One lock-free `std::atomic<std::uint64_t>` | Release publication of gain bits, recovery restriction and committed visit. Apply reads one coherent value with acquire ordering, then acquires the restore fence. A closed fence or a sampled visit below its floor masks the visit and preserves the other fields. Audio commits newly staged authority only after its final buffer and restore fence checks. |
 | Audio → GUI (sound-param change generation) | `std::atomic<uint32> soundParamGen` (relaxed) | A monotonic staleness hint, **not** payload sync: bumped on any sound-param value change (the per-parameter listener, on whichever thread changes the value) and on host restore; the GUI compares it to skip rebuilding its 24 Hz signature caches. Carries no payload — the values themselves cross via the APVTS atomics above — so relaxed is sufficient (no ordering/publication role). |
 | Audio/host → Message (latency re-report request, D-1) | `std::atomic<int> latencyUpdateRequest` — **release** store, **acquire** `exchange` — plus the engine's `latency2/4/8` (relaxed `std::atomic<int>`) | An ordering-critical pair (the second of the four protocols listed under *Atomic usage rules*): the flag PUBLISHES the parameter, oversampling or (round 15) prepare write that raised it, and a processor-owned 20 Hz timer delivers `setLatencySamples` on the message thread. Raised by `requestLatencyUpdate()` from any non-message thread — the APVTS listener under host automation, `setStateInformation`'s tail, an off-message-thread `prepareToPlay` — and served synchronously on the message thread only after ADR-0068 safe-delivery admission: no restore application, enclosing state command or pending restore. Otherwise the existing flag remains pending; a recursively pumped timer must defer too. |
 | Audio → GUI (view-param / InternalState generations, Wave 2 / H15) | `std::atomic<uint32> viewParamGen`; `InternalState::gen` (relaxed) | The identical staleness-hint pattern, extended so the editor's 60 Hz micro-anim poll re-arms on counter loads instead of hashing every animated widget per frame: `viewParamGen` is bumped by a dedicated no-gesture listener on the view params (Bypass), `InternalState::gen` by its property-change callback (Settings values, incl. session restore). No payload, no ordering role. |
@@ -323,7 +323,9 @@ relies on.
 
 ## Atomic usage rules
 
-- Published meter/correlation/match values: `memory_order_relaxed` (monotonic display data).
+- Published meter and correlation values use `memory_order_relaxed`.
+- Level Match publishes one `std::atomic<std::uint64_t>` with a release store and
+  reads it with an acquire load, as specified in the table above.
 - `soundParamGen`: `memory_order_relaxed` — a generation / staleness counter only. It gates a
   message-thread cache rebuild and transfers no payload, so it is deliberately **not** an
   ordering/publication primitive (unlike the scope index below).
@@ -403,7 +405,7 @@ relies on.
 
 Evidence [Verified]:
 - Source: src/dsp/ScopeBuffer.h (`pushImpl`, `copyAt`); src/dsp/LevelMeters.h:157-269; src/dsp/Correlation.h:62-202;
-  src/PluginProcessor.cpp:196-219, 452; src/InternalState.h:175, 555-578
+  src/PluginProcessor.cpp:201-224, 457; src/InternalState.h:175, 555-578
 - D-2: src/PluginProcessor.h (the ownership boundary comment, `ExchangeCell`, the cells and
   generations); src/PluginProcessor.cpp (`adoptPendingHostState`, `setStateInformation`,
   `getStateInformation`); ADR-0036; State tests 37–41; the `tsan` job in

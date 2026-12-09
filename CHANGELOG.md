@@ -62,8 +62,8 @@ including in entries written before 0.9.9 gave it that name.
   guide it again. Fresh measurement can resume smoothing before
   the reading is confirmed. Apply Gain waits for confirmation after
   structural recovery, including when returning to the affected A/B slot.
-  Apply Gain also waits for the selected sound to play. A click made while
-  a sound change is still settling leaves the settings untouched.
+  Apply Gain requires the selected sound to be adopted and its Match
+  result ready to use. Clicking before then leaves the settings untouched.
   Evidence in PR #265, ADR-0075 and the N2-05
   DSP regression.
   [Verified]

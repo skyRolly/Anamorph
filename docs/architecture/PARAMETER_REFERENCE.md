@@ -82,7 +82,7 @@ parameter text conversion); src/gui/SpectrumImager.cpp (`commitFreqEditor`, `pai
 | `outputBalance` | Whole-plugin output balance (signed %). |
 | `autoGainMatch` (Level Match) | Real-time BS.1770 loudness match for fair A/B. "Apply" locks the measured gain into Output Gain. |
 
-Evidence [Verified]: src/dsp/AnamorphEngine.cpp:2299-2581 (Mix, Mono Maker and output); src/PluginProcessor.cpp:538-635 (`applyAutoGain`).
+Evidence [Verified]: src/dsp/AnamorphEngine.cpp:2299-2581 (Mix, Mono Maker and output); src/PluginProcessor.cpp:543-640 (`applyAutoGain`).
 
 ## Bypass / view
 

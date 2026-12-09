@@ -132,42 +132,62 @@ static void snapshotBoundaries (const Project& a, const Project& b)
     }
 }
 
-static void standaloneAndInvalidDecode (const Project& project)
+static void standaloneAndInvalidDecode (const Project& a, const Project& b)
 {
     for (bool offThread : { false, true })
     {
         ProcessorFixture f;
         auto& p = f.processor;
-        f.silence();
-        const auto first = p.currentApplyVisitForTesting();
-        if (offThread)
+        const auto callHost = [offThread] (const auto& operation)
         {
-            std::thread restore ([&] { loadProject (p, project); });
-            restore.join();
-            p.pollUndoCoalesce();
-        }
-        else
-            loadProject (p, project);
-
-        const auto installed = p.currentApplyVisitForTesting();
-        check (installed > first && f.engine.getMatchPublication().visit == first
-                   && f.refused (0, "standalone-restore-not-played", false),
-               "Apply restore fence: a standalone valid restore awaits its own rendered snapshot");
+            if (offThread)
+            {
+                std::thread host (operation);
+                host.join();
+            }
+            else
+                operation();
+        };
 
         f.silence();
+        auto previous = p.currentApplyVisitForTesting();
+        check (previous != 0 && f.engine.getMatchPublication().visit == previous,
+               "Apply restore fence: the outgoing program has a rendered visit before the restore cycle");
         const std::array<char, 4> malformed { 'n', 'o', 'p', 'e' };
         const auto reject = [&] { p.setStateInformation (malformed.data(), static_cast<int> (malformed.size())); };
-        if (offThread)
+        for (const auto* project : { &a, &b })
         {
-            std::thread invalid (reject);
-            invalid.join();
+            callHost ([&] { loadProject (p, *project); });
+            if (offThread) p.pollUndoCoalesce();
+            const auto installed = p.currentApplyVisitForTesting();
+            check (installed > previous && f.engine.getMatchPublication().visit == 0
+                       && f.refused (0, "standalone-restore-not-played", false),
+                   "Apply restore fence: each standalone valid restore awaits its own rendered snapshot");
+
+            // Model the audio publication store arriving after installation revoked
+            // the older fence. The public view must mask only its obsolete visit.
+            f.matcher.setPublicationVisit (previous);
+            const auto raw = f.matcher.getPublication();
+            const auto visible = f.engine.getMatchPublication();
+            check (raw.visit == previous && visible.visit == 0
+                       && ProcessorFixture::bits (visible.gainDb) == ProcessorFixture::bits (raw.gainDb)
+                       && visible.recoveryConfirmationPending == raw.recoveryConfirmationPending,
+                   "Apply restore fence: a late obsolete publication hides its visit without losing Match evidence");
+
+            f.silence();
+            const auto rendered = f.engine.getMatchPublication();
+            check (rendered.visit == installed && juce::exactlyEqual (f.engine.getAdoptedParameters().width, project->width),
+                   "Apply restore fence: each valid install earns a distinct rendered visit on its actual sound");
+            const auto output = ProcessorFixture::bits (f.raw (pid::outputGain));
+            callHost (reject);
+            f.render();
+            check (p.currentApplyVisitForTesting() == installed && f.engine.getMatchPublication().visit == installed
+                       && juce::exactlyEqual (f.engine.getAdoptedParameters().width, project->width)
+                       && ProcessorFixture::bits (f.raw (pid::outputGain)) == output && f.applyWrites == 0,
+                   "Apply restore fence: each malformed restore preserves the preceding valid installation");
+            previous = installed;
         }
-        else
-            reject();
-        f.render();
-        check (p.currentApplyVisitForTesting() == installed && f.engine.getMatchPublication().visit == installed
-                   && juce::exactlyEqual (f.engine.getAdoptedParameters().width, project.width) && f.appliedOnce(),
-               "Apply restore fence: malformed input never replaces a standalone settled installation");
+        check (f.appliedOnce(), "Apply restore fence: the second malformed restore leaves a usable current result");
     }
 }
 
@@ -212,7 +232,7 @@ static void run()
     const auto b = makeProject (1.375f, 4.f);
     staleTailAfterLaterSoundInstall (a, b);
     snapshotBoundaries (a, b);
-    standaloneAndInvalidDecode (b);
+    standaloneAndInvalidDecode (a, b);
     installVersionSaturation (a, b);
 }
 } // namespace apply_restore_install_tests

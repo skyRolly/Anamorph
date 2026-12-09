@@ -552,7 +552,7 @@ if(ANAMORPH_BUILD_TESTS)
         JUCE_USE_WEBP=0             # see the Anamorph block above
         JUCE_USE_CURL=0
         JUCE_STANDALONE_APPLICATION=1
-    )
+    PRIVATE ANAMORPH_DSP_TEST_SLICE_OBSERVER=1)
     target_link_libraries(AnamorphTests
         PRIVATE
             ${anamorph_dsp_tests}

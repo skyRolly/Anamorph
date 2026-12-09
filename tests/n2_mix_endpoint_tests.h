@@ -57,10 +57,16 @@ struct Modulation { using type = Chorus Engine::*; friend type member (Modulatio
 struct Matcher { using type = anamorph::LoudnessMatch Engine::*; friend type member (Matcher); };
 struct DryEnergy { using type = double anamorph::LoudnessMatch::*; friend type member (DryEnergy); };
 struct WetEnergy { using type = double anamorph::LoudnessMatch::*; friend type member (WetEnergy); };
-struct ProcessSlice
+struct BetweenSlicesObserver
 {
-    using type = void (Engine::*) (juce::AudioBuffer<float>&, bool&) noexcept;
-    friend type member (ProcessSlice);
+    using Callback = void (*) (const Engine&, void*) noexcept;
+    using type = Callback Engine::*;
+    friend type member (BetweenSlicesObserver);
+};
+struct BetweenSlicesContext
+{
+    using type = void* Engine::*;
+    friend type member (BetweenSlicesContext);
 };
 struct LeftDelay { using type = std::vector<float> Chorus::*; friend type member (LeftDelay); };
 struct RightDelay { using type = std::vector<float> Chorus::*; friend type member (RightDelay); };
@@ -81,7 +87,8 @@ template struct Access<Modulation, &Engine::chorus>;
 template struct Access<Matcher, &Engine::loudness>;
 template struct Access<DryEnergy, &anamorph::LoudnessMatch::meanSqDry>;
 template struct Access<WetEnergy, &anamorph::LoudnessMatch::meanSqWet>;
-template struct Access<ProcessSlice, &Engine::processSlice>;
+template struct Access<BetweenSlicesObserver, &Engine::testBetweenSlices>;
+template struct Access<BetweenSlicesContext, &Engine::testBetweenSlicesContext>;
 template struct Access<LeftDelay, &Chorus::bufL>;
 template struct Access<RightDelay, &Chorus::bufR>;
 template struct Access<LeftCursor, &Chorus::writeL>;
@@ -1383,7 +1390,6 @@ static void outerBufferRetainsOnlyValidMeasure()
     auto retained = stage();
     auto unqualified = stage();
     auto structural = stage();
-    auto staged = stage();
     juce::AudioBuffer<float> silence (2, block), late (2, 2 * block), onlyFaults (2, 2 * block);
     silence.clear();
     late.clear();
@@ -1408,7 +1414,33 @@ static void outerBufferRetainsOnlyValidMeasure()
         return bits (publication.gainDb, accepted.gainDb)
             && publication.recoveryConfirmationPending == accepted.recoveryConfirmationPending;
     };
+    struct Observation
+    {
+        int calls = 0;
+        anamorph::LoudnessMatch::Publication publication {};
+        std::array<double, 2> energy {};
+    };
+    const auto observe = [] (Engine& engine, Observation& observation) {
+        engine.*member (BetweenSlicesContext {}) = &observation;
+        engine.*member (BetweenSlicesObserver {}) = [] (const Engine& e, void* context) noexcept {
+            auto& observed = *static_cast<Observation*> (context);
+            ++observed.calls;
+            observed.publication = e.getMatchPublication();
+            const auto& match = e.*member (Matcher {});
+            observed.energy = { match.*member (DryEnergy {}), match.*member (WetEnergy {}) };
+        };
+    };
+    const auto prefixStillPrivate = [&] (const Observation& observed) {
+        return observed.calls == 1 && observed.publication.visit == 0
+            && bits (observed.publication.gainDb, accepted.gainDb)
+            && observed.publication.recoveryConfirmationPending == accepted.recoveryConfirmationPending
+            && equalEnergy (observed.energy, acceptedEnergy);
+    };
+    Observation containedBoundary;
+    observe (*retained, containedBoundary);
     retained->process (late);
+    check (prefixStillPrivate (containedBoundary),
+           "N2-05 outer: accepted prefix remains unpublished before the contained suffix of the real buffer");
     check (exactOverflowDry (late, block) && equalEnergy (energies (*retained), acceptedEnergy)
                && sameResult (*retained) && retained->getMatchPublication().visit == visit,
            "N2-05 outer: a contained Wet suffix preserves exactly the valid prefix's Measure and owner");
@@ -1422,21 +1454,13 @@ static void outerBufferRetainsOnlyValidMeasure()
                && equalEnergy (energies (*unqualified), acceptedEnergy),
            "N2-05 outer: the next valid unmeasured buffer qualifies the previously blocked destination");
 
-    // Observe the same internal slice entry used by process() without finishing the outer buffer.
-    bool validPass = false;
-    (staged.get()->*member (ProcessSlice {})) (silence, validPass);
-    check (validPass && staged->getMatchPublication().visit == 0,
-           "N2-05 outer: an accepted slice never publishes its new visit before the buffer boundary");
-    juce::AudioBuffer<float> overflowSlice (2, block);
-    fillOverflow (overflowSlice, 0);
-    (staged.get()->*member (ProcessSlice {})) (overflowSlice, validPass);
-    check (validPass && staged->getMatchPublication().visit == 0 && sameResult (*staged)
-               && equalEnergy (energies (*staged), acceptedEnergy),
-           "N2-05 outer: a rejected slice retains the staged evidence without publishing it early");
-
     late.clear();
     late.setSample (0, late.getNumSamples() - 1, std::numeric_limits<float>::infinity());
+    Observation structuralBoundary;
+    observe (*structural, structuralBoundary);
     structural->process (late);
+    check (prefixStillPrivate (structuralBoundary),
+           "N2-05 outer: accepted prefix remains unpublished before the structural suffix of the real buffer");
     const auto invalidated = structural->getMatchPublication();
     check (bits (late.getSample (0, late.getNumSamples() - 1), 0.f) && invalidated.visit == 0
                && invalidated.recoveryConfirmationPending && bits (invalidated.gainDb, 0.f)

@@ -114,7 +114,12 @@ AnamorphAudioProcessor::AnamorphAudioProcessor()
         engine.requestDuck (sequence, desiredApplyVisit, abActive);
     };
     presets.onSoundApplied = [this] (bool complete) { endBulkApply (complete); };
-    presets.onLoadFinished = [this] (bool settled) { finishBulkApply (settled); };
+    presets.onLoadFinished = [this] (bool settled)
+    {
+        if (! settled && bulkApplyScopeDepth == 1 && desiredApplyVisit == bulkOpeningVisit)
+            desiredApplyVisit = 0;
+        finishBulkApply (settled);
+    };
     // NO COMPLETION BUMP HERE. `soundSetGen` is published from inside the load's own write-loop
     // scope (`presets.noteReplaced`), with the §24 lock still held -- the same point the two
     // processor replacement sites publish theirs. ADR-0036 §24 states the invariant and the race
@@ -2218,6 +2223,7 @@ int AnamorphAudioProcessor::beginBulkApply (int destinationSlot, bool canRequali
         bulkSeq = bulkSeq % anamorph::AnamorphEngine::kBulkSeqCount + 1;   // 1..15; 0 is the engine API's
         if (! bulkInterrupted) issueApplyVisit();
     }
+    if (bulkApplyScopeDepth == 1) bulkOpeningVisit = desiredApplyVisit;
     return bulkSeq;
 }
 
@@ -2332,10 +2338,11 @@ void AnamorphAudioProcessor::undo()
     // `before` end, Redo its `after` end, and because it is one object read in two directions the
     // two cannot disagree. `committed` is re-read from the live sound afterwards because a scoped
     // apply moves only part of it.
+    const auto history = restoredUndoHistory;
     auto entry = std::move (st.undo.back()); st.undo.pop_back();
     applyUndoEntry (entry, /*toAfter*/ false);
     swap.complete();                             // after the last parameter store (ADR-0057)
-    st.redo.push_back (std::move (entry));
+    if (restoredUndoHistory == history) st.redo.push_back (std::move (entry));
     committed = currentStateSet();
     committedSig = soundSignature();
     lastPolledSig = committedSig;
@@ -2360,10 +2367,11 @@ void AnamorphAudioProcessor::redo()
     if (st.redo.empty()) return;
     BulkApply swap (*this, abActive, /*canRequalify*/ false); // the popped entry has the same ownership constraint as Undo
     engine.requestDuck (swap.sequence(), desiredApplyVisit, abActive); // mask the level jump (#1, 0.6.4)
+    const auto history = restoredUndoHistory;
     auto entry = std::move (st.redo.back()); st.redo.pop_back();   // the same entry, read forwards
     applyUndoEntry (entry, /*toAfter*/ true);
     swap.complete();                             // after the last parameter store (ADR-0057)
-    st.undo.push_back (std::move (entry));
+    if (restoredUndoHistory == history) st.undo.push_back (std::move (entry));
     committed = currentStateSet();
     committedSig = soundSignature();
     lastPolledSig = committedSig;
@@ -2907,6 +2915,7 @@ void AnamorphAudioProcessor::adoptRestoreTail (const RestoreDecode& d, bool mayB
     engine.forgetAbMatchMemory();
 
     // Fresh session: clear undo history.
+    ++restoredUndoHistory;
     abUndo[0] = {}; abUndo[1] = {};
 
     // Adopt the remembered preset name + baseline so the dirty-star is reproduced

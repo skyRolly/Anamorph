@@ -765,6 +765,7 @@ private:
     };
     struct UndoStacks { std::vector<UndoEntry> undo, redo; };
     UndoStacks abUndo[anamorph::kNumAbSlots];
+    std::uint64_t restoredUndoHistory = 0; // message owner, advanced when a restore replaces the stacks
     // ADR-0008 as amended (round 14). Install one end of an undo entry. A whole-state entry is
     // applied exactly as it always was. A scoped one is applied by handing `applyStateSet` the LIVE
     // state with only the entry's own parameters overwritten -- deliberately, rather than by writing
@@ -1018,6 +1019,7 @@ private:
     bool bulkCanRequalify = false;
     std::uint32_t bulkUnsettledVersion = 0;
     std::uint32_t bulkReservedVisit = 0;
+    std::uint32_t bulkOpeningVisit = 0;
     std::uint64_t bulkInitialHostMarker = 0;
     struct InterruptedBulkRestore
     {

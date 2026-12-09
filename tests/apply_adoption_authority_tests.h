@@ -831,6 +831,59 @@ static void secondTakeCannotAuthorizeEarlierRead()
     }
 }
 
+static void ordinaryPresetAbort (const juce::File& preset, unsigned expectedWidth)
+{
+    using Result = anamorph::PresetManager::OpResult;
+    struct MetadataAborted {};
+    ProcessorFixture f;
+    auto& p = f.processor;
+    auto& manager = p.getPresets();
+    f.set (pid::width, .5f);
+    manager.setMeta ("Before ordinary preset", "before ordinary preset", {});
+    f.injectMeasurement (-4.f);
+    const auto outgoing = p.currentApplyVisitForTesting();
+    const auto originalName = manager.currentName();
+    const auto originalBaseline = manager.baseline();
+    check (outgoing != 0 && f.engine.getMatchPublication().visit == outgoing,
+           "Apply ordinary preset abort: the initial ready installation has an eligible outgoing result");
+
+    std::uint32_t abandoned = 0;
+    bool reachedMetadata = false, refusedWhileOpen = false, threw = false;
+    manager.beforeStateCapture = [&]
+    {
+        abandoned = p.currentApplyVisitForTesting();
+        reachedMetadata = ProcessorFixture::bits (f.raw (pid::width)) == expectedWidth
+            && juce::exactlyEqual (f.raw (pid::outputGain), 8.f)
+            && manager.currentName() == originalName && manager.baseline() == originalBaseline
+            && ((f.engine.*member (DuckRequest {})).load() & (1u << 12)) != 0;
+        f.silence();
+        refusedWhileOpen = f.refused (0, "ordinary-preset-abort-before-metadata", false);
+        throw MetadataAborted {};
+    };
+    try { (void) manager.loadFile (preset); }
+    catch (const MetadataAborted&) { threw = true; }
+    manager.beforeStateCapture = nullptr;
+    check (abandoned > outgoing && reachedMetadata && refusedWhileOpen && threw,
+           "Apply ordinary preset abort: actual sound and DSP completion precede the failing metadata step");
+
+    f.silence();
+    const bool refusedAfterAbort = f.refused (0, "ordinary-preset-aborted-after-audio", false);
+    f.render();
+    const bool refusedAgain = f.refused (0, "ordinary-preset-aborted-second-click", false);
+    check (p.currentApplyVisitForTesting() == 0 && f.applyWrites == 0 && refusedAfterAbort && refusedAgain
+               && manager.currentName() == originalName && manager.baseline() == originalBaseline
+               && ProcessorFixture::bits (f.raw (pid::width)) == expectedWidth,
+           "Apply ordinary preset abort: completed audio stays installed but neither refused click modifies it or replays");
+
+    const auto loaded = manager.loadFile (preset);
+    const auto fresh = p.currentApplyVisitForTesting();
+    check (loaded == Result::completed && fresh > abandoned && f.refused (0, "ordinary-preset-retry-before-audio", false),
+           "Apply ordinary preset abort: the next successful load takes a fresh visit and still awaits audio");
+    f.silence();
+    check (f.applyWrites == 0 && f.engine.getMatchPublication().visit == fresh && f.appliedOnce(),
+           "Apply ordinary preset abort: only a fresh explicit Apply after the next valid load writes");
+}
+
 static void presetReentry()
 {
     enum class Case { settled, laterSoundWrite, differentSlot, nestedCompletion, lostSoundToken,
@@ -845,6 +898,7 @@ static void presetReentry()
     const bool wrotePreset = xml != nullptr && preset.replaceWithText (xml->toString());
     check (wrotePreset, "Apply preset reentry: the fixture's isolated sound file was written");
     if (! wrotePreset) return;
+    ordinaryPresetAbort (preset, expectedWidth);
 
     constexpr std::uint64_t visitMask = 0x7fffffffu;
     constexpr std::uint64_t completionBit = 1u << 12, readyBit = 1u << 3;
@@ -1176,6 +1230,74 @@ static void abAndUndoReentry()
         }
 }
 
+static void interruptedUndoHistory()
+{
+    for (bool redo : { false, true })
+    {
+        ProcessorFixture f, donor;
+        auto& p = f.processor;
+        const auto original = ProcessorFixture::bits (f.raw (pid::width));
+        writeOwnedParameter (f, pid::width, .5f);
+        const auto edited = ProcessorFixture::bits (f.raw (pid::width));
+        if (redo)
+        {
+            p.undo();
+            donor.set (pid::width, .5f);
+        }
+        const auto expected = redo ? edited : original;
+        donor.processor.getPresets().setMeta ("Restored history", "restored history", {});
+        const auto blob = donor.snapshot().bytes;
+        f.silence();
+        check (original != edited && p.canUndo() == ! redo && p.canRedo() == redo
+                   && ProcessorFixture::bits (f.raw (pid::width)) == (redo ? original : edited),
+               "Apply interrupted history: the old project's endpoint is independently replayable before restore");
+
+        bool installed = false, fired = false;
+        p.seams.insideSoundReplacement = [&]
+        {
+            if (fired) return;
+            fired = true;
+            p.setStateInformation (blob.getData(), static_cast<int> (blob.getSize()));
+            installed = p.abActiveSlot() == 0 && p.getPresets().currentName() == "Restored history"
+                && ProcessorFixture::bits (f.raw (pid::width)) == expected && ! p.canUndo() && ! p.canRedo();
+        };
+        if (redo) p.redo(); else p.undo();
+        p.seams.insideSoundReplacement = nullptr;
+        const auto request = (f.engine.*member (DuckRequest {})).load();
+        f.silence();
+        check (fired && installed && (request & (1u << 12)) != 0
+                   && ProcessorFixture::bits (f.raw (pid::width)) == expected,
+               "Apply interrupted history: actual same-slot restore clears history inside a completed sound command");
+
+        auto before = f.snapshot (false);
+        const auto visit = p.currentApplyVisitForTesting();
+        if (redo) p.undo(); else p.redo();
+        // An explicit Undo or Redo polls settled edits before checking its
+        // stack. The single empty poll is not a replay of the old entry.
+        ++before.drains;
+        const bool unchanged = f.unchanged (before, 0, "prior-project-history-replay", false);
+        f.silence();
+        check (! before.undo && ! before.redo && unchanged && visit == 0 && p.currentApplyVisitForTesting() == 0
+                   && ProcessorFixture::bits (f.raw (pid::width)) == expected && f.refused (0, "after-prior-project-history", false),
+               "Apply interrupted history: the reverse command cannot replay the prior project or reopen Apply");
+
+        writeOwnedParameter (f, pid::width, .875f);
+        const auto newEdit = ProcessorFixture::bits (f.raw (pid::width));
+        check (newEdit != expected && p.canUndo() && ! p.canRedo(),
+               "Apply interrupted history: an ordinary post-restore edit creates one new Undo entry");
+        p.undo();
+        f.silence();
+        check (ProcessorFixture::bits (f.raw (pid::width)) == expected && ! p.canUndo() && p.canRedo(),
+               "Apply interrupted history: ordinary Undo returns to the restored endpoint");
+        p.redo();
+        f.silence();
+        const auto restoredVisit = p.currentApplyVisitForTesting();
+        check (ProcessorFixture::bits (f.raw (pid::width)) == newEdit && p.canUndo() && ! p.canRedo()
+                   && restoredVisit != 0 && f.engine.getMatchPublication().visit == restoredVisit && f.appliedOnce(),
+               "Apply interrupted history: ordinary Redo replays only the new edit and earns fresh Apply authority");
+    }
+}
+
 static void lateOuterBufferLoss()
 {
     for (int lane : { 0, 1 })
@@ -1242,6 +1364,7 @@ static void run()
     secondTakeCannotAuthorizeEarlierRead();
     presetReentry();
     abAndUndoReentry();
+    interruptedUndoHistory();
     lateOuterBufferLoss();
 }
 }
