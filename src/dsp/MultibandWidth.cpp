@@ -201,7 +201,12 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
             };
             const auto resetDryIfLost = [this, cutoff = std::bit_cast<float> (b.dryCutoffBits[i])] (LR4Xover& filter) {
                 if (! canRetainCrossoverState (filter, cutoff, sr))
+                {
                     filter.reset();
+                    // The restart discards both lanes before per-sample fault
+                    // tracking starts. Preserve the return until Dry is read.
+                    dryRecoveryRemaining[0] = dryRecoveryRemaining[1] = fadeLen;
+                }
             };
             resetWetIfLost (b.x[i]);
             resetDryIfLost (b.dx[i]);

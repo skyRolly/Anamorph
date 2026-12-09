@@ -40,6 +40,7 @@ struct LR4ExceptionalTestAccess
     }
 
     static bool fading (const MultibandWidth& filter) { return filter.fading; }
+    static int& dryRecovery (MultibandWidth& filter, int lane) { return filter.dryRecoveryRemaining[lane]; }
 
     static void invalidateMonitorBank (SoloMonitor& monitor, bool incoming, bool invalidCutoff)
     {
@@ -946,6 +947,15 @@ static void checkMatchingCutoffOrder()
 
 static void checkParkedDryRestart()
 {
+    constexpr int recoveryFrames = 576; // 12 ms at the fixture's 48 kHz.
+    constexpr std::array clean { .125f, -.25f };
+    const auto renderWetOnly = [] (anamorph::MultibandWidth& owner, const std::array<float, 2>& samples) {
+        std::array<std::array<float, 32>, 2> wet;
+        wet[0].fill (samples[0]);
+        wet[1].fill (samples[1]);
+        owner.processBlock (wet[0].data(), wet[1].data(), static_cast<int> (wet[0].size()));
+        return wet;
+    };
     for (bool damageParkedSplit : { false, true })
     {
         auto subject = std::make_unique<anamorph::MultibandWidth>();
@@ -958,10 +968,7 @@ static void checkParkedDryRestart()
         const auto savedDry = std::array { state (bank.dx[1], 0), state (bank.dx[1], 1) };
         const auto savedAllpass = std::array { state (bank.dax[1], 0), state (bank.dax[1], 1) };
         subject->setCrossovers (280.f, 1200.f, 4800.f);
-        std::array<float, 32> wetLeft, wetRight;
-        wetLeft.fill (.125f);
-        wetRight.fill (-.25f);
-        subject->processBlock (wetLeft.data(), wetRight.data(), static_cast<int> (wetLeft.size()));
+        renderWetOnly (*subject, clean);
         const auto savedWet = std::array { state (bank.x[1], 0), state (bank.x[1], 1) };
         check (bank.f[1] > 1000.f && bank.dx[1].hasCoefficientsFor (48000., 1000.f)
                    && bank.dax[1].hasCoefficientsFor (48000., 1000.f)
@@ -993,8 +1000,55 @@ static void checkParkedDryRestart()
             Access::setState (independent.dx[1], lane, expected);
             Access::setState (independent.dax[1], lane, savedAllpass[index]);
         }
-        check (processBank (*subject, 128) == processBank (*reference, 128),
-               "N2-08: resuming Dry alignment after restart reproduces the retained histories");
+        const int pending = damageParkedSplit ? recoveryFrames : 0;
+        const auto timersMatch = [&subject] (int frames) {
+            return Access::dryRecovery (*subject, 0) == frames && Access::dryRecovery (*subject, 1) == frames;
+        };
+        check (timersMatch (pending),
+               "H4: a zero-frame restart arms both Dry lanes only when parked history was lost");
+        const auto wetOnly = renderWetOnly (*subject, clean);
+        const auto expectedWetOnly = renderWetOnly (*reference, clean);
+        bool dryStillParked = true;
+        for (int lane : { 0, 1 })
+        {
+            const auto index = static_cast<size_t> (lane);
+            const auto expected = damageParkedSplit ? std::array<float, 4> {} : savedDry[index];
+            dryStillParked &= state (bank.dx[1], lane) == expected && state (bank.dax[1], lane) == savedAllpass[index];
+            // Keep the reconstructed trajectory available separately from the return ramp.
+            Access::dryRecovery (*reference, lane) = 0;
+        }
+        check (timersMatch (pending) && dryStillParked && wetOnly == expectedWetOnly,
+               "H4: Wet-only processing preserves pending Dry return, parked integrators and exact Wet output");
+
+        bool exactDry = true, exactWet = true, exactTimers = true, rampObserved = false;
+        int rendered = 0;
+        for (int frames : { 128, 128, 128, 128, 64, 1 })
+        {
+            const auto actual = processBank (*subject, frames);
+            const auto reconstructed = processBank (*reference, frames);
+            exactWet &= actual[0] == reconstructed[0] && actual[1] == reconstructed[1];
+            for (size_t lane = 0; lane < clean.size(); ++lane)
+                for (int i = 0; i < frames; ++i)
+                {
+                    const auto position = static_cast<size_t> (i);
+                    const float dry = reconstructed[2 + lane][position];
+                    const int sample = rendered + i + 1;
+                    float expected = dry;
+                    if (sample <= pending)
+                    {
+                        const double cleanWeight = static_cast<double> (pending - sample) / recoveryFrames;
+                        expected = static_cast<float> (cleanWeight * clean[lane] + (1.0 - cleanWeight) * dry);
+                        rampObserved |= ! juce::exactlyEqual (expected, dry);
+                    }
+                    exactDry &= juce::exactlyEqual (actual[2 + lane][position], expected);
+                }
+            rendered += frames;
+            exactTimers &= timersMatch (std::max (0, pending - rendered));
+        }
+        check (exactDry && (rampObserved == damageParkedSplit),
+               "H4: resuming alignment follows the exact 12 ms clean-to-reconstructed return only after actual loss");
+        check (exactWet && exactTimers,
+               "H4: aligned frames consume the Dry return timer exactly and leave Wet output unchanged");
     }
 }
 

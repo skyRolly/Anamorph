@@ -381,8 +381,11 @@ that finite sample and repairs the lost continuation before the next
 block reads it. Unusable reconstruction uses the same-index clean Dry
 before the aligned history write. The owner also checks an overflowing
 fade blend independently of leaf status because both banks can be healthy.
-A surviving bank keeps its history. The 12 ms Dry return and 20 ms Mix
-ramp retain their timing.
+A surviving bank keeps its history. A cutoff restart that discards Dry
+integrators arms both lanes before sample processing. Empty and Wet-only
+calls leave that return pending. A coefficient repair that preserves the
+integrators leaves the recovery progress unchanged. The 12 ms Dry return
+and 20 ms Mix ramp retain their timing.
 
 D268-PRODUCTION retains the shipped source selection. HD-15 and HD-37
 still gate production activation. The historical combined experiment
