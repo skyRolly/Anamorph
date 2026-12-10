@@ -1226,6 +1226,8 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.cpp:875", "src/PresetManager.cpp:877-878"): "SoundAppliedGuard",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.cpp:1043-1045", "src/PresetManager.cpp:1045-1048"): "soundApplied.fire()",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.h:326-334", "src/PresetManager.h:326-336"): "onSoundApplied",
+    ("docs/architecture/LATENCY_MODEL.md", "src/dsp/AnamorphEngine.cpp:432-437", "src/dsp/AnamorphEngine.cpp:1306-1329"): "predictLatency",
+    ("docs/architecture/LATENCY_MODEL.md", "src/dsp/AnamorphEngine.cpp:437-442", "src/dsp/AnamorphEngine.cpp:1306-1329"): "predictLatency",
 }
 
 # Lines whose CONTENT is expected to change on its own schedule, keyed by the

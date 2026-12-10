@@ -161,8 +161,11 @@ to them — a reported-latency change, and a hard-stop for review — fails the 
   Oversampling Setting inside an off-thread `setStateInformation` (RISK-007) can still change the
   value from a non-message thread.
 
-Evidence [Verified]: src/PluginProcessor.cpp:301-332 (`deliverLatency` + `updateLatency`), :110-115 (`parameterChanged`); src/dsp/AnamorphEngine.cpp:437-442,
-:293-329, :494-509.
+Verified evidence for host reporting is in `src/PluginProcessor.cpp:301-332`
+(`deliverLatency` and `updateLatency`) and `src/PluginProcessor.cpp:438-447`
+(`parameterChanged`). `src/dsp/AnamorphEngine.cpp:1306-1329` shows the factor
+lookup used by `getLatencySamples` and `predictLatency`.
+`src/dsp/AnamorphEngine.cpp:498-514` shows why a factor change needs the duck.
 
 ## INVARIANT (binding)
 
