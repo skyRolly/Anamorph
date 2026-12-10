@@ -2408,6 +2408,7 @@ jobs:
         run: |
           chmod +x scripts/*.sh
           ./scripts/run-tests.sh
+          python3 scripts/run-darwin-key-probe.py build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
 
       # ...AND THE OTHER SLICE. The runner is Apple Silicon and the product is a
       # UNIVERSAL binary, so the step above executes arm64 only: until this step
@@ -3321,6 +3322,7 @@ jobs:
         run: |
           chmod +x scripts/*.sh
           ./scripts/run-tests.sh
+          python3 scripts/run-darwin-key-probe.py build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
 
       # Same reason as in `macos`: macOS resolves Audio Units through the
       # AudioComponent registry, which only knows about bundles under a
@@ -4527,3 +4529,33 @@ jobs:
           name: coinstallation-review-${{ matrix.order }}
           path: build
           if-no-files-found: error
+
+  # Initial configuration exercises the native FetchContent checkout. The
+  # disposable migration probes use explicit clean revisions and compare the
+  # original and effective nested juceaide caches on both selection paths.
+  macos-juce-preparation:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '3'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Configure the native pinned FetchContent dependency
+        run: |
+          ninja --version
+          cmake -B build-juce-preparation -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DANAMORPH_BUILD_TESTS=OFF \
+            -DANAMORPH_BUILD_STANDALONE=OFF
+      - name: Verify Darwin preparation and the configured tool identity
+        run: >-
+          python3 worklogs/save-preset-return/verify-effective-juce.py --system Darwin
+          --configured-build build-juce-preparation build-juce-preparation/_deps/juce-src
+      - name: Verify preparation under optimized Python and native cache migration
+        env:
+          PYTHONOPTIMIZE: '1'
+        run: >-
+          python3 worklogs/save-preset-return/verify-effective-juce.py --system Darwin
+          --configure-product build-juce-preparation/_deps/juce-src

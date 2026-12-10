@@ -1,6 +1,6 @@
 # ADR-0071: post-configuration provenance, before product targets are generated.
-# FetchContent_MakeAvailable has already configured JUCE. This is not a gate on
-# configuration-time execution; configure only trusted sources.
+# JUCE configuration has already run, including any prepared platform overlay.
+# Configure only trusted sources because dependency code runs before this check.
 # ANAMORPH_JUCE_PATH keeps its existing independent local-checkout branch.
 include("${CMAKE_CURRENT_LIST_DIR}/IsolateJuceGit.cmake")
 

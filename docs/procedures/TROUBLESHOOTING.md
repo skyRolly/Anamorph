@@ -7,6 +7,7 @@ Diagnosing build, validation, and runtime problems. For the validation workflow 
 | Symptom | Cause | Fix |
 |---|---|---|
 | FetchContent fails to clone JUCE | No network to `github.com` | Use a local checkout: `-DANAMORPH_JUCE_PATH=/path/to/JUCE` (BUILD.md). |
+| An ordered-key JUCE receipt rejects the prepared source | A cached effective tree differs from its pinned base and platform patch | Retain the rejected identity directory for inspection. Reconfigure in a clean build directory or set aside that complete identity directory. Use the clean pinned checkout with either dependency route. |
 | Missing X11/ALSA/GTK headers on Linux | Build deps not installed | Run `scripts/setup-linux.sh`. |
 | `libwebkit2gtk-4.1-dev` not found | Newer/older Ubuntu | Try `libwebkit2gtk-4.0-dev` (scripts/setup-linux.sh:73 installs 4.1; :110 documents the fallback). |
 | `EGL/egl.h` not found on Linux | `libegl-dev` missing — JUCE 9 builds its Linux GL context on EGL | `scripts/setup-linux.sh` installs it (scripts/setup-linux.sh:18-20,72); on a hand-rolled dep list add `libegl-dev`. |
@@ -31,6 +32,7 @@ Diagnosing build, validation, and runtime problems. For the validation workflow 
 |---|---|---|
 | macOS plugin won't load after a **zip** install | Gatekeeper quarantine (ad-hoc signed, not notarized) | `sudo xattr -dr com.apple.quarantine <bundle>` (PACKAGING.md / `packaging/macos/INSTALL.txt`), or use the `.pkg`, whose payloads are not quarantined (KI-002). |
 | The native macOS AU host doesn't see the plugin | The native macOS AU host loads **AU only** | Install the `.component`; verify with `auval -v aufx Anmr RTec`. |
+| Return is ignored in the macOS Save Preset field | The physical release barrier is still active or the event has no native dispatch authority | Release both confirmation keys before a distinct press. If the release went to a different app, cycle the pending key in the editor. Use mouse Save or Escape in an unpatched comparison. |
 | Plugin not offered on a mono track | Expected | mono→stereo is the headline layout; **mono→mono is Not Supported** (output is always stereo, PluginProcessor.cpp:81-82). |
 | Vectorscope looks different on Linux vs macOS/Windows | By design | Linux/BSD render CPU-side (no OpenGL attach); macOS/Windows GPU-composite (ADR-0011). Visually identical. |
 | DSP suddenly resets / brief glitch under extreme automation | NaN/Inf self-heal fired | A non-finite sample was produced upstream; the engine self-heals (AnamorphEngine.cpp:1256-1300). Crossovers are Nyquist-clamped (ADR-0009) — if it recurs, capture the parameter automation that triggered it. |

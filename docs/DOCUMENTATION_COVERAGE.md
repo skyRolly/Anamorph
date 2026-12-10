@@ -1,5 +1,14 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Darwin Save Preset confirmation - 2026-12-10 UTC
+
+ADR-0083 records the owner-approved Darwin amendment and the AppKit
+event, focus, and Save completion boundaries. Build, Dependency Policy,
+and Troubleshooting describe the separate effective JUCE identity and
+comparison behavior. CI and Testing distinguish the focused AppKit
+replay from named-host acceptance. The existing X11 receipts retain
+their source and platform identities.
+
 ## Ordered X11 build and queued Save review - 2026-12-07 UTC
 
 ADR-0083 describes the checkout identity and complete prepared-source
@@ -3393,7 +3402,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3923` and `.github/workflows/build.yml:4008`, this round being
+`.github/workflows/build.yml:3925` and `.github/workflows/build.yml:4010`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -3446,7 +3455,7 @@ subject, and the second is a stale COUNT rather than the placement claim.
 **The CI-target report was investigated and required no change.** It read the visible diff as adding
 only three `option()` declarations and asked whether `AnamorphBench`, `AnamorphDspDump` and
 `AnamorphFuzzState` resolve to anything. Their current declarations are at
-`CMakeLists.txt:642-662`, `:685-705` and `:725-753`. The fuzzer has the target-scoped
+`CMakeLists.txt:646-666`, `:689-709` and `:729-757`. The fuzzer has the target-scoped
 `-fsanitize=fuzzer` flag. Verified by building rather than by reading — all three configure and compile from the same
 option and compiler flags CI passes (JUCE supplied from the already-fetched checkout rather than
 re-cloned): the benchmark builds and smoke-runs, `AnamorphFuzzState` builds under

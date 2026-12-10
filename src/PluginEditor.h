@@ -1502,7 +1502,7 @@ private:
     struct SaveNameEditor : juce::TextEditor
     {
         bool keyPressed (const juce::KeyPress&) override;
-       #if ! JUCE_LINUX
+       #if ! JUCE_LINUX && ! JUCE_MAC
         void beginConfirmation();
         void endConfirmation();
         bool keyStateChanged (bool isKeyDown) override;

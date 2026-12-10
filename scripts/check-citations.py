@@ -331,7 +331,7 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 DELIBERATE_REAIMS = {
     # Forward reconciliation preserves the re-aim from each integrated predecessor.
     ('docs/DOCUMENTATION_COVERAGE.md', 'CMakeLists.txt:556-559', 'CMakeLists.txt:567-570'): 'target_link_libraries(AnamorphTests',
-    ('docs/DOCUMENTATION_COVERAGE.md', 'CMakeLists.txt:631-651', 'CMakeLists.txt:642-662'): 'juce_add_console_app(AnamorphBench',
+    ('docs/DOCUMENTATION_COVERAGE.md', 'CMakeLists.txt:631-651', 'CMakeLists.txt:646-666'): 'juce_add_console_app(AnamorphBench',
     ('docs/REPOSITORY_MAP.md', 'CMakeLists.txt:407-418', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
     ('docs/architecture/ARCHITECTURE.md', 'CMakeLists.txt:396-408', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
     ('docs/architecture/ARCHITECTURE.md', 'CMakeLists.txt:407-418', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
@@ -537,7 +537,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1397-2415",
      "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::process",
 
-    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:631-652", "CMakeLists.txt:642-662"): "juce_add_console_app(AnamorphBench",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:631-652", 'CMakeLists.txt:646-666'): "juce_add_console_app(AnamorphBench",
     ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-565", "CMakeLists.txt:567-570"): "target_link_libraries(AnamorphTests",
     ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-566", "CMakeLists.txt:567-570"): "target_link_libraries(AnamorphTests",
     ("docs/architecture/ARCHITECTURE.md", "CMakeLists.txt:396-407", "CMakeLists.txt:407-419"): "add_library(AnamorphDSP INTERFACE)",
@@ -556,7 +556,7 @@ DELIBERATE_REAIMS = {
     # Keep both predecessor citations bound to the resolved JUCE dependency.
     (".github/workflows/build.yml", "CMakeLists.txt:89-101", "CMakeLists.txt:89-96"): "GIT_TAG",
     ("docs/procedures/CI_CD.md", "CMakeLists.txt:89-101", "CMakeLists.txt:89-96"): "GIT_TAG",
-    ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 78-81", "CMakeLists.txt:66, 78-82"): "ANAMORPH_JUCE_PATH",
+    ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 78-81", "CMakeLists.txt:64-66, 78-81"): "ANAMORPH_JUCE_PATH",
     ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
@@ -572,15 +572,17 @@ DELIBERATE_REAIMS = {
      "src/PluginEditor.cpp:246-247"): "bRect",
     (".github/workflows/build.yml", "CMakeLists.txt:83-89", "CMakeLists.txt:89-96"): "GIT_TAG",
     ("docs/procedures/CI_CD.md", "CMakeLists.txt:83-89", "CMakeLists.txt:89-96"): "GIT_TAG",
-    ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 77-79", "CMakeLists.txt:66, 78-82"): "ANAMORPH_JUCE_PATH",
+    ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 77-79", "CMakeLists.txt:64-66, 78-81"): "ANAMORPH_JUCE_PATH",
+    ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 78-82", "CMakeLists.txt:64-66, 78-81"): "ANAMORPH_JUCE_PATH",
     ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 81-89", "CMakeLists.txt:67-72, 89-96"): "ANAMORPH_JUCE_TAG",
     ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     # The Save Preset dialog now tracks release of the key that opened it.
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2409-2433", "src/PluginEditor.cpp:2455-2481"): "showSavePreset (bool show)",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2513-2537", "src/PluginEditor.cpp:2455-2481"): "showSavePreset (bool show)",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2530-2554", "src/PluginEditor.cpp:2455-2481"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2409-2433", "src/PluginEditor.cpp:2459-2485"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2513-2537", "src/PluginEditor.cpp:2459-2485"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2530-2554", "src/PluginEditor.cpp:2459-2485"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2455-2481", "src/PluginEditor.cpp:2459-2485"): "showSavePreset (bool show)",
     # The earlier OpenGL citation described popup code.
     ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
     ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:284-298", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",

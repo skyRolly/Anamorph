@@ -2414,7 +2414,11 @@ bool AnamorphAudioProcessorEditor::SaveNameEditor::keyPressed (const juce::KeyPr
         // events cannot authorize a write, and mouse Save remains independent.
         if (key.getX11Confirmation() != juce::KeyPress::X11Confirmation::fresh)
             return true;
-       #elif JUCE_LINUX
+       #elif defined (JUCE_ANAMORPH_ORDERED_DARWIN_CONFIRMATION)
+        // The native peer tracks both physical keys before JUCE normalizes Enter.
+        if (! hasKeyboardFocus (false) || key.getDarwinConfirmation() != juce::KeyPress::DarwinConfirmation::fresh)
+            return true;
+       #elif JUCE_LINUX || JUCE_MAC
         return true; // An explicit unpatched comparison build has no provenance.
        #else
         if (waitingForReturnRelease)
@@ -2424,7 +2428,7 @@ bool AnamorphAudioProcessorEditor::SaveNameEditor::keyPressed (const juce::KeyPr
     return juce::TextEditor::keyPressed (key);
 }
 
-#if ! JUCE_LINUX
+#if ! JUCE_LINUX && ! JUCE_MAC
 void AnamorphAudioProcessorEditor::SaveNameEditor::beginConfirmation()
 {
     waitingForReturnRelease = juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey);
@@ -2460,7 +2464,7 @@ void AnamorphAudioProcessorEditor::showSavePreset (bool show)
     // write is NOT cancelled -- that is the owner's ruling, and the completion still runs; it
     // simply no longer owns the dialog.
     saveAttempt = 0;
-   #if ! JUCE_LINUX
+   #if ! JUCE_LINUX && ! JUCE_MAC
     if (show)
         saveNameEditor.beginConfirmation();
     else

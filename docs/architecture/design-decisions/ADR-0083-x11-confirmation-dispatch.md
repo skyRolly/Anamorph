@@ -1,6 +1,6 @@
 # ADR-0083 - Ordered X11 Save Preset confirmation
 
-**Status:** Accepted engineering scope under owner decision HD-12 (2026-12-06 UTC). Qualified review and native acceptance remain open.
+**Status:** Accepted X11 engineering scope under owner decision HD-12 (2026-12-06 UTC). The D261-DARWIN amendment below has owner-authorized implementation scope. Human merge approval and named-host acceptance remain open.
 
 ## Context and problem
 
@@ -50,7 +50,7 @@ requires final-head review and verification in supported hosts.
 
 The local patch is `cmake/patches/juce-9.0.6-ordered-x11.patch`, SHA-256
 `27434d3f6d8d0e3bc186d692dea1fabd2546ea9250b30699cb2ad63238639917`.
-`cmake/PrepareJuceX11.cmake` archives the exact verified Git tree into the
+`cmake/PrepareJuceOverlay.cmake` archives the exact verified Git tree into the
 build directory, applies the patch there and records both identities and
 the complete inventory SHA-256
 `60cef0112a59706f3115622fde54abd96aa29eb0559bdedcd7b5d3e604604b75`.
@@ -62,8 +62,8 @@ UBSan rule continues to cover the same dependency sources after preparation.
 First-party instrumentation and the sanitizer ignorelist retain their scope.
 An explicit Linux checkout at the pinned commit must be clean. The same
 build-owned patch is applied to it. Commit intentional comparison edits on
-an alternative revision to build those bytes directly. Non-Linux builds
-and explicit alternative revisions retain their original source. Linux
+an alternative revision to build those bytes directly. Under the original
+X11-only decision, other platforms used their original source. Linux
 comparisons without the native dispatch receipt cannot authorize keyboard
 Save from an unclassified event.
 
@@ -108,8 +108,9 @@ different checksum receives a different source and binary pair.
 
 To roll back, reconfigure the unpatched project revision with its original
 dependency setting. Its original binary directory and nested cache remain
-available. Explicit alternative-revision comparisons and non-Linux builds
-still use their original binary directory. Keep separately identified
+available. Explicit alternative-revision comparisons retain their original
+binary directory. The original non-Linux behavior preceded D261-DARWIN.
+Keep separately identified
 receipts for comparisons between patched and unpatched binaries. Rolling
 back the ordered event implementation restores its recorded keyboard
 limitation.
@@ -161,3 +162,62 @@ Inventory enumeration treats the build path literally,
 including square brackets. A checkout identity probe that fails, times out
 or produces an incomplete result stops configuration. Verified alternative
 revisions and explicit source archives retain their unpatched comparison paths.
+
+## D261-DARWIN amendment (2026-12-10 UTC)
+
+On the pinned macOS peer, JUCE maps keypad Enter to Return before changing
+its logical keys-down list. Releasing one physical key can clear that list's
+shared Return entry even while the other key is repeating. The Save editor's
+old focus and release guard could then admit that repeat. This is a source
+finding. Native overlap and host behavior require the tests below.
+
+The owner approved a separate Darwin overlay on the same JUCE commit.
+Approval provenance is owner-authorized AI technical review by ChatGPT.
+The original scope request and IME addendum retain their historical status.
+[Original request and addendum](https://github.com/skyRolly/Anamorph/pull/261#issuecomment-7526534598)
+
+The existing AppKit peer reads the original physical key code and repeat
+metadata. It expects the SDK codes of 0x24 for main Return and 0x4c for
+keypad Enter. The production check requires matching native event type,
+key code and down-repeat evidence, HID system source state, and zero
+source process ID. Physical input in the target hosts must verify these
+fields. The peer records observed pending releases for both keys
+independently, including transitions delivered before the Save name field
+gains focus. A fresh other-key down under an outstanding barrier joins it.
+Only the corresponding observed native key-up clears that key. Focus loss,
+command-generated release, and an unproved event cannot clear it. If a
+release went to another application, a new observed press and release of
+the pending key can re-establish custody. A later fresh key gets one chance
+to confirm through the focused field.
+
+The classification belongs to the original focused KeyPress and its native
+dispatch. Per-key timestamp ordering protects release custody. A shared
+ordering fence denies offers from stale or redispatched events. This is
+observed dispatch custody. A hold entirely outside that dispatch is not
+recorded as a witnessed press or release. The fresh offer is single-use
+across the IME selector and fallback, key
+equivalent forwarding, and nested dispatch. The opening event, a repeat,
+and an event without the peer's provenance cannot submit a preset. The
+TextEditor Return callback, posted button click, and existing Save attempt
+and completion still own submission. Mouse Save and Escape stay available
+in an unpatched comparison build. Windows retains the existing guard.
+
+Both Darwin dependency entry points prepare their own effective source
+and binary roots. The canonical inventory and the nested juceaide build
+share the pinned-base and patch identity. The Linux patch and its receipts
+retain their recorded scope.
+
+The Darwin patch is `cmake/patches/juce-9.0.6-darwin-ordered-confirmation.patch`,
+SHA-256 `baf2e1f2a30872083d329bc3634d9dd84d842bb972e48934695328bcb62cc3a4`.
+The canonical prepared inventory is
+`e106e4d1290ad455a97a5c9cdde1594006388b8809c82371416af7ee9638db02`.
+The effective source and binary directories are `juce-src` and `juce-build`
+under `juce-darwin-<upstream-commit>-<patch-sha256>`. This preserves the
+vendor source classification used by the sanitizer rules. The source-only
+receipt establishes the inventory independently of native execution.
+
+The AppKit peer regression uses test-owned windows and preset storage.
+Constructed-event rejection and controlled native dispatch replay have
+separate evidence from physical input in an AU or VST3 host. The native
+checklist retains the key-code, overlap, host focus, and binary-identity
+requirements. [Native test procedure](../../procedures/TESTING.md#editor-return-and-keypad-enter)

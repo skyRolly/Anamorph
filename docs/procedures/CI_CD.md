@@ -88,6 +88,17 @@ pluginval-only failure handling continue to use their independent conditions. Th
 and stale-repeat replays use the same launcher and its isolated config, data
 and test preset roots.
 
+The macOS Apple Silicon and native Intel State test steps run the
+Darwin Save Preset probe on test-owned AppKit peers. The probe checks the
+native callback path and the edited preset's bytes in isolated storage.
+Its controlled replay results are reported separately from physical key
+input in a named AU or VST3 host.
+
+The separate `macos-juce-preparation` job verifies the Darwin effective
+source and its configure-time tool cache. It covers native FetchContent,
+the explicit clean local checkout, ordinary and optimized Python driver
+execution, retained-tree corruption, migration, rollback, and reapplication.
+
 ## Restore callback positive popup control
 
 The Linux shipping job reuses its state binary and existing Xvfb installation to

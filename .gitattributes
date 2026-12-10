@@ -33,6 +33,7 @@ worklogs/chorus-production-parked/** -text
 worklogs/x11-popup-focus/** -text
 # The upstream C++ patch includes the pinned JUCE source's original CRLF.
 cmake/patches/juce-9.0.6-ordered-x11.patch -text whitespace=cr-at-eol
+cmake/patches/juce-9.0.6-darwin-ordered-confirmation.patch -text whitespace=cr-at-eol
 
 # Retain recorded comparison artifacts byte for byte on every checkout.
 worklogs/engineering-review/juce906-comparison/** -text

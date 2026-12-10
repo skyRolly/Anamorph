@@ -73,6 +73,10 @@ including in entries written before 0.9.9 gave it that name.
   as its release or an event with indeterminate provenance cannot confirm.
   Evidence: commit `1191d6d07fbabb57780e37ced5ffe1ddd2a0862d`, native X11 Return regression. [Verified]
 
+- **Save Preset on macOS tracks overlapping Return and keypad Enter separately.**
+  Release each held confirmation key before a fresh press submits the name.
+  Evidence: PR #261 and the D261-DARWIN amendment to ADR-0083.
+
 - **The Level Meter RMS readout recovers after extreme input.** A finite
   sample whose square overflows no longer leaves the held RMS value stuck.
   The meter retains the RMS clip indication when a positive overflow reaches

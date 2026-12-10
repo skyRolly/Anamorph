@@ -7082,6 +7082,23 @@ all four confirmations. The ordered X11 dispatch now classifies the queued
 events in the focused field.
 [Native schedule, controls and review boundary](../../worklogs/save-preset-return/README.md).
 
+On macOS, `AnamorphStateTests --editor-darwin-return-key-probe` uses a
+test-owned AppKit peer and the real Save Preset editor. Replay covers
+main Return and keypad Enter in both overlap orders, continued repeat,
+genuine-release custody in the replay, and a later distinct confirmation.
+The fixture checks callback, preset bytes, and metadata across both posted
+Save boundaries. Its replay admission is compiled into the State test only.
+Record constructed-event controls and AppKit execution separately from
+physical input in named hosts. See the D261-DARWIN amendment to ADR-0083.
+
+```sh
+python3 scripts/run-darwin-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
+```
+
+For an unpatched comparison, configure `ANAMORPH_JUCE_PATH` with a clean
+disposable JUCE checkout at an explicit alternative revision, build
+`AnamorphStateTests`, and pass `--comparison` to the same launcher. It
+checks keyboard refusal, mouse Save, and Escape in that build.
 
 For native DAW validation, open the final AU or VST3 in a disposable project
 with two instances. In each editor mode, try both Enter keys after opening,

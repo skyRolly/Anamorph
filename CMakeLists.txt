@@ -71,19 +71,19 @@ set(ANAMORPH_JUCE_VERSION "9.0.6" CACHE STRING "Human-readable JUCE version of t
 set(ANAMORPH_JUCE_TAG  "654bdbc7a9db0dae90849b44abe91f339e9f0768" CACHE STRING
     "JUCE git rev to fetch when no local path is given (commit SHA of tag ${ANAMORPH_JUCE_VERSION})")
 include(cmake/CheckJuceCache.cmake)
-include(cmake/PrepareJuceX11.cmake)
+include(cmake/PrepareJuceOverlay.cmake)
 # ----------------------------------------------------------------------------
 #  Bring in JUCE
 # ----------------------------------------------------------------------------
 if(ANAMORPH_JUCE_PATH)
     message(STATUS "Anamorph: using local JUCE at ${ANAMORPH_JUCE_PATH}")
-    anamorph_prepare_juce_x11("${ANAMORPH_JUCE_PATH}" "${CMAKE_BINARY_DIR}/JUCE" _anamorph_juce_source _anamorph_juce_binary)
+    anamorph_prepare_juce_overlay("${ANAMORPH_JUCE_PATH}" "${CMAKE_BINARY_DIR}/JUCE" _anamorph_juce_source _anamorph_juce_binary)
     add_subdirectory("${_anamorph_juce_source}" "${_anamorph_juce_binary}")
 else()
     include(FetchContent)
     message(STATUS "Anamorph: requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG}); resolving via FetchContent")
-    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        # Populate the upstream tree. Configure its build-owned patched copy below.
+    if(CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin)$")
+        # Populate the upstream tree. Configure its build-owned platform overlay below.
         set(_anamorph_juce_populate_only SOURCE_SUBDIR anamorph-deferred-configuration)
     endif()
     FetchContent_Declare(
@@ -94,8 +94,8 @@ else()
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(JUCE)
-    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        anamorph_prepare_juce_x11("${juce_SOURCE_DIR}" "${juce_BINARY_DIR}" _anamorph_juce_source _anamorph_juce_binary)
+    if(CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin)$")
+        anamorph_prepare_juce_overlay("${juce_SOURCE_DIR}" "${juce_BINARY_DIR}" _anamorph_juce_source _anamorph_juce_binary)
         add_subdirectory("${_anamorph_juce_source}" "${_anamorph_juce_binary}")
     endif()
     include(cmake/VerifyJuceSource.cmake) # Post-configuration provenance under ADR-0071.
@@ -595,6 +595,10 @@ if(ANAMORPH_BUILD_TESTS)
     target_sources(AnamorphStateTests PRIVATE
         tests/state_tests.cpp
         ${ANAMORPH_PLUGIN_SOURCES})
+    if(APPLE)
+        target_sources(AnamorphStateTests PRIVATE tests/editor_darwin_return_key_tests.mm)
+        target_compile_definitions(AnamorphStateTests PRIVATE ANAMORPH_DARWIN_CONFIRMATION_TEST=1)
+    endif()
     target_include_directories(AnamorphStateTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_compile_definitions(AnamorphStateTests PUBLIC
         ANAMORPH_VERSION_STRING="${PROJECT_VERSION}"

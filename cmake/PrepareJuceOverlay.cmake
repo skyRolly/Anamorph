@@ -35,10 +35,25 @@ endfunction()
 
 # ADR-0083. Work from the immutable Git tree in a build-owned directory.
 # Native JUCE sources and explicit comparison checkouts are never patched in place.
-function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binary_result)
+function(anamorph_prepare_juce_overlay upstream unpatched_binary source_result binary_result)
     set(${source_result} "${upstream}" PARENT_SCOPE)
     set(${binary_result} "${unpatched_binary}" PARENT_SCOPE)
-    if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        set(overlay x11)
+        set(platform X11)
+        set(host Linux)
+        set(patch_name juce-9.0.6-ordered-x11.patch)
+        set(patch_hash 27434d3f6d8d0e3bc186d692dea1fabd2546ea9250b30699cb2ad63238639917)
+        set(marker modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h)
+    elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+        set(overlay darwin)
+        set(platform Darwin)
+        set(host macOS)
+        set(patch_name juce-9.0.6-darwin-ordered-confirmation.patch)
+        set(patch_hash baf2e1f2a30872083d329bc3634d9dd84d842bb972e48934695328bcb62cc3a4)
+        set(marker modules/juce_gui_basics/keyboard/juce_KeyPress.h)
+        set(marker_definition "^[ 	]*#[ 	]*define[ 	]+JUCE_ANAMORPH_ORDERED_DARWIN_CONFIRMATION[ 	]+1[ 	]*$")
+    else()
         return()
     endif()
 
@@ -48,7 +63,7 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
         message(FATAL_ERROR "Anamorph: select the original JUCE Git checkout when configuring this dependency.")
     endif()
     if(NOT EXISTS "${upstream}/.git" AND NOT IS_SYMLINK "${upstream}/.git")
-        message(STATUS "Anamorph: non-Git JUCE source has no ordered X11 dispatch receipt")
+        message(STATUS "Anamorph: non-Git JUCE source has no ordered ${platform} dispatch receipt")
         return()
     endif()
     find_package(Git QUIET)
@@ -81,7 +96,7 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     if(NOT head STREQUAL base)
         # FetchContent still applies the existing post-configuration
         # provenance gate to this path. Never patch an unverified source.
-        message(STATUS "Anamorph: JUCE comparison source has no ordered X11 dispatch receipt")
+        message(STATUS "Anamorph: JUCE comparison source has no ordered ${platform} dispatch receipt")
         return()
     endif()
 
@@ -90,13 +105,12 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
         OUTPUT_VARIABLE changes OUTPUT_STRIP_TRAILING_WHITESPACE
         RESULT_VARIABLE status_code ERROR_QUIET TIMEOUT 10)
     if(NOT "${status_code}" STREQUAL "0" OR NOT changes STREQUAL "")
-        message(FATAL_ERROR "Anamorph: the pinned Linux JUCE checkout must be clean before preparing the ordered X11 patch. Use a clean checkout or an explicitly committed alternative source for comparisons.")
+        message(FATAL_ERROR "Anamorph: the pinned ${host} JUCE checkout must be clean before preparing the ordered ${platform} patch. Use a clean checkout or an explicitly committed alternative source for comparisons.")
     endif()
 
-    set(patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/juce-9.0.6-ordered-x11.patch")
-    set(patch_hash 27434d3f6d8d0e3bc186d692dea1fabd2546ea9250b30699cb2ad63238639917)
+    set(patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/${patch_name}")
     # Keep the existing vendor-only sanitizer path classification.
-    set(identity_dir "${CMAKE_BINARY_DIR}/juce-x11-${base}-${patch_hash}")
+    set(identity_dir "${CMAKE_BINARY_DIR}/juce-${overlay}-${base}-${patch_hash}")
     set(effective "${identity_dir}/juce-src")
     if(IS_SYMLINK "${identity_dir}" OR IS_SYMLINK "${effective}"
             OR (EXISTS "${effective}" AND NOT IS_DIRECTORY "${effective}"))
@@ -111,7 +125,7 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     set(verification "${identity_dir}/verify-${verification_id}")
     set(staging "${verification}/source")
     set(archive "${verification}/upstream.tar")
-    set(staged_patch "${verification}/ordered-x11.patch")
+    set(staged_patch "${verification}/${patch_name}")
     file(MAKE_DIRECTORY "${staging}")
     # Apply exactly the bytes checked here even if a checkout changes the
     # project patch while this configuration is in progress.
@@ -119,7 +133,7 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     file(SHA256 "${staged_patch}" staged_patch_hash)
     if(NOT staged_patch_hash STREQUAL patch_hash)
         file(REMOVE_RECURSE "${verification}")
-        message(FATAL_ERROR "Anamorph: ordered X11 patch checksum differs from ADR-0083")
+        message(FATAL_ERROR "Anamorph: ordered ${platform} patch checksum differs from ADR-0083")
     endif()
     # Git archive consults repository-local export attributes even when the
     # checkout is clean. Use only the verified object database in a repository
@@ -141,8 +155,17 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
     execute_process(COMMAND ${staging_git}
         -c core.whitespace=cr-at-eol apply --unidiff-zero --whitespace=error "${staged_patch}"
         WORKING_DIRECTORY "${staging}" COMMAND_ERROR_IS_FATAL ANY)
-    if(NOT EXISTS "${staging}/modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h")
-        message(FATAL_ERROR "Anamorph: the ordered X11 patch did not produce its staging source.")
+    if(NOT EXISTS "${staging}/${marker}" OR IS_SYMLINK "${staging}/${marker}"
+            OR IS_DIRECTORY "${staging}/${marker}")
+        file(REMOVE_RECURSE "${verification}")
+        message(FATAL_ERROR "Anamorph: the ordered ${platform} patch did not produce its staging source.")
+    endif()
+    if(overlay STREQUAL "darwin")
+        file(STRINGS "${staging}/${marker}" definition REGEX "${marker_definition}" LIMIT_COUNT 1)
+        if(NOT definition)
+            file(REMOVE_RECURSE "${verification}")
+            message(FATAL_ERROR "Anamorph: the ordered ${platform} patch did not install its staging source marker.")
+        endif()
     endif()
     anamorph_juce_inventory("${staging}" expected_inventory)
     file(WRITE "${staging}/anamorph-effective-juce.txt" "${base}\n${patch_hash}\n${expected_inventory}\n")
@@ -174,7 +197,7 @@ function(anamorph_prepare_juce_x11 upstream unpatched_binary source_result binar
             message(FATAL_ERROR "Anamorph: unable to publish the prepared JUCE source at ${effective}: ${published}")
         endif()
     endif()
-    message(STATUS "Anamorph: effective JUCE X11 source ${base} plus SHA-256 ${patch_hash}, inventory ${expected_inventory}")
+    message(STATUS "Anamorph: effective JUCE ${platform} source ${base} plus SHA-256 ${patch_hash}, inventory ${expected_inventory}")
     set(${source_result} "${effective}" PARENT_SCOPE)
     # juceaide configures its tools against the same source in a nested cache.
     set(${binary_result} "${identity_dir}/juce-build" PARENT_SCOPE)
