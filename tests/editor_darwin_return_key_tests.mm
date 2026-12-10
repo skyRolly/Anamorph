@@ -89,7 +89,9 @@ struct Fixture
                                      location: NSZeroPoint modifierFlags: modifiers timestamp: timestamp()
                                  windowNumber: view.window.windowNumber context: nil characters: characters
                   charactersIgnoringModifiers: characters isARepeat: repeat keyCode: key];
-        require (event != nil && event.keyCode == key && event.isARepeat == repeat && event.window == view.window,
+        require (event != nil && event.keyCode == key && event.window == view.window
+                 && event.type == (down ? NSEventTypeKeyDown : NSEventTypeKeyUp)
+                 && (! down || event.isARepeat == repeat),
                  "AppKit event carries the expected physical key code, repeat and test window");
         return event;
     }
@@ -98,9 +100,10 @@ struct Fixture
     {
         require (view.window != nil && view.window.windowNumber == event.windowNumber,
                  "replay is addressed to its own test view");
+        const auto down = event.type == NSEventTypeKeyDown;
         std::printf ("Darwin AppKit replay: key=0x%02x down=%d repeat=%d controlled-source=%d route=%d\n",
-                     static_cast<unsigned> (event.keyCode), event.type == NSEventTypeKeyDown,
-                     event.isARepeat, replay, static_cast<int> (delivery));
+                     static_cast<unsigned> (event.keyCode), down, down && event.isARepeat,
+                     replay, static_cast<int> (delivery));
         const auto send = [&] {
             if (event.type == NSEventTypeKeyUp)
                 [view keyUp: event];
@@ -237,11 +240,42 @@ struct Window
     {
         window->toFront (true);
         fixture.require (view() != nil && view().window != nil, "test window owns a live AppKit NSView peer");
-        auto* nativeWindow = view().window;
+        auto* nativeView = view();
+        auto* nativeWindow = nativeView.window;
+        if (! NSApp.isActive) juce::Process::makeForegroundProcess();
         [nativeWindow makeKeyAndOrderFront: nil];
-        fixture.require ([nativeWindow makeFirstResponder: view()], "test view accepted first responder");
-        fixture.waitFor ([&] { return nativeWindow.isKeyWindow && nativeWindow.firstResponder == view(); },
-                         "test view owns native key-window focus");
+        fixture.require ([nativeWindow makeFirstResponder: nativeView], "test view accepted first responder");
+        auto nextRequest = juce::Time::getMillisecondCounterHiRes() + 80.0;
+        const auto hasNativeFocus = [&] {
+            return NSApp.isActive && NSApp.keyWindow == nativeWindow && nativeWindow.isKeyWindow
+                && nativeWindow.firstResponder == nativeView;
+        };
+        try
+        {
+            // AppKit activation can arrive after the first order request.
+            // Reissue the request for this test-owned window while pumping
+            // the application's real event and message queues.
+            fixture.waitFor ([&] {
+                if (hasNativeFocus()) return true;
+                const auto now = juce::Time::getMillisecondCounterHiRes();
+                if (now >= nextRequest)
+                {
+                    if (! NSApp.isActive) juce::Process::makeForegroundProcess();
+                    [nativeWindow makeKeyAndOrderFront: nil];
+                    if (nativeWindow.firstResponder != nativeView)
+                        (void) [nativeWindow makeFirstResponder: nativeView];
+                    nextRequest = now + 80.0;
+                }
+                return false;
+            }, "test view owns native key-window focus");
+        }
+        catch (...)
+        {
+            std::fprintf (stderr, "AppKit focus: running=%d active=%d canBecomeKey=%d visible=%d key=%d appKey=%d responder=%d\n",
+                          NSApp.isRunning, NSApp.isActive, nativeWindow.canBecomeKeyWindow, nativeWindow.isVisible,
+                          nativeWindow.isKeyWindow, NSApp.keyWindow == nativeWindow, nativeWindow.firstResponder == nativeView);
+            throw;
+        }
     }
 
     void openDialog()
@@ -326,8 +360,11 @@ void mouseSave (Fixture& test, Window& window)
         return [NSEvent mouseEventWithType: type location: point modifierFlags: 0 timestamp: test.timestamp()
                               windowNumber: view.window.windowNumber context: nil eventNumber: 1 clickCount: 1 pressure: 1.0f];
     };
-    [view mouseDown: event (NSEventTypeLeftMouseDown)];
-    [view mouseUp: event (NSEventTypeLeftMouseUp)];
+    auto* press = event (NSEventTypeLeftMouseDown);
+    auto* release = event (NSEventTypeLeftMouseUp);
+    if (press == nil || release == nil) throw std::runtime_error ("AppKit could not construct the test mouse click");
+    [view mouseDown: press];
+    [view mouseUp: release];
     test.saveFence();
 }
 
@@ -609,28 +646,49 @@ int runEditorDarwinReturnKeyTests (bool comparison)
             return 2;
         }
         Fixture test;
-        try
+        [NSApplication sharedApplication];
+        if (! [NSApp setActivationPolicy: NSApplicationActivationPolicyRegular])
         {
-            [NSApplication sharedApplication];
-            test.require ([NSApp setActivationPolicy: NSApplicationActivationPolicyAccessory],
-                          "AppKit can create a key window in this test process");
-            [NSApp finishLaunching];
-            (void) [NSRunningApplication.currentApplication activateWithOptions: 0];
-            if (! comparison)
+            std::fprintf (stderr, "AppKit Save replay could not activate the test process as a regular application\n");
+            return 2;
+        }
+
+        auto* messages = juce::MessageManager::getInstance();
+        int result = 2;
+        const auto run = [&] {
+            try
             {
-                overlap (test, mainReturn, keypadEnter, false);
-                overlap (test, keypadEnter, mainReturn, true);
-                focusAndLifetime (test);
-                pendingAndRetry (test);
+                test.require (NSApp.isRunning, "AppKit's application event loop is running before replay");
+                juce::Process::makeForegroundProcess();
+                if (! comparison)
+                {
+                    overlap (test, mainReturn, keypadEnter, false);
+                    overlap (test, keypadEnter, mainReturn, true);
+                    focusAndLifetime (test);
+                    pendingAndRetry (test);
+                }
+                mouseAndEscape (test);
+                std::printf ("%d checks, 0 failure(s) in test-owned AppKit peer replay\n", test.checks);
+                result = 0;
             }
-            mouseAndEscape (test);
-            std::printf ("%d checks, 0 failure(s) in test-owned AppKit peer replay\n", test.checks);
-            return 0;
-        }
-        catch (const std::exception& error)
+            catch (const std::exception& error)
+            {
+                std::fprintf (stderr, "AppKit Save replay failed at check %d: %s\n", test.checks, error.what());
+                result = 1;
+            }
+            messages->stopDispatchLoop();
+        };
+        // Start outside JUCE's async source. The fixture's nested waits must
+        // be able to service that source to observe both Save callbacks.
+        auto* timer = [NSTimer timerWithTimeInterval: 0.001 repeats: NO block: ^(NSTimer*) { run(); }];
+        if (timer == nil)
         {
-            std::fprintf (stderr, "AppKit Save replay failed at check %d: %s\n", test.checks, error.what());
-            return 1;
+            std::fprintf (stderr, "AppKit Save replay could not schedule the fixture on the application event loop\n");
+            return 2;
         }
+        [NSRunLoop.mainRunLoop addTimer: timer forMode: NSDefaultRunLoopMode];
+        messages->runDispatchLoop();
+        [timer invalidate];
+        return result;
     }
 }
