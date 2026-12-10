@@ -31,7 +31,7 @@ keep the pin immutable.
   `9.0.2`, read with `git ls-remote --tags` and corroborated by the fetched tree's own
   `project(JUCE VERSION 9.0.2 …)` and by `JUCE_BUILDNUMBER 2` in
   `modules/juce_core/system/juce_StandardHeader.h:44`); `ANAMORPH_JUCE_VERSION` → **`9.0.2`**.
-  Both are printed by the configure banner (`CMakeLists.txt:67-72, 89-96`). The tag is a
+  Both settings are printed by the configure banner (`CMakeLists.txt:67-72, 84`). The tag is a
   **lightweight** tag, so the ref and the commit are the same object and there is no peeling step.
   GitHub still serves shallow fetch-by-SHA, so `GIT_SHALLOW` is retained.
 - **`JUCE_USE_MP3AUDIOFORMAT=0` is now pinned explicitly**, on all six targets that carry the

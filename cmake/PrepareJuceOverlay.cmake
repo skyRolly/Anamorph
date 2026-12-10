@@ -33,6 +33,13 @@ function(anamorph_juce_inventory source result)
     set(${result} "${sha}" PARENT_SCOPE)
 endfunction()
 
+function(anamorph_juce_check_staging verification operation code error)
+    if(NOT code STREQUAL "0")
+        file(REMOVE_RECURSE "${verification}")
+        message(FATAL_ERROR "Anamorph: cannot ${operation} for effective JUCE source (${code}).\n${error}")
+    endif()
+endfunction()
+
 # ADR-0083. Work from the immutable Git tree in a build-owned directory.
 # Native JUCE sources and explicit comparison checkouts are never patched in place.
 function(anamorph_prepare_juce_overlay upstream unpatched_binary source_result binary_result)
@@ -100,6 +107,16 @@ function(anamorph_prepare_juce_overlay upstream unpatched_binary source_result b
         return()
     endif()
 
+    # ls-files -v marks skipped paths with S and assume-unchanged paths
+    # with lowercase tags. Status alone can miss edits to those paths.
+    execute_process(COMMAND ${source_git} --no-optional-locks -C "${upstream}" ls-files -v
+        OUTPUT_VARIABLE index_entries RESULT_VARIABLE index_code ERROR_VARIABLE index_error TIMEOUT 10)
+    if(NOT index_code STREQUAL "0")
+        message(FATAL_ERROR "Anamorph: cannot verify pinned JUCE index flags at ${upstream}: ${index_code}\n${index_error}")
+    endif()
+    if(index_entries MATCHES "(^|\n)[Sa-z] ")
+        message(FATAL_ERROR "Anamorph: pinned JUCE index contains assume-unchanged or skip-worktree entries at ${upstream}. Use a complete, clean checkout with visible local edits.")
+    endif()
     execute_process(COMMAND ${source_git} --no-optional-locks -C "${upstream}"
         status --porcelain=v1 --untracked-files=normal
         OUTPUT_VARIABLE changes OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -139,22 +156,27 @@ function(anamorph_prepare_juce_overlay upstream unpatched_binary source_result b
     # checkout is clean. Use only the verified object database in a repository
     # with its own empty attributes and configuration.
     execute_process(COMMAND ${source_git} -C "${upstream}" rev-parse --git-path objects
-        OUTPUT_VARIABLE object_path OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+        OUTPUT_VARIABLE object_path OUTPUT_STRIP_TRAILING_WHITESPACE
+        RESULT_VARIABLE stage_code ERROR_VARIABLE stage_error)
+    anamorph_juce_check_staging("${verification}" "locate upstream Git objects" "${stage_code}" "${stage_error}")
     file(REAL_PATH "${object_path}" object_path BASE_DIRECTORY "${upstream}")
     set(archive_repo "${verification}/archive.git")
     set(archive_git ${isolated_git_env} --unset=GIT_DEFAULT_HASH GIT_NO_REPLACE_OBJECTS=1
         GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ATTR_NOSYSTEM=1 "${GIT_EXECUTABLE}")
     execute_process(COMMAND ${archive_git} init --bare --quiet --object-format=sha1 --template= "${archive_repo}"
-        COMMAND_ERROR_IS_FATAL ANY)
+        RESULT_VARIABLE stage_code ERROR_VARIABLE stage_error)
+    anamorph_juce_check_staging("${verification}" "initialize the Git archive repository" "${stage_code}" "${stage_error}")
     file(WRITE "${archive_repo}/objects/info/alternates" "${object_path}\n")
     execute_process(COMMAND ${archive_git} "--git-dir=${archive_repo}"
         -c core.attributesFile=/dev/null archive --format=tar --output=${archive} "${base}"
-        COMMAND_ERROR_IS_FATAL ANY)
+        RESULT_VARIABLE stage_code ERROR_VARIABLE stage_error)
+    anamorph_juce_check_staging("${verification}" "archive the pinned Git tree" "${stage_code}" "${stage_error}")
     file(ARCHIVE_EXTRACT INPUT "${archive}" DESTINATION "${staging}")
     set(staging_git ${archive_git} "--git-dir=${archive_repo}" "--work-tree=${staging}" -c core.bare=false)
     execute_process(COMMAND ${staging_git}
         -c core.whitespace=cr-at-eol apply --unidiff-zero --whitespace=error "${staged_patch}"
-        WORKING_DIRECTORY "${staging}" COMMAND_ERROR_IS_FATAL ANY)
+        WORKING_DIRECTORY "${staging}" RESULT_VARIABLE stage_code ERROR_VARIABLE stage_error)
+    anamorph_juce_check_staging("${verification}" "apply the ordered ${platform} patch" "${stage_code}" "${stage_error}")
     if(NOT EXISTS "${staging}/${marker}" OR IS_SYMLINK "${staging}/${marker}"
             OR IS_DIRECTORY "${staging}/${marker}")
         file(REMOVE_RECURSE "${verification}")

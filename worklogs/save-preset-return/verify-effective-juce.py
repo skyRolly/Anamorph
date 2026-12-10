@@ -5,6 +5,7 @@ import argparse
 from hashlib import sha256
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -299,8 +300,9 @@ file(WRITE "${CMAKE_BINARY_DIR}/selected.txt" "${source}\n${binary}\n")
         check_effective(restored, overlay, patch, inventory)
 
         shim = root / "git-identity-probe"
-        shim.write_text(f"""#!{sys.executable}
-import os
+        probe = root / "git identity probe.py"
+        shim.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(probe))} "$@"\n')
+        probe.write_text(f"""import os
 from pathlib import Path
 import sys
 import time
@@ -317,6 +319,10 @@ if mode and arguments[-3:] == ["rev-parse", "--show-toplevel", "HEAD"]:
     if mode == "invalid":
         print("invalid-object-id")
     sys.exit(0)
+phase = os.environ.get("ANAMORPH_TEST_GIT_PREPARATION_FAILURE")
+if phase in arguments:
+    print(f"Injected Git {{phase}} failure", file=sys.stderr)
+    sys.exit(74)
 if "apply" in arguments and "ANAMORPH_TEST_SWAP_PATCH" in os.environ:
     Path(os.environ["ANAMORPH_TEST_SWAP_PATCH"]).write_bytes(
         Path(os.environ["ANAMORPH_TEST_REPLACEMENT_PATCH"]).read_bytes())
@@ -332,6 +338,15 @@ os.execv(real, [real, *arguments])
             env = {**clean_env, "ANAMORPH_TEST_GIT_IDENTITY": mode}
             prepare(f"{mode} Git identity", directory=project / f"identity-{mode}",
                     env=env, definitions=(f"-DGIT_EXECUTABLE={shim}",), fail=expected)
+        for phase in ("init", "archive", "apply"):
+            env = {**clean_env, "ANAMORPH_TEST_GIT_PREPARATION_FAILURE": phase}
+            prepare(f"failed Git {phase} with retained effective source", env=env,
+                    definitions=(f"-DGIT_EXECUTABLE={shim}",), fail=f"Injected Git {phase} failure")
+            check(not list(effective.parent.glob("verify-*")), f"Git {phase} left scratch preparation files.")
+            check_effective(selected, overlay, patch, inventory)
+        retry = prepare("reuse retained effective source after Git preparation failures")
+        check(retry == selected, "Retry selected a different effective identity.")
+        check_effective(retry, overlay, patch, inventory)
         git_disabled = ("-DCMAKE_DISABLE_FIND_PACKAGE_Git=TRUE",)
         prepare("Git unavailable for pinned checkout", directory=project / "no-git",
                 definitions=git_disabled, fail="Git is required to verify the JUCE checkout")
@@ -341,7 +356,7 @@ os.execv(real, [real, *arguments])
         unpatched = prepare("explicit non-Git comparison without Git", source=archive, definitions=git_disabled)
         check(unpatched == [archive, build / "legacy"], "The archive comparison did not keep its input paths.")
 
-        subprocess.run([git, "-C", str(project), "-c", "user.email=integrity@example.invalid",
+        subprocess.run([git, "-C", str(project), "-c", "commit.gpgsign=false", "-c", "user.email=integrity@example.invalid",
                         "-c", "user.name=Integrity fixture", "commit", "--allow-empty", "-qm", "Caller fixture"],
                        check=True, env=clean_env)
         linked = root / "linked-caller"
@@ -381,11 +396,30 @@ os.execv(real, [real, *arguments])
         check_effective(repeated, overlay, patch, inventory)
         shutil.rmtree(separate_build)
         attributes.unlink()
+        original_file = clone / excluded
+        original_bytes = original_file.read_bytes()
+        hidden_edit = original_bytes + b"\n// Fixture edit hidden from porcelain status.\n"
+        for flag in ("assume-unchanged", "skip-worktree"):
+            subprocess.run([git, "-C", str(clone), "update-index", f"--{flag}", "--", excluded],
+                           check=True, env=clean_env)
+            original_file.write_bytes(hidden_edit)
+            clean = subprocess.check_output([git, "--no-optional-locks", "-C", str(clone), "status", "--porcelain"],
+                                            env=clean_env)
+            check(not clean, f"The {flag} fixture did not hide its edit from Git status: {clean!r}")
+            prepare(f"pinned source with {flag} hiding an edit", source=clone,
+                    fail="index contains assume-unchanged or skip-worktree entries")
+            index = subprocess.check_output([git, "-C", str(clone), "ls-files", "-v", "--", excluded], env=clean_env)
+            check(index.startswith(b"h " if flag == "assume-unchanged" else b"S ")
+                  and original_file.read_bytes() == hidden_edit,
+                  f"Preparation changed the {flag} index or working tree.")
+            original_file.write_bytes(original_bytes)
+            subprocess.run([git, "-C", str(clone), "update-index", f"--no-{flag}", "--", excluded],
+                           check=True, env=clean_env)
         subtree = clone / "CMakeLists.txt"
         with subtree.open("ab") as f:
             f.write(b"\n# Explicit comparison change\n")
         prepare("dirty pinned upstream", source=clone, fail="must be clean")
-        subprocess.run([git, "-C", str(clone), "-c", "user.email=integrity@example.invalid",
+        subprocess.run([git, "-C", str(clone), "-c", "commit.gpgsign=false", "-c", "user.email=integrity@example.invalid",
                         "-c", "user.name=Integrity fixture", "commit", "-qam", "Use explicit comparison"],
                        check=True, env=clean_env)
         rollback = prepare("clean alternative revision and unpatched binary path", source=clone, env=caller_env)

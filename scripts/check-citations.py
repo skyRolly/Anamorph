@@ -329,6 +329,9 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
+    # The coverage record links the original span and cites the live definition separately.
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:115-385", "CMakeLists.txt:126"): "add_library(AnamorphHardening INTERFACE)",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:126-396", "CMakeLists.txt:126"): "add_library(AnamorphHardening INTERFACE)",
     # Forward reconciliation preserves the re-aim from each integrated predecessor.
     ('docs/DOCUMENTATION_COVERAGE.md', 'CMakeLists.txt:556-559', 'CMakeLists.txt:567-570'): 'target_link_libraries(AnamorphTests',
     ('docs/DOCUMENTATION_COVERAGE.md', 'CMakeLists.txt:631-651', 'CMakeLists.txt:646-666'): 'juce_add_console_app(AnamorphBench',
@@ -560,7 +563,7 @@ DELIBERATE_REAIMS = {
     ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
-    ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 83-101", "CMakeLists.txt:67-72, 89-96"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 83-101", "CMakeLists.txt:67-72, 84"): "requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG})",
     # ADR-0083: pinned and effective JUCE source configuration.
     ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:246",
      "src/PluginEditor.cpp:246-247"): "bRect",
@@ -576,7 +579,8 @@ DELIBERATE_REAIMS = {
     ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 78-82", "CMakeLists.txt:64-66, 78-81"): "ANAMORPH_JUCE_PATH",
     ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
-    ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 81-89", "CMakeLists.txt:67-72, 89-96"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 81-89", "CMakeLists.txt:67-72, 84"): "requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG})",
+    ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 89-96", "CMakeLists.txt:67-72, 84"): "requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG})",
     ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     # The Save Preset dialog now tracks release of the key that opened it.
     ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2409-2433", "src/PluginEditor.cpp:2459-2485"): "showSavePreset (bool show)",

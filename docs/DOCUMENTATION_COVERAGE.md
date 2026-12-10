@@ -8095,8 +8095,10 @@ is_declared_reaim(D, C, B)  -> True    # and the reverse
 ```
 
 **And the second gate did not catch it.** `verify_reaim_targets` resolves the declared anchor and
-requires its token, which usually turns the stale case red — but on `docs/REPOSITORY_MAP.md`'s
-`CMakeLists.txt:126-396`, a 270-line span, the token stays inside the span through almost any edit.
+requires its token, which usually turns the stale case red. The historical `docs/REPOSITORY_MAP.md`
+cited [CMakeLists.txt lines 114-384](https://github.com/skyRolly/Anamorph/blob/23e5d2303b62d702aa6dbef11006941f987a910b/CMakeLists.txt#L114-L384).
+The live `AnamorphHardening` definition is at `CMakeLists.txt:126`. Its token stayed
+inside the broad span after the historical edit.
 So `114-384 → 120-390` was excused **and** the aim-check passed: real drift suppressed with no output
 at all. That is the case that makes this a defect rather than a message-quality problem.
 
