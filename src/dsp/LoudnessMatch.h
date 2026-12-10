@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <bit>
 #include <cstdint>
 
 namespace anamorph
@@ -48,6 +49,11 @@ class LoudnessMatch
 public:
     void prepare (double sampleRate);
     void reset();
+    void resetAfterInvalidObservation()
+    {
+        recoveryConfirmationPending = true;
+        reset();
+    }
 
     // Re-arm the measurement (clear filter state + integrators) WITHOUT zeroing
     // the published gain, so a re-arm (a swap that changes the signal path, an A/B injection
@@ -56,11 +62,34 @@ public:
     // snapping (feedback #16).
     void softReset() noexcept;
 
-    // Feeds both signals; updates the published match gain. Audio-thread safe.
-    void process (const float* dryL, const float* dryR,
+    // Feeds both signals and reports whether the non-silent Measure step ran.
+    // Prediction and confirmation of measured evidence remain independent.
+    bool process (const float* dryL, const float* dryR,
                   const float* wetL, const float* wetR, int numSamples) noexcept;
 
-    float getMatchGainDb() const noexcept { return matchGainDb.load (std::memory_order_relaxed); }
+    struct Publication
+    {
+        float gainDb;
+        bool recoveryConfirmationPending;
+        std::uint32_t visit;
+    };
+
+    Publication getPublication() const noexcept
+    {
+        const auto snapshot = publishedMatch.load (std::memory_order_acquire);
+        return { std::bit_cast<float> (static_cast<std::uint32_t> (snapshot)),
+                 (snapshot & recoveryBit) != 0,
+                 static_cast<std::uint32_t> (snapshot >> visitShift) };
+    }
+
+    float getMatchGainDb() const noexcept { return getPublication().gainDb; }
+
+    // Audio or serialized lifecycle owner only. A tag change keeps the
+    // published gain and recovery bits exactly as they were.
+    void setPublicationVisit (std::uint32_t visit) noexcept;
+
+    // Audio owner only. Other threads use the single-word publication.
+    bool isRecoveryConfirmationPending() const noexcept { return recoveryConfirmationPending; }
 
     // Restore a remembered match value (per A/B slot) so a switch doesn't have to
     // re-converge from scratch and lurch in level (feedback #23). Restoring the value and
@@ -70,13 +99,7 @@ public:
     // had confirmed it, or restored into a state that reads different inputs -- is a value from
     // another time, so it starts not current, exactly as a change reported by inputsChanged()
     // does, and the measure confirms it from there.
-    void setDisplayedGainDb (float db, bool measured) noexcept
-    {
-        displayedGainDb = (double) db;
-        matchGainDb.store (db, std::memory_order_relaxed);
-        if (measured) { resultStale = false; resultMeasured = true; }
-        else          inputsChanged();
-    }
+    void setDisplayedGainDb (float db, bool measured) noexcept;
 
     // IS THE PUBLISHED RESULT A MEASUREMENT OF THE CURRENT INPUTS? (ADR-0007, Amendment of
     // 2026-09-25.) The engine calls inputsChanged() whenever it adopts a change to anything this
@@ -137,6 +160,10 @@ public:
     // (db, false) restores it, and the measure carries on from the evidence, so the next visit adds to it.
     // An empty Evidence restores exactly what setDisplayedGainDb (db, false) does.
     void restoreUnmeasured (float db, Evidence e) noexcept;
+
+    // Restore the slot's gain, evidence and recovery authority together. If a confirmed
+    // value could lift an existing restriction, process() must first run prediction.
+    void restoreResult (float db, bool measured, Evidence e, bool destinationPending) noexcept;
 
     // Tell the matcher the current state of the two big-gain controls. estBoostDb()
     // turns these into an ABSOLUTE predicted boost (no internal accumulation), so the
@@ -207,7 +234,13 @@ private:
     int    decayForN = -1;
     double decayPerBlock = 1.0;
 
-    std::atomic<float> matchGainDb { 0.0f };
+    void publish (float gainDb) noexcept;
+    bool recoveryConfirmationPending = false;
+    std::uint32_t publicationVisit = 0;
+    static constexpr std::uint64_t recoveryBit = std::uint64_t { 1 } << 32;
+    static constexpr int visitShift = 33;
+    static_assert (std::atomic<std::uint64_t>::is_always_lock_free);
+    std::atomic<std::uint64_t> publishedMatch { 0 };
 };
 
 } // namespace anamorph

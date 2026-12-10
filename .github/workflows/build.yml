@@ -1465,6 +1465,15 @@ jobs:
   # infer release non-blocking from the absence of a `needs:` edge here.
   # -------------------------------------------------------------------------
   sanitizers:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Reusable calls inherit the caller workflow name. Keep the release gate on the shipping DSP.
+        include: >-
+          ${{ fromJSON(github.workflow == 'Build & Validate' &&
+          '[{"name":"sanitizers","lr4-diagnostic":"OFF","artifact-suffix":""},{"name":"sanitizers (LR4 diagnostic)","lr4-diagnostic":"ON","artifact-suffix":"-lr4-diagnostic"}]' ||
+          '[{"name":"sanitizers","lr4-diagnostic":"OFF","artifact-suffix":""}]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60  # 45 until 2026-09-26: the lane outgrew it (CI_CD.md, "Job timeouts")
     if: >-
@@ -1524,8 +1533,8 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ github.workspace }}/.ccache
-          key: ccache-ubuntu-sanitizers-clang${{ env.ANAMORPH_CLANG_VERSION }}-${{ github.run_id }}
-          restore-keys: ccache-ubuntu-sanitizers-clang${{ env.ANAMORPH_CLANG_VERSION }}-
+          key: ccache-ubuntu-sanitizers${{ matrix.artifact-suffix }}-clang${{ env.ANAMORPH_CLANG_VERSION }}-${{ github.run_id }}
+          restore-keys: ccache-ubuntu-sanitizers${{ matrix.artifact-suffix }}-clang${{ env.ANAMORPH_CLANG_VERSION }}-
 
       # `vptr` IS SPELLED OUT, and it is coverage PRESERVED rather than added.
       # Clang 21 removed `vptr` from the `-fsanitize=undefined` group, so the
@@ -1568,6 +1577,7 @@ jobs:
           -DCMAKE_C_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }}
           -DCMAKE_CXX_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }}
           -DANAMORPH_BUILD_STANDALONE=OFF
+          -DANAMORPH_LR4_DIAGNOSTIC_TESTS=${{ matrix.lr4-diagnostic }}
           -DANAMORPH_BUILD_NUMBER=${{ github.run_number }}
 
       # Only the two console targets. They compile the whole first-party tree and
@@ -1608,6 +1618,7 @@ jobs:
       - name: Configure + build both suites (unsanitized, for valgrind)
         run: |
           cmake -B build-vg -G Ninja -DCMAKE_BUILD_TYPE=Release -DANAMORPH_BUILD_STANDALONE=OFF \
+            -DANAMORPH_LR4_DIAGNOSTIC_TESTS=${{ matrix.lr4-diagnostic }} \
             -DCMAKE_CXX_FLAGS="-DANAMORPH_NO_ALLOC_GUARD" \
             -DCMAKE_C_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }} -DCMAKE_CXX_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }}
           cmake --build build-vg --target AnamorphTests AnamorphStateTests
@@ -1648,7 +1659,7 @@ jobs:
         timeout-minutes: 5
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-memcheck-results
+          name: Anamorph-memcheck-results${{ matrix.artifact-suffix }}
           path: build/valgrind-logs
           if-no-files-found: error
 
@@ -4344,6 +4355,14 @@ jobs:
   # NOT in any `needs:` chain, matching the other validation lanes; like them it
   # is still release-blocking through `release.yml`'s aggregate dependency.
   fuzz:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: >-
+          ${{ fromJSON(github.workflow == 'Build & Validate' &&
+          '[{"name":"fuzz","lr4-diagnostic":"OFF","artifact-suffix":""},{"name":"fuzz (LR4 diagnostic)","lr4-diagnostic":"ON","artifact-suffix":"-lr4-diagnostic"}]' ||
+          '[{"name":"fuzz","lr4-diagnostic":"OFF","artifact-suffix":""}]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     if: >-
@@ -4365,8 +4384,8 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ github.workspace }}/.ccache
-          key: ccache-ubuntu-fuzz-clang${{ env.ANAMORPH_CLANG_VERSION }}-${{ github.run_id }}
-          restore-keys: ccache-ubuntu-fuzz-clang${{ env.ANAMORPH_CLANG_VERSION }}-
+          key: ccache-ubuntu-fuzz${{ matrix.artifact-suffix }}-clang${{ env.ANAMORPH_CLANG_VERSION }}-${{ github.run_id }}
+          restore-keys: ccache-ubuntu-fuzz${{ matrix.artifact-suffix }}-clang${{ env.ANAMORPH_CLANG_VERSION }}-
 
       # `-fsanitize=fuzzer` is NOT in these flags on purpose: libFuzzer's `main`
       # collides with CMake's compiler-probe program and configure fails at
@@ -4385,6 +4404,7 @@ jobs:
           -DANAMORPH_BUILD_FUZZ=ON
           -DANAMORPH_BUILD_TESTS=OFF
           -DANAMORPH_BUILD_STANDALONE=OFF
+          -DANAMORPH_LR4_DIAGNOSTIC_TESTS=${{ matrix.lr4-diagnostic }}
           -DCMAKE_C_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }}
           -DCMAKE_CXX_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }}
           -DANAMORPH_BUILD_NUMBER=${{ github.run_number }}
@@ -4433,7 +4453,7 @@ jobs:
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-fuzz-findings
+          name: Anamorph-fuzz-findings${{ matrix.artifact-suffix }}
           path: fuzz-findings/
           retention-days: 14
           if-no-files-found: ignore

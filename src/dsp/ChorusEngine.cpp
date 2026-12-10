@@ -2,6 +2,8 @@
 #include <cmath>
 #include <algorithm>
 #include <functional>
+#include <cstdint>
+#include <cstring>
 
 namespace anamorph
 {
@@ -81,18 +83,44 @@ void ChorusEngine::setDimMode (int mode) noexcept
     }
 }
 
-float ChorusEngine::readFrac (const std::vector<float>& line, int writeIdx, float delaySamps) const noexcept
+static float finiteHistorySample (float sample, bool& fault) noexcept
 {
-    const float readPos = (float) writeIdx - delaySamps;
-    int i0 = (int) std::floor (readPos);
-    const float frac = readPos - (float) i0;
-    int i1 = i0 + 1;
-    i0 &= bufMask; i1 &= bufMask;
-    return line[(size_t) i0] + frac * (line[(size_t) i1] - line[(size_t) i0]);
+    if (std::isfinite (sample)) [[likely]]
+        return sample;
+    fault = true;
+    return 0.0f;
 }
 
-float ChorusEngine::readCubic (const std::vector<float>& line, int writeIdx,
-                               int ahead, double delaySamps) const noexcept
+template <typename... Taps>
+static void repairConsumedHistory (bool& fault, Taps&... taps) noexcept
+{
+    const auto bits = [] (float value) {
+        std::uint32_t word;
+        std::memcpy (&word, &value, sizeof word);
+        return word;
+    };
+    // An invalid tap has all exponent bits set. A group of finite taps may
+    // also fill the mask, so check each value before replacing that tap.
+    constexpr std::uint32_t exponent = 0x7f800000u;
+    const auto combined = (bits (taps) | ...);
+    if ((combined & exponent) == exponent) [[unlikely]]
+        ((taps = finiteHistorySample (taps, fault)), ...);
+}
+
+float ChorusEngine::readFrac (std::vector<float>& line, int writeIdx, float delaySamps, bool& fault) const noexcept
+{
+    const float readPos = (float) writeIdx - delaySamps;
+    const int i0 = (int) std::floor (readPos);
+    const float frac = readPos - (float) i0;
+    auto& lo = line[(size_t) (i0 & bufMask)];
+    auto& hi = line[(size_t) ((i0 + 1) & bufMask)];
+    repairConsumedHistory (fault, lo, hi);
+    // Finite-operand overflow remains visible at the output boundary.
+    return lo + frac * (hi - lo);
+}
+
+float ChorusEngine::readCubic (std::vector<float>& line, int writeIdx,
+                               int ahead, double delaySamps, bool& fault) const noexcept
 {
     // Cubic nodes are floor(position)+{-1,0,1,2}; for the supported host
     // rates base >= 3 host samples, hence even the k-sample forecast's latest
@@ -104,13 +132,18 @@ float ChorusEngine::readCubic (const std::vector<float>& line, int writeIdx,
     const double b = (u + 1.0) * (u - 1.0) * (u - 2.0) / 2.0;
     const double c = -(u + 1.0) * u * (u - 2.0) / 2.0;
     const double d = (u + 1.0) * u * (u - 1.0) / 6.0;
-    return (float) (a * line[(size_t) ((i - 1) & bufMask)]
-                  + b * line[(size_t) ( i      & bufMask)]
-                  + c * line[(size_t) ((i + 1) & bufMask)]
-                  + d * line[(size_t) ((i + 2) & bufMask)]);
+    auto& x0 = line[(size_t) ((i - 1) & bufMask)];
+    auto& x1 = line[(size_t) ( i      & bufMask)];
+    auto& x2 = line[(size_t) ((i + 1) & bufMask)];
+    auto& x3 = line[(size_t) ((i + 2) & bufMask)];
+    repairConsumedHistory (fault, x0, x1, x2, x3);
+    // A cubic overshoot can exceed float range with valid taps. Keep those
+    // taps and contain the invalid reconstruction before it enters FIR history.
+    return finiteHistorySample ((float) (a * x0 + b * x1 + c * x2 + d * x3), fault);
 }
 
-void ChorusEngine::processConventionalChorus (float* left, float* right, int numSamples) noexcept
+bool ChorusEngine::processConventionalChorus (float* left, float* right, int numSamples,
+                                              float wetTarget, bool fault) noexcept
 {
     // One block-constant snapshot; the host cannot supply future automation.
     const double safeRate = std::isfinite (rateHz) ? std::max (0.0, std::min (5.0, (double) rateHz)) : 0.0;
@@ -124,8 +157,8 @@ void ChorusEngine::processConventionalChorus (float* left, float* right, int num
         currentDepth = oldDepthTarget;
         snapDepthPending = false;
     }
-    const float nextWet = currentWet + smooth * (amount - currentWet);
-    const bool parked = ! (std::abs (amount) > 0.0f)
+    const float nextWet = currentWet + smooth * (wetTarget - currentWet);
+    const bool parked = ! (std::abs (wetTarget) > 0.0f)
                      && (std::equal_to<float>{} (nextWet, currentWet) || ! (std::abs (currentWet) > 0.0f));
 
     const auto tick = [this, extent, phaseStep, safeRate] (ChorusControl& ctl) noexcept
@@ -144,13 +177,13 @@ void ChorusEngine::processConventionalChorus (float* left, float* right, int num
 
     for (int n = 0; n < numSamples; ++n)
     {
-        if (! parked) currentWet += smooth * (amount - currentWet);
+        if (! parked) currentWet += smooth * (wetTarget - currentWet);
         // Retain the historical shared trajectory for later Dimensional use.
         currentDepth += smooth * (oldDepthTarget - currentDepth);
-        bufL[(size_t) writeL] = left[n];
-        bufR[(size_t) writeR] = right[n];
-        const float nowL = readCubic (bufL, writeL, 0, chorusBase + chorusControl.readL);
-        const float nowR = readCubic (bufR, writeR, 0, chorusBase + chorusControl.readR);
+        bufL[(size_t) writeL] = finiteHistorySample (left[n], fault);
+        bufR[(size_t) writeR] = finiteHistorySample (right[n], fault);
+        const float nowL = readCubic (bufL, writeL, 0, chorusBase + chorusControl.readL, fault);
+        const float nowR = readCubic (bufR, writeR, 0, chorusBase + chorusControl.readR, fault);
 
         tick (chorusControl); // the authoritative timeline advances exactly once
         float wetL = 0.0f, wetR = 0.0f;
@@ -159,10 +192,14 @@ void ChorusEngine::processConventionalChorus (float* left, float* right, int num
             auto forecast = chorusControl;
             for (int j = 1; j < chorusFactor; ++j)
                 tick (forecast); // bounded local prediction; never commits state
-            const float nextL = readCubic (bufL, writeL, chorusFactor, chorusBase + forecast.readL);
-            const float nextR = readCubic (bufR, writeR, chorusFactor, chorusBase + forecast.readR);
-            wetL = 0.125f * chorusWetL[(size_t) chorusWetIndex] + 0.75f * nowL + 0.125f * nextL;
-            wetR = 0.125f * chorusWetR[(size_t) chorusWetIndex] + 0.75f * nowR + 0.125f * nextR;
+            const float nextL = readCubic (bufL, writeL, chorusFactor, chorusBase + forecast.readL, fault);
+            const float nextR = readCubic (bufR, writeR, chorusFactor, chorusBase + forecast.readR, fault);
+            auto& previousL = chorusWetL[(size_t) chorusWetIndex];
+            previousL = finiteHistorySample (previousL, fault);
+            wetL = 0.125f * previousL + 0.75f * nowL + 0.125f * nextL;
+            auto& previousR = chorusWetR[(size_t) chorusWetIndex];
+            previousR = finiteHistorySample (previousR, fault);
+            wetR = 0.125f * previousR + 0.75f * nowR + 0.125f * nextR;
         }
         // Current wet samples remain warm for the first non-parked block.
         chorusWetL[(size_t) chorusWetIndex] = nowL;
@@ -178,15 +215,18 @@ void ChorusEngine::processConventionalChorus (float* left, float* right, int num
         phase += phaseStep;
         if (phase >= 1.0) phase -= 1.0;
     }
+    return fault;
 }
 
-void ChorusEngine::processBlock (float* left, float* right, int numSamples) noexcept
+bool ChorusEngine::processBlock (float* left, float* right, int numSamples) noexcept
 {
+    // Registered parameters are repaired upstream. A malformed direct target
+    // still must not poison the retained smoother or a later valid block.
+    bool fault = ! std::isfinite (amount);
+    currentWet = finiteHistorySample (currentWet, fault);
+    const float wetTarget = std::isfinite (amount) ? amount : currentWet;
     if (voice == Voice::Chorus)
-    {
-        processConventionalChorus (left, right, numSamples);
-        return;
-    }
+        return processConventionalChorus (left, right, numSamples, wetTarget, fault);
 
     // Conventional Chorus has returned above; the remaining path is Dimensional.
     const float baseMs = dimBaseMs;
@@ -196,8 +236,7 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
     const float baseSamps      = baseMs  * 0.001f * (float) workingRate;
     const float depthSampsTarget = depthMs * 0.001f * (float) workingRate;
     const double phaseInc      = static_cast<double> (rate) / workingRate;
-    // amount 0 == identity for BOTH voices (spec feedback #3).
-    const float wetTarget = amount;
+    // A settled zero Amount preserves input identity in both voices.
 
     // A prepare-time snap that could not be completed until the working rate was
     // known (ER-DSP-09): land the depth on its target before any smoothing runs,
@@ -286,14 +325,14 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
         for (int n = 0; n < numSamples; ++n)
         {
             currentDepth += wSmooth * (depthSampsTarget - currentDepth);
-            bufL[(size_t) writeL] = left[n];
-            bufR[(size_t) writeR] = right[n];
+            bufL[(size_t) writeL] = finiteHistorySample (left[n], fault);
+            bufR[(size_t) writeR] = finiteHistorySample (right[n], fault);
             writeL = (writeL + 1) & bufMask;
             writeR = (writeR + 1) & bufMask;
             phase += phaseInc;
             if (phase >= 1.0) phase -= 1.0;
         }
-        return;
+        return fault;
     }
 
     // Quadrature LFO recurrence (H11, Wave 2): the two per-sample libm sines
@@ -316,8 +355,8 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
         const float wet = currentWet;
         const float depthSamps = currentDepth;
 
-        bufL[(size_t) writeL] = left[n];
-        bufR[(size_t) writeR] = right[n];
+        bufL[(size_t) writeL] = finiteHistorySample (left[n], fault);
+        bufR[(size_t) writeR] = finiteHistorySample (right[n], fault);
 
         const float sinL = (float) lfoS;   // sin at the left LFO phase
         const float sinR = (float) lfoC;   // == sin at phase + 0.25 (right, 90 degrees for width)
@@ -328,8 +367,8 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
         const float dR1 = baseSamps + depthSamps * sinR;
         const float dR2 = baseSamps - depthSamps * sinR;
 
-        const float wetL = 0.5f * (readFrac (bufL, writeL, dL1) + readFrac (bufL, writeL, dL2));
-        const float wetR = 0.5f * (readFrac (bufR, writeR, dR1) + readFrac (bufR, writeR, dR2));
+        const float wetL = 0.5f * (readFrac (bufL, writeL, dL1, fault) + readFrac (bufL, writeL, dL2, fault));
+        const float wetR = 0.5f * (readFrac (bufR, writeR, dR1, fault) + readFrac (bufR, writeR, dR2, fault));
 
         const float outL = left[n]  + wet * (wetL - left[n]);
         const float outR = right[n] + wet * (wetR - right[n]);
@@ -347,6 +386,7 @@ void ChorusEngine::processBlock (float* left, float* right, int numSamples) noex
         phase += phaseInc;
         if (phase >= 1.0) phase -= 1.0;
     }
+    return fault;
 }
 
 } // namespace anamorph

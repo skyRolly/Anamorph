@@ -18,6 +18,7 @@ class HaasProcessor
 public:
     void prepare (double sampleRate, int /*maxBlock*/);
     void reset();
+    void repairInvalidWetState() noexcept;
 
     void setDelayMs (float ms) noexcept { targetSamples = ms * 0.001f * (float) sr; }
     void setSide (bool right) noexcept  { delayRight = right; }

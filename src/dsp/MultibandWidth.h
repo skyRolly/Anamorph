@@ -1,6 +1,11 @@
 #pragma once
 
+#if !defined (ANAMORPH_LR4_DIAGNOSTIC)
+#include "lr4_production/MultibandWidth.h"
+#else
+
 #include <juce_dsp/juce_dsp.h>
+#include <limits>
 #include "LR4Xover.h"
 
 namespace anamorph
@@ -49,6 +54,7 @@ class MultibandWidth
 public:
     void prepare (double sampleRate, int maxBlock);
     void reset();
+    bool repairInvalidWetState (bool repairWidths) noexcept;
 
     // Active band count (1..4). Only (bandCount - 1) crossovers and bandCount
     // widths are used; changing it is a structural change and is routed through
@@ -73,7 +79,7 @@ public:
     // the wet's exact crossover allpass phase, a partial-Mix recombination no longer
     // combs (notably the mono sum L+R = 2*Mid stays intact at any Mix). When the
     // dryOut pointers are null the dry bank is skipped (Known Issue #1).
-    void processBlock (float* left, float* right, int numSamples,
+    bool processBlock (float* left, float* right, int numSamples,
                        const float* dryInL = nullptr, const float* dryInR = nullptr,
                        float* dryOutL = nullptr, float* dryOutR = nullptr) noexcept;
 
@@ -84,6 +90,8 @@ public:
 
 private:
     friend struct WarmDryTestAccess;
+    friend struct WetRecoveryTestAccess;
+    friend struct LR4ExceptionalTestAccess;
     // One complete crossover bank at ONE FIXED set of cutoffs (flat-state
     // LR4Xover units, H6):
     //   x[]   -- the wet crossovers (x[0]: band1 vs rest, x[1]: band2 vs rest,
@@ -99,8 +107,8 @@ private:
     //            so close crossovers no longer dip (only i = 1..bands-2 are
     //            used; index 0 is never processed and stays un-updated);
     //   dax[] -- the dry twins of ax[], keeping A(dry) phase-identical to the wet.
-    // All 12 filters of a bank share f[], so wet, dry, and compensation stay
-    // phase-locked by construction.
+    // Consumed wet and dry filters share f[]. During a wet-only glide the
+    // parked Dry companions retain their last installed cutoffs.
     struct XoverBank
     {
         LR4Xover x[3];
@@ -108,6 +116,9 @@ private:
         LR4Xover ax[3];
         LR4Xover dax[3];
         float    f[3] { 180.0f, 800.0f, 3000.0f };
+        float    latched[3] { 180.0f, 800.0f, 3000.0f };
+        std::uint32_t latchedBits[3] {};
+        std::uint32_t dryCutoffBits[3] {};
     };
 
     // Cutoff-change strategy (0.8.10 final -- each element picked by
@@ -188,15 +199,21 @@ private:
     // the -41 dBc analysis floor with pitch unchanged).
     static constexpr float kRateRefHz = 300.0f;
 
-    void setBankCutoffs (XoverBank& b) noexcept;                       // -> targetF
+    void setBankCutoffs (XoverBank& b, const float* cutoffs, int count = 3) noexcept;
+    bool repairBankCutoffs (XoverBank& bankToRepair, int count) noexcept;
     void copyBankState  (XoverBank& to, const XoverBank& from) noexcept;
-    void recoverDryLane (int channel, const float* clean, float* aligned, int count) noexcept;
+
+    void recoverDryLane (int channel, const float* clean, float* aligned, int count,
+                         int firstLiveLoss = std::numeric_limits<int>::max(),
+                         int firstRetiredLoss = std::numeric_limits<int>::max(),
+                         int retiredEnd = 0, bool liveTrajectoryLost = false) noexcept;
+    int dryRecoveryRemaining[2] {};
 
     double sr = 44100.0;
-    int dryRecoveryRemaining[2] {};
     float  glideStep = 1.0f;   // per-sample multiplicative BASE cap, 2^(4/sr) (~4 oct/s at f <= kRateRefHz)
     float  targetF[3]     { 180.0f, 800.0f, 3000.0f };
     float  prevTargetF[3] { 180.0f, 800.0f, 3000.0f }; // last block's targets (step detector)
+    float  lastRequestedF[3] { 180.0f, 800.0f, 3000.0f }; // last eligible setter request
 
     // One-pole demand coefficient of the slew-limited smoother (~20 ms, the
     // width glide's constant): per sample each cutoff moves gap*smoothCoeff,
@@ -224,3 +241,5 @@ private:
 };
 
 } // namespace anamorph
+
+#endif

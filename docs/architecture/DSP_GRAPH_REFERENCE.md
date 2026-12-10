@@ -4,11 +4,15 @@ The Multiband Enable stage's shared blend uses wider exceptional
 arithmetic for overflowing finite operands. Its location, exact endpoints
 and transition curve are unchanged under ADR-0009 HD-08.
 
+Production LR4 retains its existing graph position and float recurrence.
+ADR-0009 HD-07 records the diagnostic exceptional retry and lane-local
+recovery. HD-37 governs production deferral.
+
 Node dependency topology of the serial DSP chain. Purpose: prevent unsafe reordering. A
 node may only be moved if **Can Reorder? = Yes** and the move preserves every invariant in
 `SIGNAL_FLOW.md`. Any "No" reorder requires an ADR + Architecture Review.
 
-Evidence [Verified]: [AnamorphEngine::process](../../src/dsp/AnamorphEngine.cpp) (`process`).
+Evidence [Verified]: src/dsp/AnamorphEngine.cpp:1615-2740 (`process`).
 
 The selected LRV2-G50 Chorus remains in the same engine node and oversampling
 region, with its internal centered wet operation. [ADR-0079](design-decisions/ADR-0079-reference-inspired-chorus-research.md)
@@ -31,7 +35,7 @@ The branch-specific signal is recorded in
 | 2b | Haas / Velvet (linear) | post-Drive | global Width | Partial | One algorithm active at a time; runs at base rate, outside OS. :885-887 |
 | 2c | Global Width (MS) | post-algorithm | Multiband | No | Width is MS side-gain on the full band before band-splitting. :889-903 |
 | 2d | Multiband Width | post-Width + dry (for A(dry)) | Mix | No | Produces Wet and phase-matched A(dry) while Multiband runs. When Mix is settled at full Wet, Match is off and neither an Enable, Bypass nor Match transition disqualifies the shortcut, H4 selects exact Wet and measures latency-aligned clean Dry while both Dry histories advance. ADR-0074 bounds fallback to the affected Dry lane. |
-| 3 | Dry/Wet Mix | dry (delay+phase aligned) + wet | Mono Maker | No | Must follow the full effect engine; consumes A(dry). At exact Mix=1, finite operands select Wet without cancellation; non-finite operands retain the existing self-heal path. :994-1106 |
+| 3 | Dry/Wet Mix | dry (delay+phase aligned) + wet | Mono Maker | No | Selects valid latency-aligned clean Dry at exact Mix zero. The preceding Wet boundary observes invalid samples and consumed Multiband ladder state independently (`src/dsp/AnamorphEngine.cpp:2261-2282`). At positive Mix, the Mix kernel emits zero for the entire sample if Wet remains invalid and Dry is finite (`src/dsp/AnamorphEngine.cpp:2299-2310`). Uncontained invalid output still reaches the final self-heal. See ADR-0075. |
 | 4 | Mono Maker | mixed signal | Output stage | No | Must be POST-Mix so lows are mono at any Mix amount (0.8.0). :1108 |
 | 5 | Output stage (Gain/Match/Balance + duck) | post-Mono-Maker | Band Solo | No | Level Match measures here; gain/balance are final trims. :1110-1253 |
 | 6 | Band Solo monitor | produced output | NaN heal / Bypass | No | POST-EVERYTHING audition; mask 0 = identity. :1254 |
@@ -74,7 +78,7 @@ factor) but the stage's position in the chain is fixed.
 ## Shared crossover sub-bank
 
 `MonoMaker`, `MultibandWidth`, and `SoloMonitor` all use the local flat-state `LR4Xover`
-(src/dsp/LR4Xover.h, Wave 2 / H6 — bit-identical arithmetic to the
+(src/dsp/lr4_production/LR4Xover.h:81-103, 119-130, Wave 2 / H6, bit-identical split arithmetic to the
 `juce::dsp::LinkwitzRileyFilter` it replaced, LP/HP dual output). Cutoff-change smoothing
 differs by stage (0.8.10): `MonoMaker` keeps the per-sample multiplicative glide
 (`glideCoeff = exp2(8/sr)`, ~8 oct/s); `MultibandWidth` and `SoloMonitor` run a **slew-limited
@@ -89,7 +93,7 @@ Test 29).
 `MultibandWidth` and `SoloMonitor` share the identical
 Nyquist-safe clamp `[20, max(1000, 0.45·sr)]` + 1.1× top-down ordering.
 
-Evidence [Verified]: src/dsp/MonoMaker.h:43; MultibandWidth.cpp (fade trigger +
+Evidence [Verified]: src/dsp/lr4_production/MonoMaker.h:43; MultibandWidth.cpp (fade trigger +
 `setBankCutoffs`); SoloMonitor.cpp (same pattern).
 
 N2-02 changes target adoption inside the existing control layer, not this graph: ordinary ducks retain live Bypass/Multiband Enable crossfades; forced bulk swaps retain whole-destination deferral. Tests 77/159.
@@ -97,3 +101,20 @@ N2-02 changes target adoption inside the existing control layer, not this graph:
 Multiband Enable endpoint correction N2-03 selects exact stage endpoints on each
 sample for both wet and A(dry); the graph and H4 gate remain unchanged.
 [Test 23 extension evidence](../../worklogs/MULTIBAND_ENDPOINTS_0.10.2.md).
+
+### Production and diagnostic recovery routing
+
+Shipping targets select `src/dsp/lr4_production/`. Mix-zero recovery there
+uses selective Wet repair and the existing production crossover arithmetic.
+The diagnostic test profile selects the root crossover owners. A diagnostic
+leaf can report lost history before a later state audit could observe it.
+Multiband Wet and pre-Measure Mono Maker propagate that loss to the Measure
+owner. A valid `widerRecovered` continuation leaves the observation eligible.
+The Solo Monitor owner repairs downstream loss. A valid earlier Measure
+tap remains valid unless the Measure inputs or result themselves are invalid.
+Both profiles commit authority for a newly staged Apply visit after final
+outer-buffer disposition. Later Match updates for an already committed visit
+continue to publish their gain and recovery status for that visit. Recursive
+Dry loss stays with H4 and leaves independently valid Wet and Match state
+eligible. HD-15 and HD-37 still gate diagnostic arithmetic
+activation in production.

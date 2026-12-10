@@ -24,6 +24,14 @@ void HaasProcessor::prepare (double sampleRate, int /*maxBlock*/)
     reset();
 }
 
+void HaasProcessor::repairInvalidWetState() noexcept
+{
+    for (auto* delay : { &bufL, &bufR })
+        for (float& sample : *delay)
+            if (! std::isfinite (sample)) sample = 0.f;
+    if (! std::isfinite (currentAmount)) currentAmount = 0.f;
+}
+
 void HaasProcessor::reset()
 {
     std::fill (bufL.begin(), bufL.end(), 0.0f);

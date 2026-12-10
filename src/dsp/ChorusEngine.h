@@ -49,14 +49,15 @@ public:
     void setAmount (float a01) noexcept       { amount = a01; }
     void setDimMode (int mode) noexcept;       // 1..4 voicings
 
-    void processBlock (float* left, float* right, int numSamples) noexcept;
+    // Reports a contained history fault even when Amount selects the input.
+    bool processBlock (float* left, float* right, int numSamples) noexcept;
 
 private:
     friend struct ChorusResearchTestAccess;
-    inline float readFrac (const std::vector<float>& line, int writeIdx, float delaySamps) const noexcept;
-    float readCubic (const std::vector<float>& line, int writeIdx,
-                     int ahead, double delaySamps) const noexcept;
-    void processConventionalChorus (float* left, float* right, int numSamples) noexcept;
+    inline float readFrac (std::vector<float>& line, int writeIdx, float delaySamps, bool& fault) const noexcept;
+    float readCubic (std::vector<float>& line, int writeIdx,
+                     int ahead, double delaySamps, bool& fault) const noexcept;
+    bool processConventionalChorus (float* left, float* right, int numSamples, float wetTarget, bool fault) noexcept;
 
     double maxRate    = 352800.0;
     double workingRate = 44100.0;

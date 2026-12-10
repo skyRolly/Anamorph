@@ -23396,7 +23396,7 @@ static void testHostSaveInsideThePendingWindowCarriesTheEdit()
 //  State test 60 -- a restore that carries no baseline is clean against the sound
 //  IT restored, not against whatever is live when the adoption runs
 //  (D-2 round 15, ADR-0036 §22; review finding "pending edits become the clean
-//  baseline", src/PluginProcessor.cpp:2730).
+//  baseline", src/PluginProcessor.cpp:2936).
 //
 //  A session records `presetBaseline` so the modified-star survives a reload. Two
 //  real session shapes carry none: anything written before 0.6, and (since 0.9.2)
@@ -23629,7 +23629,7 @@ static void testRestoreWithoutBaselineIsCleanAgainstItsOwnSound()
 // ---------------------------------------------------------------------------
 //  State test 61 -- a relative operation acts on the session it observed
 //  (D-2 round 16, ADR-0036 §23; review finding "relative navigation uses stale
-//  targets", src/PluginProcessor.cpp:2257).
+//  targets", src/PluginProcessor.cpp:2446).
 //
 //  "The other slot" and "the next preset" are decisions ABOUT a session. Both are
 //  taken in two steps -- read the current slot / row, then apply the derived target
@@ -24006,7 +24006,7 @@ static void testRelativeNavigationActsOnTheSessionItObserved()
 // ---------------------------------------------------------------------------
 //  State test 62 -- a settled sound is one session's, never a mixture
 //  (D-2 round 17, ADR-0036 §24; review finding "overlapping restores expose
-//  mixed sound", src/PluginProcessor.cpp:2915).
+//  mixed sound", src/PluginProcessor.cpp:3121).
 //
 //  A whole-sound replacement is `apvts.replaceState` -- which JUCE locks -- followed
 //  by a LOOP of per-parameter writes that runs OUTSIDE that lock. Two of them running
@@ -32706,6 +32706,17 @@ static void testAnamorphsOwnBareBracketsDeclareTheirEndpoint()
             const float hostTo    = -11.5f;
             check (! near (userStart, hostTo), "leg A: the two values the leg distinguishes are distinct");
 
+
+            juce::AudioBuffer<float> audio (2, 512);
+            juce::MidiBuffer midi;
+            for (int i = 0; i < 8; ++i)
+            {
+                audio.clear();
+                proc.processBlock (audio, midi);
+            }
+            check (proc.getEngine().getMatchPublication().visit == proc.currentApplyVisitForTesting(),
+                   "leg A: actual audio adopted the program before the Apply endpoint witness");
+
             WriteFromInsideAStoreQuietly poke;
             poke.target = ogP;
             poke.to     = hostTo;
@@ -32752,6 +32763,15 @@ static void testAnamorphsOwnBareBracketsDeclareTheirEndpoint()
             while (proc.canUndo()) proc.undo();
             proc.pollUndoCoalesce();
 
+            juce::AudioBuffer<float> audio (2, 512);
+            juce::MidiBuffer midi;
+            for (int i = 0; i < 8; ++i)
+            {
+                audio.clear();
+                proc.processBlock (audio, midi);
+            }
+            check (proc.getEngine().getMatchPublication().visit == proc.currentApplyVisitForTesting(),
+                   "leg B: actual audio adopted the program before the uninterrupted Apply control");
             const float userStart = plainOf (ogP);
             proc.applyAutoGain();
             proc.pollUndoCoalesce();
@@ -33510,6 +33530,17 @@ static void testATopologyChangeIsOneUndoStep()
             while (proc.canUndo()) proc.undo();
             proc.pollUndoCoalesce();
             const float g0 = plainOf (ogP), m0 = matchP->getValue();
+
+
+            juce::AudioBuffer<float> audio (2, 512);
+            juce::MidiBuffer midi;
+            for (int i = 0; i < 8; ++i)
+            {
+                audio.clear();
+                proc.processBlock (audio, midi);
+            }
+            check (proc.getEngine().getMatchPublication().visit == proc.currentApplyVisitForTesting(),
+                   "leg G: actual audio adopted the program before the one-transaction witness");
 
             host.pumps = 0; host.armed = true;
             proc.applyAutoGain();
@@ -36491,7 +36522,7 @@ static void testAHostResetClearsAudioAndKeepsTheUsersState()
     //     rule outright: "on a number click or a playback RESTART". There are exactly
     //     two paths in the product, and neither is a transport stop --
     //     `src/gui/LevelMeter.h:27` (mouseDown on the readout) and
-    //     `src/PluginProcessor.cpp:489` (a PLAY edge or a seek).
+    //     `src/PluginProcessor.cpp:528` (a PLAY edge or a seek).
     //
     //     So a stop must KEEP the reading -- stopping to look at it is what the latch
     //     is for -- while the next play must still clear it. Leg 3 asserts the first
@@ -38063,7 +38094,9 @@ static void testApplyNeverWritesANonFiniteGain()
         return found;
     };
 
-    // ---- Leg A: Apply handed the NaN the matcher publishes (deterministic) ----
+    // ---- Leg A: the actual decisive tuple contains an injected nonfinite gain ----
+    for (const float invalid : { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(),
+                                 -std::numeric_limits<float>::infinity() })
     {
         auto p = make();
         feedClean (*p, 24, 129);                                 // converge the matcher
@@ -38075,21 +38108,28 @@ static void testApplyNeverWritesANonFiniteGain()
         const float ogBefore = og->load();
         const auto savedBefore = savedOutputGain (*p);
         int reached = 0;
+        int attemptedStores = 0;
+        const auto pendingBefore = p->deferredCommandCount();
+        const bool undoBefore = p->canUndo();
         float replaced = 0.0f;
-        p->seams.atApplyMeasurement = [&] (float& db) { ++reached; replaced = db; db = std::numeric_limits<float>::quiet_NaN(); };
+        p->seams.atApplyMeasurement = [&] (float& db) { ++reached; replaced = db; db = invalid; };
+        p->seams.beforeApplyStore = [&] (const juce::RangedAudioParameter&) { ++attemptedStores; };
         p->applyAutoGain();
+        check (attemptedStores == 0 && p->deferredCommandCount() == pendingBefore && p->canUndo() == undoBefore,
+               "the invalid decisive tuple cannot attempt a store, create Undo or queue a later Apply");
         p->seams.atApplyMeasurement = nullptr;
+        p->seams.beforeApplyStore = nullptr;
         ogParam->removeListener (&probe);
         const float ogAfter = og->load();
         const auto savedAfter = savedOutputGain (*p);
         const double rms = feedClean (*p, 8, 1291);
-        std::printf ("  A  Apply handed NaN (matcher had %.3f dB): reached %d, Output Gain %.3f -> %.3f dB,"
+        std::printf ("  A  Apply handed %g (matcher had %.3f dB): reached %d, Output Gain %.3f -> %.3f dB,"
                      " Level Match %s, host notifications %d / gestures %d, saved \"%s\", then RMS %.4f\n",
-                     (double) replaced, reached, (double) ogBefore, (double) ogAfter, lm->load() > 0.5f ? "on" : "OFF",
+                     (double) invalid, (double) replaced, reached, (double) ogBefore, (double) ogAfter, lm->load() > 0.5f ? "on" : "OFF",
                      probe.values, probe.gestures, savedAfter.toRawUTF8(), rms);
-        check (reached == 1, "liveness: Apply ran to its measurement read (the seam fired once)");
+        check (reached == 1 && std::isfinite (replaced), "liveness: Apply ran to its measurement read (the seam fired once)");
         check (juce::exactlyEqual (ogAfter, ogBefore),
-               "Apply handed a NaN measurement leaves Output Gain at the user's own value, bit for bit");
+               "Apply handed a nonfinite measurement leaves Output Gain at the user's own value, bit for bit");
         check (lm->load() > 0.5f, "...and leaves Level Match on");
         check (probe.values == 0 && probe.gestures == 0, "...with no host notification and no gesture");
         check (savedAfter == savedBefore && ! savedAfter.containsIgnoreCase ("nan"),
@@ -38107,10 +38147,13 @@ static void testApplyNeverWritesANonFiniteGain()
         Probe probe;
         ogParam->addListener (&probe);
         int reached = 0;
+        int attemptedStores = 0;
         float measured = std::numeric_limits<float>::quiet_NaN();
         p->seams.atApplyMeasurement = [&] (float& db) { ++reached; measured = db; };
+        p->seams.beforeApplyStore = [&] (const juce::RangedAudioParameter&) { ++attemptedStores; };
         p->applyAutoGain();
         p->seams.atApplyMeasurement = nullptr;
+        p->seams.beforeApplyStore = nullptr;
         ogParam->removeListener (&probe);
         const float expect = ogParam->convertFrom0to1 (ogParam->convertTo0to1 (juce::jlimit (-24.0f, 24.0f, measured)));
         std::printf ("  B  Apply of the matcher's own %.3f dB: reached %d, Output Gain %.3f dB (expect %.3f),"
@@ -38120,8 +38163,9 @@ static void testApplyNeverWritesANonFiniteGain()
         check (reached == 1, "control liveness: the finite Apply ran to its measurement read");
         check (std::isfinite (measured) && measured < -0.5f,
                "control premise: the converged matcher measured a real, non-trivial finite gain");
-        check (std::abs (og->load() - expect) < 1.0e-4f, "control: a finite Apply locks the measurement into Output Gain");
-        check (lm->load() < 0.5f && probe.values > 0 && probe.gestures > 0,
+        check (juce::exactlyEqual (og->load(), expect) && attemptedStores == 2,
+               "control: a finite Apply writes exactly the selected gain in its two-store transaction");
+        check (lm->load() < 0.5f && probe.values == 1 && probe.gestures == 2,
                "control: ...turns Level Match off and notifies the host inside a gesture");
     }
 
@@ -39490,6 +39534,10 @@ static void testLevelMatchReArmsWhatAnAbInjectsAndKeepsWhatAPrepareKept()
 
         Proc& AP = *r.lane[(size_t) rApply].p;
         AP.prepareToPlay (sr, block);
+        juce::AudioBuffer<float> applyPremise (2, block);
+        juce::MidiBuffer applyMidi;
+        applyPremise.clear();
+        AP.processBlock (applyPremise, applyMidi);
         AP.applyAutoGain(); AP.pollUndoCoalesce();
         const float appliedOut = raw (AP, "outputGain");
         const bool applyOff = ! on (AP);
@@ -39548,7 +39596,7 @@ static void testLevelMatchReArmsWhatAnAbInjectsAndKeepsWhatAPrepareKept()
         check (juce::exactlyEqual (keptOut, m0) && holdOut < 1.0e-6,
                "(e) a same-rate re-prepare after a restore of Output Gain only keeps the value and re-arms");
         check (applyOff && std::abs (appliedOut - m0) <= 0.006f,
-               "(e) Apply right after a same-rate re-prepare writes the kept value into Output Gain (0.01 dB grid)");
+               "(e) Apply after a valid same-rate re-prepare callback writes the kept value into Output Gain (0.01 dB grid)");
         check (moveCtl > 1.0e-3, "(f) control: without a reset or re-prepare the live analysis DOES move on silence");
         check (juce::exactlyEqual (keptReset, m0) && holdReset < 1.0e-6,
                "(f) a settled host reset keeps the published value bit-exact and re-arms (State tests 118 / 120)");
@@ -39979,10 +40027,12 @@ static void testLevelMatchKeptResultPlaysFromTheFirstQuietBlock()
     // (6) the A/B right after the re-prepare (both lanes: the twin shares the forced duck and its resets)
     for (Proc* p : { &runP (cAb), &twinP (cAb) }) p->abSwitchTo (1);
     const bool abLive = runP (cAb).abActiveSlot() == 1 && on (runP (cAb)) && twinP (cAb).abActiveSlot() == 1;
-    // (6) Apply right after the re-prepare
-    runP (cApply).applyAutoGain(); runP (cApply).pollUndoCoalesce();
-    const float applied = raw (runP (cApply), "outputGain");
-    const bool applyLive = ! on (runP (cApply)) && runP (cApply).canUndo();
+    // The kept gain is still available at re-prepare. A fresh click can
+    // use it after the first valid destination callback.
+    const float outputBeforeApply = raw (runP (cApply), "outputGain");
+    runP (cApply).applyAutoGain();
+    check (juce::exactlyEqual (raw (runP (cApply), "outputGain"), outputBeforeApply) && on (runP (cApply)),
+           "(6) Apply before the first callback after re-prepare leaves both parameters intact");
     // (7) Level Match turned on by hand right after a re-prepare that kept it off: Case A alone, Case B with Drive
     userEdit (runP (cCaseA), "autoGainMatch", 1.0f);
     userEdit (runP (cCaseB), "autoGainMatch", 1.0f);
@@ -39992,7 +40042,12 @@ static void testLevelMatchKeptResultPlaysFromTheFirstQuietBlock()
                        && std::abs (raw (twinP (cCaseB), "drive") - 10.0f) < 1.0e-4f
                        && std::abs (raw (runP (cCaseA), "drive") - 8.0f) < 1.0e-4f;
 
-    step (4);
+    step (1);
+    const int applyEvent = r.at;
+    runP (cApply).applyAutoGain(); runP (cApply).pollUndoCoalesce();
+    const float applied = raw (runP (cApply), "outputGain");
+    const bool applyLive = ! on (runP (cApply)) && runP (cApply).canUndo();
+    step (3);
     for (Proc* p : { &runP (cReset), &twinP (cReset) }) p->reset();   // (6) the host's stop, 4 blocks in
     step (post - 4);
 
@@ -40180,18 +40235,17 @@ static void testLevelMatchKeptResultPlaysFromTheFirstQuietBlock()
     {
         const Cmp& c = r.cmp[(size_t) cApply];
         double worst = 0.0, resid = 0.0;
-        for (int b = ev + full; b < ev + full + land; ++b)
+        for (int b = applyEvent + full; b < applyEvent + full + land; ++b)
         {
             worst = juce::jmax (worst, std::abs (c.gDb[(size_t) b] - (double) applied));
             resid = juce::jmax (resid, c.resid[(size_t) b]);
         }
-        std::printf ("  %-40s: kept %+.4f, Apply wrote %+.3f; applied from event+8 worst |g - Output Gain| %.4f (resid %.1e)\n",
-                     "(6) Apply right after the re-prepare", keptOf (cApply), (double) applied, worst, resid);
+        std::printf ("  %-40s: kept %+.4f, Apply wrote %+.3f; from Apply+8 worst |g - Output Gain| %.4f (resid %.1e)\n",
+                     "(6) Apply after the first re-prepare callback", keptOf (cApply), (double) applied, worst, resid);
         check (juce::exactlyEqual (keptOf (cApply), beforeOf (cApply)) && applyLive
                    && std::abs (applied - kept[(size_t) c.run]) <= 0.006f,
-               "(6) Apply right after a kept re-prepare, at a quiet level, writes the kept value (0.01 dB grid) and turns"
-               " Level Match off -- unchanged");
-        check (worst <= tol && resid <= 1.0e-6, "(6) ...and that Output Gain is what plays from event+8 -- unchanged");
+               "(6) Apply after a valid re-prepare callback writes the kept value (0.01 dB grid) and turns Level Match off");
+        check (worst <= tol && resid <= 1.0e-6, "(6) that Output Gain is what plays eight blocks after the accepted Apply");
     }
 
     // ---- (7) Level Match OFF across the re-prepare: the smoother rests at unity for a later engage ----
@@ -45951,6 +46005,9 @@ static int runBulkSwapStress (int trials, int stallUs)
 #include "editor_return_key_tests.h"
 
 #include "n2_processor_control_tests.h"
+#include "match_recovery_apply_tests.h"
+#include "apply_adoption_authority_tests.h"
+#include "apply_restore_install_tests.h"
 #include "chorus_depth_default_tests.h"
 
 int main (int argc, char* argv[])
@@ -46353,6 +46410,15 @@ int main (int argc, char* argv[])
         std::printf ("%d checks, %d failure(s)\n", checks, failures);
         return failures == 0 ? 0 : 1;
     }
+    if (argc > 1 && std::strcmp (argv[1], "--match-recovery-apply") == 0)
+    {
+        testApplyNeverWritesANonFiniteGain();
+        match_recovery_apply_tests::run();
+        apply_adoption_authority_tests::run();
+        apply_restore_install_tests::run();
+        std::printf ("%d checks, %d failure(s)\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
 
     const bool writeSnapshot = argc > 1 && std::strcmp (argv[1], "--write-snapshot") == 0;
 
@@ -46469,6 +46535,9 @@ int main (int argc, char* argv[])
     testAHostResetInsideAForcedSwapLandsSettled();
     testANonFiniteVelvetDensityDoesNotFreezeTheDensity();
     testApplyNeverWritesANonFiniteGain();
+    match_recovery_apply_tests::run();
+    apply_adoption_authority_tests::run();
+    apply_restore_install_tests::run();
     testLevelMatchEngagesAtTheLevelItMeasured();
     testLevelMatchReArmsWhatAnAbInjectsAndKeepsWhatAPrepareKept();
     testLevelMatchKeptResultPlaysFromTheFirstQuietBlock();

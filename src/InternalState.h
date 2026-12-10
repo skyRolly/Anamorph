@@ -174,6 +174,13 @@ public:
     // 64-bit load, lock-free on every target (asserted below), no ordering role.
     int oversampleIndex() const noexcept { return (int) (engineConfig.load (std::memory_order_relaxed) & kOversampleMask); } // 0..3
 
+    // If a processor snapshot observes restored configuration, the install
+    // fence revoked before its release publication is observable after this read.
+    int oversampleIndexForSnapshot() const noexcept
+    {
+        return static_cast<int> (engineConfig.load (std::memory_order_acquire) & kOversampleMask);
+    }
+
     // The SpectrumImager polls UI-animation state through a float atomic (legacy shape):
     // 1.0 == on, 0.0 == off. Mirrors the uiAnimations property.
     const std::atomic<float>* animationsFloatPtr() const noexcept { return &animFloat; }

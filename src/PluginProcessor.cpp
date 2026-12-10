@@ -5,7 +5,31 @@
 #include "ParameterDispatch.h"  // ADR-0036 round 27 (R1390): every host-notifying write is bracketed
 #include "XmlBoundary.h"        // ADR-0056: the parser-safety scan both host-state paths run
 #include "SerializedXml.h"      // NaN-safe formatting on private XML copies; parameter policy unchanged
+#include <bit>
 #include <cmath>   // std::isfinite -- the non-finite guards on the restore paths
+
+namespace
+{
+struct ApplyGestureOrigin
+{
+    const AnamorphAudioProcessor& processor;
+    const juce::AudioProcessorParameter& parameter;
+    std::uint32_t visit;
+    int expectedDepth;
+    bool begin;
+};
+
+thread_local const ApplyGestureOrigin* activeApplyGesture = nullptr;
+
+void dispatchApplyGesture (AnamorphAudioProcessor& processor, juce::AudioProcessorParameter& parameter,
+                           std::uint32_t visit, bool begin)
+{
+    const ApplyGestureOrigin origin { processor, parameter, visit, anamorph::param::dispatchDepth + 1, begin };
+    const juce::ScopedValueSetter<const ApplyGestureOrigin*> scope (activeApplyGesture, &origin);
+    if (begin) anamorph::param::beginChangeGesture (&parameter);
+    else       anamorph::param::endChangeGesture (&parameter);
+}
+}
 
 AnamorphAudioProcessor::AnamorphAudioProcessor()
     : AudioProcessor (BusesProperties()
@@ -83,8 +107,22 @@ AnamorphAudioProcessor::AnamorphAudioProcessor()
     // A LOAD IS A BULK SWAP (ADR-0057): the request carries the swap's sequence, and the manager
     // fires `onSoundApplied` after the load's last parameter store -- exactly once for every
     // onAboutToLoad, on every exit path -- which publishes its completion.
-    presets.onAboutToLoad = [this] { pollUndoCoalesceAdopted(); engine.requestDuck (beginBulkApply()); };
-    presets.onSoundApplied = [this] { endBulkApply(); };
+    presets.onAboutToLoad = [this]
+    {
+        pollUndoCoalesceAdopted();
+        const auto previousVisitCounter = applyVisitCounter;
+        const int sequence = beginBulkApply (abActive);
+        engine.requestDuck (sequence, desiredApplyVisit, abActive);
+        // A load that joins unfinished sound writes did not issue their visit.
+        return applyVisitCounter != previousVisitCounter ? desiredApplyVisit : 0u;
+    };
+    presets.onSoundApplied = [this] (bool complete) { endBulkApply (complete); };
+    presets.onLoadFinished = [this] (std::uint32_t openingVisit, bool settled)
+    {
+        if (! settled && openingVisit != 0 && desiredApplyVisit == openingVisit)
+            desiredApplyVisit = 0;
+        finishBulkApply (settled);
+    };
     // NO COMPLETION BUMP HERE. `soundSetGen` is published from inside the load's own write-loop
     // scope (`presets.noteReplaced`), with the §24 lock still held -- the same point the two
     // processor replacement sites publish theirs. ADR-0036 §24 states the invariant and the race
@@ -174,6 +212,7 @@ AnamorphAudioProcessor::AnamorphAudioProcessor()
     // The first published snapshot, so an off-message-thread save issued before any
     // message-thread mutation still has a program to describe (D-2).
     publishProgram();
+    engine.publishMatchAuthority (issueApplyVisit(), abActive);
 
     // D-1: the consumer for deferred latency requests. Owned by the PROCESSOR so
     // it runs with no editor open -- the reason the editor-polling candidate was
@@ -506,19 +545,45 @@ void AnamorphAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
 // ----------------------------------------------------------------------------
 void AnamorphAudioProcessor::applyAutoGain()
 {
-    // ROUND 28 (R802-807). Apply is a pumped-click door like Undo, and its drain was BLOCKING --
-    // `adoptPendingHostState()`'s own acquisition of `soundReplacement`, reachable from inside a
-    // parameter dispatch this plug-in cannot see. It passes the same admission every state
-    // command does. Apply replaces no snapshot, so what the gate buys here is only that the
-    // drain never waits; the lock it holds costs one uncontended `tryEnter`.
-    const auto admit = admitStateCommand ([this] { applyAutoGain(); });
-    if (! admit.admitted()) return;
+    if (! onMessageThreadOrNoMessageManager()) return;
 
-    // "Apply": OVERRIDE (not add -- repeated presses would keep dropping it) Output Gain with the measured,
-    // pre-output-gain loudness compensation, so the output sits at the dry loudness (feedback #18). NaN is
-    float matchDb = engine.getMatchGainDb();   // no measurement, and the one value `jlimit` below cannot bound
-    if (seams.atApplyMeasurement) seams.atApplyMeasurement (matchDb);   // test seam: State test 129
-    if (std::isnan (matchDb)) return;
+    // Apply is a fresh action against one selected program. A closed admission never drains
+    // restore work or enters the ordinary command FIFO, even when Match might settle later.
+    const auto busy = [this]
+    {
+        return userTransactionDepth != 0 || bulkApplyScopeDepth != 0 || runningDeferredCommands
+            || ! deferredCommands.empty() || anamorph::param::insideDispatch()
+            || writingRestore || restoreApplicationDepth != 0 || ! pendingRestore.empty();
+    };
+    const auto visit = desiredApplyVisit;
+    if (visit == 0 || stateCommandDepth != 0 || busy()
+        || (applyHostMarker.load (std::memory_order_acquire) & applyHostFlags) != 0)
+        return;
+
+    auto* outputGain = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (pid::outputGain));
+    auto* match = apvts.getParameter (pid::autoGainMatch);
+    if (outputGain == nullptr || match == nullptr) return;
+
+    const juce::ScopedTryLock replacement (soundReplacement);
+    if (! replacement.isLocked() || desiredApplyVisit != visit || stateCommandDepth != 0 || busy())
+        return;
+    const juce::ScopedValueSetter<int> admittedScope (stateCommandDepth, 1);
+
+    auto marker = applyHostMarker.load (std::memory_order_acquire);
+    if ((marker & applyHostFlags) != 0) return;
+
+    // One coherent read decides the gain and its authority. Later publications on this same
+    // program apply to future clicks. The host-marker CAS orders program replacement only.
+    const auto publication = engine.getMatchPublication();
+    if (publication.visit != visit || publication.recoveryConfirmationPending) return;
+    float matchDb = publication.gainDb;
+    if (seams.atApplyMeasurement) seams.atApplyMeasurement (matchDb); // State test 129
+    if (! std::isfinite (matchDb)) return;
+    if (seams.atApplyHostAdmission) seams.atApplyHostAdmission();
+    const auto settledMarker = marker;
+    if (desiredApplyVisit != visit || busy()
+        || ! applyHostMarker.compare_exchange_strong (marker, settledMarker, std::memory_order_acq_rel))
+        return;
 
     // ADR-0008, ROUND 23. THESE TWO STORES SAY WHAT THEY PRODUCED (Devin R1117-1119).
     // Apply is a USER ACTION with its own change gesture, and until this round it was the last bare
@@ -551,25 +616,30 @@ void AnamorphAudioProcessor::applyAutoGain()
     // this round's own sweep over every multi-store action, in code round 23 wrote.
     const ScopedUserTransaction wholeApply (*this);
 
-    const auto storeApplied = [this] (juce::RangedAudioParameter* p, float norm)
+    const auto storeApplied = [this, visit] (juce::RangedAudioParameter& parameter, float norm)
     {
-        if (p == nullptr) return;
-        const float expect = p->convertTo0to1 (p->convertFrom0to1 (norm));
-        const float was    = p->getValue();
-        anamorph::param::beginChangeGesture (p);
-        anamorph::param::setValueNotifyingHost (p, norm);
-        if (! juce::exactlyEqual (p->getValue(), expect)) noteOwnedParamRefused (p);
-        else                                              noteOwnedParamWrite (p, was, expect);
-        anamorph::param::endChangeGesture (p);
+        if (desiredApplyVisit != visit) return;
+        const float expect = parameter.convertTo0to1 (parameter.convertFrom0to1 (norm));
+        const float was = parameter.getValue();
+        dispatchApplyGesture (*this, parameter, visit, true);
+        if (desiredApplyVisit == visit && seams.beforeApplyStore)
+            seams.beforeApplyStore (parameter);
+        if (desiredApplyVisit == visit)
+        {
+            anamorph::param::setValueNotifyingHost (&parameter, norm);
+            if (desiredApplyVisit == visit)
+            {
+                if (! juce::exactlyEqual (parameter.getValue(), expect)) noteOwnedParamRefused (&parameter);
+                else                                                      noteOwnedParamWrite (&parameter, was, expect);
+            }
+        }
+        // An inline replacement owns the live program even if it occurred during this gesture.
+        // Balance the native gesture with its original visit and let the processor ignore stale ownership.
+        dispatchApplyGesture (*this, parameter, visit, false);
     };
 
-    if (auto* og = dynamic_cast<juce::AudioParameterFloat*> (apvts.getParameter (pid::outputGain)))
-        storeApplied (og, og->convertTo0to1 (juce::jlimit (-24.0f, 24.0f, matchDb)));
-
-    // Level Match is a custom RangedAudioParameter subclass now; the gesture/notify calls above are
-    // AudioProcessorParameter methods, so take the base pointer instead of a concrete-type cast.
-    if (auto* match = apvts.getParameter (pid::autoGainMatch))
-        storeApplied (match, 0.0f);
+    storeApplied (*outputGain, outputGain->convertTo0to1 (juce::jlimit (-24.0f, 24.0f, matchDb)));
+    storeApplied (*match, 0.0f);
 }
 
 // ----------------------------------------------------------------------------
@@ -1459,6 +1529,18 @@ juce::uint32 AnamorphAudioProcessor::applySoundTree (const juce::ValueTree& soun
 // opens gestures on both split params); request a single undo commit only after the LAST closes.
 void AnamorphAudioProcessor::parameterGestureChanged (int parameterIndex, bool gestureIsStarting)
 {
+    // The wrapper may call the host synchronously. A stale original Apply end cannot
+    // close a live nested edit after a restore. Deeper wrappers and attachment straddles
+    // stay ordinary, and a callback on another thread has no matching origin.
+    if (const auto* origin = activeApplyGesture;
+        origin != nullptr && &origin->processor == this && origin->begin == gestureIsStarting
+        && anamorph::param::dispatchDepth == origin->expectedDepth)
+    {
+        const auto& registered = getParameters();
+        if (parameterIndex >= 0 && parameterIndex < registered.size()
+            && registered[parameterIndex] == &origin->parameter && desiredApplyVisit != origin->visit)
+            return;
+    }
     // D-2: deliberately NO adoptPendingHostState() here. This is an
     // AudioProcessorParameter::Listener callback and JUCE delivers it holding the
     // parameter's listenerLock; adopting a restore inside it would take the APVTS
@@ -2114,18 +2196,119 @@ void AnamorphAudioProcessor::applyUndoEntry (const UndoEntry& e, bool toAfter)
 // it: the same sequence, and only the outermost end publishes the completion -- so the completion
 // always follows every write of every swap in flight. The admission gate runs state commands one at a
 // time, so nesting is not expected; joining keeps the rule true without depending on that.
-int AnamorphAudioProcessor::beginBulkApply() noexcept
+std::uint32_t AnamorphAudioProcessor::issueApplyVisit() noexcept
 {
+    desiredApplyVisit = applyVisitCounter < maxApplyVisit ? ++applyVisitCounter : 0;
+    return desiredApplyVisit;
+}
+
+int AnamorphAudioProcessor::beginBulkApply (int destinationSlot, bool canRequalify) noexcept
+{
+    if (bulkApplyScopeDepth++ == 0)
+    {
+        bulkDestinationSlot = destinationSlot;
+        bulkInterrupted = bulkNested = false;
+        bulkCanRequalify = canRequalify;
+        bulkReservedVisit = 0;
+        bulkUnsettledVersion = engine.unsettledRestoreMatchInstall();
+        bulkInitialHostMarker = applyHostMarker.load (std::memory_order_acquire);
+        if (writingRestore || restoreApplicationDepth != 0
+            || (bulkInitialHostMarker & applyHostFlags) != 0 || ! pendingRestore.empty())
+            bulkUnsettledVersion = 0;
+    }
+    else
+    {
+        bulkNested = true;
+        interruptedBulkRestore.reset();
+    }
     if (bulkDepth++ == 0)
+    {
         bulkSeq = bulkSeq % anamorph::AnamorphEngine::kBulkSeqCount + 1;   // 1..15; 0 is the engine API's
+        if (! bulkInterrupted) issueApplyVisit();
+    }
     return bulkSeq;
 }
 
-void AnamorphAudioProcessor::endBulkApply() noexcept
+void AnamorphAudioProcessor::endBulkApply (bool soundComplete) noexcept
 {
     jassert (bulkDepth > 0);   // every end pairs a begin (BulkApply, PresetManager's guard)
     if (bulkDepth > 0 && --bulkDepth == 0)
+    {
+        // An independent complete command after a canceled restore uses its existing
+        // request and sequence. Reserve custody before releasing the sound completion so
+        // the first completing A/B read can remember its slot before the metadata returns.
+        if (soundComplete && bulkUnsettledVersion != 0 && ! bulkInterrupted && ! bulkNested
+            && abActive == bulkDestinationSlot && pendingRestore.empty()
+            && applyHostMarker.load (std::memory_order_acquire) == bulkInitialHostMarker
+            && engine.reserveIndependentBulkMatchAuthority (bulkUnsettledVersion, desiredApplyVisit))
+            bulkReservedVisit = desiredApplyVisit != 0 ? desiredApplyVisit : maxApplyVisit + 1;
         engine.completeBulkApply (bulkSeq);
+    }
+}
+
+void AnamorphAudioProcessor::rememberInterruptedBulkRestore (std::uint32_t version,
+                                                            juce::uint32 soundToken,
+                                                            std::uint64_t hostMarker)
+{
+    // Only an intact inline install inside one outer writer can prove the new slot set.
+    // The caller has completed its metadata and Forget. The enclosing writer still owns
+    // soundReplacement and may resume writing, so retain the audio inputs for comparison.
+    if (version == 0 || soundToken == 0 || bulkApplyScopeDepth != 1 || bulkDepth != 1
+        || ! bulkCanRequalify || bulkNested || abActive != bulkDestinationSlot || ! pendingRestore.empty()
+        || restoreApplicationDepth != 1
+        || soundSetGen.load (std::memory_order_relaxed) != soundToken
+        || (hostMarker & applyHostFlags) != 0
+        || applyHostMarker.load (std::memory_order_acquire) != hostMarker)
+        return;
+
+    InterruptedBulkRestore proof { version, soundToken, internal.generation(), hostMarker, {} };
+    for (auto* parameter : getParameters())
+    {
+        const auto* ranged = dynamic_cast<const juce::RangedAudioParameter*> (parameter);
+        const auto* raw = ranged != nullptr ? apvts.getRawParameterValue (ranged->paramID) : nullptr;
+        if (raw == nullptr) return;
+        const float value = raw->load();
+        if (! std::isfinite (value)) return;
+        proof.values.emplace_back (raw, value);
+    }
+    interruptedBulkRestore = std::move (proof);
+}
+
+void AnamorphAudioProcessor::finishBulkApply (bool settled) noexcept
+{
+    jassert (bulkApplyScopeDepth > 0);
+    if (--bulkApplyScopeDepth != 0) return;
+
+    if (const auto reservation = std::exchange (bulkReservedVisit, 0u); reservation != 0)
+    {
+        const auto reserved = reservation <= maxApplyVisit ? reservation : 0u;
+        const bool ownsCommand = settled && ! bulkInterrupted && ! bulkNested && bulkDepth == 0
+            && stateCommandDepth != 0 && ! writingRestore && restoreApplicationDepth == 0
+            && desiredApplyVisit == reserved && abActive == bulkDestinationSlot && pendingRestore.empty()
+            && applyHostMarker.load (std::memory_order_acquire) == bulkInitialHostMarker;
+        const bool finished = engine.finishIndependentBulkMatchAuthority (bulkUnsettledVersion, reserved, ownsCommand);
+        if ((! ownsCommand || ! finished) && desiredApplyVisit == reserved)
+            desiredApplyVisit = 0;
+    }
+
+    auto proof = std::exchange (interruptedBulkRestore, std::nullopt);
+    if (! settled || ! proof || bulkNested || bulkDepth != 0 || desiredApplyVisit != 0 || stateCommandDepth == 0
+        || writingRestore || restoreApplicationDepth != 0 || ! pendingRestore.empty()
+        || abActive != bulkDestinationSlot || internal.generation() != proof->settingsGeneration
+        || applyHostMarker.load (std::memory_order_acquire) != proof->hostMarker
+        || proof->soundToken == std::numeric_limits<juce::uint32>::max()
+        || soundSetGen.load (std::memory_order_relaxed) != proof->soundToken + 1)
+        return;
+
+    for (const auto& [raw, value] : proof->values)
+        if (std::bit_cast<std::uint32_t> (raw->load()) != std::bit_cast<std::uint32_t> (value)) return;
+
+    // One enclosing sound completion followed the intact restore. The final program uses
+    // that restore's selected slot and Forget, and the remaining writes left its sound intact.
+    // Publish an authority descriptor only. The original forced duck keeps its sequence.
+    const auto visit = issueApplyVisit();
+    if (! engine.publishRestoreMatchAuthority (proof->version, visit, abActive))
+        desiredApplyVisit = 0;
 }
 
 void AnamorphAudioProcessor::undo()
@@ -2147,18 +2330,21 @@ void AnamorphAudioProcessor::undo()
     pollUndoCoalesce();
     auto& st = abUndo[abActive];
     if (st.undo.empty()) return;
-    BulkApply swap (*this);                      // ADR-0057: the request's sequence, and its completion
-    engine.requestDuck (swap.sequence()); // mask the level jump (#1, 0.6.4)
+    // An inline project restore clears its undo history. This command still holds
+    // an entry popped from the prior project, so its tail cannot prove the new program.
+    BulkApply swap (*this, abActive, /*canRequalify*/ false);
+    engine.requestDuck (swap.sequence(), desiredApplyVisit, abActive); // mask the level jump (#1, 0.6.4)
     // ADR-0008 as amended (round 14). THE ENTRY MOVES BETWEEN THE STACKS rather than a new one
     // being manufactured from the live parameters here -- which is what used to make a host write
     // landing between the step and this Undo the value Redo restored. Undo installs the entry's
     // `before` end, Redo its `after` end, and because it is one object read in two directions the
     // two cannot disagree. `committed` is re-read from the live sound afterwards because a scoped
     // apply moves only part of it.
+    const auto history = restoredUndoHistory;
     auto entry = std::move (st.undo.back()); st.undo.pop_back();
     applyUndoEntry (entry, /*toAfter*/ false);
     swap.complete();                             // after the last parameter store (ADR-0057)
-    st.redo.push_back (std::move (entry));
+    if (restoredUndoHistory == history) st.redo.push_back (std::move (entry));
     committed = currentStateSet();
     committedSig = soundSignature();
     lastPolledSig = committedSig;
@@ -2169,6 +2355,7 @@ void AnamorphAudioProcessor::undo()
     gestureEdgeGen   = soundParamGen.load (std::memory_order_relaxed); // AFTER applyStateSet: see syncCommitted
     foreignSinceEdge = false;
     resetBatchOwnership();                      // ADR-0008 round 14: ...and so is what it owned
+    swap.settle();
 }
 
 void AnamorphAudioProcessor::redo()
@@ -2180,12 +2367,13 @@ void AnamorphAudioProcessor::redo()
     pollUndoCoalesce(); // same settled-gesture flush as undo()
     auto& st = abUndo[abActive];
     if (st.redo.empty()) return;
-    BulkApply swap (*this);                      // ADR-0057: the request's sequence, and its completion
-    engine.requestDuck (swap.sequence()); // mask the level jump (#1, 0.6.4)
+    BulkApply swap (*this, abActive, /*canRequalify*/ false); // the popped entry has the same ownership constraint as Undo
+    engine.requestDuck (swap.sequence(), desiredApplyVisit, abActive); // mask the level jump (#1, 0.6.4)
+    const auto history = restoredUndoHistory;
     auto entry = std::move (st.redo.back()); st.redo.pop_back();   // the same entry, read forwards
     applyUndoEntry (entry, /*toAfter*/ true);
     swap.complete();                             // after the last parameter store (ADR-0057)
-    st.undo.push_back (std::move (entry));
+    if (restoredUndoHistory == history) st.undo.push_back (std::move (entry));
     committed = currentStateSet();
     committedSig = soundSignature();
     lastPolledSig = committedSig;
@@ -2196,6 +2384,7 @@ void AnamorphAudioProcessor::redo()
     gestureEdgeGen   = soundParamGen.load (std::memory_order_relaxed); // AFTER applyStateSet: see syncCommitted
     foreignSinceEdge = false;
     resetBatchOwnership();                      // ADR-0008 round 14: ...and so is what it owned
+    swap.settle();
 }
 
 // ----------------------------------------------------------------------------
@@ -2269,13 +2458,14 @@ void AnamorphAudioProcessor::abSwitchToAdopted (int slot)
     // The request carries the swap's sequence, and its completion follows the destination's last
     // parameter store: until then the engine adopts nothing, so the forced bottom adopts the slot
     // whole, never part of it (ADR-0057; Devin "A/B switches adopt incomplete slot states").
-    BulkApply swap (*this);
-    engine.requestAbSwitch (abActive, slot, swap.sequence());
+    BulkApply swap (*this, slot);
+    engine.requestAbSwitch (abActive, slot, swap.sequence(), desiredApplyVisit);
     abSlot[abActive] = currentStateSet();              // store the whole state set in the old slot
     abActive = slot;
     abApplySlot (slot);                                // ...whose setMeta republishes the snapshot (D-2)
     swap.complete();                                   // after the last parameter store (ADR-0057)
     syncCommitted();                                   // the switch itself isn't undoable (#11)
+    swap.settle();
 }
 
 void AnamorphAudioProcessor::abToggle()
@@ -2562,11 +2752,26 @@ void AnamorphAudioProcessor::adoptPendingHostState (bool mayBlock)
             // notifications until the complete drain commits and no enclosing command owns this
             // lock. Keeping the tail outside this acquisition also preserves State test 27's
             // independent parameter-notification/host-lock regression (round 21).
+            const bool canOwnVisit = ! writingRestore && bulkApplyScopeDepth == 0;
+            const juce::ScopedValueSetter<bool> restoreWrites (writingRestore, true);
             std::unique_ptr<const RestoreDecode> r;
-            const auto takeAndReinstall = [this, &r]
+            juce::uint32 soundToken = 0;
+            std::uint32_t visit = 0;
+            const auto takeAndReinstall = [this, &r, &soundToken, &visit, canOwnVisit]
             {
                 r.reset (pendingRestore.take());
                 if (r == nullptr) return;   // only this thread takes, but the answer is exact either way
+
+                if (bulkApplyScopeDepth != 0)
+                {
+                    bulkInterrupted = true;
+                    interruptedBulkRestore.reset();
+                }
+
+                if (canOwnVisit && internal.engineConfigGeneration() == r->generation)
+                    visit = issueApplyVisit();
+                else
+                    desiredApplyVisit = 0;
 
                 // The generation FIRST. It tags every tree write the tail makes, so the
                 // oversampling this adoption republishes lands only if no newer host restore has
@@ -2576,9 +2781,9 @@ void AnamorphAudioProcessor::adoptPendingHostState (bool mayBlock)
                 adoptedGeneration = r->generation;
                 internal.noteAdoptedGeneration (adoptedGeneration);
                 const juce::ScopedValueSetter<bool> adopting (adoptingRestore, true);
-                reinstallRestoredSound (*r);
+                soundToken = reinstallRestoredSound (*r);
+                if (! canOwnVisit) soundToken = 0;
             };
-
             if (mayBlock)
             {
                 const juce::ScopedLock oneAtATime (soundReplacement);
@@ -2599,6 +2804,7 @@ void AnamorphAudioProcessor::adoptPendingHostState (bool mayBlock)
                 adoptRestoreTail (*r, mayBlock);
             }
             publishProgram();
+            finishApplyHostRestore (*r, soundToken, visit);
         }
     }
     while (! pendingRestore.empty());
@@ -2664,15 +2870,14 @@ void AnamorphAudioProcessor::adoptPendingHostState (bool mayBlock)
 // try still fail. Skipping it then published metadata over another session's sound. The fix is
 // not to re-read the guard but to stop CONSUMING the restore before the re-install is possible;
 // this function no longer decides anything about blocking, and its caller owns the acquisition.
-void AnamorphAudioProcessor::reinstallRestoredSound (const RestoreDecode& d)
+juce::uint32 AnamorphAudioProcessor::reinstallRestoredSound (const RestoreDecode& d)
 {
-    if (d.generation != 0
-        && internal.engineConfigGeneration() == d.generation
-        && soundSetGen.load (std::memory_order_relaxed) != d.soundSetGen   // 0 (no owner provable) never matches
-        && d.soundParams.isValid())
-    {
-        applySoundTree (d.soundParams);
-    }
+    if (d.generation == 0 || internal.engineConfigGeneration() != d.generation || ! d.soundParams.isValid())
+        return 0;
+
+    if (soundSetGen.load (std::memory_order_relaxed) != d.soundSetGen) // 0 (no owner provable) never matches
+        return applySoundTree (d.soundParams);
+    return d.soundSetGen;
 }
 
 // The restore TAIL: everything a restore changes that is not the sound. Message
@@ -2712,6 +2917,7 @@ void AnamorphAudioProcessor::adoptRestoreTail (const RestoreDecode& d, bool mayB
     engine.forgetAbMatchMemory();
 
     // Fresh session: clear undo history.
+    ++restoredUndoHistory;
     abUndo[0] = {}; abUndo[1] = {};
 
     // Adopt the remembered preset name + baseline so the dirty-star is reproduced
@@ -3178,6 +3384,70 @@ void AnamorphAudioProcessor::installRestoredSound (RestoreDecode& d)
     if (seams.afterRestoreSoundApplied) seams.afterRestoreSoundApplied();
 }
 
+bool AnamorphAudioProcessor::enterApplyHostRestore() noexcept
+{
+    auto current = applyHostMarker.load (std::memory_order_acquire);
+    bool overlapping = false;
+    for (;;)
+    {
+        // Latch an observed overlap even if the original entry exits during this CAS.
+        overlapping = overlapping || (current & applyHostActive) != 0;
+        const auto next = current | (overlapping ? applyHostPoison : applyHostActive);
+        if (applyHostMarker.compare_exchange_weak (current, next, std::memory_order_acq_rel))
+            return ! overlapping;
+    }
+}
+
+std::uint64_t AnamorphAudioProcessor::announceApplyHostRestore() noexcept
+{
+    auto current = applyHostMarker.load (std::memory_order_acquire);
+    for (;;)
+    {
+        const auto serial = current >> applyHostSerialShift;
+        const auto next = serial == maxApplyHostSerial
+            ? current | applyHostPoison
+            : ((serial + 1) << applyHostSerialShift) | (current & applyHostFlags) | applyHostUnresolved;
+        if (applyHostMarker.compare_exchange_weak (current, next, std::memory_order_acq_rel))
+            return serial == maxApplyHostSerial ? 0 : serial + 1;
+    }
+}
+
+void AnamorphAudioProcessor::finishApplyHostRestore (const RestoreDecode& d, juce::uint32 soundToken,
+                                                    std::uint32_t visit) noexcept
+{
+    auto current = applyHostMarker.load (std::memory_order_acquire);
+    const auto ownsTail = [&d] (std::uint64_t marker)
+    {
+        return d.applyHostSerial != 0 && (marker >> applyHostSerialShift) == d.applyHostSerial
+            && (marker & applyHostUnresolved) != 0;
+    };
+    if (internal.engineConfigGeneration() == d.generation && ownsTail (current))
+    {
+        if (desiredApplyVisit == visit && soundToken != 0
+            && soundSetGen.load (std::memory_order_relaxed) == soundToken)
+        {
+            if (seams.beforeRestoreMatchPublication) seams.beforeRestoreMatchPublication();
+            if (! engine.publishRestoreMatchAuthority (d.matchInstallVersion, visit, d.abActive)
+                && desiredApplyVisit == visit)
+                desiredApplyVisit = 0;
+        }
+        else if (desiredApplyVisit == visit)
+            desiredApplyVisit = 0;
+
+        // The descriptor is released before opening Apply. A new restore changes the
+        // serial and defeats this clear, even if it has not installed its sound yet.
+        do
+        {
+            if (applyHostMarker.compare_exchange_weak (current, current & ~applyHostUnresolved,
+                                                       std::memory_order_acq_rel))
+                return;
+        }
+        while (ownsTail (current));
+    }
+    if (desiredApplyVisit == visit)
+        desiredApplyVisit = 0;
+}
+
 void AnamorphAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     if (onMessageThreadOrNoMessageManager())
@@ -3199,6 +3469,21 @@ void AnamorphAudioProcessor::setStateInformation (const void* data, int sizeInBy
         RestoreDecode d;
         if (! decodeRestore (data, sizeInBytes, d))
             return;
+
+        // An open bulk scope still owns its original DSP completion. A first inline
+        // interruption may prove a fresh visit later, at the outer command's boundary.
+        const bool inBulk = bulkApplyScopeDepth != 0;
+        const bool remember = inBulk && ! bulkInterrupted && ! writingRestore;
+        if (inBulk)
+        {
+            bulkInterrupted = true;
+            interruptedBulkRestore.reset();
+        }
+        const auto hostMarker = applyHostMarker.load (std::memory_order_acquire);
+        const bool canOwnVisit = ! writingRestore && ! inBulk;
+        const juce::ScopedValueSetter<bool> restoreWrites (writingRestore, true);
+        const auto visit = canOwnVisit ? issueApplyVisit() : (desiredApplyVisit = 0);
+        d.matchInstallVersion = engine.beginRestoreMatchInstall();
         installRestoredSound (d);   // generation 0: the newest arrival by definition, no announcement needed
 
         {
@@ -3206,12 +3491,27 @@ void AnamorphAudioProcessor::setStateInformation (const void* data, int sizeInBy
             adoptRestoreTail (d);
         }
         publishProgram();
+        if (canOwnVisit && desiredApplyVisit == visit && d.soundSetGen != 0
+            && soundSetGen.load (std::memory_order_relaxed) == d.soundSetGen)
+        {
+            if (! engine.publishRestoreMatchAuthority (d.matchInstallVersion, visit, d.abActive)
+                && desiredApplyVisit == visit)
+                desiredApplyVisit = 0;
+        }
+        else if (desiredApplyVisit == visit)
+            desiredApplyVisit = 0;
+        if (remember)
+            rememberInterruptedBulkRestore (d.matchInstallVersion, d.soundSetGen, hostMarker);
     }
     else
     {
+        const ScopedApplyHostRestore authority { *this };
+        if (! authority.entered) return; // unsupported overlap: poison before an undecoded entry can race
+
         // See `offThreadStateCalls`: the host must not have another off-message-thread
         // state call in flight. Counted, asserted in debug, never blocking.
         const OffThreadStateCall serialized { *this };
+        if (seams.atApplyHostRestoreEntry) seams.atApplyHostRestoreEntry();
 
         RestoreDecode d;
         if (! decodeRestore (data, sizeInBytes, d))
@@ -3252,6 +3552,8 @@ void AnamorphAudioProcessor::setStateInformation (const void* data, int sizeInBy
         // predicate, the word's constructor publication), so the counter never hands it to a
         // host restore: at wrap it steps over 0. Unreachable in practice (2^32 restores on one
         // instance); one branch closes the cliff.
+        d.applyHostSerial = announceApplyHostRestore();
+        d.matchInstallVersion = engine.beginRestoreMatchInstall();
         if (++hostRestoreGen == 0) ++hostRestoreGen;
         const auto generation = hostRestoreGen;
         d.generation = generation;

@@ -327,7 +327,8 @@ docs/
 ```
 
 Evidence [Verified]: file tree from the repository, CMakeLists.txt:126-396 (hardening interface),
-CMakeLists.txt:407-418 (`AnamorphDSP`), CMakeLists.txt:433-450 (`juce_add_plugin`), and the `src/` listing.
+CMakeLists.txt:407-419 (`AnamorphDSP` and the separate LR4 diagnostic selection),
+CMakeLists.txt:433-450 (`juce_add_plugin`), and the `src/` listing.
 
 `scripts/check-product-identity.py` verifies source and generated bundle/package namespaces
 and independent plugin/GUID identities. `worklogs/2026-10-23-product-namespace.md` records
@@ -444,7 +445,7 @@ The [0.10.2 second DSP audit archive](../worklogs/dsp-numerical-audit-0102/READM
 
 - [Independent H4 recovery follow-up](https://github.com/skyRolly/Anamorph/blob/6982e81bd2c4e6f08bb56a40bc8b86bbb0dc9db6/worklogs/h4-decision-checkpoint-0102/followup/H4_RECOVERY_POLICY_2026-11-15.md) — committed nonshipping policy, history and N2-09 evidence at reviewed source `70bbdc22`.
 
-- `docs/architecture/design-decisions/ADR-0075-mix-zero-recovery-ownership.md` — Proposed N2-05 detection and recovery ownership; no production policy accepted.
+- `docs/architecture/design-decisions/ADR-0075-mix-zero-recovery-ownership.md` — Accepted HD-06 architecture scope for N2-05 output selection. Recovery ownership, state safety and candidate validation remain open, including the H4 Dry dependency.
 
 - `tests/n2_conditioned_history_tests.h`, `worklogs/N2_04_CONDITIONED_HISTORY_0.10.2.md` — N2-04 self-heal history regression and scoped evidence.
 

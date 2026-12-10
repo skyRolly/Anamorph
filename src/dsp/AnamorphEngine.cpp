@@ -42,6 +42,7 @@ static bool osActiveFor (const EngineParameters& e) noexcept
 // ---------------------------------------------------------------------------
 void AnamorphEngine::prepare (double sampleRate, int maxBlockSize)
 {
+    loudness.setPublicationVisit (0);
     // THE LEVEL-MATCH RESULT ACROSS A RE-PREPARE (ADR-0007, Amendment of 2026-09-24, F13(2) Q5).
     // A re-prepare at the SAME sample rate, for a snapshot whose measurement inputs are the ones
     // the matcher was measuring (primeParameters() records any change), keeps the published result:
@@ -64,6 +65,7 @@ void AnamorphEngine::prepare (double sampleRate, int maxBlockSize)
                         && ! primeMeasChanged && ! adoptsMeasChange
                         && std::isfinite (loudness.getMatchGainDb()) && loudness.isResultCurrent();
     primeMeasChanged = false;
+    matchPresentationHeld = false;
     sr = sampleRate;
     maxBlock = juce::jmax (1, maxBlockSize);
 
@@ -81,10 +83,9 @@ void AnamorphEngine::prepare (double sampleRate, int maxBlockSize)
     // --- oversamplers (2x / 4x / 8x). Minimum-phase polyphase IIR: low latency,
     //     and crucially NO linear-phase pre-ringing / waveform misalignment.
     //     Integer latency requested so PDC is exact. ---
-    using FT = Oversampling<float>::FilterType;
-    os2 = std::make_unique<Oversampling<float>> (2, 1, FT::filterHalfBandPolyphaseIIR, true, true);
-    os4 = std::make_unique<Oversampling<float>> (2, 2, FT::filterHalfBandPolyphaseIIR, true, true);
-    os8 = std::make_unique<Oversampling<float>> (2, 3, FT::filterHalfBandPolyphaseIIR, true, true);
+    os2 = std::make_unique<LaneOversampling> (1);
+    os4 = std::make_unique<LaneOversampling> (2);
+    os8 = std::make_unique<LaneOversampling> (3);
     os2->initProcessing ((size_t) maxBlock);
     os4->initProcessing ((size_t) maxBlock);
     os8->initProcessing ((size_t) maxBlock);
@@ -214,6 +215,9 @@ void AnamorphEngine::prepare (double sampleRate, int maxBlockSize)
 
 void AnamorphEngine::reset (ResetScope resetScope)
 {
+    loudness.setPublicationVisit (0);
+    if (resetScope == ResetScope::everything)
+        matchPresentationHeld = false;
     // RESOLVE AN IN-FLIGHT SWITCH DUCK FIRST, in the order its own silent bottom uses
     // (process(): adopt pendingP, updateDerived(), snapSmoothers() if FORCED, then clear
     // the nodes), so the node resets below snap onto the ADOPTED targets -- the Haas
@@ -238,6 +242,7 @@ void AnamorphEngine::reset (ResetScope resetScope)
     {
         const bool adoptsMeasChange = duckMeasDirty || measurementChangeFrom (pendingP);
         p = pendingP;
+        installMatchVisit (pendingMatchVisit);
         updateDerived();
         if (pendingForced)
             snapSmoothers();
@@ -454,7 +459,7 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         || a.algorithm        != b.algorithm
         || a.haasSide         != b.haasSide
         // dimMode is READ BY ONE LINE, and only under one algorithm:
-        // src/dsp/AnamorphEngine.cpp:1174 (`chorus.setDimMode`), inside
+        // src/dsp/AnamorphEngine.cpp:1364 (`chorus.setDimMode`), inside
         // `else if (p.algorithm == Algorithm::Dimensional)`.
         // With any other algorithm adopted the value reaches no module, so a duck for it
         // buys nothing and costs the whole fade -- measured, on the real wrapper path, at
@@ -470,14 +475,14 @@ bool AnamorphEngine::discreteDiffers (const EngineParameters& a, const EnginePar
         // states, which no module can observe.
         //
         // NOTHING IS LOST BY NOT DUCKING. `sameParameters` still compares dimMode
-        // (src/dsp/AnamorphEngine.cpp:424 (`a.dimMode`)),
+        // (src/dsp/AnamorphEngine.cpp:429 (`a.dimMode`)),
         // so the value is adopted the ordinary continuous way (`p = np; updateDerived()`),
         // and a later switch TO Dimensional is an `algorithm` difference that ducks, adopts
         // the whole snapshot at the bottom and runs `chorus.setDimMode` with the value
         // already in `p`. ADR-0004 §"Correction, 2026-09-21" records the measurement.
         //
         // haasSide is NOT given the same treatment, and the asymmetry is the point:
-        // src/dsp/AnamorphEngine.cpp:1159 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
+        // src/dsp/AnamorphEngine.cpp:1349 (`haas.setSide`) runs UNCONDITIONALLY, so that value reaches a module
         // whatever the algorithm is. The test for this exclusion is "does the field reach
         // a module", not "does the algorithm use it".
         || (a.dimMode != b.dimMode && (a.algorithm == Algorithm::Dimensional
@@ -608,29 +613,38 @@ bool AnamorphEngine::measurementChangeFrom (const EngineParameters& to) const no
 //  value and restoring its currency are two answers, and the second is decided here, on the audio
 //  thread, from state that lives here. The processor sends only the two slot indices.
 // ---------------------------------------------------------------------------
-void AnamorphEngine::requestAbSwitch (int fromSlot, int toSlot, int bulkSeq) noexcept
+AnamorphEngine::RequestWord AnamorphEngine::matchDescriptor (std::uint32_t visit, int selectedSlot) noexcept
+{
+    const auto slot = selectedSlot >= 0 && selectedSlot < kAbSlots ? selectedSlot + 1 : 0;
+    return ((RequestWord { visit } & kReqVisitMask) << kReqVisitShift)
+        | (static_cast<RequestWord> (slot) << kReqSelectedSlotShift);
+}
+
+void AnamorphEngine::requestAbSwitch (int fromSlot, int toSlot, int bulkSeq,
+                                     std::optional<std::uint32_t> visit) noexcept
 {
     const int from = juce::jlimit (0, kAbSlots - 1, fromSlot);
     const int to   = juce::jlimit (0, kAbSlots - 1, toSlot);
     const int seq  = bulkSeq & kReqSeqMask;
-    // A bulk swap's request names ITS sequence: the newest request is the one the engine awaits. The
-    // engine API's (0) leaves a pending swap's sequence in place. Either keeps a completion not yet
-    // taken: it belongs to an earlier swap, whose writes a later completion covers anyway.
-    const int keep = kReqAbForget | kReqDoneBits | (seq == 0 ? kReqSeqBits : 0);
-    int cur = duckRequest.load (std::memory_order_relaxed);
+    const auto preserve = RequestWord { kReqAbForget | kReqDoneBits }
+        | (seq == 0 ? kReqAuthorityBits | kReqSeqBits : 0);
+    const auto descriptor = seq != 0 && visit.has_value()
+        ? matchDescriptor (*visit, to) | kReqSameVisitSwitch : 0;
+    auto cur = duckRequest.load (std::memory_order_relaxed);
     for (;;)
     {
-        // A switch the engine has not taken yet keeps ITS source: the engine is still on that slot,
-        // and the slot in between was never adopted (A -> B -> A before a block: B keeps its record).
-        const int source = (cur & kReqAbSwitch) != 0 ? ((cur >> kReqFromShift) & kReqSlotMask) : from;
-        const int next = (cur & keep) | kReqDuck | kReqAbSwitch
-                       | (source << kReqFromShift) | (to << kReqToShift) | (seq << kReqSeqShift);
-        if (duckRequest.compare_exchange_weak (cur, next, std::memory_order_relaxed))
+        // A switch still in the mailbox retains the earliest source.
+        const int source = (cur & kReqAbSwitch) != 0
+            ? static_cast<int> ((cur >> kReqFromShift) & kReqSlotMask) : from;
+        const auto lower = static_cast<RequestWord> (kReqDuck | kReqAbSwitch
+                         | (source << kReqFromShift) | (to << kReqToShift) | (seq << kReqSeqShift));
+        if (duckRequest.compare_exchange_weak (cur, (cur & preserve) | lower | descriptor,
+                                               std::memory_order_relaxed))
             return;
     }
 }
 
-void AnamorphEngine::requestDuck (int bulkSeq) noexcept
+void AnamorphEngine::requestDuck (int bulkSeq, std::uint32_t visit, int selectedSlot) noexcept
 {
     const int seq = bulkSeq & kReqSeqMask;
     if (seq == 0)
@@ -638,75 +652,169 @@ void AnamorphEngine::requestDuck (int bulkSeq) noexcept
         duckRequest.fetch_or (kReqDuck, std::memory_order_relaxed);
         return;
     }
-    int cur = duckRequest.load (std::memory_order_relaxed);
-    while (! duckRequest.compare_exchange_weak (cur, (cur & ~kReqSeqBits) | kReqDuck | (seq << kReqSeqShift),
-                                                std::memory_order_relaxed)) {}
+    const auto descriptor = matchDescriptor (visit, selectedSlot);
+    const auto lower = static_cast<RequestWord> (kReqDuck | (seq << kReqSeqShift));
+    auto cur = duckRequest.load (std::memory_order_relaxed);
+    for (;;)
+    {
+        const bool sameRequest = (cur & kReqAuthority) == 0
+            && ((cur >> kReqSeqShift) & kReqSeqMask) == static_cast<RequestWord> (seq)
+            && ((cur >> kReqVisitShift) & kReqVisitMask) == visit;
+        const auto keep = ~(RequestWord { kReqSeqBits } | kReqAuthorityBits)
+            | (sameRequest ? kReqSameVisitSwitch : 0);
+        if (duckRequest.compare_exchange_weak (cur, (cur & keep) | lower | descriptor,
+                                               std::memory_order_relaxed))
+            return;
+    }
 }
 
-// THE COMPLETION (ADR-0057). RELEASE: every parameter store of the swap is sequenced before this
-// read-modify-write on the message thread, so the audio thread's acquire take that reads it -- or reads
-// any later value of the word, every one of which is written by a read-modify-write and so continues
-// this release sequence -- synchronizes with it, and each of those stores happens before the snapshot
-// that take is followed by. A relaxed completion would order nothing: on ARMv8 it could become visible
-// before the last store does.
+// RELEASE after the swap's last parameter store. All intervening request
+// writers are RMWs, so a later acquire take also reads its release sequence.
 void AnamorphEngine::completeBulkApply (int bulkSeq) noexcept
 {
-    const int seq = bulkSeq & kReqSeqMask;
-    int cur = duckRequest.load (std::memory_order_relaxed);
-    while (! duckRequest.compare_exchange_weak (cur, (cur & ~kReqDoneBits) | kReqDone | (seq << kReqDoneShift),
+    const auto done = static_cast<RequestWord> (kReqDone | ((bulkSeq & kReqSeqMask) << kReqDoneShift));
+    auto cur = duckRequest.load (std::memory_order_relaxed);
+    while (! duckRequest.compare_exchange_weak (cur, (cur & ~RequestWord { kReqDoneBits }) | done,
                                                 std::memory_order_release, std::memory_order_relaxed)) {}
 }
 
 void AnamorphEngine::forgetAbMatchMemory() noexcept
 {
-    // Keeps a pending duck, and a bulk swap's sequence and completion; drops a pending switch, whose
-    // slots the restore has replaced.
-    int cur = duckRequest.load (std::memory_order_relaxed);
-    while (! duckRequest.compare_exchange_weak (cur, (cur & (kReqDuck | kReqSeqBits | kReqDoneBits)) | kReqAbForget,
-                                                std::memory_order_relaxed)) {}
+    // Preserve the legacy duck/completion, drop obsolete slot bookkeeping,
+    // and cancel its authority until the winning tail publishes a descriptor.
+    auto cur = duckRequest.load (std::memory_order_relaxed);
+    while (! duckRequest.compare_exchange_weak (cur, (cur & (kReqDuck | kReqSeqBits | kReqDoneBits))
+                                                        | kReqAbForget | kReqAuthority,
+                                                std::memory_order_release, std::memory_order_relaxed)) {}
 }
 
-// ONE TAKE OF THE REQUEST WORD (ADR-0057). ACQUIRE: a take that reads a bulk swap's completion (or any
-// later value of the word) makes every parameter store of that swap -- and of every swap before it, whose
-// completions head the same chain of read-modify-writes -- happen before whatever this thread reads next.
-bool AnamorphEngine::takeRequestWord() noexcept
+void AnamorphEngine::publishMatchAuthority (std::uint32_t visit, int selectedSlot) noexcept
 {
-    const int w = duckRequest.exchange (0, std::memory_order_acquire);
-    if (w == 0)
+    const auto ready = kReqAuthority | matchDescriptor (visit, selectedSlot);
+    auto cur = duckRequest.load (std::memory_order_relaxed);
+    while (! duckRequest.compare_exchange_weak (cur, (cur & ~kReqAuthorityBits) | ready,
+                                                std::memory_order_release, std::memory_order_relaxed)) {}
+}
+
+std::uint32_t AnamorphEngine::beginRestoreMatchInstall() noexcept
+{
+    auto current = matchInstallFence.load (std::memory_order_acquire);
+    for (;;)
+    {
+        const auto version = current >> kRestoreVersionShift;
+        if (version == kRestoreVersionLimit)
+            return 0;
+        const auto next = (version + 1) << kRestoreVersionShift;
+        if (matchInstallFence.compare_exchange_weak (current, next, std::memory_order_acq_rel))
+            return version + 1 < kRestoreVersionLimit ? static_cast<std::uint32_t> (version + 1) : 0;
+    }
+}
+
+std::uint32_t AnamorphEngine::unsettledRestoreMatchInstall() const noexcept
+{
+    const auto current = matchInstallFence.load (std::memory_order_acquire);
+    const auto version = current >> kRestoreVersionShift;
+    const auto flags = current & (kRestoreReady | kRestoreVisitFloorMask);
+    return flags == 0 && version < kRestoreVersionLimit ? static_cast<std::uint32_t> (version) : 0;
+}
+
+bool AnamorphEngine::reserveIndependentBulkMatchAuthority (std::uint32_t installVersion,
+                                                          std::uint32_t visit) noexcept
+{
+    if (installVersion == 0)
         return false;
+    auto revoked = RequestWord { installVersion } << kRestoreVersionShift;
+    const auto floor = visit != 0 ? RequestWord { visit } : kReqVisitMask + 1;
+    return matchInstallFence.compare_exchange_strong (revoked, revoked | floor,
+                                                       std::memory_order_acq_rel);
+}
+
+bool AnamorphEngine::finishIndependentBulkMatchAuthority (std::uint32_t installVersion,
+                                                         std::uint32_t visit, bool settled) noexcept
+{
+    if (installVersion == 0)
+        return false;
+    const auto revoked = RequestWord { installVersion } << kRestoreVersionShift;
+    const auto floor = visit != 0 ? RequestWord { visit } : kReqVisitMask + 1;
+    auto reserved = revoked | floor;
+    const auto next = settled ? reserved | kRestoreReady : revoked;
+    return matchInstallFence.compare_exchange_strong (reserved, next, std::memory_order_acq_rel);
+}
+
+bool AnamorphEngine::publishRestoreMatchAuthority (std::uint32_t installVersion, std::uint32_t visit,
+                                                   int selectedSlot) noexcept
+{
+    if (installVersion == 0)
+        return false;
+    auto revoked = RequestWord { installVersion } << kRestoreVersionShift;
+    // An exhausted visit still carries its slot, but no earlier visit can qualify.
+    const auto reserved = revoked | (visit != 0 ? RequestWord { visit } : kReqVisitMask + 1);
+    if (! matchInstallFence.compare_exchange_strong (revoked, reserved, std::memory_order_acq_rel))
+        return false;
+    publishMatchAuthority (visit, selectedSlot);
+    auto expected = reserved;
+    return matchInstallFence.compare_exchange_strong (expected, reserved | kRestoreReady,
+                                                       std::memory_order_acq_rel);
+}
+
+void AnamorphEngine::clearMatchNamespace() noexcept
+{
+    for (auto& m : abMemory) m = AbMatchMemory {};
+    abRestoreSlot = -1;
+    restoreOrigin = {};
+    stashAb = stashNoRecord = false;
+    stashOrigin = {};
+    legacyReq &= ~(kReqAbSwitch | kReqSlotBits);
+    takenMatchVisit = readMatchVisit = pendingMatchVisit = playedMatchVisit = {};
+    matchVisitAwaitSeq = 0;
+    matchVisitReady = false;
+    matchRestrictionSlot = -1;
+    matchNamespaceCut = true;
+    loudness.setPublicationVisit (0);
+}
+
+// A take orders the parameter stores behind its completion. Keep authority
+// separate from the lower-bit timing, particularly for a ready host tail.
+AnamorphEngine::RequestTake AnamorphEngine::takeRequestWord() noexcept
+{
+    const auto word = duckRequest.exchange (0, std::memory_order_acquire);
+    if (word == 0)
+        return {};
+    const int w = static_cast<int> (word & kReqLowerMask);
     const bool forget = (w & kReqAbForget) != 0;
     if (forget)
+        clearMatchNamespace();
+
+    const int seq = (w >> kReqSeqShift) & kReqSeqMask;
+    const bool request = (w & (kReqDuck | kReqAbSwitch)) != 0;
+    const bool bulk = request && seq != 0;
+    const bool ready = (word & kReqAuthority) != 0;
+    const auto visit = static_cast<std::uint32_t> ((word >> kReqVisitShift) & kReqVisitMask);
+    const auto slotCode = static_cast<int> ((word >> kReqSelectedSlotShift) & 3);
+    const int slot = slotCode >= 1 && slotCode <= kAbSlots ? slotCode - 1 : -1;
+    if (ready || bulk)
     {
-        // A session restore replaced both slots: forget every record, and any switch not yet started --
-        // the restore replaced its slots. A switch requested AFTER the forget is in this same word (the
-        // forget's CAS drops one requested before it), below.
-        for (auto& m : abMemory) m = AbMatchMemory {};
-        abRestoreSlot = -1;
-        stashAb = stashNoRecord = false;
-        legacyReq &= ~(kReqAbSwitch | kReqSlotBits);
+        takenMatchVisit = { visit, slot };
+        matchVisitReady = ready;
+        matchVisitAwaitSeq = ready ? 0 : seq;
     }
-    bool newRequest = false;
-    if ((w & (kReqDuck | kReqAbSwitch)) != 0)
+
+    if (request)
     {
-        const int seq  = (w >> kReqSeqShift) & kReqSeqMask;
         const int from = (w >> kReqFromShift) & kReqSlotMask;
-        const int to   = (w >> kReqToShift) & kReqSlotMask;
-        if (seq == 0)
+        const int to = (w >> kReqToShift) & kReqSlotMask;
+        if (! bulk)
         {
-            // The engine API: applied, exactly as before, with the next snapshot the engine adopts.
             if ((w & kReqDuck) != 0) legacyReq |= kReqDuck;
             if ((w & kReqAbSwitch) != 0)
             {
                 const int source = (legacyReq & kReqAbSwitch) != 0 ? ((legacyReq >> kReqFromShift) & kReqSlotMask) : from;
                 legacyReq = (legacyReq & ~kReqSlotBits) | kReqAbSwitch | (source << kReqFromShift) | (to << kReqToShift);
-                if (forget) legacyReq |= kReqAbForget;           // no record in the word that forgets
+                if (forget) legacyReq |= kReqAbForget;
             }
         }
         else
         {
-            // A bulk swap: the newest request is the one awaited. Its A/B switch is stashed until the swap
-            // starts; a switch not yet started keeps ITS source (the engine is still on that slot).
-            newRequest = true;
             awaitSeq = seq;
             if ((w & kReqAbSwitch) != 0)
             {
@@ -714,16 +822,72 @@ bool AnamorphEngine::takeRequestWord() noexcept
                 stashTo = to;
                 stashAb = true;
                 stashNoRecord = stashNoRecord || forget;
+                stashOrigin = { ! ready && slot >= 0, (word & kReqSameVisitSwitch) != 0 ? visit : 0 };
             }
+            else if (stashOrigin.sameVisit != visit)
+                stashOrigin.sameVisit = 0;
         }
     }
-    // The awaited swap's completion; an older one's is ignored (its writes precede the newer request).
-    if ((w & kReqDone) != 0 && awaitSeq != 0 && ((w >> kReqDoneShift) & kReqSeqMask) == awaitSeq)
+    if ((w & kReqDone) != 0)
     {
-        awaitSeq = 0;
-        startPending = true;
+        const int done = (w >> kReqDoneShift) & kReqSeqMask;
+        if (awaitSeq != 0 && done == awaitSeq)
+        {
+            awaitSeq = 0;
+            startPending = true;
+        }
+        if (matchVisitAwaitSeq != 0 && done == matchVisitAwaitSeq)
+        {
+            matchVisitAwaitSeq = 0;
+            matchVisitReady = true;
+        }
     }
-    return newRequest;
+    return { bulk, ready || bulk };
+}
+
+void AnamorphEngine::bindMatchSnapshot (SnapshotTrust trust) noexcept
+{
+    if (! trust.authority || trust.installFence == 0)
+    {
+        readMatchVisit = {};
+        return;
+    }
+    if (matchVisitReady)
+    {
+        readMatchVisit = takenMatchVisit;
+        matchVisitReady = false;
+    }
+    // Terminal authority exhaustion still allows a completed ordinary switch
+    // to carry its selected slot. It cannot carry an Apply visit.
+    if (trust.installFence == kRestoreExhausted)
+    {
+        readMatchVisit.visit = 0;
+        readMatchVisit.installFence = 0;
+        return;
+    }
+    // Visits rise across restore and ordinary destination changes. A delayed descriptor
+    // or carried snapshot older than the settled restore cannot describe this read.
+    if (readMatchVisit.visit != 0 && readMatchVisit.visit < (trust.installFence & kRestoreVisitFloorMask))
+        readMatchVisit = {};
+    readMatchVisit.installFence = readMatchVisit.visit != 0 ? trust.installFence : 0;
+}
+
+bool AnamorphEngine::installMatchVisit (MatchVisit visit) noexcept
+{
+    if (playedMatchVisit == visit)
+        return false;
+    playedMatchVisit = visit;
+    loudness.setPublicationVisit (0);
+    if (matchNamespaceCut && visit.slot >= 0)
+    {
+        // The first installed destination after boot/Forget can carry the
+        // existing live matcher policy if there is no remembered action.
+        // A slot restore below proves its own owner independently.
+        if (abRestoreSlot < 0)
+            matchRestrictionSlot = visit.slot;
+        matchNamespaceCut = false;
+    }
+    return true;
 }
 
 bool AnamorphEngine::startTakenRequests() noexcept
@@ -741,7 +905,8 @@ bool AnamorphEngine::startTakenRequests() noexcept
         // in flight at its request may land its own trusted target meanwhile -- and the forced duck follows.
         startPending = false;
         if (stashAb)
-            switchAbSlots (stashFrom, stashTo, ! stashNoRecord);
+            switchAbSlots (stashFrom, stashTo, ! stashNoRecord, stashOrigin);
+        stashOrigin = {};
         stashAb = stashNoRecord = false;
         force = true;
     }
@@ -757,11 +922,11 @@ bool AnamorphEngine::takeRequests (int req) noexcept
     }
     if ((req & kReqAbSwitch) != 0)
         switchAbSlots ((req >> kReqFromShift) & kReqSlotMask, (req >> kReqToShift) & kReqSlotMask,
-                       (req & kReqAbForget) == 0);
+                       (req & kReqAbForget) == 0, {});
     return (req & kReqDuck) != 0;
 }
 
-void AnamorphEngine::switchAbSlots (int fromSlot, int toSlot, bool record) noexcept
+void AnamorphEngine::switchAbSlots (int fromSlot, int toSlot, bool record, AbRestoreOrigin origin) noexcept
 {
     const int from = juce::jlimit (0, kAbSlots - 1, fromSlot);
     const int to   = juce::jlimit (0, kAbSlots - 1, toSlot);
@@ -776,25 +941,39 @@ void AnamorphEngine::switchAbSlots (int fromSlot, int toSlot, bool record) noexc
     // and then no evidence: what the measure gathered describes the inputs before that change. A
     // record not measured otherwise carries the matcher's post-change evidence, which describes
     // exactly `p` (every change to it reset that evidence).
-    if (abRestoreSlot < 0 && record)
+    const bool ownsSource = playedMatchVisit.slot == from && matchRestrictionSlot == from;
+    if (abRestoreSlot < 0 && record && (! origin.processor || ownsSource))
     {
         AbMatchMemory& m = abMemory[from];
         const bool changeInFlight = switchState != SwitchState::Normal && duckMeasDirty;
-        m.gainDb      = loudness.getMatchGainDb();
-        m.measured    = loudness.isResultMeasured() && ! changeInFlight;
-        m.evidence    = changeInFlight ? LoudnessMatch::Evidence {} : loudness.getEvidence();
+        const auto publication = loudness.getPublication();
+        m.gainDb = publication.gainDb;
+        m.recoveryConfirmationPending = publication.recoveryConfirmationPending;
+        m.measured = loudness.isResultMeasured() && ! changeInFlight;
+        m.evidence = changeInFlight ? LoudnessMatch::Evidence {} : loudness.getEvidence();
         m.measuredFor = withPlayedVelvetDensity (p, velvet.getTargetDensity());   // the Density it played
-        m.measuredAt  = sr;   // a prime runs before its prepare: still the rate the result was measured at
+        m.measuredAt = sr;   // a prime runs before its prepare: still the rate the result was measured at
     }
     abRestoreSlot = to;
+    restoreOrigin = origin;
 }
 
 bool AnamorphEngine::restoreAbSlot (bool rearm) noexcept
 {
-    const AbMatchMemory& m = abMemory[abRestoreSlot];
+    const int slot = abRestoreSlot;
+    const auto origin = restoreOrigin;
+    const AbMatchMemory& m = abMemory[slot];
     abRestoreSlot = -1;
+    restoreOrigin = {};
+    // An inherited A/B action can still restore the actual selected slot.
+    // Matching input/gain bits alone cannot establish restriction ownership.
+    jassert (origin.sameVisit == 0 || origin.sameVisit != playedMatchVisit.visit || slot == playedMatchVisit.slot);
+    matchRestrictionSlot = origin.processor && slot == playedMatchVisit.slot ? slot : -1;
     if (! (m.gainDb > kNoInject + 1.0f))   // a NaN reading is not restored, as the injection never was
+    {
+        matchRestrictionSlot = -1;
         return false;
+    }
     // The record describes this state only at the rate the engine runs at now (the K-weighting is a
     // function of the rate: a record from another rate is no measurement here, and one from this rate
     // still is, whatever rates came between) AND if the state adopted now reads the same measurement
@@ -807,11 +986,13 @@ bool AnamorphEngine::restoreAbSlot (bool rearm) noexcept
     // another slot moved in between is not (ADR-0007, Note of 2026-09-26, the non-finite Velvet Density).
     const bool valid = juce::exactlyEqual (m.measuredAt, sr)
                     && ! measurementInputsDiffer (m.measuredFor, withPlayedVelvetDensity (p, velvet.getTargetDensity()));
-    adoptRememberedMatch (m.gainDb, m.measured && valid, rearm, valid ? m.evidence : LoudnessMatch::Evidence {});
+    adoptRememberedMatch (m.gainDb, m.measured && valid, rearm, valid ? m.evidence : LoudnessMatch::Evidence {},
+                          m.recoveryConfirmationPending);
     return true;
 }
 
-void AnamorphEngine::adoptRememberedMatch (float db, bool measured, bool rearm, LoudnessMatch::Evidence evidence) noexcept
+void AnamorphEngine::adoptRememberedMatch (float db, bool measured, bool rearm, LoudnessMatch::Evidence evidence,
+                                           bool recoveryConfirmationPending) noexcept
 {
     // The restored value describes the DESTINATION slot; the analysis still holds the source slot's
     // audio. When the two slots differ in anything the measurement reads, that analysis would drag
@@ -823,8 +1004,8 @@ void AnamorphEngine::adoptRememberedMatch (float db, bool measured, bool rearm, 
     // measured comes back with its evidence (empty from a record that does not describe this state), and
     // the matcher decides what it publishes: the applied gain snaps to that.
     if (rearm) loudness.softReset();
-    if (measured) loudness.setDisplayedGainDb (db, true);
-    else          loudness.restoreUnmeasured (db, evidence);
+    loudness.restoreResult (db, measured, evidence, recoveryConfirmationPending);
+    matchPresentationHeld = false;
     matchGainSmooth.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (loudness.getMatchGainDb()));
 }
 
@@ -856,26 +1037,30 @@ void AnamorphEngine::setParameters (const EngineParameters& np) noexcept
     adoptSnapshot (np, acquireForEarlierSnapshot());
 }
 
-void AnamorphEngine::primeSnapshot (const EngineParameters& np, bool trusted) noexcept
+void AnamorphEngine::primeSnapshot (const EngineParameters& np, SnapshotTrust trusted) noexcept
 {
     // A bulk swap is being written, or this snapshot may predate its completion (ADR-0057): the prime
     // keeps the state it has, and the swap starts, ducked, at the first adoption that reads it complete.
-    if (! trusted)
+    if (! trusted.dsp)
         return;
+    bindMatchSnapshot (trusted);
     primeMeasChanged = primeMeasChanged || measurementChangeFrom (np);
     (void) startTakenRequests();   // a swap the prime takes: its A/B bookkeeping; its duck dropped, as always
     p = np;
     pendingP = np;
+    pendingMatchVisit = readMatchVisit;
+    installMatchVisit (pendingMatchVisit);
 }
 
-void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) noexcept
+void AnamorphEngine::adoptSnapshot (const EngineParameters& np, SnapshotTrust trusted) noexcept
 {
     // FROZEN (ADR-0057). A bulk swap is being written, or this snapshot may have been read before its
     // completion was taken: nothing read now is adopted -- no live edit, no duck entry, no new target.
     // The state already adopted plays on, and a duck already in flight lands on its own target, which a
     // trusted snapshot set. Real-time bound: two takes and a few branches; nothing waits.
-    if (! trusted)
+    if (! trusted.dsp)
         return;
+    bindMatchSnapshot (trusted);
 
     // A bulk swap (A/B, preset, undo) asks for a masking duck even when only
     // continuous controls move, and -- crucially -- is applied ENTIRELY at the
@@ -924,6 +1109,7 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
         {
             // Keep the OLD state live through the fade-out; swap it all at the bottom.
             pendingP = np;
+            pendingMatchVisit = readMatchVisit;
             pendingAlgoReset = (np.algorithm != p.algorithm);
             beginForcedDuck (np);
             duckMeasDirty = false;           // nothing goes live on a forced duck
@@ -937,6 +1123,7 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
             // the genuinely discrete set -- routing, algorithm, band count, the OS
             // FACTOR -- and it keeps its duck-to-silence behaviour unchanged.
             pendingP = np;
+            pendingMatchVisit = readMatchVisit;
             pendingAlgoReset = (np.algorithm != p.algorithm);
             duckMeasDirty = measurementChangeFrom (np); // before the copy hides it (ADR-0007)
             copyContinuous (p, np);          // knobs respond immediately
@@ -963,12 +1150,15 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
                 p = np;                      // continuous-only change
                 updateDerived();
             }
+            // Equal parameters can still be a different program visit.
+            installMatchVisit (readMatchVisit);
         }
     }
     else
     {
         // Mid-duck: remember the latest target.
         pendingP = np;
+        pendingMatchVisit = readMatchVisit;
         if (switchState == SwitchState::FadeIn && (forceDuck || discreteDiffers (np, p)))
         {
             // A new discrete change (or a forced bulk swap) arrived as we were
@@ -1011,9 +1201,9 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
             // ORDINARY DUCK, RETARGETED DURING THE FADE-OUT (R4, Part 6). This is
             // the fourth path into `pendingP` and the only one that used to leave
             // `pendingAlgoReset` alone. The other three -- the forced entry
-            // (src/dsp/AnamorphEngine.cpp:927), the discrete entry
-            // (src/dsp/AnamorphEngine.cpp:940) and the FadeIn re-arm
-            // (src/dsp/AnamorphEngine.cpp:977) -- all recompute
+            // (src/dsp/AnamorphEngine.cpp:1113), the discrete entry
+            // (src/dsp/AnamorphEngine.cpp:1127) and the FadeIn re-arm
+            // (src/dsp/AnamorphEngine.cpp:1167) -- all recompute
             // it; this one did not, because the re-arm guard above tests
             // `switchState == FadeIn` and a change arriving during FADE-OUT
             // therefore falls straight through to `pendingP = np` at the top.
@@ -1022,7 +1212,7 @@ void AnamorphEngine::adoptSnapshot (const EngineParameters& np, bool trusted) no
             //     block N    : change the band count   -> duck opens, flag = false
             //     block N+1  : change the algorithm    -> pendingP retargeted
             // -- reached the silent bottom, adopted the new algorithm with
-            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1471) and skipped `haas/velvet/chorus.reset()`
+            // `p = pendingP` (src/dsp/AnamorphEngine.cpp:1706) and skipped `haas/velvet/chorus.reset()`
             // because the flag still described the FIRST change. The incoming
             // algorithm then started on the outgoing one's delay-line and LFO
             // state. Measured, 400 Hz through an 18 ms Haas line at 48 kHz:
@@ -1090,7 +1280,7 @@ void AnamorphEngine::snapSmoothers() noexcept
 // this block is `osRunning`, decided by the crossfade in process(), and the caller
 // applies it. `p.oversample` is discrete, so this can only change at a silent duck
 // bottom or a reset.
-juce::dsp::Oversampling<float>* AnamorphEngine::currentOversampler() noexcept
+LaneOversampling* AnamorphEngine::currentOversampler() noexcept
 {
     switch (p.oversample)
     {
@@ -1191,9 +1381,12 @@ void AnamorphEngine::updateDerived()
     balanceSmooth   .setTargetValue (p.inputBalance);
     outBalanceSmooth.setTargetValue (p.outputBalance);
     outGainSmooth   .setTargetValue (juce::Decibels::decibelsToGain (p.outputGainDb));
-    matchGainSmooth .setTargetValue (p.autoGainMatch
-        ? juce::Decibels::decibelsToGain (loudness.getMatchGainDb())
-        : 1.0f);
+    if (! p.autoGainMatch)
+        matchPresentationHeld = false;
+    if (! matchPresentationHeld)
+        matchGainSmooth.setTargetValue (p.autoGainMatch
+            ? juce::Decibels::decibelsToGain (loudness.getMatchGainDb())
+            : 1.0f);
     bypassBlend     .setTargetValue (p.bypass ? 1.0f : 0.0f); // click-free Bypass crossfade
     mbEnableBlend   .setTargetValue (p.mbEnable ? 1.0f : 0.0f); // click-free Multiband Enable crossfade
 }
@@ -1290,7 +1483,7 @@ static inline float driveTanh (float x) noexcept
     return juce::jlimit (-1.0f, 1.0f, x * (num / den));
 }
 
-void AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double rate,
+bool AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double rate,
                                              bool runMod, int envStride) noexcept
 {
     // Run the drive maths while Drive is engaged OR while the blend is still
@@ -1376,8 +1569,33 @@ void AnamorphEngine::processNonlinearRegion (float* L, float* R, int n, double r
     if (runMod && isModAlgorithm (p.algorithm))
     {
         chorus.setWorkingRate (rate, sr);
-        chorus.processBlock (L, R, n);
+        return chorus.processBlock (L, R, n);
     }
+    return false;
+}
+
+// Scan the exponent without branching over ordinary audio. Scrubbing to zero
+// is restricted to invalid samples that would otherwise enter recursive state.
+static bool hasNonFiniteWet (const float* samples, int count) noexcept
+{
+    constexpr uint32_t exponent = 0x7f800000u;
+    uint32_t worst = 0;
+    for (int i = 0; i < count; ++i)
+    {
+        const auto field = std::bit_cast<uint32_t> (samples[i]) & exponent;
+        worst = worst > field ? worst : field;
+    }
+    return worst == exponent;
+}
+
+static bool scrubWetOutput (float* samples, int count) noexcept
+{
+    if (! hasNonFiniteWet (samples, count))
+        return false;
+    for (int i = 0; i < count; ++i)
+        if (! std::isfinite (samples[i]))
+            samples[i] = 0.f;
+    return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -1398,28 +1616,45 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
 {
     const int n = buffer.getNumSamples();
     if (buffer.getNumChannels() < 2 || n <= 0) return;
+    bool validVisitPass = false;
 
-    // A host that exceeds the prepared maximum block size (JUCE documents this
-    // host class as real: prepareToPlay's samplesPerBlock is "a strong hint",
-    // to be handled defensively) would overrun every maxBlock-sized scratch
-    // buffer below and the oversamplers' initProcessing size. Split such a
-    // block into <= maxBlock slices: each slice takes the identical path a
-    // conforming host block takes, so behaviour for in-contract hosts is
-    // bit-unchanged (single slice), and out-of-contract hosts get correct
-    // audio instead of a heap overflow. Stack views only -- no allocation
-    // (AudioBuffer's preallocated-pointer constructor, 2 <= 32 channels).
+    // A host can exceed its prepared maximum block size (JUCE defines
+    // samplesPerBlock as a hint). Split oversized buffers to stay within
+    // the prepared scratch and oversampler capacity. Each slice uses the
+    // same path as a conforming host block. AudioBuffer views use preallocated
+    // pointers and stack storage only (two channels).
     if (n > maxBlock)
     {
         for (int start = 0; start < n; start += maxBlock)
         {
+#if defined (ANAMORPH_DSP_TEST_SLICE_OBSERVER)
+            if (start != 0 && testBetweenSlices != nullptr)
+                testBetweenSlices (*this, testBetweenSlicesContext);
+#endif
             float* slicePtrs[2] = { buffer.getWritePointer (0) + start,
                                     buffer.getWritePointer (1) + start };
             juce::AudioBuffer<float> slice (slicePtrs, 2, juce::jmin (maxBlock, n - start));
-            process (slice); // depth-1 recursion: every slice is <= maxBlock
+            processSlice (slice, validVisitPass);
         }
-        return;
     }
+    else
+        processSlice (buffer, validVisitPass);
 
+    // Commit only after the final output and observation disposition of the
+    // entire host buffer. Earlier internal slices cannot expose a new visit.
+    if (playedMatchVisit.visit != 0)
+    {
+        const auto installed = matchInstallFence.load (std::memory_order_acquire);
+        if (installed != (playedMatchVisit.installFence | kRestoreReady))
+            loudness.setPublicationVisit (0);
+        else if (validVisitPass)
+            loudness.setPublicationVisit (playedMatchVisit.visit);
+    }
+}
+
+void AnamorphEngine::processSlice (juce::AudioBuffer<float>& buffer, bool& validVisitPass) noexcept
+{
+    const int n = buffer.getNumSamples();
     float* L = buffer.getWritePointer (0);
     float* R = buffer.getWritePointer (1);
 
@@ -1469,6 +1704,8 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         // stand-in ring are restarted here, at silence.
         const bool osPathChanged = pendingP.oversample != p.oversample;
         p = pendingP;
+        if (installMatchVisit (pendingMatchVisit))
+            validVisitPass = false;
         if (pendingAlgoReset) { haas.reset(); velvet.reset(); chorus.reset(); pendingAlgoReset = false; }
         if (osPathChanged)
         {
@@ -1830,8 +2067,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     const auto driveEntry = driveSmooth;
     const auto blendEntry = driveBlendSmooth;
 
-    if (baseAudible)
-        processNonlinearRegion (L, R, n, sr, ! osBlending);
+    bool invalidWetInterval = baseAudible && processNonlinearRegion (L, R, n, sr, ! osBlending);
 
     // ---- wrapped path -------------------------------------------------------
     if (wrapAudible)
@@ -1850,11 +2086,21 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             float* wch[2] = { wL, wR };
             juce::dsp::AudioBlock<float> block (wch, 2, (size_t) n);
             auto osBlock = os->processSamplesUp (block);
-            processNonlinearRegion (osBlock.getChannelPointer (0),
-                                    osBlock.getChannelPointer (1),
-                                    (int) osBlock.getNumSamples(), sr * factor,
+            const auto workingSamples = (int) osBlock[0].getNumSamples();
+            auto* upL = osBlock[0].getChannelPointer (0);
+            auto* upR = osBlock[1].getChannelPointer (0);
+            bool leftFilterFault = scrubWetOutput (upL, workingSamples);
+            bool rightFilterFault = scrubWetOutput (upR, workingSamples);
+            invalidWetInterval |= processNonlinearRegion (upL, upR, workingSamples, sr * factor,
                                     true, osBlending ? (int) factor : 1);
+            const bool leftRegionFault = scrubWetOutput (upL, workingSamples);
+            const bool rightRegionFault = scrubWetOutput (upR, workingSamples);
             os->processSamplesDown (block);
+            leftFilterFault |= scrubWetOutput (wL, n);
+            rightFilterFault |= scrubWetOutput (wR, n);
+            if (leftFilterFault) [[unlikely]] os->resetLane (0);
+            if (rightFilterFault) [[unlikely]] os->resetLane (1);
+            invalidWetInterval |= leftFilterFault || rightFilterFault || leftRegionFault || rightRegionFault;
         }
     }
 
@@ -1954,7 +2200,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         // finite Wet alone cannot certify the separately processed Dry lane.
         // Affected-lane fallback arrives through the same buffer and delay
         // whose normal samples would have held A(dry).
-        multiband.processBlock (L, R, n,
+        invalidWetInterval |= multiband.processBlock (L, R, n,
             dryScratch.getReadPointer (0), dryScratch.getReadPointer (1),
             dryAlignScratch.getWritePointer (0), dryAlignScratch.getWritePointer (1));
         dryAligned = true;
@@ -2012,6 +2258,29 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         mbRunning = false; // fully disabled: the bank is idle and may go cold
     }
 
+    // Observe Wet before a Mix endpoint can make invalid state inaudible.
+    // Only active source nodes are eligible for exceptional state repair.
+    const bool invalidLeftWet = hasNonFiniteWet (L, n);
+    const bool invalidRightWet = hasNonFiniteWet (R, n);
+    if (mbActive)
+        invalidWetInterval |= multiband.repairInvalidWetState (invalidLeftWet || invalidRightWet);
+    if (invalidLeftWet || invalidRightWet) [[unlikely]]
+    {
+        switch (p.algorithm)
+        {
+            case Algorithm::Haas: haas.repairInvalidWetState(); break;
+            case Algorithm::Velvet: velvet.repairInvalidWetState(); break;
+            case Algorithm::Chorus:
+            case Algorithm::Dimensional: break; // delay and FIR history are checked in Chorus
+        }
+        invalidWetInterval = true;
+        if (fullWetIdle)
+        {
+            if (invalidLeftWet) scrubWetOutput (L, n);
+            if (invalidRightWet) scrubWetOutput (R, n);
+        }
+    }
+
     // ======================== DRY / WET MIX =================================
     // Delay-compensated dry. The dry source crossfades from the CLEAN dry (bit-exact
     // at Mix=0 -> an exact null) to the phase-ALIGNED A(dry) as Mix leaves 0, so
@@ -2025,14 +2294,18 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     float* adR = dryAlignDelayBuffer.getWritePointer (1);
     float* lrL = loudnessRefScratch.getWritePointer (0);
     float* lrR = loudnessRefScratch.getWritePointer (1);
-    // At exact Mix=1 the finite wet sample is the result; subtracting and
-    // re-adding the dry can cancel it. Preserve the original expression for
-    // all representable intermediate values. Invalid operands remain visible
-    // to the existing final-output self-heal.
+    // At exact Mix zero select valid aligned clean Dry. Wet evidence has
+    // already been handled above. Preserve ordinary interpolation arithmetic.
     const auto mixSample = [] (float dry, float wet, float m) noexcept
     {
-        if (juce::exactlyEqual (m, 1.0f) && std::isfinite (dry) && std::isfinite (wet))
-            return wet;
+        if (std::isfinite (dry))
+        {
+            if (juce::exactlyEqual (m, 0.f)) return dry;
+            // Wet was observed at the boundary. Its invalid sample would
+            // otherwise require final-output zeroing after entering Mono Maker.
+            if (! std::isfinite (wet)) [[unlikely]] return 0.f;
+            if (juce::exactlyEqual (m, 1.f)) return wet;
+        }
         return blendDryWetSample (dry, wet, m);
     };
     constexpr float kAlignMix = 0.05f;
@@ -2086,7 +2359,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             lrL[i] = alignL; lrR[i] = alignR;
 
             float dryL = cleanL, dryR = cleanR;
-            if (dryAligned)
+            if (dryAligned && ! juce::exactlyEqual (m, 0.f))
             {
                 dryL = blendDryWetSample (cleanL, alignL, ts);
                 dryR = blendDryWetSample (cleanR, alignR, ts);
@@ -2121,7 +2394,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
 
         const float m = mixSmooth.getNextValue();
         float dryL = cleanL, dryR = cleanR;
-        if (dryAligned)
+        if (dryAligned && ! juce::exactlyEqual (m, 0.f))
         {
             const float t  = juce::jlimit (0.0f, 1.0f, m * (1.0f / kAlignMix));
             const float ts = t * t * (3.0f - 2.0f * t); // smoothstep: clean -> A(dry)
@@ -2136,8 +2409,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     // Collapse the low band of the MIXED signal to mono in place, so the final low
     // end is mono whatever the Mix amount. The Mid stays allpass-flat (LP + HP), so
     // the mono sum has no low-frequency cancellation.
-    if (p.monoMakerEnable)
-        monoMaker.process (L, R, n);
+    const bool monoMakerFault = p.monoMakerEnable && monoMaker.process (L, R, n);
 
     // ======================== OUTPUT STAGE ==================================
     // Level Match measures the post-Mono-Maker signal (the real processed output)
@@ -2153,12 +2425,32 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     // input, so the Multiband allpass-reconstruction ripple cancels -> Measure ~0 at
     // unit width with Multiband on (Issue 2). Falls back to the delay-aligned input when
     // Multiband is off.
-    loudness.process (loudnessRefScratch.getReadPointer (0), loudnessRefScratch.getReadPointer (1),
-                      L, R, n);
-    const float matchTarget = ! p.autoGainMatch ? 1.0f : std::isnan (loudness.getMatchGainDb()) ? matchGainSmooth.getTargetValue()
-        : juce::Decibels::decibelsToGain (loudness.getMatchGainDb()); // a NaN reading keeps the target (ADR-0009, Test 65)
+    const auto* measureDryL = loudnessRefScratch.getReadPointer (0);
+    const auto* measureDryR = loudnessRefScratch.getReadPointer (1);
+    const bool invalidDryReference = hasNonFiniteWet (measureDryL, n) || hasNonFiniteWet (measureDryR, n);
+    const bool invalidMeasureInput = monoMakerFault || invalidDryReference
+        || hasNonFiniteWet (L, n) || hasNonFiniteWet (R, n);
+    const bool measureValid = ! invalidWetInterval && ! invalidMeasureInput;
+    const bool measureUpdated = measureValid && loudness.process (measureDryL, measureDryR, L, R, n);
+    const float publishedMatch = loudness.getMatchGainDb();
+    if (measureValid && std::isfinite (publishedMatch) && abRestoreSlot < 0
+        && playedMatchVisit.slot >= 0 && playedMatchVisit.slot == matchRestrictionSlot)
+        validVisitPass = true;
+    const bool landingEligible = ! monoMakerFault && ! loudness.isRecoveryConfirmationPending();
+    // A gain-only engage can land on its retained result when a Wet fault
+    // rejects this measurement. No measurement value is published here.
+    const bool landMatch = landMatchAfterMeasure && landingEligible && ! invalidMeasureInput
+        && std::isfinite (publishedMatch);
+    // Fresh Measure can resume smoothing before enough Dry evidence has been
+    // collected to confirm the result. Preserve the prior hold for the edge check.
+    const bool wasHoldingMatch = matchPresentationHeld;
+    if (wasHoldingMatch && (landMatch || (measureUpdated && std::isfinite (publishedMatch))))
+        matchPresentationHeld = false;
+    const float matchTarget = ! p.autoGainMatch ? 1.0f
+        : matchPresentationHeld || (! measureValid && ! landMatch) || std::isnan (publishedMatch) ? matchGainSmooth.getTargetValue()
+        : juce::Decibels::decibelsToGain (publishedMatch); // ADR-0009, Test 65
     matchGainSmooth.setTargetValue (matchTarget);
-    if (landMatchAfterMeasure && std::isfinite (loudness.getMatchGainDb()))
+    if (landMatch)
         matchGainSmooth.setCurrentAndTargetValue (matchTarget); // Level Match engages at the level it measured
 
     // Silence -> audio edge: SNAP the applied match gain to its (already pre-ducked)
@@ -2183,7 +2475,7 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     // scan would then miss the pre-engage block and the silence->audio snap
     // could be wrong on the first engaged block. The gain-only engage landing
     // (landMatchAfterMeasure, ADR-0007) depends on it too: no duck, no bottom.
-    if (p.autoGainMatch || matchEngaging) // matchEngaging hoisted above the multiband stage (H4)
+    if (p.autoGainMatch || matchEngaging)
     {
         double inSq = 0.0;
         {
@@ -2191,10 +2483,25 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
             const float* ir = dryScratch.getReadPointer (1);
             for (int i = 0; i < n; ++i) inSq += (double) il[i] * il[i] + (double) ir[i] * ir[i];
         }
-        const bool inSilentNow = inSq < 1.0e-6 * (double) juce::jmax (1, n); // ~ -60 dBFS mean-square
-        if (prevInputSilent && ! inSilentNow && p.autoGainMatch)
-            matchGainSmooth.setCurrentAndTargetValue (matchTarget);
-        prevInputSilent = inSilentNow;
+        if (std::isfinite (inSq))
+        {
+            const bool inSilentNow = inSq < 1.0e-6 * (double) juce::jmax (1, n); // ~ -60 dBFS mean-square
+            if (prevInputSilent && ! inSilentNow && p.autoGainMatch)
+            {
+                if (measureValid && landingEligible && ! wasHoldingMatch)
+                    matchGainSmooth.setCurrentAndTargetValue (matchTarget);
+                else if (! measureValid && landingEligible && ! invalidDryReference && loudness.isResultMeasured() && std::isfinite (publishedMatch)
+                         && ! hasNonFiniteWet (L, n) && ! hasNonFiniteWet (R, n))
+                {
+                    const float retainedGain = juce::Decibels::decibelsToGain (publishedMatch);
+                    if (std::isfinite (retainedGain) && retainedGain > 0.0f)
+                        matchGainSmooth.setCurrentAndTargetValue (retainedGain);
+                }
+                // If neither result is trustworthy, abandon this landing. The
+                // next valid measurement steers the existing smoother.
+            }
+            prevInputSilent = inSilentNow;
+        }
     }
 
     // -------- Output Gain / Auto Gain / Output Balance ----------------------
@@ -2289,6 +2596,8 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     // only while Multiband is on) lets the monitor MORPH solo<->passthrough over its own
     // ~12 ms ramp, so the toggle is click-free. The mbSolo parameter is untouched; only its
     // application is gated, and at mask 0 the settled monitor is a bit-exact passthrough.
+    // This owner contains its own diagnostic loss after the Measure tap.
+    // Its result must not revoke a valid pre-monitor observation.
     soloMonitor.process (L, R, p.mbEnable ? p.mbSolo : 0, n);
 
     // -------- Defensive NaN / Inf self-heal --------------------------------
@@ -2330,7 +2639,6 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         multiband.reset(); mbRunning = p.mbEnable; monoMaker.reset(); soloMonitor.reset();
         haas.reset(); velvet.reset(); chorus.reset();
         if (os2) os2->reset(); if (os4) os4->reset(); if (os8) os8->reset();
-        loudness.reset();
         // The conditioned dry ring is independent of a wet/output failure.
         // Keep finite history, including the unaffected channel; a bad input may
         // also have reached this ring, so scrub every non-finite slot before any
@@ -2353,6 +2661,22 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
         // again (ADR-0009 / T-01). Retain both scratch and raw history: clearing
         // either discards valid bypass audio in this block or after its latency.
         // An inactive scratch has no consumer and is refilled before later use.
+    }
+
+    // A diagnostic Mono Maker leaf can discard history before the final
+    // scrub sees it. Revoke that pre-tap observation even with finite output.
+    // A fault confined to the downstream output or Solo owner keeps Measure.
+    if (monoMakerFault || (nonFinite && (invalidMeasureInput || ! std::isfinite (publishedMatch))))
+    {
+        validVisitPass = false;
+        loudness.setPublicationVisit (0);
+        loudness.resetAfterInvalidObservation();
+        if (p.autoGainMatch)
+        {
+            const float currentGain = matchGainSmooth.getCurrentValue();
+            matchGainSmooth.setCurrentAndTargetValue (std::isfinite (currentGain) ? currentGain : 1.0f);
+            matchPresentationHeld = true;
+        }
     }
 
     // ======================== BYPASS CROSSFADE ==============================
@@ -2413,6 +2737,17 @@ void AnamorphEngine::process (juce::AudioBuffer<float>& buffer) noexcept ANAMORP
     levels.output.process (L, R, n);
     correlation.publish();
     levels.publish();
+}
+
+LoudnessMatch::Publication AnamorphEngine::getMatchPublication() const noexcept
+{
+    auto publication = loudness.getPublication();
+    const auto fence = matchInstallFence.load (std::memory_order_acquire);
+    // A restore can revoke the fence after the audio writer checked it. Mask
+    // the stale visit on read while preserving the retained gain and evidence.
+    if ((fence & kRestoreReady) == 0 || publication.visit < (fence & kRestoreVisitFloorMask))
+        publication.visit = 0;
+    return publication;
 }
 
 } // namespace anamorph

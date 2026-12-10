@@ -1,5 +1,9 @@
 #pragma once
 
+#if !defined (ANAMORPH_LR4_DIAGNOSTIC)
+#include "lr4_production/MonoMaker.h"
+#else
+
 #include <juce_dsp/juce_dsp.h>
 #include "LR4Xover.h"
 
@@ -44,9 +48,10 @@ public:
     }
 
     // Collapses the low band to mono in place (highs untouched, lows summed to mono).
-    void process (float* left, float* right, int numSamples) noexcept;
+    bool process (float* left, float* right, int numSamples) noexcept;
 
 private:
+    friend struct LR4ExceptionalTestAccess;
     // Flat-state LR4 (H6, Wave 2): bit-identical arithmetic to the JUCE filter
     // it replaced, minus its heap-vector state (see LR4Xover.h).
     LR4Xover xover;
@@ -57,3 +62,5 @@ private:
 };
 
 } // namespace anamorph
+
+#endif

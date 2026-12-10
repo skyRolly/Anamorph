@@ -68,7 +68,6 @@ void LoudnessMatch::reset()
     meanSqDry = meanSqWet = 1.0e-9;
     displayedGainDb = 0.0;
     prevPredictedGainDb = 0.0; // default state = no boost
-    matchGainDb.store (0.0f, std::memory_order_relaxed);
     // A flush is no measurement of a previous state -- the measure restarts on the current one --
     // and no measurement of this one either, until the measure confirms it (isResultMeasured).
     resultStale = false;
@@ -77,21 +76,62 @@ void LoudnessMatch::reset()
     stalePreWeight = 1.0;
     postShare = postSum = 0.0;
     evidence = {};
+    publish (0.0f);
+}
+
+void LoudnessMatch::publish (float gainDb) noexcept
+{
+    const std::uint64_t bits = std::bit_cast<std::uint32_t> (gainDb);
+    publishedMatch.store (bits | (recoveryConfirmationPending ? recoveryBit : 0)
+                          | (std::uint64_t { publicationVisit } << visitShift), std::memory_order_release);
+}
+
+void LoudnessMatch::setPublicationVisit (std::uint32_t visit) noexcept
+{
+    if (publicationVisit == visit)
+        return;
+    publicationVisit = visit;
+    constexpr auto resultMask = (std::uint64_t { 1 } << visitShift) - 1;
+    const auto result = publishedMatch.load (std::memory_order_relaxed) & resultMask;
+    publishedMatch.store (result | (std::uint64_t { visit } << visitShift), std::memory_order_release);
+}
+
+void LoudnessMatch::setDisplayedGainDb (float db, bool measured) noexcept
+{
+    restoreResult (db, measured, {}, recoveryConfirmationPending);
 }
 
 void LoudnessMatch::restoreUnmeasured (float db, Evidence e) noexcept
 {
-    if (e.share >= kMeasuredShare && std::isfinite (e.share) && std::isfinite (e.sum / e.share))
+    restoreResult (db, false, e, recoveryConfirmationPending);
+}
+
+void LoudnessMatch::restoreResult (float db, bool measured, Evidence e, bool destinationPending) noexcept
+{
+    displayedGainDb = (double) db;
+    if (measured)
+    {
+        resultStale    = false;
+        resultMeasured = true;
+    }
+    else if (e.share >= kMeasuredShare && std::isfinite (e.share) && std::isfinite (e.sum / e.share))
     {
         displayedGainDb = e.sum / e.share;
-        matchGainDb.store ((float) displayedGainDb, std::memory_order_relaxed);
+        db = (float) displayedGainDb;
         resultStale    = false;
         resultMeasured = true;
         evidence = e;   // frozen with the rest of the bookkeeping while measured
-        return;
     }
-    setDisplayedGainDb (db, false);
-    evidence = e;       // not current; the measure adds to the slot's evidence from here
+    else
+    {
+        inputsChanged();
+        evidence = e;   // not current; the measure adds to the slot's evidence from here
+    }
+
+    // An ordinary unmeasured destination owns its eligibility. A measured restoration
+    // can lift a restriction only after prediction has left its measurement intact.
+    recoveryConfirmationPending = destinationPending || (recoveryConfirmationPending && resultMeasured);
+    publish (db);
 }
 
 // Estimated K-weighted loudness boost (dB) the peak-preserving tanh Drive adds.
@@ -132,7 +172,7 @@ void LoudnessMatch::softReset() noexcept
     stalePreWeight = 1.0;
 }
 
-void LoudnessMatch::process (const float* dryL, const float* dryR,
+bool LoudnessMatch::process (const float* dryL, const float* dryR,
                              const float* wetL, const float* wetR, int numSamples) noexcept
 {
     for (int n = 0; n < numSamples; ++n)
@@ -285,7 +325,11 @@ void LoudnessMatch::process (const float* dryL, const float* dryR,
         }
     }
 
-    matchGainDb.store ((float) displayedGainDb, std::memory_order_relaxed);
+    const auto gainDb = (float) displayedGainDb;
+    if (recoveryConfirmationPending && resultMeasured && std::isfinite (gainDb))
+        recoveryConfirmationPending = false;
+    publish (gainDb);
+    return ! silent;
 }
 
 } // namespace anamorph

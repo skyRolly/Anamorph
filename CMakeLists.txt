@@ -411,12 +411,12 @@ target_sources(AnamorphDSP INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/HaasProcessor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/VelvetNoise.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/ChorusEngine.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/MonoMaker.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/MultibandWidth.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/SoloMonitor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/lr4_production/MonoMaker.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/lr4_production/MultibandWidth.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/lr4_production/SoloMonitor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/LoudnessMatch.cpp
 )
-
+include(cmake/LR4Diagnostic.cmake)
 # ----------------------------------------------------------------------------
 #  The plugin
 # ----------------------------------------------------------------------------
@@ -563,10 +563,10 @@ if(ANAMORPH_BUILD_TESTS)
         JUCE_USE_WEBP=0             # see the Anamorph block above
         JUCE_USE_CURL=0
         JUCE_STANDALONE_APPLICATION=1
-    )
+    PRIVATE ANAMORPH_DSP_TEST_SLICE_OBSERVER=1)
     target_link_libraries(AnamorphTests
         PRIVATE
-            AnamorphDSP
+            ${anamorph_dsp_tests}
             juce::juce_dsp
             juce::juce_audio_basics
             juce::juce_data_structures   # ValueTree for the state-restoration clamp test
@@ -613,7 +613,7 @@ if(ANAMORPH_BUILD_TESTS)
         JUCE_STANDALONE_APPLICATION=1)
     target_link_libraries(AnamorphStateTests
         PRIVATE
-            AnamorphDSP
+            ${anamorph_dsp_tests}
             juce::juce_audio_utils
             juce::juce_dsp
             juce::juce_opengl
@@ -629,8 +629,8 @@ endif()
 #  OUTSIDE the ANAMORPH_BUILD_TESTS block on purpose: the option is documented as
 #  independent, and nesting it would make `-DANAMORPH_BUILD_BENCH=ON
 #  -DANAMORPH_BUILD_TESTS=OFF` build nothing at all -- silently, which is the
-#  worst way for an option to be a lie. It needs only AnamorphDSP, which is
-#  defined above either way.
+#  worst way for an option to be a lie. The benchmark selects the approved
+#  DSP by default. The explicit LR4 diagnostic option selects the candidate.
 #
 #  IT LINKS THE SHIPPED FLAG SET, including `juce_recommended_lto_flags`, because
 #  the budget document is explicit that a bench which does not is "measuring a
@@ -652,7 +652,7 @@ if(ANAMORPH_BUILD_BENCH)
         JUCE_STANDALONE_APPLICATION=1)
     target_link_libraries(AnamorphBench
         PRIVATE
-            AnamorphDSP
+            ${anamorph_dsp_tools}
             juce::juce_dsp
             juce::juce_audio_basics
         PUBLIC
@@ -695,7 +695,7 @@ if(ANAMORPH_BUILD_DSPDUMP)
         JUCE_STANDALONE_APPLICATION=1)
     target_link_libraries(AnamorphDspDump
         PRIVATE
-            AnamorphDSP
+            ${anamorph_dsp_tools}
             juce::juce_dsp
             juce::juce_audio_basics
         PUBLIC
@@ -743,7 +743,7 @@ if(ANAMORPH_BUILD_FUZZ)
     target_link_options(AnamorphFuzzState PRIVATE -fsanitize=fuzzer)
     target_link_libraries(AnamorphFuzzState
         PRIVATE
-            AnamorphDSP
+            ${anamorph_dsp_tests}
             juce::juce_audio_utils
             juce::juce_dsp
             juce::juce_opengl

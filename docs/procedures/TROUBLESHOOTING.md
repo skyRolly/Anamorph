@@ -14,7 +14,7 @@ Diagnosing build, validation, and runtime problems. For the validation workflow 
 | `AnamorphTests not found` when testing | Not built, or tests disabled | `scripts/build.sh`; ensure `ANAMORPH_BUILD_TESTS=ON`. |
 | Wrong/old JUCE behaviour | Stale fetched JUCE | Confirm the pinned commit `654bdbc…` — CMakeLists.txt:71 (`654bdbc`) — = JUCE 9.0.6 — CMakeLists.txt:70-72 (`9.0.6`); a JUCE bump is a Build System change (ARCHITECTURE_REVIEW_GATE, ADR-0022 / ADR-0026 / ADR-0054 / ADR-0060 / ADR-0061). |
 | Configure fails with `stale JUCE cache` | The cached `ANAMORPH_JUCE_TAG` or `ANAMORPH_JUCE_VERSION` still selects 9.0.2, 9.0.3, 9.0.4 or 9.0.5; configuration stops before fetching | From the repository root, run `cmake -S . -B build -UANAMORPH_JUCE_TAG -UANAMORPH_JUCE_VERSION`, then `scripts/build.sh`. Reset both values together. For an intentional older-JUCE comparison use `-DANAMORPH_JUCE_PATH=/path/to/JUCE`. Evidence: `cmake/CheckJuceCache.cmake`. |
-| Linker errors mixing JUCE modules | DSP compiled as a STATIC lib | The DSP core is an **INTERFACE** lib by design (CMakeLists.txt:407-418) — keep it INTERFACE; do not pre-compile JUCE modules into a static lib. |
+| Linker errors mixing JUCE modules | DSP compiled as a STATIC lib | The DSP core uses an **INTERFACE** library (CMakeLists.txt:407-419). Compile its sources into the final consuming target. |
 
 ## Validation (pluginval)
 

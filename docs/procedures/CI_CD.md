@@ -433,17 +433,26 @@ jobs that guard classes the build matrix cannot see:
 | **realtime** | `ubuntu-latest` | Clang `-fsanitize=realtime`: the DSP suite only (Standalone off); **no packaging, no artifacts** | — (the audio path under RealtimeSanitizer, plus the leaf-layer `-Wfunction-effects` check) |
 | **fuzz** | `ubuntu-latest` | Clang libFuzzer + ASan/UBSan: `AnamorphFuzzState` only (tests and Standalone off); **no packaging, no artifacts** | — (`setStateInformation` under libFuzzer) |
 
+The default DSP, State and fuzz test builds use the same approved crossover
+sources as the plugin, including the integrated H4 Dry recovery owner. The
+Direct Build & Validate runs select independent production and LR4 diagnostic
+variants for `sanitizers` and `fuzz`. Both variants retain their existing
+detectors and test commands. Diagnostic artifacts and caches have a separate
+`-lr4-diagnostic` suffix. Reusable Release calls select the production variant
+for both jobs. The standard plugin, ordinary tests, RealtimeSanitizer and TSan
+retain the production selection.
+
 None of these jobs is in a `needs:` chain, in either direction. A prose defect, a
 portability lint hit or a sanitizer finding fails the run without skipping a binary that is
 otherwise fine, and a red build does not skip them.
 
 **That is a statement about *this* workflow, and the release path is different.**
 `release.yml` calls `build.yml` as a single `build:` job and its `draft-release` job is
-`needs: [validate, build]`. A called workflow's aggregate result is what that edge observes, so on
-a release tag **every** job here — including `sanitizers`, `linux-lto-tests`, `realtime`, `fuzz`
-and `windows-avx2-ab` — is
-release-blocking: a failure in any of them skips the draft release, even though the per-push
-artifacts were still uploaded. The one exception is `macos-crossslice`, whose **job-level
+`needs: [validate, build]`. The draft observes the called workflow's aggregate result.
+Required release-tag jobs include the production `sanitizers` and `fuzz` variants,
+`linux-lto-tests`, `realtime` and `windows-avx2-ab`. A failure in any required job
+skips the draft release. Per-push artifacts remain independent. The one exception
+is `macos-crossslice`, whose **job-level
 `continue-on-error`** makes it reporting-only on every trigger, release tags included — the
 deliberate ADR-0031 Class-B scoping, not a gap. That follows `RELEASE_POLICY.md` §Artifacts ("the existing
 `build.yml` gates are reused unchanged") and is the intended behaviour; the absence of a `needs:`
@@ -1606,7 +1615,7 @@ not audited, and a clean run means none of them **moved**.
 
 **Since 2026-08-21 that hole is closed for the anchors that say what they point at.** A citation
 written in this repository's own convention carries the symbol beside the line number —
-`` src/PluginProcessor.cpp:276-293 (`updateLatency`) `` — and the checker now reads that gloss and
+`` src/PluginProcessor.cpp:315-332 (`updateLatency`) `` — and the checker now reads that gloss and
 asserts the token is in the cited lines. It needs no base revision, because it is not a question
 about drift: it asks whether an anchor lands on what its own document says it lands on, in the tree
 as it is now. Exactly two gloss shapes are claimed — one backticked identifier, or one double-quoted

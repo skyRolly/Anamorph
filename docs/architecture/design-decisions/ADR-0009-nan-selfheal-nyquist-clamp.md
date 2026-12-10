@@ -44,8 +44,8 @@ NaN, and neither module's `reset()` touched it. One non-finite `amount` from the
 parameter path passes NaN through — made every later block non-finite, and the guard zeroed
 every block. Measured through the processor: **−180 dB** for Haas and Velvet after the host was
 finite again, through a stop and play and through a host reset, until a re-prepare. Both
-`reset()`s now reseed a non-finite glide to 0, parked identity (`src/dsp/HaasProcessor.cpp:41-42`,
-`src/dsp/VelvetNoise.cpp:70-71`), and leave finite state untouched, so every other caller is
+`reset()`s now reseed a non-finite glide to 0, parked identity (`src/dsp/HaasProcessor.cpp:49-50`,
+`src/dsp/VelvetNoise.cpp:79-80`), and leave finite state untouched, so every other caller is
 bit-identical. The decision is unchanged; the code now matches it. Regression coverage: State
 test 123 (the parameter path) and Test 59 (a non-finite audio burst — under gcov the guard's
 scrub-and-reset block had run zero times in either suite). Not this ADR's: an extreme but
@@ -86,7 +86,7 @@ value-box text).
   guard never saw it, and it does not reset `matchGainSmooth`. A burst (a NaN in every 97th sample
   for 1 s) therefore ramped the applied gain to silence with Level Match on — 164–165 of 187 blocks
   exact zeros against 0–2 with it off. A NaN reading now keeps the current target
-  (`src/dsp/AnamorphEngine.cpp:2158-2159`); every finite reading is unchanged. Test 65. The gain the
+  (`src/dsp/AnamorphEngine.cpp:2435-2454`); every finite reading is unchanged. Test 65. The gain the
   full `loudness.reset()` discards after the burst is the owner question below, not changed.
 
 **Recorded, not changed:**
@@ -102,17 +102,49 @@ value-box text).
   stateless guard in `ParamPointers::toEngine`, non-finite → the parameter default, covering all
   three callers — removes every mute, but chooses a meaning (an Output Gain NaN would play at
   0 dB), so it is not applied here. The worklog states the options.
-- **Stale anchors** in *Related code* below — `MultibandWidth.cpp:55-71` (the clamp is at
-  `:104-116`) and `MonoMaker.h:36-39` (`setFrequency` is at `:41-44`) — reported for the
-  documentation pass.
+
+## Structural Level Match recovery (HD-44 refinement)
+
+The 2026-09-22 finite-reading comparison above describes the original
+NaN-target guard. On the Mix-zero candidate, Match recovery resets the
+matcher and clears its evidence on `monoMakerFault` or on
+`nonFinite && (invalidMeasureInput || !std::isfinite(publishedMatch))`.
+A diagnostic Mono Maker can report lost pre-Measure state while the final
+output is finite. A downstream output fault with a valid Measure
+observation preserves the matcher's analysis and publication. See
+src/dsp/AnamorphEngine.cpp:2666-2680.
+
+The reset leaves the current finite gain held through rejected and silent
+intervals. A valid non-silent Measure update with a finite result releases
+the hold through the existing smoother. An actual A/B remembered-result
+restore also clears the presentation hold and lands the destination gain,
+including during silence. The destination recovery restriction still
+controls later audible-edge landing and Apply. See
+src/dsp/AnamorphEngine.cpp:994-1010.
+See [ADR-0075](ADR-0075-mix-zero-recovery-ownership.md).
+
+The Mix-zero candidate also repairs an invalid live Multiband split
+left by a malformed direct engine request. Its next finite, clamped
+target must fit the bank's live order. The affected split and its Dry
+and Wet companions then share the repaired coefficients. This direct
+API witness does not establish reachability through the registered
+parameter reader.
 
 ## Related code
-- `src/dsp/MultibandWidth.cpp:58-74` (clamp+order); `SoloMonitor.cpp:41-57`; `MonoMaker.h:36-39` (setFrequency clamp)
-- `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
+- `src/dsp/lr4_production/MultibandWidth.cpp:122-141` and `src/dsp/lr4_production/SoloMonitor.cpp:65-83` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:160-182`.
+- `src/dsp/AnamorphEngine.cpp:2603-2680` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
+The direct Multiband Width and Solo Monitor `prepare` calls clamp an
+out-of-range retained cutoff vector at the new owning sample rate before
+reset installs either bank. Both use the existing cutoff setter. Engine
+prepare already applies the current parameter vector through `updateDerived`
+and resets before the first process call. The `--crossover-reprepare` DSP
+check covers both direct calls and the engine route for 96 to 32 kHz.
+The retained 17 kHz split becomes 14.4 kHz and an in-range split stays exact.
+
 Evidence [Verified]:
-- Source: src/dsp/MultibandWidth.cpp:58-74; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
+- Source: src/dsp/lr4_production/MultibandWidth.cpp:122-141; src/dsp/AnamorphEngine.cpp:2603-2680; src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),
@@ -232,3 +264,153 @@ unchanged downstream Mix dry-source difference can still overflow
 with individually finite opposing inputs. A diagnostic at that later
 stage confirms this separate mechanism. A real Wet-side Enable trigger
 remains unestablished.
+
+## LR4 exceptional arithmetic - HD-07, 2026-12-06 UTC
+
+The owner approved wider arithmetic for LR4 split and dedicated allpass
+only when finite valid input/state overflows the ordinary float path.
+The JUCE-equivalent ordinary arithmetic remains the contract. Validate
+both outputs and all consumed next states before committing recovered
+values. An unrepresentable result or invalid state uses affected-lane
+finite-output recovery. An independent lane retains its filter state.
+Latency, graph and dependences keep their existing contracts. Candidate
+verification remains separate.
+
+The first candidate hid faults in incoming audio from the existing
+upstream recovery. It failed two F14 assertions. The corrected version
+keeps an invalid upstream sample observable without committing new LR4
+state. The full DSP suite then passed 5,816 checks. All 32 engaged and
+five transition twin-dump records match the same-toolchain parent.
+At 48 kHz, 128 samples, OS Off and 256 measured blocks, Callgrind
+counted +7.8%, +16.2%, and +22.3% whole-engine instructions for the
+two-, three-, and four-band workloads. This is an offline cost
+measurement. Native deadline performance remains open.
+
+### HD-14, HD-15 and HD-17 follow-up - 2026-12-06 UTC
+
+The overflow path can report wider recovery, invalid upstream input,
+invalid coefficients or lost recursive state. A valid caller that requests
+no fault status takes the ordinary float path. The grouped exponent test
+proves all checked output and state values finite when an exponent bit is
+missing. Otherwise it checks every value separately, so a combination of
+finite exponent fields cannot trigger a false reset. The Multiband cutoff
+owner can repair an invalid coefficient set while retaining finite
+integrators and the existing target order. Solo Monitor checks each consumed
+bank before processing. It rebuilds invalid coefficients at that bank's
+existing finite cutoff, using the valid target when the cutoff itself was
+lost. The rebuild preserves the integrators and any in-flight fade. The
+injected coefficient cases establish recovery in the active and incoming
+banks of both processors. Ordinary host automation has no demonstrated route
+to the injected state.
+
+The standalone H4 owner must integrate first. The disposable explicit
+fault handoff exceeded the HD-15 ceilings at all three settled band counts
+(25,410,752, 37,611,318 and 48,433,633 instructions). This branch awaits
+an eligible joined Dry recovery and must be reviewed with that dependency
+visible. These are matched offline instruction counts.
+
+### Coherent bank recovery (HD-24 and HD-25, 2026-12-06 UTC)
+
+Multiband Width and Solo Monitor recover cutoff metadata as a complete bank.
+Each bank retains its own last completed cutoff vector, including the last
+glide before a fade. If live metadata, split metadata and that record disagree,
+prefer the bank's last coherent vector. Validate bounds, ordering and
+separation before accepting a complete replacement. Restore the split and
+its Dry and compensation companions from the same cutoff, preserving valid
+integrators. Repair coefficient-only faults at the existing cutoff. Preserve
+active and incoming bank identities and the existing transition timing.
+
+The wider LR4 candidate remains deferred. Qualification requires both the
+standalone H4 repaired-block oracle and all three published instruction
+ceilings. The cutoff consistency change does not qualify the existing
+combined candidate.
+
+### Corroborated cutoff recovery and Mono Maker (HD-32 through HD-34)
+
+The live cutoff vector can narrow below the target vector's 1.1
+separation during an ordinary glide. A frozen bank retains that valid
+ordered vector. Live metadata and the actual split coefficients
+corroborate the configuration. The bank also retains an independently
+checked record of its last completed configuration. A corrupted record
+cannot move a healthy bank. A verified record can restore lost metadata
+or invalid coefficients at the bank's own cutoff.
+The block boundary also compares the actual coefficient bits with the set
+recorded when the filter last computed or adopted its cutoff. A finite
+coefficient-only fault therefore reaches the same recovery path even if
+all cutoff metadata still agrees. The exceptional branch corroborates the
+bank with actual coefficient math. Ordinary sample arithmetic and glide
+timing retain their existing operations.
+
+Matching cutoff records still require an ordered live vector. The
+exceptional path retires an invalid fade endpoint at the block boundary.
+A survivor holds its configuration until it can glide or fade toward a
+valid request. If both endpoints fail, the restart uses an eligible
+request or a temporary safe vector and resets only active filter histories
+whose coefficient configuration is lost. The temporary vector belongs to
+the restarted bank. A partial request fills omitted cutoffs from the last
+eligible request accepted by the setter, even if no block has observed that
+request yet. The setter reapplies the current sample rate's bounds and
+spacing before accepting the completed vector. The previous-block record
+continues to serve step detection. The full target vector must satisfy the
+registered ordering and spacing before a bank uses it as a destination.
+Ordinary cutoff and fade timing remains the same.
+
+Mono Maker restores invalid crossover coefficients before processing
+with its existing current cutoff, or a safe target if that cutoff is
+unavailable. It retains the valid recursive state held by both lanes.
+
+HD-37 retains the LR4 production deferral. Recovery ownership for the
+lost Dry trajectory and the combined instruction ceilings still gate
+the combined candidate.
+
+### Owner-rate bank admission (HD-43)
+
+Multiband Width and Solo Monitor restore coefficients at the owning
+sample rate when they restart a rejected bank or admit a retired bank
+into a new fade. The owning rate and the complete cutoff vector determine
+the coefficients before the bank consumes audio. Multiband companion
+filters adopt the restored coefficients and rate with their existing copy
+operation. A valid survivor continues with its existing integrators, and
+coefficient-only repair with valid bank-local metadata retains valid state.
+When an owner prepares at a lower rate, its existing target clamp and
+ordering preserve legal splits and bound an out-of-range retained target
+before either bank is initialized.
+The tests inject rate corruption. Ordinary automation reachability has
+not been established. The separate H4 Dry handoff and performance gates
+remain open.
+
+### Compile-time production deferral (HD-37)
+
+The plugin and its Standalone format compile the approved crossover
+sources in `src/dsp/lr4_production/`. These files are byte-identical to
+the production crossover sources on main at
+`b2acf840784178fb7165eb99d18020f45955a844`, including the independent PR #270 re-prepare fix. The DSP and State suites,
+fuzzer, benchmark and DSP dump also use those sources by default.
+`ANAMORPH_LR4_DIAGNOSTIC_TESTS=ON` independently selects the candidate
+for the DSP, State and fuzz targets. The benchmark and DSP dump can select
+it with `ANAMORPH_LR4_DIAGNOSTIC_TOOLS=ON`. Every profile selects matching
+sources and headers at build time. Hosted sanitizer and fuzz matrices
+exercise both profiles. The H4 regression remains in production verification.
+
+### Diagnostic Dry correction
+
+The maintainer authorized ChatGPT's technical review of the test-only
+H4 reference binding (D268-REF) and the diagnostic Dry correction
+(D268-DRY). ADR-0074 continues to define affected-lane ownership, first
+loss, and the repaired-block return.
+
+The diagnostic LR4 leaf distinguishes a lost current reconstruction from
+loss of continuation after a valid finite output. MultibandWidth retains
+that finite sample and repairs the lost continuation before the next
+block reads it. Unusable reconstruction uses the same-index clean Dry
+before the aligned history write. The owner also checks an overflowing
+fade blend independently of leaf status because both banks can be healthy.
+A surviving bank keeps its history. A cutoff restart that discards Dry
+integrators arms both lanes before sample processing. Empty and Wet-only
+calls leave that return pending. A coefficient repair that preserves the
+integrators leaves the recovery progress unchanged. The 12 ms Dry return
+and 20 ms Mix ramp retain their timing.
+
+D268-PRODUCTION retains the shipped source selection. HD-15 and HD-37
+still gate production activation. The historical combined experiment
+exceeded all three production ceilings and failed four H4 comparisons.

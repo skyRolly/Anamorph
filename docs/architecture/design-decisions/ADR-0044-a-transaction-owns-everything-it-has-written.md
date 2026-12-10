@@ -36,7 +36,7 @@ to every remaining check — and the count, written last, commits on top of it.
 ## Problem
 
 The count is not just another value. `SoloMonitor::process` masks the solo word with
-`((1 << bands) - 1)` (`src/dsp/SoloMonitor.cpp:85`) and `MultibandWidth` reads only the prefix of
+`((1 << bands) - 1)` (`src/dsp/lr4_production/SoloMonitor.cpp:87` in production and `src/dsp/SoloMonitor.cpp:101` in diagnostics) and `MultibandWidth` reads only the prefix of
 splits and widths that the count selects. **The count is what reinterprets everything else**, so
 committing it over a prefix the transaction no longer owns is precisely *"a new band count with
 values still numbered for the old topology"*.
@@ -195,7 +195,7 @@ Evidence [Verified]:
 - Dispatch mechanics: `juce_audio_processors_headless/processors/juce_AudioProcessorParameter.cpp:59-63`,
   `:82`, `:111-121`; `juce_AudioProcessor.cpp:1467`.
 - DSP clamping: `src/dsp/MultibandWidth.cpp` (`setCrossovers`, `setBandCount`);
-  `src/dsp/SoloMonitor.cpp:85`.
+  `src/dsp/lr4_production/SoloMonitor.cpp:87` in production and `src/dsp/SoloMonitor.cpp:101` in diagnostics.
 - The torn reader that rules out option D: `src/PluginParameters.cpp:434-443`.
 - Suites: state 2 733 / 0, DSP 396 / 0.
 

@@ -67,19 +67,30 @@ namespace
     class SoundAppliedGuard
     {
     public:
-        explicit SoundAppliedGuard (const std::function<void()>& h) noexcept : hook (h) {}
-        ~SoundAppliedGuard() { fire(); }
+        SoundAppliedGuard (const std::function<void (bool)>& h,
+                           const std::function<void (std::uint32_t, bool)>& done,
+                           std::uint32_t visit) noexcept
+            : hook (h), finished (done), openingVisit (visit) {}
+        ~SoundAppliedGuard()
+        {
+            fire (false);
+            if (finished) finished (openingVisit, settled);
+        }
         SoundAppliedGuard (const SoundAppliedGuard&) = delete;
         SoundAppliedGuard& operator= (const SoundAppliedGuard&) = delete;
-        void fire() noexcept
+        void fire (bool complete = true) noexcept
         {
             if (fired) return;
             fired = true;
-            if (hook) hook();
+            if (hook) hook (complete);
         }
+        void settle() noexcept { settled = true; }
     private:
-        const std::function<void()>& hook;
+        const std::function<void (bool)>& hook;
+        const std::function<void (std::uint32_t, bool)>& finished;
+        const std::uint32_t openingVisit;
         bool fired = false;
+        bool settled = false;
     };
 }
 // ----------------------------------------------------------------------------
@@ -863,8 +874,8 @@ PresetManager::OpResult PresetManager::loadAdopted (int index, const juce::Value
         }
     }
 
-    if (onAboutToLoad) onAboutToLoad(); // flush any settled edit so the pre-load state is the undo baseline
-    SoundAppliedGuard soundApplied (onSoundApplied);   // ADR-0057: the swap's completion, exactly once
+    const auto openingVisit = onAboutToLoad ? onAboutToLoad() : 0u;
+    SoundAppliedGuard soundApplied (onSoundApplied, onLoadFinished, openingVisit);
 
     // THE BASELINE IS FIXED FROM WHAT THE LOAD WRITES, NOT FROM A READ-BACK (D-2 round
     // 10, ADR-0036 §18; this closes KI-029). It used to be `sigAtLoad = soundSig()` after
@@ -921,6 +932,7 @@ PresetManager::OpResult PresetManager::loadAdopted (int index, const juce::Value
     if (onMetaChanged) onMetaChanged();
     if (onLoaded) onLoaded(); // record the switch as ONE undo step (name/baseline now reflect the new preset)
     if (onComplete) onComplete (true);
+    soundApplied.settle();
     return OpResult::completed;
 }
 
@@ -991,8 +1003,7 @@ PresetManager::OpResult PresetManager::loadFile (const juce::File& f,
                                               { applyParsedFileAdmitted (f, sound, cb); });
     if (! admit.admitted()) return OpResult::deferred;
 
-    applyParsedFile (f, sound);
-    if (onComplete) onComplete (true);
+    applyParsedFile (f, sound, onComplete);
     return OpResult::completed;
 }
 
@@ -1010,8 +1021,7 @@ void PresetManager::applyParsedFileAdmitted (const juce::File& f, const juce::Va
                                               { applyParsedFileAdmitted (f, sound, completion); });
     if (! admit.admitted()) return;
 
-    applyParsedFile (f, sound);
-    if (completion) completion (true);
+    applyParsedFile (f, sound, completion);
 }
 
 // The same for the deferred save, with the same admission `saveUser` takes -- the bare APVTS
@@ -1027,12 +1037,13 @@ void PresetManager::writeUserPresetAdmitted (const juce::String& legalName,
     if (completion) completion (ok);
 }
 
-void PresetManager::applyParsedFile (const juce::File& f, const juce::ValueTree& sound)
+void PresetManager::applyParsedFile (const juce::File& f, const juce::ValueTree& sound,
+                                     const std::function<void (bool)>& completion)
 {
     // ROUND 28: the drain that was here is the admission's, taken at `loadFile`'s top (or at the
     // top of the deferred retry) -- before the lock, never underneath it.
-    if (onAboutToLoad) onAboutToLoad(); // flush any settled edit so the pre-load state is the undo baseline
-    SoundAppliedGuard soundApplied (onSoundApplied);   // ADR-0057: the swap's completion, exactly once
+    const auto openingVisit = onAboutToLoad ? onAboutToLoad() : 0u;
+    SoundAppliedGuard soundApplied (onSoundApplied, onLoadFinished, openingVisit);
     applySoundTree (sound);
     soundApplied.fire();   // after the last parameter store: the engine may adopt the preset (ADR-0057)
     if (beforeStateCapture) beforeStateCapture();   // test seam: after the apply, before the baseline
@@ -1044,6 +1055,8 @@ void PresetManager::applyParsedFile (const juce::File& f, const juce::ValueTree&
     sigAtLoad = soundSignatureAfterLoading (apvts, sound);   // from the bytes, no live read (§18, KI-029; §19)
     if (onMetaChanged) onMetaChanged();
     if (onLoaded) onLoaded(); // record the switch as ONE undo step (name/baseline now reflect the new preset)
+    if (completion) completion (true);
+    soundApplied.settle();
 }
 
 PresetManager::OpResult PresetManager::step (int delta, std::function<void (bool)> onComplete)
