@@ -28,7 +28,7 @@ void MonoMaker::reset()
     xover.reset();
 }
 
-void MonoMaker::process (float* left, float* right, int numSamples) noexcept
+bool MonoMaker::process (float* left, float* right, int numSamples) noexcept
 {
     if (! xover.coefficientsAreCurrent (sr)) [[unlikely]]
     {
@@ -38,6 +38,7 @@ void MonoMaker::process (float* left, float* right, int numSamples) noexcept
             currentFreq = valid (targetFreq) ? targetFreq : 120.0f;
         xover.restoreCoefficients (sr, currentFreq);
     }
+    auto fault = LR4Xover::Fault::valid;
     for (int i = 0; i < numSamples; ++i)
     {
         // Glide the cutoff toward the target, capped at a fixed octaves/second
@@ -51,13 +52,14 @@ void MonoMaker::process (float* left, float* right, int numSamples) noexcept
         }
 
         float lowL, highL, lowR, highR;
-        xover.processSample (0, left[i],  lowL, highL);
-        xover.processSample (1, right[i], lowR, highR);
+        xover.processSample (0, left[i],  lowL, highL, &fault);
+        xover.processSample (1, right[i], lowR, highR, &fault);
 
         const float monoLow = (lowL + lowR) * 0.5f; // collapse the low band to mono
         left[i]  = highL + monoLow;                 // highs untouched + mono lows
         right[i] = highR + monoLow;
     }
+    return LR4Xover::invalidatesObservation (fault);
 }
 
 } // namespace anamorph

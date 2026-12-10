@@ -82,7 +82,7 @@ void SoloMonitor::setCrossovers (float f1, float f2, float f3) noexcept
     targetF[2] = f3;
 }
 
-void SoloMonitor::process (float* left, float* right, int mask, int numSamples) noexcept
+bool SoloMonitor::process (float* left, float* right, int mask, int numSamples) noexcept
 {
     const int active_ = mask & ((1 << bands) - 1);
     const bool anySolo = active_ != 0;
@@ -132,7 +132,7 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
         if (settled)
         {
             running = false; // filters go cold; the re-entry below re-warms them
-            return;
+            return false;
         }
     }
 
@@ -276,6 +276,7 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
             runBank (bank[active], inL, inR, pg, g, left[n], right[n]);
         }
     }
+    return false;
 }
 
 } // namespace anamorph

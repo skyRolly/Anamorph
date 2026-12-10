@@ -80,12 +80,13 @@ control; it fails against the pre-correction engine on 20 of its 22 checks.
 - Cost: a second crossover bank running in lockstep.
 
 ## Related code
-- `src/dsp/lr4_production/MultibandWidth.cpp:252-277` (production Dry reconstruction) and `src/dsp/lr4_production/MultibandWidth.cpp:332-343` (lockstep glide).
-- `src/dsp/MultibandWidth.cpp:338-386` (diagnostic Dry reconstruction) and `src/dsp/MultibandWidth.cpp:446-452` (diagnostic lockstep updates). Diagnostic Dry recovery follows ADR-0074. Production activation remains deferred under HD-37.
-- `src/dsp/AnamorphEngine.cpp:1894-1962` (production of A(dry)), `src/dsp/AnamorphEngine.cpp:2072-2133` (smoothstep Mix).
+- `src/dsp/lr4_production/MultibandWidth.cpp:288-313` (production Dry reconstruction) and `src/dsp/lr4_production/MultibandWidth.cpp:368-379` (lockstep glide).
+- `src/dsp/lr4_production/MultibandWidth.cpp:402-409, 417-422` (production fading and settled reconstruction calls).
+- `src/dsp/MultibandWidth.cpp:361-409` (diagnostic Dry reconstruction) and `src/dsp/MultibandWidth.cpp:469-475` (diagnostic lockstep updates). Diagnostic Dry recovery follows ADR-0074. Production activation remains deferred under HD-37.
+- `src/dsp/AnamorphEngine.cpp:2198-2206` (A(dry) production), `src/dsp/AnamorphEngine.cpp:2339-2406` (smoothstep Mix)
 
 Evidence [Verified]:
-- Source: src/dsp/lr4_production/MultibandWidth.cpp:252-277; src/dsp/AnamorphEngine.cpp:1894-2014 (Multiband reconstruction)
+- Source: src/dsp/lr4_production/MultibandWidth.cpp:288-313 and src/dsp/AnamorphEngine.cpp:2198-2206
 - Tests: testMultibandMonoCompat, testMultibandUnityMatch, testMultibandEnableDrySourceNoStep
 - History [Partially Verified]: CHANGELOG.md [0.7.5]-[0.7.0] (0.7.2)
 
@@ -100,7 +101,7 @@ Dry bank for N2-01. The candidate keeps that bank advancing during the full-Wet
 shortcut. The candidate's native verification is pending. Evidence:
 [Test 23 extension](../../../worklogs/MULTIBAND_ENDPOINTS_0.10.2.md).
 
-## N2-06 Mix endpoint implementation note
+## Historical N2-06 Mix endpoint implementation note
 
 At exact Mix=1 the existing Mix stage selects the finite Wet operand when both
 Wet and the selected delayed dry are finite. This avoids cancellation in
@@ -114,3 +115,7 @@ expression so the existing final-output self-heal can observe them. The actual
 engine endpoint selector and the existing Match-on and Match-off Multiband
 Enable oracle test the changed output boundary. Native H4 re-entry and
 Level Match verification are separate.
+
+The [ADR-0075](ADR-0075-mix-zero-recovery-ownership.md) candidate selects
+valid aligned clean Dry at Mix zero after observing Wet separately. Finite
+operands with an overflowing difference use a wider convex calculation.

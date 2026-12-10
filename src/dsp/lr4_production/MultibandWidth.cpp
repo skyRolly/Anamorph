@@ -38,6 +38,27 @@ void MultibandWidth::prepare (double sampleRate, int maxBlock)
     reset();
 }
 
+bool MultibandWidth::repairInvalidWetState (bool repairWidths) noexcept
+{
+    if (repairWidths)
+        for (int i = 0; i < bands; ++i)
+            if (! std::isfinite (currentW[i]) && std::isfinite (targetW[i]))
+                currentW[i] = targetW[i];
+
+    // Inspect only ladders that can still be consumed. A retired bank is
+    // overwritten from the active bank before it can become incoming again.
+    // A finite final Wet sample does not establish the next state is valid.
+    bool repaired = false;
+    for (int b = 0; b < 2; ++b)
+        if (b == active || fading)
+            for (int i = 0; i < bands - 1; ++i)
+            {
+                repaired |= bank[b].x[i].repairInvalidLadder (true);
+                if (i > 0) repaired |= bank[b].ax[i].repairInvalidLadder (false);
+            }
+    return repaired;
+}
+
 void MultibandWidth::reset()
 {
     for (auto* b : { &bank[0], &bank[1] })
@@ -63,20 +84,20 @@ void MultibandWidth::reset()
 void MultibandWidth::setBankCutoffs (XoverBank& b) noexcept
 {
     for (int i = 0; i < 3; ++i)
+        setSplitCutoff (b, i, targetF[i]);
+}
+
+void MultibandWidth::setSplitCutoff (XoverBank& b, int split, float cutoff) noexcept
+{
+    b.f[split] = cutoff;
+    // Compute once and copy to the phase-matched companions. Index zero
+    // has no compensation allpass because no lower band precedes it.
+    b.x[split].setCutoffFrequency (cutoff);
+    b.dx[split].copyCoefficientsFrom (b.x[split]);
+    if (split > 0)
     {
-        b.f[i] = targetF[i];
-        // One tan per split (Wave 3): x computes the coefficients, the twins
-        // adopt them -- the four filters of a split always share one cutoff, so
-        // the adopted g/h are bit-identical to what their own update() would
-        // produce. ax[0]/dax[0] are skipped: the compensation loop runs
-        // i = 1..crossovers-1, so split 0 has no allpass to keep in sync.
-        b.x[i].setCutoffFrequency (targetF[i]);
-        b.dx[i].copyCoefficientsFrom (b.x[i]);    // dry twins stay phase-locked (KI #1)
-        if (i > 0)
-        {
-            b.ax[i] .copyCoefficientsFrom (b.x[i]); // compensation allpasses share the split cutoff
-            b.dax[i].copyCoefficientsFrom (b.x[i]);
-        }
+        b.ax[split].copyCoefficientsFrom (b.x[split]);
+        b.dax[split].copyCoefficientsFrom (b.x[split]);
     }
 }
 
@@ -120,7 +141,7 @@ void MultibandWidth::setCrossovers (float f1, float f2, float f3) noexcept
     targetF[2] = f3;
 }
 
-void MultibandWidth::processBlock (float* left, float* right, int numSamples,
+bool MultibandWidth::processBlock (float* left, float* right, int numSamples,
                                    const float* dryInL, const float* dryInR,
                                    float* dryOutL, float* dryOutR) noexcept
 {
@@ -139,10 +160,25 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
         }
         if (align)
             for (int n = 0; n < numSamples; ++n) { dryOutL[n] = dryInL[n]; dryOutR[n] = dryInR[n]; }
-        return;
+        return false;
     }
 
     const int crossovers = bands - 1; // 1..3
+
+    // A malformed direct Engine cutoff can survive preparation. Restore
+    // its companions once the clamped target fits the bank's live order.
+    for (int b = 0; b < 2; ++b)
+        if (b == active || fading)
+            for (int i = 0; i < crossovers; ++i)
+                if (! std::isfinite (bank[b].f[i]) && std::isfinite (targetF[i])) [[unlikely]]
+                {
+                    bool ordered = true;
+                    for (int j = 0; j < crossovers && ordered; ++j)
+                        if (j != i && std::isfinite (bank[b].f[j]))
+                            ordered = j < i ? bank[b].f[j] < targetF[i] : targetF[i] < bank[b].f[j];
+                    if (ordered)
+                        setSplitCutoff (bank[b], i, targetF[i]);
+                }
 
     // DISCRETE-JUMP bank crossfade (0.8.10): only a TARGET that stepped more
     // than kFadeThresholdOct since the previous block (an automation step or
@@ -391,6 +427,7 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
         recoverDryLane (0, dryInL, dryOutL, numSamples);
         recoverDryLane (1, dryInR, dryOutR, numSamples);
     }
+    return false;
 }
 
 void MultibandWidth::recoverDryLane (int channel, const float* clean, float* aligned, int count) noexcept

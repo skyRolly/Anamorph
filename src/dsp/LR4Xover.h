@@ -38,6 +38,11 @@ class LR4Xover
 public:
     enum class Fault { valid, widerRecovered, invalidInput, invalidCoefficients, stateLostAfterOutput, stateLost };
 
+    static bool invalidatesObservation (Fault fault) noexcept
+    {
+        return fault != Fault::valid && fault != Fault::widerRecovered;
+    }
+
     float getCutoffFrequency() const noexcept { return cutoffFrequency; }
 
     bool coefficientsAreFinite() const noexcept
@@ -123,7 +128,7 @@ public:
     // juce::dsp::LinkwitzRileyFilter<float>::processSample (in, low, high).
     // The Dry owner opts into the last finite output and always consumes
     // its fault status before allowing the repaired state to run again.
-    template<bool retainLastOutput = false>
+    template<bool retainLastOutput = false, bool retainWetSections = false>
     void processSample (int channel, float inputValue, float& outputLow, float& outputHigh, Fault* fault = nullptr) noexcept
     {
         auto yH = (inputValue - (R2 + g) * s1[channel] - s2[channel]) * h;
@@ -146,7 +151,38 @@ public:
         outputHigh = yL - R2 * yB + yH - yL2;
         if (! allFinite (next1, next2, next3, next4, outputLow, outputHigh)) [[unlikely]]
         {
-            recover<true, retainLastOutput> (channel, inputValue, outputLow, outputHigh, fault);
+            if constexpr (retainWetSections)
+            {
+                static_assert (! retainLastOutput);
+                // A lost low section does not invalidate a lowpass ladder
+                // that still has a representable state at this sample.
+                const float previous3 = s3[channel], previous4 = s4[channel];
+                auto observed = Fault::valid;
+                recover<true, false> (channel, inputValue, outputLow, outputHigh, &observed);
+                if (observed == Fault::stateLost)
+                {
+                    if (allFinite (next1, next2))
+                    {
+                        s1[channel] = next1;
+                        s2[channel] = next2;
+                    }
+                    if (allFinite (next3, next4))
+                    {
+                        s3[channel] = next3;
+                        s4[channel] = next4;
+                    }
+                    else if (! std::isfinite (yL) && allFinite (previous3, previous4))
+                    {
+                        // The second section cannot consume a lost input.
+                        s3[channel] = previous3;
+                        s4[channel] = previous4;
+                    }
+                }
+                if (fault != nullptr && observed > *fault)
+                    *fault = observed;
+            }
+            else
+                recover<true, retainLastOutput> (channel, inputValue, outputLow, outputHigh, fault);
             return;
         }
         s1[channel] = next1;
@@ -210,8 +246,30 @@ public:
             s3[channel] = s4[channel] = 0.0f;
     }
 
+    // Keep an independently valid section when its companion loses state.
+    // Dedicated allpasses consume only the first section.
+    bool repairInvalidLadder (bool split) noexcept
+    {
+        bool repaired = false;
+        const auto repairSection = [&repaired] (float& first, float& second)
+        {
+            if (std::isfinite (first) && std::isfinite (second))
+                return;
+            first = second = 0.0f;
+            repaired = true;
+        };
+        for (int channel = 0; channel < 2; ++channel)
+        {
+            repairSection (s1[channel], s2[channel]);
+            if (split)
+                repairSection (s3[channel], s4[channel]);
+        }
+        return repaired;
+    }
+
 private:
     friend struct WarmDryTestAccess;
+    friend struct WetRecoveryTestAccess;
     friend struct LR4ExceptionalTestAccess;
     template<class... Values>
     static bool allFinite (Values... values) noexcept

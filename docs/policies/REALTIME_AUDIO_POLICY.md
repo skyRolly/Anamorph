@@ -38,7 +38,9 @@ blocking waits · filesystem IO · network IO · `sleep` · C++ exceptions throw
 audio path; all allocation confined to `prepare()`. Full audit: `docs/architecture/REALTIME_SAFETY_AUDIT.md`.
 
 Evidence [Verified]:
-- Source: src/PluginProcessor.cpp:410-504 (`processBlock`; `ScopedNoDenormals` at :392), src/dsp/AnamorphEngine.cpp:43-213 (prepare allocations) vs :1388-2358 (alloc-free process)
+- Source: src/PluginProcessor.cpp:449-543 (`processBlock`, including `ScopedNoDenormals` at src/PluginProcessor.cpp:451)
+  and src/dsp/AnamorphEngine.cpp:43-214 (prepare allocations) and src/dsp/AnamorphEngine.cpp:1615-2740
+  (allocation-free `process` and `processSlice`, including recovery, bypass and metering).
 - Audit: docs/architecture/REALTIME_SAFETY_AUDIT.md
 
 ## Enforcement

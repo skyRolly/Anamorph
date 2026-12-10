@@ -35,8 +35,8 @@ analysis continue during Bypass; output metering follows the crossfade. The effe
 - `src/dsp/lr4_production/MultibandWidth.h:43-45` (solo-agnostic)
 
 Evidence [Verified]:
-- Source: `src/dsp/AnamorphEngine.cpp:2140` (`monoMaker.process`),
-  `src/dsp/AnamorphEngine.cpp:2292` (`soloMonitor.process`),
-  `src/dsp/AnamorphEngine.cpp:2358-2404`, `src/dsp/AnamorphEngine.cpp:2406-2415`
+- Source: `src/dsp/AnamorphEngine.cpp:2412` (`monoMaker.process`),
+  `src/dsp/AnamorphEngine.cpp:2601` (`soloMonitor.process`),
+  `src/dsp/AnamorphEngine.cpp:2682-2728`, `src/dsp/AnamorphEngine.cpp:2730-2739`
 - Tests: testMonoMakerPostMix, testSoloMonitor, testLevelMatchAndSolo, testBypassExactEndpoints
 - History [Partially Verified]: CHANGELOG.md [0.8.0]; commit 018dcdd

@@ -54,6 +54,7 @@ class MultibandWidth
 public:
     void prepare (double sampleRate, int maxBlock);
     void reset();
+    bool repairInvalidWetState (bool repairWidths) noexcept;
 
     // Active band count (1..4). Only (bandCount - 1) crossovers and bandCount
     // widths are used; changing it is a structural change and is routed through
@@ -78,7 +79,7 @@ public:
     // the wet's exact crossover allpass phase, a partial-Mix recombination no longer
     // combs (notably the mono sum L+R = 2*Mid stays intact at any Mix). When the
     // dryOut pointers are null the dry bank is skipped (Known Issue #1).
-    void processBlock (float* left, float* right, int numSamples,
+    bool processBlock (float* left, float* right, int numSamples,
                        const float* dryInL = nullptr, const float* dryInR = nullptr,
                        float* dryOutL = nullptr, float* dryOutR = nullptr) noexcept;
 
@@ -89,6 +90,7 @@ public:
 
 private:
     friend struct WarmDryTestAccess;
+    friend struct WetRecoveryTestAccess;
     friend struct LR4ExceptionalTestAccess;
     // One complete crossover bank at ONE FIXED set of cutoffs (flat-state
     // LR4Xover units, H6):

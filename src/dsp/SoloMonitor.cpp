@@ -96,7 +96,7 @@ void SoloMonitor::setCrossovers (float f1, float f2, float f3) noexcept
     lastRequestedF[2] = targetF[2] = f3;
 }
 
-void SoloMonitor::process (float* left, float* right, int mask, int numSamples) noexcept
+bool SoloMonitor::process (float* left, float* right, int mask, int numSamples) noexcept
 {
     const int active_ = mask & ((1 << bands) - 1);
     const bool anySolo = active_ != 0;
@@ -146,7 +146,7 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
         if (settled)
         {
             running = false; // filters go cold; the re-entry below re-warms them
-            return;
+            return false;
         }
     }
 
@@ -186,6 +186,7 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
     };
     const bool activeValid = repairCutoffs (bank[active]);
     const bool incomingValid = fading && repairCutoffs (bank[1 - active]);
+    const bool lostBank = ! activeValid || (fading && ! incomingValid);
     const bool requestEligible = eligibleCrossoverTargets (targetF, sr);
     if (crossoverNeedsRestart (activeValid, incomingValid, active, fading, fadePos, pendingJump)) [[unlikely]]
     {
@@ -238,7 +239,8 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
     // One bank, one sample: the passthrough plus every band's gain-blended sum.
     // Identical arithmetic to the pre-0.8.10 single-bank loop (the gains are
     // hoisted -- each smoother still advances exactly once per sample).
-    auto runBank = [crossovers] (XoverBank& bk, float inL, float inR,
+    auto fault = LR4Xover::Fault::valid;
+    auto runBank = [crossovers, &fault] (XoverBank& bk, float inL, float inR,
                                  float pg, const float* g,
                                  float& outL, float& outR) noexcept
     {
@@ -247,8 +249,8 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
         for (int i = 0; i < crossovers; ++i)
         {
             float loL, hiL, loR, hiR;
-            bk.x[i].processSample (0, curL, loL, hiL);
-            bk.x[i].processSample (1, curR, loR, hiR);
+            bk.x[i].processSample (0, curL, loL, hiL, &fault);
+            bk.x[i].processSample (1, curR, loR, hiR, &fault);
             accL += g[i] * loL; accR += g[i] * loR;
             curL = hiL; curR = hiR;
         }
@@ -322,6 +324,7 @@ void SoloMonitor::process (float* left, float* right, int mask, int numSamples) 
     }
     auto& completed = bank[active];
     rememberCrossoverCutoffs (completed.f, completed.latched, completed.latchedBits, crossovers);
+    return lostBank || LR4Xover::invalidatesObservation (fault);
 }
 
 } // namespace anamorph

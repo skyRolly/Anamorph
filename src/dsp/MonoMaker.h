@@ -48,7 +48,7 @@ public:
     }
 
     // Collapses the low band to mono in place (highs untouched, lows summed to mono).
-    void process (float* left, float* right, int numSamples) noexcept;
+    bool process (float* left, float* right, int numSamples) noexcept;
 
 private:
     friend struct LR4ExceptionalTestAccess;

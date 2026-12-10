@@ -59,7 +59,7 @@ public:
 
     // Band-pass the output IN PLACE to the bands selected by `mask` (bit b = band b).
     // mask == 0 (no solo) leaves L/R untouched -- the true plugin output.
-    void process (float* left, float* right, int mask, int numSamples) noexcept;
+    bool process (float* left, float* right, int mask, int numSamples) noexcept;
 
     // Test-only introspection (dsp_tests, Test 32): the live cutoff of split i
     // on the active bank (== the setCrossovers target exactly once the glide
@@ -72,6 +72,7 @@ public:
 
 private:
     friend struct LR4ExceptionalTestAccess;
+    friend struct WetRecoveryTestAccess;
 
     // One crossover bank (flat-state LR4Xover, H6). Cutoff changes use the same
     // strategy as the Multiband (0.8.10 final, full rationale in

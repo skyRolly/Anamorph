@@ -60,7 +60,7 @@ live through the ~6 ms fade-out. Every block, `processBlock` reads the parameter
 (`e49a90e:src/dsp/AnamorphEngine.cpp:743`). On every block of the fade-out the engine records that snapshot
 (`pendingP = np`, `e49a90e:src/dsp/AnamorphEngine.cpp:826`). At the bottom it adopts the last one
 (`p = pendingP`, `e49a90e:src/dsp/AnamorphEngine.cpp:1317`) and judges the destination's A/B Level-Match record
-against it (`e49a90e:src/dsp/AnamorphEngine.cpp:1407`). A host reset adopts it too
+against it (`e49a90e:src/dsp/AnamorphEngine.cpp:1408`). A host reset adopts it too
 (`e49a90e:src/dsp/AnamorphEngine.cpp:240`), and the prime of `prepareToPlay` adopts its own snapshot wholesale
 (`e49a90e:src/dsp/AnamorphEngine.h:123`).
 
@@ -621,23 +621,64 @@ engine API's one-take trust rule; join semantics for a nested swap; `onSoundAppl
 preset completion point; the A/B completion point after the Bypass / view write-back rather than at
 `reassertParameters`.
 
+## Apply authority after an interrupted bulk operation
+
+The outer program-command scope includes sound writes, metadata and completion
+callbacks. Its completion boundary for Apply is separate from the existing
+DSP completion immediately after the last parameter store.
+
+A valid inline restore inside the only active preset or A/B sound writer
+can leave an exact destination proof. The restore's metadata and Forget must settle,
+its selected slot must agree with the bulk destination, and the host marker
+must remain settled. The message owner records the install version, sound
+completion token, Settings generation and finite raw parameter values.
+
+After the outer command succeeds and its callbacks return, the message
+owner checks the same slot, Settings generation and host marker, and
+compares every captured raw value bit for bit. There must be one expected later sound completion without token
+wrap, and the command must have avoided a nested writer or unresolved
+restore. The message owner can then issue a fresh visit and publish its
+restore descriptor for the matching install version. Audio qualifies that
+visit from an eligible destination pass and its final outer-buffer
+outcome. Earlier refused Apply calls have no replay. The short DSP sequence
+still completes once, including on a failed command. An unproved final
+program leaves Apply unavailable. An unsettled preset load retires its own
+still-current Apply visit even if it already released the DSP completion.
+Each preset load's guard carries the visit that its sound writes issued.
+A load joining unfinished writes owns no separate visit. A load started in
+an outer completion callback can issue its own visit after the outer sound
+completion. Its cleanup retires that visit on failure, and an older load's
+cleanup preserves a newer settled destination.
+Interrupted Undo or Redo cannot requalify. If a restore replaces the history,
+the outer command drops the entry it popped from the old project instead of
+transferring it to the new Undo or Redo stack. A subsequent independently
+completed bulk destination, including Undo or Redo, can qualify on its own
+request and completion. After its
+last stores, it can reserve the unchanged canceled version for prospective
+slot custody and then release the existing short completion. The reserved
+version opens only when metadata and callbacks settle successfully. A failed
+command revokes that exact reservation. Final audio publication requires the
+ready version and a valid destination pass. When the processor's visit
+identities are exhausted, a settled install or independent bulk completion
+can still establish its selected slot's custody with a floor above the
+maximum visit. Apply remains unavailable.
+
 ## Related code
 
-- `src/PluginProcessor.cpp:2256-2279` (`abSwitchToAdopted`: the guard, the request, the capture, the apply, the
-  completion); `src/PluginProcessor.cpp:2131-2172`, `src/PluginProcessor.cpp:2174-2199` (undo, redo);
-  `src/PluginProcessor.cpp:2117-2129` (`beginBulkApply`, `endBulkApply`); `src/PluginProcessor.cpp:86-87` (the
-  preset hooks); `src/PluginProcessor.cpp:240` (`prepareFrom`); `src/PluginProcessor.cpp:496-502` (`setParametersFrom`).
-- `src/PluginProcessor.h:185` (`readEngineSnapshot`); `src/PluginProcessor.h:972-1003` (the handshake block and
+- `src/PluginProcessor.cpp:2445-2469` (`abSwitchToAdopted`: the guard, the request, the capture, the apply, the
+  completion); `src/PluginProcessor.cpp:2314-2359`, `src/PluginProcessor.cpp:2361-2388` (undo, redo);
+  `src/PluginProcessor.cpp:2205-2312` (`beginBulkApply`, `endBulkApply`); `src/PluginProcessor.cpp:110-125` (the
+  preset hooks); `src/PluginProcessor.cpp:279` (`prepareFrom`); `src/PluginProcessor.cpp:535-541` (`setParametersFrom`).
+- `src/PluginProcessor.h:183-186` (`readEngineSnapshot`); `src/PluginProcessor.h:1000-1063` (the handshake block and
   `BulkApply`).
-- `src/PresetManager.cpp:64-84` (`SoundAppliedGuard`); `src/PresetManager.cpp:867`, `src/PresetManager.cpp:895`,
-  `src/PresetManager.cpp:867`, `src/PresetManager.cpp:895`, `src/PresetManager.cpp:912`, `src/PresetManager.cpp:1035-1037` (each loader's guard and its explicit completion points: `loadAdopted`'s factory and user-file branches, `applyParsedFile`'s one);
-  `src/PresetManager.h:326-331` (`onSoundApplied`).
-- `src/dsp/AnamorphEngine.h:130-172` (the prime, `setParameters`, `setParametersFrom`, `prepareFrom`),
-  `src/dsp/AnamorphEngine.h:228-246` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:482-529` (the word
+- `src/PresetManager.cpp:64-95` (`SoundAppliedGuard`); `src/PresetManager.cpp:877-878`, `src/PresetManager.cpp:906`, `src/PresetManager.cpp:923`, `src/PresetManager.cpp:1045-1048` (each loader's guard and its explicit completion points: `loadAdopted`'s factory and user-file branches, `applyParsedFile`'s one);
+  `src/PresetManager.h:326-336` (`onSoundApplied`).
+- `src/dsp/AnamorphEngine.h:132-177` (the prime, `setParameters`, `setParametersFrom`, `prepareFrom`),
+  `src/dsp/AnamorphEngine.h:235-253` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:500-607` (the word
   and the handshake state).
-- `src/dsp/AnamorphEngine.cpp:611-631` (`requestAbSwitch`), `src/dsp/AnamorphEngine.cpp:633-658` (`requestDuck`,
-  `completeBulkApply`), `src/dsp/AnamorphEngine.cpp:672-727` (`takeRequestWord`), `src/dsp/AnamorphEngine.cpp:729-790`
-  (`startTakenRequests`, `takeRequests`, `switchAbSlots`), `src/dsp/AnamorphEngine.cpp:854-878` (`setParameters`,
+- `src/dsp/AnamorphEngine.cpp:616-645` (`requestAbSwitch`), `src/dsp/AnamorphEngine.cpp:647-679` (`requestDuck`,
+  `completeBulkApply`), `src/dsp/AnamorphEngine.cpp:691-891` (`takeRequestWord`), `src/dsp/AnamorphEngine.cpp:893-959`
+  (`startTakenRequests`, `takeRequests`, `switchAbSlots`), `src/dsp/AnamorphEngine.cpp:1035-1062` (`setParameters`,
   `primeSnapshot`, `adoptSnapshot`).
 - `src/PluginParameters.cpp:388` (`toEngine`, precondition 2); `scripts/check-realtime.py` (the seeds, `WEAK_ORDER`).
 

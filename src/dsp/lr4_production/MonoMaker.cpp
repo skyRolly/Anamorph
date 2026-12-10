@@ -28,7 +28,7 @@ void MonoMaker::reset()
     xover.reset();
 }
 
-void MonoMaker::process (float* left, float* right, int numSamples) noexcept
+bool MonoMaker::process (float* left, float* right, int numSamples) noexcept
 {
     for (int i = 0; i < numSamples; ++i)
     {
@@ -50,6 +50,7 @@ void MonoMaker::process (float* left, float* right, int numSamples) noexcept
         left[i]  = highL + monoLow;                 // highs untouched + mono lows
         right[i] = highR + monoLow;
     }
+    return false;
 }
 
 } // namespace anamorph

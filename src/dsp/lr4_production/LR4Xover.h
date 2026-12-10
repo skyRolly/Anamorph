@@ -142,8 +142,30 @@ public:
         return true;
     }
 
+    // Keep an independently valid section when its companion loses state.
+    // Dedicated allpasses consume only the first section.
+    bool repairInvalidLadder (bool split) noexcept
+    {
+        bool repaired = false;
+        const auto repairSection = [&repaired] (float& first, float& second)
+        {
+            if (std::isfinite (first) && std::isfinite (second))
+                return;
+            first = second = 0.0f;
+            repaired = true;
+        };
+        for (int channel = 0; channel < 2; ++channel)
+        {
+            repairSection (s1[channel], s2[channel]);
+            if (split)
+                repairSection (s3[channel], s4[channel]);
+        }
+        return repaired;
+    }
+
 private:
     friend struct WarmDryTestAccess;
+    friend struct WetRecoveryTestAccess;
     void update() noexcept
     {
         // Same mixed-precision expressions as the JUCE filter: tan argument and

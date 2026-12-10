@@ -38,6 +38,27 @@ void MultibandWidth::prepare (double sampleRate, int maxBlock)
     reset();
 }
 
+bool MultibandWidth::repairInvalidWetState (bool repairWidths) noexcept
+{
+    if (repairWidths)
+        for (int i = 0; i < bands; ++i)
+            if (! std::isfinite (currentW[i]) && std::isfinite (targetW[i]))
+                currentW[i] = targetW[i];
+
+    // Inspect only ladders that can still be consumed. A retired bank is
+    // overwritten from the active bank before it can become incoming again.
+    // A finite final Wet sample does not establish the next state is valid.
+    bool repaired = false;
+    for (int b = 0; b < 2; ++b)
+        if (b == active || fading)
+            for (int i = 0; i < bands - 1; ++i)
+            {
+                repaired |= bank[b].x[i].repairInvalidLadder (true);
+                if (i > 0) repaired |= bank[b].ax[i].repairInvalidLadder (false);
+            }
+    return repaired;
+}
+
 void MultibandWidth::reset()
 {
     for (auto* b : { &bank[0], &bank[1] })
@@ -161,7 +182,7 @@ void MultibandWidth::setCrossovers (float f1, float f2, float f3) noexcept
     lastRequestedF[2] = targetF[2] = f3;
 }
 
-void MultibandWidth::processBlock (float* left, float* right, int numSamples,
+bool MultibandWidth::processBlock (float* left, float* right, int numSamples,
                                    const float* dryInL, const float* dryInR,
                                    float* dryOutL, float* dryOutR) noexcept
 {
@@ -180,7 +201,7 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
         }
         if (align)
             for (int n = 0; n < numSamples; ++n) { dryOutL[n] = dryInL[n]; dryOutR[n] = dryInR[n]; }
-        return;
+        return false;
     }
 
     const int crossovers = bands - 1; // 1..3
@@ -188,6 +209,7 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
     // Repair each live bank before cutoff comparisons or integrator copying.
     const bool activeValid = repairBankCutoffs (bank[active], crossovers);
     const bool incomingValid = fading && repairBankCutoffs (bank[1 - active], crossovers);
+    const bool lostWetBank = ! activeValid || (fading && ! incomingValid);
     const bool requestEligible = eligibleCrossoverTargets (targetF, sr);
     if (crossoverNeedsRestart (activeValid, incomingValid, active, fading, fadePos, pendingJump)) [[unlikely]]
     {
@@ -290,14 +312,15 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
     //   peels + adds the next band, telescoping the sum to A1.A2.A3 (flat); the
     //   final remainder is the top band (it already carries every split's
     //   high-side phase).
-    auto runWet = [this, crossovers] (XoverBank& bk, float inL, float inR,
+    auto wetFault = LR4Xover::Fault::valid;
+    auto runWet = [this, crossovers, &wetFault] (XoverBank& bk, float inL, float inR,
                                       float& outL, float& outR) noexcept
     {
         float curL = inL, curR = inR;
         float loL, hiL, loR, hiR;
 
-        bk.x[0].processSample (0, curL, loL, hiL);
-        bk.x[0].processSample (1, curR, loR, hiR);
+        bk.x[0].processSample<false, true> (0, curL, loL, hiL, &wetFault);
+        bk.x[0].processSample<false, true> (1, curR, loR, hiR, &wetFault);
         applyWidth (loL, loR, currentW[0]);
         float accL = loL, accR = loR;
         curL = hiL; curR = hiR;
@@ -306,11 +329,11 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
         {
             // Direct 2nd-order allpass (Wave 3): the lo+hi sum the compensation
             // consumes IS the ladder's first section -- see processSampleAllpass.
-            accL = bk.ax[i].processSampleAllpass (0, accL);
-            accR = bk.ax[i].processSampleAllpass (1, accR);
+            accL = bk.ax[i].processSampleAllpass (0, accL, &wetFault);
+            accR = bk.ax[i].processSampleAllpass (1, accR, &wetFault);
 
-            bk.x[i].processSample (0, curL, loL, hiL);
-            bk.x[i].processSample (1, curR, loR, hiR);
+            bk.x[i].processSample<false, true> (0, curL, loL, hiL, &wetFault);
+            bk.x[i].processSample<false, true> (1, curR, loR, hiR, &wetFault);
             applyWidth (loL, loR, currentW[i]);
             accL += loL; accR += loR;
             curL = hiL; curR = hiR;
@@ -527,6 +550,7 @@ void MultibandWidth::processBlock (float* left, float* right, int numSamples,
     rememberCrossoverCutoffs (completed.f, completed.latched, completed.latchedBits, crossovers);
     if (align)
         std::copy_n (completed.latchedBits, crossovers, completed.dryCutoffBits);
+    return lostWetBank || LR4Xover::invalidatesObservation (wetFault);
 }
 
 void MultibandWidth::recoverDryLane (int channel, const float* clean, float* aligned, int count,

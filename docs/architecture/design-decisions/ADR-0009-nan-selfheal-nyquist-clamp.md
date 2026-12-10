@@ -44,8 +44,8 @@ NaN, and neither module's `reset()` touched it. One non-finite `amount` from the
 parameter path passes NaN through — made every later block non-finite, and the guard zeroed
 every block. Measured through the processor: **−180 dB** for Haas and Velvet after the host was
 finite again, through a stop and play and through a host reset, until a re-prepare. Both
-`reset()`s now reseed a non-finite glide to 0, parked identity (`src/dsp/HaasProcessor.cpp:41-42`,
-`src/dsp/VelvetNoise.cpp:70-71`), and leave finite state untouched, so every other caller is
+`reset()`s now reseed a non-finite glide to 0, parked identity (`src/dsp/HaasProcessor.cpp:49-50`,
+`src/dsp/VelvetNoise.cpp:79-80`), and leave finite state untouched, so every other caller is
 bit-identical. The decision is unchanged; the code now matches it. Regression coverage: State
 test 123 (the parameter path) and Test 59 (a non-finite audio burst — under gcov the guard's
 scrub-and-reset block had run zero times in either suite). Not this ADR's: an extreme but
@@ -86,7 +86,7 @@ value-box text).
   guard never saw it, and it does not reset `matchGainSmooth`. A burst (a NaN in every 97th sample
   for 1 s) therefore ramped the applied gain to silence with Level Match on — 164–165 of 187 blocks
   exact zeros against 0–2 with it off. A NaN reading now keeps the current target
-  (`src/dsp/AnamorphEngine.cpp:2158-2159`); every finite reading is unchanged. Test 65. The gain the
+  (`src/dsp/AnamorphEngine.cpp:2435-2454`); every finite reading is unchanged. Test 65. The gain the
   full `loudness.reset()` discards after the burst is the owner question below, not changed.
 
 **Recorded, not changed:**
@@ -102,13 +102,37 @@ value-box text).
   stateless guard in `ParamPointers::toEngine`, non-finite → the parameter default, covering all
   three callers — removes every mute, but chooses a meaning (an Output Gain NaN would play at
   0 dB), so it is not applied here. The worklog states the options.
-- **Stale anchors** in *Related code* below — `MultibandWidth.cpp:55-71` (the clamp is at
-  `:104-116`) and `MonoMaker.h:36-39` (`setFrequency` is at `:41-44`) — reported for the
-  documentation pass.
+
+## Structural Level Match recovery (HD-44 refinement)
+
+The 2026-09-22 finite-reading comparison above describes the original
+NaN-target guard. On the Mix-zero candidate, Match recovery resets the
+matcher and clears its evidence on `monoMakerFault` or on
+`nonFinite && (invalidMeasureInput || !std::isfinite(publishedMatch))`.
+A diagnostic Mono Maker can report lost pre-Measure state while the final
+output is finite. A downstream output fault with a valid Measure
+observation preserves the matcher's analysis and publication. See
+src/dsp/AnamorphEngine.cpp:2666-2680.
+
+The reset leaves the current finite gain held through rejected and silent
+intervals. A valid non-silent Measure update with a finite result releases
+the hold through the existing smoother. An actual A/B remembered-result
+restore also clears the presentation hold and lands the destination gain,
+including during silence. The destination recovery restriction still
+controls later audible-edge landing and Apply. See
+src/dsp/AnamorphEngine.cpp:994-1010.
+See [ADR-0075](ADR-0075-mix-zero-recovery-ownership.md).
+
+The Mix-zero candidate also repairs an invalid live Multiband split
+left by a malformed direct engine request. Its next finite, clamped
+target must fit the bank's live order. The affected split and its Dry
+and Wet companions then share the repaired coefficients. This direct
+API witness does not establish reachability through the registered
+parameter reader.
 
 ## Related code
-- `src/dsp/lr4_production/MultibandWidth.cpp:101-120` and `src/dsp/lr4_production/SoloMonitor.cpp:65-83` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:139-161`.
-- `src/dsp/AnamorphEngine.cpp:2294-2356` (NaN/Inf self-heal)
+- `src/dsp/lr4_production/MultibandWidth.cpp:122-141` and `src/dsp/lr4_production/SoloMonitor.cpp:65-83` (clamp and order); `src/dsp/lr4_production/MonoMaker.h:41-44` (setFrequency clamp). The diagnostic target setter is at `src/dsp/MultibandWidth.cpp:160-182`.
+- `src/dsp/AnamorphEngine.cpp:2603-2680` (NaN/Inf self-heal)
 - `src/dsp/LevelMeters.h:98-102, 167` (`sanitize`)
 
 The direct Multiband Width and Solo Monitor `prepare` calls clamp an
@@ -120,7 +144,7 @@ check covers both direct calls and the engine route for 96 to 32 kHz.
 The retained 17 kHz split becomes 14.4 kHz and an in-range split stays exact.
 
 Evidence [Verified]:
-- Source: src/dsp/lr4_production/MultibandWidth.cpp:101-120; src/dsp/AnamorphEngine.cpp:2294-2356; src/dsp/LevelMeters.h
+- Source: src/dsp/lr4_production/MultibandWidth.cpp:122-141; src/dsp/AnamorphEngine.cpp:2603-2680; src/dsp/LevelMeters.h
 - Tests: testCrossoverAutomationSafe, testMeterRecoversFromNaN, testNoBadSamples,
   testNonFiniteBurstSelfHeals (Test 59), testAHostNanParameterDoesNotLatchTheChain (State test 123),
   testNonFiniteGlideTargetsDoNotLatch (Test 64), testNonFiniteBurstKeepsLevelMatchAudible (Test 65),

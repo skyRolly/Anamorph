@@ -55,6 +55,18 @@ including in entries written before 0.9.9 gave it that name.
 - **Multiband retains phase-aligned Dry history at full Mix.** Lowering Mix
   after sustained Wet processing no longer starts from stale crossover state.
   Evidence: commit `2c08012d024b2affa38e109919de3164c3cf7055`; ADR-0074 and the H4 warm-state DSP regression. [Verified]
+- **Mix at 0% preserves valid Dry audio during a Wet processing fault.**
+  Wet processing and recovery continue. Selective recovery preserves the
+  healthy oversampler lane in a Wet-only fault. If a structural fault
+  invalidates Level Match, the audible gain holds until measurement can
+  guide it again. Fresh measurement can resume smoothing before
+  the reading is confirmed. Apply Gain waits for confirmation after
+  structural recovery, including when returning to the affected A/B slot.
+  Apply Gain requires the selected sound to be adopted and its Match
+  result ready to use. Clicking before then leaves the settings untouched.
+  Evidence in PR #265, ADR-0075 and the N2-05
+  DSP regression.
+  [Verified]
 
 - **The Level Meter RMS readout recovers after extreme input.** A finite
   sample whose square overflows no longer leaves the held RMS value stuck.

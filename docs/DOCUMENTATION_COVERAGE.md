@@ -1,5 +1,41 @@
 # DOCUMENTATION_COVERAGE.md
 
+## PR 265 exact-head review follow-up
+
+The compatibility matrix, compatibility policies and transition ADR link the
+actual bus negotiation, processing entry, transition arithmetic and complete
+session codec. Thread Model, DSP Graph, Signal Flow and the Match ADRs describe
+coherent visit publication, the Measure reset condition, and the remembered
+A/B gain landing separately. ADR-0057 records the post-bulk qualification
+boundary and the threading documents record the separate restore fence.
+TESTING records the State fixtures, fault premises and mutation controls.
+
+## Adopted destination Match authority
+
+ADR-0075, Thread Model and Threading Policy record the try-only Apply
+admission, destination visit, callback origin and slot custody. DSP Graph
+Reference and Testing distinguish shipping recovery from diagnostic fault
+routing. `tests/apply_adoption_authority_tests.h` exercises the shared
+contract through the focused Match-recovery Apply runner and the full
+State suite. The separate N2 fault premises require a pre-Measure loss
+to reach the Measure owner in each profile.
+
+## Match recovery authority and Wet ladder state
+
+ADR-0075 records the bounded recovery authority and Multiband audit.
+ADR-0007 and ADR-0009 distinguish provisional smoothing from permission
+to land or Apply. DSP Algorithms and Thread Model describe the independent
+Wet observation and single-word publication. TESTING documents the
+processor admission, hidden-state and fully Wet recovery oracles.
+
+## A/B Match recovery follow-up
+
+ADR-0007, ADR-0075, the API Reference and Thread Model record slot-local
+recovery provenance, the A/B gain landing and the post-predictor Apply
+decision. The Parameter Reference and Serialization Registry cite the
+actual signal stages and preset identity reads and writes. TESTING describes
+the observed parameter-bit checks and nonzero history preservation controls.
+
 ## Multiband Enable interior arithmetic - 2026-12-06 UTC
 
 ADR-0009 records HD-08's separate arithmetic and stored-history scopes.
@@ -24,6 +60,26 @@ faults before aligned history publication. The signal flow citations retain
 path-qualified ranges and the gloss fixture checks its live source anchors. The DSP
 Algorithms entry distinguishes ordinary float Mix arithmetic from the
 HD-41 finite-difference overflow exception.
+
+## Mix observation and final Measure guard - 2026-12-07 UTC
+
+The DSP graph cites independent Wet observation before Mix and the Mix
+kernel that selects clean Dry at zero or zeros an invalid Wet sample's
+entire output at positive Mix when Dry is finite. Signal Flow names the
+inputs and result of Measure as the matcher's reset condition inside the
+existing final-output guard.
+
+## Mix-zero endpoint and lane-owned oversampling - 2026-12-06 UTC
+
+ADR-0075 records the exact Dry endpoint, independent Wet fault handling,
+shared stereo clock and Level Match validity. TESTING records the lane
+comparison, selective fault control and joined H4 Dry and Measure regression. ADR-0007 records the
+retained-result silence-edge exception under HD-42.
+
+## Mix-zero boundaries - 2026-12-06 UTC
+
+ADR-0075 records HD-06's approved output selection, independent Wet
+observation and Level Match validity requirements.
 
 ## LR4 exceptional arithmetic - 2026-12-06 UTC
 
@@ -1885,7 +1941,7 @@ Correlation 3.4 % vs 3.8 %. Two independent harnesses two rounds apart agreeing 
 
 **Two prices quoted for the first time, both maintainer decisions and neither reopened here.** A
 host-bypassed instance costs **101 % of an active one** (85.1M vs 84.0M Ir/s) because the Issue-2
-contract at `src/dsp/AnamorphEngine.cpp:1616-1622` keeps Measure + Predict running while bypassed, and
+contract at `src/dsp/AnamorphEngine.cpp:1853-1859` keeps Measure + Predict running while bypassed, and
 `loudness.process()` is handed the *processed* signal (`:1137`). And **59.3 % of the transparent idle
 floor is metering and loudness analysis**, running with Level Match off and with no editor in
 existence. W3-7 and W3-8 rejected gating those for reasons that still hold; what was missing was the
@@ -3379,10 +3435,10 @@ No other approval is claimed by this entry.
 
 **Test 38 never armed a parameter CHANGE.** The per-configuration `setParameters (p); reset();` ran
 *before* the block loop, and `reset()` flushes an in-flight duck straight to its target
-(`src/dsp/AnamorphEngine.cpp:237-245`) — so by the time the counters were armed the switch was over,
+(`src/dsp/AnamorphEngine.cpp:241-250`) — so by the time the counters were armed the switch was over,
 `switchState` was `Normal`, and the `setParameters (p)` inside the armed region hit the steady-state
 no-change gate every time. The whole structural half of a switch lives in the adopt block
-(`src/dsp/AnamorphEngine.cpp:1440-1581`: algorithm tails cleared, the three oversamplers and the
+(`src/dsp/AnamorphEngine.cpp:1675-1818`: algorithm tails cleared, the three oversamplers and the
 chorus reset on an oversampling-path change, the crossover cleared on a topology change) and it runs
 inside `process()`, at the silent bottom of the duck. So 3,840 armed calls proved the audio path
 allocation-free while nothing was changing, and `REALTIME_SAFETY_AUDIT.md` presented that gate as
@@ -3493,10 +3549,10 @@ the self-heal block and restating the leaf-layer `-Werror=function-effects` gate
 liveness evidence to name the mechanism the tree actually ran. At sign-off, the
 re-aim to `14422edb:src/dsp/AnamorphEngine.cpp:1269-1313` was declared in
 `DELIBERATE_REAIMS` and checked against `Defensive NaN / Inf self-heal`.
-The current live range is `src/dsp/AnamorphEngine.cpp:2294-2356`. Ordinary
-citation mapping tracks its line identity against the selected base; there is
-no current declaration for this audit citation, and semantic ownership still
-requires direct source review.
+The current live range is `src/dsp/AnamorphEngine.cpp:2603-2680`. Ordinary
+citation mapping tracks its line identity against the selected base.
+The explicit re-aim declarations cover the earlier self-heal ranges and
+check the destination for the `nonFinite` token.
 
 **A definition whose signature carried a comma inside template arguments was discarded whole.**
 `_is_declarator_tail` rejects a depth-zero comma because an argument list is made of one, and `<`/`>`
@@ -7512,7 +7568,7 @@ was blind was not.
 
 **The oracle, and why it costs no product change.** The module already holds two implementations of
 the same arithmetic. The gather's eligibility gate ends with `numSamples <= (int) accum.size()`
-(`src/dsp/VelvetNoise.cpp:171`) — a clause whose stated purpose is direct callers rather than the
+(`src/dsp/VelvetNoise.cpp:180`) — a clause whose stated purpose is direct callers rather than the
 engine — and `accum` is sized from `prepare()`'s `maxBlockSize` alone. An instance prepared for a
 **smaller** block therefore runs the per-sample loop over the same audio, and everything else about
 it is identical: ring, tap positions and signs, weights, envelope/gate coefficients and stop step
@@ -7882,7 +7938,7 @@ marked rather than erased.
 
 ## The A7-9 near-silent scope correction + the cross-slice record parser (2026-08-30)
 
-A review pass against `src/dsp/VelvetNoise.cpp:163` asked what happens to **near-silent NONZERO**
+A review pass against `src/dsp/VelvetNoise.cpp:172` asked what happens to **near-silent NONZERO**
 input at the stalled fixpoints, and the measured answer corrected a claim every A7-9 record carried:
 "the residual appears only on digital silence" was this programme's *observation*, never a property.
 The absorption `x + residual == x` needs `|x| >= 2^24 × |residual|`; a twin-binary A/B against the
@@ -9721,7 +9777,7 @@ draining shells over `abSwitchToAdopted` / `pollUndoCoalesceAdopted`, `abToggle`
 `beforeRelativeTarget` test seam; `src/PluginEditor.cpp` — `showPresetMenu` adopts before reading the
 row its tick is drawn on; `tests/state_tests.cpp` — State test 61.
 
-**Why.** Review finding *"relative navigation uses stale targets"* (`src/PluginProcessor.cpp:2257`).
+**Why.** Review finding *"relative navigation uses stale targets"* (`src/PluginProcessor.cpp:2446`).
 `abToggle` and `step` each derive a target and then call a primitive that drains on the way in
 (`abSwitchTo`; `load`, and `pollUndoCoalesce` inside it). A restore landing in that gap was adopted
 after the target had been derived from the session it replaced, so the A/B toggle could be a NO-OP —
@@ -9754,7 +9810,7 @@ write it guards) the adoption's §14 re-install, plus the `insideSoundReplacemen
 supplies, taken by `applySoundTree`, by `applyDefaults`, and across BOTH halves of the factory apply,
 plus the `insideReplacement` seam wired to the processor's; `tests/state_tests.cpp` — State test 62.
 
-**Why.** Review finding *"overlapping restores expose mixed sound"* (`src/PluginProcessor.cpp:2915`).
+**Why.** Review finding *"overlapping restores expose mixed sound"* (`src/PluginProcessor.cpp:3121`).
 A whole-sound replacement is `apvts.replaceState` — locked by JUCE — followed by a LOOP of
 per-parameter writes that was locked by nothing. A host thread's restore decode installs its sound on
 H; an A/B apply, an undo, or a preset load installs one on M; interleaved, the settled parameter set
@@ -9844,7 +9900,7 @@ adoption. `src/PresetManager.h` / `.cpp` — `adoptRestoredState` is DELETED (it
 and `setMeta`'s empty-baseline fallback is documented as no longer reachable from a host restore.
 `tests/state_tests.cpp` — State test 60.
 
-**Why.** Review finding *"pending edits become the clean baseline"* (`src/PluginProcessor.cpp:2730`).
+**Why.** Review finding *"pending edits become the clean baseline"* (`src/PluginProcessor.cpp:2936`).
 A session that records no `presetBaseline` — written before 0.6, or saved on a nameless A/B slot,
 which stores the property present-but-empty — had its clean baseline read off the LIVE parameters at
 the moment the message thread adopted the restore. For a host thread's restore that is an unbounded
@@ -10049,7 +10105,7 @@ an anchor that was wrong at the base. (2) `src/InternalState.h:123` cited
 `return stored; // already a real boolean`, inside `repairedValue`, while the sentence it supports
 says "the pre-0.8.4 legacy APVTS id `uiScale` its migration reads" — so the line it means is the
 migration's own write. Re-aimed onto `uiScaleLabel` (`src/PluginEditor.cpp:723`) and onto the
-legacy write (`src/InternalState.h:302`), which makes the UI Scale bullet the same shape as the
+legacy write (`src/InternalState.h:309`), which makes the UI Scale bullet the same shape as the
 new one beside it. No `DELIBERATE_REAIMS` declaration was needed: the gate accepts both against
 `origin/main` and against the round-18 head, because restructuring the footnote changed the
 document's citation counts for those files and the added anchors are not mappable to the base.
@@ -11418,7 +11474,7 @@ probe and the editor-lifetime test both do it. `SpectrumImager`'s mouse handlers
 overrides, so no seam was ever needed and none was added. The out-of-tree harness was the right
 proof for the hour it took to write, and the wrong thing to leave standing.
 
-**BENIGN — the four `C6001` PREfast reported.** `src/PluginProcessor.cpp:1168`: `pid::viewParams`
+**BENIGN — the four `C6001` PREfast reported.** `src/PluginProcessor.cpp:1238`: `pid::viewParams`
 (src/PluginParameters.h:72) is an `inline constexpr` array of **one** element, so `saved` is
 `float[1]` and both loops run exactly once; PREfast's own flow is self-contradictory, taking
 `0 < std::size (viewParams)` as false at :511 and true at :525 for the identical condition, because
@@ -12242,7 +12298,7 @@ and the live count together. Recorded in `TESTING.md` beside the test rather tha
 **A correction this round made to its own work.** The comment first written at the wheel's width
 store copied ADR-0045's wording — *"an automation touch and an undo step"* — onto a store that opens
 no gesture. `parameterGestureChanged` counts gesture opens and `pollUndoCoalesce` turns the return
-to zero into the undo entry (`src/PluginProcessor.cpp:1460-1636`), so a bare `setParam` makes **no**
+to zero into the undo entry (`src/PluginProcessor.cpp:1530-1718`), so a bare `setParam` makes **no**
 undo step: the value reaches the host and is folded into the committed baseline with nothing to
 reverse it, which is worse than the sentence claimed rather than better. Caught by the round's own
 audit workflow and corrected in place, with the reason `resetParam`'s wording is right where it
@@ -13765,7 +13821,7 @@ empty-directory mistake and MB1–MB6);
 
 **Trigger.** Two items on PR #144 at head `988ff3b`: `src/PluginProcessor.cpp:R802-807`, *"direct
 program commands can deadlock"*, and PREfast `C6001` **272/273** on the view-param
-write-back, `src/PluginProcessor.cpp:1168` (line 960 in the pre-fix file, which is the line the
+write-back, `src/PluginProcessor.cpp:1238` (line 960 in the pre-fix file, which is the line the
 alerts name), *"using uninitialized memory 'saved'"*. The first is confirmed; the
 second is a false positive, and was removed rather than dismissed.
 
@@ -16295,7 +16351,7 @@ copy, which only the owner specifies (`AI_AGENT_POLICY.md` C8). Reported for the
 - `ChorusEngine.h`, `USER_MANUAL.md` and the 0.9.0 keynote script described the voice inconsistently with one
   another. All three now describe the algorithm itself.
 - `USER_MANUAL.md` called the four voicings progressively "slower"; `ChorusEngine::setDimMode` raises the rate from
-  0.40 to 0.75 Hz across them. Corrected to "wider and deeper" (`src/dsp/ChorusEngine.cpp:77-80`).
+  0.40 to 0.75 Hz across them. Corrected to "wider and deeper" (`src/dsp/ChorusEngine.cpp:79-82`).
 - `DSP_ALGORITHMS.md` cited `.cpp:129-141` for the dual-tap branch, which sits at `.cpp:196-209`. Re-aimed.
 - The snapshot writer's header (`tests/state_tests.cpp`) says a regeneration needs an ADR, while
   PARAMETER_COMPATIBILITY_POLICY rule 2 and ADR-0002 allow a display-name change without one. Not changed.
@@ -17580,7 +17636,7 @@ suppression. One new file (`ADR-0056`, **Proposed**), one new opt-in instrument
 (`--risk014-probe`), and four documents corrected to the measurements.
 
 **The two call graphs, from the API rather than the names.** `setStateInformation` →
-`decodeRestore` (`src/PluginProcessor.cpp:2927-2935`) → `AudioProcessor::getXmlFromBinary` →
+`decodeRestore` (`src/PluginProcessor.cpp:3133-3141`) → `AudioProcessor::getXmlFromBinary` →
 `juce::parseXML`; and, inside the same decode, `readSlot`'s `adoptIfAnamorph` (`:2855-2862`) →
 `juce::parseXML (slotPayload)` on a string attribute value of the already-parsed session document —
 a second, independently framed document. `getXmlFromBinary` validates exactly two things: chunk
@@ -18005,7 +18061,7 @@ and 0.9.9 is unreleased. **RISK-014 unchanged** — no session-blob or A/B-paylo
 Three review findings against `f03aa06` — the head that first implemented ADR-0055 — plus one
 static-analysis item. Every one was reproduced or measured before anything was changed.
 
-**Finding 1 — line 492 as the review cited it, `src/PresetManager.cpp:469` today, an embedded NUL
+**Finding 1 — line 492 as the review cited it, `src/PresetManager.cpp:480` today, an embedded NUL
 bypasses the boundary: CONFIRMED and
 fixed.** `parseSoundFile` read the file with `loadFileAsString` and scanned the resulting
 `juce::String`, and a `juce::String` ENDS at the first NUL: `CharPointer_UTF8::isValidString`
@@ -18175,7 +18231,7 @@ occurrence only where source and context prove it describes the CURRENT reposito
   `clang::nonblocking` / `clang::nonallocating` occurrences across `modules/`. ADR-0029's rule and the
   52-warning figure stand.
 
-**What was deliberately NOT touched.** `src/PluginProcessor.cpp:1279` records a dated act of checking
+**What was deliberately NOT touched.** `src/PluginProcessor.cpp:1349` records a dated act of checking
 ("CORRECTED 2026-08-31 … after checking the pinned JUCE 9.0.1"); `build.yml:1210` records the
 2026-08-18 leak retest on the configuration it names; `build.yml:2682` already says "the JUCE 9.0.1
 pin this repository carried until ADR-0054"; `README.md:28` describes the 0.9.4 release;

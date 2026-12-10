@@ -55,7 +55,7 @@ public:
 
     // Band-pass the output IN PLACE to the bands selected by `mask` (bit b = band b).
     // mask == 0 (no solo) leaves L/R untouched -- the true plugin output.
-    void process (float* left, float* right, int mask, int numSamples) noexcept;
+    bool process (float* left, float* right, int mask, int numSamples) noexcept;
 
     // Test-only introspection (dsp_tests, Test 32): the live cutoff of split i
     // on the active bank (== the setCrossovers target exactly once the glide

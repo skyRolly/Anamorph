@@ -27,7 +27,7 @@ plugin wrapper, APVTS, parameter IDs, or any host**. This is what makes an AU/AA
 near-zero-cost addition.
 
 Evidence [Verified]:
-- Source: src/dsp/AnamorphEngine.h:40-41 ("Knows nothing about JUCE's plugin wrapper / APVTS")
+- Source: src/dsp/AnamorphEngine.h:42-43 ("Knows nothing about JUCE's plugin wrapper / APVTS")
 - Source: src/dsp/EngineParameters.h:3-17 (POD decoupling rationale)
 - Source: CMakeLists.txt:396-408 (`AnamorphDSP` INTERFACE library and the separate LR4 diagnostic selection)
 
@@ -43,7 +43,7 @@ bound once beside the atomic pointers; finite values and the ADR-0057 ordering s
 
 Evidence [Verified]:
 - Source: src/PluginParameters.cpp:388-475 (`toEngine`)
-- Source: src/PluginProcessor.cpp:496-503 (per-block read inside `engine.setParametersFrom` → `engine.process`)
+- Source: src/PluginProcessor.cpp:535-542 (per-block read inside `engine.setParametersFrom` → `engine.process`)
 
 ## 3. Module inventory
 
@@ -78,7 +78,7 @@ Evidence [Verified]:
 Evidence [Verified]:
 - Source: src/PluginEditor.cpp:279-293 (OpenGL platform gate)
 - Source: src/dsp/ScopeBuffer.h (`pushImpl` / `copyAt`, Accepted ADR-0070)
-- Source: src/PluginProcessor.cpp:412 (`juce::ScopedNoDenormals`)
+- Source: src/PluginProcessor.cpp:451 (`juce::ScopedNoDenormals`)
 
 ## 5. I/O layouts
 
@@ -87,7 +87,7 @@ Evidence [Verified]:
 - Output is **always stereo**. **mono → mono is Not Supported** (deliberately rejected).
 
 Evidence [Verified]:
-- Source: src/PluginProcessor.cpp:213-223 (`isBusesLayoutSupported`), :94-95 (mono→stereo upmix)
+- Source: src/PluginProcessor.cpp:252-262 (`isBusesLayoutSupported`) and src/PluginProcessor.cpp:460-463 (mono input duplication)
 
 ## 6. Cross-references
 

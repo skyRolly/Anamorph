@@ -83,6 +83,13 @@ static bool render (anamorph::ChorusEngine& engine, std::FILE* file, int samples
         {
             left[0] = std::numeric_limits<float>::quiet_NaN();
             right[0] = std::numeric_limits<float>::infinity();
+
+#ifdef ANAMORPH_WITNESS_CONDITIONED_INGRESS
+            // In production the engine rejects these malformed raw inputs
+            // before they reach the delay. The unchecked historic leaf trace
+            // still runs separately with both original implementations.
+            left[0] = right[0] = 0.0f;
+#endif
         }
         engine.processBlock (left.data(), right.data(), count);
         if (std::fwrite (left.data(), sizeof (float), (std::size_t) count, file) != (std::size_t) count
@@ -134,7 +141,13 @@ static bool scenario (std::FILE* out, int fs, int factor, bool fast, std::uint32
     engine.setWorkingRate ((double) fs * factor, (double) fs);
     engine.setRate (std::numeric_limits<float>::quiet_NaN());
     engine.setDepth (std::numeric_limits<float>::infinity());
-    engine.setAmount (std::numeric_limits<float>::quiet_NaN()); engine.snapToTargets();
+#ifdef ANAMORPH_WITNESS_CONDITIONED_INGRESS
+    // The registered Amount resolver repairs an unusable value to its default.
+    engine.setAmount (0.0f);
+#else
+    engine.setAmount (std::numeric_limits<float>::quiet_NaN());
+#endif
+    engine.snapToTargets();
     if (! render (engine, out, 1024, seed, false, true)) return false;
     engine.reset(); engine.setRate (0.5f); engine.setDepth (0.5f);
     engine.setAmount (1.0f); engine.snapToTargets();

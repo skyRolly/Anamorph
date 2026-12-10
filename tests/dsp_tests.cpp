@@ -14870,6 +14870,30 @@ int main (int argc, char* argv[])
     // cannot use anyway.
     std::setvbuf (stdout, nullptr, _IONBF, 0);
 
+    if (argc > 1 && std::strcmp (argv[1], "--match-burst-test65") == 0)
+    {
+        testNonFiniteBurstKeepsLevelMatchAudible();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
+
+    if (argc > 1 && std::strcmp (argv[1], "--mix-zero-h4") == 0)
+    {
+        n2_mix_endpoint_tests::hiddenWetCrossoverState();
+        n2_mix_endpoint_tests::retainedChorusAndMatch();
+        n2_mix_endpoint_tests::amountRecovery();
+        n2_mix_endpoint_tests::joinedDryRecovery();
+        n2_mix_endpoint_tests::finalOutputRecoveryAndMatch();
+        n2_mix_endpoint_tests::outerBufferRetainsOnlyValidMeasure();
+        n2_mix_endpoint_tests::consecutiveMatchFaults();
+        n2_mix_endpoint_tests::measureResumesGainWithoutLanding();
+        n2_mix_endpoint_tests::abMatchRestoreOverridesRecoveryHold();
+        n2_mix_endpoint_tests::recoverDirectEngineCutoff();
+        n2_mix_endpoint_tests::outputBalanceRetainsMeasureAnalysis();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
+
     if (argc > 1 && std::strcmp (argv[1], "--h4-warm-dry") == 0)
     {
         h4_warm_dry_tests::test();
@@ -15072,6 +15096,18 @@ int main (int argc, char* argv[])
 
     n2_endpoint_tests::test();
     n2_mix_endpoint_tests::test();
+    n2_mix_endpoint_tests::selectDryAndRecoverWet();
+    n2_mix_endpoint_tests::retainedChorusAndMatch();
+    n2_mix_endpoint_tests::amountRecovery();
+    n2_mix_endpoint_tests::joinedDryRecovery();
+    n2_mix_endpoint_tests::hiddenWetCrossoverState();
+    n2_mix_endpoint_tests::finalOutputRecoveryAndMatch();
+    n2_mix_endpoint_tests::outerBufferRetainsOnlyValidMeasure();
+    n2_mix_endpoint_tests::consecutiveMatchFaults();
+    n2_mix_endpoint_tests::measureResumesGainWithoutLanding();
+    n2_mix_endpoint_tests::abMatchRestoreOverridesRecoveryHold();
+    n2_mix_endpoint_tests::recoverDirectEngineCutoff();
+    n2_mix_endpoint_tests::outputBalanceRetainsMeasureAnalysis();
     n2_drive_endpoint_tests::test();
     testBypassExactEndpoints();
     testBypassFiniteEndpointOverflow();
