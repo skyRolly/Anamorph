@@ -351,21 +351,63 @@ void closeWithEscape (Fixture& test, Window& window)
     test.require (! window.nameField->isShowing(), "AppKit Escape closed the existing product dialog");
 }
 
-void mouseSave (Fixture& test, Window& window)
+void mouseSave (Fixture& test, Window& window, const juce::File& destination)
 {
+    struct HitWitness final : juce::MouseListener
+    {
+        explicit HitWitness (juce::Button& button) : target (&button) { button.addMouseListener (this, false); }
+        ~HitWitness() override { if (target != nullptr) target->removeMouseListener (this); }
+        void mouseDown (const juce::MouseEvent& e) override { if (e.originalComponent == target.getComponent()) ++downs; }
+        void mouseUp (const juce::MouseEvent& e) override { if (e.originalComponent == target.getComponent()) ++ups; }
+
+        juce::Component::SafePointer<juce::Button> target;
+        int downs = 0, ups = 0;
+    } hits (*window.saveButton);
+
     auto* view = window.view();
     const auto centre = window.window->getLocalPoint (window.saveButton, window.saveButton->getLocalBounds().getCentre());
     const auto point = [view convertPoint: NSMakePoint (centre.x, centre.y) toView: nil];
+    const auto intendedHit = window.window->getComponentAt (centre) == window.saveButton;
     const auto event = [&] (NSEventType type) {
         return [NSEvent mouseEventWithType: type location: point modifierFlags: 0 timestamp: test.timestamp()
                               windowNumber: view.window.windowNumber context: nil eventNumber: 1 clickCount: 1 pressure: 1.0f];
     };
-    auto* press = event (NSEventTypeLeftMouseDown);
-    auto* release = event (NSEventTypeLeftMouseUp);
-    if (press == nil || release == nil) throw std::runtime_error ("AppKit could not construct the test mouse click");
-    [view mouseDown: press];
-    [view mouseUp: release];
-    test.saveFence();
+    const auto before = window.effects();
+    const auto report = [&] {
+        const auto [oldReturns, oldClicks, oldCaptures, oldSaves, oldMetadata] = before;
+        const auto [returns, clicks, captures, saves, metadata] = window.effects();
+        std::printf ("AppKit mouse: geometry-hit=%d view=(%.2f,%.2f) downs=%d ups=%d button-down=%d returns=%d clicks=%d captures=%d saves=%d metadata=%d file=%d dialog=%d\n",
+                     intendedHit, point.x, point.y, hits.downs, hits.ups, window.saveButton->isDown(),
+                     returns - oldReturns, clicks - oldClicks,
+                     captures - oldCaptures, saves - oldSaves, metadata - oldMetadata, destination.existsAsFile(),
+                     window.nameField->isShowing());
+    };
+
+    try
+    {
+        test.require (intendedHit && window.saveButton->isShowing() && window.saveButton->isEnabled(),
+                      "the chosen AppKit mouse point targets the visible, enabled Save button");
+        auto* press = event (NSEventTypeLeftMouseDown);
+        if (press == nil) throw std::runtime_error ("AppKit could not construct the test mouse press");
+        // In this console and in a host, JUCE queues these selectors on Cocoa's main thread.
+        // A fence on JUCE's message source cannot witness their delivery.
+        [view mouseDown: press];
+        test.waitFor ([&] { return hits.downs != 0; }, "native mouse press reached the actual Save button");
+        test.require (hits.downs == 1 && window.saveButton->isDown() && window.effects() == before && ! destination.exists(),
+                      "native mouse press put the intended button down without completing Save");
+        auto* release = event (NSEventTypeLeftMouseUp);
+        if (release == nil) throw std::runtime_error ("AppKit could not construct the test mouse release");
+        [view mouseUp: release];
+        test.waitFor ([&] { return hits.ups != 0; }, "native mouse release reached the actual Save button");
+        test.saveFence();
+        test.require (hits.downs == 1 && hits.ups == 1, "one native press and release reached the intended button");
+    }
+    catch (...)
+    {
+        report();
+        throw;
+    }
+    report();
 }
 
 void overlap (Fixture& test, unsigned short opener, unsigned short other, bool delayed)
@@ -624,7 +666,7 @@ void mouseAndEscape (Fixture& test)
     test.require (window.effects() == before && ! file.exists(), "Escape never submits a pending name");
     window.openDialog();
     window.nameField->setText (name);
-    mouseSave (test, window);
+    mouseSave (test, window, file);
     const auto [returned, clicked, captured, written, published] = before;
     test.require (window.effects() == std::tuple { returned, clicked + 1, captured + 1, written + 1, published + 1 }
                   && file.existsAsFile() && ! window.nameField->isShowing(), "AppKit mouse Save completed once");
