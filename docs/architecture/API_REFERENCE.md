@@ -124,7 +124,7 @@ Evidence [Verified]: src/InternalState.h:165-442.
 | `onAboutToLoad` / `onSoundApplied` / `onLoaded` | `std::function<void()>` | The load bracket the processor installs. `onAboutToLoad` fires once a load has passed every refusal check and before its first parameter store (the processor flushes a settled edit and raises the forced duck with the swap's sequence); `onSoundApplied` (ADR-0057) fires right after the load's LAST parameter store, and the processor publishes the swap's completion there — exactly once for every `onAboutToLoad`, on every exit path an exception included (`SoundAppliedGuard`); `onLoaded` records the one undo step. Empty when no processor is bracketing. |
 | `Entry::factoryId` | `juce::String` | Empty for user presets; the factory preset's internal id otherwise. Immutable — renaming a preset is a display change, renaming an id would re-point live A/B and undo slots. |
 
-Evidence [Verified]: src/PresetManager.h:32-103.
+Evidence [Verified]: src/PresetManager.h:33-104.
 
 ## DSP module public interfaces
 

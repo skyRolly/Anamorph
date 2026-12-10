@@ -93,7 +93,7 @@ path: a host reset clears **audio**, and leaves **display and the user's own lat
 same pass found `levels.reset()` on this path wiping `peakHoldL/R` — a held peak `LevelMeters.h`
 documents as "never falls", with its reset rule stated in the same header: *"on a number click or a
 playback restart"*. The product has exactly two such paths and a transport stop is neither
-(`src/gui/LevelMeter.h:27`, `src/PluginProcessor.cpp:525`). Measured, a transport stop turned a held
+(`src/gui/LevelMeter.h:27`, `src/PluginProcessor.cpp:528`). Measured, a transport stop turned a held
 −0.92 dB into −100.00 dB — destroying the reading at the moment the user stopped to read it.
 `correlation` and `levels` are now cleared under `ResetScope::everything` only, and the play-edge
 and seek clears are measured intact (−0.92 dB kept across the stop, −33.98 dB after the next play).
@@ -226,7 +226,7 @@ against a fresh instance at the destination state:
   input sample and the self-heal's `loudness.reset()` (ADR-0009), and `applyAutoGain`'s `jlimit`
   passes NaN: Output Gain became NaN (silence through a host reset and a re-prepare, `value="nan"`
   saved, Undo to 0 dB instead of the user's value). "Apply locks the measured gain" has nothing to
-  lock there, so Apply does nothing (`src/PluginProcessor.cpp:574-578`). The original F13 fix kept
+  lock there, so Apply does nothing (`src/PluginProcessor.cpp:577-581`). The original F13 fix kept
   all finite Apply values eligible. State test 129.
 
 **Recorded for the owner, not decided here** (each is a change to this ADR, not a defect of it):
@@ -319,7 +319,7 @@ floor above the sampled visit. Apply requires the selected visit, a clear
 recovery restriction and a finite gain from that sample. It rechecks the
 selected visit and busy state and compares the settled host marker before
 using the same gain. A later same-program publication
-applies to a future click. See src/PluginProcessor.cpp:543-583.
+applies to a future click. See src/PluginProcessor.cpp:546-586.
 
 Each A/B measurement record carries its own recovery status. A change in
 sample rate or measurement inputs can invalidate the recorded measurement
@@ -1706,7 +1706,7 @@ See also `src/dsp/AnamorphEngine.h:132-141` for the prime entry and
 - `src/dsp/AnamorphEngine.cpp:2428-2435, 2486-2503` (measurement validity and silence-edge landing)
 - `src/dsp/AnamorphEngine.cpp:944-957, 961-991, 1006-1009` (A/B capture, restore and gain adoption)
 - `src/dsp/AnamorphEngine.cpp:903-910, 916-925, 1798-1799, 1836-1837` (request and restore sites)
-- `src/PluginProcessor.cpp:543` (`applyAutoGain`)
+- `src/PluginProcessor.cpp:546` (`applyAutoGain`)
 
 Evidence [Verified]:
 - Source: src/dsp/LoudnessMatch.cpp:16-333

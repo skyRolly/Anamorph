@@ -227,7 +227,8 @@ supported deeper edits keep their own ownership. A successful outer bulk
 command can submit a fresh visit after an intact inline restore only when
 sound, slot and metadata custody remain proven at its final callback
 boundary. This message-owner validation is separate from the single DSP
-completion. See ADR-0057.
+completion. The preset load guard carries its own issued visit through the
+callback and can retire that visit on an unsettled exit. See ADR-0057.
 
 | clause (round 28) | enforced by |
 |---|---|
@@ -405,7 +406,7 @@ relies on.
 
 Evidence [Verified]:
 - Source: src/dsp/ScopeBuffer.h (`pushImpl`, `copyAt`); src/dsp/LevelMeters.h:157-269; src/dsp/Correlation.h:62-202;
-  src/PluginProcessor.cpp:201-224, 457; src/InternalState.h:175, 555-578
+  src/PluginProcessor.cpp:204-227, 460; src/InternalState.h:175, 555-578
 - D-2: src/PluginProcessor.h (the ownership boundary comment, `ExchangeCell`, the cells and
   generations); src/PluginProcessor.cpp (`adoptPendingHostState`, `setStateInformation`,
   `getStateInformation`); ADR-0036; State tests 37–41; the `tsan` job in

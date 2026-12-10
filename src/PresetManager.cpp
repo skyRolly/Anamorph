@@ -67,12 +67,14 @@ namespace
     class SoundAppliedGuard
     {
     public:
-        SoundAppliedGuard (const std::function<void (bool)>& h, const std::function<void (bool)>& done) noexcept
-            : hook (h), finished (done) {}
+        SoundAppliedGuard (const std::function<void (bool)>& h,
+                           const std::function<void (std::uint32_t, bool)>& done,
+                           std::uint32_t visit) noexcept
+            : hook (h), finished (done), openingVisit (visit) {}
         ~SoundAppliedGuard()
         {
             fire (false);
-            if (finished) finished (settled);
+            if (finished) finished (openingVisit, settled);
         }
         SoundAppliedGuard (const SoundAppliedGuard&) = delete;
         SoundAppliedGuard& operator= (const SoundAppliedGuard&) = delete;
@@ -85,7 +87,8 @@ namespace
         void settle() noexcept { settled = true; }
     private:
         const std::function<void (bool)>& hook;
-        const std::function<void (bool)>& finished;
+        const std::function<void (std::uint32_t, bool)>& finished;
+        const std::uint32_t openingVisit;
         bool fired = false;
         bool settled = false;
     };
@@ -871,8 +874,8 @@ PresetManager::OpResult PresetManager::loadAdopted (int index, const juce::Value
         }
     }
 
-    if (onAboutToLoad) onAboutToLoad(); // flush any settled edit so the pre-load state is the undo baseline
-    SoundAppliedGuard soundApplied (onSoundApplied, onLoadFinished);
+    const auto openingVisit = onAboutToLoad ? onAboutToLoad() : 0u;
+    SoundAppliedGuard soundApplied (onSoundApplied, onLoadFinished, openingVisit);
 
     // THE BASELINE IS FIXED FROM WHAT THE LOAD WRITES, NOT FROM A READ-BACK (D-2 round
     // 10, ADR-0036 §18; this closes KI-029). It used to be `sigAtLoad = soundSig()` after
@@ -1039,8 +1042,8 @@ void PresetManager::applyParsedFile (const juce::File& f, const juce::ValueTree&
 {
     // ROUND 28: the drain that was here is the admission's, taken at `loadFile`'s top (or at the
     // top of the deferred retry) -- before the lock, never underneath it.
-    if (onAboutToLoad) onAboutToLoad(); // flush any settled edit so the pre-load state is the undo baseline
-    SoundAppliedGuard soundApplied (onSoundApplied, onLoadFinished);
+    const auto openingVisit = onAboutToLoad ? onAboutToLoad() : 0u;
+    SoundAppliedGuard soundApplied (onSoundApplied, onLoadFinished, openingVisit);
     applySoundTree (sound);
     soundApplied.fire();   // after the last parameter store: the engine may adopt the preset (ADR-0057)
     if (beforeStateCapture) beforeStateCapture();   // test seam: after the apply, before the baseline

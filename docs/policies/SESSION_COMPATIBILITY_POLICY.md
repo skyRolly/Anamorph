@@ -74,12 +74,12 @@ These same checks are enforced at release time via the release compatibility che
 
 Evidence [Verified]:
 
-- src/PluginProcessor.cpp:2991-3040 writes the `AnamorphRoot`, APVTS, Settings,
+- src/PluginProcessor.cpp:2993-3042 writes the `AnamorphRoot`, APVTS, Settings,
   both A/B slots and the final XML binary. `getStateInformation` selects the
-  program snapshot used for that write at src/PluginProcessor.cpp:3042-3131.
-- src/PluginProcessor.cpp:3133-3377 decodes the binary and its current and
+  program snapshot used for that write at src/PluginProcessor.cpp:3044-3133.
+- src/PluginProcessor.cpp:3135-3379 decodes the binary and its current and
   legacy state forms.
-- src/PluginProcessor.cpp:2619-2635 contains the preset and slot identity
+- src/PluginProcessor.cpp:2621-2637 contains the preset and slot identity
   helpers. src/InternalState.h:204-328 covers Settings migration and restore.
 
 ## Enforcement

@@ -110,13 +110,16 @@ AnamorphAudioProcessor::AnamorphAudioProcessor()
     presets.onAboutToLoad = [this]
     {
         pollUndoCoalesceAdopted();
+        const auto previousVisitCounter = applyVisitCounter;
         const int sequence = beginBulkApply (abActive);
         engine.requestDuck (sequence, desiredApplyVisit, abActive);
+        // A load that joins unfinished sound writes did not issue their visit.
+        return applyVisitCounter != previousVisitCounter ? desiredApplyVisit : 0u;
     };
     presets.onSoundApplied = [this] (bool complete) { endBulkApply (complete); };
-    presets.onLoadFinished = [this] (bool settled)
+    presets.onLoadFinished = [this] (std::uint32_t openingVisit, bool settled)
     {
-        if (! settled && bulkApplyScopeDepth == 1 && desiredApplyVisit == bulkOpeningVisit)
+        if (! settled && openingVisit != 0 && desiredApplyVisit == openingVisit)
             desiredApplyVisit = 0;
         finishBulkApply (settled);
     };
@@ -2223,7 +2226,6 @@ int AnamorphAudioProcessor::beginBulkApply (int destinationSlot, bool canRequali
         bulkSeq = bulkSeq % anamorph::AnamorphEngine::kBulkSeqCount + 1;   // 1..15; 0 is the engine API's
         if (! bulkInterrupted) issueApplyVisit();
     }
-    if (bulkApplyScopeDepth == 1) bulkOpeningVisit = desiredApplyVisit;
     return bulkSeq;
 }
 

@@ -895,6 +895,91 @@ static void ordinaryPresetAbort (const juce::File& preset, unsigned expectedWidt
            "Apply ordinary preset abort: only a fresh explicit Apply after the next valid load writes");
 }
 
+static void nestedPresetCompletion (const juce::File& outerPreset, unsigned outerWidth)
+{
+    using Result = anamorph::PresetManager::OpResult;
+    struct CompletionAborted {};
+
+    ProcessorFixture author;
+    author.set (pid::width, 1.75f);
+    const auto innerWidth = ProcessorFixture::bits (author.raw (pid::width));
+    const auto innerPreset = state_test_filesystem::temporaryFile (anamorph::PresetManager::fileSuffix());
+    const auto xml = author.parameters.copyState().createXml();
+    const bool written = xml != nullptr && innerPreset.replaceWithText (xml->toString());
+    check (written && innerWidth != outerWidth, "Apply nested preset: the two real loads install different sound");
+    if (! written) return;
+
+    for (const bool innerSettles : { false, true })
+    {
+        ProcessorFixture f;
+        auto& p = f.processor;
+        auto& manager = p.getPresets();
+        const auto slot = p.abActiveSlot();
+        f.injectMeasurement (-4.f);
+        const auto outgoingVisit = p.currentApplyVisitForTesting();
+        const auto& mailbox = f.engine.*member (DuckRequest {});
+        constexpr std::uint64_t completionBit = 1u << 12;
+        constexpr std::uint64_t requestSequence = 0xfu << 13;
+        std::uint32_t outerVisit = 0, innerVisit = 0;
+        bool outerCompletedSound = false, innerCompletedSound = false;
+        bool refusedDuringInner = false, innerReturned = false, aborted = false;
+
+        try
+        {
+            (void) manager.loadFile (outerPreset, [&] (bool outerOk)
+            {
+                outerVisit = p.currentApplyVisitForTesting();
+                const auto outerRequest = mailbox.load();
+                outerCompletedSound = outerOk && (outerRequest & completionBit) != 0
+                    && ProcessorFixture::bits (f.raw (pid::width)) == outerWidth
+                    && manager.currentName() == outerPreset.getFileNameWithoutExtension();
+                innerReturned = manager.loadFile (innerPreset, [&] (bool innerOk)
+                {
+                    innerVisit = p.currentApplyVisitForTesting();
+                    const auto innerRequest = mailbox.load();
+                    innerCompletedSound = innerOk && (innerRequest & completionBit) != 0
+                        && (outerRequest & requestSequence) != (innerRequest & requestSequence)
+                        && ProcessorFixture::bits (f.raw (pid::width)) == innerWidth
+                        && manager.currentName() == innerPreset.getFileNameWithoutExtension();
+                    f.silence();
+                    refusedDuringInner = f.refused (0, "nested-preset-in-completion", false);
+                    if (! innerSettles) throw CompletionAborted {};
+                }) == Result::completed;
+                throw CompletionAborted {};
+            });
+        }
+        catch (const CompletionAborted&) { aborted = true; }
+
+        check (outgoingVisit != 0 && outerVisit > outgoingVisit && innerVisit > outerVisit
+                   && outerCompletedSound && innerCompletedSound && aborted && innerReturned == innerSettles,
+               "Apply nested preset: the real completion callbacks own distinct visits and completed sound");
+        check (refusedDuringInner && p.abActiveSlot() == slot,
+               "Apply nested preset: the open outer command refuses Apply with the selected slot intact");
+        f.silence();
+
+        if (innerSettles)
+        {
+            check (p.currentApplyVisitForTesting() == innerVisit && f.engine.getMatchPublication().visit == innerVisit
+                       && ProcessorFixture::bits (f.raw (pid::width)) == innerWidth && f.appliedOnce(),
+                   "Apply nested preset: older abort preserves a successfully settled newer load");
+        }
+        else
+        {
+            const bool refused = f.refused (0, "nested-preset-aborted-after-audio", false);
+            check (p.currentApplyVisitForTesting() == 0 && refused && f.applyWrites == 0
+                       && ProcessorFixture::bits (f.raw (pid::width)) == innerWidth,
+                   "Apply nested preset: the failed newer visit is retired without undoing its sound or replaying Apply");
+            const auto loaded = manager.loadFile (outerPreset);
+            const auto fresh = p.currentApplyVisitForTesting();
+            check (loaded == Result::completed && fresh > innerVisit && f.refused (0, "nested-preset-fresh-before-audio", false),
+                   "Apply nested preset: later load awaits its own fresh visit and audio pass");
+            f.silence();
+            check (f.applyWrites == 0 && f.engine.getMatchPublication().visit == fresh && f.appliedOnce(),
+                   "Apply nested preset: only an explicit click after fresh qualification can write");
+        }
+    }
+}
+
 static void presetReentry()
 {
     enum class Case { settled, laterSoundWrite, differentSlot, nestedCompletion, lostSoundToken,
@@ -910,6 +995,7 @@ static void presetReentry()
     check (wrotePreset, "Apply preset reentry: the fixture's isolated sound file was written");
     if (! wrotePreset) return;
     ordinaryPresetAbort (preset, expectedWidth);
+    nestedPresetCompletion (preset, expectedWidth);
 
     constexpr std::uint64_t visitMask = 0x7fffffffu;
     constexpr std::uint64_t completionBit = 1u << 12, readyBit = 1u << 3;
@@ -1046,11 +1132,12 @@ static void presetReentry()
             {
                 // Exercise the inner hooks while the real preset still owns
                 // its bulk. A separate user preset command would defer here.
-                manager.onAboutToLoad();
+                const auto joinedVisit = manager.onAboutToLoad();
                 originalSoundApplied (true);
-                manager.onLoadFinished (true);
+                manager.onLoadFinished (joinedVisit, true);
                 const auto afterInner = mailbox.load();
-                check ((afterInner & completionBit) == 0 && ((afterInner >> requestSequenceShift) & 0xfu) == requestSequence
+                check (joinedVisit == 0 && (afterInner & completionBit) == 0
+                           && ((afterInner >> requestSequenceShift) & 0xfu) == requestSequence
                            && p.currentApplyVisitForTesting() == 0,
                        "Apply preset reentry: the inner boundary issues neither a new sequence nor a DSP completion nor a visit");
             }

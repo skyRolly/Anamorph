@@ -99,9 +99,9 @@ configuration**. `docs/policies/COMPATIBILITY_POLICY.md` ("Numerical compatibili
 
 | Layout | Status | Evidence |
 |---|---|---|
-| stereo → stereo | **Verified** | src/PluginProcessor.cpp:36-37 (bus declaration) and src/PluginProcessor.cpp:249-258 (`isBusesLayoutSupported`). `testTransparentDefault` and State test 124 (`testTheDocumentedIoContract`) cover the layout. |
-| mono → stereo | **Verified** | src/PluginProcessor.cpp:256-258 accepts mono input. src/PluginProcessor.cpp:457-460 duplicates it into the second channel before DSP. State test 124 checks bit-identical output against stereo input with equal channels and widening engaged. |
-| **mono → mono** | **Not Supported** | src/PluginProcessor.cpp:251-255 requires stereo output. State test 124 rejects mono output for either input layout. |
+| stereo → stereo | **Verified** | src/PluginProcessor.cpp:36-37 (bus declaration) and src/PluginProcessor.cpp:252-261 (`isBusesLayoutSupported`). `testTransparentDefault` and State test 124 (`testTheDocumentedIoContract`) cover the layout. |
+| mono → stereo | **Verified** | src/PluginProcessor.cpp:259-261 accepts mono input. src/PluginProcessor.cpp:460-463 duplicates it into the second channel before DSP. State test 124 checks bit-identical output against stereo input with equal channels and widening engaged. |
+| **mono → mono** | **Not Supported** | src/PluginProcessor.cpp:254-258 requires stereo output. State test 124 rejects mono output for either input layout. |
 
 ## DAW hosts
 

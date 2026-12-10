@@ -644,6 +644,11 @@ outcome. Earlier refused Apply calls have no replay. The short DSP sequence
 still completes once, including on a failed command. An unproved final
 program leaves Apply unavailable. An unsettled preset load retires its own
 still-current Apply visit even if it already released the DSP completion.
+Each preset load's guard carries the visit that its sound writes issued.
+A load joining unfinished writes owns no separate visit. A load started in
+an outer completion callback can issue its own visit after the outer sound
+completion. Its cleanup retires that visit on failure, and an older load's
+cleanup preserves a newer settled destination.
 Interrupted Undo or Redo cannot requalify. If a restore replaces the history,
 the outer command drops the entry it popped from the old project instead of
 transferring it to the new Undo or Redo stack. A subsequent independently
@@ -660,14 +665,14 @@ maximum visit. Apply remains unavailable.
 
 ## Related code
 
-- `src/PluginProcessor.cpp:2443-2467` (`abSwitchToAdopted`: the guard, the request, the capture, the apply, the
-  completion); `src/PluginProcessor.cpp:2312-2357`, `src/PluginProcessor.cpp:2359-2386` (undo, redo);
-  `src/PluginProcessor.cpp:2202-2310` (`beginBulkApply`, `endBulkApply`); `src/PluginProcessor.cpp:110-122` (the
-  preset hooks); `src/PluginProcessor.cpp:276` (`prepareFrom`); `src/PluginProcessor.cpp:532-538` (`setParametersFrom`).
-- `src/PluginProcessor.h:183-186` (`readEngineSnapshot`); `src/PluginProcessor.h:1000-1064` (the handshake block and
+- `src/PluginProcessor.cpp:2445-2469` (`abSwitchToAdopted`: the guard, the request, the capture, the apply, the
+  completion); `src/PluginProcessor.cpp:2314-2359`, `src/PluginProcessor.cpp:2361-2388` (undo, redo);
+  `src/PluginProcessor.cpp:2205-2312` (`beginBulkApply`, `endBulkApply`); `src/PluginProcessor.cpp:110-125` (the
+  preset hooks); `src/PluginProcessor.cpp:279` (`prepareFrom`); `src/PluginProcessor.cpp:535-541` (`setParametersFrom`).
+- `src/PluginProcessor.h:183-186` (`readEngineSnapshot`); `src/PluginProcessor.h:1000-1063` (the handshake block and
   `BulkApply`).
-- `src/PresetManager.cpp:64-92` (`SoundAppliedGuard`); `src/PresetManager.cpp:875`, `src/PresetManager.cpp:903`, `src/PresetManager.cpp:920`, `src/PresetManager.cpp:1043-1045` (each loader's guard and its explicit completion points: `loadAdopted`'s factory and user-file branches, `applyParsedFile`'s one);
-  `src/PresetManager.h:326-334` (`onSoundApplied`).
+- `src/PresetManager.cpp:64-95` (`SoundAppliedGuard`); `src/PresetManager.cpp:877-878`, `src/PresetManager.cpp:906`, `src/PresetManager.cpp:923`, `src/PresetManager.cpp:1045-1048` (each loader's guard and its explicit completion points: `loadAdopted`'s factory and user-file branches, `applyParsedFile`'s one);
+  `src/PresetManager.h:326-336` (`onSoundApplied`).
 - `src/dsp/AnamorphEngine.h:132-177` (the prime, `setParameters`, `setParametersFrom`, `prepareFrom`),
   `src/dsp/AnamorphEngine.h:235-253` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:500-607` (the word
   and the handshake state).

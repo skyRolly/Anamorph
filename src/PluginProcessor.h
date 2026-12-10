@@ -1019,7 +1019,6 @@ private:
     bool bulkCanRequalify = false;
     std::uint32_t bulkUnsettledVersion = 0;
     std::uint32_t bulkReservedVisit = 0;
-    std::uint32_t bulkOpeningVisit = 0;
     std::uint64_t bulkInitialHostMarker = 0;
     struct InterruptedBulkRestore
     {

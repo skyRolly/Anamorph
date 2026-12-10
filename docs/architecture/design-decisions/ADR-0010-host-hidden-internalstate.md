@@ -33,8 +33,8 @@ parameters.
 
 ## Related code
 - `src/InternalState.h:13-546` (whole class), `:100-122` (migration)
-- `src/PluginParameters.cpp:314-322` (rationale comment); `src/PluginProcessor.cpp:1452, 1909-1913`
+- `src/PluginParameters.cpp:314-322` (rationale comment); `src/PluginProcessor.cpp:1455, 1912-1916`
 
 Evidence [Verified]:
-- Source: src/InternalState.h:13-546; src/PluginProcessor.cpp:1386-1493
+- Source: src/InternalState.h:13-546; src/PluginProcessor.cpp:1389-1496
 - History [Partially Verified]: CHANGELOG.md [0.8.4]; commit 6bd158b

@@ -158,7 +158,7 @@ Evidence [Verified]: src/InternalState.h:34-160.
 
 This is the one precedent for a parameter-surface change. It was done **with a migration path**
 (the model the compatibility policy requires). Evidence [Partially Verified]: CHANGELOG.md [0.8.4];
-src/InternalState.h:262-316; src/PluginProcessor.cpp:3183-3186.
+src/InternalState.h:262-316; src/PluginProcessor.cpp:3185-3188.
 
 ## Introduced / Deprecated columns
 

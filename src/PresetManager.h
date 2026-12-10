@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <cstdint>
 #include <functional>
 #include "PluginParameters.h"
 #include "StateCommandGate.h"   // anamorph::StateCommandGate (ADR-0036 section 31)
@@ -322,16 +323,17 @@ public:
     // (flush a settled edit into its own step); onLoaded fires AFTER the new name/baseline are set
     // (record ONE undo step for the switch). Only load()/loadFile() fire them -- never session
     // restore, saveUser, or construction. Empty when no processor is bracketing (safe to skip).
-    std::function<void()> onAboutToLoad, onLoaded;
+    std::function<std::uint32_t()> onAboutToLoad;
+    std::function<void()> onLoaded;
     // A LOAD IS A BULK SWAP (ADR-0057). onAboutToLoad raises the engine's forced duck with the swap's
     // sequence; onSoundApplied fires right after the load's LAST parameter store, and the processor
     // publishes the swap's completion there. The manager fires it EXACTLY ONCE for every
     // onAboutToLoad, on every exit path an exception included (SoundAppliedGuard), extending the
     // pairing rule above: a completion never missing, so the audio thread never waits for one.
     std::function<void (bool)> onSoundApplied;        // false when unwound before the last store
-    // Separate authority boundary after all metadata and caller completion callbacks.
-    // False on scope exit before success, including an exception from a callback.
-    std::function<void (bool)> onLoadFinished;
+    // Separate authority boundary after metadata and caller completion callbacks.
+    // Receives the visit issued by this load (zero if none) and whether it settled.
+    std::function<void (std::uint32_t, bool)> onLoadFinished;
 
     // ADR-0008, ROUND 25 (Devin R1279-1283). A LOAD, A STEP AND A SAVE ARE STATE-REPLACING USER
     // COMMANDS, and one of them arriving from inside a multi-store user transaction is the same

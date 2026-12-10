@@ -355,7 +355,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/DSP_GRAPH_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:1428-2521", "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::process",
     ("docs/architecture/DSP_GRAPH_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:2048-2068", 'src/dsp/AnamorphEngine.cpp:2261-2282'): "hasNonFiniteWet",
     ("docs/architecture/DSP_GRAPH_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:2055-2075", 'src/dsp/AnamorphEngine.cpp:2261-2282'): "hasNonFiniteWet",
-    ("docs/architecture/PARAMETER_REFERENCE.md", "src/PluginProcessor.cpp:507-573", 'src/PluginProcessor.cpp:543-640'): "applyAutoGain",
+    ("docs/architecture/PARAMETER_REFERENCE.md", "src/PluginProcessor.cpp:507-573", 'src/PluginProcessor.cpp:546-643'): "applyAutoGain",
     ("docs/architecture/REALTIME_SAFETY_AUDIT.md", "src/dsp/AnamorphEngine.cpp:2390-2462", 'src/dsp/AnamorphEngine.cpp:2603-2680'): "nonFinite",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1428-2521", "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::process",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2048-2068", 'src/dsp/AnamorphEngine.cpp:2261-2282'): "hasNonFiniteWet",
@@ -363,7 +363,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2209-2370", 'src/dsp/AnamorphEngine.cpp:2415-2581'): "loudness.process",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2390-2462", 'src/dsp/AnamorphEngine.cpp:2603-2680'): "nonFinite",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2424-2439", 'src/dsp/AnamorphEngine.cpp:2669-2680'): 'loudness.resetAfterInvalidObservation',
-    ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/PluginProcessor.cpp:521", 'src/PluginProcessor.cpp:574-578'): 'std::isfinite (matchDb)',
+    ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/PluginProcessor.cpp:521", 'src/PluginProcessor.cpp:577-581'): 'std::isfinite (matchDb)',
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.cpp:2222-2229, 2275-2292", 'src/dsp/AnamorphEngine.cpp:2428-2435, 2486-2503'): "loudness.process",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.cpp:2229-2243", 'src/dsp/AnamorphEngine.cpp:2435-2454'): "matchPresentationHeld",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/LoudnessMatch.cpp:16-290", "src/dsp/LoudnessMatch.cpp:16-333"): "displayedGainDb",
@@ -567,7 +567,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/API_REFERENCE.md", "src/PluginProcessor.h:25-592", 'src/PluginProcessor.h:24-632'): "class AnamorphAudioProcessor",
     # The old selection citation included unrelated parser code and stopped
     # inside readSelection. Point at both complete selection helpers instead.
-    ("docs/architecture/SERIALIZATION_REGISTRY.md", "src/PluginProcessor.cpp:2338-2443", 'src/PluginProcessor.cpp:2619-2635'): "writeSelection",
+    ("docs/architecture/SERIALIZATION_REGISTRY.md", "src/PluginProcessor.cpp:2338-2443", 'src/PluginProcessor.cpp:2621-2637'): "writeSelection",
     # 2026-09-07 (Code Scanning audit): THE TABLE IS EMPTY AGAIN, for the fourth
     # time and for the reason the lifecycle note above gives. All six entries it
     # held -- the pluginval crash-classification round -- were reported by this
@@ -725,25 +725,25 @@ DELIBERATE_REAIMS = {
     # check actually sees, and the check runs against `origin/main`.
     ("docs/FUTURE_RISKS.md",
      "src/PluginProcessor.cpp:812-825",
-     'src/PluginProcessor.cpp:1527-1715'): "parameterGestureChanged",
+     'src/PluginProcessor.cpp:1530-1718'): "parameterGestureChanged",
     ("docs/DOCUMENTATION_COVERAGE.md",
      "src/PluginProcessor.cpp:812-825",
-     'src/PluginProcessor.cpp:1527-1715'): "parameterGestureChanged",
+     'src/PluginProcessor.cpp:1530-1718'): "parameterGestureChanged",
     ("docs/FUTURE_RISKS.md",
      "src/PluginProcessor.cpp:812-826",
-     'src/PluginProcessor.cpp:1527-1716'): "parameterGestureChanged",
+     'src/PluginProcessor.cpp:1530-1719'): "parameterGestureChanged",
     ("docs/FUTURE_RISKS.md",
      "src/PluginProcessor.h:250",
      'src/PluginProcessor.h:766'): "UndoStacks",
     ("docs/FUTURE_RISKS.md",
      "src/PluginProcessor.cpp:1869-1968",
-     'src/PluginProcessor.cpp:3449-3583'): "setStateInformation",
+     'src/PluginProcessor.cpp:3451-3585'): "setStateInformation",
     ("docs/FUTURE_RISKS.md",
      "src/PluginProcessor.cpp:1869",
-     'src/PluginProcessor.cpp:3449'): "setStateInformation",
+     'src/PluginProcessor.cpp:3451'): "setStateInformation",
     ("docs/FUTURE_RISKS.md",
      "src/PluginProcessor.cpp:1405",
-     'src/PluginProcessor.cpp:2912'): "abActive",
+     'src/PluginProcessor.cpp:2914'): "abActive",
 
     # 2026-09-15 (round 21, ADR-0036 §26): ONE ENTRY, for a span this change EDITED rather than
     # moved. ADR-0008's "Source:" line brackets the whole custom-undo block, from its banner comment
@@ -763,7 +763,7 @@ DELIBERATE_REAIMS = {
     # the same anchor is a plain move that came along with it.
     ("docs/architecture/design-decisions/ADR-0010-host-hidden-internalstate.md",
      "src/PluginProcessor.cpp:922, 1251-1254",
-     'src/PluginProcessor.cpp:1452, 1909-1913'): "openGestures",
+     'src/PluginProcessor.cpp:1455, 1912-1916'): "openGestures",
     # ...and the SAME transition declared from the branch's OTHER base. `preflight.sh` runs the gate
     # against `origin/main`, the merge base and `HEAD~1`, and a declaration is keyed on the
     # TRANSITION, so the entry above answers only for the `HEAD~1` base this round pushes from. The
@@ -772,7 +772,7 @@ DELIBERATE_REAIMS = {
     # while another did not, and the green one was the one that got read.
     ("docs/architecture/design-decisions/ADR-0010-host-hidden-internalstate.md",
      "src/PluginProcessor.cpp:737, 870-873",
-     'src/PluginProcessor.cpp:1452, 1909-1913'): "openGestures",
+     'src/PluginProcessor.cpp:1455, 1912-1916'): "openGestures",
     # 2026-09-15 (round 26): THE SAME ENTRY, RE-AIMED, not a second one. Round 26 inserted comment
     # lines above `syncCommitted` in `PluginProcessor.cpp`, so the ADR's span end moved 713 -> 810
     # while its two ends kept naming the same banner and the same function. That is ordinary drift
@@ -785,7 +785,7 @@ DELIBERATE_REAIMS = {
     # neither spelling of the pair is behind it -- the run's own note says "keep it".
     ("docs/architecture/design-decisions/ADR-0008-custom-per-ab-undo.md",
      "src/PluginProcessor.cpp:426-565",
-     'src/PluginProcessor.cpp:643-1103'): "syncCommitted",
+     'src/PluginProcessor.cpp:646-1106'): "syncCommitted",
 
     # 2026-11-02 (NR-029): the PluginEditor.cpp and SpectrumImager.cpp target
     # spellings below follow this change's callback captures and lifetime guards.
@@ -809,16 +809,16 @@ DELIBERATE_REAIMS = {
     # so a number that was wrong when it was written fails here rather than going quiet.
     ("docs/FUTURE_RISKS.md",
      "src/PluginProcessor.cpp:1247-1424",
-     'src/PluginProcessor.cpp:1527-1716'): "parameterGestureChanged",
+     'src/PluginProcessor.cpp:1530-1719'): "parameterGestureChanged",
     ("docs/FUTURE_RISKS.md",
      "src/PluginProcessor.cpp:1247-1423",
-     'src/PluginProcessor.cpp:1527-1715'): "parameterGestureChanged",
+     'src/PluginProcessor.cpp:1530-1718'): "parameterGestureChanged",
     ("docs/FUTURE_RISKS.md",
      "src/PresetManager.cpp:776",
-     'src/PresetManager.cpp:1313'): "copyState",
+     'src/PresetManager.cpp:1316'): "copyState",
     ("docs/architecture/design-decisions/ADR-0008-custom-per-ab-undo.md",
      "src/PluginProcessor.cpp:470-847",
-     'src/PluginProcessor.cpp:643-1103'): "syncCommitted",
+     'src/PluginProcessor.cpp:646-1106'): "syncCommitted",
     #
     # 2026-09-13 (round 13) declared a re-aim of RISK-012's poll citation, `:963-1035` ->
     # `:980-1039`, onto the `sig != committedSig` gate. ROUND 14 DELETED IT, because round 14
@@ -849,7 +849,7 @@ DELIBERATE_REAIMS = {
     # the file settled fails here rather than going quiet.
     ("docs/DOCUMENTATION_COVERAGE.md",
      "src/PluginProcessor.cpp:923",
-     'src/PluginProcessor.cpp:1235'): "viewParams",
+     'src/PluginProcessor.cpp:1238'): "viewParams",
     # ...and the SAME transition from the branch's OTHER two bases, which both carry `:526`. A
     # declaration is keyed on the PAIR, so the entry above answers only for the base that carries
     # `:923`; leaving the older spelling undeclared is what let an anchor ship stale once already
@@ -858,7 +858,7 @@ DELIBERATE_REAIMS = {
     # entry covers both.
     ("docs/DOCUMENTATION_COVERAGE.md",
      "src/PluginProcessor.cpp:526",
-     'src/PluginProcessor.cpp:1235'): "viewParams",
+     'src/PluginProcessor.cpp:1238'): "viewParams",
     ("docs/FUTURE_RISKS.md",
      "src/gui/SpectrumImager.cpp:898-913",
      "src/gui/SpectrumImager.cpp:942-963"): "beginChangeGesture",
@@ -870,7 +870,7 @@ DELIBERATE_REAIMS = {
     # first commit.
     ("docs/architecture/design-decisions/ADR-0010-host-hidden-internalstate.md",
      "src/PluginProcessor.cpp:1135, 1483-1487",
-     'src/PluginProcessor.cpp:1452, 1909-1913'): "openGestures",
+     'src/PluginProcessor.cpp:1455, 1912-1916'): "openGestures",
     #
     # 2026-09-23 (PR #155, the host reset inside a forced swap): FOUR ENTRIES -- two documents, two
     # old spellings each -- for ONE EDIT, and each needs the table for the reason it exists. Both documents cite `reset()`'s duck flush for the
@@ -971,7 +971,7 @@ DELIBERATE_REAIMS = {
      'src/dsp/AnamorphEngine.cpp:2295-2296'): "loudnessRefScratch",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md",
      "src/PluginProcessor.cpp:402-424",
-     'src/PluginProcessor.cpp:543'): "applyAutoGain",
+     'src/PluginProcessor.cpp:546'): "applyAutoGain",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md",
      "src/dsp/LoudnessMatch.cpp:15-156",
      "src/dsp/LoudnessMatch.cpp:16-333"): "displayedGainDb",
@@ -1011,7 +1011,7 @@ DELIBERATE_REAIMS = {
     # the call its sentence names -- the read inside `engine.setParametersFrom`, then `engine.process`.
     ("docs/architecture/ARCHITECTURE.md",
      "src/PluginProcessor.cpp:436-441",
-     'src/PluginProcessor.cpp:532-539'): "setParametersFrom",
+     'src/PluginProcessor.cpp:535-542'): "setParametersFrom",
     # 2026-09-28 (ADR-0059, bare version references): the legacy-root table's anchor into
     # `decodeRestore`'s bare-APVTS branch covers five COMMENT lines that named the 0.2 format with
     # the retired prefix, and rewriting them made the span an edited one, which maps to `None`.
@@ -1021,7 +1021,7 @@ DELIBERATE_REAIMS = {
     # closing brace -- the span now ends at the last line of the branch body.
     ("docs/architecture/SERIALIZATION_REGISTRY.md",
      "src/PluginProcessor.cpp:3067-3090",
-     'src/PluginProcessor.cpp:3329-3351'): "apvtsStateType",
+     'src/PluginProcessor.cpp:3331-3353'): "apvtsStateType",
     # 2026-10-30 (Accepted ADR-0067, PR #187): snapshot loads now call the
     # finite-default reader, so these edited spans cannot be line-mapped. The
     # multiband reads remain ten independent seq_cst loads, and Simple-mode
@@ -1085,17 +1085,17 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:449-511", "src/dsp/AnamorphEngine.cpp:452-515"): "discreteDiffers",
     ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/AnamorphEngine.cpp:449-512", "src/dsp/AnamorphEngine.cpp:452-514"): "discreteDiffers",
     # PR #265 adoption authority and post-#268 recovery routing.
-    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginProcessor.cpp:1466-1642", 'src/PluginProcessor.cpp:1527-1715'): "parameterGestureChanged",
+    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginProcessor.cpp:1466-1642", 'src/PluginProcessor.cpp:1530-1718'): "parameterGestureChanged",
     ("docs/DOCUMENTATION_COVERAGE.md", "src/dsp/AnamorphEngine.cpp:1474-1615", 'src/dsp/AnamorphEngine.cpp:1675-1818'): "measChangedAtBottom",
     ("docs/DOCUMENTATION_COVERAGE.md", "src/dsp/AnamorphEngine.cpp:239-247", "src/dsp/AnamorphEngine.cpp:241-250"): "switchState",
     ("docs/DOCUMENTATION_COVERAGE.md", "src/dsp/AnamorphEngine.cpp:2396-2468", 'src/dsp/AnamorphEngine.cpp:2603-2680'): "nonFinite",
-    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:1466-1642", 'src/PluginProcessor.cpp:1527-1715'): "parameterGestureChanged",
-    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:1466-1643", 'src/PluginProcessor.cpp:1527-1716'): "parameterGestureChanged",
-    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:3187-3289", 'src/PluginProcessor.cpp:3449-3583'): "setStateInformation",
+    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:1466-1642", 'src/PluginProcessor.cpp:1530-1718'): "parameterGestureChanged",
+    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:1466-1643", 'src/PluginProcessor.cpp:1530-1719'): "parameterGestureChanged",
+    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:3187-3289", 'src/PluginProcessor.cpp:3451-3585'): "setStateInformation",
     ("docs/architecture/API_REFERENCE.md", "src/PluginProcessor.h:23-605", 'src/PluginProcessor.h:24-632'): "class AnamorphAudioProcessor",
     ("docs/architecture/API_REFERENCE.md", "src/dsp/AnamorphEngine.h:47-267", "src/dsp/AnamorphEngine.h:48-281"): "AnamorphEngine() = default",
     ("docs/architecture/DSP_GRAPH_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:1431-2527", "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::process",
-    ("docs/architecture/PARAMETER_REFERENCE.md", "src/PluginProcessor.cpp:507-579", 'src/PluginProcessor.cpp:543-640'): "applyAutoGain",
+    ("docs/architecture/PARAMETER_REFERENCE.md", "src/PluginProcessor.cpp:507-579", 'src/PluginProcessor.cpp:546-643'): "applyAutoGain",
     ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:2096-2376", 'src/dsp/AnamorphEngine.cpp:2299-2581'): "blendDryWetSample",
     ("docs/architecture/PERFORMANCE_BUDGET.md", "src/dsp/AnamorphEngine.cpp:43-166", "src/dsp/AnamorphEngine.cpp:43-167"): "AnamorphEngine::prepare",
     ("docs/architecture/REALTIME_SAFETY_AUDIT.md", "src/dsp/AnamorphEngine.cpp:1431-2528", "src/dsp/AnamorphEngine.cpp:1602-2740"): "AnamorphEngine::process",
@@ -1116,7 +1116,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/AnamorphEngine.cpp:452-515, 1673-1853", "src/dsp/AnamorphEngine.cpp:452-515, 1673-1844"): "switchPhase <= 0.0f",
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/AnamorphEngine.cpp:1995-2003", 'src/dsp/AnamorphEngine.cpp:2198-2206'): "dryAlignScratch",
     ("docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md", "src/dsp/AnamorphEngine.cpp:2210", 'src/dsp/AnamorphEngine.cpp:2412'): "monoMaker.process",
-    ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/PluginProcessor.cpp:517-529", 'src/PluginProcessor.cpp:574-578'): "std::isfinite (matchDb)",
+    ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/PluginProcessor.cpp:517-529", 'src/PluginProcessor.cpp:577-581'): "std::isfinite (matchDb)",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.cpp:2226-2233, 2281-2298", 'src/dsp/AnamorphEngine.cpp:2428-2435, 2486-2503'): "loudness.process",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.cpp:2233-2249", 'src/dsp/AnamorphEngine.cpp:2435-2454'): "landMatchAfterMeasure",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.cpp:61-64, 239-247, 870-872, 947, 968, 1057-1059, 1476-1478", 'src/dsp/AnamorphEngine.cpp:62-65, 241-250, 1045-1048, 1128, 1149, 1241-1243, 1677-1679'): "loudness.inputsChanged()",
@@ -1127,13 +1127,13 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/LoudnessMatch.cpp:16-322", "src/dsp/LoudnessMatch.cpp:16-333"): "LoudnessMatch::process",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/AnamorphEngine.cpp:2233-2249", 'src/dsp/AnamorphEngine.cpp:2435-2454'): "landMatchAfterMeasure",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/AnamorphEngine.cpp:2396-2468", 'src/dsp/AnamorphEngine.cpp:2603-2680'): "nonFinite",
-    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:70-116", 'src/PluginProcessor.cpp:94-151'): "presets.onAboutToLoad",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2123-2135", 'src/PluginProcessor.cpp:2202-2310'): "beginBulkApply",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2137-2178", 'src/PluginProcessor.cpp:2312-2357'): "void AnamorphAudioProcessor::undo()",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2180-2205", 'src/PluginProcessor.cpp:2359-2386'): "void AnamorphAudioProcessor::redo()",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2262-2285", 'src/PluginProcessor.cpp:2443-2467'): "abSwitchToAdopted",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:86-87", 'src/PluginProcessor.cpp:110-122'): "presets.onAboutToLoad",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.h:972-1003", 'src/PluginProcessor.h:1000-1064'): "~BulkApply",
+    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:70-116", 'src/PluginProcessor.cpp:94-154'): "presets.onAboutToLoad",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2123-2135", 'src/PluginProcessor.cpp:2205-2312'): "beginBulkApply",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2137-2178", 'src/PluginProcessor.cpp:2314-2359'): "void AnamorphAudioProcessor::undo()",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2180-2205", 'src/PluginProcessor.cpp:2361-2388'): "void AnamorphAudioProcessor::redo()",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2262-2285", 'src/PluginProcessor.cpp:2445-2469'): "abSwitchToAdopted",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:86-87", 'src/PluginProcessor.cpp:110-125'): "presets.onAboutToLoad",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.h:972-1003", 'src/PluginProcessor.h:1000-1063'): "~BulkApply",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.cpp:613-633", "src/dsp/AnamorphEngine.cpp:616-645"): "requestAbSwitch",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.cpp:635-660", "src/dsp/AnamorphEngine.cpp:647-679"): "completeBulkApply",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.cpp:674-729", 'src/dsp/AnamorphEngine.cpp:691-891'): "takeRequestWord",
@@ -1141,43 +1141,43 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.cpp:860-884", 'src/dsp/AnamorphEngine.cpp:1035-1062'): "primeSnapshot",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.h:131-173", 'src/dsp/AnamorphEngine.h:132-177'): "setParametersFrom",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.h:484-531", 'src/dsp/AnamorphEngine.h:500-607'): "kReqDoneShift",
-    ("docs/policies/COMPATIBILITY_POLICY.md", "src/PluginProcessor.cpp:3187-3289", 'src/PluginProcessor.cpp:3449-3583'): "setStateInformation",
+    ("docs/policies/COMPATIBILITY_POLICY.md", "src/PluginProcessor.cpp:3187-3289", 'src/PluginProcessor.cpp:3451-3585'): "setStateInformation",
     ("docs/policies/DSP_POLICY.md", "src/dsp/AnamorphEngine.cpp:1730-2376", 'src/dsp/AnamorphEngine.cpp:1933-2581'): "applyInputConditioning",
     ("docs/policies/REALTIME_AUDIO_POLICY.md", "src/dsp/AnamorphEngine.cpp:43-211", "src/dsp/AnamorphEngine.cpp:43-214"): "AnamorphEngine::prepare",
-    ("docs/policies/SESSION_COMPATIBILITY_POLICY.md", "src/PluginProcessor.cpp:2441-2827", 'src/PluginProcessor.cpp:2991-3040'): "copyXmlToBinary",
-    ("docs/policies/THREADING_POLICY.md", "src/PluginProcessor.cpp:166-188, 421", 'src/PluginProcessor.cpp:201-224, 457'): "startTimerHz",
+    ("docs/policies/SESSION_COMPATIBILITY_POLICY.md", "src/PluginProcessor.cpp:2441-2827", 'src/PluginProcessor.cpp:2993-3042'): "copyXmlToBinary",
+    ("docs/policies/THREADING_POLICY.md", "src/PluginProcessor.cpp:166-188, 421", 'src/PluginProcessor.cpp:204-227, 460'): "startTimerHz",
     # Reconciliation against integrated post-#268 main.
-    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginProcessor.cpp:1460-1636", 'src/PluginProcessor.cpp:1527-1715'): "parameterGestureChanged",
+    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginProcessor.cpp:1460-1636", 'src/PluginProcessor.cpp:1530-1718'): "parameterGestureChanged",
     ("docs/DOCUMENTATION_COVERAGE.md", "src/dsp/AnamorphEngine.cpp:1440-1581", 'src/dsp/AnamorphEngine.cpp:1675-1818'): "measChangedAtBottom",
     ("docs/DOCUMENTATION_COVERAGE.md", "src/dsp/AnamorphEngine.cpp:237-245", "src/dsp/AnamorphEngine.cpp:241-250"): "switchState",
-    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:1460-1636", 'src/PluginProcessor.cpp:1527-1715'): "parameterGestureChanged",
-    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:1460-1637", 'src/PluginProcessor.cpp:1527-1716'): "parameterGestureChanged",
-    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:3181-3283", 'src/PluginProcessor.cpp:3449-3583'): "setStateInformation",
+    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:1460-1636", 'src/PluginProcessor.cpp:1530-1718'): "parameterGestureChanged",
+    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:1460-1637", 'src/PluginProcessor.cpp:1530-1719'): "parameterGestureChanged",
+    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:3181-3283", 'src/PluginProcessor.cpp:3451-3585'): "setStateInformation",
     ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/SoloMonitor.cpp:99-151", "src/dsp/SoloMonitor.cpp:99-152"): "SoloMonitor::process",
     ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/lr4_production/SoloMonitor.cpp:61-111", "src/dsp/lr4_production/SoloMonitor.cpp:85-137"): "SoloMonitor::process",
     ("docs/architecture/design-decisions/ADR-0006-strict-serial-signal-chain.md", "src/dsp/AnamorphEngine.cpp:2140", 'src/dsp/AnamorphEngine.cpp:2412'): "monoMaker.process",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2117-2129", 'src/PluginProcessor.cpp:2202-2310'): "beginBulkApply",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2131-2172", 'src/PluginProcessor.cpp:2312-2357'): "void AnamorphAudioProcessor::undo()",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2174-2199", 'src/PluginProcessor.cpp:2359-2386'): "void AnamorphAudioProcessor::redo()",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2256-2279", 'src/PluginProcessor.cpp:2443-2467'): "abSwitchToAdopted",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2117-2129", 'src/PluginProcessor.cpp:2205-2312'): "beginBulkApply",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2131-2172", 'src/PluginProcessor.cpp:2314-2359'): "void AnamorphAudioProcessor::undo()",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2174-2199", 'src/PluginProcessor.cpp:2361-2388'): "void AnamorphAudioProcessor::redo()",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2256-2279", 'src/PluginProcessor.cpp:2445-2469'): "abSwitchToAdopted",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.cpp:611-631", "src/dsp/AnamorphEngine.cpp:616-645"): "requestAbSwitch",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.cpp:633-658", "src/dsp/AnamorphEngine.cpp:647-679"): "completeBulkApply",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.cpp:672-727", 'src/dsp/AnamorphEngine.cpp:691-891'): "takeRequestWord",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.cpp:854-878", 'src/dsp/AnamorphEngine.cpp:1035-1062'): "primeSnapshot",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.h:130-172", 'src/dsp/AnamorphEngine.h:132-177'): "setParametersFrom",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.h:482-529", 'src/dsp/AnamorphEngine.h:500-607'): "kReqDoneShift",
-    ("docs/policies/COMPATIBILITY_POLICY.md", "src/PluginProcessor.cpp:3181-3283", 'src/PluginProcessor.cpp:3449-3583'): "setStateInformation",
-    ("docs/policies/SESSION_COMPATIBILITY_POLICY.md", "src/PluginProcessor.cpp:2435-2821", 'src/PluginProcessor.cpp:2991-3040'): "copyXmlToBinary",
+    ("docs/policies/COMPATIBILITY_POLICY.md", "src/PluginProcessor.cpp:3181-3283", 'src/PluginProcessor.cpp:3451-3585'): "setStateInformation",
+    ("docs/policies/SESSION_COMPATIBILITY_POLICY.md", "src/PluginProcessor.cpp:2435-2821", 'src/PluginProcessor.cpp:2993-3042'): "copyXmlToBinary",
     # Post-adoption review corrections against the published head and main.
-    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:3330-3449", 'src/PluginProcessor.cpp:3449-3583'): "setStateInformation",
+    ("docs/FUTURE_RISKS.md", "src/PluginProcessor.cpp:3330-3449", 'src/PluginProcessor.cpp:3451-3585'): "setStateInformation",
     ("docs/architecture/API_REFERENCE.md", "src/InternalState.h:165-435", "src/InternalState.h:165-442"): "oversampleIndexForSnapshot",
     ("docs/architecture/API_REFERENCE.md", "src/PluginProcessor.h:24-631", "src/PluginProcessor.h:24-632"): "class AnamorphAudioProcessor",
     ("docs/architecture/API_REFERENCE.md", "src/dsp/AnamorphEngine.h:48-271", "src/dsp/AnamorphEngine.h:48-281"): "AnamorphEngine() = default",
     ("docs/architecture/DSP_GRAPH_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:1538-2656", "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::process",
-    ("docs/architecture/PARAMETER_REFERENCE.md", "src/PluginProcessor.cpp:536-633", 'src/PluginProcessor.cpp:543-640'): "applyAutoGain",
+    ("docs/architecture/PARAMETER_REFERENCE.md", "src/PluginProcessor.cpp:536-633", 'src/PluginProcessor.cpp:546-643'): "applyAutoGain",
     ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:2216-2498", 'src/dsp/AnamorphEngine.cpp:2299-2581'): "blendDryWetSample",
-    ("docs/architecture/PERFORMANCE_BUDGET.md", "src/PluginProcessor.cpp:275", 'src/PluginProcessor.cpp:446-448'): "ScopedNoDenormals",
-    ("docs/architecture/PERFORMANCE_BUDGET.md", "src/PluginProcessor.cpp:304", 'src/PluginProcessor.cpp:446-448'): "ScopedNoDenormals",
+    ("docs/architecture/PERFORMANCE_BUDGET.md", "src/PluginProcessor.cpp:275", 'src/PluginProcessor.cpp:449-451'): "ScopedNoDenormals",
+    ("docs/architecture/PERFORMANCE_BUDGET.md", "src/PluginProcessor.cpp:304", 'src/PluginProcessor.cpp:449-451'): "ScopedNoDenormals",
     ("docs/architecture/REALTIME_SAFETY_AUDIT.md", "src/dsp/AnamorphEngine.cpp:1538-2657", "src/dsp/AnamorphEngine.cpp:1602-2740"): "AnamorphEngine::process",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1538-2656", "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::process",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:2332-2498", 'src/dsp/AnamorphEngine.cpp:2415-2581'): "matchGainSmooth",
@@ -1186,20 +1186,20 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.h:130-138", "src/dsp/AnamorphEngine.h:132-141"): "primeParameters",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.h:132-140", "src/dsp/AnamorphEngine.h:132-141"): "primeParameters",
     ("docs/architecture/design-decisions/ADR-0010-host-hidden-internalstate.md", "src/InternalState.h:13-539", "src/InternalState.h:13-546"): "class InternalState",
-    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:93-144", 'src/PluginProcessor.cpp:94-151'): "presets.onAboutToLoad",
-    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PresetManager.cpp:24-84", "src/PresetManager.cpp:24-92"): "SoundAppliedGuard",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:109-115", 'src/PluginProcessor.cpp:110-122'): "presets.onSoundApplied",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2195-2210", 'src/PluginProcessor.cpp:2202-2310'): "endBulkApply",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2212-2253", 'src/PluginProcessor.cpp:2312-2357'): "AnamorphAudioProcessor::undo",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2255-2280", 'src/PluginProcessor.cpp:2359-2386'): "AnamorphAudioProcessor::redo",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2337-2360", 'src/PluginProcessor.cpp:2443-2467'): "abSwitchToAdopted",
+    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:93-144", 'src/PluginProcessor.cpp:94-154'): "presets.onAboutToLoad",
+    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PresetManager.cpp:24-84", "src/PresetManager.cpp:24-95"): "SoundAppliedGuard",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:109-115", 'src/PluginProcessor.cpp:110-125'): "presets.onSoundApplied",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2195-2210", 'src/PluginProcessor.cpp:2205-2312'): "endBulkApply",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2212-2253", 'src/PluginProcessor.cpp:2314-2359'): "AnamorphAudioProcessor::undo",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2255-2280", 'src/PluginProcessor.cpp:2361-2388'): "AnamorphAudioProcessor::redo",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2337-2360", 'src/PluginProcessor.cpp:2445-2469'): "abSwitchToAdopted",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.h:185", "src/PluginProcessor.h:183-186"): "readEngineSnapshot",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.h:186", "src/PluginProcessor.h:183-186"): "readEngineSnapshot",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.h:998-1035", 'src/PluginProcessor.h:1000-1064'): "~BulkApply",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.cpp:1035-1037", "src/PresetManager.cpp:1043-1045"): "soundApplied.fire()",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.cpp:64-84", "src/PresetManager.cpp:64-92"): "SoundAppliedGuard",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.cpp:867", "src/PresetManager.cpp:875"): "SoundAppliedGuard",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.h:326-331", "src/PresetManager.h:326-334"): "onSoundApplied",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.h:998-1035", 'src/PluginProcessor.h:1000-1063'): "~BulkApply",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.cpp:1035-1037", "src/PresetManager.cpp:1045-1048"): "soundApplied.fire()",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.cpp:64-84", "src/PresetManager.cpp:64-95"): "SoundAppliedGuard",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.cpp:867", "src/PresetManager.cpp:877-878"): "SoundAppliedGuard",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.h:326-331", "src/PresetManager.h:326-336"): "onSoundApplied",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.cpp:691-814", 'src/dsp/AnamorphEngine.cpp:691-891'): "takeRequestWord",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.cpp:958-985", 'src/dsp/AnamorphEngine.cpp:1035-1062'): "primeSnapshot",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/dsp/AnamorphEngine.h:132-175", "src/dsp/AnamorphEngine.h:132-177"): "setParametersFrom",
@@ -1210,12 +1210,22 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/DSP_GRAPH_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:1615-2739", "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::processSlice",
     ("docs/architecture/REALTIME_SAFETY_AUDIT.md", "src/dsp/AnamorphEngine.cpp:1615-2740", "src/dsp/AnamorphEngine.cpp:1602-2740"): "AnamorphEngine::processSlice",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1615-2739", "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::processSlice",
-    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:94-146", "src/PluginProcessor.cpp:94-151"): "presets.onLoadFinished",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:110-117", "src/PluginProcessor.cpp:110-122"): "presets.onLoadFinished",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2197-2304", "src/PluginProcessor.cpp:2202-2310"): "endBulkApply",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2306-2350", "src/PluginProcessor.cpp:2312-2357"): "AnamorphAudioProcessor::undo",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2352-2378", "src/PluginProcessor.cpp:2359-2386"): "AnamorphAudioProcessor::redo",
-    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.h:999-1062", "src/PluginProcessor.h:1000-1064"): "~BulkApply",
+    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:94-146", "src/PluginProcessor.cpp:94-154"): "presets.onLoadFinished",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:110-117", "src/PluginProcessor.cpp:110-125"): "presets.onLoadFinished",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2197-2304", "src/PluginProcessor.cpp:2205-2312"): "endBulkApply",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2306-2350", "src/PluginProcessor.cpp:2314-2359"): "AnamorphAudioProcessor::undo",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2352-2378", "src/PluginProcessor.cpp:2361-2388"): "AnamorphAudioProcessor::redo",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.h:999-1062", "src/PluginProcessor.h:1000-1063"): "~BulkApply",
+    # Nested preset settlement preserves the operation anchors across the new guard.
+    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PresetManager.cpp:24-92", "src/PresetManager.cpp:24-95"): "SoundAppliedGuard",
+    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:94-151", "src/PluginProcessor.cpp:94-154"): "presets.onLoadFinished",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2202-2310", "src/PluginProcessor.cpp:2205-2312"): "beginBulkApply",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:110-122", "src/PluginProcessor.cpp:110-125"): "presets.onLoadFinished",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.h:1000-1064", "src/PluginProcessor.h:1000-1063"): "~BulkApply",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.cpp:64-92", "src/PresetManager.cpp:64-95"): "SoundAppliedGuard",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.cpp:875", "src/PresetManager.cpp:877-878"): "SoundAppliedGuard",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.cpp:1043-1045", "src/PresetManager.cpp:1045-1048"): "soundApplied.fire()",
+    ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.h:326-334", "src/PresetManager.h:326-336"): "onSoundApplied",
 }
 
 # Lines whose CONTENT is expected to change on its own schedule, keyed by the
