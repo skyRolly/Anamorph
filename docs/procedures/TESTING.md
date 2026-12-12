@@ -8056,6 +8056,14 @@ missing-JUCE-function error. Bypassing the real check fails the mismatch test. N
 download or product build is required for these controls. Normal CI configuration records actual
 source HEAD; explicit product local-path overrides retain intentional old/new comparisons.
 
+The effective JUCE preparation driver checks the exact Custom helper import
+with a disposable CMake project. Its synthetic export fixture accepts the
+canonical juceaide executable and rejects a sibling `juceaide-old` path that
+shares the expected prefix. Native configuration receipts use the same path
+check before hashing the helper. Git hook overrides apply to disposable
+fixtures, so the inherited-routing controls still exercise the actual
+dependency check. [Preparation driver](../../worklogs/save-preset-return/verify-effective-juce.py)
+
 
 JUCE metadata review (ADR-0071): the current 28-test suite includes dangling links,
 unreadable metadata files/directories, invalid links, valid metadata links/worktrees, no-Git

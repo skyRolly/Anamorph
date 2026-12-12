@@ -4541,14 +4541,35 @@ jobs:
       github.event.pull_request.head.repo.full_name != github.repository
     env:
       CMAKE_BUILD_PARALLEL_LEVEL: '3'
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+      CCACHE_COMPILERCHECK: content
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Configure the native pinned FetchContent dependency
+      - name: Select a compiler launcher
         run: |
           ninja --version
+          if (command -v ccache >/dev/null || brew install ccache) && ccache --version; then
+            echo "ANAMORPH_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ccache unavailable -- building without the compiler cache"
+            echo "ANAMORPH_COMPILER_LAUNCHER=" >> "$GITHUB_ENV"
+          fi
+      - name: Restore the compiler cache
+        if: ${{ env.ANAMORPH_COMPILER_LAUNCHER != '' }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-macos-juce-preparation-${{ github.run_id }}
+          restore-keys: ccache-macos-juce-preparation-
+      - name: Configure the native pinned FetchContent dependency
+        run: |
+          ccache --zero-stats || true
           cmake -B build-juce-preparation -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DANAMORPH_BUILD_TESTS=OFF \
-            -DANAMORPH_BUILD_STANDALONE=OFF
+            -DANAMORPH_BUILD_STANDALONE=OFF \
+            -DCMAKE_C_COMPILER_LAUNCHER="$ANAMORPH_COMPILER_LAUNCHER" \
+            -DCMAKE_CXX_COMPILER_LAUNCHER="$ANAMORPH_COMPILER_LAUNCHER"
       - name: Verify Darwin preparation and the configured tool identity
         run: >-
           python3 worklogs/save-preset-return/verify-effective-juce.py --system Darwin
@@ -4558,4 +4579,8 @@ jobs:
           PYTHONOPTIMIZE: '1'
         run: >-
           python3 worklogs/save-preset-return/verify-effective-juce.py --system Darwin
-          --configure-product build-juce-preparation/_deps/juce-src
+          --configure-product --compiler-launcher "$ANAMORPH_COMPILER_LAUNCHER"
+          build-juce-preparation/_deps/juce-src
+      - name: Compiler cache statistics
+        if: ${{ !cancelled() && env.ANAMORPH_COMPILER_LAUNCHER != '' }}
+        run: ccache --show-stats --verbose || true

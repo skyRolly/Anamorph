@@ -9,6 +9,10 @@ comparison behavior. CI and Testing distinguish the focused AppKit
 replay from named-host acceptance. The existing X11 receipts retain
 their source and platform identities.
 
+The preparation follow-up records the Custom juceaide import control and
+disposable Git fixture boundary in Testing. CI documents the dedicated optional
+compiler cache and its launcher on both migration routes.
+
 ## Save Preset source references - 2026-12-12 UTC
 
 The early JUCE upgrade ADRs cite the configure banner alongside their

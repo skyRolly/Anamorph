@@ -78,7 +78,28 @@ def check_cache_paths(cache, expected):
               f"{key} in {cache} does not identify {path}")
 
 
-def check_juceaide(source, binary):
+def imported_juceaide(cmake, exports):
+    # Ask CMake for the same exported property that pinned JUCE copies to
+    # its public juce::juceaide target. The helper is built in Custom.
+    with tempfile.TemporaryDirectory(prefix="anamorph-juceaide-import-") as tmp:
+        probe = Path(tmp)
+        (probe / "CMakeLists.txt").write_text("""cmake_minimum_required(VERSION 3.22)
+project(AnamorphJuceaideImport NONE)
+include("${EXPORT_FILE}")
+get_target_property(location juce_tools::juceaide IMPORTED_LOCATION_CUSTOM)
+if(NOT IS_ABSOLUTE "${location}")
+    message(FATAL_ERROR "JUCE's Custom juceaide export must identify an absolute path")
+endif()
+file(WRITE "${CMAKE_BINARY_DIR}/imported-location.txt" "${location}")
+""", encoding="ascii")
+        output = probe / "build"
+        run = subprocess.run([cmake, "-S", str(probe), "-B", str(output),
+                              f"-DEXPORT_FILE={exports}"], capture_output=True, text=True, timeout=30)
+        check(run.returncode == 0, f"Cannot inspect JUCE's Custom juceaide export {exports}:\n{run.stdout}{run.stderr}")
+        return Path((output / "imported-location.txt").read_text()).resolve()
+
+
+def check_juceaide(cmake, source, binary):
     tools = binary / "tools"
     cache = tools / "CMakeCache.txt"
     exports = tools / "JUCEToolsExport.cmake"
@@ -88,23 +109,61 @@ def check_juceaide(source, binary):
     executables = [file for file in tools.rglob("juceaide") if file.is_file()]
     check(len(executables) == 1 and os.access(executables[0], os.X_OK),
           f"Expected one executable juceaide under {tools}")
-    exe = executables[0]
-    check(str(exe) in exports.read_text(), f"Export under {tools} does not identify the effective helper")
+    exe = executables[0].resolve()
+    imported = imported_juceaide(cmake, exports)
+    check(imported == exe, f"Export under {tools} imports {imported}, expected the effective helper {exe}")
     print(f"juceaide source={source} cache={cache} binary={exe} sha256={sha256(exe.read_bytes()).hexdigest()}",
           flush=True)
     return sha256(cache.read_bytes()).hexdigest()
 
 
-def check_configured_build(build, overlay, patch_hash):
+def exercise_juceaide_import(cmake, root):
+    source = root / "synthetic helper source"
+    source.mkdir()
+    binary = root / "synthetic helper build"
+    tools = binary / "tools"
+    tools.mkdir(parents=True)
+    (tools / "CMakeCache.txt").write_text(f"CMAKE_HOME_DIRECTORY:INTERNAL={source}\n"
+                                         f"JUCE_SOURCE_DIR:STATIC={source}\n"
+                                         f"CMAKE_CACHEFILE_DIR:INTERNAL={tools}\n")
+    exe = tools / "juceaide"
+    other = exe.with_name("juceaide-old")
+    for file in (exe, other):
+        file.write_text(f"Synthetic helper bytes for {file.name}\n")
+        file.chmod(0o700)
+    exports = tools / "JUCEToolsExport.cmake"
+
+    def export(custom):
+        exports.write_text(f"""add_executable(juce_tools::juceaide IMPORTED)
+set_target_properties(juce_tools::juceaide PROPERTIES
+    IMPORTED_LOCATION_CUSTOM [=[{custom}]=]
+    IMPORTED_LOCATION_RELEASE [=[{other}]=])
+""")
+
+    export(exe)
+    check_juceaide(cmake, source, binary)
+    print("Synthetic exact Custom juceaide export: accepted", flush=True)
+    export(other)
+    try:
+        check_juceaide(cmake, source, binary)
+    except RuntimeError as error:
+        check("expected the effective helper" in str(error), f"Unexpected helper rejection: {error}")
+    else:
+        raise RuntimeError("A juceaide-old export passed the exact-path control.")
+    print("Synthetic Custom juceaide-old export sharing the expected prefix: rejected", flush=True)
+
+
+def check_configured_build(cmake, build, overlay, patch_hash):
     effective = build / f"{overlay['directory']}-{PIN}-{patch_hash}" / "juce-src"
     paths = [effective, effective.with_name("juce-build")]
     receipt = check_effective(paths, overlay, patch_hash, overlay["inventory"])
     check_cache_paths(build / "CMakeCache.txt", {"JUCE_SOURCE_DIR:STATIC": paths[0], "JUCE_BINARY_DIR:STATIC": paths[1]})
-    check_juceaide(*paths)
+    check_juceaide(cmake, *paths)
     return paths, receipt
 
 
-def exercise_product_configurations(cmake, env, root, upstream, alternative, system, overlay, patch_hash):
+def exercise_product_configurations(cmake, env, root, upstream, alternative, system, overlay, patch_hash,
+                                    compiler_launcher):
     alternate_head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=alternative,
                                              env=env, text=True).strip()
     for route, legacy_name in (("ANAMORPH_JUCE_PATH", "JUCE"), ("FetchContent", "_deps/juce-build")):
@@ -114,6 +173,9 @@ def exercise_product_configurations(cmake, env, root, upstream, alternative, sys
                   "-DANAMORPH_BUILD_STANDALONE=OFF"]
         if system == "Darwin":
             config.append("-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13")
+        if compiler_launcher is not None:
+            config += [f"-DCMAKE_C_COMPILER_LAUNCHER={compiler_launcher}",
+                       f"-DCMAKE_CXX_COMPILER_LAUNCHER={compiler_launcher}"]
 
         def configure(source, phase, *, fail=False):
             if route == "ANAMORPH_JUCE_PATH":
@@ -138,14 +200,14 @@ def exercise_product_configurations(cmake, env, root, upstream, alternative, sys
         configure(alternative, "unpatched comparison")
         legacy_paths = {"JUCE_SOURCE_DIR:STATIC": alternative, "JUCE_BINARY_DIR:STATIC": legacy}
         check_cache_paths(build / "CMakeCache.txt", legacy_paths)
-        legacy_cache = check_juceaide(alternative, legacy)
+        legacy_cache = check_juceaide(cmake, alternative, legacy)
         configure(upstream, "migration to the pinned overlay")
-        paths, receipt = check_configured_build(build, overlay, patch_hash)
+        paths, receipt = check_configured_build(cmake, build, overlay, patch_hash)
         legacy_file = legacy / "tools/CMakeCache.txt"
         check(sha256(legacy_file.read_bytes()).hexdigest() == legacy_cache,
               f"{route} changed the legacy nested cache during migration")
         configure(upstream, "unchanged overlay reconfiguration")
-        check(check_configured_build(build, overlay, patch_hash) == (paths, receipt),
+        check(check_configured_build(cmake, build, overlay, patch_hash) == (paths, receipt),
               f"{route} changed effective input identity during reconfiguration")
         marker = paths[0] / overlay["marker"]
         original = marker.read_bytes()
@@ -156,10 +218,10 @@ def exercise_product_configurations(cmake, env, root, upstream, alternative, sys
         marker.write_bytes(original)
         configure(alternative, "rollback to the unpatched comparison")
         check_cache_paths(build / "CMakeCache.txt", legacy_paths)
-        check_juceaide(alternative, legacy)
+        check_juceaide(cmake, alternative, legacy)
         check((paths[0] / RECEIPT).read_bytes() == receipt, f"{route} modified the retained overlay on rollback")
         configure(upstream, "reapply the pinned overlay")
-        check(check_configured_build(build, overlay, patch_hash) == (paths, receipt),
+        check(check_configured_build(cmake, build, overlay, patch_hash) == (paths, receipt),
               f"{route} did not restore the same effective identity")
         shutil.rmtree(build)
 
@@ -171,6 +233,7 @@ def main():
     parser.add_argument("--system", choices=OVERLAYS, default="Linux")
     parser.add_argument("--configured-build", type=Path, help="verify an existing native product build's juceaide identity")
     parser.add_argument("--configure-product", action="store_true", help="exercise actual native product configuration and rollback")
+    parser.add_argument("--compiler-launcher", help="C and CXX compiler launcher for product configuration")
     args = parser.parse_args()
     native = {"linux": "Linux", "darwin": "Darwin"}.get(sys.platform)
     if args.configured_build or args.configure_product:
@@ -179,21 +242,25 @@ def main():
     patch_path = PREPARE.parent / "patches" / overlay["patch"]
     patch = sha256(patch_path.read_bytes()).hexdigest()
     inventory = overlay["inventory"]
+    cmake = shutil.which(args.cmake)
+    check(cmake is not None, f"Cannot find the CMake executable: {args.cmake}")
+    cmake = str(Path(cmake).resolve())
     if args.configured_build is not None:
-        check_configured_build(args.configured_build.resolve(), overlay, patch)
+        check_configured_build(cmake, args.configured_build.resolve(), overlay, patch)
     print(f"JUCE {args.system} preparation script on {sys.platform}, Python optimize={sys.flags.optimize}", flush=True)
     upstream = args.upstream.resolve()
     git = shutil.which("git")
     check(git is not None, "The integrity fixture requires Git.")
-    cmake = shutil.which(args.cmake)
-    check(cmake is not None, f"Cannot find the CMake executable: {args.cmake}")
-    cmake = str(Path(cmake).resolve())
+    fixture_git = [git, "-c", "core.hooksPath=/dev/null"]
+    fixture_commit = ["-c", "commit.gpgsign=false", "-c", "user.email=integrity@example.invalid",
+                      "-c", "user.name=Integrity fixture", "commit"]
     clean_env = {key: value for key, value in os.environ.items() if key not in GIT_ROUTING}
     clean_env["TZ"] = "UTC"
     with tempfile.TemporaryDirectory(prefix="anamorph-juce-integrity-") as tmp:
         root = Path(tmp).resolve()
+        exercise_juceaide_import(cmake, root)
         project = root / "enclosing-project"
-        subprocess.run([git, "init", "--quiet", str(project)], check=True, env=clean_env)
+        subprocess.run([*fixture_git, "init", "--quiet", str(project)], check=True, env=clean_env)
         check((project / ".git").is_dir(), "The enclosing Git fixture was not created.")
         build = project / "build"
         driver = root / "check.cmake"
@@ -356,11 +423,10 @@ os.execv(real, [real, *arguments])
         unpatched = prepare("explicit non-Git comparison without Git", source=archive, definitions=git_disabled)
         check(unpatched == [archive, build / "legacy"], "The archive comparison did not keep its input paths.")
 
-        subprocess.run([git, "-C", str(project), "-c", "commit.gpgsign=false", "-c", "user.email=integrity@example.invalid",
-                        "-c", "user.name=Integrity fixture", "commit", "--allow-empty", "-qm", "Caller fixture"],
+        subprocess.run([*fixture_git, "-C", str(project), *fixture_commit, "--allow-empty", "-qm", "Caller fixture"],
                        check=True, env=clean_env)
         linked = root / "linked-caller"
-        subprocess.run([git, "-C", str(project), "worktree", "add", "--detach", "--quiet", str(linked), "HEAD"],
+        subprocess.run([*fixture_git, "-C", str(project), "worktree", "add", "--detach", "--quiet", str(linked), "HEAD"],
                        check=True, env=clean_env)
         caller_git_dir = subprocess.check_output([git, "-C", str(linked), "rev-parse", "--absolute-git-dir"],
                                                 env=clean_env, text=True).strip()
@@ -378,12 +444,13 @@ os.execv(real, [real, *arguments])
         print("FetchContent provenance under an inherited worktree GIT_DIR: accepted", flush=True)
 
         clone = root / "comparison"
-        subprocess.run([git, "clone", "--shared", "--quiet", str(upstream), str(clone)], check=True, env=clean_env)
+        subprocess.run([*fixture_git, "clone", "--shared", "--quiet", str(upstream), str(clone)], check=True, env=clean_env)
         attributes = clone / ".git" / "info" / "attributes"
         attributes.parent.mkdir(parents=True, exist_ok=True)
         excluded = "modules/juce_core/juce_core.h"
         attributes.write_text(f"{excluded} export-ignore\n")
-        clean = subprocess.check_output([git, "-C", str(clone), "status", "--porcelain"], env=clean_env)
+        clean = subprocess.check_output([*fixture_git, "--no-optional-locks", "-C", str(clone), "status", "--porcelain"],
+                                        env=clean_env)
         check(not clean, f"The pinned comparison checkout is not clean: {clean!r}")
         separate_build = project / "archive-attributes"
         alternate = prepare("fresh source with checkout-local export attributes",
@@ -400,7 +467,7 @@ os.execv(real, [real, *arguments])
         original_bytes = original_file.read_bytes()
         hidden_edit = original_bytes + b"\n// Fixture edit hidden from porcelain status.\n"
         for flag in ("assume-unchanged", "skip-worktree"):
-            subprocess.run([git, "-C", str(clone), "update-index", f"--{flag}", "--", excluded],
+            subprocess.run([*fixture_git, "-C", str(clone), "update-index", f"--{flag}", "--", excluded],
                            check=True, env=clean_env)
             original_file.write_bytes(hidden_edit)
             clean = subprocess.check_output([git, "--no-optional-locks", "-C", str(clone), "status", "--porcelain"],
@@ -413,14 +480,13 @@ os.execv(real, [real, *arguments])
                   and original_file.read_bytes() == hidden_edit,
                   f"Preparation changed the {flag} index or working tree.")
             original_file.write_bytes(original_bytes)
-            subprocess.run([git, "-C", str(clone), "update-index", f"--no-{flag}", "--", excluded],
+            subprocess.run([*fixture_git, "-C", str(clone), "update-index", f"--no-{flag}", "--", excluded],
                            check=True, env=clean_env)
         subtree = clone / "CMakeLists.txt"
         with subtree.open("ab") as f:
             f.write(b"\n# Explicit comparison change\n")
         prepare("dirty pinned upstream", source=clone, fail="must be clean")
-        subprocess.run([git, "-C", str(clone), "-c", "commit.gpgsign=false", "-c", "user.email=integrity@example.invalid",
-                        "-c", "user.name=Integrity fixture", "commit", "-qam", "Use explicit comparison"],
+        subprocess.run([*fixture_git, "-C", str(clone), *fixture_commit, "-qam", "Use explicit comparison"],
                        check=True, env=clean_env)
         rollback = prepare("clean alternative revision and unpatched binary path", source=clone, env=caller_env)
         check(rollback == [clone, build / "legacy"], "The comparison revision did not keep its input paths.")
@@ -476,7 +542,8 @@ os.execv(real, [real, *arguments])
                     fail="did not install its staging source marker")
         print(f"upstream={PIN} patch={patch} inventory={inventory}", flush=True)
         if args.configure_product:
-            exercise_product_configurations(cmake, clean_env, root, upstream, clone, args.system, overlay, patch)
+            exercise_product_configurations(cmake, clean_env, root, upstream, clone, args.system, overlay, patch,
+                                            args.compiler_launcher)
         source_status = subprocess.check_output([git, "--no-optional-locks", "status", "--porcelain"],
                                                 cwd=upstream, env=clean_env)
         check(not source_status, f"Validation changed the original upstream checkout: {source_status!r}")

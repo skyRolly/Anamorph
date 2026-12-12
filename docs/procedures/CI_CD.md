@@ -98,6 +98,10 @@ The separate `macos-juce-preparation` job verifies the Darwin effective
 source and its configure-time tool cache. It covers native FetchContent,
 the explicit clean local checkout, ordinary and optimized Python driver
 execution, retained-tree corruption, migration, rollback, and reapplication.
+The driver matches CMake's canonical Custom juceaide import to the exact
+executable it hashes. The job restores a separate optional ccache lineage
+and passes its compiler launcher to the initial configuration and both
+migration routes. It uses the native compiler directly when ccache is unavailable.
 
 ## Restore callback positive popup control
 
