@@ -41,6 +41,14 @@ struct Fixture
         if (! condition) throw std::runtime_error (observation);
     }
 
+    template<class Component>
+    Component& requireComponent (Component* component, const char* observation)
+    {
+        ++checks;
+        if (component == nullptr) throw std::runtime_error (observation);
+        return *component;
+    }
+
     template<class Ready>
     bool pumpUntil (Ready ready)
     {
@@ -105,7 +113,6 @@ struct Window
     AnamorphAudioProcessor processor;
     std::unique_ptr<juce::DocumentWindow> frame;
     juce::TextEditor* field = nullptr;
-    juce::Button* save = nullptr;
     int returns = 0, clicks = 0, capture = 0, writes = 0, metadata = 0;
 
     explicit Window (Fixture& fixture) : test (fixture)
@@ -168,13 +175,17 @@ struct Window
                       && nativeProcess == GetCurrentProcessId(), "Win32 handle belongs to this test thread and process");
         if (! focus()) return false;
 
-        save = findComponent<juce::Button> (editor(), [] (const auto& b) { return b.getButtonText() == "Save"; });
-        test.require (save != nullptr && save->getParentComponent() != nullptr, "actual product Save button exists");
-        field = findComponent<juce::TextEditor> (*save->getParentComponent(), [] (const auto&) { return true; });
-        test.require (field != nullptr && field->onReturnKey != nullptr && save->onClick != nullptr,
-                      "existing TextEditor and Save callbacks exist");
-        field->onReturnKey = [this, previous = field->onReturnKey] { ++returns; previous(); };
-        save->onClick = [this, previous = save->onClick] { ++clicks; previous(); };
+        auto& button = test.requireComponent (
+            findComponent<juce::Button> (editor(), [] (const auto& b) { return b.getButtonText() == "Save"; }),
+            "actual product Save button exists");
+        auto& parent = test.requireComponent (button.getParentComponent(), "actual product Save button has a parent");
+        auto& text = test.requireComponent (
+            findComponent<juce::TextEditor> (parent, [] (const auto&) { return true; }),
+            "actual product Save TextEditor exists");
+        test.require (text.onReturnKey != nullptr && button.onClick != nullptr, "existing TextEditor and Save callbacks exist");
+        text.onReturnKey = [this, previous = text.onReturnKey] { ++returns; previous(); };
+        button.onClick = [this, previous = button.onClick] { ++clicks; previous(); };
+        field = &text;
         return true;
     }
 
@@ -185,7 +196,6 @@ struct Window
         frame->clearContentComponent();
         frame.reset();
         field = nullptr;
-        save = nullptr;
     }
 
     void openDialog (const juce::String& name)
@@ -450,7 +460,8 @@ int runEditorWindowsReturnKeyTests()
     Fixture test;
     try
     {
-        Window window (test);
+        const auto ownedWindow = std::make_unique<Window> (test);
+        auto& window = *ownedWindow;
         if (! window.open()) return 77; // No native input scenario has run.
         queuedRelease (window, mainReturn, keypadEnter, "Windows main opener z");
         queuedRelease (window, keypadEnter, mainReturn, "Windows keypad opener z");
