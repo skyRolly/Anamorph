@@ -38,6 +38,16 @@ OVERLAYS = {
         "patch_edit": (b"Available only on the original focused KeyPress during native dispatch.",
                        b"Available on the original focused KeyPress during native dispatch only."),
     },
+    "Windows": {
+        "platform": "Windows",
+        "directory": "juce-windows",
+        "patch": "juce-9.0.6-windows-ordered-confirmation.patch",
+        "marker": "modules/juce_gui_basics/keyboard/juce_KeyPress.h",
+        "definition": b"#define JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION 1",
+        "inventory": "dd7910dc87c71de753153719c2241aa1e2d3cef619e82d027083221fa0a6bccd",
+        "patch_edit": (b"True once on the original opt-in Return KeyPress in its native dispatch.",
+                       b"True once on the original opt-in Return KeyPress in native dispatch."),
+    },
 }
 GIT_ROUTING = {
     "GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE",
@@ -106,7 +116,8 @@ def check_juceaide(cmake, source, binary):
     check(cache.is_file() and exports.is_file(), f"Missing configured juceaide under {binary}")
     check_cache_paths(cache, {"CMAKE_HOME_DIRECTORY:INTERNAL": source, "JUCE_SOURCE_DIR:STATIC": source,
                               "CMAKE_CACHEFILE_DIR:INTERNAL": tools})
-    executables = [file for file in tools.rglob("juceaide") if file.is_file()]
+    executable_name = "juceaide.exe" if sys.platform == "win32" else "juceaide"
+    executables = [file for file in tools.rglob(executable_name) if file.is_file()]
     check(len(executables) == 1 and os.access(executables[0], os.X_OK),
           f"Expected one executable juceaide under {tools}")
     exe = executables[0].resolve()
@@ -126,8 +137,8 @@ def exercise_juceaide_import(cmake, root):
     (tools / "CMakeCache.txt").write_text(f"CMAKE_HOME_DIRECTORY:INTERNAL={source}\n"
                                          f"JUCE_SOURCE_DIR:STATIC={source}\n"
                                          f"CMAKE_CACHEFILE_DIR:INTERNAL={tools}\n")
-    exe = tools / "juceaide"
-    other = exe.with_name("juceaide-old")
+    exe = tools / ("juceaide.exe" if sys.platform == "win32" else "juceaide")
+    other = exe.with_name(f"{exe.stem}-old{exe.suffix}")
     for file in (exe, other):
         file.write_text(f"Synthetic helper bytes for {file.name}\n")
         file.chmod(0o700)
@@ -136,8 +147,8 @@ def exercise_juceaide_import(cmake, root):
     def export(custom):
         exports.write_text(f"""add_executable(juce_tools::juceaide IMPORTED)
 set_target_properties(juce_tools::juceaide PROPERTIES
-    IMPORTED_LOCATION_CUSTOM [=[{custom}]=]
-    IMPORTED_LOCATION_RELEASE [=[{other}]=])
+    IMPORTED_LOCATION_CUSTOM [=[{custom.as_posix()}]=]
+    IMPORTED_LOCATION_RELEASE [=[{other.as_posix()}]=])
 """)
 
     export(exe)
@@ -168,9 +179,11 @@ def exercise_product_configurations(cmake, env, root, upstream, alternative, sys
                                              env=env, text=True).strip()
     for route, legacy_name in (("ANAMORPH_JUCE_PATH", "JUCE"), ("FetchContent", "_deps/juce-build")):
         build = root / f"product-{route}"
-        config = [cmake, "-S", str(ROOT), "-B", str(build), "-G", "Ninja",
+        config = [cmake, "-S", str(ROOT), "-B", str(build),
                   "-DCMAKE_BUILD_TYPE=Release", "-DANAMORPH_BUILD_TESTS=OFF",
                   "-DANAMORPH_BUILD_STANDALONE=OFF"]
+        if system != "Windows":
+            config.extend(["-G", "Ninja"])
         if system == "Darwin":
             config.append("-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13")
         if compiler_launcher is not None:
@@ -233,11 +246,16 @@ def main():
     parser.add_argument("--system", choices=OVERLAYS, default="Linux")
     parser.add_argument("--configured-build", type=Path, help="verify an existing native product build's juceaide identity")
     parser.add_argument("--configure-product", action="store_true", help="exercise actual native product configuration and rollback")
+    parser.add_argument("--configure-product-only", action="store_true",
+                        help="exercise native product migration without the POSIX fault-injection fixtures")
     parser.add_argument("--compiler-launcher", help="C and CXX compiler launcher for product configuration")
     args = parser.parse_args()
-    native = {"linux": "Linux", "darwin": "Darwin"}.get(sys.platform)
-    if args.configured_build or args.configure_product:
+    native = {"linux": "Linux", "darwin": "Darwin", "win32": "Windows"}.get(sys.platform)
+    if args.configured_build or args.configure_product or args.configure_product_only:
         check(args.system == native, "Product configure checks require a matching native system")
+    check(not (args.configure_product and args.configure_product_only), "Select one product configuration mode")
+    check(native != "Windows" or args.configure_product_only,
+          "Use --configure-product-only on Windows. Run the POSIX preparation controls on Linux.")
     overlay = OVERLAYS[args.system]
     patch_path = PREPARE.parent / "patches" / overlay["patch"]
     patch = sha256(patch_path.read_bytes()).hexdigest()
@@ -251,14 +269,25 @@ def main():
     upstream = args.upstream.resolve()
     git = shutil.which("git")
     check(git is not None, "The integrity fixture requires Git.")
-    fixture_git = [git, "-c", "core.hooksPath=/dev/null"]
     fixture_commit = ["-c", "commit.gpgsign=false", "-c", "user.email=integrity@example.invalid",
                       "-c", "user.name=Integrity fixture", "commit"]
     clean_env = {key: value for key, value in os.environ.items() if key not in GIT_ROUTING}
     clean_env["TZ"] = "UTC"
-    with tempfile.TemporaryDirectory(prefix="anamorph-juce-integrity-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="anjuce-") as tmp:
         root = Path(tmp).resolve()
+        disabled_hooks = root / "disabled-git-hooks"
+        disabled_hooks.mkdir()
+        fixture_git = [git, "-c", f"core.hooksPath={disabled_hooks}"]
         exercise_juceaide_import(cmake, root)
+        if args.configure_product_only:
+            clone = root / "comparison"
+            subprocess.run([*fixture_git, "clone", "--shared", "--quiet", str(upstream), str(clone)],
+                           check=True, env=clean_env)
+            subprocess.run([*fixture_git, "-C", str(clone), *fixture_commit,
+                            "--allow-empty", "-qm", "Use explicit comparison"], check=True, env=clean_env)
+            exercise_product_configurations(cmake, clean_env, root, upstream, clone, args.system, overlay, patch,
+                                            args.compiler_launcher)
+            return
         project = root / "enclosing-project"
         subprocess.run([*fixture_git, "init", "--quiet", str(project)], check=True, env=clean_env)
         check((project / ".git").is_dir(), "The enclosing Git fixture was not created.")

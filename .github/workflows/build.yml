@@ -959,6 +959,7 @@ jobs:
       - name: Return and keypad Enter through native X11
         id: native_x11_keys
         run: |
+          python3 scripts/test-x11-key-probe.py
           python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
           python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-queue-probe
       # WINDOWS-PARITY STACK GUARD (D-2 round 13). Linux and macOS give the main
@@ -1764,6 +1765,13 @@ jobs:
         id: configure
         run: cmake -B build -DANAMORPH_BUILD_NUMBER=${{ github.run_number }}
 
+      - name: Prove Windows JUCE preparation and cache migration
+        env:
+          PYTHONOPTIMIZE: '1'
+        run: >-
+          python worklogs/save-preset-return/verify-effective-juce.py --system Windows
+          --configured-build build --configure-product-only build/_deps/juce-src
+
       - name: Build (VST3 + Standalone + tests)
         id: build
         run: cmake --build build --config Release
@@ -1831,6 +1839,19 @@ jobs:
           & $exe.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/state_isolation_tests.py --full-suite -- $stateExe.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $head = git rev-parse HEAD
+          $binary = (Get-FileHash $stateExe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $os = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
+          $cpu = [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture
+          $utc = (Get-Date).ToUniversalTime().ToString('o')
+          Write-Host "Win32 peer replay $utc head=$head binary=$binary os=$os cpu=$cpu Release State executable"
+          & $stateExe.FullName --editor-windows-return-key-probe
+          $replay = $LASTEXITCODE
+          if ($replay -eq 77) {
+            Write-Host '::warning::Win32 peer replay unavailable because the test-owned window could not obtain native focus. No replay was executed.'
+            exit 0
+          }
+          if ($replay -ne 0) { exit $replay }
 
       - name: pluginval (deterministic x3 -- release gate)
         # Explicit condition rather than relying on "no `if:`, so it self-skips".
