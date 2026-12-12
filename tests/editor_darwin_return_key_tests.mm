@@ -387,17 +387,26 @@ void mouseSave (Fixture& test, Window& window, const juce::File& destination)
     } hits (*window.saveButton);
 
     auto* view = window.view();
+    auto* nativeWindow = view.window;
     const auto centre = window.window->getLocalPoint (window.saveButton, window.saveButton->getLocalBounds().getCentre());
     const auto point = [view convertPoint: NSMakePoint (centre.x, centre.y) toView: nil];
     const auto intendedHit = window.window->getComponentAt (centre) == window.saveButton;
+    const auto nativeHit = [&] { return view.window == nativeWindow && window.window->contains (centre); };
     const auto event = [&] (NSEventType type) {
         return [NSEvent mouseEventWithType: type location: point modifierFlags: 0 timestamp: test.timestamp()
-                              windowNumber: view.window.windowNumber context: nil eventNumber: 1 clickCount: 1 pressure: 1.0f];
+                              windowNumber: nativeWindow.windowNumber context: nil eventNumber: 1 clickCount: 1 pressure: 1.0f];
     };
     const auto before = window.effects();
+    const auto nativeDowns = juce::Desktop::getInstance().getMouseButtonClickCounter();
     const auto report = [&] {
         const auto [oldReturns, oldClicks, oldCaptures, oldSaves, oldMetadata] = before;
         const auto [returns, clicks, captures, saves, metadata] = window.effects();
+        const auto screenPoint = [nativeWindow convertPointToScreen: point];
+        const auto topWindow = [NSWindow windowNumberAtPoint: screenPoint belowWindowWithWindowNumber: 0];
+        std::printf ("AppKit mouse routing: native-hit=%d key=%d responder=%d window=%ld top-window=%ld native-downs=%d\n",
+                     nativeHit(), nativeWindow.isKeyWindow, nativeWindow.firstResponder == view,
+                     static_cast<long> (nativeWindow.windowNumber), static_cast<long> (topWindow),
+                     juce::Desktop::getInstance().getMouseButtonClickCounter() - nativeDowns);
         std::printf ("AppKit mouse: geometry-hit=%d view=(%.2f,%.2f) downs=%d ups=%d button-down=%d returns=%d clicks=%d captures=%d saves=%d metadata=%d file=%d dialog=%d\n",
                      intendedHit, point.x, point.y, hits.downs, hits.ups, window.saveButton->isDown(),
                      returns - oldReturns, clicks - oldClicks,
@@ -407,8 +416,12 @@ void mouseSave (Fixture& test, Window& window, const juce::File& destination)
 
     try
     {
-        test.require (intendedHit && window.saveButton->isShowing() && window.saveButton->isEnabled(),
+        test.require (nativeWindow != nil && intendedHit && window.saveButton->isShowing() && window.saveButton->isEnabled(),
                       "the chosen AppKit mouse point targets the visible, enabled Save button");
+        // MouseInputSource also checks the desktop peer's native hit route.
+        // Let AppKit finish ordering this test-owned window before replay.
+        [nativeWindow orderFrontRegardless];
+        test.waitFor (nativeHit, "the test window owns the native hit at the Save button");
         auto* press = event (NSEventTypeLeftMouseDown);
         if (press == nil) throw std::runtime_error ("AppKit could not construct the test mouse press");
         // In this console and in a host, JUCE queues these selectors on Cocoa's main thread.
