@@ -3,14 +3,6 @@ name: Windows Save custody controls
 on:
   push:
     branches: [fix/save-preset-held-return]
-    paths:
-      - .github/workflows/windows-save-custody-controls.yml
-      - cmake/PrepareJuceOverlay.cmake
-      - cmake/patches/juce-9.0.6-windows-ordered-confirmation.patch
-      - scripts/run-windows-custody-omission.py
-      - tests/editor_windows_custody_tests.h
-      - tests/editor_windows_return_key_tests.cpp
-      - tests/state_tests.cpp
 
 permissions:
   contents: read

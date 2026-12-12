@@ -94,14 +94,26 @@ native callback path and the edited preset's bytes in isolated storage.
 Its controlled replay results are reported separately from physical key
 input in a named AU or VST3 host.
 
-The Windows native custody step uses the exact Release State executable
-from the build. Its driver runs the installed-hook and known JUCE pump
-cases in separate owned processes for each physical Return identity.
-The driver records the source commit, executable SHA-256, platform,
-UTC time, case output and completion. The job retains partial evidence
-on failure. Unavailable native focus, missing completion and any
-failed route block this validation. The controlled replay remains
-separate from physical keyboard acceptance in a named host.
+The Windows Release build writes `build/windows-state-build.json`
+with the source revision and the State executable SHA-256. The custody
+driver verifies the executable against that receipt before identifying
+its built revision. An invocation without a receipt records the
+invocation checkout separately and leaves the built revision unset.
+
+The driver runs the existing-hook and known JUCE pump cases in separate
+owned processes for each physical Return identity. Unproved native
+input cleanup exits with code 76. A cleanup report, timeout or unexpected
+process exit stops further launches in that session. The Windows
+customer bundle and installer uploads both require a successful native
+custody step. Partial evidence remains eligible for upload after a
+failed case, and debug-symbol retention keeps its own conditions.
+
+The Windows custody omission workflow runs on every push to
+`fix/save-preset-held-return`, without a changed-path filter. Each
+comparison still requires its reached native premise and intended
+assertion with cleanup complete. Controlled replay and physical
+keyboard acceptance in a named host retain separate evidence.
+[Windows custody omission workflow](../../.github/workflows/windows-save-custody-controls.yml)
 
 The separate `macos-juce-preparation` job verifies the Darwin effective
 source and its configure-time tool cache. It covers native FetchContent,

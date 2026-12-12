@@ -578,6 +578,7 @@ int runEditorWindowsCustodyTests (const char* route, const char* physicalKey)
     const auto dispatch = wndOverlap ? Fixture::Dispatch::juceSystemPump
                                      : (useHook ? Fixture::Dispatch::hostPump : Fixture::Dispatch::jucePump);
     Fixture test (dispatch);
+    bool cleanupBlocked = false;
     try
     {
         const auto trace = std::make_unique<WindowsCustodyTrace> (test);
@@ -588,7 +589,7 @@ int runEditorWindowsCustodyTests (const char* route, const char* physicalKey)
         if (! a->open() || ! b->open()) return 77;
         for (const auto key : std::array<int, 4> { VK_RETURN, VK_MENU, VK_CONTROL, VK_SHIFT })
             test.require ((GetAsyncKeyState (key) & 0x8000) == 0, "physical keys initially up on the owned test desktop");
-        TestInputStream input (*a);
+        TestInputStream input (*a, *trace, cleanupBlocked);
         const auto identity = mainKey ? mainReturn : keypadEnter;
         if (wndproc || hookFocus)
             focusRetarget (*trace, input, *a, *b, identity, hookFocus);
@@ -612,7 +613,7 @@ int runEditorWindowsCustodyTests (const char* route, const char* physicalKey)
     {
         std::fprintf (stderr, "Windows custody trace failed: route=%s key=%s check=%d: %s\n",
                       route, physicalKey, test.checks, error.what());
-        return 1;
+        return cleanupBlocked ? 76 : 1;
     }
    #else
     (void) route;

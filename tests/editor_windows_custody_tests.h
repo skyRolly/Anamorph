@@ -99,30 +99,69 @@ bool ownsForeground (HWND window)
 
 struct TestInputStream
 {
-    explicit TestInputStream (Window& recoveryWindow) : recovery (recoveryWindow) {}
+    TestInputStream (Window& recoveryWindow, WindowsCustodyTrace& traceToObserve, bool& cleanupFailed)
+        : recovery (recoveryWindow), trace (traceToObserve), cleanupBlocked (cleanupFailed) {}
 
-    ~TestInputStream()
+    ~TestInputStream() noexcept
     {
-        if (held == 0) return;
-        const auto window = recovery.hwnd();
-        if (! ownsForeground (window))
+        try
         {
-            if (window != nullptr) SetForegroundWindow (window);
-            if (window != nullptr) SetFocus (window);
+            cleanHeldKeys();
         }
-        if (! ownsForeground (window))
+        catch (...)
         {
-            std::fprintf (stderr, "Win32 cleanup could not reacquire the owned foreground HWND; held mask=%u\n", held);
-            return;
+            blockCleanup ("native cleanup dispatch failed");
         }
+    }
+
+    void blockCleanup (const char* reason) noexcept
+    {
+        cleanupBlocked = true;
+        std::fprintf (stderr, "Windows custody cleanup blocked: %s; held mask=%u\n", reason, held);
+    }
+
+    void cleanHeldKeys()
+    {
         for (const auto identity : { mainReturn, keypadEnter })
         {
-            if ((held & heldBit (identity)) != 0)
+            const auto bit = heldBit (identity);
+            if ((held & bit) == 0) continue;
+
+            const auto window = recovery.hwnd();
+            if (window != nullptr && ! ownsForeground (window))
             {
-                const auto count = insert (identity, false, ++serial, 0);
-                std::fprintf (stderr, "Win32 cleanup key-up queued to owned HWND=%p accepted=%u key=0x%x\n",
-                              static_cast<void*> (window), count, identity);
+                SetForegroundWindow (window);
+                SetFocus (window);
             }
+            if (! ownsForeground (window))
+            {
+                blockCleanup ("could not reacquire the owned foreground HWND");
+                return;
+            }
+
+            const auto since = trace.count;
+            const auto tag = ++serial;
+            if (insert (identity, false, tag, 0) != 1)
+            {
+                blockCleanup ("SendInput rejected an owned key-up");
+                continue;
+            }
+            held &= ~bit;
+            const auto delivered = [&] {
+                return trace.find (since, [&] (const auto& row) {
+                    const auto& e = row.event;
+                    return e.targetWindow == window && e.extraInfo == tag && e.sourceAvailable && e.origin == IMO_INJECTED
+                        && matchesReturn (e.message, e.key, e.flags, identity, false)
+                        && (atPoint (e, "hook-remove") || atPoint (e, "wndproc-enter"));
+                }) != nullptr;
+            };
+            if (! recovery.test.pumpUntil (delivered))
+            {
+                blockCleanup ("matching cleanup key-up was not observed on the owned HWND");
+                continue;
+            }
+            std::fprintf (stderr, "Windows custody cleanup released: hwnd=%p key=0x%x tag=0x%llx\n",
+                          static_cast<void*> (window), identity, static_cast<unsigned long long> (tag));
         }
     }
 
@@ -154,6 +193,8 @@ struct TestInputStream
     }
 
     Window& recovery;
+    WindowsCustodyTrace& trace;
+    bool& cleanupBlocked;
     ULONG_PTR serial = 0x26150000u;
     unsigned held = 0;
 };

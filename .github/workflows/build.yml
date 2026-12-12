@@ -1775,7 +1775,17 @@ jobs:
 
       - name: Build (VST3 + Standalone + tests)
         id: build
-        run: cmake --build build --config Release
+        shell: pwsh
+        run: |
+          cmake --build build --config Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = Get-Item -LiteralPath 'build/AnamorphStateTests_artefacts/Release/AnamorphStateTests.exe'
+          $source = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @{
+            source = $source
+            sha256 = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          } | ConvertTo-Json -Compress | Set-Content -Encoding utf8NoBOM build/windows-state-build.json
 
       - name: Verify generated product identities
         run: |
@@ -1854,12 +1864,13 @@ jobs:
           if ($replay -ne 0) { exit $replay }
 
       - name: Prove Windows Save custody on original native ingress
+        id: windows_custody
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: |
           $exe = @(Get-ChildItem -Recurse -Path build -Filter AnamorphStateTests.exe -File)
           if ($exe.Count -ne 1) { throw "Expected exactly one Windows State executable" }
-          python scripts/run-windows-custody-tests.py ($exe[0].FullName) "$env:RUNNER_TEMP/windows-custody"
+          python scripts/run-windows-custody-tests.py ($exe[0].FullName) "$env:RUNNER_TEMP/windows-custody" --build-receipt build/windows-state-build.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Preserve Windows Save custody evidence
@@ -2191,7 +2202,7 @@ jobs:
         run: python scripts/check-icons.py --platform windows --staged-dir dist/Anamorph-Windows --report build/icon-validation-windows-staged.json
 
       - name: Upload Windows artifacts
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.stage_windows.outputs.public_ok == 'true' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.windows_custody.outcome == 'success' && steps.stage_windows.outputs.public_ok == 'true' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Anamorph-Windows
@@ -2200,7 +2211,7 @@ jobs:
 
       # Same fail-closed gate as the customer artifact (tests + its own step).
       - name: Upload Windows installer
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.package_windows.outcome == 'success' && steps.installer_behavior.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.windows_custody.outcome == 'success' && steps.package_windows.outcome == 'success' && steps.installer_behavior.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Anamorph-Windows-installer

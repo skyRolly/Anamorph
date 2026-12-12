@@ -132,7 +132,8 @@ def verify(log, code, route, key, actual_premise, assertion):
     failure = re.findall(rb"^Windows custody trace failed: route=([^ ]+) key=([^ ]+) check=\d+: ([^\r\n]+)\r?$",
                          log, re.MULTILINE)
     expected = [(route.encode("ascii"), key.encode("ascii"), assertion.encode("ascii"))]
-    if code != 1 or premise not in log.splitlines() or failure != expected:
+    if (code != 1 or b"Windows custody cleanup blocked:" in log
+            or premise not in log.splitlines() or failure != expected):
         raise ValueError(f"Expected the reached native {key} case to fail only {assertion!r}; exit {code}, {failure!r}")
 
 
@@ -165,8 +166,11 @@ def execute(scratch, upstream, mode, evidence):
         code = run([binary, "--editor-windows-custody-probe", route, key], project, log, 120)
         outcomes[key] = code
         (evidence / "outcomes.json").write_text(json.dumps(outcomes, indent=2) + "\n", encoding="ascii")
+        content = log.read_bytes()
+        if code not in (0, 1, 2, 77) or b"Windows custody cleanup blocked:" in content:
+            raise ValueError(f"Stopped native comparison after {key} because input cleanup is unproved")
         try:
-            verify(log.read_bytes(), code, route, key, premise, assertion)
+            verify(content, code, route, key, premise, assertion)
         except ValueError as error:
             failures.append(str(error))
     if failures:

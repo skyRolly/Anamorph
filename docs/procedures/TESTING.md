@@ -7124,9 +7124,18 @@ The separate Windows custody step runs
 `--editor-windows-custody-probe <route> <key>` with the overlay's test-only
 trace enabled. `scripts/run-windows-custody-tests.py` runs each route in
 its own process for both `main` and `keypad`. It records the executable
-hash and checks the completion marker for each case. The filtered-removal
-controls exercise the original flagged removal independently of the exact
-`PM_REMOVE` host path.
+hash and checks the completion marker for each case. In CI,
+`--build-receipt` binds that hash to the built revision. A manual run
+without the receipt records the invocation checkout and leaves the
+binary's built revision unset. The filtered-removal controls exercise
+the original flagged removal independently of the exact `PM_REMOVE`
+host path.
+
+The test exits with code 76 if native key-up cleanup cannot be proved.
+The fixture only attempts recovery in an owned foreground window. Both
+replay drivers stop on unproved cleanup, including a timeout or unexpected
+process exit. Reset the test session before another native run. An
+omission needs its expected assertion with cleanup complete.
 
 Record the existing VST3 hook's actual removal and the known JUCE
 `GetMessage` pump as separate ingress routes.

@@ -328,6 +328,13 @@ or time-ineligible down can record a hold but cannot offer Save. At
 wrap the comparison does not reconstruct a previous-era timestamp.
 Valid later current-era input can rearm the matching key.
 
+The chronology comparison assumes the producer supplies comparable
+original message times within the admitted window. A Win32 input
+injection caller can set `KEYBDINPUT.time`. Reported origin and original
+queue scope establish the observed route. The comparison cannot
+authenticate a deliberately chosen chronology.
+[Windows keyboard input timestamp](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-keybdinput)
+
 Save still requires one fresh offer consumed at the original focused
 editor. The TextEditor callback, posted button click and preset attempt
 retain submission ownership. The scoped addition leaves ordinary input,
