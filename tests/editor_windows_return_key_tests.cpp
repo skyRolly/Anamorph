@@ -34,6 +34,7 @@ struct Fixture
     HWND nativeFenceWindow = nullptr;
     unsigned nativeFenceSerial = 0;
     bool nativeFenceObserved = false;
+    const MSG* dispatchingMessage = nullptr;
 
     void require (bool condition, const char* observation)
     {
@@ -63,6 +64,7 @@ struct Fixture
                     && message.wParam == nativeFenceSerial && message.lParam == 0x416e6174)
                     nativeFenceObserved = true;
                 TranslateMessage (&message);
+                const juce::ScopedValueSetter<const MSG*> dispatch (dispatchingMessage, &message);
                 DispatchMessageW (&message);
             }
             else
@@ -192,7 +194,8 @@ struct Window
     void close()
     {
         if (frame == nullptr) return;
-        processor.editorBeingDeleted (&editor());
+        if (auto* content = static_cast<AnamorphAudioProcessorEditor*> (frame->getContentComponent()))
+            processor.editorBeingDeleted (content);
         frame->clearContentComponent();
         frame.reset();
         field = nullptr;
@@ -314,18 +317,34 @@ void queuedRelease (Window& window, unsigned opener, unsigned other, const juce:
 
     window.field->setText (name.dropLastCharacters (1), false);
     window.field->moveCaretToEnd();
+    int rawReturns = 0, duplicateReturns = 0;
+    const auto returnFlags = keyFlags (opener, true);
+    witness.onReturn = [&] {
+        const auto* message = test.dispatchingMessage;
+        if (message == nullptr || message->hwnd != window.hwnd() || message->lParam != returnFlags)
+            return;
+        if (message->message == WM_KEYDOWN && message->wParam == VK_RETURN)
+            ++rawReturns;
+        if (message->message == WM_CHAR && message->wParam == '\r')
+            ++duplicateReturns;
+    };
     // All messages are queued before pumping. The logical async sample remains
     // down throughout, reproducing the later native press on a blocked UI thread.
     window.queue (WM_CHAR, 'z', keyFlags (0, true, false, 0x2c));
     window.queue (WM_KEYUP, VK_RETURN, keyFlags (other, false));
-    window.queue (WM_KEYDOWN, VK_RETURN, keyFlags (opener, true));
-    window.queue (WM_CHAR, '\r', keyFlags (opener, true));
+    window.queue (WM_KEYDOWN, VK_RETURN, returnFlags);
+    window.queue (WM_CHAR, '\r', returnFlags);
     window.queue (WM_KEYUP, VK_RETURN, keyFlags (opener, false));
-    test.nativeFence (window.hwnd()); // All queued raw messages and the duplicate character ran.
+    // TranslateMessage runs during pumping, so its own character is queued
+    // after this already-posted fence and cannot count as our explicit duplicate.
+    test.nativeFence (window.hwnd());
+    witness.onReturn = {};
+    test.require (duplicateReturns == 1, "the explicitly queued duplicate Return reached the Save field");
     test.nativeFence (window.hwnd()); // Also cross any character posted by TranslateMessage.
     test.require (witness.returns > witnessed && witness.ups >= 4,
-                  "the fresh raw press, the queued Return character and both releases reached the product field");
+                  "both releases reached the product field alongside the Return deliveries");
     window.awaitSave (path, before);
+    test.require (rawReturns == 1, "the separately witnessed raw Return reached the Save field");
     test.require (witness.returns > witnessed && window.bytes (path) != previous && countFiles() == initialFiles,
                   "the fresh raw press reached the field, kept queued text, and overwrote only the intended file");
     window.width (0.25f);
