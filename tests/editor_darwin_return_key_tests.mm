@@ -585,6 +585,9 @@ void sameWindowEquivalentRouting (Fixture& test)
 
     const auto run = [&] (Window& unrelated, Window& receiver, unsigned short key, const juce::String& name) {
         receiver.focus();
+        // The embedded peer also maintains JUCE focus separately from AppKit's
+        // first responder. Establish both via the real peer before opening.
+        receiver.editor().getPeer()->grabFocus();
         editExisting (test, receiver, name);
         receiver.openDialog();
         const auto file = presetFile (name);
@@ -594,6 +597,7 @@ void sameWindowEquivalentRouting (Fixture& test)
                       && unrelated.editor().getPeer() != receiver.editor().getPeer(),
                       "two distinct live JUCE peers occupy the same native window");
         test.require (host.get().isKeyWindow && host.get().firstResponder == b
+                      && receiver.editor().getPeer()->isFocused()
                       && juce::Component::getCurrentlyFocusedComponent() == receiver.nameField
                       && receiver.nameField->getPeer() == receiver.editor().getPeer()
                       && receiver.nameField->hasKeyboardFocus (false),
@@ -636,12 +640,35 @@ void sameWindowEquivalentRouting (Fixture& test)
             const auto oneSave = std::tuple { returned + 1, clicked + 1, captured + 1, written + 1, published + 1 };
             receiver.nameField->setText (name.dropLastCharacters (1));
             receiver.nameField->moveCaretToEnd();
-            [(id<NSTextInputClient>) b insertText: @"z" replacementRange: NSMakeRange (NSNotFound, 0)];
+            const juce::Component::SafePointer<juce::TextEditor> field (receiver.nameField);
+            auto textDelivered = std::make_shared<bool> (false);
+            test.require (juce::MessageManager::callAsync ([field, b, textDelivered] {
+                if (field != nullptr)
+                    [(id<NSTextInputClient>) b insertText: @"z" replacementRange: NSMakeRange (NSNotFound, 0)];
+                *textDelivered = true;
+            }), "queued text for the actual same-window receiver");
+            test.waitFor ([&] { return *textDelivered; }, "same-window text input reached its native receiver");
+            test.require (field != nullptr && field->getText() == name,
+                          "native text input completed the name before confirmation");
             route (test.keyEvent (b, key, true), true);
+            test.require (witness.fresh == previousFresh + 1,
+                          "the same-window receiver observed exactly one fresh confirmation");
             test.saveFence();
-            test.require (witness.fresh == previousFresh + 1 && receiver.effects() == oneSave
-                          && receiver.processor.getPresets().currentName() == name && ! receiver.nameField->isShowing(),
-                          "a fresh equivalent saved the complete name once at the intended receiver");
+            const auto saveCompleted = [&] { return field != nullptr && receiver.effects() == oneSave && ! field->isShowing(); };
+            try
+            {
+                test.waitFor (saveCompleted, "one posted Return, click, capture, write and metadata update closed the dialog");
+            }
+            catch (...)
+            {
+                const auto [r, c, a, w, m] = receiver.effects();
+                std::fprintf (stderr, "AppKit same-window Save: return=%d click=%d capture=%d write=%d metadata=%d showing=%d\n",
+                              r - returned, c - clicked, a - captured, w - written, m - published,
+                              field != nullptr && field->isShowing());
+                throw;
+            }
+            test.require (receiver.processor.getPresets().currentName() == name,
+                          "the same-window Save published the exact completed name");
             test.require (bytes (test, file) != baseline, "the fresh equivalent updated the existing preset bytes");
             up (test, receiver, key);
             test.saveFence();
