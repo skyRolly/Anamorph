@@ -1,0 +1,49 @@
+name: PR 261 Windows former-focus trace
+
+on:
+  push:
+    branches: [codex/261-native-proof]
+    paths:
+      - .github/workflows/261-windows-former-focus.yml
+      - scripts/run-windows-former-focus-trace.py
+      - worklogs/save-preset-return/juce-windows-former-focus-trace.patch
+      - tests/editor_windows_return_key_tests.cpp
+      - tests/editor_windows_former_focus_trace.h
+      - tests/state_tests.cpp
+
+permissions:
+  contents: read
+
+jobs:
+  trace:
+    name: Native Win32 dequeue and dispatch trace
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the immutable JUCE checkout
+        shell: pwsh
+        run: |
+          $juce = Join-Path $env:RUNNER_TEMP 'j261'
+          git init --object-format=sha1 $juce
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C $juce fetch --depth=1 https://github.com/juce-framework/JUCE.git 654bdbc7a9db0dae90849b44abe91f339e9f0768
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C $juce config --local core.autocrlf false
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C $juce checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Trace both owned Windows message routes
+        run: >-
+          python scripts/run-windows-former-focus-trace.py
+          --juce "${{ runner.temp }}/j261"
+          --evidence "${{ runner.temp }}/proof"
+      - name: Preserve native output even when the trace is blocked
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Win32-former-focus-trace
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: warn

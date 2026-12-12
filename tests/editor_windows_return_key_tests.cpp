@@ -17,6 +17,13 @@
 #include <stdexcept>
 #include <tuple>
 
+#if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
+ #include <juce_gui_basics/native/juce_WindowsHooks_windows.h>
+ #include <array>
+ #include <cstring>
+ #include <optional>
+#endif
+
 #if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION) && defined (ANAMORPH_WINDOWS_CONFIRMATION_TEST)
 namespace
 {
@@ -470,6 +477,9 @@ void focusAndLifetime (Window& window)
     window.send (mainReturn, false);
     window.awaitSave (path, reopened);
 }
+#if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
+ #include "editor_windows_former_focus_trace.h"
+#endif
 } // namespace
 #endif
 
@@ -499,6 +509,48 @@ int runEditorWindowsReturnKeyTests()
     }
    #else
     std::fprintf (stderr, "Win32 Save replay requires the prepared Windows overlay and test-only controls\n");
+    return 2;
+   #endif
+}
+
+int runEditorWindowsFormerFocusTrace (bool useHook)
+{
+   #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
+    Fixture test;
+    try
+    {
+        const auto trace = std::make_unique<FormerFocusTrace> (test);
+        std::optional<juce::detail::WindowsHooks> hook;
+        if (useHook) hook.emplace();
+        const auto a = std::make_unique<Window> (test);
+        const auto b = std::make_unique<Window> (test);
+        if (! a->open() || ! b->open()) return 77;
+        for (const auto key : std::array<int, 4> { VK_RETURN, VK_MENU, VK_CONTROL, VK_SHIFT })
+            test.require ((GetAsyncKeyState (key) & 0x8000) == 0, "physical keys are initially up on the owned test desktop");
+        TestInputStream input (*a);
+        for (const auto identity : { mainReturn, keypadEnter })
+        {
+            formerWindowRelease (*trace, input, *a, *b, identity);
+            if (useHook)
+            {
+                deferredHookForward (*trace, input, *a, *b, identity, false, false);
+                deferredHookForward (*trace, input, *a, *b, identity, true, true);
+            }
+            filteredFirstRemoval (*trace, input, *a, *b, identity, useHook);
+        }
+        test.require (input.held == 0 && ! trace->overflow, "native trace finished with no injected held keys or discarded rows");
+        std::printf ("%d checks, 0 failures in the owned Windows baseline trace\n", test.checks);
+        std::printf ("Windows former-focus trace complete: route=%s\n", useHook ? "hook" : "wndproc");
+        return 0;
+    }
+    catch (const std::exception& error)
+    {
+        std::fprintf (stderr, "Windows former-focus trace failed at check %d: %s\n", test.checks, error.what());
+        return 1;
+    }
+   #else
+    (void) useHook;
+    std::fprintf (stderr, "Windows former-focus trace requires its isolated diagnostic dependency\n");
     return 2;
    #endif
 }
