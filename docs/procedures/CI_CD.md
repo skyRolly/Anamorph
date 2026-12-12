@@ -103,6 +103,10 @@ executable it hashes. The job restores a separate optional ccache lineage
 and passes its compiler launcher to the initial configuration and both
 migration routes. It uses the native compiler directly when ccache is unavailable.
 
+The Linux shipping job verifies its existing configured `Custom` juceaide
+import, containing tools directory, and exact executable hash immediately
+after configuration. The readback reuses that configure's helper build.
+
 ## Restore callback positive popup control
 
 The Linux shipping job reuses its state binary and existing Xvfb installation to

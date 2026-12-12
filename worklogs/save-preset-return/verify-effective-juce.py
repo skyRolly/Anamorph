@@ -116,6 +116,8 @@ file(WRITE "${CMAKE_BINARY_DIR}/imported-location.txt" "${location}")
 
 def check_juceaide(cmake, source, binary):
     tools = binary / "tools"
+    canonical_tools = tools.resolve()
+    check(tools.is_dir() and canonical_tools == tools, f"Expected an actual tools directory at {tools}")
     cache = tools / "CMakeCache.txt"
     exports = tools / "JUCEToolsExport.cmake"
     check(cache.is_file() and exports.is_file(), f"Missing configured juceaide under {binary}")
@@ -126,6 +128,7 @@ def check_juceaide(cmake, source, binary):
     check(len(executables) == 1 and os.access(executables[0], os.X_OK),
           f"Expected one executable juceaide under {tools}")
     exe = executables[0].resolve()
+    check(canonical_tools in exe.parents, f"Resolved helper {exe} is outside the configured tools directory {tools}")
     imported = imported_juceaide(cmake, exports)
     check(imported == exe, f"Export under {tools} imports {imported}, expected the effective helper {exe}")
     print(f"juceaide source={source} cache={cache} binary={exe} sha256={sha256(exe.read_bytes()).hexdigest()}",
@@ -156,17 +159,34 @@ set_target_properties(juce_tools::juceaide PROPERTIES
     IMPORTED_LOCATION_RELEASE [=[{other.as_posix()}]=])
 """)
 
+    def expect_rejection(diagnostic, case):
+        try:
+            check_juceaide(cmake, source, binary)
+        except RuntimeError as error:
+            check(diagnostic in str(error), f"{case}: unexpected helper rejection: {error}")
+        else:
+            raise RuntimeError(f"{case}: the invalid helper passed")
+        print(f"{case}: rejected", flush=True)
+
     export(exe)
     check_juceaide(cmake, source, binary)
     print("Synthetic exact Custom juceaide export: accepted", flush=True)
     export(other)
-    try:
-        check_juceaide(cmake, source, binary)
-    except RuntimeError as error:
-        check("expected the effective helper" in str(error), f"Unexpected helper rejection: {error}")
-    else:
-        raise RuntimeError("A juceaide-old export passed the exact-path control.")
-    print("Synthetic Custom juceaide-old export sharing the expected prefix: rejected", flush=True)
+    expect_rejection("expected the effective helper", "Synthetic Custom juceaide-old export sharing the expected prefix")
+
+    if sys.platform != "win32":
+        external = root / "legacy helper"
+        exe.rename(external)
+        exe.symlink_to(external)
+        export(exe)
+        expect_rejection("outside the configured tools directory", "Synthetic Custom export to an escaping helper link")
+
+        exe.unlink()
+        external.rename(exe)
+        redirected = root / "legacy tools"
+        tools.rename(redirected)
+        tools.symlink_to(redirected, target_is_directory=True)
+        expect_rejection("Expected an actual tools directory", "Synthetic Custom export through a relocated tools root")
 
 
 def check_configured_build(cmake, build, overlay, patch_hash):
@@ -247,21 +267,29 @@ def exercise_product_configurations(cmake, env, root, upstream, alternative, sys
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("upstream", type=Path)
+    parser.add_argument("upstream", type=Path, nargs="?")
     parser.add_argument("--cmake", default="cmake")
     parser.add_argument("--system", choices=OVERLAYS, default="Linux")
-    parser.add_argument("--configured-build", type=Path, help="verify an existing native product build's juceaide identity")
+    builds = parser.add_mutually_exclusive_group()
+    builds.add_argument("--configured-build", type=Path, help="verify an existing native build before preparation tests")
+    builds.add_argument("--configured-build-only", type=Path, help="verify an existing native build and the helper path controls")
     parser.add_argument("--configure-product", action="store_true", help="exercise actual native product configuration and rollback")
     parser.add_argument("--configure-product-only", action="store_true",
                         help="exercise native product migration without the POSIX fault-injection fixtures")
     parser.add_argument("--compiler-launcher", help="C and CXX compiler launcher for product configuration")
     args = parser.parse_args()
+    configured = args.configured_build or args.configured_build_only
     native = {"linux": "Linux", "darwin": "Darwin", "win32": "Windows"}.get(sys.platform)
-    if args.configured_build or args.configure_product or args.configure_product_only:
+    if configured or args.configure_product or args.configure_product_only:
         check(args.system == native, "Product configure checks require a matching native system")
     check(not (args.configure_product and args.configure_product_only), "Select one product configuration mode")
-    check(native != "Windows" or args.configure_product_only,
+    check(native != "Windows" or args.configure_product_only or args.configured_build_only,
           "Use --configure-product-only on Windows. Run the POSIX preparation controls on Linux.")
+    if args.configured_build_only:
+        check(not (args.upstream or args.configure_product or args.configure_product_only),
+              "An existing-build-only check does not take an upstream checkout or a configuration mode")
+    elif args.upstream is None:
+        parser.error("preparation tests require an upstream checkout")
     overlay = OVERLAYS[args.system]
     patch_path = PREPARE.parent / "patches" / overlay["patch"]
     patch = sha256(patch_path.read_bytes()).hexdigest()
@@ -269,22 +297,25 @@ def main():
     cmake = shutil.which(args.cmake)
     check(cmake is not None, f"Cannot find the CMake executable: {args.cmake}")
     cmake = str(Path(cmake).resolve())
-    if args.configured_build is not None:
-        check_configured_build(cmake, args.configured_build.resolve(), overlay, patch)
+    if configured is not None:
+        check_configured_build(cmake, configured.resolve(), overlay, patch)
     print(f"JUCE {args.system} preparation script on {sys.platform}, Python optimize={sys.flags.optimize}", flush=True)
-    upstream = args.upstream.resolve()
-    git = shutil.which("git")
-    check(git is not None, "The integrity fixture requires Git.")
-    fixture_commit = ["-c", "commit.gpgsign=false", "-c", "user.email=integrity@example.invalid",
-                      "-c", "user.name=Integrity fixture", "commit"]
-    clean_env = {key: value for key, value in os.environ.items() if key not in GIT_ROUTING}
-    clean_env["TZ"] = "UTC"
     with tempfile.TemporaryDirectory(prefix="anjuce-") as tmp:
         root = Path(tmp).resolve()
+        exercise_juceaide_import(cmake, root)
+        if args.configured_build_only:
+            return
+
+        upstream = args.upstream.resolve()
+        git = shutil.which("git")
+        check(git is not None, "The integrity fixture requires Git.")
+        fixture_commit = ["-c", "commit.gpgsign=false", "-c", "user.email=integrity@example.invalid",
+                          "-c", "user.name=Integrity fixture", "commit"]
+        clean_env = {key: value for key, value in os.environ.items() if key not in GIT_ROUTING}
+        clean_env["TZ"] = "UTC"
         disabled_hooks = root / "disabled-git-hooks"
         disabled_hooks.mkdir()
         fixture_git = [git, "-c", f"core.hooksPath={disabled_hooks}"]
-        exercise_juceaide_import(cmake, root)
         if args.configure_product_only:
             clone = root / "comparison"
             subprocess.run([*fixture_git, "clone", "--shared", "--quiet", str(upstream), str(clone)],

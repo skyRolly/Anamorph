@@ -8081,8 +8081,11 @@ source HEAD; explicit product local-path overrides retain intentional old/new co
 The effective JUCE preparation driver checks the exact Custom helper import
 with a disposable CMake project. Its synthetic export fixture accepts the
 canonical juceaide executable and rejects a sibling `juceaide-old` path that
-shares the expected prefix. Native configuration receipts use the same path
-check before hashing the helper. Git hook overrides apply to disposable
+shares the expected prefix. On POSIX it also rejects a helper link out of the
+configured tools directory and a redirected tools directory. Native receipts
+require the resolved helper to be inside its actual configured tools directory
+before hashing. Linux CI runs `--configured-build-only build` after the real
+product configure. Git hook overrides apply to disposable
 fixtures, so the inherited-routing controls still exercise the actual
 dependency check. [Preparation driver](../../worklogs/save-preset-return/verify-effective-juce.py)
 

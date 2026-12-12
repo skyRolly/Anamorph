@@ -13,6 +13,12 @@ The preparation follow-up records the Custom juceaide import control and
 disposable Git fixture boundary in Testing. CI documents the dedicated optional
 compiler cache and its launcher on both migration routes.
 
+## Configured JUCE helper review - 2026-12-12 UTC
+
+CI records the actual Linux shipping build's Custom helper import and binary
+hash. Testing covers the exact import and rejection of helper and tools
+directory links that escape the effective binary tree.
+
 ## Save Preset source references - 2026-12-12 UTC
 
 The early JUCE upgrade ADRs cite the configure banner alongside their

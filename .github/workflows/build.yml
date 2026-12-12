@@ -791,7 +791,7 @@ jobs:
             -DCMAKE_CXX_COMPILER=clang++-${{ env.ANAMORPH_CLANG_VERSION }} \
             -DCMAKE_C_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }} -DCMAKE_CXX_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }} \
             -DANAMORPH_BUILD_NUMBER=${{ github.run_number }}
-
+          python3 worklogs/save-preset-return/verify-effective-juce.py --configured-build-only build
       # ABSORBED FROM THE FORMER `linux-clang` JOB, which built the same targets
       # with the same compiler in a second build directory purely because this
       # job used to be GCC's. Now that the shipped build IS the Clang build,
