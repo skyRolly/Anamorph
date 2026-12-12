@@ -55,22 +55,54 @@ def digest(path):
 
 
 def receiver_fixture(content):
-    # The receiver omission is independent of queued text. Keep the same
-    # native text client and exact text check ahead of confirmation.
-    queued = b'''            auto textDelivered = std::make_shared<bool> (false);
-            test.require (juce::MessageManager::callAsync ([field, b, textDelivered] {
-                if (field != nullptr)
-                    [(id<NSTextInputClient>) b insertText: @"z" replacementRange: NSMakeRange (NSNotFound, 0)];
-                *textDelivered = true;
-            }), "queued text for the actual same-window receiver");
-            test.waitFor ([&] { return *textDelivered; }, "same-window text input reached its native receiver");
+    # Keep the actual two-peer receiver and its seeded dirty preset. Establish
+    # the released physical state without a preceding successful Save.
+    start = b"        const auto accept = [&] {\n"
+    end = b'    };\n\n    run (first, second, mainReturn, "Darwin same-window Return z");\n'
+    if content.count(start) != 1 or content.count(end) != 1:
+        raise ValueError("Expected one same-window case in the receiver omission fixture")
+    begin = content.index(start)
+    finish = content.index(end, begin)
+    rejection = b'''        const juce::Component::SafePointer<juce::TextEditor> field (receiver.nameField);
+        field->setText (name, false);
+        test.require (field->getText() == name && receiver.processor.getPresets().isDirty(),
+                      "the actual receiver has the exact seeded name and a dirty parameter edit");
+        const auto baseline = bytes (test, file);
+        const auto effects = receiver.effects();
+        const auto state = receiver.state();
+        const auto previousFresh = witness.fresh;
+        const auto previousReturns = witness.returns;
+        const auto previousReleases = witness.releases;
+        up (test, receiver, mainReturn, true);
+        test.require (witness.releases == previousReleases + 1, "the focused field observed trusted main Return release");
+        up (test, receiver, keypadEnter, true);
+        test.require (witness.releases == previousReleases + 2, "the focused field observed trusted keypad Enter release");
+        test.require (host.get().isKeyWindow && host.get().firstResponder == b
+                      && receiver.editor().getPeer()->isFocused()
+                      && field != nullptr && field->hasKeyboardFocus (false) && field->isShowing()
+                      && witness.returns == previousReturns && witness.fresh == previousFresh,
+                      "the actual receiver stayed focused through both releases without a Return press");
+        route (test.keyEvent (b, key, true), false);
+        test.saveFence();
+        const auto [oldReturn, oldClick, oldCapture, oldWrite, oldMeta] = effects;
+        const auto oneSave = std::tuple { oldReturn + 1, oldClick + 1, oldCapture + 1, oldWrite + 1, oldMeta + 1 };
+        if (witness.fresh != previousFresh)
+            test.waitFor ([&] { return receiver.effects() == oneSave && field != nullptr && ! field->isShowing(); },
+                          "the relaxed receiver completed one actual unauthorized Save");
+        const auto [returned, clicked, captured, written, published] = receiver.effects();
+        const auto sameFile = bytes (test, file) == baseline;
+        const auto sameState = receiver.state() == state;
+        std::printf ("AppKit unproved receiver: key=0x%02x releases=%d fresh=%d return=%d click=%d capture=%d write=%d metadata=%d file-unchanged=%d state-unchanged=%d\\n",
+                     static_cast<unsigned> (key), witness.releases - previousReleases, witness.fresh - previousFresh,
+                     returned - oldReturn, clicked - oldClick, captured - oldCapture, written - oldWrite,
+                     published - oldMeta, sameFile, sameState);
+        test.require (witness.fresh == previousFresh && receiver.effects() == effects && sameState && sameFile
+                      && receiver.processor.getPresets().isDirty()
+                      && field != nullptr && field->isShowing() && field->hasKeyboardFocus (false) && field->getText() == name
+                      && unrelated.effects() == unrelatedEffects && unrelated.state() == unrelatedState,
+                      "the actual receiver rejected confirmation with no callback, write, metadata or state change");
 '''
-    direct = b'''            if (field != nullptr)
-                [(id<NSTextInputClient>) b insertText: @"z" replacementRange: NSMakeRange (NSNotFound, 0)];
-'''
-    if content.count(queued) != 1:
-        raise ValueError("Expected one queued text premise in the receiver omission fixture")
-    return content.replace(queued, direct, 1)
+    return content[:begin] + rejection + content[finish:]
 
 
 def prepare_variant(scratch, upstream, mutation, candidate):
@@ -136,6 +168,20 @@ def retain_run(command, cwd, log):
     return result.returncode
 
 
+def verify_replay(code, log, mutation):
+    failures = re.findall(rb"^AppKit Save replay failed at check \d+: ([^\r\n]+)\r?$", log, re.MULTILINE)
+    expected = MUTATIONS[mutation][2]
+    if code != 1 or failures != [expected.encode("ascii")]:
+        raise ValueError(f"Expected exit 1 solely at {expected!r}; observed exit {code} and {failures!r}")
+    if mutation == "relax-receiver":
+        effects = re.findall(rb"^AppKit unproved receiver: ([^\r\n]+)\r?$", log, re.MULTILINE)
+        required = (rb"key=0x(?:24|4c) releases=2 fresh=1 return=1 click=1 capture=1 write=1 metadata=1 "
+                    rb"file-unchanged=0 state-unchanged=[01]")
+        if len(effects) != 1 or not re.fullmatch(required, effects[0]):
+            raise ValueError(f"The native receiver omission did not witness one unauthorized Save: {effects!r}")
+    return expected
+
+
 def execute(architecture, mutation, upstream, evidence):
     candidate = git(ROOT, "rev-parse", "HEAD").decode("ascii").strip()
     if git(upstream, "rev-parse", "HEAD").decode("ascii").strip() != PIN or git(
@@ -184,10 +230,7 @@ def execute(architecture, mutation, upstream, evidence):
 
         replay = evidence / "replay.log"
         code = retain_run([sys.executable, "scripts/run-darwin-key-probe.py", binary], project, replay)
-        failures = re.findall(rb"^AppKit Save replay failed at check \d+: ([^\r\n]+)\r?$", replay.read_bytes(), re.MULTILINE)
-        expected = MUTATIONS[mutation][2]
-        if code != 1 or failures != [expected.encode("ascii")]:
-            raise ValueError(f"Expected exit 1 solely at {expected!r}; observed exit {code} and {failures!r}")
+        expected = verify_replay(code, replay.read_bytes(), mutation)
         print(f"{architecture} {mutation}: expected native assertion failed with exit 1: {expected}")
 
 
