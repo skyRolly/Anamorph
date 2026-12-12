@@ -1,0 +1,48 @@
+name: PR 261 Windows native omissions
+
+on:
+  push:
+    branches: [codex/261-native-proof]
+    paths:
+      - .github/workflows/261-windows-proof.yml
+      - scripts/run-windows-confirmation-omission.py
+
+permissions:
+  contents: read
+
+jobs:
+  win32:
+    strategy:
+      fail-fast: false
+      matrix:
+        mutation: [async-release, late-host-release, clear-unknown]
+    name: Win32 ${{ matrix.mutation }}
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch the immutable JUCE checkout
+        shell: pwsh
+        run: |
+          $juce = Join-Path $env:RUNNER_TEMP 'j261'
+          git init --object-format=sha1 $juce
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C $juce fetch --depth=1 https://github.com/juce-framework/JUCE.git 654bdbc7a9db0dae90849b44abe91f339e9f0768
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C $juce config --local core.autocrlf false
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C $juce checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build and witness the isolated omission
+        run: >-
+          python scripts/run-windows-confirmation-omission.py
+          --mutation "${{ matrix.mutation }}"
+          --juce "${{ runner.temp }}/j261"
+          --evidence "${{ runner.temp }}/proof"
+      - name: Preserve native output even when the control fails
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Win32-${{ matrix.mutation }}
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: warn
