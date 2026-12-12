@@ -44,7 +44,7 @@ OVERLAYS = {
         "patch": "juce-9.0.6-windows-ordered-confirmation.patch",
         "marker": "modules/juce_gui_basics/keyboard/juce_KeyPress.h",
         "definition": b"#define JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION 1",
-        "inventory": "1135f2145416113a907e2a6ed8853487f991721a9366564a2ff124c1bedcdac5",
+        "inventory": "1eaf3d6ac3a7fc4b77933d242dff5d11c70f353bd8d7a020bc01c34356075b9e",
         "patch_edit": (b"True once on the original opt-in Return KeyPress in its native dispatch.",
                        b"True once on the original opt-in Return KeyPress in native dispatch."),
     },

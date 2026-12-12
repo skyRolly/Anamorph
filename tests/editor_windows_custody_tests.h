@@ -223,14 +223,27 @@ const WindowsCustodyTrace::Row& injectAndObserve (WindowsCustodyTrace& trace, Te
     const auto since = trace.count;
     const auto tag = input.send (target, identity, down, stamp);
     const auto useHook = trace.test.dispatchMode == Fixture::Dispatch::hostPump;
+    const auto useSystemPump = trace.test.dispatchMode == Fixture::Dispatch::juceSystemPump;
+    const auto matches = [&] (const auto& e) {
+        return tracedInput (e, tag) && e.targetWindow == target.hwnd() && e.nativeFocus == target.hwnd()
+            && matchesReturn (e.message, e.key, e.flags, identity, down);
+    };
     const auto delivered = [&] {
         return trace.find (since, [&] (const auto& row) {
             const auto& e = row.event;
-            return atQueueIngress (row, useHook) && tracedInput (e, tag) && e.targetWindow == target.hwnd()
-                && e.nativeFocus == target.hwnd() && matchesReturn (e.message, e.key, e.flags, identity, down);
+            return matches (e) && (useSystemPump ? atPoint (e, "admit-exit") && e.originalMessage && ! row.hasDispatch
+                                                 : atQueueIngress (row, useHook));
         });
     };
     trace.test.require (trace.test.pumpUntil ([&] { return delivered() != nullptr; }), "tagged physical transition reached the selected native ingress");
+    if (useSystemPump)
+    {
+        const auto* entered = trace.find (since, [&] (const auto& row) {
+            return atPoint (row.event, "admit-enter") && row.event.originalMessage && ! row.hasDispatch && matches (row.event);
+        });
+        trace.test.require (entered != nullptr && entered < delivered() && nativeTime (*entered) == nativeTime (*delivered()),
+                            "JUCE GetMessage pump admitted the exact original without fixture dispatch");
+    }
     return *delivered();
 }
 
@@ -287,8 +300,12 @@ struct SaveWitness
         window.field->setText (name.dropLastCharacters (1), false);
         window.field->moveCaretToEnd();
         window.queue (WM_CHAR, 'z', keyFlags (mainReturn, true, false, 0x2c));
-        window.test.nativeFence (window.hwnd());
-        window.test.require (window.field->getText() == name, "queued text reached the actual Save field before confirmation");
+        if (window.test.dispatchMode == Fixture::Dispatch::juceSystemPump)
+            window.test.saveFences();
+        else
+            window.test.nativeFence (window.hwnd());
+        window.test.require (window.test.pumpUntil ([&] { return window.field->getText() == name; }),
+                             "queued text reached the actual Save field before confirmation");
         waitForLaterTick (window.test, GetTickCount());
         const auto& down = injectAndObserve (trace, input, window, identity, true);
         window.test.require ((static_cast<unsigned> (down.event.flags) & (1u << 30)) == 0,

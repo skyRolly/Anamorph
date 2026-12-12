@@ -37,7 +37,7 @@ constexpr LPARAM keyFlags (unsigned identity, bool down, bool repeat = false, un
 
 struct Fixture
 {
-    enum class Dispatch { constructed, jucePump, hostPump };
+    enum class Dispatch { constructed, jucePump, hostPump, juceSystemPump };
 
     explicit Fixture (Dispatch mode = Dispatch::constructed) : dispatchMode (mode) {}
 
@@ -90,6 +90,14 @@ struct Fixture
         const auto deadline = juce::Time::getMillisecondCounterHiRes() + 3000.0;
         while (! ready() && juce::Time::getMillisecondCounterHiRes() < deadline)
         {
+           #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
+            if (dispatchMode == Dispatch::juceSystemPump)
+            {
+                if (! juce::detail::runWindowsConfirmationPumpForTesting())
+                    MsgWaitForMultipleObjectsEx (0, nullptr, 10, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+                continue;
+            }
+           #endif
             MSG message {};
             if (PeekMessageW (&message, nullptr, 0, 0, PM_REMOVE))
             {
@@ -567,7 +575,9 @@ int runEditorWindowsCustodyTests (const char* route, const char* physicalKey)
         return 2;
     }
 
-    Fixture test (useHook ? Fixture::Dispatch::hostPump : Fixture::Dispatch::jucePump);
+    const auto dispatch = wndOverlap ? Fixture::Dispatch::juceSystemPump
+                                     : (useHook ? Fixture::Dispatch::hostPump : Fixture::Dispatch::jucePump);
+    Fixture test (dispatch);
     try
     {
         const auto trace = std::make_unique<WindowsCustodyTrace> (test);

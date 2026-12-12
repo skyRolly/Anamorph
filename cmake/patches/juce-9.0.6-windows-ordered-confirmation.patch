@@ -1,5 +1,5 @@
 diff --git a/modules/juce_events/native/juce_Messaging_windows.cpp b/modules/juce_events/native/juce_Messaging_windows.cpp
-index 3427bbb..1d6a40f 100644
+index 3427bbb..ee8d49d 100644
 --- a/modules/juce_events/native/juce_Messaging_windows.cpp
 +++ b/modules/juce_events/native/juce_Messaging_windows.cpp
 @@ -34,0 +35,2 @@
@@ -13,6 +13,14 @@ index 3427bbb..1d6a40f 100644
 +                                        : std::nullopt;
 @@ -150,0 +157 @@ public:
 +                const detail::ScopedWindowsConfirmationDispatch input (confirmation);
+@@ -276,0 +284,7 @@ bool dispatchNextMessageOnSystemQueue (bool returnIfNoPendingMessages)
++#if defined (ANAMORPH_WINDOWS_CONFIRMATION_TEST)
++bool runWindowsConfirmationPumpForTesting()
++{
++    return dispatchNextMessageOnSystemQueue (true);
++}
++#endif
++
 diff --git a/modules/juce_events/native/juce_WindowsConfirmationDispatch_windows.h b/modules/juce_events/native/juce_WindowsConfirmationDispatch_windows.h
 new file mode 100644
 index 0000000..a6adf6c
@@ -92,10 +100,10 @@ index 0000000..a6adf6c
 +};
 +} // namespace juce::detail
 diff --git a/modules/juce_gui_basics/keyboard/juce_KeyPress.h b/modules/juce_gui_basics/keyboard/juce_KeyPress.h
-index 923958e..19d3076 100644
+index 923958e..5a8ac08 100644
 --- a/modules/juce_gui_basics/keyboard/juce_KeyPress.h
 +++ b/modules/juce_gui_basics/keyboard/juce_KeyPress.h
-@@ -37,0 +38,70 @@ namespace juce
+@@ -37,0 +38,71 @@ namespace juce
 +#if JUCE_WINDOWS
 +namespace detail
 +{
@@ -162,11 +170,12 @@ index 923958e..19d3076 100644
 +// The second accepts only the original event just removed by the owned test pump.
 +void admitWindowsConfirmationMessageForTesting (void* nativeMessage);
 +void dispatchWindowsConfirmationMessageForTesting (void* nativeMessage, bool translate = true);
++bool runWindowsConfirmationPumpForTesting();
 +#endif
 +} // namespace detail
 +#endif
 +
-@@ -182,0 +253,6 @@ public:
+@@ -182,0 +254,6 @@ public:
 +   #if JUCE_WINDOWS
 +    #define JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION 1
 +    /** True once on the original opt-in Return KeyPress in its native dispatch. */
@@ -174,7 +183,7 @@ index 923958e..19d3076 100644
 +   #endif
 +
 diff --git a/modules/juce_gui_basics/native/juce_Windowing_windows.cpp b/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
-index 5ed8a8a..31bfc42 100644
+index 5ed8a8a..aa7f70b 100644
 --- a/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
 +++ b/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
 @@ -38,0 +39,2 @@
@@ -344,6 +353,9 @@ index 5ed8a8a..31bfc42 100644
 @@ -1985 +2137 @@ public:
 -            return peer->doKeyDown (msg.wParam);
 +            return peer->doKeyDown (msg.wParam, std::move (confirmation));
+@@ -2900 +3052 @@ private:
+-            const auto newAreaNative = peerWindowProc (hwnd, WM_NCHITTEST, 0, messagePos);
++            const auto newAreaNative = peerWindowProc (hwnd, WM_NCHITTEST, 0, messagePos, {});
 @@ -3226,0 +3379,70 @@ private:
 +    bool ownsWindowsConfirmationFocus() const noexcept
 +    {

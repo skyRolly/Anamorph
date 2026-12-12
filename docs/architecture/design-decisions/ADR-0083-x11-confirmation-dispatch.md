@@ -336,8 +336,8 @@ installed host route and physical keyboard acceptance retain separate
 evidence.
 
 The prepared Windows queue-admission source has patch SHA-256
-`733806e1f62e814acf86aeeda5c3de4094a3f1a5cf72e85abfd2e1835f9d3977`
+`7ef9dfe7978b2d633d6b0a212441c1ac9771c7f1a96330a89ccdbf5af48b7e43`
 and canonical inventory SHA-256
-`1135f2145416113a907e2a6ed8853487f991721a9366564a2ff124c1bedcdac5`
+`1eaf3d6ac3a7fc4b77933d242dff5d11c70f353bd8d7a020bc01c34356075b9e`
 on the same immutable JUCE commit.
 [Windows source overlay](../../../cmake/patches/juce-9.0.6-windows-ordered-confirmation.patch)
