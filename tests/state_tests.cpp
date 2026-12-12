@@ -46012,6 +46012,8 @@ static int runBulkSwapStress (int trials, int stallUs)
 
 #if JUCE_MAC
 int runEditorDarwinReturnKeyTests (bool comparison);
+#elif JUCE_WINDOWS
+int runEditorWindowsReturnKeyTests();
 #endif
 
 int main (int argc, char* argv[])
@@ -46073,6 +46075,16 @@ int main (int argc, char* argv[])
         return runEditorDarwinReturnKeyTests (std::strcmp (argv[1], "--editor-darwin-return-key-comparison") == 0);
        #else
         std::fprintf (stderr, "AppKit Save replay requires a macOS executable\n");
+        return 2;
+       #endif
+    }
+
+    if (argc > 1 && std::strcmp (argv[1], "--editor-windows-return-key-probe") == 0)
+    {
+       #if JUCE_WINDOWS
+        return runEditorWindowsReturnKeyTests();
+       #else
+        std::fprintf (stderr, "Win32 Save replay requires a Windows executable\n");
         return 2;
        #endif
     }

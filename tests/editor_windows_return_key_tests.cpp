@@ -1,0 +1,466 @@
+// Controlled Win32 messages target only the test process's own editor.
+#include "PluginEditor.h"
+
+#ifndef NOMINMAX
+ #define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+ #define WIN32_LEAN_AND_MEAN 1
+#endif
+#include <windows.h>
+
+#include <cstdio>
+#include <functional>
+#include <memory>
+#include <stdexcept>
+#include <tuple>
+
+#if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION) && defined (ANAMORPH_WINDOWS_CONFIRMATION_TEST)
+namespace
+{
+constexpr unsigned mainReturn = 0;
+constexpr unsigned keypadEnter = 1u << 24;
+constexpr LPARAM keyFlags (unsigned identity, bool down, bool repeat = false, unsigned scan = 0x1c)
+{
+    return static_cast<LPARAM> (1u | (scan << 16) | identity
+                                | ((! down || repeat) ? 1u << 30 : 0u) | (! down ? 1u << 31 : 0u));
+}
+
+struct Fixture
+{
+    int checks = 0;
+    HWND nativeFenceWindow = nullptr;
+    unsigned nativeFenceSerial = 0;
+    bool nativeFenceObserved = false;
+
+    void require (bool condition, const char* observation)
+    {
+        ++checks;
+        if (! condition) throw std::runtime_error (observation);
+    }
+
+    template<class Ready>
+    bool pumpUntil (Ready ready)
+    {
+        const auto deadline = juce::Time::getMillisecondCounterHiRes() + 3000.0;
+        while (! ready() && juce::Time::getMillisecondCounterHiRes() < deadline)
+        {
+            MSG message {};
+            if (PeekMessageW (&message, nullptr, 0, 0, PM_REMOVE))
+            {
+                if (message.message == WM_QUIT) throw std::runtime_error ("unexpected quit in Win32 replay");
+                if (message.message == WM_NULL && message.hwnd == nativeFenceWindow
+                    && message.wParam == nativeFenceSerial && message.lParam == 0x416e6174)
+                    nativeFenceObserved = true;
+                TranslateMessage (&message);
+                DispatchMessageW (&message);
+            }
+            else
+            {
+                MsgWaitForMultipleObjectsEx (0, nullptr, 10, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+            }
+        }
+        return ready();
+    }
+
+    void nativeFence (HWND window)
+    {
+        nativeFenceWindow = window;
+        nativeFenceObserved = false;
+        require (PostMessageW (window, WM_NULL, ++nativeFenceSerial, 0x416e6174) != FALSE,
+                 "posted native queue witness to the owned HWND");
+        require (pumpUntil ([&] { return nativeFenceObserved; }), "owned native queue witness arrived");
+        nativeFenceWindow = nullptr;
+    }
+
+    void saveFences()
+    {
+        // Both boundaries must complete even for an intended rejection.
+        struct Fence { bool secondPosted = false, complete = false; };
+        auto fence = std::make_shared<Fence>();
+        require (juce::MessageManager::callAsync ([fence] {
+            fence->secondPosted = juce::MessageManager::callAsync ([fence] { fence->complete = true; });
+            if (! fence->secondPosted) fence->complete = true;
+        }), "first Save command fence was posted");
+        require (pumpUntil ([&] { return fence->complete; }) && fence->secondPosted,
+                 "both asynchronous Save command fences completed");
+    }
+};
+
+template<class T, class Predicate>
+T* findComponent (juce::Component& root, Predicate matches)
+{
+    if (auto* component = dynamic_cast<T*> (&root); component != nullptr && matches (*component)) return component;
+    for (auto* child : root.getChildren())
+        if (auto* component = findComponent<T> (*child, matches)) return component;
+    return nullptr;
+}
+
+struct Window
+{
+    using Effects = std::tuple<int, int, int, int, int>;
+    Fixture& test;
+    AnamorphAudioProcessor processor;
+    std::unique_ptr<juce::DocumentWindow> frame;
+    juce::TextEditor* field = nullptr;
+    juce::Button* save = nullptr;
+    int returns = 0, clicks = 0, capture = 0, writes = 0, metadata = 0;
+
+    explicit Window (Fixture& fixture) : test (fixture)
+    {
+        processor.prepareToPlay (48000.0, 128);
+        auto& presets = processor.getPresets();
+        presets.beforeStateCapture = [this, previous = presets.beforeStateCapture] {
+            ++capture;
+            if (previous) previous();
+        };
+        presets.onSaved = [this, previous = presets.onSaved] {
+            ++writes;
+            if (previous) previous();
+        };
+        presets.onMetaChanged = [this, previous = presets.onMetaChanged] {
+            ++metadata;
+            if (previous) previous();
+        };
+    }
+
+    ~Window()
+    {
+        close();
+        processor.releaseResources();
+    }
+
+    AnamorphAudioProcessorEditor& editor() const
+    {
+        return *static_cast<AnamorphAudioProcessorEditor*> (frame->getContentComponent());
+    }
+
+    HWND hwnd() const
+    {
+        if (frame == nullptr || frame->getPeer() == nullptr) return nullptr;
+        return static_cast<HWND> (frame->getPeer()->getNativeHandle());
+    }
+
+    bool focus()
+    {
+        frame->toFront (true);
+        SetForegroundWindow (hwnd());
+        SetFocus (hwnd());
+        const auto focused = test.pumpUntil ([&] { return GetFocus() == hwnd() && frame->getPeer()->isFocused(); });
+        if (! focused)
+            std::fprintf (stderr, "Win32 focus unavailable: owned HWND=%p, focus=%p, foreground=%p, peer focused=%d\n",
+                          static_cast<void*> (hwnd()), static_cast<void*> (GetFocus()),
+                          static_cast<void*> (GetForegroundWindow()), static_cast<int> (frame->getPeer()->isFocused()));
+        return focused;
+    }
+
+    bool open()
+    {
+        frame = std::make_unique<juce::DocumentWindow> ("Anamorph Win32 Save regression", juce::Colours::black, 0);
+        frame->setUsingNativeTitleBar (true);
+        frame->setContentOwned (processor.createEditor(), true);
+        frame->centreWithSize (frame->getWidth(), frame->getHeight());
+        frame->setVisible (true);
+        DWORD nativeProcess = 0;
+        test.require (hwnd() != nullptr && GetWindowThreadProcessId (hwnd(), &nativeProcess) == GetCurrentThreadId()
+                      && nativeProcess == GetCurrentProcessId(), "Win32 handle belongs to this test thread and process");
+        if (! focus()) return false;
+
+        save = findComponent<juce::Button> (editor(), [] (const auto& b) { return b.getButtonText() == "Save"; });
+        test.require (save != nullptr && save->getParentComponent() != nullptr, "actual product Save button exists");
+        field = findComponent<juce::TextEditor> (*save->getParentComponent(), [] (const auto&) { return true; });
+        test.require (field != nullptr && field->onReturnKey != nullptr && save->onClick != nullptr,
+                      "existing TextEditor and Save callbacks exist");
+        field->onReturnKey = [this, previous = field->onReturnKey] { ++returns; previous(); };
+        save->onClick = [this, previous = save->onClick] { ++clicks; previous(); };
+        return true;
+    }
+
+    void close()
+    {
+        if (frame == nullptr) return;
+        processor.editorBeingDeleted (&editor());
+        frame->clearContentComponent();
+        frame.reset();
+        field = nullptr;
+        save = nullptr;
+    }
+
+    void openDialog (const juce::String& name)
+    {
+        editor().showSavePreset (true);
+        test.require (test.pumpUntil ([&] { return field->isShowing() && field->hasKeyboardFocus (false); }),
+                      "actual Save field owns the keyboard focus");
+        field->setText (name, false);
+        field->moveCaretToEnd();
+    }
+
+    void send (unsigned identity, bool down, bool repeat = false) const
+    {
+        SendMessageW (hwnd(), down ? WM_KEYDOWN : WM_KEYUP, VK_RETURN, keyFlags (identity, down, repeat));
+    }
+
+    void queue (UINT message, WPARAM key, LPARAM flags) const
+    {
+        test.require (PostMessageW (hwnd(), message, key, flags) != FALSE, "queued message targets the owned HWND");
+    }
+
+    auto effects() const { return Effects { returns, clicks, capture, writes, metadata }; }
+    static Effects oneSave (const Effects& before)
+    {
+        const auto [r, c, a, w, m] = before;
+        return { r + 1, c + 1, a + 1, w + 1, m + 1 };
+    }
+
+    auto file (const juce::String& name) const
+    {
+        return anamorph::PresetManager::presetDirectory().getChildFile (name + ".anamorph");
+    }
+
+    auto bytes (const juce::File& path) const
+    {
+        juce::MemoryBlock blob;
+        test.require (path.loadFileAsData (blob) && ! blob.isEmpty(), "read exact test-owned preset bytes");
+        return blob;
+    }
+
+    void width (float value)
+    {
+        auto* parameter = processor.getAPVTS().getParameter (pid::width);
+        parameter->beginChangeGesture();
+        parameter->setValueNotifyingHost (value);
+        parameter->endChangeGesture();
+        processor.pollUndoCoalesce();
+    }
+
+    void awaitSave (const juce::File& expected, const Effects& before)
+    {
+        test.saveFences();
+        test.require (test.pumpUntil ([&] { return effects() == oneSave (before) && expected.existsAsFile()
+                                                  && ! field->isShowing(); }),
+                      "exactly one posted Return, click, capture, file write and metadata update closed the original dialog");
+    }
+};
+
+struct KeyWitness final : juce::KeyListener
+{
+    explicit KeyWitness (juce::TextEditor& field) : target (&field) { field.addKeyListener (this); }
+    ~KeyWitness() override { if (target != nullptr) target->removeKeyListener (this); }
+
+    bool keyPressed (const juce::KeyPress& key, juce::Component*) override
+    {
+        if (key.isKeyCode (juce::KeyPress::returnKey))
+        {
+            ++returns;
+            if (onReturn) onReturn();
+        }
+        return false;
+    }
+
+    bool keyStateChanged (bool down, juce::Component*) override
+    {
+        ++(down ? downs : ups);
+        return false;
+    }
+
+    juce::Component::SafePointer<juce::TextEditor> target;
+    std::function<void()> onReturn;
+    int returns = 0, downs = 0, ups = 0;
+};
+
+void queuedRelease (Window& window, unsigned opener, unsigned other, const juce::String& name)
+{
+    auto& test = window.test;
+    auto& presets = window.processor.getPresets();
+    const auto path = window.file (name);
+    window.width (0.25f);
+    test.require (presets.saveUser (name) == anamorph::PresetManager::OpResult::completed, "seeded the existing preset");
+    const auto previous = window.bytes (path);
+    window.width (0.75f);
+    test.require (presets.isDirty(), "current state differs from the seeded file");
+
+    const juce::detail::ScopedWindowsConfirmationAsyncSample laterPhysicalDown (true);
+    window.send (opener, true);
+    window.openDialog (name);
+    KeyWitness witness (*window.field);
+    const auto before = window.effects();
+    const auto countFiles = [&] { return path.getParentDirectory().findChildFiles (juce::File::findFiles, false, "*.anamorph").size(); };
+    const auto initialFiles = countFiles();
+    SendMessageW (window.hwnd(), WM_KEYUP, VK_SPACE, keyFlags (0, false, false, 0x39));
+    window.send (opener, true, true);
+    window.send (other, true);
+    window.send (opener, false);
+    window.send (other, true, true);
+    const auto witnessed = witness.returns;
+    test.require (witnessed >= 3 && witness.ups >= 2,
+                  "unrelated release, native repeats, overlapping down and opening-key release reached the actual field");
+    test.saveFences();
+    test.require (window.effects() == before && window.bytes (path) == previous && countFiles() == initialFiles
+                  && window.field->isShowing(), "rejection preserved callbacks, the seeded bytes, the file count and the dialog");
+
+    window.field->setText (name.dropLastCharacters (1), false);
+    window.field->moveCaretToEnd();
+    // All messages are queued before pumping. The logical async sample remains
+    // down throughout, reproducing the later native press on a blocked UI thread.
+    window.queue (WM_CHAR, 'z', keyFlags (0, true, false, 0x2c));
+    window.queue (WM_KEYUP, VK_RETURN, keyFlags (other, false));
+    window.queue (WM_KEYDOWN, VK_RETURN, keyFlags (opener, true));
+    window.queue (WM_CHAR, '\r', keyFlags (opener, true));
+    window.queue (WM_KEYUP, VK_RETURN, keyFlags (opener, false));
+    test.nativeFence (window.hwnd()); // All queued raw messages and the duplicate character ran.
+    test.nativeFence (window.hwnd()); // Also cross any character posted by TranslateMessage.
+    test.require (witness.returns > witnessed && witness.ups >= 4,
+                  "the fresh raw press, the queued Return character and both releases reached the product field");
+    window.awaitSave (path, before);
+    test.require (witness.returns > witnessed && window.bytes (path) != previous && countFiles() == initialFiles,
+                  "the fresh raw press reached the field, kept queued text, and overwrote only the intended file");
+    test.require (presets.loadFile (path) == anamorph::PresetManager::OpResult::completed
+                  && window.processor.getAPVTS().getParameter (pid::width)->getValue() == 0.75f,
+                  "reopened the exact saved Width");
+}
+
+void hostOfferAndReentry (Window& window)
+{
+    auto& test = window.test;
+    const juce::String name = "Windows host offer";
+    const auto path = window.file (name);
+    window.send (keypadEnter, true);
+    window.openDialog (name);
+    KeyWitness witness (*window.field);
+    const auto before = window.effects();
+    window.queue (WM_CHAR, 'q', keyFlags (0, true, false, 0x10));
+    MSG pending {};
+    test.require (PeekMessageW (&pending, window.hwnd(), WM_CHAR, WM_CHAR, PM_NOREMOVE) != FALSE
+                  && pending.wParam == 'q', "the unrelated translated character is pending before native offer");
+    test.require (juce::detail::offerWindowsConfirmationMessageForTesting (window.hwnd(), WM_KEYUP, VK_RETURN,
+                                                                         keyFlags (keypadEnter, false)),
+                  "host-offer release took the existing translated-character early return");
+    test.require (witness.ups == 0 && PeekMessageW (&pending, window.hwnd(), WM_CHAR, WM_CHAR, PM_NOREMOVE) == FALSE,
+                  "early return drained the pending character before generic key-up delivery");
+    SendMessageW (window.hwnd(), WM_CHAR, '\r', keyFlags (keypadEnter, true));
+    test.saveFences();
+    test.require (witness.returns == 1 && window.effects() == before && ! path.exists() && window.field->isShowing(),
+                  "release custody alone never authorized the unrelated queued Return character");
+
+    bool reentered = false;
+    witness.onReturn = [&] {
+        if (reentered) return;
+        reentered = true;
+        SendMessageW (window.hwnd(), WM_CHAR, '\r', keyFlags (keypadEnter, true));
+    };
+    test.require (juce::detail::offerWindowsConfirmationMessageForTesting (window.hwnd(), WM_KEYDOWN, VK_RETURN,
+                                                                         keyFlags (keypadEnter, true)),
+                  "actual host-offer down handled the originally admitted Return");
+    window.send (keypadEnter, true); // Same physical key before its matching release.
+    window.send (keypadEnter, false);
+    window.awaitSave (path, before);
+    test.require (reentered && witness.returns >= 4 && window.effects() == Window::oneSave (before),
+                  "nested and duplicate delivery each arrived without a second Save");
+}
+
+void unknownOpeningCustody (Window& window, bool reopen)
+{
+    auto& test = window.test;
+    // No raw Return has been admitted in this native focus episode. The
+    // logical opening sample can represent either or both physical holds.
+    SetFocus (nullptr);
+    test.require (GetFocus() != window.hwnd() && window.focus(), "reestablished owned native focus before unknown opening");
+    const juce::String name = reopen ? "Windows explicit reopen" : "Windows unknown pair";
+    const auto path = window.file (name);
+    {
+        const juce::detail::ScopedWindowsConfirmationAsyncSample unknownHeld (true);
+        window.openDialog (name);
+    }
+    KeyWitness witness (*window.field);
+    const auto before = window.effects();
+    window.send (mainReturn, false);
+    window.send (mainReturn, true);
+    window.send (mainReturn, false);
+    test.saveFences();
+    test.require (witness.returns > 0 && witness.ups == 2 && window.effects() == before
+                  && ! path.exists() && window.field->isShowing(),
+                  "one unknown release could not discharge the other possible physical hold");
+
+    if (reopen)
+    {
+        SendMessageW (window.hwnd(), WM_KEYDOWN, VK_ESCAPE, keyFlags (0, true, false, 0x01));
+        test.saveFences();
+        test.require (! window.field->isShowing() && window.effects() == before && ! path.exists(),
+                      "Escape dismissed unresolved startup state without saving");
+        const juce::detail::ScopedWindowsConfirmationAsyncSample nowUp (false);
+        window.openDialog (name);
+    }
+    else
+    {
+        window.send (keypadEnter, false);
+        test.require (witness.ups == 3, "actual keypad release discharged the remaining possible physical hold");
+    }
+
+    window.send (mainReturn, true);
+    window.send (mainReturn, false);
+    window.awaitSave (path, before);
+}
+
+void focusAndLifetime (Window& window)
+{
+    auto& test = window.test;
+    const auto path = window.file ("Windows focus and lifetime");
+    window.send (mainReturn, true);
+    window.openDialog ("Windows focus and lifetime");
+    const auto before = window.effects();
+    SetFocus (nullptr);
+    test.require (GetFocus() != window.hwnd() && window.focus(), "lost and restored real owned HWND focus");
+    window.field->grabKeyboardFocus();
+    test.require (test.pumpUntil ([&] { return window.field->hasKeyboardFocus (false); }), "actual Save field regained focus");
+    KeyWitness witness (*window.field);
+    window.send (mainReturn, true, true);
+    test.saveFences();
+    test.require (witness.returns > 0 && window.effects() == before && ! path.exists(),
+                  "focus change did not clear the held-key barrier");
+    window.send (mainReturn, false);
+
+    bool destroyed = false;
+    witness.onReturn = [&] { destroyed = true; window.close(); };
+    window.send (mainReturn, true);
+    test.saveFences();
+    test.require (destroyed && window.effects() == before && ! path.exists(),
+                  "destroying the opt-in peer during original dispatch retired the offer");
+    test.require (window.open(), "replacement HWND focus after teardown");
+    window.openDialog ("Windows focus and lifetime");
+    const auto reopened = window.effects();
+    window.send (mainReturn, false);
+    window.send (mainReturn, true);
+    window.send (mainReturn, false);
+    window.awaitSave (path, reopened);
+}
+} // namespace
+#endif
+
+int runEditorWindowsReturnKeyTests()
+{
+   #if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION) && defined (ANAMORPH_WINDOWS_CONFIRMATION_TEST)
+    Fixture test;
+    try
+    {
+        Window window (test);
+        if (! window.open()) return 77; // No native input scenario has run.
+        queuedRelease (window, mainReturn, keypadEnter, "Windows main opener z");
+        queuedRelease (window, keypadEnter, mainReturn, "Windows keypad opener z");
+        hostOfferAndReentry (window);
+        unknownOpeningCustody (window, false);
+        unknownOpeningCustody (window, true);
+        focusAndLifetime (window);
+        std::printf ("%d checks, 0 failures in test-owned Win32 replay; constructed messages, 48 kHz/128, no audio device\n",
+                     test.checks);
+        return 0;
+    }
+    catch (const std::exception& error)
+    {
+        std::fprintf (stderr, "Win32 Save replay failed at check %d: %s\n", test.checks, error.what());
+        return 1;
+    }
+   #else
+    std::fprintf (stderr, "Win32 Save replay requires the prepared Windows overlay and test-only controls\n");
+    return 2;
+   #endif
+}

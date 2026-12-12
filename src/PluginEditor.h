@@ -1500,9 +1500,12 @@ private:
 
     // Save-preset overlay (F2) + the OS Load chooser (#3)
     struct SaveNameEditor : juce::TextEditor
+                          #if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION)
+                          , juce::detail::AnamorphWindowsConfirmationTarget
+                          #endif
     {
         bool keyPressed (const juce::KeyPress&) override;
-       #if ! JUCE_LINUX && ! JUCE_MAC
+       #if ! JUCE_LINUX && ! JUCE_MAC && ! JUCE_WINDOWS
         void beginConfirmation();
         void endConfirmation();
         bool keyStateChanged (bool isKeyDown) override;
