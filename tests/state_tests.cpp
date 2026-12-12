@@ -46014,6 +46014,7 @@ static int runBulkSwapStress (int trials, int stallUs)
 int runEditorDarwinReturnKeyTests (bool comparison);
 #elif JUCE_WINDOWS
 int runEditorWindowsReturnKeyTests();
+int runEditorWindowsCustodyTests (const char* route, const char* physicalKey);
 #endif
 
 int main (int argc, char* argv[])
@@ -46088,6 +46089,15 @@ int main (int argc, char* argv[])
         return 2;
        #endif
     }
+
+   #if JUCE_WINDOWS
+    if (argc > 1 && std::strcmp (argv[1], "--editor-windows-custody-probe") == 0)
+    {
+        if (argc == 4) return runEditorWindowsCustodyTests (argv[2], argv[3]);
+        std::fprintf (stderr, "Windows custody trace requires a route and physical key\n");
+        return 2;
+    }
+   #endif
 
     if (argc>1 && std::strcmp(argv[1],"--n2-controls")==0) {testProcessorCrossfadedControlsDuringDuck();std::printf("%d checks, %d failures\n",checks,failures);return failures==0?0:1;}
 

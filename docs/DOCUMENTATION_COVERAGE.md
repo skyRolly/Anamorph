@@ -3421,7 +3421,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3947` and `.github/workflows/build.yml:4032`, this round being
+`.github/workflows/build.yml:3963` and `.github/workflows/build.yml:4048`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -20260,3 +20260,10 @@ ADR-0083 names the bounded X11, Darwin and Windows corrections separately.
 Build and Dependency Policy record all three effective source identities.
 Testing and Troubleshooting state the native delivery prerequisites and
 keep controlled replay separate from physical-key and host acceptance.
+
+## Windows original queue admission - 2026-12-12 UTC
+
+ADR-0083 describes the two existing Win32 queue routes, the custody-only
+removal observations, the matching one-use offer and the per-key
+coarse-time limits. Testing separates the exact native queue schedules
+from direct or constructed messages and physical named-host acceptance.

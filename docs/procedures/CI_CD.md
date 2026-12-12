@@ -94,6 +94,15 @@ native callback path and the edited preset's bytes in isolated storage.
 Its controlled replay results are reported separately from physical key
 input in a named AU or VST3 host.
 
+The Windows native custody step uses the exact Release State executable
+from the build. Its driver runs the installed-hook and known JUCE pump
+cases in separate owned processes for each physical Return identity.
+The driver records the source commit, executable SHA-256, platform,
+UTC time, case output and completion. The job retains partial evidence
+on failure. Unavailable native focus, missing completion and any
+failed route block this validation. The controlled replay remains
+separate from physical keyboard acceptance in a named host.
+
 The separate `macos-juce-preparation` job verifies the Darwin effective
 source and its configure-time tool cache. It covers native FetchContent,
 the explicit clean local checkout, ordinary and optimized Python driver

@@ -7114,13 +7114,38 @@ On Windows, run the Release State executable in an interactive session:
 ```
 
 The isolated fixture verifies that its own HWND owns native focus before
-replay. Exit 77 identifies the unavailable focus prerequisite. Replay
-covers ordered Return and keypad Enter messages, a queued release followed
-by a new press, and the native host-offer path with a pending character.
-The observer checks both posted Save boundaries, the written preset, and
-metadata. The test-only async sample does not replace the native message
-admission. Record this controlled replay separately from physical input
-and the host's installed keyboard hook.
+replay. Exit 77 identifies the unavailable focus prerequisite. The
+controlled replay covers both physical confirmation identities, the
+queued release and distinct press, and the host-offer path with a
+pending character. The observer crosses both posted Save boundaries and
+checks the written preset and metadata.
+
+The separate Windows custody step runs
+`--editor-windows-custody-probe <route> <key>` with the overlay's test-only
+trace enabled. `scripts/run-windows-custody-tests.py` runs each route in
+its own process for both `main` and `keypad`. It records the executable
+hash and checks the completion marker for each case. The filtered-removal
+controls exercise the original flagged removal independently of the exact
+`PM_REMOVE` host path.
+
+Record the existing VST3 hook's actual removal and the known JUCE
+`GetMessage` pump as separate ingress routes.
+A direct host-offer call or a constructed WndProc message can exercise
+its own behavior and cannot substitute for either queue witness. Record
+the original message, removal flags, reported keyboard origin, receiving
+HWND, native focus and retrieval or dispatch order. Verify both physical
+keys in the focus-retarget case. Require the same tagged release to reach
+the new focused peer after transfer before claiming custody. A release
+still addressed to the former peer has no such authority. An older release
+must preserve a newer down or repeat. Equal-time or unproved routing
+must preserve custody. The next eligible fresh press must save once
+with the preceding typed text. Run the ordered state controls for equal
+ticks, the age bound, rejection of a prior-era message and recovery by
+a valid later message after wrap separately from native routing.
+
+Keep controlled input injection, installed host-hook execution and a
+physical keyboard in a named host as separate results. Include only
+executed schedules in the receipt.
 
 For native DAW validation, open the final AU or VST3 in a disposable project
 with two instances. In each editor mode, try both Enter keys after opening,

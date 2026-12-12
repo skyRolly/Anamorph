@@ -1,8 +1,101 @@
+diff --git a/modules/juce_events/native/juce_Messaging_windows.cpp b/modules/juce_events/native/juce_Messaging_windows.cpp
+index 3427bbb..1d6a40f 100644
+--- a/modules/juce_events/native/juce_Messaging_windows.cpp
++++ b/modules/juce_events/native/juce_Messaging_windows.cpp
+@@ -34,0 +35,2 @@
++#include "juce_WindowsConfirmationDispatch_windows.h"
++
+@@ -120,0 +123 @@ public:
++        const auto hookReads = detail::windowsConfirmationHookReads;
+@@ -122,0 +126,3 @@ public:
++            const auto confirmation = hookReads == detail::windowsConfirmationHookReads
++                                        ? detail::captureWindowsConfirmation (m)
++                                        : std::nullopt;
+@@ -150,0 +157 @@ public:
++                const detail::ScopedWindowsConfirmationDispatch input (confirmation);
+diff --git a/modules/juce_events/native/juce_WindowsConfirmationDispatch_windows.h b/modules/juce_events/native/juce_WindowsConfirmationDispatch_windows.h
+new file mode 100644
+index 0000000..a6adf6c
+--- /dev/null
++++ b/modules/juce_events/native/juce_WindowsConfirmationDispatch_windows.h
+@@ -0,0 +1,72 @@
++#pragma once
++
++namespace juce::detail
++{
++struct WindowsConfirmationMessage
++{
++    MSG message;
++    uint64 observedAt;
++   #if defined (ANAMORPH_WINDOWS_CONFIRMATION_TEST)
++    bool constructedForTesting = false;
++   #endif
++};
++
++inline bool isWindowsConfirmationTransition (UINT message, WPARAM key) noexcept
++{
++    return key == VK_RETURN && (message == WM_KEYDOWN || message == WM_KEYUP
++                              || message == WM_SYSKEYDOWN || message == WM_SYSKEYUP);
++}
++
++inline bool hasWindowsKeyboardInputSource() noexcept
++{
++    INPUT_MESSAGE_SOURCE source {};
++    return GetCurrentInputMessageSource (&source) && source.deviceType == IMDT_KEYBOARD
++        && (source.originId == IMO_HARDWARE || source.originId == IMO_INJECTED);
++}
++
++inline std::optional<WindowsConfirmationMessage> captureWindowsConfirmation (const MSG& message) noexcept
++{
++    if (! isWindowsConfirmationTransition (message.message, message.wParam) || ! hasWindowsKeyboardInputSource())
++        return {};
++
++    return WindowsConfirmationMessage { message, GetTickCount64() };
++}
++
++// A hook observed during a known GetMessage read owns custody. Suppress the
++// pump offer even if a reentrant read makes the association ambiguous.
++inline thread_local uint64 windowsConfirmationHookReads = 0;
++
++class ScopedWindowsConfirmationDispatch
++{
++public:
++    explicit ScopedWindowsConfirmationDispatch (std::optional<WindowsConfirmationMessage> original) noexcept
++        : message (std::move (original)), outer (std::exchange (current, this)) {}
++
++    ~ScopedWindowsConfirmationDispatch() { current = outer; }
++
++    ScopedWindowsConfirmationDispatch (const ScopedWindowsConfirmationDispatch&) = delete;
++    ScopedWindowsConfirmationDispatch& operator= (const ScopedWindowsConfirmationDispatch&) = delete;
++
++    static std::optional<WindowsConfirmationMessage> take (HWND window, UINT type, WPARAM key, LPARAM flags) noexcept
++    {
++        if (current == nullptr || ! current->message)
++            return {};
++
++        auto original = std::exchange (current->message, std::nullopt);
++        const auto& raw = original->message;
++        if (raw.hwnd != window || raw.message != type || raw.wParam != key || raw.lParam != flags)
++            return {};
++
++       #if defined (ANAMORPH_WINDOWS_CONFIRMATION_TEST)
++        if (original->constructedForTesting)
++            return original;
++       #endif
++        return hasWindowsKeyboardInputSource() ? original : std::nullopt;
++    }
++
++private:
++    std::optional<WindowsConfirmationMessage> message;
++    ScopedWindowsConfirmationDispatch* outer;
++    static inline thread_local ScopedWindowsConfirmationDispatch* current = nullptr;
++};
++} // namespace juce::detail
 diff --git a/modules/juce_gui_basics/keyboard/juce_KeyPress.h b/modules/juce_gui_basics/keyboard/juce_KeyPress.h
-index 923958e..ceb7110 100644
+index 923958e..19d3076 100644
 --- a/modules/juce_gui_basics/keyboard/juce_KeyPress.h
 +++ b/modules/juce_gui_basics/keyboard/juce_KeyPress.h
-@@ -37,0 +38,36 @@ namespace juce
+@@ -37,0 +38,70 @@ namespace juce
 +#if JUCE_WINDOWS
 +namespace detail
 +{
@@ -35,11 +128,45 @@ index 923958e..ceb7110 100644
 +
 +/** Calls the real host-offer receiver with a test-owned HWND and native message. */
 +bool offerWindowsConfirmationMessageForTesting (void*, unsigned int, pointer_sized_uint, pointer_sized_int);
++
++#define JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE 1
++struct WindowsConfirmationTrace
++{
++    const char* point;
++    void* targetWindow;
++    void* nativeFocus;
++    const void* focusedComponent;
++    uint32 windowPeer;
++    uint32 focusedPeer;
++    uint64 order;
++    uint64 dialogGeneration;
++    unsigned pending;
++    unsigned possibleOpening;
++    unsigned message;
++    pointer_sized_uint key;
++    pointer_sized_int flags;
++    uint32 time;
++    long pointX;
++    long pointY;
++    pointer_sized_uint extraInfo;
++    unsigned origin;
++    unsigned device;
++    bool sourceAvailable;
++    bool originalMessage;
++    pointer_sized_uint hookFlags;
++};
++using WindowsConfirmationTraceSink = void (*) (void*, const WindowsConfirmationTrace&) noexcept;
++void setWindowsConfirmationTraceForTesting (WindowsConfirmationTraceSink, void*) noexcept;
++
++// The first helper delivers an explicitly constructed legacy test event.
++// The second accepts only the original event just removed by the owned test pump.
++void admitWindowsConfirmationMessageForTesting (void* nativeMessage);
++void dispatchWindowsConfirmationMessageForTesting (void* nativeMessage, bool translate = true);
 +#endif
 +} // namespace detail
 +#endif
 +
-@@ -182,0 +219,6 @@ public:
+@@ -182,0 +253,6 @@ public:
 +   #if JUCE_WINDOWS
 +    #define JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION 1
 +    /** True once on the original opt-in Return KeyPress in its native dispatch. */
@@ -47,16 +174,40 @@ index 923958e..ceb7110 100644
 +   #endif
 +
 diff --git a/modules/juce_gui_basics/native/juce_Windowing_windows.cpp b/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
-index 5ed8a8a..9201fc7 100644
+index 5ed8a8a..31bfc42 100644
 --- a/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
 +++ b/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
-@@ -1220,0 +1221,17 @@ struct RenderContext
+@@ -38,0 +39,2 @@
++#include <juce_events/native/juce_WindowsConfirmationDispatch_windows.h>
++
+@@ -1220,0 +1223,38 @@ struct RenderContext
 +#include "juce_WindowsOrderedConfirmation_windows.h"
 +
 +#if defined (ANAMORPH_WINDOWS_CONFIRMATION_TEST)
 +namespace detail
 +{
 +static thread_local std::optional<bool> windowsConfirmationAsyncSample;
++static thread_local uint64 windowsConstructedConfirmationTime = 0;
++
++static WindowsConfirmationMessage makeConstructedWindowsConfirmationForTesting (MSG message) noexcept
++{
++    const auto time = std::max (static_cast<uint64> (GetTickCount64()) + 1, windowsConstructedConfirmationTime + 1);
++    windowsConstructedConfirmationTime = time;
++    message.time = static_cast<DWORD> (time);
++    return { message, time, true };
++}
++
++#if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
++static thread_local WindowsConfirmationTraceSink windowsTraceSink = nullptr;
++static thread_local void* windowsTraceContext = nullptr;
++
++void setWindowsConfirmationTraceForTesting (WindowsConfirmationTraceSink sink, void* context) noexcept
++{
++    windowsTraceSink = sink;
++    windowsTraceContext = context;
++}
++#endif
++
 +
 +ScopedWindowsConfirmationAsyncSample::ScopedWindowsConfirmationAsyncSample (bool down) noexcept
 +    : previous (std::exchange (windowsConfirmationAsyncSample, down)) {}
@@ -68,7 +219,8 @@ index 5ed8a8a..9201fc7 100644
 +} // namespace detail
 +#endif
 +
-@@ -1925,0 +1943,45 @@ public:
+@@ -1926 +1966,100 @@ public:
+-    static bool offerKeyMessageToJUCEWindow (const MSG& msg)
 +    static bool getWindowsAsyncReturnDown() noexcept
 +    {
 +       #if defined (ANAMORPH_WINDOWS_CONFIRMATION_TEST)
@@ -84,8 +236,12 @@ index 5ed8a8a..9201fc7 100644
 +        // unresolved startup state in a focused peer, but cannot rearm any
 +        // observed physical hold or grant a fresh-press offer.
 +        const auto* peer = target != nullptr ? dynamic_cast<const HWNDComponentPeer*> (target->getPeer()) : nullptr;
++        auto observedAt = static_cast<uint64> (GetTickCount64());
++       #if defined (ANAMORPH_WINDOWS_CONFIRMATION_TEST)
++        observedAt = std::max (observedAt, detail::windowsConstructedConfirmationTime);
++       #endif
 +        windowsReturnOrder.observeOpening (peer == nullptr || ! peer->ownsWindowsConfirmationFocus()
-+                                           || getWindowsAsyncReturnDown());
++                                           || getWindowsAsyncReturnDown(), observedAt);
 +    }
 +
 +    struct WindowsConfirmationOffer
@@ -114,26 +270,81 @@ index 5ed8a8a..9201fc7 100644
 +        return peer != nullptr && peer == binding->peer && peer->canDeliverWindowsConfirmation (offer);
 +    }
 +
-@@ -1953,2 +2015,4 @@ public:
++   #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
++    static void traceWindowsConfirmationForTesting (const char* point, const MSG& msg,
++                                                   bool original, pointer_sized_uint extra, WPARAM hookFlags = 0) noexcept
++    {
++        if (detail::windowsTraceSink == nullptr)
++            return;
++
++        const auto transition = msg.message == WM_KEYDOWN || msg.message == WM_KEYUP
++                             || msg.message == WM_SYSKEYDOWN || msg.message == WM_SYSKEYUP;
++        if ((! transition || msg.wParam != VK_RETURN)
++            && msg.message != WM_SETFOCUS && msg.message != WM_KILLFOCUS)
++            return;
++
++        const auto* peer = getOwnerOfWindow (msg.hwnd);
++        const auto* focused = Component::getCurrentlyFocusedComponent();
++        const auto* focusedPeer = focused != nullptr ? focused->getPeer() : nullptr;
++        const auto* owner = dynamic_cast<const detail::AnamorphWindowsConfirmationTarget*> (focused);
++        INPUT_MESSAGE_SOURCE source {};
++        const auto observed = GetCurrentInputMessageSource (&source) != FALSE;
++        detail::windowsTraceSink (detail::windowsTraceContext, {
++            point, msg.hwnd, GetFocus(), focused,
++            peer != nullptr ? peer->getUniqueID() : uint32 {},
++            focusedPeer != nullptr ? focusedPeer->getUniqueID() : uint32 {},
++            windowsReturnOrder.getRevision(),
++            owner != nullptr ? owner->getWindowsConfirmationGeneration() : uint64 {},
++            windowsReturnOrder.getPending(), windowsReturnOrder.getPossibleOpeningKeys(),
++            msg.message, msg.wParam, msg.lParam, msg.time, msg.pt.x, msg.pt.y, extra,
++            static_cast<unsigned> (source.originId), static_cast<unsigned> (source.deviceType),
++            observed, original, hookFlags
++        });
++    }
++
++    static void traceWindowsWindowMessageForTesting (const char* point, HWND target, UINT message,
++                                                     WPARAM key, LPARAM flags) noexcept
++    {
++        if (detail::windowsTraceSink == nullptr)
++            return;
++        MSG envelope {};
++        envelope.hwnd = target;
++        envelope.message = message;
++        envelope.wParam = key;
++        envelope.lParam = flags;
++        envelope.time = static_cast<DWORD> (GetMessageTime());
++        traceWindowsConfirmationForTesting (point, envelope, false,
++                                            static_cast<pointer_sized_uint> (GetMessageExtraInfo()));
++    }
++   #endif
++
++    static bool offerKeyMessageToJUCEWindow (const MSG& msg,
++                                             const detail::WindowsConfirmationMessage* original = nullptr,
++                                             bool ordinaryRouting = true)
+@@ -1953,2 +2092,8 @@ public:
 -        // The event was a keypress, rather than a text character
 -
 +        // Establish ordered release custody before TranslateMessage or either
 +        // PeekMessage can reenter dispatch or take the early return below.
-+        auto confirmation = peer->admitWindowsConfirmation (msg.message, msg.wParam, msg.lParam);
++        auto confirmation = original != nullptr ? peer->admitWindowsConfirmation (*original) : WindowsConfirmationOffer {};
++        // On a flagged removal, track custody without changing general host
++        // routing. Only an eligible Return down can enter the Save route.
++        if (! ordinaryRouting && confirmation.target == nullptr)
++            return false;
 +        const auto* originalPeer = peer;
-@@ -1973,0 +2038,4 @@ public:
+@@ -1973,0 +2119,4 @@ public:
 +                // A nested WM_CHAR retains ordinary routing but never owns
 +                // this raw Return's offer. Previously queued text runs first.
 +                if (auto* survivingPeer = getOwnerOfWindow (hwnd); survivingPeer == originalPeer)
 +                    survivingPeer->deliverWindowsConfirmation (std::move (confirmation));
-@@ -1983,0 +2052,3 @@ public:
+@@ -1983,0 +2133,3 @@ public:
 +        if (msg.wParam == VK_RETURN && getOwnerOfWindow (hwnd) != originalPeer)
 +            return false;
 +
-@@ -1985 +2056 @@ public:
+@@ -1985 +2137 @@ public:
 -            return peer->doKeyDown (msg.wParam);
 +            return peer->doKeyDown (msg.wParam, std::move (confirmation));
-@@ -3226,0 +3298,66 @@ private:
+@@ -3226,0 +3379,70 @@ private:
 +    bool ownsWindowsConfirmationFocus() const noexcept
 +    {
 +        const auto focusedWindow = GetFocus();
@@ -154,20 +365,24 @@ index 5ed8a8a..9201fc7 100644
 +            && owner->getWindowsConfirmationGeneration() == offer.generation;
 +    }
 +
-+    WindowsConfirmationOffer admitWindowsConfirmation (UINT message, WPARAM key, LPARAM flags)
++    WindowsConfirmationOffer admitWindowsConfirmation (const detail::WindowsConfirmationMessage& original)
 +    {
-+        if (key != VK_RETURN || ! ownsWindowsConfirmationFocus())
++        const auto& raw = original.message;
++       #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
++        const auto extra = static_cast<pointer_sized_uint> (GetMessageExtraInfo());
++        traceWindowsConfirmationForTesting ("admit-enter", raw, true, extra);
++        const ScopeGuard traceExit { [&] { traceWindowsConfirmationForTesting ("admit-exit", raw, true, extra); } };
++       #endif
++        if (raw.hwnd != hwnd || ! detail::isWindowsConfirmationTransition (raw.message, raw.wParam)
++            || ! ownsWindowsConfirmationFocus())
 +            return {};
 +
-+        const auto down = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
-+        if (! down && message != WM_KEYUP && message != WM_SYSKEYUP)
-+            return {};
-+
-+        const auto bits = static_cast<unsigned> (flags);
-+        const auto bit = detail::WindowsReturnOrder::physicalBit (bits, down);
++        const auto down = raw.message == WM_KEYDOWN || raw.message == WM_SYSKEYDOWN;
++        const auto bits = static_cast<unsigned> (raw.lParam);
++        const auto bit = detail::WindowsReturnOrder::physicalBit (bits, down, true);
 +        const auto repeat = (bits & (1u << 30)) != 0 || (bits & 0xffffu) != 1u;
-+        if (! windowsReturnOrder.observe (bit, down, repeat)
-+            || message != WM_KEYDOWN || (bits & (1u << 29)) != 0)
++        if (! windowsReturnOrder.observeOriginal (bit, down, repeat, raw.time, original.observedAt)
++            || raw.message != WM_KEYDOWN || (bits & (1u << 29)) != 0)
 +            return {};
 +
 +        auto* target = Component::getCurrentlyFocusedComponent();
@@ -200,13 +415,13 @@ index 5ed8a8a..9201fc7 100644
 +    static inline thread_local detail::WindowsReturnOrder windowsReturnOrder;
 +    static inline thread_local WindowsConfirmationBinding* windowsConfirmationBinding = nullptr;
 +
-@@ -3255 +3392 @@ private:
+@@ -3255 +3477 @@ private:
 -    bool doKeyDown (const WPARAM key)
 +    bool doKeyDown (const WPARAM key, WindowsConfirmationOffer confirmation)
-@@ -3319,0 +3457,2 @@ private:
+@@ -3319,0 +3542,2 @@ private:
 +            {
 +                const auto originalWindow = hwnd;
-@@ -3320,0 +3460,10 @@ private:
+@@ -3320,0 +3545,10 @@ private:
 +                if (key == VK_RETURN)
 +                {
 +                    if (getOwnerOfWindow (originalWindow) != this)
@@ -217,28 +432,42 @@ index 5ed8a8a..9201fc7 100644
 +                    if (getOwnerOfWindow (originalWindow) != this)
 +                        return used;
 +                }
-@@ -3324 +3473,5 @@ private:
+@@ -3324 +3558,5 @@ private:
 -                    if (! PeekMessage (&msg, hwnd, WM_CHAR, WM_DEADCHAR, PM_NOREMOVE))
 +                    const auto noCharacter = ! PeekMessage (&msg, originalWindow, WM_CHAR, WM_DEADCHAR, PM_NOREMOVE);
 +                    if (key == VK_RETURN && getOwnerOfWindow (originalWindow) != this)
 +                        return used;
 +
 +                    if (noCharacter)
-@@ -3341,0 +3495 @@ private:
+@@ -3341,0 +3580 @@ private:
 +            }
-@@ -3943,0 +4098 @@ private:
+@@ -3857 +4096,9 @@ private:
+-            return peer->peerWindowProc (h, message, wParam, lParam);
++            const auto original = detail::ScopedWindowsConfirmationDispatch::take (h, message, wParam, lParam);
++           #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
++            traceWindowsWindowMessageForTesting ("wndproc-enter", h, message, wParam, lParam);
++            const ScopeGuard traceExit { [=] {
++                traceWindowsWindowMessageForTesting ("wndproc-exit", h, message, wParam, lParam);
++            } };
++           #endif
++            auto confirmation = original ? peer->admitWindowsConfirmation (*original) : WindowsConfirmationOffer {};
++            return peer->peerWindowProc (h, message, wParam, lParam, std::move (confirmation));
+@@ -3943,0 +4191 @@ private:
 +        windowsReturnOrder.focusChanged();
-@@ -4244 +4399,2 @@ private:
+@@ -3963 +4211,2 @@ private:
+-    LRESULT peerWindowProc (HWND h, UINT message, WPARAM wParam, LPARAM lParam)
++    LRESULT peerWindowProc (HWND h, UINT message, WPARAM wParam, LPARAM lParam,
++                            WindowsConfirmationOffer confirmation)
+@@ -4244 +4493,2 @@ private:
 -                if (doKeyDown (wParam))
-+                if (doKeyDown (wParam, admitWindowsConfirmation (message, wParam, lParam))
++                if (doKeyDown (wParam, std::move (confirmation))
 +                    || (wParam == VK_RETURN && getOwnerOfWindow (h) != this))
-@@ -4252 +4408,2 @@ private:
+@@ -4252 +4502 @@ private:
 -                if (doKeyUp (wParam))
-+                (void) admitWindowsConfirmation (message, wParam, lParam);
 +                if (doKeyUp (wParam) || (wParam == VK_RETURN && getOwnerOfWindow (h) != this))
-@@ -4286,0 +4444 @@ private:
+@@ -4286,0 +4537 @@ private:
 +                windowsReturnOrder.focusChanged();
-@@ -5824,0 +5983,26 @@ JUCE_API ComponentPeer* createNonRepaintingEmbeddedWindowsPeer (Component& compo
+@@ -5824,0 +6076,44 @@ JUCE_API ComponentPeer* createNonRepaintingEmbeddedWindowsPeer (Component& compo
 +void detail::AnamorphWindowsConfirmationTarget::setWindowsConfirmationActive (bool nowActive)
 +{
 +    const auto wasActive = std::exchange (active, nowActive);
@@ -261,61 +490,160 @@ index 5ed8a8a..9201fc7 100644
 +    msg.message = message;
 +    msg.wParam = static_cast<WPARAM> (key);
 +    msg.lParam = static_cast<LPARAM> (flags);
-+    return HWNDComponentPeer::offerKeyMessageToJUCEWindow (msg);
++    const auto original = detail::makeConstructedWindowsConfirmationForTesting (msg);
++    return HWNDComponentPeer::offerKeyMessageToJUCEWindow (msg, &original);
++}
++
++void detail::admitWindowsConfirmationMessageForTesting (void* nativeMessage)
++{
++    const auto& msg = *static_cast<const MSG*> (nativeMessage);
++    const detail::ScopedWindowsConfirmationDispatch dispatch (makeConstructedWindowsConfirmationForTesting (msg));
++    SendMessageW (msg.hwnd, msg.message, msg.wParam, msg.lParam);
++}
++
++void detail::dispatchWindowsConfirmationMessageForTesting (void* nativeMessage, bool translate)
++{
++    const auto& msg = *static_cast<const MSG*> (nativeMessage);
++    const auto original = captureWindowsConfirmation (msg);
++    if (translate)
++        TranslateMessage (&msg);
++    const ScopedWindowsConfirmationDispatch dispatch (original);
++    DispatchMessageW (&msg);
 +}
 +#endif
 +
+diff --git a/modules/juce_gui_basics/native/juce_WindowsHooks_windows.cpp b/modules/juce_gui_basics/native/juce_WindowsHooks_windows.cpp
+index c32e93e..5cf0899 100644
+--- a/modules/juce_gui_basics/native/juce_WindowsHooks_windows.cpp
++++ b/modules/juce_gui_basics/native/juce_WindowsHooks_windows.cpp
+@@ -57,2 +57,11 @@ private:
+-
+-        if (nCode == HC_ACTION && wParam == PM_REMOVE && HWNDComponentPeer::offerKeyMessageToJUCEWindow (msg))
++        const ScopedWindowsConfirmationDispatch suspendPump (std::nullopt);
++       #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
++        const auto envelope = nCode == HC_ACTION ? msg : MSG {};
++        const auto extra = nCode == HC_ACTION ? static_cast<pointer_sized_uint> (GetMessageExtraInfo()) : 0;
++        if (nCode == HC_ACTION)
++            HWNDComponentPeer::traceWindowsConfirmationForTesting ((wParam & PM_REMOVE) != 0 ? "hook-remove"
++                                                                   : "hook-noremove",
++                                                                   envelope, true, extra, wParam);
++       #endif
++
++        if (nCode == HC_ACTION && (wParam & PM_REMOVE) != 0)
+@@ -60,3 +69,15 @@ private:
+-            msg = {};
+-            msg.message = WM_USER;
+-            return 0;
++            const auto original = captureWindowsConfirmation (msg);
++            if (original)
++                ++windowsConfirmationHookReads;
++
++            const auto ordinaryRouting = wParam == PM_REMOVE;
++            if ((ordinaryRouting || original)
++                && HWNDComponentPeer::offerKeyMessageToJUCEWindow (msg, original ? &*original : nullptr, ordinaryRouting))
++            {
++               #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
++                HWNDComponentPeer::traceWindowsConfirmationForTesting ("hook-consumed", envelope, true, extra, wParam);
++               #endif
++                msg = {};
++                msg.message = WM_USER;
++                return 0;
++            }
+@@ -64,0 +86,4 @@ private:
++       #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
++        if (nCode == HC_ACTION && (wParam & PM_REMOVE) != 0)
++            HWNDComponentPeer::traceWindowsConfirmationForTesting ("hook-forwarded", envelope, true, extra, wParam);
++       #endif
 diff --git a/modules/juce_gui_basics/native/juce_WindowsOrderedConfirmation_windows.h b/modules/juce_gui_basics/native/juce_WindowsOrderedConfirmation_windows.h
 new file mode 100644
-index 0000000..b502514
+index 0000000..8eb3b91
 --- /dev/null
 +++ b/modules/juce_gui_basics/native/juce_WindowsOrderedConfirmation_windows.h
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,132 @@
 +#pragma once
 +
 +namespace detail
 +{
-+// Only the ordered native Return messages of this GUI thread enter this state.
-+// A normalized character or a focus observation cannot release a physical bit.
++// Only original Return messages from the supported native routes enter this state.
++// Each physical key keeps its own ordering boundary on the GUI thread.
 +class WindowsReturnOrder
 +{
 +public:
-+    static constexpr unsigned physicalBit (unsigned flags, bool down) noexcept
++    static constexpr unsigned physicalBit (unsigned flags, bool down,
++                                           bool allowUnreportedPrevious = false) noexcept
 +    {
 +        if (((flags >> 16) & 0xffu) != 0x1cu || (((flags >> 31) & 1u) != 0u) == down
-+            || (! down && ((flags & (1u << 30)) == 0 || (flags & 0xffffu) != 1u)))
++            || (! down && ((flags & 0xffffu) != 1u
++                          || (! allowUnreportedPrevious && (flags & (1u << 30)) == 0))))
 +            return 0;
 +
 +        return (flags & (1u << 24)) != 0 ? 2u : 1u;
 +    }
 +
-+    constexpr void observeOpening (bool alreadyDown) noexcept
++    constexpr void observeOpening (bool alreadyDown, uint64 observedAt) noexcept
 +    {
-+        // An explicit new dialog can start without unobserved startup
-+        // uncertainty. This sample never clears an observed physical hold.
-+        if (! alreadyDown)
++        // A new dialog can start without anonymous startup uncertainty.
++        // Its sample leaves all observed physical holds intact.
++        const auto clock = observeClock (observedAt);
++        if (offerBoundary < lastObservedAt)
++            offerBoundary = lastObservedAt;
++        if (! alreadyDown && clock)
 +            possibleOpeningKeys = 0;
-+        else if (! observedInFocus && pending == 0 && possibleOpeningKeys == 0)
++        else if (pending == 0 && possibleOpeningKeys == 0)
++        {
 +            possibleOpeningKeys = 3;
++            openingBoundary = lastObservedAt;
++        }
 +    }
 +
-+    constexpr bool observe (unsigned bit, bool down, bool repeat) noexcept
++    constexpr bool observeOriginal (unsigned bit, bool down, bool repeat,
++                                    uint32 messageTime, uint64 observedAt) noexcept
 +    {
-+        if (bit == 0)
++        if (bit != 1u && bit != 2u)
 +            return false;
 +
 +        ++revision;
-+        observedInFocus = true;
++        const auto clock = observeClock (observedAt);
++        const auto stamp = clock ? currentMessageTime (messageTime, observedAt) : 0;
++        const auto previousOfferBoundary = offerBoundary;
++        if (offerBoundary < stamp)
++            offerBoundary = stamp;
++        auto& boundary = eventBoundary[bit == 1u ? 0 : 1];
++
 +        if (! down)
 +        {
++            if (stamp <= boundary)
++                return false;
++
++            boundary = stamp;
 +            pending &= ~bit;
-+            // The initial sample cannot distinguish one physical holder from
-+            // two. A matching release discharges only this identity.
-+            possibleOpeningKeys &= ~bit;
++            // Anonymous startup state also requires a later original release.
++            if (stamp > openingBoundary)
++                possibleOpeningKeys &= ~bit;
 +            return false;
 +        }
 +
-+        const auto fresh = ! repeat && pending == 0 && possibleOpeningKeys == 0;
++        if (stamp == 0)
++        {
++            // A clock-ineligible down may still be physically held. Fence it
++            // at observation time and leave a later proved release usable.
++            if (boundary < lastObservedAt)
++                boundary = lastObservedAt;
++            if (offerBoundary < lastObservedAt)
++                offerBoundary = lastObservedAt;
++            pending |= bit;
++            return false;
++        }
++
++        if (stamp < boundary)
++            return false;
++
++        // Ties can add a hold but cannot authorize a press, even if the
++        // previous accepted transition was an up. A repeat can advance the
++        // boundary because filtered removal may give a new down repeat bits.
++        const auto fresh = stamp > boundary && stamp > previousOfferBoundary
++                        && ! repeat && pending == 0 && possibleOpeningKeys == 0;
++        boundary = stamp;
 +        pending |= bit;
 +        return fresh;
 +    }
@@ -323,14 +651,44 @@ index 0000000..b502514
 +    constexpr void focusChanged() noexcept
 +    {
 +        ++revision;
-+        observedInFocus = false;
 +    }
++
 +    constexpr uint64 getRevision() const noexcept { return revision; }
++    constexpr unsigned getPending() const noexcept { return pending; }
++    constexpr unsigned getPossibleOpeningKeys() const noexcept { return possibleOpeningKeys; }
 +
 +private:
++    // Compare only recent original messages in the current DWORD clock era.
++    // An old-era message arriving just after wrap and a future stamp are
++    // both ineligible. A later same-era observation can recover custody.
++    static constexpr uint32 maxMessageAge = 5000;
++
++    static constexpr uint64 currentMessageTime (uint32 messageTime, uint64 observedAt) noexcept
++    {
++        const auto currentTime = static_cast<uint32> (observedAt);
++        if (messageTime == 0 || messageTime > currentTime || currentTime - messageTime > maxMessageAge)
++            return 0;
++
++        return observedAt - (currentTime - messageTime);
++    }
++
++    constexpr bool observeClock (uint64 observedAt) noexcept
++    {
++        if (observedAt == 0 || observedAt < lastObservedAt)
++            return false;
++
++        lastObservedAt = observedAt;
++        return true;
++    }
++
 +    uint64 revision = 0;
++    uint64 lastObservedAt = 0;
++    uint64 openingBoundary = 0;
++    // Offers also have to follow the most recent accepted observations of
++    // both identities and the opening of the active dialog.
++    uint64 offerBoundary = 0;
++    uint64 eventBoundary[2] {};
 +    unsigned pending = 0;
 +    unsigned possibleOpeningKeys = 0;
-+    bool observedInFocus = false;
 +};
 +} // namespace detail

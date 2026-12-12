@@ -250,7 +250,7 @@ remain in effect. Native-child focus continuity is deferred pending a
 witness for a genuine delivery route back to the parent peer. A focus
 transition alone cannot grant release custody.
 
-On Windows, the pinned peer records physical scan and extended Return
+The earlier Windows overlay recorded physical scan and extended Return
 identity at native WndProc and host-offer admission. The host path records
 the release before translation or a queued character can trigger an early
 return. The original admitted press can grant one scoped KeyPress
@@ -276,4 +276,68 @@ above retain their original scope.
 | --- | --- | --- |
 | Linux X11 | `7f2dfe7fad1668fd2c450c01847a1daddc1a84f5cd95fb4f5423263b0d3cb97d` | `e387d5ad015bca6268cd1c3f65540d703e67e5cb5c7ba4ba85e4def7b8feee07` |
 | Darwin | `e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015` | `ae4884be291804ab7bd4b6ba511272795f21493e041fa15b1328173ec103e418` |
-| Windows | `66ea2d8f7a411514a59dc128c9f0a06bf7cc3a9ac8a987e976f75b6a543e7a45` | `dd7910dc87c71de753153719c2241aa1e2d3cef619e82d027083221fa0a6bccd` |
+| Windows (earlier overlay) | `66ea2d8f7a411514a59dc128c9f0a06bf7cc3a9ac8a987e976f75b6a543e7a45` | `dd7910dc87c71de753153719c2241aa1e2d3cef619e82d027083221fa0a6bccd` |
+
+## Windows original queue admission follow-up - 2026-12-12 UTC
+
+The maintainer authorized this bounded Windows UI correction. The earlier
+in-focus guard could miss a corresponding release already queued to the
+former focus HWND. A raw WndProc entry, a later asynchronous key sample
+and a focus transition cannot establish which original press that
+release belongs to.
+
+The existing VST3 `WH_GETMESSAGE` hook observes the original keyboard
+message on actual removal. Generic host dispatch retains its exact
+`PM_REMOVE` predicate. A removal with additional observed flags can
+update custody. Only an eligible original fresh Return down can use the
+focused confirmation route at that boundary. Unrelated keys, releases,
+repeats and ineligible downs keep their existing host routing. A peek
+without removal establishes no custody.
+
+The known JUCE pump also observes its original `GetMessage` result before
+translation and dispatch. A bounded thread-local claim prevents that
+pump from counting the same retrieval again when the existing hook
+already observed relevant admission. A matching WndProc entry can consume
+the one scoped offer for that original message. Ordinary routing stays
+available to a raw WndProc call. A bare sent release or Return cannot
+change custody or obtain a confirmation offer. Translated characters and
+nested or forwarded dispatch do not inherit the offer.
+
+The accepted queue observation requires `IMDT_KEYBOARD` and reported
+`IMO_HARDWARE` or `IMO_INJECTED`. Unknown and system-origin reports
+cannot establish custody or offer Save. The origin describes the
+observed input and cannot separately establish a physical keyboard or
+unique event identity.
+[Reported Win32 input origins](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ne-winuser-input_message_origin_id)
+
+Custody remains separate for main Return and keypad Enter. An admitted
+down, including repeat, advances that key's ordering boundary. A witnessed
+release at the eligible focused peer can retire only the matching hold,
+and its original queue record must be strictly later than that key's
+boundary. This includes a release that Windows retargets to the new
+focused JUCE peer. An unproved release still addressed to the former
+peer stays closed. A fresh offer also has to follow the dialog opening
+and admitted observations of both identities. Focus transfer alone
+cannot retire a hold.
+
+The comparison uses recent native message time as coarse chronology.
+It binds a nonzero timestamp at most 5000 ms old to the observation
+clock's current DWORD era. It rejects future times and a backward
+observation clock. An equal-tick up cannot retire custody. An equal-tick
+or time-ineligible down can record a hold but cannot offer Save. At
+wrap the comparison does not reconstruct a previous-era timestamp.
+Valid later current-era input can rearm the matching key.
+
+Save still requires one fresh offer consumed at the original focused
+editor. The TextEditor callback, posted button click and preset attempt
+retain submission ownership. The scoped addition leaves ordinary input,
+mouse Save and Escape on their existing paths. Native replay, the
+installed host route and physical keyboard acceptance retain separate
+evidence.
+
+The prepared Windows queue-admission source has patch SHA-256
+`733806e1f62e814acf86aeeda5c3de4094a3f1a5cf72e85abfd2e1835f9d3977`
+and canonical inventory SHA-256
+`1135f2145416113a907e2a6ed8853487f991721a9366564a2ff124c1bedcdac5`
+on the same immutable JUCE commit.
+[Windows source overlay](../../../cmake/patches/juce-9.0.6-windows-ordered-confirmation.patch)

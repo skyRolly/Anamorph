@@ -78,9 +78,10 @@ including in entries written before 0.9.9 gave it that name.
   When two editors share a host window, the focused editor receives the
   confirmation through its own native peer. Evidence: PR #261 and ADR-0083.
 
-- **Save Preset on Windows accepts a fresh Enter after its queued release.**
-  A later physical down no longer hides an earlier delivered release from
-  the focused name field. Evidence: PR #261 and ADR-0083.
+- **Save Preset on Windows tracks Return and keypad Enter separately.**
+  A delayed release cannot clear a newer hold. If release order is ambiguous,
+  a later confirmed release and fresh press can submit the focused name.
+  Evidence: PR #261 and ADR-0083.
 
 - **The Level Meter RMS readout recovers after extreme input.** A finite
   sample whose square overflows no longer leaves the held RMS value stuck.

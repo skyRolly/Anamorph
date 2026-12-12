@@ -17,6 +17,13 @@
 #include <stdexcept>
 #include <tuple>
 
+#if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
+ #include <juce_gui_basics/native/juce_WindowsHooks_windows.h>
+ #include <array>
+ #include <cstring>
+ #include <optional>
+#endif
+
 #if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION) && defined (ANAMORPH_WINDOWS_CONFIRMATION_TEST)
 namespace
 {
@@ -30,6 +37,11 @@ constexpr LPARAM keyFlags (unsigned identity, bool down, bool repeat = false, un
 
 struct Fixture
 {
+    enum class Dispatch { constructed, jucePump, hostPump };
+
+    explicit Fixture (Dispatch mode = Dispatch::constructed) : dispatchMode (mode) {}
+
+    Dispatch dispatchMode;
     int checks = 0;
     HWND nativeFenceWindow = nullptr;
     unsigned nativeFenceSerial = 0;
@@ -50,6 +62,28 @@ struct Fixture
         return *component;
     }
 
+    void dispatchNative (MSG& message)
+    {
+       #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
+        if (dispatchMode == Dispatch::jucePump)
+        {
+            const juce::ScopedValueSetter<const MSG*> dispatch (dispatchingMessage, &message);
+            juce::detail::dispatchWindowsConfirmationMessageForTesting (&message);
+            return;
+        }
+        if (dispatchMode == Dispatch::constructed && message.wParam == VK_RETURN
+            && (message.message == WM_KEYDOWN || message.message == WM_KEYUP))
+        {
+            const juce::ScopedValueSetter<const MSG*> dispatch (dispatchingMessage, &message);
+            juce::detail::admitWindowsConfirmationMessageForTesting (&message);
+            return;
+        }
+       #endif
+        TranslateMessage (&message);
+        const juce::ScopedValueSetter<const MSG*> dispatch (dispatchingMessage, &message);
+        DispatchMessageW (&message);
+    }
+
     template<class Ready>
     bool pumpUntil (Ready ready)
     {
@@ -63,9 +97,7 @@ struct Fixture
                 if (message.message == WM_NULL && message.hwnd == nativeFenceWindow
                     && message.wParam == nativeFenceSerial && message.lParam == 0x416e6174)
                     nativeFenceObserved = true;
-                TranslateMessage (&message);
-                const juce::ScopedValueSetter<const MSG*> dispatch (dispatchingMessage, &message);
-                DispatchMessageW (&message);
+                dispatchNative (message);
             }
             else
             {
@@ -212,7 +244,16 @@ struct Window
 
     void send (unsigned identity, bool down, bool repeat = false) const
     {
+       #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
+        MSG message {};
+        message.hwnd = hwnd();
+        message.message = down ? WM_KEYDOWN : WM_KEYUP;
+        message.wParam = VK_RETURN;
+        message.lParam = keyFlags (identity, down, repeat);
+        juce::detail::admitWindowsConfirmationMessageForTesting (&message);
+       #else
         SendMessageW (hwnd(), down ? WM_KEYDOWN : WM_KEYUP, VK_RETURN, keyFlags (identity, down, repeat));
+       #endif
     }
 
     void queue (UINT message, WPARAM key, LPARAM flags) const
@@ -470,6 +511,9 @@ void focusAndLifetime (Window& window)
     window.send (mainReturn, false);
     window.awaitSave (path, reopened);
 }
+#if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
+ #include "editor_windows_custody_tests.h"
+#endif
 } // namespace
 #endif
 
@@ -499,6 +543,71 @@ int runEditorWindowsReturnKeyTests()
     }
    #else
     std::fprintf (stderr, "Win32 Save replay requires the prepared Windows overlay and test-only controls\n");
+    return 2;
+   #endif
+}
+
+int runEditorWindowsCustodyTests (const char* route, const char* physicalKey)
+{
+   #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
+    const auto wndproc = std::strcmp (route, "wndproc") == 0;
+    const auto hookFocus = std::strcmp (route, "hook-focus") == 0;
+    const auto hookOther = std::strcmp (route, "hook-other") == 0;
+    const auto hookSame = std::strcmp (route, "hook-same") == 0;
+    const auto hookFilter = std::strcmp (route, "hook-filter") == 0;
+    const auto hookFilterFlags = std::strcmp (route, "hook-filter-flags") == 0;
+    const auto wndOverlap = std::strcmp (route, "wnd-overlap") == 0;
+    const auto hookOverlap = std::strcmp (route, "hook-overlap") == 0;
+    const auto useHook = ! wndproc && ! wndOverlap;
+    const auto mainKey = std::strcmp (physicalKey, "main") == 0;
+    if ((! wndproc && ! hookFocus && ! hookOther && ! hookSame && ! hookFilter && ! hookFilterFlags && ! wndOverlap && ! hookOverlap)
+        || (! mainKey && std::strcmp (physicalKey, "keypad") != 0))
+    {
+        std::fprintf (stderr, "Unknown Windows custody route or physical key\n");
+        return 2;
+    }
+
+    Fixture test (useHook ? Fixture::Dispatch::hostPump : Fixture::Dispatch::jucePump);
+    try
+    {
+        const auto trace = std::make_unique<WindowsCustodyTrace> (test);
+        std::optional<juce::detail::WindowsHooks> hook;
+        if (useHook) hook.emplace();
+        const auto a = std::make_unique<Window> (test);
+        const auto b = std::make_unique<Window> (test);
+        if (! a->open() || ! b->open()) return 77;
+        for (const auto key : std::array<int, 4> { VK_RETURN, VK_MENU, VK_CONTROL, VK_SHIFT })
+            test.require ((GetAsyncKeyState (key) & 0x8000) == 0, "physical keys initially up on the owned test desktop");
+        TestInputStream input (*a);
+        const auto identity = mainKey ? mainReturn : keypadEnter;
+        if (wndproc || hookFocus)
+            focusRetarget (*trace, input, *a, *b, identity, hookFocus);
+        if (hookOther || hookSame)
+            deferredHookForward (*trace, input, *a, *b, identity, hookSame);
+        if (wndproc || hookFilter)
+            filteredFirstRemoval (*trace, input, *a, *b, identity, hookFilter);
+        if (hookFilterFlags)
+            filteredFirstRemoval (*trace, input, *a, *b, identity, true, PM_REMOVE | PM_QS_INPUT);
+        if (wndOverlap || hookOverlap)
+        {
+            ordinaryOverlap (*trace, input, *a, identity);
+            sameTickRearm (*trace, input, *a, identity);
+        }
+        test.require (input.held == 0 && ! trace->overflow, "native trace finished with no injected held keys or discarded rows");
+        std::printf ("%d checks, 0 failures in the owned Windows custody regression\n", test.checks);
+        std::printf ("Windows custody trace complete: route=%s key=%s\n", route, physicalKey);
+        return 0;
+    }
+    catch (const std::exception& error)
+    {
+        std::fprintf (stderr, "Windows custody trace failed: route=%s key=%s check=%d: %s\n",
+                      route, physicalKey, test.checks, error.what());
+        return 1;
+    }
+   #else
+    (void) route;
+    (void) physicalKey;
+    std::fprintf (stderr, "Windows custody trace requires the prepared Windows overlay and test-only controls\n");
     return 2;
    #endif
 }
