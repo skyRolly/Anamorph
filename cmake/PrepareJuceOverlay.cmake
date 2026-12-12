@@ -138,8 +138,15 @@ function(anamorph_prepare_juce_overlay upstream unpatched_binary source_result b
     endif()
 
     set(patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/${patch_name}")
+    # Visual Studio's nested helper and compiler probes need room for their
+    # tracking paths. Bind both complete hashes while keeping the Windows root short.
+    if(platform STREQUAL "Windows")
+        string(SHA256 identity "${base}:${patch_hash}")
+    else()
+        set(identity "${base}-${patch_hash}")
+    endif()
     # Keep the existing vendor-only sanitizer path classification.
-    set(identity_dir "${CMAKE_BINARY_DIR}/juce-${overlay}-${base}-${patch_hash}")
+    set(identity_dir "${CMAKE_BINARY_DIR}/juce-${overlay}-${identity}")
     set(effective "${identity_dir}/juce-src")
     if(IS_SYMLINK "${identity_dir}" OR IS_SYMLINK "${effective}"
             OR (EXISTS "${effective}" AND NOT IS_DIRECTORY "${effective}"))

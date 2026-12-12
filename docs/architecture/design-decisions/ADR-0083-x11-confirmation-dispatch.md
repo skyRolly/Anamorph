@@ -265,8 +265,12 @@ Physical input and actual host hooks require separate acceptance.
 The base remains JUCE 9.0.6 at `654bdbc7a9db0dae90849b44abe91f339e9f0768`.
 Each effective source inventory is regenerated independently from that
 pin and the verified platform patch. Its nested binary directory must
-import and hash the exact canonical `Custom` juceaide executable. Earlier
-patch hashes and inventory receipts above retain their original scope.
+import and hash the exact canonical `Custom` juceaide executable. Windows
+uses `juce-windows-<sha256>`, where the digest covers the full upstream
+commit and patch hash separated by a colon. This keeps the Visual Studio
+helper's tracking paths short. The receipt still stores both full source
+identities and the inventory. Earlier patch hashes and inventory receipts
+above retain their original scope.
 
 | Effective platform | Patch SHA-256 | Canonical source inventory SHA-256 |
 | --- | --- | --- |

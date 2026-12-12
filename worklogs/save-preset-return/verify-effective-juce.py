@@ -63,10 +63,15 @@ def check(condition, message):
         raise RuntimeError(message)
 
 
+def identity_directory(overlay, patch_hash):
+    identity = (sha256(f"{PIN}:{patch_hash}".encode("ascii")).hexdigest()
+                if overlay["platform"] == "Windows" else f"{PIN}-{patch_hash}")
+    return f"{overlay['directory']}-{identity}"
+
+
 def check_effective(paths, overlay, patch_hash, inventory_hash):
     effective, binary = paths
-    identity = f"{overlay['directory']}-{PIN}-{patch_hash}"
-    check(effective.parent.name == identity and effective.name == "juce-src"
+    check(effective.parent.name == identity_directory(overlay, patch_hash) and effective.name == "juce-src"
           and binary == effective.with_name("juce-build"),
           f"Inconsistent source and binary identity: {paths}")
     marker = effective / overlay["marker"]
@@ -165,7 +170,7 @@ set_target_properties(juce_tools::juceaide PROPERTIES
 
 
 def check_configured_build(cmake, build, overlay, patch_hash):
-    effective = build / f"{overlay['directory']}-{PIN}-{patch_hash}" / "juce-src"
+    effective = build / identity_directory(overlay, patch_hash) / "juce-src"
     paths = [effective, effective.with_name("juce-build")]
     receipt = check_effective(paths, overlay, patch_hash, overlay["inventory"])
     check_cache_paths(build / "CMakeCache.txt", {"JUCE_SOURCE_DIR:STATIC": paths[0], "JUCE_BINARY_DIR:STATIC": paths[1]})
