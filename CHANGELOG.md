@@ -68,6 +68,20 @@ including in entries written before 0.9.9 gave it that name.
   DSP regression.
   [Verified]
 
+- **Holding Return or keypad Enter to open Save Preset no longer also submits the name.**
+  Release the key before confirming. On X11, a press in the same millisecond
+  as its release or an event with indeterminate provenance cannot confirm.
+  Evidence: commit `1191d6d07fbabb57780e37ced5ffe1ddd2a0862d`, native X11 Return regression. [Verified]
+
+- **Save Preset on macOS tracks overlapping Return and keypad Enter separately.**
+  Release each held confirmation key before a fresh press submits the name.
+  When two editors share a host window, the focused editor receives the
+  confirmation through its own native peer. Evidence: PR #261 and ADR-0083.
+
+- **Save Preset on Windows accepts a fresh Enter after its queued release.**
+  A later physical down no longer hides an earlier delivered release from
+  the focused name field. Evidence: PR #261 and ADR-0083.
+
 - **The Level Meter RMS readout recovers after extreme input.** A finite
   sample whose square overflows no longer leaves the held RMS value stuck.
   The meter retains the RMS clip indication when a positive overflow reaches
@@ -3075,7 +3089,7 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Fixed
 - Linux editor crash under rapid open/close (OpenGL/X11 `XEmbedComponent` use-after-free): the
-  editor now renders CPU-side on Linux/BSD (visually identical). Evidence: commit `c924ff8`. [Partially Verified] / code [Verified] (`src/PluginEditor.cpp:247-257`).
+  editor now renders CPU-side on Linux/BSD (visually identical). Evidence: [OpenGL platform gate at commit `c924ff8`](https://github.com/skyRolly/Anamorph/blob/c924ff8bb3dab167e7fec0fb9b08484ab7bebf23/src/PluginEditor.cpp#L247-L256). [Partially Verified] / code [Verified].
 
 ## [0.8.4] — 2026-06-27
 

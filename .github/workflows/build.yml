@@ -235,7 +235,7 @@ env:
 # compilation (75%) and 468 CPU-seconds of LTO link (25%), and the compilation
 # is almost all JUCE: 9k lines of first-party source against a framework that
 # every one of the three JUCE-linking targets compiles separately. JUCE is
-# pin-locked to an immutable commit (CMakeLists.txt:83-89, ADR-0022/0026), so
+# pin-locked to an immutable commit (CMakeLists.txt:89-96, ADR-0022/0026), so
 # that 75% is byte-identical from run to run and recompiling it every push is
 # the single largest piece of avoidable work in this pipeline.
 #
@@ -791,7 +791,7 @@ jobs:
             -DCMAKE_CXX_COMPILER=clang++-${{ env.ANAMORPH_CLANG_VERSION }} \
             -DCMAKE_C_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }} -DCMAKE_CXX_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }} \
             -DANAMORPH_BUILD_NUMBER=${{ github.run_number }}
-
+          python3 worklogs/save-preset-return/verify-effective-juce.py --configured-build-only build
       # ABSORBED FROM THE FORMER `linux-clang` JOB, which built the same targets
       # with the same compiler in a second build directory purely because this
       # job used to be GCC's. Now that the shipped build IS the Clang build,
@@ -957,8 +957,11 @@ jobs:
         run: xvfb-run -a ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --gui-restore-lifetime-probe popup-live
 
       - name: Return and keypad Enter through native X11
-        run: xvfb-run -a -s "-screen 0 1600x1200x24" ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
-
+        id: native_x11_keys
+        run: |
+          python3 scripts/test-x11-key-probe.py
+          python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+          python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-queue-probe
       # WINDOWS-PARITY STACK GUARD (D-2 round 13). Linux and macOS give the main
       # thread 8 MB; Windows gives a console EXE 1 MB. `AnamorphAudioProcessor` is
       # ~138 kB, and a compiler gives each of a function's sibling-scope locals its
@@ -976,7 +979,7 @@ jobs:
       # premise that "the DSP suite holds no processors". That is true only of
       # `AnamorphAudioProcessor` -- which `AnamorphTests` genuinely cannot construct,
       # since it compiles `tests/dsp_tests.cpp` alone and never the plugin sources
-      # (CMakeLists.txt:545-547) -- and it is the wrong test. What overflows a frame is
+      # (CMakeLists.txt:556-558) -- and it is the wrong test. What overflows a frame is
       # a large object, not that particular one, and `dsp_tests.cpp` declares
       # `anamorph::AnamorphEngine engine;` as an automatic in dozens of tests
       # (:119, :189, :268, :304 ...). Measured with `g++ -fstack-usage` on the exact
@@ -1250,7 +1253,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload Linux artifacts
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.stage.outcome == 'success' && steps.plugin_install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.native_x11_keys.outcome == 'success' && steps.stage.outcome == 'success' && steps.plugin_install.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Anamorph-Linux
@@ -1762,6 +1765,14 @@ jobs:
         id: configure
         run: cmake -B build -DANAMORPH_BUILD_NUMBER=${{ github.run_number }}
 
+      - name: Prove Windows JUCE preparation and cache migration
+        env:
+          TMPDIR: ${{ runner.temp }}
+          PYTHONOPTIMIZE: '1'
+        run: >-
+          python worklogs/save-preset-return/verify-effective-juce.py --system Windows
+          --configured-build build --configure-product-only build/_deps/juce-src
+
       - name: Build (VST3 + Standalone + tests)
         id: build
         run: cmake --build build --config Release
@@ -1829,6 +1840,19 @@ jobs:
           & $exe.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/state_isolation_tests.py --full-suite -- $stateExe.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $head = git rev-parse HEAD
+          $binary = (Get-FileHash $stateExe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $os = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
+          $cpu = [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture
+          $utc = (Get-Date).ToUniversalTime().ToString('o')
+          Write-Host "Win32 peer replay $utc head=$head binary=$binary os=$os cpu=$cpu Release State executable"
+          & $stateExe.FullName --editor-windows-return-key-probe
+          $replay = $LASTEXITCODE
+          if ($replay -eq 77) {
+            Write-Host '::warning::Win32 peer replay unavailable because the test-owned window could not obtain native focus. No replay was executed.'
+            exit 0
+          }
+          if ($replay -ne 0) { exit $replay }
 
       - name: pluginval (deterministic x3 -- release gate)
         # Explicit condition rather than relying on "no `if:`, so it self-skips".
@@ -2406,6 +2430,7 @@ jobs:
         run: |
           chmod +x scripts/*.sh
           ./scripts/run-tests.sh
+          python3 scripts/run-darwin-key-probe.py build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
 
       # ...AND THE OTHER SLICE. The runner is Apple Silicon and the product is a
       # UNIVERSAL binary, so the step above executes arm64 only: until this step
@@ -3210,23 +3235,23 @@ jobs:
 
       - name: Install build tools
         run: |
-          # ninja is PREINSTALLED on this image, so `|| true` keeps a brew
-          # hiccup from failing a job that already has its generator.
-          brew install ninja || true
+          if ! command -v ninja >/dev/null; then
+            brew install ninja || true
+          fi
           ninja --version
-          # ccache is an OPTIMIZATION, never a requirement -- see the
-          # compiler-cache block above the jobs.
-          if brew install ccache && ccache --version; then
+          # Homebrew built optional cache dependencies from source on this
+          # image. Use a working preinstalled launcher or compile directly.
+          if command -v ccache >/dev/null && ccache --version; then
             echo "ANAMORPH_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
           else
             echo "::warning::ccache unavailable -- building without the compiler cache"
             echo "ANAMORPH_COMPILER_LAUNCHER=" >> "$GITHUB_ENV"
           fi
 
-      # Its own lineage, and it must be: these objects are thin x86_64 emitted
-      # by a different compiler on a different image from `macos`. Sharing that
-      # job's lineage would transfer a cache in which nothing here can hit.
+      # Thin x86_64 objects use a different compiler and image from `macos`.
+      # A separate lineage keeps incompatible cache entries off this runner.
       - name: Restore the compiler cache
+        if: ${{ env.ANAMORPH_COMPILER_LAUNCHER != '' }}
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ github.workspace }}/.ccache
@@ -3319,6 +3344,7 @@ jobs:
         run: |
           chmod +x scripts/*.sh
           ./scripts/run-tests.sh
+          python3 scripts/run-darwin-key-probe.py build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
 
       # Same reason as in `macos`: macOS resolves Audio Units through the
       # AudioComponent registry, which only knows about bundles under a
@@ -4525,3 +4551,58 @@ jobs:
           name: coinstallation-review-${{ matrix.order }}
           path: build
           if-no-files-found: error
+
+  # Initial configuration exercises the native FetchContent checkout. The
+  # disposable migration probes use explicit clean revisions and compare the
+  # original and effective nested juceaide caches on both selection paths.
+  macos-juce-preparation:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '3'
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+      CCACHE_COMPILERCHECK: content
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select a compiler launcher
+        run: |
+          ninja --version
+          if (command -v ccache >/dev/null || brew install ccache) && ccache --version; then
+            echo "ANAMORPH_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ccache unavailable -- building without the compiler cache"
+            echo "ANAMORPH_COMPILER_LAUNCHER=" >> "$GITHUB_ENV"
+          fi
+      - name: Restore the compiler cache
+        if: ${{ env.ANAMORPH_COMPILER_LAUNCHER != '' }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-macos-juce-preparation-${{ github.run_id }}
+          restore-keys: ccache-macos-juce-preparation-
+      - name: Configure the native pinned FetchContent dependency
+        run: |
+          ccache --zero-stats || true
+          cmake -B build-juce-preparation -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DANAMORPH_BUILD_TESTS=OFF \
+            -DANAMORPH_BUILD_STANDALONE=OFF \
+            -DCMAKE_C_COMPILER_LAUNCHER="$ANAMORPH_COMPILER_LAUNCHER" \
+            -DCMAKE_CXX_COMPILER_LAUNCHER="$ANAMORPH_COMPILER_LAUNCHER"
+      - name: Verify Darwin preparation and the configured tool identity
+        run: >-
+          python3 worklogs/save-preset-return/verify-effective-juce.py --system Darwin
+          --configured-build build-juce-preparation build-juce-preparation/_deps/juce-src
+      - name: Verify preparation under optimized Python and native cache migration
+        env:
+          PYTHONOPTIMIZE: '1'
+        run: >-
+          python3 worklogs/save-preset-return/verify-effective-juce.py --system Darwin
+          --configure-product --compiler-launcher "$ANAMORPH_COMPILER_LAUNCHER"
+          build-juce-preparation/_deps/juce-src
+      - name: Compiler cache statistics
+        if: ${{ !cancelled() && env.ANAMORPH_COMPILER_LAUNCHER != '' }}
+        run: ccache --show-stats --verbose || true

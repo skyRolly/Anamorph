@@ -329,6 +329,19 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
+    # The coverage record links the original span and cites the live definition separately.
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:115-385", "CMakeLists.txt:126"): "add_library(AnamorphHardening INTERFACE)",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:126-396", "CMakeLists.txt:126"): "add_library(AnamorphHardening INTERFACE)",
+    # Forward reconciliation preserves the re-aim from each integrated predecessor.
+    ('docs/DOCUMENTATION_COVERAGE.md', 'CMakeLists.txt:556-559', 'CMakeLists.txt:567-570'): 'target_link_libraries(AnamorphTests',
+    ('docs/DOCUMENTATION_COVERAGE.md', 'CMakeLists.txt:631-651', 'CMakeLists.txt:649-669'): 'juce_add_console_app(AnamorphBench',
+    ('docs/REPOSITORY_MAP.md', 'CMakeLists.txt:407-418', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
+    ('docs/architecture/ARCHITECTURE.md', 'CMakeLists.txt:396-408', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
+    ('docs/architecture/ARCHITECTURE.md', 'CMakeLists.txt:407-418', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
+    ('docs/architecture/design-decisions/ADR-0001-format-agnostic-dsp-core.md', 'CMakeLists.txt:396-408', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
+    ('docs/architecture/design-decisions/ADR-0001-format-agnostic-dsp-core.md', 'CMakeLists.txt:407-418', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
+    ('docs/procedures/TROUBLESHOOTING.md', 'CMakeLists.txt:396-408', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
+    ('docs/procedures/TROUBLESHOOTING.md', 'CMakeLists.txt:407-418', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
     # Semantic audit targets for the transition predicate and parameter stages.
     ("docs/architecture/PARAMETER_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:991-1000", 'src/dsp/AnamorphEngine.cpp:1367-1369'): "multiband.setBandCount",
     ("docs/architecture/design-decisions/ADR-0004-clickfree-transition-strategy.md", "src/dsp/AnamorphEngine.cpp:393-420", "src/dsp/AnamorphEngine.cpp:452-514"): "discreteDiffers",
@@ -527,12 +540,12 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1397-2415",
      "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::process",
 
-    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:631-652", "CMakeLists.txt:631-651"): "juce_add_console_app(AnamorphBench",
-    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-565", "CMakeLists.txt:556-559"): "target_link_libraries(AnamorphTests",
-    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-566", "CMakeLists.txt:556-559"): "target_link_libraries(AnamorphTests",
-    ("docs/architecture/ARCHITECTURE.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
-    ("docs/architecture/design-decisions/ADR-0001-format-agnostic-dsp-core.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
-    ("docs/procedures/TROUBLESHOOTING.md", "CMakeLists.txt:396-407", "CMakeLists.txt:396-408"): "add_library(AnamorphDSP INTERFACE)",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:631-652", 'CMakeLists.txt:649-669'): "juce_add_console_app(AnamorphBench",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-565", "CMakeLists.txt:567-570"): "target_link_libraries(AnamorphTests",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-566", "CMakeLists.txt:567-570"): "target_link_libraries(AnamorphTests",
+    ("docs/architecture/ARCHITECTURE.md", "CMakeLists.txt:396-407", "CMakeLists.txt:407-419"): "add_library(AnamorphDSP INTERFACE)",
+    ("docs/architecture/design-decisions/ADR-0001-format-agnostic-dsp-core.md", "CMakeLists.txt:396-407", "CMakeLists.txt:407-419"): "add_library(AnamorphDSP INTERFACE)",
+    ("docs/procedures/TROUBLESHOOTING.md", "CMakeLists.txt:396-407", "CMakeLists.txt:407-419"): "add_library(AnamorphDSP INTERFACE)",
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:154-168", 'src/dsp/MultibandWidth.cpp:361-409'): "auto runDry",
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:188-202", 'src/dsp/MultibandWidth.cpp:361-409'): "auto runDry",
     ("docs/architecture/design-decisions/ADR-0005-phase-matched-dry-reconstruction.md", "src/dsp/MultibandWidth.cpp:157-171", 'src/dsp/MultibandWidth.cpp:361-409'): "auto runDry",
@@ -541,6 +554,43 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:55-71", 'src/dsp/MultibandWidth.cpp:160-182'): "0.45f",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:121-153", 'src/dsp/MultibandWidth.cpp:160-182'): "0.45f",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:124-160", 'src/dsp/MultibandWidth.cpp:160-182'): "0.45f",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:499-500, 549-553, 594-598", "CMakeLists.txt:139-141, 324-326, 328-330"): "-Wl,-dead_strip",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:510-511, 560-564, 605-609", "CMakeLists.txt:139-141, 324-326, 328-330"): "-Wl,-dead_strip",
+    # Keep both predecessor citations bound to the resolved JUCE dependency.
+    (".github/workflows/build.yml", "CMakeLists.txt:89-101", "CMakeLists.txt:89-96"): "GIT_TAG",
+    ("docs/procedures/CI_CD.md", "CMakeLists.txt:89-101", "CMakeLists.txt:89-96"): "GIT_TAG",
+    ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 78-81", "CMakeLists.txt:64-66, 78-81"): "ANAMORPH_JUCE_PATH",
+    ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 84-96"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 84-96"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 83-101", "CMakeLists.txt:67-72, 84"): "requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG})",
+    # ADR-0083: pinned and effective JUCE source configuration.
+    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:246",
+     "src/PluginEditor.cpp:246-247"): "bRect",
+    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:247",
+     "src/PluginEditor.cpp:246-247"): "bRect",
+    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:251",
+     "src/PluginEditor.cpp:246-247"): "bRect",
+    ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:252",
+     "src/PluginEditor.cpp:246-247"): "bRect",
+    (".github/workflows/build.yml", "CMakeLists.txt:83-89", "CMakeLists.txt:89-96"): "GIT_TAG",
+    ("docs/procedures/CI_CD.md", "CMakeLists.txt:83-89", "CMakeLists.txt:89-96"): "GIT_TAG",
+    ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 77-79", "CMakeLists.txt:64-66, 78-81"): "ANAMORPH_JUCE_PATH",
+    ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 78-82", "CMakeLists.txt:64-66, 78-81"): "ANAMORPH_JUCE_PATH",
+    ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 84-96"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 84-96"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 81-89", "CMakeLists.txt:67-72, 84"): "requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG})",
+    ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 89-96", "CMakeLists.txt:67-72, 84"): "requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG})",
+    ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
+    # The Save Preset dialog now tracks release of the key that opened it.
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2409-2433", "src/PluginEditor.cpp:2464-2492"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2513-2537", "src/PluginEditor.cpp:2464-2492"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2530-2554", "src/PluginEditor.cpp:2464-2492"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2455-2481", "src/PluginEditor.cpp:2464-2492"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2459-2485", "src/PluginEditor.cpp:2464-2492"): "showSavePreset (bool show)",
+    # The earlier OpenGL citation described popup code.
+    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
+    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:284-298", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
     # Follow the level meter's publication path after the RMS recovery edit.
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:150-241", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:157-270", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
@@ -1228,6 +1278,11 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.h:326-334", "src/PresetManager.h:326-336"): "onSoundApplied",
     ("docs/architecture/LATENCY_MODEL.md", "src/dsp/AnamorphEngine.cpp:432-437", "src/dsp/AnamorphEngine.cpp:1306-1329"): "predictLatency",
     ("docs/architecture/LATENCY_MODEL.md", "src/dsp/AnamorphEngine.cpp:437-442", "src/dsp/AnamorphEngine.cpp:1306-1329"): "predictLatency",
+    # Save Preset review evidence against the integrated base and previous push.
+    ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 89-96", "CMakeLists.txt:70-72, 84-96"): "resolving via FetchContent",
+    ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 89-96", "CMakeLists.txt:70-72, 84-96"): "resolving via FetchContent",
+    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:276", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
+    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:277", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
 }
 
 # Lines whose CONTENT is expected to change on its own schedule, keyed by the

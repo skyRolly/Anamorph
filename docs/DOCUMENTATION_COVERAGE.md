@@ -1,5 +1,44 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Darwin Save Preset confirmation - 2026-12-10 UTC
+
+ADR-0083 records the owner-approved Darwin amendment and the AppKit
+event, focus, and Save completion boundaries. Build, Dependency Policy,
+and Troubleshooting describe the separate effective JUCE identity and
+comparison behavior. CI and Testing distinguish the focused AppKit
+replay from named-host acceptance. The existing X11 receipts retain
+their source and platform identities.
+
+The preparation follow-up records the Custom juceaide import control and
+disposable Git fixture boundary in Testing. CI documents the dedicated optional
+compiler cache and its launcher on both migration routes.
+
+## Configured JUCE helper review - 2026-12-12 UTC
+
+CI records the actual Linux shipping build's Custom helper import and binary
+hash. Testing covers the exact import and rejection of helper and tools
+directory links that escape the effective binary tree.
+
+## Save Preset source references - 2026-12-12 UTC
+
+The early JUCE upgrade ADRs cite the configure banner alongside their
+historical pins. Known Issues distinguishes focus retries and guarded
+Return confirmation from macOS printable-key repeat. INC-006 and the
+privacy notes cite the actual platform gate, build flags and preset
+write path. The X11 worklog keeps earlier archive and Carla evidence
+under their original scope.
+
+## Ordered X11 build and queued Save review - 2026-12-07 UTC
+
+ADR-0083 describes the checkout identity and complete prepared-source
+checks. The Repository Map cites the DSP target and plugin declaration.
+The native fixture observes key delivery before waiting for the exact file,
+metadata update and Save click. Rejection controls wait for both posted
+Save commands to finish before proceeding. The supplemental remap replay
+waits for the Save callback. The preparation driver checks literal build
+paths, isolated Git identity and patch copying with Python optimization
+enabled and disabled.
+
 ## PR 265 exact-head review follow-up
 
 The compatibility matrix, compatibility policies and transition ADR link the
@@ -61,6 +100,16 @@ path-qualified ranges and the gloss fixture checks its live source anchors. The 
 Algorithms entry distinguishes ordinary float Mix arithmetic from the
 HD-41 finite-difference overflow exception.
 
+## Ordered X11 Save confirmation - 2026-12-06 UTC
+
+ADR-0083 records the bounded native dispatch extension and dependency
+receipt. The native key test separates the intended Save action from
+unrelated actions and keeps both queued release and re-press controls.
+The worklog retains the original failing history and the private replays.
+HD-38 records the mapping generation fence and private queued-mapping
+controls. HD-39 records the explicit SHA-1 archive format and the
+SHA-256 environment control for complete effective-source inventory.
+
 ## Mix observation and final Measure guard - 2026-12-07 UTC
 
 The DSP graph cites independent Wet observation before Mix and the Mix
@@ -90,12 +139,23 @@ selection that keeps the LR4 candidate out of the standard plugin and
 Standalone. The default verification targets cover the integrated H4
 production sources, with independent diagnostic sanitizer and fuzz
 variants in CI_CD and TESTING. The DSP console target remains declared at
-`CMakeLists.txt:545-546` (`AnamorphTests`). HD-43 verifies owner-rate restart and
+`CMakeLists.txt:556-557` (`AnamorphTests`). HD-43 verifies owner-rate restart and
 retired-bank admission for Multiband Width and Solo Monitor. Direct
 re-prepare also preserves splits that are legal at the new rate. ADR-0009
 and Testing record the diagnostic Dry handoff, independent approved-leaf
 reference and output-only fade control. The default profile retains
 the production H4 tests and processing sources.
+
+## Held Return at the Save Preset handoff - 2026-12-05 UTC
+
+The native X11 Return fixture uses real auto-repeat to open Save Preset with
+each Enter key. It verifies that repeat reaches the new field, no save command
+or file write occurs, and a fresh press saves exactly once. TESTING records the
+added native-host procedure and the separate queued-press diagnostic.
+Unreleased records the held-key correction and its X11 dispatch limitation.
+The follow-up records the owner's ordered-event and physical-state
+requirements. The native keyboard suite and standalone replay now enforce
+launcher-owned display isolation before injecting input.
 
 ## JUCE 9.0.6 retention - 2026-12-06 UTC
 
@@ -1720,7 +1780,7 @@ after. The fix is one shared `anchor_still_right()` used by both paths, so the t
 again; the duplication was the defect, not a symptom of it.
 
 **Proven not to have widened anything.** With the count mismatch AND a seeded drift on a
-*neighbouring* line of the same file (`CMakeLists.txt:428`, cited alongside `:14` in `TRADEMARKS.md`),
+*neighbouring* line of the same file (`CMakeLists.txt:439`, cited alongside `:14` in `TRADEMARKS.md`),
 the run still fails on that path — so the exemption still covers one declared line and nothing else.
 Self-test 131 → 135 cases: three behavioural cases driving `anchor_still_right` directly on synthetic
 sources (excused when the anchor did not move; a neighbouring line still compared; a MOVED anchor not
@@ -2474,7 +2534,7 @@ accounts for all four observed controls. The box is placed `h + 8` above the cur
 (`AnamorphLookAndFeel::getTooltipBounds`, `src/gui/LookAndFeel.cpp:1228-1237`), so its top edge is a
 **tip-dependent** offset above the pointer, and the Settings rows are at editor-local
 `oversampleBox` 274–297, `uiScaleBox` 331–354, `scopePersistK` 387–411, `tooltipsToggle` 423–449,
-`animToggle` 455–481 (`src/PluginEditor.cpp:2568-2593`). Taking each control's centre and
+`animToggle` 455–481 ([historical Settings layout](https://github.com/skyRolly/Anamorph/blob/643cca24ddb23f00a5c564f8e047be81ec59ff4e/src/PluginEditor.cpp#L2513-L2536)). Taking each control's centre and
 subtracting `h + 8` for a two-line tip lands inside **Oversampling** from UI Scale, inside **UI
 Scale** from Vectorscope Persist, on or within a pixel or two of **Tooltips** from UI Animations,
 and — from Oversampling — on `settingsTitle` (221–241), a plain `juce::Label` that never had
@@ -2945,7 +3005,7 @@ document already uses for its five other source anchors.
 same untracked class" was a count of what that pass happened to look at, not a search — three more
 sat in `KNOWN_ISSUES.md` alone, and one of them is the worse kind. **KI-009's `focusSaveNameField`
 citation was mis-aimed, then mechanically carried.** At the merge base it read
-`src/PluginEditor.cpp:1796-1804`, which was the `rIn`/`rOut`/`rAct`/`rOn`/`rPos` easing block in
+[the old editor anchor at lines 1736–1744](https://github.com/skyRolly/Anamorph/blob/643cca24ddb23f00a5c564f8e047be81ec59ff4e/docs/DOCUMENTATION_COVERAGE.md#L1428-L1432), which was the `rIn`/`rOut`/`rAct`/`rOn`/`rPos` easing block in
 `stepMicroAnims` — not that function at all — and `--fix` moved it to `:1567-1575`, the same easing
 block after this change's insertions. Faithful, and still wrong. `focusSaveNameField` is at
 **`:1984-1992`**, and the two untracked references beside it were mis-aimed the same way: the
@@ -2984,7 +3044,7 @@ something these rounds created, and closing it is its own change.
 
 **A third review pass found the same carried-mistake class in `PRIVACY.md`, and this one needed a
 declaration.** The row saying the Presets folder is created when the **Load Preset** dialog opens
-cited `src/PluginEditor.cpp:1753` at the merge base — the S11 generation pre-gate comment inside
+cited [line 1693 in the original record](https://github.com/skyRolly/Anamorph/blob/643cca24ddb23f00a5c564f8e047be81ec59ff4e/docs/DOCUMENTATION_COVERAGE.md#L1466-L1470) at the merge base — the S11 generation pre-gate comment inside
 `stepMicroAnims`, about 383 lines short of the `:1838` that `dir.createDirectory()` sat on there.
 `--fix` carried it to `:1524`, still the same comment. Corrected to **`:1916`**, and written the way
 the checker's own header says new citations should be — with the symbol spelled beside the number
@@ -2994,7 +3054,7 @@ half that survives the next shift.
 **Unlike the `KNOWN_ISSUES.md` five, this one is caught by the gate, which is why it is declared.**
 `PRIVACY.md` still has exactly one `src/PluginEditor.cpp` citation, so the pair IS compared, the
 re-aim reads as drift, and `--fix` **reverted the correction on the first run** — measured, not
-predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2373"): "createDirectory"` is therefore added to
+predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2372"): "createDirectory"` is therefore added to
 `DELIBERATE_REAIMS`. It is not an inert exemption: `verify_reaim_targets` resolves the anchor against
 the live file every run, and mutating the substring to a value the code does not contain makes the
 run fail with `::error::` and exit 2 — checked by doing it, then reverting. A declaration turns the
@@ -3071,7 +3131,7 @@ two that do not are `titleButton` and `aboutLink`, and neither can produce the r
     `false`. So the control has no hover visual at all, registered or not; the argument the review
     traces never reaches a pixel.
   * **`aboutLink` has a live fallback but cannot be occluded by a menu.** It is the *only* child of
-    `aboutBackdrop` (`src/PluginEditor.cpp:700`), so it is on screen only while the About overlay
+    `aboutBackdrop` (`src/PluginEditor.cpp:699`), so it is on screen only while the About overlay
     is. The editor's only menu-openers are `presetName.onClick` (`:350`) and the combo drop-downs —
     all of them outside that overlay and covered by it while it is up, with `Backdrop::mouseDown`
     eating the click. No pop-up menu can be open while `aboutLink` is visible.
@@ -3361,7 +3421,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3921` and `.github/workflows/build.yml:4006`, this round being
+`.github/workflows/build.yml:3947` and `.github/workflows/build.yml:4032`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -3414,7 +3474,7 @@ subject, and the second is a stale COUNT rather than the placement claim.
 **The CI-target report was investigated and required no change.** It read the visible diff as adding
 only three `option()` declarations and asked whether `AnamorphBench`, `AnamorphDspDump` and
 `AnamorphFuzzState` resolve to anything. Their current declarations are at
-`CMakeLists.txt:631-651`, `:674-694` and `:714-744`. The fuzzer has the target-scoped
+`CMakeLists.txt:649-669`, `:689-709` and `:729-757`. The fuzzer has the target-scoped
 `-fsanitize=fuzzer` flag. Verified by building rather than by reading — all three configure and compile from the same
 option and compiler flags CI passes (JUCE supplied from the already-fetched checkout rather than
 re-cloned): the benchmark builds and smoke-runs, `AnamorphFuzzState` builds under
@@ -3732,7 +3792,7 @@ way and deliberately left — `CODE_STYLE.md:10` and `TESTING_POLICY.md:9` cite 
 be exhaustive.
 
 **The continuation gap is left open deliberately.** Bringing these under the gate means the
-comma-list spelling (`CMakeLists.txt:499-500, 549-553, 594-598`), which the tool does accept — but
+comma-list spelling (`CMakeLists.txt:139-141, 324-326, 328-330`), which the tool does accept — but
 each continuation here carries its own annotation naming *which* line it is (`:162`
 (`-Wl,-dead_strip`, Apple), `:108` (`/OPT:REF`, MSVC)), and the comma-list form has nowhere to put
 them. Widening the recogniser to follow continuations is a change to the gate's scope rather than to
@@ -4488,7 +4548,7 @@ happened. Another sits two lines from a sibling reference in the *same* historic
 already been protected, so a `--fix` would have rewritten half a paired record and frozen the other
 half. The discriminator that survives: **is the number the subject of the sentence, or a pointer to a
 thing?** Exactly one `CMakeLists.txt` citation in this document is the latter — "*it is*
-`CMakeLists.txt:556-559`", present tense, where re-anchoring preserves truth. It is deliberately
+`CMakeLists.txt:567-570`", present tense, where re-anchoring preserves truth. It is deliberately
 left live so the gate still demonstrably checks real evidence here.
 
 Verified by mutation rather than by reading: a line inserted into `CMakeLists.txt` above all of them,
@@ -4513,7 +4573,7 @@ Review found two anchors the previous round missed, both below its insertion poi
 to the new gate for the same reason: they are spelled as **bare continuations**
 (`` `path/to/file:188-199` … `:292-301` ``), which the parser only recognises in the
 `path:a,b,c` form. `ADR-0001`'s "tests link the core" pointed at `juce::juce_opengl` inside the
-*plugin*'s link block. The DSP test link block is at `CMakeLists.txt:556-559`.
+*plugin*'s link block. The DSP test link block is at `CMakeLists.txt:567-570`.
 `BUILD.md`'s compile-definition list cited
 `:277-284` while listing `ANAMORPH_BUILD_NUMBER` — a definition that range no longer contains, since
 scoping moved it to `:274-275`; widened to `:274-284`, deliberately as **one** anchor, because a
@@ -5696,8 +5756,8 @@ spells out the conversion the compiler was already performing:
 
 | Site | Before | After |
 |---|---|---|
-| `src/PluginEditor.cpp:246` | `roundToInt (inner.getWidth() * 0.40f)` | `roundToInt ((float) inner.getWidth() * 0.40f)` |
-| `src/PluginEditor.cpp:247` | `roundToInt (getWidth() * 0.40f)` | `roundToInt ((float) getWidth() * 0.40f)` |
+| `src/PluginEditor.cpp:245` | `roundToInt (inner.getWidth() * 0.40f)` | `roundToInt ((float) inner.getWidth() * 0.40f)` |
+| `src/PluginEditor.cpp:246-247` | `roundToInt (getWidth() * 0.40f)` | `roundToInt ((float) getWidth() * 0.40f)` |
 | `src/gui/LookAndFeel.cpp:483` | `x0 + k * (barW + gap)` | `x0 + (float) k * (barW + gap)` |
 | `src/dsp/VelvetNoise.cpp:30` | `std::round (m * cell + …)` | `std::round ((float) m * cell + …)` |
 
@@ -5779,7 +5839,7 @@ macOS job, not assumed. Linux and Windows were unaffected and green in the same 
 the two runs, normalised, gives 15 → 19 distinct sites and 108 → 126 instances: nothing
 disappeared, no category changed, and the whole delta is
 **`-Wimplicit-int-float-conversion` at four pre-existing sites** —
-`src/PluginEditor.cpp:246, 247` (`getWidth() * 0.40f`), `src/gui/LookAndFeel.cpp:483`
+`src/PluginEditor.cpp:245, 246` (`getWidth() * 0.40f`), `src/gui/LookAndFeel.cpp:483`
 (`k * (barW + gap)`) and `src/dsp/VelvetNoise.cpp:30` (`m * cell`), each an `int` widened inside a
 float expression. **Recorded, not fixed here** — the source was unchanged by this change, so these
 were new diagnostics on old code, and Level 1 is not part of the `TESTING_POLICY` hard release
@@ -8054,8 +8114,10 @@ is_declared_reaim(D, C, B)  -> True    # and the reverse
 ```
 
 **And the second gate did not catch it.** `verify_reaim_targets` resolves the declared anchor and
-requires its token, which usually turns the stale case red — but on `docs/REPOSITORY_MAP.md`'s
-`CMakeLists.txt:115-385`, a 270-line span, the token stays inside the span through almost any edit.
+requires its token, which usually turns the stale case red. The historical `docs/REPOSITORY_MAP.md`
+cited [CMakeLists.txt lines 114-384](https://github.com/skyRolly/Anamorph/blob/23e5d2303b62d702aa6dbef11006941f987a910b/CMakeLists.txt#L114-L384).
+The live `AnamorphHardening` definition is at `CMakeLists.txt:126`. Its token stayed
+inside the broad span after the historical edit.
 So `114-384 → 120-390` was excused **and** the aim-check passed: real drift suppressed with no output
 at all. That is the case that makes this a defect rather than a message-quality problem.
 
@@ -10098,13 +10160,13 @@ every identifier are immutable by policy.
 
 **Drift.** Two pre-existing errors in the ※ footnote this change had to extend, both reported
 before being touched, both aimed at UI Scale rather than at the renamed control. (1) The footnote's
-label anchor `src/PluginEditor.cpp:694` pointed at `aboutLink.setFont` in `origin/main` and at
+label anchor [at line 653 in the original record](https://github.com/skyRolly/Anamorph/blob/643cca24ddb23f00a5c564f8e047be81ec59ff4e/docs/DOCUMENTATION_COVERAGE.md#L8575-L8585) pointed at `aboutLink.setFont` in `origin/main` and at
 `aboutBackdrop.onDismiss` here — an anchor already aimed wrong when the citation gate adopted it,
 which is the blind spot `check-citations.py`'s own header describes: the base-text test cannot see
 an anchor that was wrong at the base. (2) `src/InternalState.h:123` cited
 `return stored; // already a real boolean`, inside `repairedValue`, while the sentence it supports
 says "the pre-0.8.4 legacy APVTS id `uiScale` its migration reads" — so the line it means is the
-migration's own write. Re-aimed onto `uiScaleLabel` (`src/PluginEditor.cpp:723`) and onto the
+migration's own write. Re-aimed onto `uiScaleLabel` (`src/PluginEditor.cpp:722`) and onto the
 legacy write (`src/InternalState.h:309`), which makes the UI Scale bullet the same shape as the
 new one beside it. No `DELIBERATE_REAIMS` declaration was needed: the gate accepts both against
 `origin/main` and against the round-18 head, because restructuring the footnote changed the
@@ -10259,7 +10321,7 @@ round. `check-docs` 120 files clean, `check-citations` 415 anchors clean against
 the round-1 head, `preflight.sh` exit 0 (state 2439 / 0, DSP 396 / 0).
 
 **Drift found while auditing, corrected here:** `RELEASE_PROCESS.md`'s Versioning section cited
-`CMakeLists.txt:307-332` for the versioning comment and `ANAMORPH_BUILD_NUMBER`; those lines are the
+`CMakeLists.txt:318-343` for the versioning comment and `ANAMORPH_BUILD_NUMBER`; those lines are the
 LTO linker options. The real anchors are `:467-469` and `:492`, `:495`. The citation gate could not
 see it — `origin/main` carries the same stale text, so there was nothing to drift from.
 
@@ -11502,7 +11564,7 @@ allocator/deallocator pair closed. Tests are not edited for a dashboard.
 **One CI control was widened, because its exclusion rested on a false premise.** The Windows-parity
 stack guard (`.github/workflows/build.yml`) ran the state suite alone, justified by "the DSP suite
 holds no processors". True of `AnamorphAudioProcessor` — `AnamorphTests` compiles
-`tests/dsp_tests.cpp` alone (CMakeLists.txt:545-547) — and the wrong test: `dsp_tests.cpp` declares
+`tests/dsp_tests.cpp` alone (CMakeLists.txt:556-558) — and the wrong test: `dsp_tests.cpp` declares
 `anamorph::AnamorphEngine engine;` as an automatic in dozens of tests (:119, :189, :268, :304 …), at
 28% of the reserve. The step now runs both binaries; both were verified green under
 `ulimit -s 1024` first, so this arms a tripwire rather than introducing a failure.
@@ -14445,7 +14507,7 @@ fails three pre-existing legs (86 Z2, Z5, Z6).
 
 **And the round's own push went red, which is recorded rather than quietly amended away.** The new
 callback's lambda parameter was named `p`, which shadows the editor constructor's own
-`AnamorphAudioProcessor& p` (`src/PluginEditor.cpp:258`) -- caught by BOTH pinned gates, clang-22 as
+`AnamorphAudioProcessor& p` (`src/PluginEditor.cpp:257`) -- caught by BOTH pinned gates, clang-22 as
 `-Wshadow-uncaptured-local` and gcc-16 as plain `-Wshadow`, and by neither of the two neighbouring
 lambdas, which avoid it by naming their parameters `wheelParam` and `owned`. Renamed to `refused`.
 
@@ -20191,3 +20253,10 @@ Git routing and negative controls replace the earlier unconditional archive-tip
 requirement; the pinned oracle and historical measurements are unchanged.
 The gate requires Git 2.45 or newer for the no-lazy-fetch safeguard and checks
 each readable source blob's pinned digest independently in regression fixtures.
+
+## Ordered Return follow-up - 2026-12-12 UTC
+
+ADR-0083 names the bounded X11, Darwin and Windows corrections separately.
+Build and Dependency Policy record all three effective source identities.
+Testing and Troubleshooting state the native delivery prerequisites and
+keep controlled replay separate from physical-key and host acceptance.

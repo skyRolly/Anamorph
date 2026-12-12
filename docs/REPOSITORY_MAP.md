@@ -326,7 +326,9 @@ docs/
                      CHANGELOG, TESTING, RELEASE, DEPENDENCY, CODE_STYLE)
 ```
 
-Evidence [Verified]: file tree from the repository; CMakeLists.txt:115-385 (hardening interface) + :326 (`AnamorphDSP`) / :352 (`juce_add_plugin`); src/ listing.
+Evidence [Verified]: file tree from the repository, CMakeLists.txt:126-396 (hardening interface),
+CMakeLists.txt:407-419 (`AnamorphDSP` and the separate LR4 diagnostic selection),
+CMakeLists.txt:433-450 (`juce_add_plugin`), and the `src/` listing.
 
 `scripts/check-product-identity.py` verifies source and generated bundle/package namespaces
 and independent plugin/GUID identities. `worklogs/2026-10-23-product-namespace.md` records
