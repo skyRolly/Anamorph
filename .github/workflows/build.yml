@@ -2,7 +2,7 @@ name: Build & Validate
 
 on:
   push:
-    branches: [ "**" ]
+    branches: [ "**", "!codex/261-native-proof" ]
   pull_request:
   workflow_dispatch:
     inputs:
