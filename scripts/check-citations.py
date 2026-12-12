@@ -334,7 +334,7 @@ DELIBERATE_REAIMS = {
     ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:126-396", "CMakeLists.txt:126"): "add_library(AnamorphHardening INTERFACE)",
     # Forward reconciliation preserves the re-aim from each integrated predecessor.
     ('docs/DOCUMENTATION_COVERAGE.md', 'CMakeLists.txt:556-559', 'CMakeLists.txt:567-570'): 'target_link_libraries(AnamorphTests',
-    ('docs/DOCUMENTATION_COVERAGE.md', 'CMakeLists.txt:631-651', 'CMakeLists.txt:646-666'): 'juce_add_console_app(AnamorphBench',
+    ('docs/DOCUMENTATION_COVERAGE.md', 'CMakeLists.txt:631-651', 'CMakeLists.txt:649-669'): 'juce_add_console_app(AnamorphBench',
     ('docs/REPOSITORY_MAP.md', 'CMakeLists.txt:407-418', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
     ('docs/architecture/ARCHITECTURE.md', 'CMakeLists.txt:396-408', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
     ('docs/architecture/ARCHITECTURE.md', 'CMakeLists.txt:407-418', 'CMakeLists.txt:407-419'): 'add_library(AnamorphDSP INTERFACE)',
@@ -540,7 +540,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1397-2415",
      "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::process",
 
-    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:631-652", 'CMakeLists.txt:646-666'): "juce_add_console_app(AnamorphBench",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:631-652", 'CMakeLists.txt:649-669'): "juce_add_console_app(AnamorphBench",
     ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-565", "CMakeLists.txt:567-570"): "target_link_libraries(AnamorphTests",
     ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:556-566", "CMakeLists.txt:567-570"): "target_link_libraries(AnamorphTests",
     ("docs/architecture/ARCHITECTURE.md", "CMakeLists.txt:396-407", "CMakeLists.txt:407-419"): "add_library(AnamorphDSP INTERFACE)",
