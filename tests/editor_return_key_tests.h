@@ -142,6 +142,19 @@ struct X11
     }
 };
 
+struct ScopedNoRepeat
+{
+    explicit ScopedNoRepeat (X11& connection) : x (connection), original (x.repeatMode()) {}
+
+    ~ScopedNoRepeat()
+    {
+        if (original != -1) check (x.setRepeatMode (original), "Return control: restore private Xvfb repeat setting");
+    }
+
+    X11& x;
+    const int original;
+};
+
 template<typename T, class Match>
 static T* find (juce::Component& root, const Match& matches, bool visible = true)
 {
@@ -269,20 +282,9 @@ private:
     };
 
     X11 x;
-    struct ScopedNoRepeat
-    {
-        explicit ScopedNoRepeat (X11& connection) : x (connection), original (x.repeatMode()) {}
-
-        ~ScopedNoRepeat()
-        {
-            if (original != -1) check (x.setRepeatMode (original), "Return control: restore private Xvfb repeat setting");
-        }
-
-        X11& x;
-        const int original;
-    };
     std::optional<ScopedNoRepeat> queuedNoRepeat;
     KeyWitness returnDelivery { juce::KeyPress::returnKey };
+    KeyWitness afterReleaseDelivery { juce::KeyPress::endKey };
     KeyWitness transportDelivery { juce::KeyPress::spaceKey };
     NativeWindow primary;
     std::unique_ptr<NativeWindow> second;
@@ -659,10 +661,31 @@ private:
                 remember();
             });
             for (int i = 0; i < 4; ++i) step ([] {});
-            step ([this, key, file] {
-                x.key (key, 0);
-                if (heldSaveField != nullptr) heldSaveField->removeKeyListener (&returnDelivery);
+            step ([this, key] {
                 require (returnDelivery.deliveries > 0, "Return control: autorepeat reached the newly opened name field");
+                if (heldSaveField == nullptr)
+                    throw std::runtime_error ("The held repeat fixture lost its Save field");
+                heldSaveField->removeKeyListener (&returnDelivery);
+                afterReleaseDelivery.deliveries = 0;
+                heldSaveField->addKeyListener (&afterReleaseDelivery);
+                x.key (key, 0);
+                // A later native event witnesses dispatch of the release and
+                // any repeat events queued ahead of it on the same peer.
+                x.tap (XK_End);
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this, key] {
+                if (waitForQueuedSave (afterReleaseDelivery.deliveries == 0)) return;
+                require (afterReleaseDelivery.deliveries == 1 && ! x.isDown (key) && heldSaveField != nullptr,
+                         "Return control: the focused field dispatched the native marker after the opening release");
+                heldSaveField->removeKeyListener (&afterReleaseDelivery);
+                saveCommandFence = fencePostedSaveCommands();
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this, key, file] {
+                if (waitForQueuedSave (! *saveCommandFence)) return;
+                require (*saveCommandFence, "Return control: both held-repeat Save boundaries completed before the fresh press");
+                saveCommandFence.reset();
                 if (file.existsAsFile() || heldSaveField == nullptr || ! heldSaveField->hasKeyboardFocus (false))
                     std::fprintf (stderr, "Held %lu field visible=%d focused=%d wrote=%d native_presses=%d\n", key,
                                   heldSaveField != nullptr && heldSaveField->isShowing(),
@@ -744,8 +767,6 @@ private:
                     selectSave();
                     addQueuedSaveSteps (openingKey, freshKey);
                 }
-            step ([this] { queuedNoRepeat.reset(); });
-
             const auto heldDialog = [this, selectSave, step] (unsigned long key, const char* name)
             {
                 selectSave();
@@ -783,24 +804,25 @@ private:
             });
             step ([this] {
                 if (waitForQueuedSave (returnDelivery.deliveries == 0)) return;
-                require (returnDelivery.deliveries > 0 && x.isDown (XK_Return) && x.isDown (XK_KP_Enter)
+                require (returnDelivery.deliveries == 1 && x.isDown (XK_Return) && x.isDown (XK_KP_Enter)
                          && heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false),
                          "Return control: overlap reached the held dialog with both keys down");
                 heldSaveField->removeKeyListener (&returnDelivery);
-                overlapFence = fencePostedSaveCommands();
+                saveCommandFence = fencePostedSaveCommands();
                 queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
             });
             step ([this] {
-                if (waitForQueuedSave (! *overlapFence)) return;
-                if (! *overlapFence)
+                if (waitForQueuedSave (! *saveCommandFence)) return;
+                if (! *saveCommandFence)
                     throw std::runtime_error ("Overlapping Enter Save commands did not finish before the deadline");
                 expectIdle ("Return control: overlapping held keys do not submit the Save name");
-                overlapFence.reset();
+                saveCommandFence.reset();
                 x.key (XK_KP_Enter, 0);
                 x.key (XK_Return, 0);
             });
             tap (XK_KP_Enter);
             savedOnce ("Overlapping Enter control");
+            step ([this] { queuedNoRepeat.reset(); });
 
             heldDialog (XK_KP_Enter, "Focus handoff control");
             step ([this] {
@@ -852,7 +874,7 @@ private:
     int queuedSaveClicks = 0;
     int queuedPresetFiles = 0;
     double queuedSaveDeadline = 0.0;
-    std::shared_ptr<bool> overlapFence;
+    std::shared_ptr<bool> saveCommandFence;
 
     bool waitForQueuedSave (bool pending)
     {

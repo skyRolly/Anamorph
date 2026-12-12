@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <chrono>
 #include <memory>
+#include <optional>
 #include <poll.h>
 #include <stdexcept>
 #include <string_view>
@@ -59,7 +60,13 @@ public:
             installSharedKeycode (candidate.get());
         if (heldAlias || queuedRemap)
             installAlias (candidate.get());
-        if (! staleRepeat)
+        if (syntheticLookahead)
+        {
+            lookaheadNoRepeat.emplace (x);
+            require (lookaheadNoRepeat->original != -1 && x.setRepeatMode (AutoRepeatModeOff),
+                     "disable private Xvfb repeat before the synthetic lookahead opens its field");
+        }
+        else if (! staleRepeat)
         {
             const auto getRate = X11::symbol<decltype (XkbGetAutoRepeatRate)> (x.xlib, "XkbGetAutoRepeatRate");
             const auto setRate = X11::symbol<decltype (XkbSetAutoRepeatRate)> (x.xlib, "XkbSetAutoRepeatRate");
@@ -101,7 +108,7 @@ public:
         }
         if (observer != nullptr)
         {
-            if (! staleRepeat)
+            if (! staleRepeat && ! syntheticLookahead)
                 check (X11::symbol<decltype (XkbSetAutoRepeatRate)> (x.xlib, "XkbSetAutoRepeatRate")
                            (observer, XkbUseCoreKbd, repeatDelay, repeatInterval),
                        "restore the private display's original repeat timings");
@@ -754,6 +761,7 @@ private:
     }
 
     X11 x;
+    std::optional<ScopedNoRepeat> lookaheadNoRepeat;
     NativeWindow host;
     Display* observer = nullptr;
     juce::Component::SafePointer<juce::TextEditor> field;
