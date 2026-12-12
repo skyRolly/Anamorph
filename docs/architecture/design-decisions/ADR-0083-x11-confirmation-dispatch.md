@@ -221,3 +221,55 @@ Constructed-event rejection and controlled native dispatch replay have
 separate evidence from physical input in an AU or VST3 host. The native
 checklist retains the key-code, overlap, host focus, and binary-identity
 requirements. [Native test procedure](../../procedures/TESTING.md#editor-return-and-keypad-enter)
+
+## Ordered Return follow-up (2026-12-12 UTC)
+
+The maintainer delegated the bounded implementation decisions to
+owner-authorized AI technical review by ChatGPT. The existing qualification
+and native acceptance gates still apply. This review authorizes the
+same-window Darwin receiver routing, X11 sent-event custody correction,
+bounded Windows release evidence, and directly related validation fixes.
+
+On Darwin, AppKit can ask an unrelated JUCE peer to handle a Return key
+equivalent before asking the first-responder peer in the same window.
+JUCE's logical dispatch can reach the globally focused Save field from
+that unrelated peer. The field's fail-closed response would stop native
+traversal. The unrelated peer returns unhandled when the other JUCE peer
+owns the native first responder and actual focused target in the same
+window, with its existing modal eligibility. The actual receiver keeps
+its per-key opening barrier and single-use original dispatch offer. The
+same-window fixture uses one event object and honors the first peer's
+Boolean result before forwarding it to the receiver.
+
+On X11, JUCE's repeat filter keeps its ordinary type, keycode and timestamp
+rules. The ordered confirmation tracker requires the adjacent matching
+press to be server-dispatched before treating the release as repeat.
+Sent events provide neither Save permission nor physical custody. The
+mapping request fence and comparisons for shared and separate aliases
+remain in effect. Native-child focus continuity is deferred pending a
+witness for a genuine delivery route back to the parent peer. A focus
+transition alone cannot grant release custody.
+
+On Windows, the pinned peer records physical scan and extended Return
+identity at native WndProc and host-offer admission. The host path records
+the release before translation or a queued character can trigger an early
+return. The original admitted press can grant one scoped KeyPress
+opportunity to the opted-in focused Save field. Translated characters and
+reentrant dispatch retain ordinary routing without inheriting that
+opportunity. The initial virtual-key sample may establish startup
+uncertainty. Per-key ordered observations own release and rearming. The
+existing TextEditor callback and posted Save transaction retain ownership.
+Ordinary Win32 messages support this bounded queue and receiver model.
+Physical input and actual host hooks require separate acceptance.
+
+The base remains JUCE 9.0.6 at `654bdbc7a9db0dae90849b44abe91f339e9f0768`.
+Each effective source inventory is regenerated independently from that
+pin and the verified platform patch. Its nested binary directory must
+import and hash the exact canonical `Custom` juceaide executable. Earlier
+patch hashes and inventory receipts above retain their original scope.
+
+| Effective platform | Patch SHA-256 | Canonical source inventory SHA-256 |
+| --- | --- | --- |
+| Linux X11 | `7f2dfe7fad1668fd2c450c01847a1daddc1a84f5cd95fb4f5423263b0d3cb97d` | `e387d5ad015bca6268cd1c3f65540d703e67e5cb5c7ba4ba85e4def7b8feee07` |
+| Darwin | `e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015` | `ae4884be291804ab7bd4b6ba511272795f21493e041fa15b1328173ec103e418` |
+| Windows | `66ea2d8f7a411514a59dc128c9f0a06bf7cc3a9ac8a987e976f75b6a543e7a45` | `dd7910dc87c71de753153719c2241aa1e2d3cef619e82d027083221fa0a6bccd` |

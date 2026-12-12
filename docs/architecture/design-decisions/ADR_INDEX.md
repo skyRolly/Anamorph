@@ -85,7 +85,7 @@ Status values: Proposed · Accepted · Deprecated · Superseded.
 | [ADR-0080](ADR-0080-chorus-production-compatibility-proposal.md) | LRV2-G50 production architecture and direct replacement | **Accepted — integrated via #256** | The owner-approved topology is on main at `2e47cdc6`. Manual validation and the release checklist remain open. |
 | [ADR-0081](ADR-0081-chorus-depth-default.md) | Unified Chorus Depth default and persisted fallback | **Accepted — owner Architecture Review 2026-12-05** | The owner approved 10% for existing default-resolution paths, retaining all usable stored values. Release verification remains open. |
 | [ADR-0082](ADR-0082-dimensional-lfo-clock.md) | Dimensional carried phase and oscillator timing | **Accepted - HD-05, 2026-12-06 UTC** | Narrow render compatibility exception; candidate and native validation remain open. |
-| [ADR-0083](ADR-0083-x11-confirmation-dispatch.md) | Native Save Preset confirmation | **Accepted engineering scope under HD-12 and D261-DARWIN** | Separate X11 and Darwin overlays require exact-head and native verification. |
+| [ADR-0083](ADR-0083-x11-confirmation-dispatch.md) | Native Save Preset confirmation | **Accepted engineering scope under HD-12 and D261-DARWIN** | Separate X11, Darwin, and Windows overlays require exact-head and native verification. |
 
 ## Owner approval reconciliation — record updated 2026-10-24
 

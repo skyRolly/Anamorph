@@ -68,7 +68,7 @@ Evidence [Verified]: `CMakeLists.txt` (`juce_add_plugin`), `resources/icons/PROV
 Evidence [Verified]: CMakeLists.txt:1 (`cmake_minimum_required(VERSION 3.22)`), :16-18 (C++23),
 :67-72 (JUCE 9.0.6 commit pin), :81-89 (FetchContent).
 
-On Linux and macOS, [ADR-0083](../architecture/design-decisions/ADR-0083-x11-confirmation-dispatch.md)
+On Linux, macOS, and Windows, [ADR-0083](../architecture/design-decisions/ADR-0083-x11-confirmation-dispatch.md)
 defines separate ordered-key overlays on the pinned JUCE commit. The
 build-owned `juce-src` and `juce-build` directories share the upstream-commit and
 patch-checksum identity. This keeps the nested `juceaide` cache tied to its source
@@ -80,7 +80,7 @@ affected identity directory for inspection and move it aside before retrying.
 The source and binary layout remains the same
 when reconfiguring an existing build. The same rule applies to a clean pinned
 checkout supplied with `ANAMORPH_JUCE_PATH`. Alternative comparison revisions
-use their original layout, as does Windows. Reconfiguring the unpatched
+use their original layout. Reconfiguring the unpatched
 project revision with its original dependency setting reuses the original
 JUCE binary directory.
 

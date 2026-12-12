@@ -3415,7 +3415,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3925` and `.github/workflows/build.yml:4010`, this round being
+`.github/workflows/build.yml:3947` and `.github/workflows/build.yml:4032`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -3468,7 +3468,7 @@ subject, and the second is a stale COUNT rather than the placement claim.
 **The CI-target report was investigated and required no change.** It read the visible diff as adding
 only three `option()` declarations and asked whether `AnamorphBench`, `AnamorphDspDump` and
 `AnamorphFuzzState` resolve to anything. Their current declarations are at
-`CMakeLists.txt:646-666`, `:689-709` and `:729-757`. The fuzzer has the target-scoped
+`CMakeLists.txt:649-669`, `:689-709` and `:729-757`. The fuzzer has the target-scoped
 `-fsanitize=fuzzer` flag. Verified by building rather than by reading — all three configure and compile from the same
 option and compiler flags CI passes (JUCE supplied from the already-fetched checkout rather than
 re-cloned): the benchmark builds and smoke-runs, `AnamorphFuzzState` builds under
@@ -20247,3 +20247,10 @@ Git routing and negative controls replace the earlier unconditional archive-tip
 requirement; the pinned oracle and historical measurements are unchanged.
 The gate requires Git 2.45 or newer for the no-lazy-fetch safeguard and checks
 each readable source blob's pinned digest independently in regression fixtures.
+
+## Ordered Return follow-up - 2026-12-12 UTC
+
+ADR-0083 names the bounded X11, Darwin and Windows corrections separately.
+Build and Dependency Policy record all three effective source identities.
+Testing and Troubleshooting state the native delivery prerequisites and
+keep controlled replay separate from physical-key and host acceptance.

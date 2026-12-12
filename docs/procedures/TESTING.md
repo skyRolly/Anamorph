@@ -7056,8 +7056,10 @@ python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Releas
 python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-queue-probe
 ```
 
-The launcher owns the authenticated private Xvfb and temporary storage. The
-fixture verifies the X server socket's peer before enabling XTest
+The launcher owns the authenticated private Xvfb and temporary storage. On
+cancellation it waits for its server to be reaped before returning exit 130.
+`python3 scripts/test-x11-key-probe.py` checks this boundary using a slow
+terminating owned fake server. The fixture verifies the X server socket's peer before enabling XTest
 (`libXtst.so.6`) to send real Return and keypad Enter
 events, clicks, focus changes and repeat to JUCE's native peer. It sets the
 repeat rate on its isolated Xvfb display and checks
@@ -7076,8 +7078,10 @@ and lifetime tests still run in the ordinary State suite.
 
 The Linux CI step runs both commands as blocking checks. In the queued probe,
 a physical release and new press reach the server before JUCE dispatches
-either event. All four same-key and alternating combinations must save once,
-with one metadata update. The earlier physical-state snapshot guard missed
+either event. The fixture disables repeat only for the deterministic queue
+pairs and restores it afterward. Earlier cases exercise real server repeat.
+All four same-key and alternating combinations must save once, with one
+metadata update. The earlier physical-state snapshot guard missed
 all four confirmations. The ordered X11 dispatch now classifies the queued
 events in the focused field.
 [Native schedule, controls and review boundary](../../worklogs/save-preset-return/README.md).
@@ -7086,6 +7090,9 @@ On macOS, `AnamorphStateTests --editor-darwin-return-key-probe` uses a
 test-owned AppKit peer and the real Save Preset editor. Replay covers
 main Return and keypad Enter in both overlap orders, continued repeat,
 genuine-release custody in the replay, and a later distinct confirmation.
+The same-window case attaches two distinct JUCE native views to one
+NSWindow. It offers one original NSEvent in stop-on-handled order and
+checks that only the actual receiving peer delivers it to the field.
 The fixture checks callback, preset bytes, and metadata across both posted
 Save boundaries. Its replay admission is compiled into the State test only.
 Record constructed-event controls and AppKit execution separately from
@@ -7099,6 +7106,21 @@ For an unpatched comparison, configure `ANAMORPH_JUCE_PATH` with a clean
 disposable JUCE checkout at an explicit alternative revision, build
 `AnamorphStateTests`, and pass `--comparison` to the same launcher. It
 checks keyboard refusal, mouse Save, and Escape in that build.
+
+On Windows, run the Release State executable in an interactive session:
+
+```powershell
+& .\build\AnamorphStateTests_artefacts\Release\AnamorphStateTests.exe --editor-windows-return-key-probe
+```
+
+The isolated fixture verifies that its own HWND owns native focus before
+replay. Exit 77 identifies the unavailable focus prerequisite. Replay
+covers ordered Return and keypad Enter messages, a queued release followed
+by a new press, and the native host-offer path with a pending character.
+The observer checks both posted Save boundaries, the written preset, and
+metadata. The test-only async sample does not replace the native message
+admission. Record this controlled replay separately from physical input
+and the host's installed keyboard hook.
 
 For native DAW validation, open the final AU or VST3 in a disposable project
 with two instances. In each editor mode, try both Enter keys after opening,

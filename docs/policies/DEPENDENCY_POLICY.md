@@ -43,12 +43,13 @@ Repository Governance Policy. Third-party dependency locking and upgrade safety.
   behaviour stable. Evidence [Verified]: CMakeLists.txt:70-72, 89-96; the X11 dependency is
   documented in ADR-0011.
 - **The pinned JUCE base and effective source have distinct identities.**
-  ADR-0083 defines the ordered X11 patch and the separate Darwin patch.
+  ADR-0083 defines separate ordered-confirmation patches for X11, Darwin,
+  and Windows.
   Both FetchContent and the clean pinned local checkout route verify the
   original Git object, apply their platform patch in a build-owned directory,
   and verify a canonical inventory of the complete effective tree. The
   effective binary directory and its juceaide cache share that identity.
-  Explicit alternative comparisons and Windows use the original sources.
+  Explicit alternative comparisons use the original sources.
 - **Cached 9.0.2/9.0.3/9.0.4/9.0.5 pins cannot silently survive the 9.0.6 upgrade.** Without a local JUCE path,
   configuration fails before FetchContent if either cached pin field still identifies 9.0.2, 9.0.3, 9.0.4 or 9.0.5,
   and prints the command to reset both. Other overrides are retained; an intentional older-JUCE
@@ -59,7 +60,7 @@ Repository Governance Policy. Third-party dependency locking and upgrade safety.
   pins it to **0** on all six targets that carry the `JUCE_*` contract, which keeps the shipped
   binary's content and `THIRD_PARTY_LICENSES.md`'s "ships no MP3 decoder" claim as they were: the
   flag is the no-op, the omission would have been the change. Rule 5 governs it from here.
-  Evidence [Verified]: CMakeLists.txt:520, 561, 610, 652, 695, 738; ADR-0054.
+  Evidence [Verified]: CMakeLists.txt:520, 561, 613, 655, 698, 741; ADR-0054.
   **9.0.3 added two more by adding codecs rather than flipping one:** `JUCE_USE_OPUS` (vendored opus,
   opusfile and libopusenc) and `JUCE_USE_WEBP` (vendored libwebp) both arrive defaulting to **1**.
   Anamorph pins both to **0** on the same six targets for the same reason — the product reads and

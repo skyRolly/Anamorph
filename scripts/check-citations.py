@@ -583,10 +583,11 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 89-96", "CMakeLists.txt:67-72, 84"): "requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG})",
     ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     # The Save Preset dialog now tracks release of the key that opened it.
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2409-2433", "src/PluginEditor.cpp:2459-2485"): "showSavePreset (bool show)",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2513-2537", "src/PluginEditor.cpp:2459-2485"): "showSavePreset (bool show)",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2530-2554", "src/PluginEditor.cpp:2459-2485"): "showSavePreset (bool show)",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2455-2481", "src/PluginEditor.cpp:2459-2485"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2409-2433", "src/PluginEditor.cpp:2464-2492"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2513-2537", "src/PluginEditor.cpp:2464-2492"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2530-2554", "src/PluginEditor.cpp:2464-2492"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2455-2481", "src/PluginEditor.cpp:2464-2492"): "showSavePreset (bool show)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2459-2485", "src/PluginEditor.cpp:2464-2492"): "showSavePreset (bool show)",
     # The earlier OpenGL citation described popup code.
     ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
     ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:284-298", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
