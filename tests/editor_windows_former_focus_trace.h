@@ -26,7 +26,7 @@ struct FormerFocusTrace
             const auto flags = static_cast<unsigned> (event.flags);
             std::printf ("Win32 trace %zu stage=%s hwnd=%p peer=%u focus=%p juce=%p focused-peer=%u dialog=%llu "
                          "msg=0x%x key=0x%llx flags=0x%x scan=0x%x extended=%u time=%u xy=%ld,%ld "
-                         "extra=0x%llx source=%d origin=%u device=%u original-msg=%d "
+                         "extra=0x%llx source=%d origin=%u device=%u original-msg=%d hook-wparam=0x%llx "
                          "order=%llu held=%u unknown=%u dispatch-scope=%d dispatch-time=%u\n",
                          self.count, event.point, event.targetWindow, static_cast<unsigned> (event.windowPeer),
                          event.nativeFocus, event.focusedComponent, static_cast<unsigned> (event.focusedPeer),
@@ -34,7 +34,8 @@ struct FormerFocusTrace
                          static_cast<unsigned long long> (event.key), flags, (flags >> 16) & 0xffu,
                          (flags >> 24) & 1u, static_cast<unsigned> (event.time), event.pointX, event.pointY,
                          static_cast<unsigned long long> (event.extraInfo), event.sourceAvailable, event.origin,
-                         event.device, event.originalMessage, static_cast<unsigned long long> (event.order),
+                         event.device, event.originalMessage, static_cast<unsigned long long> (event.hookFlags),
+                         static_cast<unsigned long long> (event.order),
                          event.pending, event.possibleOpening, row.hasDispatch,
                          static_cast<unsigned> (row.dispatch.time));
         }, this);
@@ -179,7 +180,7 @@ MSG inspectPendingRelease (FormerFocusTrace& trace, Window& owner, unsigned iden
     for (;;)
     {
         trace.test.require (ownsForeground (owner.hwnd()), "old HWND retained focus while waiting without removal");
-        if (PeekMessageW (&message, owner.hwnd(), WM_KEYUP, WM_KEYUP, PM_NOREMOVE | PM_QS_INPUT)) break;
+        if (PeekMessageW (&message, owner.hwnd(), WM_KEYUP, WM_KEYUP, PM_NOREMOVE)) break;
         trace.test.require (juce::Time::getMillisecondCounterHiRes() < deadline, "observed release in input queue before removal");
         MsgWaitForMultipleObjectsEx (0, nullptr, 10, QS_INPUT, MWMO_INPUTAVAILABLE);
     }
@@ -340,7 +341,8 @@ void deferredHookForward (FormerFocusTrace& trace, TestInputStream& input, Windo
     const auto expected = inspectPendingRelease (trace, old, identity);
     const auto since = trace.count;
     MSG deferred {};
-    trace.test.require (PeekMessageW (&deferred, old.hwnd(), WM_KEYUP, WM_KEYUP, PM_REMOVE | PM_QS_INPUT) != FALSE,
+    // The pinned hook tests its callback wParam for exact PM_REMOVE equality.
+    trace.test.require (PeekMessageW (&deferred, old.hwnd(), WM_KEYUP, WM_KEYUP, PM_REMOVE) != FALSE,
                         "removed the original release through JUCE's existing native hook");
     const auto* original = trace.find (since, [&] (const auto& row) {
         return atPoint (row.event, "hook-remove") && sameEnvelope (row.event, expected);
@@ -348,20 +350,34 @@ void deferredHookForward (FormerFocusTrace& trace, TestInputStream& input, Windo
     const auto* forwarded = trace.find (since, [&] (const auto& row) {
         return atPoint (row.event, "hook-forwarded") && sameEnvelope (row.event, expected);
     });
-    trace.test.require (original != nullptr && original->event.nativeFocus == old.hwnd()
+    const auto* consumed = trace.find (since, [&] (const auto& row) {
+        return atPoint (row.event, "hook-consumed") && sameEnvelope (row.event, expected);
+    });
+    trace.test.require (original != nullptr && original->event.hookFlags == PM_REMOVE
+                        && original->event.nativeFocus == old.hwnd()
                         && (original->event.pending & heldBit (identity)) != 0,
                         "same-hook release first entered with the old real peer and hold active");
-    if (forwarded == nullptr || ! sameEnvelope (deferred, expected))
+    if (consumed != nullptr)
     {
-        std::printf ("Win32 deferred-forward premise=not-forwarded held-key=0x%x original-tag=0x%llx\n",
+        std::printf ("Win32 deferred-forward premise=hook-consumed held-key=0x%x original-tag=0x%llx\n",
                      identity == mainReturn ? 0x1c : 0xe01c, static_cast<unsigned long long> (tag));
-        trace.test.require ((trace.last().pending & heldBit (identity)) == 0,
-                            "same-hook consumed release was admitted without a later dispatch");
+        trace.test.require (forwarded == nullptr && consumed->event.hookFlags == PM_REMOVE
+                            && (consumed->event.pending & heldBit (identity)) == 0
+                            && consumed->event.order > original->event.order
+                            && deferred.hwnd == nullptr && deferred.message == WM_USER,
+                            "exact old release was admitted and replaced by JUCE without a later dispatch");
         return;
     }
-    trace.test.require ((forwarded->event.pending & heldBit (identity)) == 0
+    trace.test.require (forwarded != nullptr && forwarded->event.hookFlags == PM_REMOVE
+                       && (forwarded->event.pending & heldBit (identity)) == 0
                        && forwarded->event.order > original->event.order,
                        "same-hook release admitted before native continuation");
+    if (! sameEnvelope (deferred, expected))
+    {
+        std::printf ("Win32 deferred-forward premise=changed-after-juce-forward hwnd=%p msg=0x%x time=%lu\n",
+                     static_cast<void*> (deferred.hwnd), deferred.message, deferred.time);
+        return;
+    }
     transferFocusWithoutRetrieval (trace, old, other);
     auto& current = samePeer ? old : other;
     focusEditorShell (trace, current);
@@ -430,7 +446,7 @@ void filteredFirstRemoval (FormerFocusTrace& trace, TestInputStream& input, Wind
     bool retrieved = false;
     while (! retrieved && juce::Time::getMillisecondCounterHiRes() < deadline)
     {
-        retrieved = PeekMessageW (&newer, a.hwnd(), WM_KEYDOWN, WM_KEYDOWN, PM_REMOVE | PM_QS_INPUT) != FALSE;
+        retrieved = PeekMessageW (&newer, a.hwnd(), WM_KEYDOWN, WM_KEYDOWN, PM_REMOVE) != FALSE;
         if (! retrieved) MsgWaitForMultipleObjectsEx (0, nullptr, 10, QS_INPUT, MWMO_INPUTAVAILABLE);
     }
     if (retrieved)
@@ -453,7 +469,7 @@ void filteredFirstRemoval (FormerFocusTrace& trace, TestInputStream& input, Wind
         });
     };
     MSG stillQueued {};
-    const auto oldStillQueued = PeekMessageW (&stillQueued, a.hwnd(), WM_KEYUP, WM_KEYUP, PM_NOREMOVE | PM_QS_INPUT) != FALSE
+    const auto oldStillQueued = PeekMessageW (&stillQueued, a.hwnd(), WM_KEYUP, WM_KEYUP, PM_NOREMOVE) != FALSE
                                 && sameEnvelope (older, stillQueued);
     const auto pendingBeforeOld = trace.last().pending & heldBit (identity);
     const auto controlled = retrieved && down != nullptr && oldStillQueued && olderAdmission() == nullptr && pendingBeforeOld != 0;

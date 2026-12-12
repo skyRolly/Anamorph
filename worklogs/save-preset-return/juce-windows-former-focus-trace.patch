@@ -1,8 +1,8 @@
 diff --git a/modules/juce_gui_basics/keyboard/juce_KeyPress.h b/modules/juce_gui_basics/keyboard/juce_KeyPress.h
-index ceb7110..14c6e8e 100644
+index ceb7110..492fd51 100644
 --- a/modules/juce_gui_basics/keyboard/juce_KeyPress.h
 +++ b/modules/juce_gui_basics/keyboard/juce_KeyPress.h
-@@ -67,6 +67,34 @@ private:
+@@ -67,6 +67,35 @@ private:
  
  /** Calls the real host-offer receiver with a test-owned HWND and native message. */
  bool offerWindowsConfirmationMessageForTesting (void*, unsigned int, pointer_sized_uint, pointer_sized_int);
@@ -31,6 +31,7 @@ index ceb7110..14c6e8e 100644
 +    unsigned device;
 +    bool sourceAvailable;
 +    bool originalMessage;
++    pointer_sized_uint hookFlags;
 +};
 +using WindowsConfirmationTraceSink = void (*) (void*, const WindowsConfirmationTrace&) noexcept;
 +void setWindowsConfirmationTraceForTesting (WindowsConfirmationTraceSink, void*) noexcept;
@@ -38,7 +39,7 @@ index ceb7110..14c6e8e 100644
  } // namespace detail
  #endif
 diff --git a/modules/juce_gui_basics/native/juce_Windowing_windows.cpp b/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
-index 9201fc7..cbe1902 100644
+index 9201fc7..979cd82 100644
 --- a/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
 +++ b/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
 @@ -1225,6 +1225,17 @@ namespace detail
@@ -65,7 +66,7 @@ index 9201fc7..cbe1902 100644
  
 +   #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
 +    static void traceWindowsConfirmationForTesting (const char* point, const MSG& msg,
-+                                                   bool original, pointer_sized_uint extra) noexcept
++                                                   bool original, pointer_sized_uint extra, WPARAM hookFlags = 0) noexcept
 +    {
 +        if (detail::windowsTraceSink == nullptr)
 +            return;
@@ -91,7 +92,7 @@ index 9201fc7..cbe1902 100644
 +            windowsReturnOrder.pendingForTesting(), windowsReturnOrder.possibleOpeningForTesting(),
 +            msg.message, msg.wParam, msg.lParam, msg.time, msg.pt.x, msg.pt.y, extra,
 +            static_cast<unsigned> (source.originId), static_cast<unsigned> (source.deviceType),
-+            observed, original
++            observed, original, hookFlags
 +        });
 +    }
 +
@@ -155,10 +156,10 @@ index 9201fc7..cbe1902 100644
  }
  #endif
 diff --git a/modules/juce_gui_basics/native/juce_WindowsHooks_windows.cpp b/modules/juce_gui_basics/native/juce_WindowsHooks_windows.cpp
-index c32e93e..11c0bdc 100644
+index c32e93e..834411e 100644
 --- a/modules/juce_gui_basics/native/juce_WindowsHooks_windows.cpp
 +++ b/modules/juce_gui_basics/native/juce_WindowsHooks_windows.cpp
-@@ -55,13 +55,28 @@ private:
+@@ -55,13 +55,29 @@ private:
      {
          auto& msg = *reinterpret_cast<MSG*> (lParam);
  
@@ -166,14 +167,15 @@ index c32e93e..11c0bdc 100644
 +        const auto original = nCode == HC_ACTION ? msg : MSG {};
 +        const auto extra = nCode == HC_ACTION ? static_cast<pointer_sized_uint> (GetMessageExtraInfo()) : 0;
 +        if (nCode == HC_ACTION)
-+            HWNDComponentPeer::traceWindowsConfirmationForTesting (wParam == PM_REMOVE ? "hook-remove" : "hook-noremove",
-+                                                                   original, true, extra);
++            HWNDComponentPeer::traceWindowsConfirmationForTesting (wParam == PM_REMOVE ? "hook-remove"
++                                                               : wParam == PM_NOREMOVE ? "hook-noremove" : "hook-other-flags",
++                                                                   original, true, extra, wParam);
 +       #endif
 +
          if (nCode == HC_ACTION && wParam == PM_REMOVE && HWNDComponentPeer::offerKeyMessageToJUCEWindow (msg))
          {
 +           #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
-+            HWNDComponentPeer::traceWindowsConfirmationForTesting ("hook-consumed", original, true, extra);
++            HWNDComponentPeer::traceWindowsConfirmationForTesting ("hook-consumed", original, true, extra, wParam);
 +           #endif
              msg = {};
              msg.message = WM_USER;
@@ -182,7 +184,7 @@ index c32e93e..11c0bdc 100644
  
 +       #if defined (JUCE_ANAMORPH_WINDOWS_CONFIRMATION_TRACE)
 +        if (nCode == HC_ACTION && wParam == PM_REMOVE)
-+            HWNDComponentPeer::traceWindowsConfirmationForTesting ("hook-forwarded", original, true, extra);
++            HWNDComponentPeer::traceWindowsConfirmationForTesting ("hook-forwarded", original, true, extra, wParam);
 +       #endif
          return CallNextHookEx (getSingleton()->keyboardHook, nCode, wParam, lParam);
      }
