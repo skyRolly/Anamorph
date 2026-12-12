@@ -57,7 +57,7 @@ function(anamorph_prepare_juce_overlay upstream unpatched_binary source_result b
         set(platform Darwin)
         set(host macOS)
         set(patch_name juce-9.0.6-darwin-ordered-confirmation.patch)
-        set(patch_hash baf2e1f2a30872083d329bc3634d9dd84d842bb972e48934695328bcb62cc3a4)
+        set(patch_hash e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015)
         set(marker modules/juce_gui_basics/keyboard/juce_KeyPress.h)
         set(marker_definition "^[ 	]*#[ 	]*define[ 	]+JUCE_ANAMORPH_ORDERED_DARWIN_CONFIRMATION[ 	]+1[ 	]*$")
     else()
