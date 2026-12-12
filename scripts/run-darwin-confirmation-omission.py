@@ -54,6 +54,25 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
+def receiver_fixture(content):
+    # The receiver omission is independent of queued text. Keep the same
+    # native text client and exact text check ahead of confirmation.
+    queued = b'''            auto textDelivered = std::make_shared<bool> (false);
+            test.require (juce::MessageManager::callAsync ([field, b, textDelivered] {
+                if (field != nullptr)
+                    [(id<NSTextInputClient>) b insertText: @"z" replacementRange: NSMakeRange (NSNotFound, 0)];
+                *textDelivered = true;
+            }), "queued text for the actual same-window receiver");
+            test.waitFor ([&] { return *textDelivered; }, "same-window text input reached its native receiver");
+'''
+    direct = b'''            if (field != nullptr)
+                [(id<NSTextInputClient>) b insertText: @"z" replacementRange: NSMakeRange (NSNotFound, 0)];
+'''
+    if content.count(queued) != 1:
+        raise ValueError("Expected one queued text premise in the receiver omission fixture")
+    return content.replace(queued, direct, 1)
+
+
 def prepare_variant(scratch, upstream, mutation, candidate):
     project = scratch / "project"
     vendor = scratch / "overlay-inputs"
@@ -93,6 +112,10 @@ def prepare_variant(scratch, upstream, mutation, candidate):
         raise ValueError("Expected the exact original Darwin patch checksum in the preparation source")
     destination.write_bytes(content[:matches[0].start(2)] + variant_hash.encode("ascii") + content[matches[0].end(2):])
 
+    if mutation == "relax-receiver":
+        fixture = project / FIXTURE
+        fixture.write_bytes(receiver_fixture(fixture.read_bytes()))
+        git(project, "add", "--", FIXTURE)
     git(project, "add", "--", PREPARE, PATCH)
     commit(project, f"Apply the disposable Darwin {mutation} control")
     return project, original_hash, variant_hash
@@ -122,14 +145,21 @@ def execute(architecture, mutation, upstream, evidence):
         scratch = Path(directory).resolve()
         project, original_hash, variant_hash = prepare_variant(scratch, upstream, mutation, candidate)
         variant = git(project, "show", "-s", "--format=%H %T %P").decode("ascii").strip()
+        original_fixture = git(ROOT, "show", f"{candidate}:{FIXTURE.as_posix()}")
+        expected_fixture = receiver_fixture(original_fixture) if mutation == "relax-receiver" else original_fixture
         fixture_hash = digest(project / FIXTURE)
-        if fixture_hash != sha256(git(ROOT, "show", f"{candidate}:{FIXTURE.as_posix()}")).hexdigest():
-            raise ValueError("The disposable variant changed the native fixture")
+        if fixture_hash != sha256(expected_fixture).hexdigest():
+            raise ValueError("The disposable variant changed the expected native fixture")
+        if mutation == "relax-receiver":
+            fixture_identity = (f"Original fixture SHA-256 {sha256(original_fixture).hexdigest()}\n"
+                                f"Effective receiver fixture SHA-256 {fixture_hash}\n")
+        else:
+            fixture_identity = f"Unchanged fixture SHA-256 {fixture_hash}\n"
         (evidence / "source.txt").write_text(
             f"UTC {datetime.now(timezone.utc).isoformat()}\nArchitecture {architecture}\nMutation {mutation}\n"
             f"Candidate {candidate}\nVariant commit tree parent {variant}\nImmutable JUCE {PIN}\n"
             f"Original patch SHA-256 {original_hash}\nVariant patch SHA-256 {variant_hash}\n"
-            f"Unchanged fixture SHA-256 {fixture_hash}\n", encoding="ascii")
+            + fixture_identity, encoding="ascii")
         (evidence / "variant.diff").write_bytes(git(project, "show", "--format=", "--binary", "HEAD"))
 
         build = scratch / "build"

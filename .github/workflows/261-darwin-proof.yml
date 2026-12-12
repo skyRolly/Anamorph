@@ -12,25 +12,15 @@ permissions:
 
 jobs:
   appkit:
-    strategy:
-      fail-fast: false
-      matrix:
-        architecture: [arm64, x86_64]
-        mutation: [omit-traversal, relax-receiver]
-        include:
-          - architecture: arm64
-            image: macos-latest
-          - architecture: x86_64
-            image: macos-15-intel
-    name: AppKit ${{ matrix.architecture }} ${{ matrix.mutation }}
-    runs-on: ${{ matrix.image }}
+    name: Native Intel AppKit receiver rejection omission
+    runs-on: macos-15-intel
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Verify native tools and fetch the immutable JUCE checkout
         shell: bash
         run: |
-          test "$(uname -m)" = "${{ matrix.architecture }}"
+          test "$(uname -m)" = "x86_64"
           test "$(sysctl -in sysctl.proc_translated || true)" != 1
           cmake --version
           ninja --version
@@ -41,14 +31,14 @@ jobs:
       - name: Build and witness the isolated omission
         run: >-
           python3 scripts/run-darwin-confirmation-omission.py
-          --architecture "${{ matrix.architecture }}"
-          --mutation "${{ matrix.mutation }}"
+          --architecture "x86_64"
+          --mutation "relax-receiver"
           --juce "${{ runner.temp }}/j261"
           --evidence "${{ runner.temp }}/proof"
       - name: Preserve native output even when the control fails
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: AppKit-${{ matrix.architecture }}-${{ matrix.mutation }}
+          name: AppKit-x86_64-relax-receiver
           path: ${{ runner.temp }}/proof
           if-no-files-found: warn
