@@ -64,13 +64,13 @@ def main():
             code, log = execute(binary, route, key, args.evidence / f"{tag}.log")
             marker = f"Windows custody trace complete: route={route} key={key}".encode("ascii")
             cleanup_unknown = (code not in (0, 1, 2, 77) or b"Windows custody cleanup blocked:" in log)
-            cases[tag] = {"exit": code, "cleanup_unknown": cleanup_unknown,
-                          "completed": code == 0 and not cleanup_unknown and log.splitlines().count(marker) == 1}
+            completed = code == 0 and not cleanup_unknown and log.splitlines().count(marker) == 1
+            cases[tag] = {"exit": code, "cleanup_unknown": cleanup_unknown, "completed": completed}
             (args.evidence / "outcomes.json").write_text(json.dumps(cases, indent=2) + "\n", encoding="ascii")
-            if cleanup_unknown:
-                print(f"Stopped native replay after {tag} because input cleanup is unproved.", file=sys.stderr)
+            if not completed:
+                print(f"Stopped native replay after the incomplete {tag} case.", file=sys.stderr)
                 return 1
-    return 0 if all(case["completed"] for case in cases.values()) else 1
+    return 0
 
 
 if __name__ == "__main__":

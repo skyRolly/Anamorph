@@ -159,7 +159,6 @@ def execute(scratch, upstream, mode, evidence):
     (evidence / "binary.json").write_text(json.dumps(binary_receipt, indent=2) + "\n", encoding="ascii")
 
     _, _, _, route, premise, assertion = MODES[mode]
-    failures = []
     outcomes = {}
     for key in ("main", "keypad"):
         log = evidence / f"replay-{key}.log"
@@ -169,12 +168,7 @@ def execute(scratch, upstream, mode, evidence):
         content = log.read_bytes()
         if code not in (0, 1, 2, 77) or b"Windows custody cleanup blocked:" in content:
             raise ValueError(f"Stopped native comparison after {key} because input cleanup is unproved")
-        try:
-            verify(content, code, route, key, premise, assertion)
-        except ValueError as error:
-            failures.append(str(error))
-    if failures:
-        raise ValueError("\n".join(failures))
+        verify(content, code, route, key, premise, assertion)
     print(f"Both native {mode} comparisons reached the intended assertion: {assertion}.")
 
 

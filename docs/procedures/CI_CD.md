@@ -102,8 +102,8 @@ invocation checkout separately and leaves the built revision unset.
 
 The driver runs the existing-hook and known JUCE pump cases in separate
 owned processes for each physical Return identity. Unproved native
-input cleanup exits with code 76. A cleanup report, timeout or unexpected
-process exit stops further launches in that session. The Windows
+input cleanup exits with code 76. An incomplete positive case or an
+unaccepted comparison stops further launches in that session. The Windows
 customer bundle and installer uploads both require a successful native
 custody step. Partial evidence remains eligible for upload after a
 failed case, and debug-symbol retention keeps its own conditions.
