@@ -178,7 +178,9 @@ function(anamorph_prepare_juce_overlay upstream unpatched_binary source_result b
     execute_process(COMMAND ${archive_git} init --bare --quiet --object-format=sha1 --template= "${archive_repo}"
         RESULT_VARIABLE stage_code ERROR_VARIABLE stage_error)
     anamorph_juce_check_staging("${verification}" "initialize the Git archive repository" "${stage_code}" "${stage_error}")
-    file(WRITE "${archive_repo}/objects/info/alternates" "${object_path}\n")
+    # Git's alternates parser treats a CR as part of the object path.
+    file(CONFIGURE OUTPUT "${archive_repo}/objects/info/alternates"
+        CONTENT "@object_path@\n" @ONLY NEWLINE_STYLE LF)
     execute_process(COMMAND ${archive_git} "--git-dir=${archive_repo}"
         -c core.attributesFile=/dev/null archive --format=tar --output=${archive} "${base}"
         RESULT_VARIABLE stage_code ERROR_VARIABLE stage_error)
