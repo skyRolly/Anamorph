@@ -50,7 +50,7 @@ function(anamorph_prepare_juce_overlay upstream unpatched_binary source_result b
         set(platform X11)
         set(host Linux)
         set(patch_name juce-9.0.6-ordered-x11.patch)
-        set(patch_hash 27434d3f6d8d0e3bc186d692dea1fabd2546ea9250b30699cb2ad63238639917)
+        set(patch_hash 7f2dfe7fad1668fd2c450c01847a1daddc1a84f5cd95fb4f5423263b0d3cb97d)
         set(marker modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h)
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
         set(overlay darwin)

@@ -98,7 +98,7 @@ index a113bf5..c4ad6bc 100644
 +   #endif
 +
 diff --git a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
-index 77b3dd6..12dbd6f 100644
+index 77b3dd6..f38e19b 100644
 --- a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
 +++ b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
 @@ -1594,0 +1595,3 @@ XWindowSystem::~XWindowSystem()
@@ -268,15 +268,33 @@ index 77b3dd6..12dbd6f 100644
 +       #endif
 @@ -3849,0 +4005 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +    }
-@@ -3869,0 +4026,7 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
+@@ -3853,0 +4010,3 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
++   #if JUCE_LINUX
++    auto serverRepeat = false;
++   #endif
+@@ -3861,4 +4020,9 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
+-            // Look for a subsequent key-down event with the same timestamp and keycode
+-            return e.type           == KeyPressEventType
+-                  && e.xkey.keycode == keyEvent.keycode
+-                  && e.xkey.time    == keyEvent.time;
++            // Look for a subsequent key-down event with the same timestamp and keycode.
++            const auto matchingPress = e.type           == KeyPressEventType
++                                     && e.xkey.keycode == keyEvent.keycode
++                                     && e.xkey.time    == keyEvent.time;
++           #if JUCE_LINUX
++            // Sent events remain subject to JUCE's repeat handling, but carry no physical custody.
++            serverRepeat = matchingPress && ! e.xkey.send_event;
++           #endif
++            return matchingPress;
+@@ -3869,0 +4034,7 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
 +   #if JUCE_LINUX
 +    if (! keyEvent.send_event && keyEvent.keycode >= 8 && keyEvent.keycode < orderedKeys.size())
 +    {
-+        orderedKeys[keyEvent.keycode].observeRelease (keyEvent.time, isKeyReleasePartOfAutoRepeat);
++        orderedKeys[keyEvent.keycode].observeRelease (keyEvent.time, serverRepeat);
 +    }
 +   #endif
 +
-@@ -4520,0 +4684,8 @@ void XWindowSystem::windowMessageReceive (XEvent& event)
+@@ -4520,0 +4692,8 @@ void XWindowSystem::windowMessageReceive (XEvent& event)
 +       #if JUCE_LINUX
 +        if (! keymapEvent.send_event)
 +            if (auto* instance = XWindowSystem::getInstanceWithoutCreating())
