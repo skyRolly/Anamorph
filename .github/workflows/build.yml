@@ -3235,23 +3235,23 @@ jobs:
 
       - name: Install build tools
         run: |
-          # ninja is PREINSTALLED on this image, so `|| true` keeps a brew
-          # hiccup from failing a job that already has its generator.
-          brew install ninja || true
+          if ! command -v ninja >/dev/null; then
+            brew install ninja || true
+          fi
           ninja --version
-          # ccache is an OPTIMIZATION, never a requirement -- see the
-          # compiler-cache block above the jobs.
-          if brew install ccache && ccache --version; then
+          # Homebrew built optional cache dependencies from source on this
+          # image. Use a working preinstalled launcher or compile directly.
+          if command -v ccache >/dev/null && ccache --version; then
             echo "ANAMORPH_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
           else
             echo "::warning::ccache unavailable -- building without the compiler cache"
             echo "ANAMORPH_COMPILER_LAUNCHER=" >> "$GITHUB_ENV"
           fi
 
-      # Its own lineage, and it must be: these objects are thin x86_64 emitted
-      # by a different compiler on a different image from `macos`. Sharing that
-      # job's lineage would transfer a cache in which nothing here can hit.
+      # Thin x86_64 objects use a different compiler and image from `macos`.
+      # A separate lineage keeps incompatible cache entries off this runner.
       - name: Restore the compiler cache
+        if: ${{ env.ANAMORPH_COMPILER_LAUNCHER != '' }}
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ github.workspace }}/.ccache

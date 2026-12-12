@@ -1011,6 +1011,12 @@ it. That distinction was briefly lost: for one commit a bare `ccache --version` 
 `brew install ninja ccache || true` turned any transient brew failure into a hard failure of a
 release-gating job, which is the trade this paragraph exists to prevent being made again.
 
+The native Intel lane uses the image's Ninja or attempts to install it when
+missing. Its version check remains required. The lane uses a working
+preinstalled ccache when available. Homebrew built optional cache dependencies
+from source on this Intel image and delayed product validation.
+[Intel setup log](https://github.com/skyRolly/Anamorph/actions/runs/48936668960/job/150511621386)
+
 `.ccache` lives inside the workspace and is git-ignored. On a hosted runner the location is safe by
 ordering — `actions/checkout` runs before the cache restore in every job, so there is nothing to
 clean away — and it cannot reach an artifact, because every packaging step names `build/…` and
