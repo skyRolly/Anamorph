@@ -198,11 +198,13 @@ struct Window
         processor.releaseResources();
     }
 
-    AnamorphAudioProcessorEditor& editor() const
+    AnamorphAudioProcessorEditor* installedEditor() const
     {
         auto* content = window != nullptr ? window->getContentComponent() : attachedEditor.get();
-        return *static_cast<AnamorphAudioProcessorEditor*> (content);
+        return static_cast<AnamorphAudioProcessorEditor*> (content);
     }
+
+    AnamorphAudioProcessorEditor& editor() const { return *installedEditor(); }
 
     NSView* view() const
     {
@@ -240,7 +242,8 @@ struct Window
     void close()
     {
         if (window == nullptr && attachedEditor == nullptr) return;
-        processor.editorBeingDeleted (&editor());
+        if (auto* installed = installedEditor())
+            processor.editorBeingDeleted (installed);
         if (attachedEditor != nullptr)
         {
             attachedEditor->removeFromDesktop();
