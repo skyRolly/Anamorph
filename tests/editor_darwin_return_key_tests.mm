@@ -169,6 +169,7 @@ struct Window
     Fixture& fixture;
     AnamorphAudioProcessor processor;
     std::unique_ptr<juce::DocumentWindow> window;
+    std::unique_ptr<juce::AudioProcessorEditor> attachedEditor;
     juce::TextEditor* nameField = nullptr;
     juce::Button* saveButton = nullptr;
     int returnCallbacks = 0, saveCallbacks = 0, captures = 0, saved = 0, metadata = 0;
@@ -199,22 +200,32 @@ struct Window
 
     AnamorphAudioProcessorEditor& editor() const
     {
-        return *static_cast<AnamorphAudioProcessorEditor*> (window->getContentComponent());
+        auto* content = window != nullptr ? window->getContentComponent() : attachedEditor.get();
+        return *static_cast<AnamorphAudioProcessorEditor*> (content);
     }
 
     NSView* view() const
     {
-        auto* peer = window->getPeer();
+        auto* peer = editor().getPeer();
         return peer == nullptr ? nil : static_cast<NSView*> (peer->getNativeHandle());
     }
 
-    void open()
+    void open (NSView* parent = nil)
     {
-        window = std::make_unique<juce::DocumentWindow> ("Anamorph AppKit Save regression", juce::Colours::black, 0);
-        window->setUsingNativeTitleBar (true);
-        window->setContentOwned (processor.createEditor(), true);
-        window->centreWithSize (window->getWidth(), window->getHeight());
-        window->setVisible (true);
+        if (parent != nil)
+        {
+            attachedEditor.reset (processor.createEditor());
+            attachedEditor->addToDesktop (0, parent);
+            attachedEditor->setVisible (true);
+        }
+        else
+        {
+            window = std::make_unique<juce::DocumentWindow> ("Anamorph AppKit Save regression", juce::Colours::black, 0);
+            window->setUsingNativeTitleBar (true);
+            window->setContentOwned (processor.createEditor(), true);
+            window->centreWithSize (window->getWidth(), window->getHeight());
+            window->setVisible (true);
+        }
         focus();
         saveButton = findComponent<juce::Button> (editor(), [] (const auto& b) { return b.getButtonText() == "Save"; });
         fixture.require (saveButton != nullptr && saveButton->getParentComponent() != nullptr,
@@ -228,17 +239,25 @@ struct Window
 
     void close()
     {
-        if (window == nullptr) return;
+        if (window == nullptr && attachedEditor == nullptr) return;
         processor.editorBeingDeleted (&editor());
-        window->clearContentComponent();
-        window.reset();
+        if (attachedEditor != nullptr)
+        {
+            attachedEditor->removeFromDesktop();
+            attachedEditor.reset();
+        }
+        else
+        {
+            window->clearContentComponent();
+            window.reset();
+        }
         nameField = nullptr;
         saveButton = nullptr;
     }
 
     void focus()
     {
-        window->toFront (true);
+        if (window != nullptr) window->toFront (true);
         fixture.require (view() != nil && view().window != nil, "test window owns a live AppKit NSView peer");
         auto* nativeView = view();
         auto* nativeWindow = nativeView.window;
@@ -546,6 +565,130 @@ void overlap (Fixture& test, unsigned short opener, unsigned short other, bool d
                   "the actual preset reopens with the exact edited Width");
 }
 
+void sameWindowEquivalentRouting (Fixture& test)
+{
+    const auto closeHost = [] (NSWindow* host) {
+        [host close];
+        [host release];
+    };
+    const std::unique_ptr<NSWindow, decltype (closeHost)> host (
+        [[NSWindow alloc] initWithContentRect: NSMakeRect (80, 80, 1100, 720)
+                                   styleMask: NSWindowStyleMaskTitled
+                                     backing: NSBackingStoreBuffered defer: NO], closeHost);
+    [host.get() setReleasedWhenClosed: NO];
+    auto* parent = [host.get() contentView];
+    test.require (parent != nil, "the test host owns one native window and a content view");
+
+    Window first (test), second (test);
+    first.open (parent);
+    second.open (parent);
+
+    const auto run = [&] (Window& unrelated, Window& receiver, unsigned short key, const juce::String& name) {
+        receiver.focus();
+        editExisting (test, receiver, name);
+        receiver.openDialog();
+        const auto file = presetFile (name);
+        auto* a = unrelated.view();
+        auto* b = receiver.view();
+        test.require (a != nil && b != nil && a != b && a.window == host.get() && b.window == host.get()
+                      && unrelated.editor().getPeer() != receiver.editor().getPeer(),
+                      "two distinct live JUCE peers occupy the same native window");
+        test.require (host.get().isKeyWindow && host.get().firstResponder == b
+                      && juce::Component::getCurrentlyFocusedComponent() == receiver.nameField
+                      && receiver.nameField->getPeer() == receiver.editor().getPeer()
+                      && receiver.nameField->hasKeyboardFocus (false),
+                      "the second peer owns both native first-responder and Save field focus");
+
+        KeyWitness witness;
+        const Listen listen (*receiver.nameField, witness);
+        const auto unrelatedEffects = unrelated.effects();
+        const auto unrelatedState = unrelated.state();
+        const auto traverse = [&] (NSEvent* event) {
+            const auto before = witness.returns;
+            const auto earlyHandled = [a performKeyEquivalent: event];
+            std::printf ("AppKit same-window equivalent: key=0x%02x A-handled=%d deliveries-from-A=%d\n",
+                         static_cast<unsigned> (event.keyCode), earlyHandled, witness.returns - before);
+            test.require (! earlyHandled && witness.returns == before,
+                          "the unrelated equivalent peer declined before delivering to the focused Save field");
+            // Model AppKit's traversal explicitly with one event object. A
+            // handled answer from the earlier view must prevent this offer.
+            test.require ([b performKeyEquivalent: event], "the actual receiver handled its native equivalent");
+            test.require (witness.returns == before + 1, "the identical original reached the Save field once at its receiver");
+        };
+        const auto route = [&] (NSEvent* event, bool proven) {
+            if (proven)
+            {
+               #if defined (JUCE_ANAMORPH_ORDERED_DARWIN_CONFIRMATION) && ANAMORPH_DARWIN_CONFIRMATION_TEST
+                const juce::detail::ScopedDarwinConfirmationReplay source (event);
+                traverse (event);
+               #else
+                throw std::runtime_error ("same-window AppKit replay requires the prepared Darwin overlay");
+               #endif
+            }
+            else
+                traverse (event);
+        };
+
+        const auto accept = [&] {
+            const auto baseline = bytes (test, file);
+            const auto previousFresh = witness.fresh;
+            const auto [returned, clicked, captured, written, published] = receiver.effects();
+            const auto oneSave = std::tuple { returned + 1, clicked + 1, captured + 1, written + 1, published + 1 };
+            receiver.nameField->setText (name.dropLastCharacters (1));
+            receiver.nameField->moveCaretToEnd();
+            [(id<NSTextInputClient>) b insertText: @"z" replacementRange: NSMakeRange (NSNotFound, 0)];
+            route (test.keyEvent (b, key, true), true);
+            test.saveFence();
+            test.require (witness.fresh == previousFresh + 1 && receiver.effects() == oneSave
+                          && receiver.processor.getPresets().currentName() == name && ! receiver.nameField->isShowing(),
+                          "a fresh equivalent saved the complete name once at the intended receiver");
+            test.require (bytes (test, file) != baseline, "the fresh equivalent updated the existing preset bytes");
+            up (test, receiver, key);
+            test.saveFence();
+            test.require (receiver.effects() == oneSave && unrelated.effects() == unrelatedEffects
+                          && unrelated.state() == unrelatedState,
+                          "neither peer retained a rejected Save command or changed unrelated state");
+        };
+
+        // With the traversal guard omitted, this fresh event stops at A
+        // before the intended receiver has a chance to offer authority.
+        accept();
+        receiver.editWidth (0.5f);
+        receiver.openDialog();
+        const auto baseline = bytes (test, file);
+        const auto savedWidth = receiver.width();
+        const auto effects = receiver.effects();
+        const auto state = receiver.state();
+        const auto rejected = [&] (NSEvent* event, bool proven) {
+            const auto previousFresh = witness.fresh;
+            route (event, proven);
+            test.saveFence();
+            test.require (witness.fresh == previousFresh && receiver.effects() == effects
+                          && receiver.state() == state && bytes (test, file) == baseline
+                          && receiver.nameField->isShowing() && receiver.nameField->hasKeyboardFocus (false),
+                          "the actual receiver rejected confirmation with no callback, write, metadata or state change");
+        };
+
+        const auto other = key == mainReturn ? keypadEnter : mainReturn;
+        rejected (test.keyEvent (b, key, true), false);
+        rejected (test.keyEvent (b, key, true, true), true);
+        auto* original = test.keyEvent (b, other, true);
+        rejected (original, true);
+        up (test, receiver, key);
+        rejected (test.keyEvent (b, other, true, true), true);
+        up (test, receiver, other);
+        rejected (original, true);
+
+        accept();
+        receiver.editWidth (0.125f);
+        test.require (receiver.processor.getPresets().loadFile (file) == anamorph::PresetManager::OpResult::completed
+                      && receiver.width() == savedWidth, "the actual preset reload preserves the intended Width");
+    };
+
+    run (first, second, mainReturn, "Darwin same-window Return z");
+    run (second, first, keypadEnter, "Darwin same-window keypad z");
+}
+
 void focusAndLifetime (Fixture& test)
 {
     Window first (test);
@@ -704,6 +847,7 @@ int runEditorDarwinReturnKeyTests (bool comparison)
                 juce::Process::makeForegroundProcess();
                 if (! comparison)
                 {
+                    sameWindowEquivalentRouting (test);
                     overlap (test, mainReturn, keypadEnter, false);
                     overlap (test, keypadEnter, mainReturn, true);
                     focusAndLifetime (test);
