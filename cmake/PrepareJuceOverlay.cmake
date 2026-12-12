@@ -87,7 +87,11 @@ function(anamorph_prepare_juce_overlay upstream unpatched_binary source_result b
         message(FATAL_ERROR "${identity_failure} Git is required to verify the JUCE checkout.")
     endif()
     anamorph_juce_git_environment(isolated_git_env)
-    set(source_git ${isolated_git_env} GIT_NO_REPLACE_OBJECTS=1 "${GIT_EXECUTABLE}")
+    if(CMAKE_HOST_WIN32)
+        # The complete staged inventory includes paths beyond Win32's default limit.
+        set(git_path_options -c core.longpaths=true)
+    endif()
+    set(source_git ${isolated_git_env} GIT_NO_REPLACE_OBJECTS=1 "${GIT_EXECUTABLE}" ${git_path_options})
     execute_process(COMMAND ${source_git} -C "${upstream}" rev-parse --show-toplevel HEAD
         OUTPUT_VARIABLE identity OUTPUT_STRIP_TRAILING_WHITESPACE
         RESULT_VARIABLE result_code ERROR_VARIABLE identity_error TIMEOUT 10)
@@ -170,7 +174,7 @@ function(anamorph_prepare_juce_overlay upstream unpatched_binary source_result b
     file(REAL_PATH "${object_path}" object_path BASE_DIRECTORY "${upstream}")
     set(archive_repo "${verification}/archive.git")
     set(archive_git ${isolated_git_env} --unset=GIT_DEFAULT_HASH GIT_NO_REPLACE_OBJECTS=1
-        GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ATTR_NOSYSTEM=1 "${GIT_EXECUTABLE}")
+        GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ATTR_NOSYSTEM=1 "${GIT_EXECUTABLE}" ${git_path_options})
     execute_process(COMMAND ${archive_git} init --bare --quiet --object-format=sha1 --template= "${archive_repo}"
         RESULT_VARIABLE stage_code ERROR_VARIABLE stage_error)
     anamorph_juce_check_staging("${verification}" "initialize the Git archive repository" "${stage_code}" "${stage_error}")

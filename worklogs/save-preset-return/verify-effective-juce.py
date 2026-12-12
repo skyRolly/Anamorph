@@ -177,8 +177,9 @@ def exercise_product_configurations(cmake, env, root, upstream, alternative, sys
                                     compiler_launcher):
     alternate_head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=alternative,
                                              env=env, text=True).strip()
-    for route, legacy_name in (("ANAMORPH_JUCE_PATH", "JUCE"), ("FetchContent", "_deps/juce-build")):
-        build = root / f"product-{route}"
+    for route, build_name, legacy_name in (("ANAMORPH_JUCE_PATH", "local", "JUCE"),
+                                           ("FetchContent", "fetch", "_deps/juce-build")):
+        build = root / build_name
         config = [cmake, "-S", str(ROOT), "-B", str(build),
                   "-DCMAKE_BUILD_TYPE=Release", "-DANAMORPH_BUILD_TESTS=OFF",
                   "-DANAMORPH_BUILD_STANDALONE=OFF"]

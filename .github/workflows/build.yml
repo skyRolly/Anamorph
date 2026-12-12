@@ -1767,6 +1767,7 @@ jobs:
 
       - name: Prove Windows JUCE preparation and cache migration
         env:
+          TMPDIR: ${{ runner.temp }}
           PYTHONOPTIMIZE: '1'
         run: >-
           python worklogs/save-preset-return/verify-effective-juce.py --system Windows
