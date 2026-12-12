@@ -279,6 +279,8 @@ void queuedRelease (Window& window, unsigned opener, unsigned other, const juce:
     test.require (presets.saveUser (name) == anamorph::PresetManager::OpResult::completed, "seeded the existing preset");
     const auto previous = window.bytes (path);
     window.width (0.75f);
+    const auto* width = window.processor.getAPVTS().getParameter (pid::width);
+    const auto savedWidthBits = std::bit_cast<std::uint32_t> (width->getValue());
     test.require (presets.isDirty(), "current state differs from the seeded file");
 
     const juce::detail::ScopedWindowsConfirmationAsyncSample laterPhysicalDown (true);
@@ -316,10 +318,12 @@ void queuedRelease (Window& window, unsigned opener, unsigned other, const juce:
     window.awaitSave (path, before);
     test.require (witness.returns > witnessed && window.bytes (path) != previous && countFiles() == initialFiles,
                   "the fresh raw press reached the field, kept queued text, and overwrote only the intended file");
+    window.width (0.25f);
+    test.require (std::bit_cast<std::uint32_t> (width->getValue()) != savedWidthBits,
+                  "changed Width before proving the preset reopens the saved state");
     test.require (presets.loadFile (path) == anamorph::PresetManager::OpResult::completed,
                   "reopened the exact saved preset");
-    const auto recalled = window.processor.getAPVTS().getParameter (pid::width)->getValue();
-    test.require (std::bit_cast<std::uint32_t> (recalled) == std::bit_cast<std::uint32_t> (0.75f),
+    test.require (std::bit_cast<std::uint32_t> (width->getValue()) == savedWidthBits,
                   "recalled Width matches the exact saved bits");
 }
 
