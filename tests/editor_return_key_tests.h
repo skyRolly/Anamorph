@@ -1,18 +1,23 @@
 #pragma once
 
 #if JUCE_LINUX
+#include <X11/Xlib.h>
 #include <X11/extensions/XKB.h>
 #include <X11/keysym.h>
 #include <charconv>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <sys/socket.h>
 #include <tuple>
 
 namespace editor_return_key_tests
 {
+inline constexpr int x11PressEvent = KeyPress;
+#undef KeyPress
+
 // Call after key dispatch returns. A text editor Return command may post a
 // button command. Two queue boundaries let both commands run before a
 // rejection is accepted or a different input is allowed to save.
@@ -30,7 +35,7 @@ static std::shared_ptr<bool> fencePostedSaveCommands()
 // the portable State suite do not acquire a new link or display dependency.
 struct X11
 {
-    struct Display;
+    using Display = ::Display;
     juce::DynamicLibrary xlib { "libX11.so.6" };
     juce::DynamicLibrary xtest { "libXtst.so.6" };
 
@@ -52,6 +57,8 @@ struct X11
         = symbol<unsigned char (Display*, unsigned long)> (xlib, "XKeysymToKeycode");
     int (*setRepeatRate) (Display*, unsigned int, unsigned int, unsigned int)
         = symbol<int (Display*, unsigned int, unsigned int, unsigned int)> (xlib, "XkbSetAutoRepeatRate");
+    decltype (&XGetKeyboardControl) keyboardControl = symbol<decltype (XGetKeyboardControl)> (xlib, "XGetKeyboardControl");
+    decltype (&XChangeKeyboardControl) changeKeyboardControl = symbol<decltype (XChangeKeyboardControl)> (xlib, "XChangeKeyboardControl");
     int (*keyEvent) (Display*, unsigned int, int, unsigned long)
         = symbol<int (Display*, unsigned int, int, unsigned long)> (xtest, "XTestFakeKeyEvent");
     int (*buttonEvent) (Display*, unsigned int, int, unsigned long)
@@ -112,6 +119,19 @@ struct X11
     }
 
     void tap (unsigned long keysym) { key (keysym, 1); key (keysym, 0); }
+
+    int repeatMode() const
+    {
+        XKeyboardState state {};
+        return keyboardControl (display, &state) != 0 ? state.global_auto_repeat : -1;
+    }
+
+    bool setRepeatMode (int mode)
+    {
+        XKeyboardControl settings {};
+        settings.auto_repeat_mode = mode;
+        return changeKeyboardControl (display, KBAutoRepeatMode, &settings) != 0 && repeatMode() == mode;
+    }
 
     void click (juce::Point<int> screen)
     {
@@ -249,6 +269,19 @@ private:
     };
 
     X11 x;
+    struct ScopedNoRepeat
+    {
+        explicit ScopedNoRepeat (X11& connection) : x (connection), original (x.repeatMode()) {}
+
+        ~ScopedNoRepeat()
+        {
+            if (original != -1) check (x.setRepeatMode (original), "Return control: restore private Xvfb repeat setting");
+        }
+
+        X11& x;
+        const int original;
+    };
+    std::optional<ScopedNoRepeat> queuedNoRepeat;
     KeyWitness returnDelivery { juce::KeyPress::returnKey };
     KeyWitness transportDelivery { juce::KeyPress::spaceKey };
     NativeWindow primary;
@@ -259,7 +292,7 @@ private:
     const bool queuedHandoff;
     bool completed = false;
     decltype (primary.effects()) before {};
-    int expectedWrites = 0, expectedGestures = 0, expectedLoads = 0, expectedMeta = 0;
+    int expectedWrites = 0, expectedGestures = 0, expectedLoads = 0, expectedMeta = 0, expectedSaveClicks = 0;
 
     static void require (bool ok, const char* label)
     {
@@ -309,8 +342,20 @@ private:
 
     void finish()
     {
+        queuedNoRepeat.reset();
         stopTimer();
         juce::MessageManager::getInstance()->stopDispatchLoop();
+    }
+
+    void expectFreshSave (const juce::File& file, const char* label)
+    {
+        const bool complete = file.existsAsFile() && primary.metadata == expectedMeta
+                           && primary.events.saveClicks == expectedSaveClicks
+                           && primary.proc->getPresets().currentName() == file.getFileNameWithoutExtension()
+                           && heldSaveField != nullptr && ! heldSaveField->isShowing();
+        if (waitForQueuedSave (! complete && primary.metadata <= expectedMeta
+                              && primary.events.saveClicks <= expectedSaveClicks)) return;
+        require (complete, label);
     }
 
     void timerCallback() override
@@ -627,12 +672,12 @@ private:
                          "Return: holding the menu key does not submit the new Save name field");
                 expectIdle ("Return: holding the menu key issues no Save command");
                 expectedMeta = primary.metadata + 1;
+                expectedSaveClicks = primary.events.saveClicks + 1;
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
             });
             tap (key);
             step ([this, file] {
-                require (file.existsAsFile() && primary.metadata == expectedMeta
-                         && heldSaveField != nullptr && ! heldSaveField->isShowing(),
-                         "Return: a fresh press after release saves exactly once");
+                expectFreshSave (file, "Return: a fresh press after release saves exactly once");
             });
         }
 
@@ -689,8 +734,9 @@ private:
         if (queuedHandoff)
         {
             step ([this] {
-                require (x.setRepeatRate (x.display, XkbUseCoreKbd, 3000, 80) != 0,
-                         "Return control: keep native repeat outside the queued physical-pair step");
+                queuedNoRepeat.emplace (x);
+                require (queuedNoRepeat->original != -1 && x.setRepeatMode (AutoRepeatModeOff),
+                         "Return control: disable private Xvfb repeat for deterministic queued physical pairs");
             });
             for (const auto openingKey : confirmKeys)
                 for (const auto freshKey : confirmKeys)
@@ -698,6 +744,7 @@ private:
                     selectSave();
                     addQueuedSaveSteps (openingKey, freshKey);
                 }
+            step ([this] { queuedNoRepeat.reset(); });
 
             const auto heldDialog = [this, selectSave, step] (unsigned long key, const char* name)
             {
@@ -709,15 +756,19 @@ private:
                     field.setText (name);
                     remember();
                     expectedMeta = primary.metadata + 1;
+                    expectedSaveClicks = primary.events.saveClicks + 1;
                 });
             };
             const auto savedOnce = [this, step] (const char* name)
             {
-                step ([this, name] {
+                step ([this, name, startDeadline = true]() mutable {
                     const auto file = anamorph::PresetManager::presetDirectory().getChildFile (juce::String (name) + ".anamorph");
-                    require (file.existsAsFile() && primary.metadata == expectedMeta
-                             && heldSaveField != nullptr && ! heldSaveField->isShowing(),
-                             "Return control: deliberate confirmation writes one preset with one metadata update");
+                    if (startDeadline)
+                    {
+                        queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+                        startDeadline = false;
+                    }
+                    expectFreshSave (file, "Return control: deliberate confirmation writes one preset with one metadata update");
                 });
             };
 

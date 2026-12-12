@@ -30,10 +30,8 @@ struct ScopeVisualTestAccess
 #include "../../tests/editor_return_key_tests.h"
 #include <X11/Xlib.h>
 #include <X11/XKBlib.h>
-constexpr int pressEvent = KeyPress;
-#undef KeyPress
-
 using namespace editor_return_key_tests;
+constexpr int pressEvent = x11PressEvent;
 
 class SplitRepeat final : private juce::Timer, private juce::KeyListener
 {
@@ -45,6 +43,7 @@ public:
           staleRepeat (mode == "--stale-repeat" || mode == "--queued-map-repeat"),
           remapRepeat (mode == "--queued-map-repeat"), alternate (mode == "--alternate-confirm"),
           heldAlias (mode == "--held-alias"),
+          syntheticLookahead (mode == "--synthetic-lookahead"),
           queuedRemap (mode == "--queued-remap" || mode == "--queued-map-generation"),
           precedeWithMapping (mode == "--queued-map-generation"),
           refreshMapping (mode == "--mapping-refresh"), noKeypad (mode == "--no-keypad")
@@ -132,6 +131,26 @@ private:
         require (++dispatchWaits < 40, description);
         --step;
         return false;
+    }
+
+    bool awaitRejectedPress (const char* description)
+    {
+        if (rejectionFence == nullptr)
+        {
+            if (! awaitDispatch (presses > 0 && (! staleRepeat || releases >= 2), description)) return false;
+            rejectionFence = fencePostedSaveCommands();
+        }
+        if (! awaitDispatch (*rejectionFence, "both posted Save commands drained before the deadline")) return false;
+        rejectionFence.reset();
+        return true;
+    }
+
+    bool savedExactlyOnce (const char* name) const
+    {
+        const auto file = anamorph::PresetManager::presetDirectory().getChildFile (juce::String (name) + ".anamorph");
+        return file.existsAsFile() && host.proc->getPresets().currentName() == name && host.metadata == before + 1
+            && saveInvocations == 1 && host.events.saveClicks == saveClicksBefore + 1
+            && field != nullptr && ! field->isShowing();
     }
 
     void installSharedKeycode (Display* mappingDisplay)
@@ -262,9 +281,12 @@ private:
                          static_cast<unsigned int> (key.getTextCharacter()), key.getModifiers().getRawFlags(),
                          field->getText().toRawUTF8());
        #if defined (JUCE_ANAMORPH_ORDERED_X11_CONFIRMATION)
-        if (queuedRemap && key.isKeyCode (juce::KeyPress::returnKey))
+        if ((queuedRemap || syntheticLookahead) && key.isKeyCode (juce::KeyPress::returnKey))
+        {
+            observedConfirmation = key.getX11Confirmation();
             std::printf ("mapping_field_press ordinal=%d confirmation=%d\n", presses + 1,
-                         static_cast<int> (key.getX11Confirmation()));
+                         static_cast<int> (observedConfirmation));
+        }
        #endif
         if (key.isKeyCode (juce::KeyPress::returnKey) && presses++ == 0)
             physicalAtPress = x.isDown (keysym);
@@ -273,7 +295,7 @@ private:
         return false;
     }
 
-    void sendRepeatEvent (int kind)
+    void sendRepeatEvent (int kind, Time timestamp = 1)
     {
         // Split the two legacy repeat notifications at a dispatch boundary.
         // These are test-owned messages. The underlying XTest key stays down.
@@ -282,13 +304,40 @@ private:
         event.xkey.display = observer;
         event.xkey.window = static_cast<Window> (reinterpret_cast<std::uintptr_t> (host.window.getPeer()->getNativeHandle()));
         event.xkey.root = X11::symbol<decltype (XDefaultRootWindow)> (x.xlib, "XDefaultRootWindow") (observer);
-        event.xkey.time = 1;
+        event.xkey.time = timestamp;
         event.xkey.keycode = x.translate (x.display, keysym);
         event.xkey.same_screen = True;
         const long mask = kind == KeyRelease ? KeyReleaseMask : KeyPressMask;
         require (X11::symbol<decltype (XSendEvent)> (x.xlib, "XSendEvent") (
                      observer, event.xkey.window, False, mask, &event) != 0, "synthetic event queued");
         X11::symbol<decltype (XSync)> (x.xlib, "XSync") (observer, False);
+    }
+
+    void queueSyntheticLookahead()
+    {
+        const auto window = static_cast<Window> (reinterpret_cast<std::uintptr_t> (host.window.getPeer()->getNativeHandle()));
+        const auto select = X11::symbol<decltype (XSelectInput)> (x.xlib, "XSelectInput");
+        const auto next = X11::symbol<decltype (XCheckWindowEvent)> (x.xlib, "XCheckWindowEvent");
+        select (observer, window, KeyReleaseMask | KeyPressMask);
+        x.sync (observer, False);
+        x.key (keysym, 0);
+        require (! x.isDown (keysym), "lookahead begins with a genuine physical release");
+        openingKeyDown = false;
+        x.sync (observer, False);
+        XEvent release {};
+        require (next (observer, window, KeyReleaseMask, &release) && release.type == KeyRelease
+                 && ! release.xkey.send_event && release.xkey.keycode == x.translate (x.display, keysym)
+                 && release.xkey.time != 0, "observer witnessed the genuine release on the product peer");
+        sendRepeatEvent (pressEvent, release.xkey.time);
+        XEvent lookahead {};
+        require (next (observer, window, KeyPressMask, &lookahead) && lookahead.type == pressEvent
+                 && lookahead.xkey.send_event && lookahead.xkey.keycode == release.xkey.keycode
+                 && lookahead.xkey.time == release.xkey.time && presses == 0,
+                 "synthetic press matches genuine release key and time before product dispatch");
+        std::printf ("synthetic_lookahead window=%lu keycode=%u release_serial=%lu release_send_event=%d "
+                     "press_serial=%lu press_send_event=%d time=%lu\n",
+                     window, release.xkey.keycode, release.xkey.serial, release.xkey.send_event,
+                     lookahead.xkey.serial, lookahead.xkey.send_event, release.xkey.time);
     }
 
     void observeNativeQueue()
@@ -501,6 +550,8 @@ private:
                     }
                     else if (heldAlias)
                         aliasKey (true);
+                    else if (syntheticLookahead)
+                        queueSyntheticLookahead();
                     else if (syntheticPress)
                     {
                         x.key (keysym, 0);
@@ -513,7 +564,7 @@ private:
                 case 4:
                     if (queuedRemap)
                     {
-                        if (! awaitDispatch (presses > 0 || saveInvocations > 0, "queued principal reached the focused editor"))
+                        if (! awaitRejectedPress ("queued principal reached the focused editor"))
                             return;
                         const auto path = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph");
                         std::printf ("queued_mapping handled=%d saves=%d file=%d metadata_delta=%d\n",
@@ -547,10 +598,14 @@ private:
                     }
                     if (heldAlias)
                     {
+                        if (! awaitRejectedPress ("held other physical alias reached the focused editor"))
+                            return;
                         std::printf ("duplicate_overlap presses=%d saves=%d metadata_delta=%d\n",
                                      presses, saveInvocations, host.metadata - before);
                         require (x.isDown (keysym) && aliasDown && presses == 1 && saveInvocations == 0
-                                 && host.metadata == before && field != nullptr && field->hasKeyboardFocus (false),
+                                 && host.metadata == before && host.events.saveClicks == saveClicksBefore
+                                 && ! anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile()
+                                 && field != nullptr && field->hasKeyboardFocus (false),
                                  "the second physical alias press must not save while the opener is held");
                         aliasKey (false);
                         x.key (keysym, 0);
@@ -561,6 +616,8 @@ private:
                         aliasKey (true);
                         return;
                     }
+                    if (syntheticLookahead)
+                        return;
                     if (syntheticPress)
                     {
                         sendRepeatEvent (pressEvent);
@@ -587,6 +644,8 @@ private:
                     }
                     if (heldAlias)
                     {
+                        if (! awaitDispatch (savedExactlyOnce ("Split repeat x"), "fresh alias saved once before the deadline"))
+                            return;
                         const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat x.anamorph");
                         std::printf ("duplicate_fresh exact_file=%d saves=%d metadata_delta=%d\n",
                                      file.existsAsFile(), saveInvocations, host.metadata - before);
@@ -596,6 +655,8 @@ private:
                     }
                     if (observeOrder)
                     {
+                        if (! awaitDispatch (savedExactlyOnce ("Split repeat x"), "fresh ordered key saved once before the deadline"))
+                            return;
                         const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat x.anamorph");
                         const bool correct = file.existsAsFile() && host.proc->getPresets().currentName() == "Split repeat x";
                         std::printf ("ordered_edit wrote_exact_name=%d presses=%d saves=%d metadata_delta=%d name=%s field_keys=[%s]\n",
@@ -607,14 +668,7 @@ private:
                                "one fresh confirmation saves the preceding dispatched edits");
                         break;
                     }
-                    if (rejectionFence == nullptr)
-                    {
-                        if (! awaitDispatch (presses > 0 && (! staleRepeat || releases >= 2),
-                                             "rejected key reached the editor before the deadline"))
-                            return;
-                        rejectionFence = fencePostedSaveCommands();
-                    }
-                    if (! awaitDispatch (*rejectionFence, "posted Save commands drained before the deadline"))
+                    if (! awaitRejectedPress ("rejected key reached the editor before the deadline"))
                         return;
                     if (staleRepeat)
                     {
@@ -633,13 +687,27 @@ private:
                         break;
                     }
                     const bool saved = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile();
-                    if (syntheticPress)
+                    if (syntheticPress || syntheticLookahead)
                     {
                         require (presses == 1 && ! saved && before == host.metadata
                                  && host.events.saveClicks == saveClicksBefore
                                  && saveInvocations == 0
                                  && field != nullptr && field->hasKeyboardFocus (false),
                                  "a synthetic press cannot authorize keyboard Save after a genuine release");
+                        if (syntheticLookahead)
+                        {
+                           #if defined (JUCE_ANAMORPH_ORDERED_X11_CONFIRMATION)
+                            require (observedConfirmation == juce::KeyPress::X11Confirmation::indeterminate,
+                                     "the focused field observed the matched synthetic press as indeterminate");
+                           #endif
+                            field->moveCaretToEnd();
+                            x.tap (XK_space);
+                            x.tap (XK_x);
+                            x.key (keysym, 1, 10);
+                            freshKeyDown = keysym;
+                            require (x.isDown (keysym), "distinct fresh press is physically down after the synthetic lookahead");
+                            return;
+                        }
                         auto* save = find<juce::TextButton> (host.editor(), [] (auto& button)
                         {
                             return button.getButtonText() == "Save";
@@ -658,20 +726,20 @@ private:
                     break;
                 }
                 case 6:
-                    if (queuedRemap)
+                    if (queuedRemap || syntheticLookahead)
                     {
-                        if (! awaitDispatch (saveInvocations > 0, "fresh confirmation invoked Save before the deadline"))
+                        if (! awaitDispatch (savedExactlyOnce ("Split repeat x"), "fresh confirmation saved once before the deadline"))
                             return;
                         const auto path = anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat x.anamorph");
                         std::printf ("fresh_mapping presses=%d saves=%d exact_file=%d metadata_delta=%d\n",
                                      presses, saveInvocations, path.existsAsFile(), host.metadata - before);
                         check (presses == 2 && host.metadata == before + 1 && saveInvocations == 1 && path.existsAsFile()
                                && host.proc->getPresets().currentName() == "Split repeat x",
-                               "one fresh press on the established map saves the dispatched text exactly once");
+                               "one fresh press saves the dispatched text exactly once");
                     }
                     else
                     {
-                        if (! awaitDispatch (saveInvocations > 0, "mouse Save invoked its action before the deadline"))
+                        if (! awaitDispatch (savedExactlyOnce ("Split repeat"), "mouse Save completed before the deadline"))
                             return;
                         check (host.metadata == before + 1 && saveInvocations == 1
                                && anamorph::PresetManager::presetDirectory().getChildFile ("Split repeat.anamorph").existsAsFile(),
@@ -692,7 +760,8 @@ private:
     std::shared_ptr<bool> rejectionFence;
     const unsigned long keysym;
     juce::String deliveredText;
-    const bool abortHeld, syntheticPress, observeOrder, staleRepeat, remapRepeat, alternate, heldAlias, queuedRemap,
+    const bool abortHeld, syntheticPress, observeOrder, staleRepeat, remapRepeat, alternate, heldAlias,
+               syntheticLookahead, queuedRemap,
                precedeWithMapping, refreshMapping, noKeypad;
     unsigned int aliasCode = 0, repeatDelay = 0, repeatInterval = 0;
     bool aliasDown = false, remappedMarkerDelivered = false;
@@ -700,6 +769,9 @@ private:
     int step = 0, releases = 0, presses = 0, before = 0, saveClicksBefore = 0, saveInvocations = 0;
     int dispatchWaits = 0, releasesBeforeRemap = 0;
     bool physicalAtRelease = false, physicalAtPress = false, openingKeyDown = false, unrelatedKeyDown = false;
+   #if defined (JUCE_ANAMORPH_ORDERED_X11_CONFIRMATION)
+    juce::KeyPress::X11Confirmation observedConfirmation = juce::KeyPress::X11Confirmation::indeterminate;
+   #endif
 };
 
 int main (int argc, char** argv)
@@ -713,9 +785,9 @@ int main (int argc, char** argv)
     if (argc == 3 && mode != "--abort-held" && mode != "--synthetic-press" && mode != "--observe-order"
         && mode != "--stale-repeat" && mode != "--alternate-confirm" && mode != "--mapping-refresh"
         && mode != "--no-keypad" && mode != "--held-alias" && mode != "--queued-remap"
-        && mode != "--queued-map-generation" && mode != "--queued-map-repeat") return 2;
+        && mode != "--queued-map-generation" && mode != "--queued-map-repeat" && mode != "--synthetic-lookahead") return 2;
     if ((mode == "--no-keypad" && key != "return")
-        || (sharedKeycode && (mode == "--no-keypad" || mode == "--held-alias"
+        || (sharedKeycode && (mode == "--no-keypad" || mode == "--held-alias" || mode == "--alternate-confirm"
                               || mode == "--queued-remap" || mode == "--queued-map-generation"))) return 2;
     juce::ScopedJuceInitialiser_GUI gui;
     juce::TemporaryFile folder;
