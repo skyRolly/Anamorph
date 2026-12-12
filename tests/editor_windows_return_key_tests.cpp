@@ -9,6 +9,8 @@
 #endif
 #include <windows.h>
 
+#include <bit>
+#include <cstdint>
 #include <cstdio>
 #include <functional>
 #include <memory>
@@ -314,9 +316,11 @@ void queuedRelease (Window& window, unsigned opener, unsigned other, const juce:
     window.awaitSave (path, before);
     test.require (witness.returns > witnessed && window.bytes (path) != previous && countFiles() == initialFiles,
                   "the fresh raw press reached the field, kept queued text, and overwrote only the intended file");
-    test.require (presets.loadFile (path) == anamorph::PresetManager::OpResult::completed
-                  && window.processor.getAPVTS().getParameter (pid::width)->getValue() == 0.75f,
-                  "reopened the exact saved Width");
+    test.require (presets.loadFile (path) == anamorph::PresetManager::OpResult::completed,
+                  "reopened the exact saved preset");
+    const auto recalled = window.processor.getAPVTS().getParameter (pid::width)->getValue();
+    test.require (std::bit_cast<std::uint32_t> (recalled) == std::bit_cast<std::uint32_t> (0.75f),
+                  "recalled Width matches the exact saved bits");
 }
 
 void hostOfferAndReentry (Window& window)
