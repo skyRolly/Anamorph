@@ -1,15 +1,17 @@
 # Save Preset X11 confirmation handoff
 
-The production editor under test is the PR #261 head
+Historical X11 testing for PR #261 used editor revision
 `32cc15519edee2aef178e5ebe41746242516d263` with pinned JUCE 9.0.6
 (`654bdbc7a9db0dae90849b44abe91f339e9f0768`). The normal X11 test
 continues to verify sustained physical repeat, ordinary release and a later
-fresh confirmation. The main baseline's unintended held-key submission and
-the candidate's passing witness remain in the independent audit archive
-with SHA-256 `6c7925b53a4a61d7186ae4273a2d8c9c9a3bca4302aaa940c32a03740402d8f2`.
-The separate [Carla Linux/X11 Verify result](https://github.com/skyRolly/Anamorph/pull/261#issuecomment-7446680585)
-passed all eight criteria for the tested Debug VST3, including both held
-keys, later confirmation, mouse Save, saved-value recall and Escape.
+fresh confirmation. The independent audit archive preserves the historical
+main baseline's unintended held-key submission and the candidate's passing
+witness. Archive SHA-256 is
+`6c7925b53a4a61d7186ae4273a2d8c9c9a3bca4302aaa940c32a03740402d8f2`.
+The separate historical Carla Linux/X11 Verify run passed all eight
+criteria for its tested Debug VST3, including both held keys, later
+confirmation, mouse Save, saved-value recall and Escape.
+[Carla Linux/X11 Verify result](https://github.com/skyRolly/Anamorph/pull/261#issuecomment-7446680585)
 
 ## Queued physical release and press
 

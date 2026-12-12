@@ -395,17 +395,18 @@ the JUCE focus/peer path REAPER takes).
   toggles instead of a space being typed; (4) click outside the field, then click back on the text
   → the field does **not** regain the caret/selection and typing does not go to it; (5) close and
   reopen the Save Preset dialog → editing works again (until focus is next lost).
-- **Current evidence [Partially Verified]:** The plugin already carries a **one-time** focus
-  workaround for the *open* path: `focusSaveNameField()` grabs keyboard focus and, if the grab does
+- **Current evidence [Partially Verified]:** The plugin has a bounded focus retry for the open path and after a failed Save owned by
+  the still-open dialog. `focusSaveNameField()` grabs keyboard focus and, if the grab does
   not stick (native focus restoration can be asynchronous, and JUCE aborts an internal
   focus move while `! peer->isFocused()`), it retries on later message-loop
   passes up to four times (src/PluginEditor.cpp:2527-2535; declared src/PluginEditor.h:587). This shipped in
   the 0.8.9 CHANGELOG "Fixed" entry ("The Save Preset name field reliably receives typing — Space
   included") and was **validated headless end-to-end**, i.e. against the JUCE wrapper, not against
-  REAPER. The retry loop runs **only on dialog open** (`showSavePreset(true)` → `focusSaveNameField(4)`);
-  there is **no focus re-acquisition after a later focus loss** — no `focusLost` handler,
-  `mouseDown`-grab, or `setMouseClickGrabsKeyboardFocus` override on `saveNameEditor` (repo-wide:
-  the only focus calls are src/PluginEditor.cpp:2483 (the on-open call) / src/PluginEditor.cpp:2527-2535 (`focusSaveNameField` itself) and the unrelated SpectrumImager freq editor).
+  REAPER. The retry starts on dialog open (src/PluginEditor.cpp:2483) and when an
+  owned failed Save leaves the dialog open (src/PluginEditor.cpp:459-467). An
+  ordinary later focus loss does not start the retry. The Save name field has
+  no `focusLost` handler, `mouseDown` grab or
+  `setMouseClickGrabsKeyboardFocus` override.
   A click on the field then relies on JUCE's default click-to-focus, which is subject to the same
   `peer->isFocused()` abort if REAPER holds OS focus on the plugin's parent window — consistent with
   "clicking the text does not reactivate editing until the dialog is reopened". This is a strong
@@ -670,8 +671,11 @@ Mechanism, traced end to end in the pinned JUCE source. A focused `juce::TextEdi
 which is exactly where macOS implements **press-and-hold** — JUCE supports it deliberately (its
 comments at `:2455-2458` and `:2626` describe the accent popup). "Special" keys take the other
 branch — `doCommandBySelector:` (`:2483-2513`) → `redirectKeyDown` → `TextEditor::keyPressed` — and
-are therefore re-delivered on every OS repeat. Neither JUCE nor Anamorph contains any repeat logic
-to compensate: for printable characters, auto-repeat is owned entirely by the OS.
+can be delivered again on an OS repeat. In the effective Darwin build, the
+confirmation overlay classifies repeated Return and keypad Enter and the
+Save name field consumes them before `TextEditor::keyPressed`
+(cmake/patches/juce-9.0.6-darwin-ordered-confirmation.patch:97-108,
+src/PluginEditor.cpp:2417-2420). Printable-character repeat remains owned by macOS.
 
 Two AppKit behaviours sit exactly on that path and both produce "letters and digits dead, other
 keys fine":
@@ -718,9 +722,10 @@ keys fine":
   JUCE trace is verified line by line against the pinned commit; the attribution to the macOS
   text-input layer is inferred from the symptom signature (letters **and** digits suppressed,
   symbols unaffected) and has **not** been observed on hardware. Steps 1–2 above are what move it
-  to Verified and decide which of the two causes it is. Everything inside the plug-in was
-  eliminated by inspection: the `focusSaveNameField` retry is bounded at 4 × 50 ms and only runs
-  from `showSavePreset(true)`; `setSelectAllWhenFocused` fires once per focus gain, not per
+  to Verified and decide which of the two causes it is. Source inspection shows
+  that `focusSaveNameField` has at most four delayed 50 ms retries. The dialog
+  opening and an owned failed Save can start them (src/PluginEditor.cpp:2483,
+  src/PluginEditor.cpp:459-467). `setSelectAllWhenFocused` fires once per focus gain, not per
   keystroke; the 24 Hz timer and the VBlank attachment only repaint; the UI-scale
   `AffineTransform` is not consulted by key routing; and both `getCurrentModifiersRealtime()`
   call sites are gated behind a held mouse button.

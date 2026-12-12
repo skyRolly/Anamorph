@@ -561,8 +561,8 @@ DELIBERATE_REAIMS = {
     ("docs/procedures/CI_CD.md", "CMakeLists.txt:89-101", "CMakeLists.txt:89-96"): "GIT_TAG",
     ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 78-81", "CMakeLists.txt:64-66, 78-81"): "ANAMORPH_JUCE_PATH",
     ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
-    ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
-    ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 84-96"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 83-101", "CMakeLists.txt:70-72, 84-96"): "ANAMORPH_JUCE_TAG",
     ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 83-101", "CMakeLists.txt:67-72, 84"): "requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG})",
     # ADR-0083: pinned and effective JUCE source configuration.
     ("docs/DOCUMENTATION_COVERAGE.md", "src/PluginEditor.cpp:246",
@@ -577,8 +577,8 @@ DELIBERATE_REAIMS = {
     ("docs/procedures/CI_CD.md", "CMakeLists.txt:83-89", "CMakeLists.txt:89-96"): "GIT_TAG",
     ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 77-79", "CMakeLists.txt:64-66, 78-81"): "ANAMORPH_JUCE_PATH",
     ("docs/procedures/BUILD.md", "CMakeLists.txt:66, 78-82", "CMakeLists.txt:64-66, 78-81"): "ANAMORPH_JUCE_PATH",
-    ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
-    ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 84-96"): "ANAMORPH_JUCE_TAG",
+    ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 84-96"): "ANAMORPH_JUCE_TAG",
     ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 81-89", "CMakeLists.txt:67-72, 84"): "requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG})",
     ("docs/architecture/design-decisions/ADR-0054-juce-9.0.2-upgrade.md", "CMakeLists.txt:67-72, 89-96", "CMakeLists.txt:67-72, 84"): "requested JUCE ${ANAMORPH_JUCE_VERSION} (${ANAMORPH_JUCE_TAG})",
     ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
@@ -1277,6 +1277,11 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PresetManager.h:326-334", "src/PresetManager.h:326-336"): "onSoundApplied",
     ("docs/architecture/LATENCY_MODEL.md", "src/dsp/AnamorphEngine.cpp:432-437", "src/dsp/AnamorphEngine.cpp:1306-1329"): "predictLatency",
     ("docs/architecture/LATENCY_MODEL.md", "src/dsp/AnamorphEngine.cpp:437-442", "src/dsp/AnamorphEngine.cpp:1306-1329"): "predictLatency",
+    # Save Preset review evidence against the integrated base and previous push.
+    ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 89-96", "CMakeLists.txt:70-72, 84-96"): "resolving via FetchContent",
+    ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 89-96", "CMakeLists.txt:70-72, 84-96"): "resolving via FetchContent",
+    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:276", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
+    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:277", "src/PluginEditor.cpp:307-321"): "openGLContext.attachTo",
 }
 
 # Lines whose CONTENT is expected to change on its own schedule, keyed by the

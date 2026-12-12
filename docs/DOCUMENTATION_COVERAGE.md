@@ -9,6 +9,15 @@ comparison behavior. CI and Testing distinguish the focused AppKit
 replay from named-host acceptance. The existing X11 receipts retain
 their source and platform identities.
 
+## Save Preset source references - 2026-12-12 UTC
+
+The early JUCE upgrade ADRs cite the configure banner alongside their
+historical pins. Known Issues distinguishes focus retries and guarded
+Return confirmation from macOS printable-key repeat. INC-006 and the
+privacy notes cite the actual platform gate, build flags and preset
+write path. The X11 worklog keeps earlier archive and Carla evidence
+under their original scope.
+
 ## Ordered X11 build and queued Save review - 2026-12-07 UTC
 
 ADR-0083 describes the checkout identity and complete prepared-source
