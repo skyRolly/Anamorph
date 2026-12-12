@@ -46014,7 +46014,7 @@ static int runBulkSwapStress (int trials, int stallUs)
 int runEditorDarwinReturnKeyTests (bool comparison);
 #elif JUCE_WINDOWS
 int runEditorWindowsReturnKeyTests();
-int runEditorWindowsFormerFocusTrace (bool useHook);
+int runEditorWindowsFormerFocusTrace (const char* route, const char* physicalKey);
 #endif
 
 int main (int argc, char* argv[])
@@ -46091,9 +46091,12 @@ int main (int argc, char* argv[])
     }
 
    #if JUCE_WINDOWS
-    if (argc > 1 && (std::strcmp (argv[1], "--editor-windows-former-focus-wndproc-probe") == 0
-                  || std::strcmp (argv[1], "--editor-windows-former-focus-hook-probe") == 0))
-        return runEditorWindowsFormerFocusTrace (std::strcmp (argv[1], "--editor-windows-former-focus-hook-probe") == 0);
+    if (argc > 1 && std::strcmp (argv[1], "--editor-windows-former-focus-probe") == 0)
+    {
+        if (argc == 4) return runEditorWindowsFormerFocusTrace (argv[2], argv[3]);
+        std::fprintf (stderr, "Windows former-focus trace requires a route and physical key\n");
+        return 2;
+    }
    #endif
 
     if (argc>1 && std::strcmp(argv[1],"--n2-controls")==0) {testProcessorCrossfadedControlsDuringDuck();std::printf("%d checks, %d failures\n",checks,failures);return failures==0?0:1;}

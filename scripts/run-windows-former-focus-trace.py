@@ -1,4 +1,4 @@
-"""Build and run the two isolated Windows Save release transport probes."""
+"""Build and trace isolated Windows Save release transport schedules."""
 
 import argparse
 from datetime import datetime, timezone
@@ -19,7 +19,8 @@ BASE_PATCH = "66ea2d8f7a411514a59dc128c9f0a06bf7cc3a9ac8a987e976f75b6a543e7a45"
 PATCH = Path("cmake/patches/juce-9.0.6-windows-ordered-confirmation.patch")
 PREPARE = Path("cmake/PrepareJuceOverlay.cmake")
 TRACE = Path("worklogs/save-preset-return/juce-windows-former-focus-trace.patch")
-ROUTES = ("wndproc", "hook")
+ROUTES = ("wndproc", "hook-same", "hook-filter", "hook-other", "hook-focus")
+PHYSICAL_KEYS = ("main", "keypad")
 
 
 def output(cmd):
@@ -129,14 +130,24 @@ def execute(upstream, evidence):
         evidence.joinpath("binary.sha256").write_text(f"{digest(binary)}  {binary.name}\n", encoding="ascii")
         results = {}
         for route in ROUTES:
-            log = evidence / f"replay-{route}.log"
-            exit_code = run_logged([binary, f"--editor-windows-former-focus-{route}-probe"], project, log, 120)
-            marker = f"Windows former-focus trace complete: route={route}".encode("ascii")
-            complete = log.read_bytes().splitlines().count(marker) == 1
-            results[route] = {"exit": exit_code, "completion_marker": complete,
-                              "utc": datetime.now(timezone.utc).isoformat()}
-            evidence.joinpath("outcomes.json").write_text(json.dumps(results, indent=2) + "\n", encoding="ascii")
-        if any(result["exit"] or not result["completion_marker"] for result in results.values()):
+            for physical_key in PHYSICAL_KEYS:
+                case = f"{route}-{physical_key}"
+                log = evidence / f"replay-{case}.log"
+                command = [binary, "--editor-windows-former-focus-probe", route, physical_key]
+                try:
+                    exit_code = run_logged(command, project, log, 120)
+                    timed_out = False
+                except subprocess.TimeoutExpired:
+                    exit_code = None
+                    timed_out = True
+                    print(f"Windows former-focus case timed out: {case}", file=sys.stderr, flush=True)
+                marker = f"Windows former-focus trace complete: route={route} key={physical_key}".encode("ascii")
+                complete = log.read_bytes().splitlines().count(marker) == 1
+                results[case] = {"exit": exit_code, "timed_out": timed_out, "completion_marker": complete,
+                                 "utc": datetime.now(timezone.utc).isoformat()}
+                evidence.joinpath("outcomes.json").write_text(json.dumps(results, indent=2) + "\n", encoding="ascii")
+        if any(result["timed_out"] or result["exit"] != 0 or not result["completion_marker"]
+               for result in results.values()):
             raise ValueError("A native Windows trace did not execute its complete owned proof")
 
 
