@@ -10,8 +10,8 @@ At this proposal, main selects JUCE 9.0.6 at `654bdbc7a9db0dae90849b44abe91f339e
 The official 9.0.7 tag resolves to the immutable commit
 `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`. The dependency is shared with
 Anabasis, but each product retains independent source and validation records.
-A default-pin-only change would select an unpatched comparison source because
-At the baseline, ADR-0083's preparation recognizes the 9.0.6 base only.
+A default-pin-only change would select an unpatched comparison source because,
+at the baseline, ADR-0083's preparation recognizes the 9.0.6 base only.
 
 ## Options
 
