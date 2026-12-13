@@ -1504,7 +1504,7 @@ stronger oracle and the historical failure's unconfirmed cause. Source:
 `src/dsp/LoudnessMatch.cpp::reset`. Product DSP, flags, workflow and identities
 are unchanged; this does not identify the old Test 61 or AU teardown cause.
 
-The isolated Rosetta investigation instruments the distinct Test 69 (1k)
+The Test 69 observation instruments the distinct Test 69 (1k)
 multiband same-rate audio comparison and adds a focused runner for all Test 69
 assertions. TESTING records when the FP control and mismatch observations
 are taken and how to hash the raw output, published Match and input captures.

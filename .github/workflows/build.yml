@@ -2368,6 +2368,7 @@ jobs:
       # `lipo` assertion on both slices is the backstop that would catch it
       # regardless.
       - name: Restore the compiler cache
+        id: macos_ccache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ github.workspace }}/.ccache
@@ -2452,11 +2453,21 @@ jobs:
         if: ${{ !cancelled() && env.ANAMORPH_COMPILER_LAUNCHER != '' }}
         run: ccache --show-stats --verbose || true
 
+      - name: Retain Test 69 binary and build identity
+        id: test69_prepare
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          ANAMORPH_CCACHE_HIT: ${{ steps.macos_ccache.outputs.cache-hit }}
+        run: |
+          python3 scripts/run-macos-test69-evidence.py self-test
+          python3 scripts/run-macos-test69-evidence.py prepare --root "$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
       - name: DSP + state self-tests
         id: tests
+        timeout-minutes: 12
         run: |
           chmod +x scripts/*.sh
-          ./scripts/run-tests.sh
+          python3 scripts/run-macos-test69-evidence.py arm64 --root "$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           python3 scripts/run-darwin-key-probe.py build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
 
       # ...AND THE OTHER SLICE. The runner is Apple Silicon and the product is a
@@ -2466,55 +2477,44 @@ jobs:
       # -- and the deployment target (10.13) exists precisely to claim Intel
       # support.
       #
-      # Rosetta 2 runs it in place, so this costs one extra execution of two
-      # console apps rather than another runner. If Rosetta is absent the step
-      # does NOT quietly pass: it emits a ::warning:: naming the coverage that was
-      # lost, because a gate that silently does nothing is the failure mode this
-      # workflow is written against. It is a warning rather than an error only
-      # because Rosetta's presence is the IMAGE's property, not the product's, and
-      # a green product should not go red for it.
-      #
-      # The `id:` is load-bearing, not decoration: the two CUSTOMER uploads below
-      # require this step to have SUCCEEDED, exactly as they require the arm64 run.
-      # Without it the outcome is unreferenceable, and a macOS build whose Intel
-      # half failed its behavioural gate would still hand testers a downloadable
-      # package -- the precise thing the fail-closed rule at the top of this file
-      # forbids. The two ways this step is NOT a failure are both deliberate: an
-      # absent Rosetta exits 0 (image property, per above) so the uploads proceed
-      # on a compilation-only Intel run with the ::warning:: as the record, and a
-      # failed BUILD skips it, where `steps.tests` already blocks the upload.
-      # ADR-0031 ADDED A SECOND WAY THIS STEP CAN LOSE ITS COVERAGE, and it is
-      # the same class as the first: a property of the IMAGE, not of the product.
-      # The x86_64 slice is now compiled `-march=haswell`, and Rosetta 2 does not
-      # translate AVX2 unless the process asks for it (`ROSETTA_ADVERTISE_AVX`,
-      # macOS 15+); where it will not, the slice raises SIGILL under translation
-      # while being perfectly correct on real Intel hardware. So the capability is
-      # PROBED with a three-line AVX2 program built by the same compiler, before
-      # the suites run -- a probe that answers about this image rather than about
-      # a version number, exactly as `check_linker_flag` does for lld in
-      # CMakeLists. A probe that faults degrades to a ::warning::, like an absent
-      # Rosetta, because the blocking Intel gate is the `macos-intel` job on real
-      # `macos-15-intel` hardware; this step is the bonus half.
+      # Both slices must run their full DSP and State suites. A missing
+      # Rosetta or AVX2 prerequisite is an evidence failure and prevents both
+      # customer uploads. The normal order and the exact DSP oracle remain.
       - name: DSP + state self-tests, x86_64 slice under Rosetta
         id: tests_x86_64
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.test69_prepare.outcome == 'success' }}
+        timeout-minutes: 12
         env:
           ROSETTA_ADVERTISE_AVX: 1
         run: |
           if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
-            echo "::warning::Rosetta 2 unavailable on this image -- the x86_64 slice was BUILT but NOT EXECUTED; Intel coverage for this run is compilation only"
-            exit 0
+            echo "::error::Rosetta 2 unavailable; the x86_64 DSP and State suites did not run"
+            exit 1
           fi
           printf '#include <immintrin.h>\nint main(void){__m256i a=_mm256_set1_epi32(1);a=_mm256_add_epi32(a,a);return _mm256_extract_epi32(a,0)-2;}\n' > "$RUNNER_TEMP/avx2probe.c"
           if ! cc -arch x86_64 -march=haswell -O0 "$RUNNER_TEMP/avx2probe.c" -o "$RUNNER_TEMP/avx2probe" 2>/dev/null; then
-            echo "::warning::could not build the AVX2 probe -- skipping the Rosetta run rather than guessing; Intel coverage for this run is compilation only (the blocking Intel gate is the macos-intel job)"
-            exit 0
+            echo "::error::could not build the AVX2 probe; the Rosetta suites did not run"
+            exit 1
           fi
           if ! arch -x86_64 "$RUNNER_TEMP/avx2probe" 2>/dev/null; then
-            echo "::warning::Rosetta 2 on this image does not execute AVX2 (ADR-0031 compiles the x86_64 slice -march=haswell) -- the slice was BUILT but NOT EXECUTED here; the blocking Intel gate is the macos-intel job on native hardware"
-            exit 0
+            echo "::error::Rosetta 2 cannot execute the AVX2 probe; the Rosetta suites did not run"
+            exit 1
           fi
-          ANAMORPH_TEST_RUNNER="arch -x86_64" ./scripts/run-tests.sh
+          python3 scripts/run-macos-test69-evidence.py x86_64 --root "$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+      - name: Verify Test 69 evidence manifest
+        id: test69_manifest
+        if: ${{ !cancelled() && steps.test69_prepare.outcome == 'success' }}
+        run: python3 scripts/run-macos-test69-evidence.py finalize --root "$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+      - name: Retain Test 69 execution evidence
+        id: test69_evidence
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Anamorph-macOS-Test69-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/anamorph-test69-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
 
       # RH-PR-2 (ADR-0021): order matters -- 1) dsymutil captures a universal
       # dSYM per bundle (the only crash-symbolication source once stripped),
@@ -2866,7 +2866,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload macOS plugins (VST3 + AU + Standalone)
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' && steps.test69_manifest.outcome == 'success' && steps.test69_evidence.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Anamorph-macOS
@@ -2902,7 +2902,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload macOS installer
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package_macos_pkg.outcome == 'success' && steps.receipt_liveness.outcome == 'success' && steps.installed_receipts.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package_macos_pkg.outcome == 'success' && steps.receipt_liveness.outcome == 'success' && steps.installed_receipts.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' && steps.test69_manifest.outcome == 'success' && steps.test69_evidence.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Anamorph-macOS-installer

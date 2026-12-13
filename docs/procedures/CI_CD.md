@@ -815,14 +815,14 @@ The x86_64 slice is also **executed** now, under Rosetta 2, by a second self-tes
 (`ANAMORPH_TEST_RUNNER="arch -x86_64" scripts/run-tests.sh`). Until that step existed the slice was
 compiled on every push and run by nothing on any platform: half the macOS user base had
 compilation-only coverage, on a product whose `CMAKE_OSX_DEPLOYMENT_TARGET=10.13` exists precisely
-to claim Intel support. If Rosetta is absent the step emits a `::warning::` naming the coverage that
-was lost rather than passing quietly — Rosetta's presence is the *image's* property, not the
-product's, so a green product should not go red for it, but a gate that silently does nothing is
-worse than no gate. It is a **blocking condition on the macOS customer uploads**, exactly like the
-native arm64 run — a slice that fails its behavioural gate is a defect in the product, so shipping
-the package anyway would validate the Intel half and then ignore the verdict. (The Rosetta-absent
-path exits 0, so it does not block: the uploads proceed on compilation-only Intel coverage with the
-`::warning::` as the record.)
+to claim Intel support. The native job records the exact universal test binary,
+its x86_64 slice and separate Test 69 captures for the native and translated
+full-suite runs. A missing Rosetta or AVX2 prerequisite fails the translated
+step because the required capture and State execution would be unavailable.
+The two customer uploads require both test steps and the separate evidence
+upload to succeed. Failure evidence is retained independently when the job is
+not cancelled. The test process exit and evidence validation have distinct
+records, and neither a missing capture nor a timeout can report success.
 
 **`macos-intel` covers the other half — native Intel hardware.** Rosetta 2 translates the x86_64
 instruction stream and runs the result on **arm64** hardware, so the Rosetta step answers "does the
@@ -1226,7 +1226,8 @@ at 60 minutes, and nothing in the lane was weakened or skipped to fit it.
    developer `-debug` artifacts survive packaging failures.
    On macOS "the DSP self-tests" is **both** self-test steps: the native arm64 run and the x86_64
    run under Rosetta each gate the `Anamorph-macOS` artifact and the `.pkg`, because the product
-   ships as one universal binary and the arm64 run alone is half its behavioural gate. The
+   ships as one universal binary and the arm64 run alone is half its behavioural gate. The separate
+   Test 69 evidence upload must also succeed. The
    `-debug` (dSYM) upload is unaffected, per the developer-artifact rule above.
    Two gating details are **step outputs rather than step outcomes**, deliberately. The Windows
    staging step emits `public_ok=true` at the moment the public copy is assembled and purged —
