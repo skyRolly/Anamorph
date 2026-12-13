@@ -1,5 +1,14 @@
 # DOCUMENTATION_COVERAGE.md
 
+## JUCE 9.0.7 candidate - 2026-12-13 UTC
+
+ADR-0084 and the JUCE upgrade worklog record the immutable 9.0.7 pin,
+upstream audit, platform overlay receipts and applied-source verification.
+ADR-0083 retains the historical overlay identities. Build, Dependency Policy,
+CI, Testing and Troubleshooting cover preparation, cache migration and the
+affected build-directory reset. Licence records and compatibility guidance
+describe the candidate without claiming native-host or release acceptance.
+
 ## Darwin Save Preset confirmation - 2026-12-10 UTC
 
 ADR-0083 records the owner-approved Darwin amendment and the AppKit
