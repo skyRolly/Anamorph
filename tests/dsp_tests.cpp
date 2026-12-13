@@ -10268,7 +10268,7 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult (bool reportFloatingP
         }
         if (name.starts_with ("(1k) "))
         {
-            auto* sample = rec (*lg->live, rp);
+            auto* sample = lg->live->y.data() + static_cast<std::size_t> (rp - lg->live->recFrom) * blk;
             const auto before = std::bit_cast<std::uint32_t> (sample[0]);
             const auto after = before ^ 1u;
             sample[0] = std::bit_cast<float> (after);
