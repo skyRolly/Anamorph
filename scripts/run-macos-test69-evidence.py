@@ -43,13 +43,33 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="ascii")
 
 
+def require_default_build(source, build):
+    expected = (source / "build").resolve(strict=True)
+    selected = build.resolve(strict=True)
+    if selected != expected:
+        raise ValueError("The evidence runner only supports the build directory used by scripts/run-tests.sh")
+    return selected
+
+
+def checked_dsp_binary(source, receipt_binary):
+    build = source / "build"
+    expected = (build / "AnamorphTests_artefacts/Release/AnamorphTests").resolve(strict=True)
+    if not receipt_binary.is_absolute() or receipt_binary.resolve(strict=True) != expected:
+        raise ValueError("The receipt does not identify the default build's DSP executable")
+    found = subprocess.run(["find", str(build), "-maxdepth", "8", "-name", "AnamorphTests",
+                            "-type", "f", "-print0"], stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, check=True).stdout.split(b"\0")
+    found = [Path(os.fsdecode(item)).resolve(strict=True) for item in found if item]
+    if found != [expected]:
+        raise ValueError("DSP executable discovery does not uniquely select the receipted binary")
+    return expected
+
+
 def prepare(root, build):
-    root.mkdir(parents=True, exist_ok=False)
-    build = build.resolve(strict=True)
     source = Path.cwd().resolve()
-    binary = build / "AnamorphTests_artefacts/Release/AnamorphTests"
-    if not binary.is_file():
-        raise ValueError(f"DSP test executable is missing: {binary}")
+    build = require_default_build(source, build)
+    binary = checked_dsp_binary(source, build / "AnamorphTests_artefacts/Release/AnamorphTests")
+    root.mkdir(parents=True, exist_ok=False)
     head = command(["git", "rev-parse", "HEAD"]).strip()
     if head != os.environ.get("GITHUB_SHA"):
         raise ValueError("Checkout differs from the workflow source revision")
@@ -201,6 +221,77 @@ def self_test():
     require(suite_status(-9, True, []) == 124, "timeout status")
     with tempfile.TemporaryDirectory(prefix="anamorph-test69-evidence-") as tmp:
         root = Path(tmp)
+        build = root / "build"
+        alternate = root / "build-alt"
+        binary = build / "AnamorphTests_artefacts/Release/AnamorphTests"
+        other = alternate / "AnamorphTests_artefacts/Release/AnamorphTests"
+        binary.parent.mkdir(parents=True)
+        other.parent.mkdir(parents=True)
+        binary.write_bytes(b"default")
+        other.write_bytes(b"alternate")
+        require(require_default_build(root, build) == build.resolve(), "default build selection")
+        require(checked_dsp_binary(root, binary) == binary.resolve(), "default DSP discovery")
+        alias = root / "build-link"
+        alias.symlink_to(build, target_is_directory=True)
+        require(require_default_build(root, alias) == build.resolve(), "equivalent build alias")
+        for check in (lambda: require_default_build(root, alternate),
+                      lambda: checked_dsp_binary(root, other)):
+            try:
+                check()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("An alternate build or executable was accepted")
+        duplicate = build / "stale/AnamorphTests"
+        duplicate.parent.mkdir()
+        duplicate.write_bytes(b"stale")
+        try:
+            checked_dsp_binary(root, binary)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Ambiguous DSP executable discovery was accepted")
+        duplicate.unlink()
+        actual = build / "actual/AnamorphTests"
+        actual.parent.mkdir()
+        binary.rename(actual)
+        binary.symlink_to(actual)
+        require(checked_dsp_binary(root, binary) == actual.resolve(), "discovered executable symlink target")
+        binary.unlink()
+        binary.symlink_to(other)
+        try:
+            checked_dsp_binary(root, binary)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("An undiscovered executable symlink target was accepted")
+        binary.unlink()
+        actual.rename(binary)
+        bad_root = root / "wrong-receipt"
+        bad_root.mkdir()
+        (bad_root / "AnamorphTests-universal").write_bytes(other.read_bytes())
+        (bad_root / "AnamorphTests-x86_64").write_bytes(other.read_bytes())
+        write_json(bad_root / "binary-receipt.json", {
+            "executed_path": str(other), "universal_sha256": digest(other),
+            "x86_64_sha256": digest(other),
+        })
+        (root / "scripts").mkdir()
+        (root / "scripts/run-tests.sh").write_text("touch launched\n", encoding="ascii")
+        previous = Path.cwd()
+        try:
+            os.chdir(root)
+            for check in (lambda: prepare(root / "wrong-preparation", alternate),
+                          lambda: run_suite(bad_root, "arm64")):
+                try:
+                    check()
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("A mismatched build reached preparation or execution")
+            require(not (root / "wrong-preparation").exists(), "alternate preparation side effect")
+            require(not (root / "launched").exists(), "wrong binary reached the suite")
+        finally:
+            os.chdir(previous)
         output = root / "output.bin"
         stimulus = root / "input.bin"
         output.write_bytes(bytes(CAPTURE_BYTES))
@@ -241,12 +332,14 @@ def self_test():
             pass
         else:
             raise AssertionError("Truncated capture was accepted")
-    print("Test 69 evidence self-test passed (status, capture, mismatch and truncation)")
+    print("Test 69 evidence self-test passed (identity, status, capture, mismatch and truncation)")
 
 
 def run_suite(root, architecture):
     receipt = json.loads((root / "binary-receipt.json").read_text(encoding="ascii"))
-    binary = Path(receipt["executed_path"])
+    source = Path.cwd().resolve()
+    require_default_build(source, source / "build")
+    binary = checked_dsp_binary(source, Path(receipt["executed_path"]))
     if digest(binary) != receipt["universal_sha256"] or digest(root / "AnamorphTests-universal") != receipt["universal_sha256"]:
         raise ValueError("Executable changed after its receipt")
     if digest(root / "AnamorphTests-x86_64") != receipt["x86_64_sha256"]:
@@ -318,6 +411,8 @@ def main():
     parser.add_argument("--build", type=Path, default=Path("build"))
     args = parser.parse_args()
     try:
+        if args.mode != "prepare" and args.build != Path("build"):
+            raise ValueError("--build may only be selected for preparation")
         if args.mode == "self-test":
             self_test()
             return 0

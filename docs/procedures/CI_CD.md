@@ -811,8 +811,25 @@ included — so an arm64-only build would have shipped labelled universal with a
 evidence sitting unread in the log. It now loops over the three bundles and fails if either `arm64`
 or `x86_64` is absent.
 
-The x86_64 slice is also **executed** now, under Rosetta 2, by a second self-test step
-(`ANAMORPH_TEST_RUNNER="arch -x86_64" scripts/run-tests.sh`). Until that step existed the slice was
+The x86_64 slice is also **executed** now, under Rosetta 2, by a second self-test step.
+After the universal Release build, the normal job prepares the evidence root and
+invokes the same DSP-to-State suite for each slice:
+
+```sh
+EVIDENCE_ROOT="$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+python3 scripts/run-macos-test69-evidence.py prepare --root "$EVIDENCE_ROOT"
+python3 scripts/run-macos-test69-evidence.py arm64 --root "$EVIDENCE_ROOT"
+python3 scripts/run-macos-test69-evidence.py x86_64 --root "$EVIDENCE_ROOT"
+python3 scripts/run-macos-test69-evidence.py finalize --root "$EVIDENCE_ROOT"
+```
+
+The prepare step also receives `ANAMORPH_CCACHE_HIT` from the cache action;
+the runner supplies `GITHUB_SHA` and the run identifiers used in the receipt.
+The x86_64 invocation sets `ROSETTA_ADVERTISE_AVX=1`, uses
+`ANAMORPH_TEST_RUNNER="arch -x86_64"` and supplies the architecture-specific
+`ANAMORPH_MATCH_REPREPARE_DUMP` before running `scripts/run-tests.sh`. The
+evidence runner accepts the default `build` directory, which is also the
+directory that script searches. Until the translated step existed the slice was
 compiled on every push and run by nothing on any platform: half the macOS user base had
 compilation-only coverage, on a product whose `CMAKE_OSX_DEPLOYMENT_TARGET=10.13` exists precisely
 to claim Intel support. The native job records the exact universal test binary,
