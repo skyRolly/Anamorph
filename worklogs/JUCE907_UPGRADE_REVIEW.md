@@ -18,12 +18,15 @@ changes include AudioBlock per-channel allocation alignment, AudioBuffer
 allocation overflow handling, VST3 state-stream and host validation, AU state
 validation and non-parameter state notifications, Windows DPI and vblank
 lifetime handling, graphics, file paths and format readers. APVTS and the
-Linkwitz-Riley filter source files are unchanged across these commits. This
+Linkwitz-Riley filter source files are unchanged across these commits. APVTS
+`ParameterAdapter::parameterValueChanged` still assigns its `std::atomic<float>`
+`unnormalisedValue` using the default sequentially consistent store. This
 source evidence does not establish bit-identical audio or host compatibility.
 The source SPDX inventory has 63 package records at each pin; package name,
 version, licence and download tuples match after normalizing JUCE's own version.
-The VST3 SDK tree is unchanged. Ogg's licence copyright line changes upstream.
-Per-object compiled-component and platform attribution checks remain required.
+The VST3 SDK tree is unchanged. Ogg's licence copyright line changes upstream;
+`NOTICE` now retains the distinct Ogg and Vorbis copyright lines. Per-object
+compiled-component and platform attribution checks remain required.
 
 ## Native overlay rebase
 
@@ -52,7 +55,21 @@ Local preliminary checks on 2026-12-13 UTC: the cache migration suite passed
 30 tests; the Linux preparation driver passed with ordinary and optimized
 Python, including its corruption, rollback and provenance controls. The
 rebased-overlay source proof and stale-Windows negative control passed. These
-are not native Windows/macOS or paired-DSP results.
+are not native Windows/macOS results. The Darwin and Windows preparation
+drivers also passed as Linux-hosted source simulations, not native execution.
+
+On Linux x86-64, Clang 22.1.8, Release and the existing Haswell/noncontracting
+flags, the unchanged 9.0.6 baseline and 9.0.7 candidate at `2241e5d` each
+passed 7,646 DSP checks. The 32-scenario DSP dump outputs, including their
+sample-bit FNV-1a hashes and latency values, were byte-identical (output
+SHA-256 `be9f3d9c2ea9243afc62aee5160f3ec450dd5b96257d7e26503c5e4b908df75c`).
+The five transition scenarios also matched (output SHA-256
+`338aa3d93380b81c31f047c6bc9ea6825fc9902d9297d14fd84bf395acda4723`).
+These finite hash comparisons do not prove identity for every input. Hosted
+Windows omission run 49130744691 passed all three controls on `2241e5d`;
+that result is not physical-keyboard acceptance. The
+9.0.6 State baseline passed 17,362 checks; 9.0.7 State build was still running when
+this record was written. The subsequent notice correction changes no DSP.
 
 The complete candidate validation record, exact source identity, commands and
 results must be updated before review. CI, pluginval on all platforms, named
