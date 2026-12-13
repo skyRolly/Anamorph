@@ -17,7 +17,7 @@
 #include "dsp/AnamorphEngine.h"
 #include "dsp/MidSide.h"
 #include "AbSlotIndex.h"
-
+#include "match_reprepare_diagnostic.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -9957,11 +9957,14 @@ static void testLevelMatchKeptResultIsTheAppliedGainFromTheFirstBlock()
 //  NOT REJECTED HERE: currency without the half-share term (State test 133 (8b) rejects it: after a host reset one
 //  post-change block can agree); softReset() keeping the pre-change snapshot, and softReset() also clearing the
 //  post-change share -- the false-currency scan bounds both (worklog §N5).
-static void testLevelMatchReprepareKeepsOnlyACurrentResult()
+static void testLevelMatchReprepareKeepsOnlyACurrentResult (bool reportFloatingPoint = false)
 {
+    using namespace match_reprepare_diagnostic;
     std::printf ("Test 69: a same-rate re-prepare keeps the Level-Match result only while it is current -- an edit the "
                  "measure has not caught up with flushes like a restore (ADR-0007, F13(2) Q5)\n");
+    const auto beforeNoDenormals = readFloatingPointState();
     juce::ScopedNoDenormals noDenormals;
+    const auto insideNoDenormals = readFloatingPointState();
 
     using anamorph::AnamorphEngine;
     using anamorph::Algorithm;
@@ -10025,6 +10028,8 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult()
         float  before = 0.0f, after = 0.0f, before2 = 0.0f, after2 = 0.0f;
         double inMs = 0.0;                                              // largest per-block mean(L^2 + R^2) from rp on
         std::vector<float> pub, y;                                      // published dB per block; output (interleaved)
+        bool recordReprepareFloatingPoint = false;
+        FloatingPointState beforeReprepare, afterReprepare;
     };
     const auto run = [&] (Lane& ln)
     {
@@ -10053,7 +10058,11 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult()
             {
                 const float was = e->getMatchGainDb();
                 if (! ln.unprimed) e->primeParameters (s);              // the processor's prepareToPlay sequence
+                if (ln.recordReprepareFloatingPoint && b == ln.rp)
+                    ln.beforeReprepare = readFloatingPointState();
                 e->prepare (sr, bs);
+                if (ln.recordReprepareFloatingPoint && b == ln.rp)
+                    ln.afterReprepare = readFloatingPointState();
                 e->setParameters (s);
                 (b == ln.rp ? ln.before : ln.before2) = was;
                 (b == ln.rp ? ln.after : ln.after2) = e->getMatchGainDb();
@@ -10204,6 +10213,35 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult()
                (lg.name + ": a same-rate re-prepare with B primed FLUSHES like the restore route -- published exactly 0 dB "
                           "after the prepare, then the restore control's published values and output bit for bit for "
                           "0.5 s").c_str());
+        const bool crossoverLeg = lg.name.starts_with ("(1k) ");
+        const auto* dumpPath = crossoverLeg ? std::getenv ("ANAMORPH_MATCH_REPREPARE_DUMP") : nullptr;
+        const bool capture = dumpPath != nullptr && *dumpPath != '\0';
+        if (! juce::exactlyEqual (lv.after, 0.0f) || ! pubSame || ! outSame || capture
+            || (reportFloatingPoint && crossoverLeg))
+        {
+            const std::span<const float> liveOut { rec (lv, rp), (size_t) H * blk };
+            const std::span<const float> restoreOut { rec (rs, rp), (size_t) H * blk };
+            const std::span<const float> livePublished { lv.pub.data() + rp, (size_t) H };
+            const std::span<const float> restorePublished { rs.pub.data() + rp, (size_t) H };
+            const auto afterComparison = readFloatingPointState();
+            printFloatingPointState ("before ScopedNoDenormals", beforeNoDenormals);
+            printFloatingPointState ("inside ScopedNoDenormals", insideNoDenormals);
+            if (crossoverLeg)
+            {
+                printFloatingPointState ("live before prepare", lv.beforeReprepare);
+                printFloatingPointState ("live after prepare", lv.afterReprepare);
+                printFloatingPointState ("restore before prepare", rs.beforeReprepare);
+                printFloatingPointState ("restore after prepare", rs.afterReprepare);
+            }
+            printFloatingPointState ("after comparison", afterComparison);
+            std::printf ("  Test 69 %s gain at prepare: live=0x%08x restore=0x%08x\n", lg.name.c_str(),
+                         static_cast<unsigned> (bits (lv.after)), static_cast<unsigned> (bits (rs.after)));
+            printDifferences ("output", liveOut, restoreOut, (size_t) rp, bs, nch);
+            printDifferences ("published", livePublished, restorePublished, (size_t) rp, 1, 1);
+            if (capture && ! writeCapture (dumpPath, { lv.src->data(), (size_t) (rp + H + 1) * blk },
+                                           liveOut, restoreOut, livePublished, restorePublished))
+                check (false, "Test 69 requested capture could not be written");
+        }
         if (! (same (lv.before2, lv.after2) && same (rs.before2, rs.after2)))
             kept2Bad += " " + lg.name.substr (0, lg.name.find (' '));
     };
@@ -10220,6 +10258,7 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult()
             auto ln = std::make_unique<Lane>();
             ln->snapAt = side == 0 ? lvSnap : rsSnap;
             ln->ev = evs;
+            ln->recordReprepareFloatingPoint = name.starts_with ("(1k) ");
             ln->src = programmeFor (tone, fresh[(size_t) fr].b.algorithm);
             ln->rp = rp; ln->rp2 = rp + H; ln->cap = rp + H + 1;
             ln->recFrom = editAt; ln->recTo = rp + H;
@@ -14982,6 +15021,14 @@ int main (int argc, char* argv[])
 
     if (argc > 1 && std::strcmp (argv[1], "--match-inject-probe") == 0)
         return runMatchInjectProbe();
+
+    if (argc > 1 && std::strcmp (argv[1], "--match-reprepare") == 0)
+    {
+        testLevelMatchReprepareKeepsOnlyACurrentResult (true);
+        match_reprepare_diagnostic::printFloatingPointState ("after Test 69", match_reprepare_diagnostic::readFloatingPointState());
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
 
     if (argc > 1 && std::strcmp (argv[1], "--os-latency-probe") == 0)
         return runOsLatencyProbe();
