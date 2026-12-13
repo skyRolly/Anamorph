@@ -186,7 +186,8 @@ class Campaign:
             self.run(f"{variant}/cache-stats", ["ccache", "--show-stats"], source)
 
     def exercise(self, variant, executable, source, *, intel, focused, arm=False):
-        case = f"{variant}-{'focused' if focused else 'full-dsp' if intel or arm else 'full-dsp-state'}"
+        state_expected = not (intel or arm or focused)
+        case = f"{variant}-{'focused' if focused else 'full-dsp-state' if state_expected else 'full-dsp'}"
         if arm:
             case = f"arm64-{case}"
         for attempt in range(1, 2 if intel or arm or focused else 4):
@@ -198,14 +199,13 @@ class Campaign:
             command = (["/usr/bin/arch", "-arm64"] if arm else ARCH) + [executable]
             if focused:
                 command.append("--match-reprepare")
-            if not focused and not intel and not arm:
+            if state_expected:
                 command = ["bash", source / "scripts/run-tests.sh"]
                 env["ANAMORPH_TEST_RUNNER"] = "arch -x86_64"
-            result = self.run(name, command, source, env=env, limit=240)
+            result = self.run(name, command, source, env=env, limit=600 if state_expected else 240)
             record = dict(case=case, attempt=attempt, exit=result, mode="native Intel" if intel else ("native arm64" if arm else "Rosetta"))
             output = (self.evidence / f"{name}.stdout").read_bytes()
             dsp_completed = bool(re.search(rb"(?m)^\d+ checks, \d+ failures\s*$", output))
-            state_expected = not intel and not arm and not focused
             state_completed = (state_expected
                                and bool(re.search(rb"(?m)^\d+ checks, \d+ failure\(s\)\s*$", output))
                                and b"State filesystem isolation:" in output)
