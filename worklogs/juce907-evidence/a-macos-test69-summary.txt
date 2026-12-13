@@ -1,0 +1,11 @@
+artifact id 16685888499; ZIP SHA-256 0b9dc5fdadeee241796fa3d743c162d6795ceca31a5a0e6ddbadaaec9dda827c
+PASS: 24 manifest entries, matching source/tree, no evidence errors
+universal DSP binary SHA-256 cf671c0e8404edc089d2ba5ef16be90356ab84aab1355cb5e298b6b2f5da27fa x86_64 slice SHA-256 b4ea4bb6de980db4147830738052c9d61fdf428ea30d01412ac75d86bccf0906
+effective JUCE ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a, e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015, dc97aa206262f70be97351c019b889dc943df09b728e6baa4a5f2a679945edab
+PASS arm64 process exit 0; no audio or publication mismatch; capture SHA-256 3f7b8950e18d1fe454bc0dc3692ab4ab9cd3c50f7e88187298b43eb3f8de2937
+arm64 7621 checks, 0 failures
+arm64 17207 checks, 0 failure(s)
+PASS x86_64 process exit 0; no audio or publication mismatch; capture SHA-256 fc3aa2551d86915514a2bf2df3edee555f2a343eafafb5b7e952ee979bf0a6c2
+x86_64 7621 checks, 0 failures
+x86_64 17207 checks, 0 failure(s)
+This is hosted execution, not named-host or physical-keyboard acceptance.
