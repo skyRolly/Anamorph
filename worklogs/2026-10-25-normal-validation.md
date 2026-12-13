@@ -528,3 +528,54 @@ The same source-gate invocation rejects removal of the new handler and retains
 the earlier completion mutants. No native experiment, product fix, broader signal
 authority, budget/route change or renewed ADR acceptance is claimed. Current
 external evidence/PR records identify the additive source and actual normal CI.
+
+## Rosetta Test 61 recurrence on main (2026-12-13 UTC)
+
+Main `98232689b7dd689b61ff3c56a1842a3d79ed9d25`, tree
+`65f37e55175e5fe797f40eb184bb96306afbb7e6`, failed [Build 49167681691](https://github.com/skyRolly/Anamorph/actions/runs/49167681691)
+macOS job 151250943811 on the x86_64 Rosetta DSP run: 7,621 checks, one
+failure. The first reported Test 61 mismatch was `written=17199`, `got=16384`,
+`index=10949`; both printed pairs were `(0x1.6fap+13,-0x1.6fap+13)`. The
+subsequent translated State suite did not run. Native arm64 success does not
+replace that failure. This is separate from Test 69 and the old AU teardown.
+
+The original [artifact 16699975625](https://github.com/skyRolly/Anamorph/actions/runs/49167681691/artifacts/16699975625)
+was preserved and its ZIP digest and 24 manifest payloads were verified. Its
+actual retained x86_64 executable SHA-256 is
+`eca9b6a17cc7a5741d99275e6742aaf5dd5a7e5baedbb969f86af6cf39ea9d45`;
+its UUID is `43572FD5-D839-3405-8364-6AE0D273610F`. The workflow verified
+the executed universal file against the receipt before and after execution.
+The [evidence packet](https://github.com/skyRolly/Anamorph/blob/6154beeabd224f718d71f4a5ad840bc45505b421/ROSETTA-TEST61-98232689-EVIDENCE.zip)
+contains the unchanged original and reviewed-pass artifacts, receipts,
+disassembly, comparison scripts and a test-only capture primitive.
+
+The reviewed-pass run 49156834747 at `0b0a0290004f62c34b33bf05d801d81e8ecf36c5`
+used a different executable hash and UUID. Its complete x86_64 `__TEXT,__text`
+and the other 21 compared named file-backed sections match the failing binary
+byte for byte. Both recorded the same JUCE 9.0.7 effective identity, compiler
+and OS versions, and identical DSP compile/link commands. Their reported CPU
+counts and cache statistics differ; runtime state and translation are not
+established by the static comparison. The old 14bde706 failure used the same
+Test 61 source body but a pre-ADR-0070 plain ring and JUCE 9.0.4. Both failed
+on the 39th write, at different indices on opposite sides of the window wrap.
+That resemblance does not prove a common cause.
+
+In the retained x86_64 loop, the left comparison uses an XMM register retained
+for printing; the right value is loaded again on the print path. The reported
+values therefore do not determine which comparison failed or the right-hand
+operand and flags at that moment. The later Test 69 FP snapshot is not a
+Test 61 snapshot. Possible data corruption or reload differences, compiler
+codegen, comparison/branch execution, translation and reporting effects
+remain unconfirmed. No production or assertion change follows from this.
+
+For owner review, the packet proposes one retained-binary run each under
+Rosetta and on native Intel, plus at most one full-suite nonshipping diagnostic
+run per architecture. The diagnostic must record the actual compare-register
+bits, `vucomiss` flag observations, branch outcome and MXCSR, preserve the
+existing Test 61 assertions and short-circuit behavior, and prove its capture
+with deliberate fault controls. Its changed code layout limits what a pass
+or nonreproduction can establish. The included capture primitive passed nine
+native Linux controls and rejected four mutations; it is not a Rosetta or
+full-suite result. The plan does not use the earlier LLDB route, whose
+translated launch and debugger-service cleanup remain unresolved. No native
+experiment, product fix, merge or release is claimed here.

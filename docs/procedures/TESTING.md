@@ -1120,7 +1120,11 @@ engages the wrap at all. **Test 61** (`testScopeRingHandsTheNewestFramesOldestFi
 `ScopeBuffer` single-threaded at 441-frame blocks across 2.7 laps: `readLatest` returns exactly the
 newest frames, oldest first, including through the second copy segment a straddling block takes;
 on failure it prints the first mismatched frame's write count, read length, index and exact
-hexadecimal expected/actual samples (Build & Validate #1777's Rosetta investigation).
+hexadecimal expected/actual samples at reporting time (Build & Validate #1777's Rosetta
+investigation). Those print operands may be reloaded after the comparison; they do not
+necessarily identify the values or flags used by the failing comparison. The main
+98232689 recurrence and proposed capture are recorded in
+`worklogs/2026-10-25-normal-validation.md`.
 That original Test 61 is deliberately serial. ADR-0070 adds independent production
 State tests 150–151 for the cross-thread contract and consumer failure behavior;
 the original test is retained unchanged. Tests 55–58, from the same
