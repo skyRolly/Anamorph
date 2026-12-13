@@ -1,0 +1,26 @@
+check-citations: isolated Git configuration controls passed.
+check-citations: repository-local Git isolation controls passed.
+check-citations: CLI locale control: locale=ANSI_X3.4-1968, subprocess=ANSI_X3.4-1968, utf8_mode=0, streams=utf-8/utf-8.
+check-citations: CLI fallback control: before=UTF-8, after=ascii, utf8_mode=0, streams=utf-8/utf-8.
+check-citations: CLI gloss controls passed (eight clean, sixteen rejected).
+check-citations: Git stream controls executed (12 CLI cases).
+check-citations: lone-CR source repair controls executed.
+check-citations: queued-work fail-fast control passed.
+check-citations: bounded scheduler controls passed.
+check-citations: platform-compatible pathspec fixture names passed.
+check-citations: symlinked native temporary root control passed.
+check-citations: selected path and pathspec controls passed.
+check-citations: byte-preserving repair and logical-line controls passed.
+check-citations: lf post-repair gloss controls passed.
+check-citations: crlf post-repair gloss controls passed.
+check-citations: reviewed-content transition CLI controls passed.
+check-citations: moving symbolic-base controls passed.
+check-citations: new reviewed-document controls passed.
+check-citations: out-of-range source controls passed.
+check-citations: reordered reviewed-source controls passed.
+check-citations: isolated review controls executed once.
+check-citations: reviewed-baseline diagnostic CLI controls passed.
+check-citations: live-table fixture isolation controls passed.
+check-citations: immutable reviewed-content Git object controls passed.
+check-citations: integrity integration passed (1176 checks).
+check-citations: self-test passed (891 cases).

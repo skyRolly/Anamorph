@@ -1,0 +1,121 @@
+diff --git a/docs/DOCUMENTATION_COVERAGE.md b/docs/DOCUMENTATION_COVERAGE.md
+index 21cea146..23852b93 100644
+--- a/docs/DOCUMENTATION_COVERAGE.md
++++ b/docs/DOCUMENTATION_COVERAGE.md
+@@ -1,5 +1,12 @@
+ # DOCUMENTATION_COVERAGE.md
+
++## Rosetta Test 61 recurrence - 2026-12-13 UTC
++
++Known Issues and Testing record the new main failure and the limitation of
++the existing mismatch print. The normal-validation worklog links the retained
++executables, code inspection and bounded diagnostic proposal. The serial test,
++ADR-0070 atomic-window contract and all shipping gates remain unchanged.
++
+ ## JUCE 9.0.7 post-merge reconciliation — 2026-12-13 UTC
+
+ PR #271 is integrated on main at `801270bd955737a400b501e34f741b94ecf6b8ba`. CHANGELOG records the previously omitted 9.0.6 and 9.0.7 upgrades under Unreleased. README, handover, repository map, source-of-truth guide, ADR-0084/index, dependency/build/CI/testing/compatibility guidance, risk and attribution records now distinguish integration from remaining native/Level-5, platform attribution and release acceptance. The upgrade worklog records final-head CI and separate merged-main run links. Historical checkpoints and release entries are preserved; no production code, product version, tag, release assets or acceptance decision is changed.
+diff --git a/docs/KNOWN_ISSUES.md b/docs/KNOWN_ISSUES.md
+index 23f021b2..3eb47727 100644
+--- a/docs/KNOWN_ISSUES.md
++++ b/docs/KNOWN_ISSUES.md
+@@ -1300,6 +1300,23 @@ Native Intel/arm64 and AU/pluginval results do not substitute for the failed
+ Rosetta check. Keep it separate from run 40036154695's AU teardown observation.
+ No retry or product/test behavior change was made by this documentation audit.
+
++## Rosetta Test 61 recurrence (2026-12-13 UTC)
++
++Main `98232689b7dd689b61ff3c56a1842a3d79ed9d25`, Build 49167681691/macOS
++job 151250943811, again failed the serial x86_64 Rosetta DSP Test 61: 7,621
++checks and one failure. At `written=17199`, `got=16384`, `index=10949`, the
++printed expected and actual pairs both displayed
++`(0x1.6fap+13,-0x1.6fap+13)`. The translated State suite did not run after
++the failed DSP command. The cause remains unresolved; no check is waived.
++
++The retained failing executable and the earlier passing 9.0.7 executable have
++different full-file hashes and UUIDs but identical x86_64 code sections.
++The failing code reloads the right sample for the diagnostic print, so the
++printed pair does not establish the right operand or flags at the comparison.
++The earlier 14bde706 failure predates the ADR-0070 atomic ring and remains a
++separate observation. A bounded comparison-time capture is proposed, not a
++product fix. See the [investigation and evidence](../worklogs/2026-10-25-normal-validation.md#rosetta-test-61-recurrence-on-main-2026-12-13-utc).
++
+
+ ## Nonshipping Rosetta debugger cleanup limit (2026-10-26)
+
+diff --git a/docs/procedures/TESTING.md b/docs/procedures/TESTING.md
+index 4df29ade..980331e4 100644
+--- a/docs/procedures/TESTING.md
++++ b/docs/procedures/TESTING.md
+@@ -1120,7 +1120,11 @@ engages the wrap at all. **Test 61** (`testScopeRingHandsTheNewestFramesOldestFi
+ `ScopeBuffer` single-threaded at 441-frame blocks across 2.7 laps: `readLatest` returns exactly the
+ newest frames, oldest first, including through the second copy segment a straddling block takes;
+ on failure it prints the first mismatched frame's write count, read length, index and exact
+-hexadecimal expected/actual samples (Build & Validate #1777's Rosetta investigation).
++hexadecimal expected/actual samples at reporting time (Build & Validate #1777's Rosetta
++investigation). Those print operands may be reloaded after the comparison; they do not
++necessarily identify the values or flags used by the failing comparison. The main
++98232689 recurrence and proposed capture are recorded in
++`worklogs/2026-10-25-normal-validation.md`.
+ That original Test 61 is deliberately serial. ADR-0070 adds independent production
+ State tests 150–151 for the cross-thread contract and consumer failure behavior;
+ the original test is retained unchanged. Tests 55–58, from the same
+diff --git a/worklogs/2026-10-25-normal-validation.md b/worklogs/2026-10-25-normal-validation.md
+index 005f9a5c..64b7af9b 100644
+--- a/worklogs/2026-10-25-normal-validation.md
++++ b/worklogs/2026-10-25-normal-validation.md
+@@ -528,3 +528,54 @@ The same source-gate invocation rejects removal of the new handler and retains
+ the earlier completion mutants. No native experiment, product fix, broader signal
+ authority, budget/route change or renewed ADR acceptance is claimed. Current
+ external evidence/PR records identify the additive source and actual normal CI.
++
++## Rosetta Test 61 recurrence on main (2026-12-13 UTC)
++
++Main `98232689b7dd689b61ff3c56a1842a3d79ed9d25`, tree
++`65f37e55175e5fe797f40eb184bb96306afbb7e6`, failed [Build 49167681691](https://github.com/skyRolly/Anamorph/actions/runs/49167681691)
++macOS job 151250943811 on the x86_64 Rosetta DSP run: 7,621 checks, one
++failure. The first reported Test 61 mismatch was `written=17199`, `got=16384`,
++`index=10949`; both printed pairs were `(0x1.6fap+13,-0x1.6fap+13)`. The
++subsequent translated State suite did not run. Native arm64 success does not
++replace that failure. This is separate from Test 69 and the old AU teardown.
++
++The original [artifact 16699975625](https://github.com/skyRolly/Anamorph/actions/runs/49167681691/artifacts/16699975625)
++was preserved and its ZIP digest and 24 manifest payloads were verified. Its
++actual retained x86_64 executable SHA-256 is
++`eca9b6a17cc7a5741d99275e6742aaf5dd5a7e5baedbb969f86af6cf39ea9d45`;
++its UUID is `43572FD5-D839-3405-8364-6AE0D273610F`. The workflow verified
++the executed universal file against the receipt before and after execution.
++The [evidence packet](https://github.com/skyRolly/Anamorph/blob/6154beeabd224f718d71f4a5ad840bc45505b421/ROSETTA-TEST61-98232689-EVIDENCE.zip)
++contains the unchanged original and reviewed-pass artifacts, receipts,
++disassembly, comparison scripts and a test-only capture primitive.
++
++The reviewed-pass run 49156834747 at `0b0a0290004f62c34b33bf05d801d81e8ecf36c5`
++used a different executable hash and UUID. Its complete x86_64 `__TEXT,__text`
++and the other 21 compared named file-backed sections match the failing binary
++byte for byte. Both recorded the same JUCE 9.0.7 effective identity, compiler
++and OS versions, and identical DSP compile/link commands. Their reported CPU
++counts and cache statistics differ; runtime state and translation are not
++established by the static comparison. The old 14bde706 failure used the same
++Test 61 source body but a pre-ADR-0070 plain ring and JUCE 9.0.4. Both failed
++on the 39th write, at different indices on opposite sides of the window wrap.
++That resemblance does not prove a common cause.
++
++In the retained x86_64 loop, the left comparison uses an XMM register retained
++for printing; the right value is loaded again on the print path. The reported
++values therefore do not determine which comparison failed or the right-hand
++operand and flags at that moment. The later Test 69 FP snapshot is not a
++Test 61 snapshot. Possible data corruption or reload differences, compiler
++codegen, comparison/branch execution, translation and reporting effects
++remain unconfirmed. No production or assertion change follows from this.
++
++For owner review, the packet proposes one retained-binary run each under
++Rosetta and on native Intel, plus at most one full-suite nonshipping diagnostic
++run per architecture. The diagnostic must record the actual compare-register
++bits, `vucomiss` flag observations, branch outcome and MXCSR, preserve the
++existing Test 61 assertions and short-circuit behavior, and prove its capture
++with deliberate fault controls. Its changed code layout limits what a pass
++or nonreproduction can establish. The included capture primitive passed nine
++native Linux controls and rejected four mutations; it is not a Rosetta or
++full-suite result. The plan does not use the earlier LLDB route, whose
++translated launch and debugger-service cleanup remain unresolved. No native
++experiment, product fix, merge or release is claimed here.
