@@ -1,5 +1,9 @@
 # DOCUMENTATION_COVERAGE.md
 
+## JUCE 9.0.7 post-merge reconciliation — 2026-12-13 UTC
+
+PR #271 is integrated on main at `801270bd955737a400b501e34f741b94ecf6b8ba`. CHANGELOG records the previously omitted 9.0.6 and 9.0.7 upgrades under Unreleased. README, handover, repository map, source-of-truth guide, ADR-0084/index, dependency/build/CI/testing/compatibility guidance, risk and attribution records now distinguish integration from remaining native/Level-5, platform attribution and release acceptance. The upgrade worklog records final-head CI and separate merged-main run links. Historical checkpoints and release entries are preserved; no production code, product version, tag, release assets or acceptance decision is changed.
+
 ## JUCE 9.0.7 candidate - 2026-12-13 UTC
 
 ADR-0084 and the JUCE upgrade worklog record the immutable 9.0.7 pin,

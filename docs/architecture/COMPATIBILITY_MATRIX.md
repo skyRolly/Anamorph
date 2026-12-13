@@ -5,7 +5,7 @@ DAW testing and accepts the LRV2-G50 Chorus sound. The individual host version,
 plugin format, settings and artifact identity were not supplied. The broader
 historical host/format matrix below remains scoped to its recorded evidence.
 
-**JUCE 9.0.7 candidate:** implementation is owner-approved under [ADR-0084](design-decisions/ADR-0084-juce-9.0.7-upgrade.md); compatibility and native/Level-5 acceptance remain open. Dated results below retain their original version scope.
+**JUCE 9.0.7 integration:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) is merged on main under [ADR-0084](design-decisions/ADR-0084-juce-9.0.7-upgrade.md); compatibility and native/Level-5 acceptance remain open. Dated results below retain their original version scope.
 
 **JUCE 9.0.5 human acceptance: PASS — owner-attested**, recorded 2026-11-04
 (Asia/Shanghai). Level-5 listening and native/manual acceptance are complete for this upgrade;
@@ -127,7 +127,7 @@ without test evidence.`
 
 | Dependency | Pin | Status | Evidence |
 |---|---|---|---|
-| JUCE | **9.0.7** — immutable commit `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` (FetchContent + `GIT_SHALLOW`) | **Owner-approved implementation; validation and merge/release approval pending** | `CMakeLists.txt`; ADR-0084 |
+| JUCE | **9.0.7** — immutable commit `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` (FetchContent + `GIT_SHALLOW`) | **Integrated; remaining compatibility, native/Level-5 and release acceptance pending** | `CMakeLists.txt`; ADR-0084 |
 | C++ standard | C++23 (`CMAKE_CXX_STANDARD 23`; ADR-0027) | **Verified** | CMakeLists.txt:16-18 |
 | pluginval | Exact ordinary release and content hashes shared by both wrappers | **Verified** | `scripts/pluginval-release.json`; `scripts/acquire-pluginval.py` |
 

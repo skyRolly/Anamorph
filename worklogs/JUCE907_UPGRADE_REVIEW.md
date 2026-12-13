@@ -78,3 +78,7 @@ The complete candidate validation record, exact source identity, commands and
 results must be updated before review. CI, pluginval on all platforms, named
 hosts, physical keyboard, PDC, callback performance and Level-5 acceptance
 remain open until executed. No release or merge is authorized by this worklog.
+
+## Integration — 2026-12-13 UTC
+
+[PR #271](https://github.com/skyRolly/Anamorph/pull/271) merged into `main` as `801270bd955737a400b501e34f741b94ecf6b8ba` at 21:28:13 UTC. The merge tree equals the final reviewed head `0b0a0290004f62c34b33bf05d801d81e8ecf36c5`. The final-head [push Build & Validate](https://github.com/skyRolly/Anamorph/actions/runs/49156834747), [Windows custody controls](https://github.com/skyRolly/Anamorph/actions/runs/49156834692) and all four PR workflows succeeded. The [merged-main Build & Validate](https://github.com/skyRolly/Anamorph/actions/runs/49166214237), [CodeQL](https://github.com/skyRolly/Anamorph/actions/runs/49166214210) and [MSVC analysis](https://github.com/skyRolly/Anamorph/actions/runs/49166214192) are separate runs; their conclusions are not asserted here. The PR records finite Linux session/render comparisons and representative Linux production-object/codec-exclusion checks, not universal bit identity or other-platform attribution. Named-host compatibility, physical-keyboard acceptance, remaining attribution, Level-5 and release approval remain separate. No product version, tag, draft or release asset is changed by this documentation reconciliation.

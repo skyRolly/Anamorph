@@ -28,7 +28,7 @@ tests evidence publication and missing CPU utilities. See the
 [reproduction record](../../worklogs/chorus-production-parked/README.md).
 Only the owner may perform the eventual merge; no release or tag is authorized.
 
-**JUCE 9.0.7 candidate:** the owner approved implementation under [ADR-0084](../architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). Compatibility, native/Level-5 and merge/release acceptance remain separate. Earlier results retain their original version scope.
+**JUCE 9.0.7 integration:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) is merged on main under [ADR-0084](../architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). Remaining compatibility, native/Level-5 and release acceptance remain separate. Earlier results retain their original version scope.
 
 ## Linux runner rollout correction (PR #231, 2026-11-08 UTC)
 

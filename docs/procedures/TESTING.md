@@ -44,7 +44,7 @@ documents standalone Python controls for its offline model, PCM decoder and
 generated input files. Those controls do not test the plugin, replace any
 production validation gate or establish listening acceptance.
 
-**JUCE 9.0.7 candidate:** the owner approved implementation under [ADR-0084](../architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). Compatibility, native/Level-5 and merge/release acceptance remain separate. Earlier results retain their original version scope.
+**JUCE 9.0.7 integration:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) is merged on main under [ADR-0084](../architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). Remaining compatibility, native/Level-5 and release acceptance remain separate. Earlier results retain their original version scope.
 
 ## LRV2-G50 nonshipping Chorus test
 
