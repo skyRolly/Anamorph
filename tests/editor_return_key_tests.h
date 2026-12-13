@@ -1,18 +1,41 @@
 #pragma once
 
 #if JUCE_LINUX
+#include <X11/Xlib.h>
 #include <X11/extensions/XKB.h>
 #include <X11/keysym.h>
+#include <charconv>
+#include <cstdlib>
+#include <cstring>
+#include <memory>
+#include <optional>
 #include <stdexcept>
+#include <sys/socket.h>
 #include <tuple>
 
 namespace editor_return_key_tests
 {
+inline constexpr int x11PressEvent = KeyPress;
+#undef KeyPress
+
+// Call after key dispatch returns. A text editor Return command may post a
+// button command. Two queue boundaries let both commands run before a
+// rejection is accepted or a different input is allowed to save.
+static std::shared_ptr<bool> fencePostedSaveCommands()
+{
+    auto observed = std::make_shared<bool> (false);
+    if (! juce::MessageManager::callAsync ([observed] {
+        juce::ignoreUnused (juce::MessageManager::callAsync ([observed] { *observed = true; }));
+    }))
+        throw std::runtime_error ("Could not post Save dispatch fence");
+    return observed;
+}
+
 // Load the X11/XTest entry points only in this explicit test. The product and
 // the portable State suite do not acquire a new link or display dependency.
 struct X11
 {
-    struct Display;
+    using Display = ::Display;
     juce::DynamicLibrary xlib { "libX11.so.6" };
     juce::DynamicLibrary xtest { "libXtst.so.6" };
 
@@ -26,12 +49,16 @@ struct X11
 
     int (*close) (Display*) = symbol<int (Display*)> (xlib, "XCloseDisplay");
     int (*flush) (Display*) = symbol<int (Display*)> (xlib, "XFlush");
+    int (*sync) (Display*, int) = symbol<int (Display*, int)> (xlib, "XSync");
+    int (*queryKeys) (Display*, char*) = symbol<int (Display*, char*)> (xlib, "XQueryKeymap");
     int (*focusWindow) (Display*, unsigned long, int, unsigned long)
         = symbol<int (Display*, unsigned long, int, unsigned long)> (xlib, "XSetInputFocus");
     unsigned char (*translate) (Display*, unsigned long)
         = symbol<unsigned char (Display*, unsigned long)> (xlib, "XKeysymToKeycode");
     int (*setRepeatRate) (Display*, unsigned int, unsigned int, unsigned int)
         = symbol<int (Display*, unsigned int, unsigned int, unsigned int)> (xlib, "XkbSetAutoRepeatRate");
+    decltype (&XGetKeyboardControl) keyboardControl = symbol<decltype (XGetKeyboardControl)> (xlib, "XGetKeyboardControl");
+    decltype (&XChangeKeyboardControl) changeKeyboardControl = symbol<decltype (XChangeKeyboardControl)> (xlib, "XChangeKeyboardControl");
     int (*keyEvent) (Display*, unsigned int, int, unsigned long)
         = symbol<int (Display*, unsigned int, int, unsigned long)> (xtest, "XTestFakeKeyEvent");
     int (*buttonEvent) (Display*, unsigned int, int, unsigned long)
@@ -42,6 +69,33 @@ struct X11
 
     ~X11() { if (display != nullptr) close (display); }
 
+    bool isPrivateDisplay() { return isPrivateDisplay (display); }
+
+    bool isPrivateDisplay (Display* candidate)
+    {
+        // Check the Unix transport's peer, independently of the DISPLAY name.
+        const auto* value = std::getenv ("ANAMORPH_TEST_XVFB_PID");
+        int expectedPid = 0;
+        if (value != nullptr)
+        {
+            const auto* end = value + std::strlen (value);
+            const auto parsed = std::from_chars (value, end, expectedPid);
+            if (parsed.ec != std::errc {} || parsed.ptr != end)
+                expectedPid = 0;
+        }
+
+        if (candidate != nullptr && expectedPid > 0)
+        {
+            const auto connection = symbol<int (Display*)> (xlib, "XConnectionNumber");
+            struct ucred peer {};
+            socklen_t size = sizeof peer;
+            if (getsockopt (connection (candidate), SOL_SOCKET, SO_PEERCRED, &peer, &size) == 0
+                && size == sizeof peer && peer.pid == expectedPid)
+                return true;
+        }
+        return false;
+    }
+
     void focus (juce::Component& window)
     {
         focusWindow (display, static_cast<unsigned long> (reinterpret_cast<std::uintptr_t> (
@@ -49,14 +103,35 @@ struct X11
         flush (display);
     }
 
-    void key (unsigned long keysym, int down)
+    void key (unsigned long keysym, int down, unsigned long serverDelayMs = 0)
     {
         const auto code = translate (display, keysym);
-        if (code == 0 || keyEvent (display, code, down, 0) == 0) throw std::runtime_error ("XTest key injection");
+        if (code == 0 || keyEvent (display, code, down, serverDelayMs) == 0) throw std::runtime_error ("XTest key injection");
         flush (display);
     }
 
+    bool isDown (unsigned long keysym) const
+    {
+        char keys[32] {};
+        const auto code = translate (display, keysym);
+        if (code == 0 || queryKeys (display, keys) == 0) throw std::runtime_error ("XQueryKeymap");
+        return (static_cast<unsigned char> (keys[code / 8]) & (1u << (code % 8))) != 0;
+    }
+
     void tap (unsigned long keysym) { key (keysym, 1); key (keysym, 0); }
+
+    int repeatMode() const
+    {
+        XKeyboardState state {};
+        return keyboardControl (display, &state) != 0 ? state.global_auto_repeat : -1;
+    }
+
+    bool setRepeatMode (int mode)
+    {
+        XKeyboardControl settings {};
+        settings.auto_repeat_mode = mode;
+        return changeKeyboardControl (display, KBAutoRepeatMode, &settings) != 0 && repeatMode() == mode;
+    }
 
     void click (juce::Point<int> screen)
     {
@@ -65,6 +140,19 @@ struct X11
             throw std::runtime_error ("XTest click injection");
         flush (display);
     }
+};
+
+struct ScopedNoRepeat
+{
+    explicit ScopedNoRepeat (X11& connection) : x (connection), original (x.repeatMode()) {}
+
+    ~ScopedNoRepeat()
+    {
+        if (original != -1) check (x.setRepeatMode (original), "Return control: restore private Xvfb repeat setting");
+    }
+
+    X11& x;
+    const int original;
 };
 
 template<typename T, class Match>
@@ -79,10 +167,14 @@ static T* find (juce::Component& root, const Match& matches, bool visible = true
 
 struct Events final : juce::AudioProcessorParameter::Listener, juce::Button::Listener
 {
-    int writes = 0, gestures = 0, clicks = 0;
+    int writes = 0, gestures = 0, clicks = 0, saveClicks = 0;
     void parameterValueChanged (int, float) override { ++writes; }
     void parameterGestureChanged (int, bool) override { ++gestures; }
-    void buttonClicked (juce::Button*) override { ++clicks; }
+    void buttonClicked (juce::Button* button) override
+    {
+        ++clicks;
+        if (button->getButtonText() == "Save") ++saveClicks;
+    }
 
     void listen (juce::Component& root, bool attach)
     {
@@ -158,9 +250,11 @@ struct NativeWindow
 class Fixture final : private juce::Timer
 {
 public:
+    explicit Fixture (bool checkQueuedHandoff) : queuedHandoff (checkQueuedHandoff) {}
+
     void run()
     {
-        require (x.display != nullptr, "native X11 display");
+        require (x.isPrivateDisplay(), "XTest requires scripts/run-x11-key-probe.py and its private Xvfb connection");
         primary.open (x);
         makeSteps();
         startTimer (160);
@@ -174,23 +268,33 @@ private:
         explicit KeyWitness (int code) : keyCode (code) {}
         int keyCode;
         int deliveries = 0;
+        int releases = 0;
         bool keyPressed (const juce::KeyPress& key, juce::Component*) override
         {
             if (key.isKeyCode (keyCode)) ++deliveries;
             return false;
         }
+        bool keyStateChanged (bool isDown, juce::Component*) override
+        {
+            if (! isDown) ++releases;
+            return false;
+        }
     };
 
     X11 x;
+    std::optional<ScopedNoRepeat> queuedNoRepeat;
     KeyWitness returnDelivery { juce::KeyPress::returnKey };
+    KeyWitness afterReleaseDelivery { juce::KeyPress::endKey };
     KeyWitness transportDelivery { juce::KeyPress::spaceKey };
     NativeWindow primary;
     std::unique_ptr<NativeWindow> second;
+    juce::Component::SafePointer<juce::TextEditor> heldSaveField;
     std::vector<std::function<void()>> steps;
     std::size_t next = 0;
+    const bool queuedHandoff;
     bool completed = false;
     decltype (primary.effects()) before {};
-    int expectedWrites = 0, expectedGestures = 0, expectedLoads = 0, expectedMeta = 0;
+    int expectedWrites = 0, expectedGestures = 0, expectedLoads = 0, expectedMeta = 0, expectedSaveClicks = 0;
 
     static void require (bool ok, const char* label)
     {
@@ -240,8 +344,20 @@ private:
 
     void finish()
     {
+        queuedNoRepeat.reset();
         stopTimer();
         juce::MessageManager::getInstance()->stopDispatchLoop();
+    }
+
+    void expectFreshSave (const juce::File& file, const char* label)
+    {
+        const bool complete = file.existsAsFile() && primary.metadata == expectedMeta
+                           && primary.events.saveClicks == expectedSaveClicks
+                           && primary.proc->getPresets().currentName() == file.getFileNameWithoutExtension()
+                           && heldSaveField != nullptr && ! heldSaveField->isShowing();
+        if (waitForQueuedSave (! complete && primary.metadata <= expectedMeta
+                              && primary.events.saveClicks <= expectedSaveClicks)) return;
+        require (complete, label);
     }
 
     void timerCallback() override
@@ -490,13 +606,17 @@ private:
         step ([this] { primary.set (pid::advancedMode, 0.f); });
 
         // The preset menu owns the opening path for the Save name overlay.
-        const auto openSave = [this, clickId, checkMenu, step, tap] (const char* name)
+        const auto selectSave = [this, clickId, checkMenu, step]
         {
             clickId ("presetname");
             checkMenu();
             step ([this] {
                 for (int i = 0; i <= primary.proc->getPresets().entries().size(); ++i) x.tap (XK_Down);
             });
+        };
+        const auto openSave = [this, selectSave, step, tap] (const char* name)
+        {
+            selectSave();
             tap (XK_Return);
             step ([this, name] {
                 auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "Save name field");
@@ -521,10 +641,71 @@ private:
                      "Return: Escape cancelled the save");
         });
 
-        // Hold the native key long enough for X11 auto-repeat to start.
         step ([this] {
             require (x.setRepeatRate (x.display, XkbUseCoreKbd, 250, 80) != 0,
                      "Return control: set repeat timings on the Xvfb keyboard");
+        });
+        const unsigned long confirmKeys[] { XK_Return, XK_KP_Enter };
+        for (const auto key : confirmKeys)
+        {
+            const juce::String name = key == XK_Return ? "Held Return save" : "Held keypad Enter save";
+            const auto file = anamorph::PresetManager::presetDirectory().getChildFile (name + ".anamorph");
+            selectSave();
+            step ([this, key] { x.key (key, 1); });
+            step ([this, name] {
+                auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "Save name field");
+                heldSaveField = &field;
+                returnDelivery.deliveries = 0;
+                field.addKeyListener (&returnDelivery);
+                field.setText (name);
+                remember();
+            });
+            for (int i = 0; i < 4; ++i) step ([] {});
+            step ([this, key] {
+                require (returnDelivery.deliveries > 0, "Return control: autorepeat reached the newly opened name field");
+                if (heldSaveField == nullptr)
+                    throw std::runtime_error ("The held repeat fixture lost its Save field");
+                heldSaveField->removeKeyListener (&returnDelivery);
+                afterReleaseDelivery.deliveries = 0;
+                heldSaveField->addKeyListener (&afterReleaseDelivery);
+                x.key (key, 0);
+                // A later native event witnesses dispatch of the release and
+                // any repeat events queued ahead of it on the same peer.
+                x.tap (XK_End);
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this, key] {
+                if (waitForQueuedSave (afterReleaseDelivery.deliveries == 0)) return;
+                require (afterReleaseDelivery.deliveries == 1 && ! x.isDown (key) && heldSaveField != nullptr,
+                         "Return control: the focused field dispatched the native marker after the opening release");
+                heldSaveField->removeKeyListener (&afterReleaseDelivery);
+                saveCommandFence = fencePostedSaveCommands();
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this, key, file] {
+                if (waitForQueuedSave (! *saveCommandFence)) return;
+                require (*saveCommandFence, "Return control: both held-repeat Save boundaries completed before the fresh press");
+                saveCommandFence.reset();
+                if (file.existsAsFile() || heldSaveField == nullptr || ! heldSaveField->hasKeyboardFocus (false))
+                    std::fprintf (stderr, "Held %lu field visible=%d focused=%d wrote=%d native_presses=%d\n", key,
+                                  heldSaveField != nullptr && heldSaveField->isShowing(),
+                                  heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false),
+                                  file.existsAsFile(), returnDelivery.deliveries);
+                require (! file.existsAsFile() && heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false),
+                         "Return: holding the menu key does not submit the new Save name field");
+                expectIdle ("Return: holding the menu key issues no Save command");
+                expectedMeta = primary.metadata + 1;
+                expectedSaveClicks = primary.events.saveClicks + 1;
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            tap (key);
+            step ([this, file] {
+                expectFreshSave (file, "Return: a fresh press after release saves exactly once");
+            });
+        }
+
+        // Hold the native key long enough for X11 auto-repeat to start.
+        step ([this] {
             auto& title = byId ("ghost");
             returnDelivery.deliveries = 0;
             title.addKeyListener (&returnDelivery);
@@ -572,13 +753,225 @@ private:
         });
         step ([this] { primary.editor().grabKeyboardFocus(); });
         idle ("Return: closing with an active text field leaves no stale edit");
+
+        if (queuedHandoff)
+        {
+            step ([this] {
+                queuedNoRepeat.emplace (x);
+                require (queuedNoRepeat->original != -1 && x.setRepeatMode (AutoRepeatModeOff),
+                         "Return control: disable private Xvfb repeat for deterministic queued physical pairs");
+            });
+            for (const auto openingKey : confirmKeys)
+                for (const auto freshKey : confirmKeys)
+                {
+                    selectSave();
+                    addQueuedSaveSteps (openingKey, freshKey);
+                }
+            const auto heldDialog = [this, selectSave, step] (unsigned long key, const char* name)
+            {
+                selectSave();
+                step ([this, key] { x.key (key, 1); });
+                step ([this, name] {
+                    auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "Held Save name field");
+                    heldSaveField = &field;
+                    field.setText (name);
+                    remember();
+                    expectedMeta = primary.metadata + 1;
+                    expectedSaveClicks = primary.events.saveClicks + 1;
+                });
+            };
+            const auto savedOnce = [this, step] (const char* name)
+            {
+                step ([this, name, startDeadline = true]() mutable {
+                    const auto file = anamorph::PresetManager::presetDirectory().getChildFile (juce::String (name) + ".anamorph");
+                    if (startDeadline)
+                    {
+                        queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+                        startDeadline = false;
+                    }
+                    expectFreshSave (file, "Return control: deliberate confirmation writes one preset with one metadata update");
+                });
+            };
+
+            heldDialog (XK_Return, "Overlapping Enter control");
+            step ([this] {
+                if (heldSaveField == nullptr)
+                    throw std::runtime_error ("The overlapping Enter fixture lost its Save field");
+                returnDelivery.deliveries = returnDelivery.releases = 0;
+                heldSaveField->addKeyListener (&returnDelivery);
+                x.key (XK_KP_Enter, 1);
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this] {
+                if (waitForQueuedSave (returnDelivery.deliveries == 0)) return;
+                require (returnDelivery.deliveries == 1 && x.isDown (XK_Return) && x.isDown (XK_KP_Enter)
+                         && heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false),
+                         "Return control: overlap reached the held dialog with both keys down");
+                heldSaveField->removeKeyListener (&returnDelivery);
+                saveCommandFence = fencePostedSaveCommands();
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this] {
+                if (waitForQueuedSave (! *saveCommandFence)) return;
+                if (! *saveCommandFence)
+                    throw std::runtime_error ("Overlapping Enter Save commands did not finish before the deadline");
+                expectIdle ("Return control: overlapping held keys do not submit the Save name");
+                saveCommandFence.reset();
+                x.key (XK_KP_Enter, 0);
+                x.key (XK_Return, 0);
+            });
+            tap (XK_KP_Enter);
+            savedOnce ("Overlapping Enter control");
+            step ([this] { queuedNoRepeat.reset(); });
+
+            heldDialog (XK_KP_Enter, "Focus handoff control");
+            step ([this] {
+                second = std::make_unique<NativeWindow>();
+                second->open (x);
+                second->window.setTopLeftPosition (950, 48);
+                x.focus (second->window);
+            });
+            step ([this] {
+                require (heldSaveField != nullptr && ! heldSaveField->hasKeyboardFocus (false),
+                         "Return control: the Save field lost focus to the second editor");
+                x.key (XK_KP_Enter, 0);
+            });
+            step ([this] {
+                require (heldSaveField != nullptr, "Return control: the first Save field survives focus loss");
+                x.focus (primary.window);
+                click (*heldSaveField);
+            });
+            step ([this] {
+                require (heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false) && second->metadata == 0,
+                         "Return control: the first Save field regained focus without a second-instance operation");
+                expectIdle ("Return control: focus restoration does not submit Save Preset");
+            });
+            tap (XK_KP_Enter);
+            savedOnce ("Focus handoff control");
+            step ([this] { second.reset(); });
+
+            heldDialog (XK_Return, "Mouse Save control");
+            clickName ("Save");
+            savedOnce ("Mouse Save control");
+            step ([this] { x.key (XK_Return, 0); });
+
+            heldDialog (XK_KP_Enter, "Destroy held Save control");
+            step ([this] {
+                primary.close();
+                x.key (XK_KP_Enter, 0);
+                require (heldSaveField == nullptr && primary.metadata + 1 == expectedMeta,
+                         "Return control: destruction releases the name field without saving");
+                primary.open (x);
+            });
+            step ([this] {
+                const auto file = anamorph::PresetManager::presetDirectory().getChildFile ("Destroy held Save control.anamorph");
+                require (! file.existsAsFile() && find<juce::TextEditor> (primary.editor(), [] (auto&) { return true; }) == nullptr,
+                         "Return control: reopen carries no old Save dialog or preset");
+            });
+        }
+    }
+
+    int queuedSaveClicks = 0;
+    int queuedPresetFiles = 0;
+    double queuedSaveDeadline = 0.0;
+    std::shared_ptr<bool> saveCommandFence;
+
+    bool waitForQueuedSave (bool pending)
+    {
+        if (! pending || juce::Time::getMillisecondCounterHiRes() >= queuedSaveDeadline)
+            return false;
+        --next;
+        return true;
+    }
+
+    void addQueuedSaveSteps (unsigned long openingKey, unsigned long freshKey)
+    {
+        const auto name = "Queued Save " + juce::String (openingKey) + "-" + juce::String (freshKey);
+        const auto file = anamorph::PresetManager::presetDirectory().getChildFile (name + ".anamorph");
+        steps.emplace_back ([this, openingKey] {
+            x.key (openingKey, 1);
+            require (x.isDown (openingKey), "Return control: opening key is physically down on the X server");
+        });
+        steps.emplace_back ([this, name, file] {
+            auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "Save name field");
+            heldSaveField = &field;
+            require (! modal() && ! file.existsAsFile(), "Return control: the opening press only opened the Save field");
+            // Seed the fixture like the dialog. A queued text notification
+            // from the seed can otherwise race the next native Space edit.
+            field.setText (name, false);
+            field.moveCaretToEnd();
+            remember();
+            queuedSaveClicks = primary.events.saveClicks;
+            queuedPresetFiles = file.getParentDirectory().getNumberOfChildFiles (juce::File::findFiles, "*.anamorph");
+            x.tap (XK_space);
+        });
+        steps.emplace_back ([this, name] {
+            if (heldSaveField == nullptr || heldSaveField->getText() != name + " ")
+                std::fprintf (stderr, "Expected a Space edit after %s. Field text=%s visible=%d focused=%d metadata=%d\n",
+                              name.toRawUTF8(), heldSaveField != nullptr ? heldSaveField->getText().toRawUTF8() : "<destroyed>",
+                              heldSaveField != nullptr && heldSaveField->isShowing(),
+                              heldSaveField != nullptr && heldSaveField->hasKeyboardFocus (false), primary.metadata);
+            require (heldSaveField != nullptr && heldSaveField->getText() == name + " ",
+                     "Return control: Space inserts text while the opening key is held");
+            x.tap (XK_BackSpace);
+        });
+        steps.emplace_back ([this, openingKey, freshKey, name] {
+            require (heldSaveField != nullptr && heldSaveField->getText() == name && heldSaveField->hasKeyboardFocus (false),
+                     "Return control: unrelated releases leave the focused name field usable");
+            expectIdle ("Return control: editing the field while armed sends no Save command");
+            returnDelivery.deliveries = returnDelivery.releases = 0;
+            heldSaveField->addKeyListener (&returnDelivery);
+            x.key (openingKey, 0);
+            require (! x.isDown (openingKey), "Return control: the X server observed a genuine release");
+            // Give the press a distinct server timestamp. Both events reach
+            // the X server inside this message-thread callback, before JUCE
+            // can dispatch either. Leave the fresh key physically down.
+            x.key (freshKey, 1, 10);
+            x.sync (x.display, 0);
+            require (x.isDown (freshKey) && returnDelivery.releases == 0 && returnDelivery.deliveries == 0,
+                     "Return control: fresh press reached the server before editor dispatch");
+            queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+        });
+        steps.emplace_back ([this, freshKey] {
+            if (waitForQueuedSave (returnDelivery.releases <= 1 && returnDelivery.deliveries <= 1
+                                   && (returnDelivery.releases == 0 || returnDelivery.deliveries == 0)))
+                return;
+            x.key (freshKey, 0);
+            if (heldSaveField != nullptr) heldSaveField->removeKeyListener (&returnDelivery);
+            require (returnDelivery.releases == 1 && returnDelivery.deliveries == 1,
+                     "Return control: the queued physical release and fresh press reached the Save field");
+            queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+        });
+        steps.emplace_back ([this, openingKey, freshKey, name, file] {
+            const auto [writes, gestures, clicks, loads, metadata, generation, slot, undo, redo] = before;
+            const bool saved = file.existsAsFile();
+            const int fileDelta = file.getParentDirectory().getNumberOfChildFiles (juce::File::findFiles, "*.anamorph")
+                                - queuedPresetFiles;
+            const int metadataDelta = primary.metadata - metadata;
+            const int saveClicks = primary.events.saveClicks - queuedSaveClicks;
+            const bool complete = saved && fileDelta == 1 && metadataDelta == 1 && saveClicks == 1
+                               && primary.proc->getPresets().currentName() == name
+                               && heldSaveField != nullptr && ! heldSaveField->isShowing();
+            if (waitForQueuedSave (! complete && fileDelta <= 1 && metadataDelta <= 1 && saveClicks <= 1))
+                return;
+            std::printf ("queued_save opening=%s fresh=%s releases=%d presses=%d wrote=%d file_delta=%d metadata_delta=%d save_clicks=%d\n",
+                         openingKey == XK_Return ? "Return" : "keypad Enter",
+                         freshKey == XK_Return ? "Return" : "keypad Enter", returnDelivery.releases,
+                         returnDelivery.deliveries, saved, fileDelta, metadataDelta, saveClicks);
+            require (complete, "Return: queued confirmation saves the exact name once before the deadline");
+            require (primary.events.writes == writes && primary.events.gestures == gestures
+                     && primary.events.clicks - clicks == saveClicks && primary.loads == loads && primary.proc->getInternal().generation() == generation
+                     && primary.proc->abActiveSlot() == slot && primary.proc->canUndo() == undo
+                     && primary.proc->canRedo() == redo,
+                     "Return: queued confirmation issues no unrelated action or parameter edit");
+        });
     }
 };
 
-static void run()
+static void run (bool queuedHandoff = false)
 {
     std::printf ("Editor Return and keypad Enter: native X11 routing\n");
-    try { Fixture fixture; fixture.run(); }
+    try { Fixture fixture (queuedHandoff); fixture.run(); }
     catch (const std::exception& e) { check (false, e.what()); }
 }
 } // namespace editor_return_key_tests

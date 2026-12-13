@@ -1189,8 +1189,8 @@ private:
         // `Rotary` -- the angle-steered style -- is NOT one of them: its mapping is not affine in
         // the cursor, so a constant pixel shift is not a constant value shift and this returns a
         // zero offset for it. That is recorded rather than guarded because it is unreachable in this
-        // editor: `setSliderStyle` is called three times in `src/` (`src/PluginEditor.cpp:581`,
-        // `src/PluginEditor.cpp:732`, `src/PluginEditor.cpp:872`) and none names `Rotary`. The assertion notices if a
+        // editor: `setSliderStyle` is called three times in `src/` (`src/PluginEditor.cpp:580`,
+        // `src/PluginEditor.cpp:731`, `src/PluginEditor.cpp:871`) and none names `Rotary`. The assertion notices if a
         // fourth call ever did.
         [[nodiscard]] juce::Point<float> wheelDragShift() const
         {
@@ -1499,9 +1499,26 @@ private:
     juce::Label persistLabel;   // Persistence moved into Settings as a bar (#21)
 
     // Save-preset overlay (F2) + the OS Load chooser (#3)
+    struct SaveNameEditor : juce::TextEditor
+                          #if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION)
+                          , juce::detail::AnamorphWindowsConfirmationTarget
+                          #endif
+    {
+        bool keyPressed (const juce::KeyPress&) override;
+       #if ! JUCE_LINUX && ! JUCE_MAC && ! JUCE_WINDOWS
+        void beginConfirmation();
+        void endConfirmation();
+        bool keyStateChanged (bool isKeyDown) override;
+        void focusGained (FocusChangeType) override;
+
+    private:
+        bool waitingForReturnRelease = false;
+       #endif
+    };
+
     Backdrop savePresetBackdrop;
     juce::Label      saveTitle;
-    juce::TextEditor saveNameEditor;
+    SaveNameEditor   saveNameEditor;
     ActionButton<juce::TextButton> saveOkButton { "Save" }, saveCancelButton { "Cancel" };
     // ADR-0036 ROUND 28b (Devin R405-406). WHICH SAVE ATTEMPT THE DIALOG IN FRONT OF THE USER
     // BELONGS TO, and it is not the same question as "does the editor still exist".

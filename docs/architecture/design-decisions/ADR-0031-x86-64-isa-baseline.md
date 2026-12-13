@@ -111,6 +111,13 @@ both now probe for AVX2 executability first and degrade to a `::warning::` when 
 same shape as the existing "Rosetta unavailable" path. This costs no gate: real Intel coverage is
 the `macos-intel` job on `macos-15-intel` hardware, which is native and blocking.
 
+**Normal-job evidence amendment, 2026-12-13.** The owner requires the macOS
+normal job to execute and retain both native and translated Test 69 evidence.
+Its Rosetta or AVX2 prerequisite failure therefore blocks that job's customer
+uploads. The separate reporting-only cross-slice job retains its warning path.
+This affects validation and artifact eligibility, not the ISA floor, compiler
+flags or deployed product.
+
 **No session, parameter, serialization, latency or threading contract is touched**, and no
 Architecture Review Gate category other than Build System is triggered.
 

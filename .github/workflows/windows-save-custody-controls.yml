@@ -1,0 +1,47 @@
+name: Windows Save custody controls
+
+on:
+  push:
+    branches: [fix/save-preset-held-return]
+
+permissions:
+  contents: read
+
+jobs:
+  native-custody-control:
+    name: Win32 ${{ matrix.control }}
+    runs-on: windows-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        control: [duplicate-release, stale-first-release, previous-down-required]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch and verify pinned JUCE source
+        shell: pwsh
+        run: |
+          $juce = Join-Path $env:RUNNER_TEMP 'j261'
+          git init --object-format=sha1 $juce
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git -C $juce fetch --depth=1 https://github.com/juce-framework/JUCE.git 654bdbc7a9db0dae90849b44abe91f339e9f0768
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git -C $juce config --local core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git -C $juce checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and witness the comparison
+        run: >-
+          python scripts/run-windows-custody-omission.py
+          --juce "${{ runner.temp }}/j261"
+          --mode "${{ matrix.control }}"
+          --evidence "${{ runner.temp }}/proof"
+      - name: Retain comparison source and execution
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Win32-custody-${{ matrix.control }}
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: warn

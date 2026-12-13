@@ -1,7 +1,9 @@
 # ADR-0071: post-configuration provenance, before product targets are generated.
-# FetchContent_MakeAvailable has already configured JUCE. This is not a gate on
-# configuration-time execution; configure only trusted sources.
+# JUCE configuration has already run, including any prepared platform overlay.
+# Configure only trusted sources because dependency code runs before this check.
 # ANAMORPH_JUCE_PATH keeps its existing independent local-checkout branch.
+include("${CMAKE_CURRENT_LIST_DIR}/IsolateJuceGit.cmake")
+
 set(_anamorph_juce_override FALSE)
 if(DEFINED FETCHCONTENT_SOURCE_DIR_JUCE AND NOT "${FETCHCONTENT_SOURCE_DIR_JUCE}" STREQUAL "")
     set(_anamorph_juce_override TRUE)
@@ -10,7 +12,9 @@ endif()
 find_package(Git QUIET)
 set(_anamorph_juce_git_root FALSE)
 if(Git_FOUND)
-    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${juce_SOURCE_DIR}" rev-parse --show-toplevel
+    anamorph_juce_git_environment(_anamorph_juce_git_env)
+    execute_process(COMMAND ${_anamorph_juce_git_env} GIT_NO_REPLACE_OBJECTS=1
+        "${GIT_EXECUTABLE}" -C "${juce_SOURCE_DIR}" rev-parse --show-toplevel
         RESULT_VARIABLE _anamorph_juce_root_result
         OUTPUT_VARIABLE _anamorph_juce_root OUTPUT_STRIP_TRAILING_WHITESPACE
         ERROR_VARIABLE _anamorph_juce_root_error TIMEOUT 10)
@@ -38,7 +42,8 @@ string(REPLACE "?" "[?]" _anamorph_juce_metadata_pattern "${_anamorph_juce_metad
 file(GLOB _anamorph_juce_git_metadata LIST_DIRECTORIES TRUE "${_anamorph_juce_metadata_pattern}/.git")
 
 if(_anamorph_juce_git_root)
-    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${juce_SOURCE_DIR}" rev-parse HEAD
+    execute_process(COMMAND ${_anamorph_juce_git_env} GIT_NO_REPLACE_OBJECTS=1
+        "${GIT_EXECUTABLE}" -C "${juce_SOURCE_DIR}" rev-parse HEAD
         RESULT_VARIABLE _anamorph_juce_git_result
         OUTPUT_VARIABLE _anamorph_juce_head OUTPUT_STRIP_TRAILING_WHITESPACE
         ERROR_VARIABLE _anamorph_juce_git_error TIMEOUT 10)
@@ -64,6 +69,7 @@ unset(_anamorph_juce_metadata_pattern)
 unset(_anamorph_juce_git_metadata)
 unset(_anamorph_juce_override)
 unset(_anamorph_juce_git_root)
+unset(_anamorph_juce_git_env)
 unset(_anamorph_juce_root_result)
 unset(_anamorph_juce_root)
 unset(_anamorph_juce_root_error)

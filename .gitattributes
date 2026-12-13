@@ -31,6 +31,10 @@ worklogs/chorus-reference-v2/** -text
 worklogs/chorus-production-parked/** -text
 # Preserve the historical X11 probe and the retained native execution records.
 worklogs/x11-popup-focus/** -text
+# The upstream C++ patch includes the pinned JUCE source's original CRLF.
+cmake/patches/juce-9.0.6-ordered-x11.patch -text whitespace=cr-at-eol
+cmake/patches/juce-9.0.6-darwin-ordered-confirmation.patch -text whitespace=cr-at-eol
+cmake/patches/juce-9.0.6-windows-ordered-confirmation.patch -text whitespace=cr-at-eol
 
 # Retain recorded comparison artifacts byte for byte on every checkout.
 worklogs/engineering-review/juce906-comparison/** -text

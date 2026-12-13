@@ -817,6 +817,29 @@ runtime evidence exists. This test-oracle correction changes no DSP code,
 compiler flags, CI gate or Accepted ADR, and does not explain the separate
 historical Test 61 scope-ring or AU teardown observations.
 
+Run `AnamorphTests --match-reprepare`
+for the full Test 69. The existing assertions also run in the full DSP suite.
+The crossover leg (1k) checks its premises and compares both published Match
+values and audio bit for bit. On a failed comparison the diagnostic reports
+the count and first and last positions of differing words, raw float bits
+and floating-point control/status. The focused command reports those controls
+even when (1k) passes. Observations bracket the test's denormal scope and the
+two first same-rate prepares; reporting follows the comparison.
+
+With `ANAMORPH_MATCH_REPREPARE_DUMP` set to a file path, the test also writes
+the (1k) output and Match trajectories and a separate input capture at the
+same path with `.input` appended. Each value is a raw little-endian float32
+word. The output starts with 48,128 live/restore pairs ordered by block,
+frame and L/R channel, then 94 live/restore published dB pairs. The input is
+578,560 L/R-interleaved words spanning both sides of the first re-prepare
+through the first block of the second one. Record both SHA-256 values with the
+exact binary and x86_64 slice identities. The files use seeded test buffers.
+The ordinary macOS job retains the universal DSP binary, x86_64 slice, build
+receipts and distinct native and translated captures before customer uploads.
+The wrapper preserves the full-suite process exit and independently fails on
+missing, truncated or inconsistent evidence. Raw files and full logs are
+uploaded even after an assertion failure when the job is not cancelled.
+
 How to run and interpret the validation suite. Acceptance levels and the hard gate are defined in
 `docs/policies/TESTING_POLICY.md`.
 
@@ -7052,21 +7075,109 @@ The Linux build runs a separate native X11 test in Xvfb with the existing
 State executable:
 
 ```sh
-xvfb-run -a -s "-screen 0 1600x1200x24" ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-probe
+python3 scripts/run-x11-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --editor-return-key-queue-probe
 ```
 
-The test uses XTest (`libXtst.so.6`) to send real Return and keypad Enter
+The launcher owns the authenticated private Xvfb and temporary storage. On
+cancellation it waits for its server to be reaped before returning exit 130.
+`python3 scripts/test-x11-key-probe.py` checks this boundary using a slow
+terminating owned fake server. The fixture verifies the X server socket's peer before enabling XTest
+(`libXtst.so.6`) to send real Return and keypad Enter
 events, clicks, focus changes and repeat to JUCE's native peer. It sets the
 repeat rate on its isolated Xvfb display and checks
 initial, Tab, mouse and restored focus; closed and open menus; options,
 buttons, toggles and hyperlinks; numeric and frequency entry; Save Preset
-and Escape; and another instance closing its popup. A listener verifies key
-delivery to the focused dropdown after selection or Escape. Separate checks
+and Escape; and another instance closing its popup. The held-key case verifies
+that repeat actually reaches the newly opened Save name field without creating a
+preset or dispatching a command. After a dispatched release, a later fresh press
+saves exactly once. Both keys are covered. A listener verifies key delivery to the focused
+dropdown after selection or Escape. Separate checks
 exercise Alt+Down opening the focused dropdown, Ctrl+Shift+Space activating a
 focused toggle, and unmodified Space reaching the containing window. It disables the test
 link's URL and counts the action. Effect counters track parameter writes,
 gestures, Settings state, undo, preset loads and commands. Existing component
 and lifetime tests still run in the ordinary State suite.
+
+The Linux CI step runs both commands as blocking checks. In the queued probe,
+a physical release and new press reach the server before JUCE dispatches
+either event. The fixture disables repeat only for the deterministic queue
+pairs and restores it afterward. Earlier cases exercise real server repeat.
+All four same-key and alternating combinations must save once, with one
+metadata update. The earlier physical-state snapshot guard missed
+all four confirmations. The ordered X11 dispatch now classifies the queued
+events in the focused field.
+[Native schedule, controls and review boundary](../../worklogs/save-preset-return/README.md).
+
+On macOS, `AnamorphStateTests --editor-darwin-return-key-probe` uses a
+test-owned AppKit peer and the real Save Preset editor. Replay covers
+main Return and keypad Enter in both overlap orders, continued repeat,
+genuine-release custody in the replay, and a later distinct confirmation.
+The same-window case attaches two distinct JUCE native views to one
+NSWindow. It offers one original NSEvent in stop-on-handled order and
+checks that only the actual receiving peer delivers it to the field.
+The fixture checks callback, preset bytes, and metadata across both posted
+Save boundaries. Its replay admission is compiled into the State test only.
+Record constructed-event controls and AppKit execution separately from
+physical input in named hosts. See the D261-DARWIN amendment to ADR-0083.
+
+```sh
+python3 scripts/run-darwin-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
+```
+
+For an unpatched comparison, configure `ANAMORPH_JUCE_PATH` with a clean
+disposable JUCE checkout at an explicit alternative revision, build
+`AnamorphStateTests`, and pass `--comparison` to the same launcher. It
+checks keyboard refusal, mouse Save, and Escape in that build.
+
+On Windows, run the Release State executable in an interactive session:
+
+```powershell
+& .\build\AnamorphStateTests_artefacts\Release\AnamorphStateTests.exe --editor-windows-return-key-probe
+```
+
+The isolated fixture verifies that its own HWND owns native focus before
+replay. Exit 77 identifies the unavailable focus prerequisite. The
+controlled replay covers both physical confirmation identities, the
+queued release and distinct press, and the host-offer path with a
+pending character. The observer crosses both posted Save boundaries and
+checks the written preset and metadata.
+
+The separate Windows custody step runs
+`--editor-windows-custody-probe <route> <key>` with the overlay's test-only
+trace enabled. `scripts/run-windows-custody-tests.py` runs each route in
+its own process for both `main` and `keypad`. It records the executable
+hash and checks the completion marker for each case. In CI,
+`--build-receipt` binds that hash to the built revision. A manual run
+without the receipt records the invocation checkout and leaves the
+binary's built revision unset. The filtered-removal controls exercise
+the original flagged removal independently of the exact `PM_REMOVE`
+host path.
+
+The test exits with code 76 if native key-up cleanup cannot be proved.
+The fixture only attempts recovery in an owned foreground window. Both
+replay drivers stop on unproved cleanup, including a timeout or unexpected
+process exit. Reset the test session before another native run. An
+omission needs its expected assertion with cleanup complete.
+
+Record the existing VST3 hook's actual removal and the known JUCE
+`GetMessage` pump as separate ingress routes.
+A direct host-offer call or a constructed WndProc message can exercise
+its own behavior and cannot substitute for either queue witness. Record
+the original message, removal flags, reported keyboard origin, receiving
+HWND, native focus and retrieval or dispatch order. Verify both physical
+keys in the focus-retarget case. Require the same tagged release to reach
+the new focused peer after transfer before claiming custody. A release
+still addressed to the former peer has no such authority. An older release
+must preserve a newer down or repeat. Equal-time or unproved routing
+must preserve custody. The next eligible fresh press must save once
+with the preceding typed text. Run the ordered state controls for equal
+ticks, the age bound, rejection of a prior-era message and recovery by
+a valid later message after wrap separately from native routing.
+
+Keep controlled input injection, installed host-hook execution and a
+physical keyboard in a named host as separate results. Include only
+executed schedules in the receipt.
 
 For native DAW validation, open the final AU or VST3 in a disposable project
 with two instances. In each editor mode, try both Enter keys after opening,
@@ -7074,7 +7185,9 @@ Tabbing, clicking each action category, closing About or Settings, and
 confirming or cancelling a menu. The editor should stay idle. Then try both
 Enter keys while a knob number, Multiband frequency, Preset menu,
 Oversampling menu or Save Preset name is active. Verify a single edit,
-selection or save, followed by no effect from repeats. Check Escape, Tab,
+selection or save, followed by no effect from repeats. Hold each key to select
+Save Preset in the open menu. The name field should stay open through repeat and
+save only after a fresh confirmation or mouse activation of Save. Check Escape, Tab,
 arrow navigation, Ctrl+Shift+Space on a focused button, Alt/Option+Down on a focused
 dropdown, the host's transport shortcut, and the platform screen
 reader's explicit press action. Close and reopen while an editor or menu is
@@ -7286,7 +7399,7 @@ rather than deleted, because a gap that was real and is now covered is worth bei
   hand does not leave a plug-in behind in your real `~/Library`. One thing this deliberately did
   **not** do, so the remaining scope is not overstated:
   - It uses **pluginval**, not Apple's `auval` (`auval -v aufx Anmr RTec`, matching the
-    `PLUGIN_CODE` / `PLUGIN_MANUFACTURER_CODE` in `CMakeLists.txt:425-426`). pluginval hosts the AU
+    `PLUGIN_CODE` / `PLUGIN_MANUFACTURER_CODE` in `CMakeLists.txt:436-437`). pluginval hosts the AU
     through JUCE's `AudioUnitPluginFormat`, which is the same resolution path a JUCE-hosted DAW
     takes and the same test set the other two platforms are held to; `auval` is Apple's own
     conformance tool and tests things pluginval does not. Adding it is a further step, not a
@@ -8021,6 +8134,17 @@ matching custom SHA must be reported before the deliberately minimal fixture rea
 missing-JUCE-function error. Bypassing the real check fails the mismatch test. No framework
 download or product build is required for these controls. Normal CI configuration records actual
 source HEAD; explicit product local-path overrides retain intentional old/new comparisons.
+
+The effective JUCE preparation driver checks the exact Custom helper import
+with a disposable CMake project. Its synthetic export fixture accepts the
+canonical juceaide executable and rejects a sibling `juceaide-old` path that
+shares the expected prefix. On POSIX it also rejects a helper link out of the
+configured tools directory and a redirected tools directory. Native receipts
+require the resolved helper to be inside its actual configured tools directory
+before hashing. Linux CI runs `--configured-build-only build` after the real
+product configure. Git hook overrides apply to disposable
+fixtures, so the inherited-routing controls still exercise the actual
+dependency check. [Preparation driver](../../worklogs/save-preset-return/verify-effective-juce.py)
 
 
 JUCE metadata review (ADR-0071): the current 28-test suite includes dangling links,

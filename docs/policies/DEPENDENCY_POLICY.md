@@ -13,7 +13,7 @@ Repository Governance Policy. Third-party dependency locking and upgrade safety.
 
 | Dependency | Pin | Mechanism | Evidence |
 |---|---|---|---|
-| **JUCE** | **9.0.6**, pinned by **immutable commit SHA** `654bdbc7a9db0dae90849b44abe91f339e9f0768` — CMakeLists.txt:71 (`654bdbc7a9db0dae90849b44abe91f339e9f0768`) | CMake `FetchContent` (`GIT_SHALLOW`), overridable via `-DANAMORPH_JUCE_PATH` | CMakeLists.txt:70-72, 81-89 (`9.0.6`) |
+| **JUCE** | **9.0.6**, pinned by **immutable commit SHA** `654bdbc7a9db0dae90849b44abe91f339e9f0768` — CMakeLists.txt:71 (`654bdbc7a9db0dae90849b44abe91f339e9f0768`) | CMake `FetchContent` (`GIT_SHALLOW`), overridable via `-DANAMORPH_JUCE_PATH` | CMakeLists.txt:70-72, 89-96 (`9.0.6`) |
 | **pluginval** | Exact release and archive/executable SHA-256 in `scripts/pluginval-release.json` | Both wrappers call `scripts/acquire-pluginval.py` (Python standard library) | `scripts/test-pluginval-acquisition.py`; RH-F6 |
 | **C++ standard** | C++23 | `CMAKE_CXX_STANDARD 23`, extensions off (ADR-0027) | CMakeLists.txt:16-18 |
 | **Clang** (the Linux **release** build `linux`, plus `merge-check`, the sanitizer, realtime and fuzz jobs) | **major pinned — 22**, upstream stable and **asserted to be the release build**: `setup-llvm-apt.sh` carries the `llvmorg-<version>` tag commit per major and refuses both an unrecorded major and a build from any other commit (ADR-0028 sets the rule; **ADR-0033** adds the assertion and records why 23 is not yet adoptable) | `ANAMORPH_CLANG_VERSION`, the single authority, consumed by every consuming job's install, their ccache lineages and `--clang-major`. Installed from **apt.llvm.org** by `scripts/setup-llvm-apt.sh`, which verifies the signing key by fingerprint and installs `clang-<n>`, `lld-<n>` and `libclang-rt-<n>-dev` together so the LTO link is version-matched by construction. **Since ADR-0030 this toolchain SHIPS the Linux artifact**, so a bump is no longer exempt from rules 2–3 | .github/workflows/build.yml:126-128 |
@@ -40,8 +40,16 @@ Repository Governance Policy. Third-party dependency locking and upgrade safety.
   parameter system (APVTS), GUI, and plugin-format wrappers — an unpinned bump can silently change
   DSP behaviour, latency, the editor/X11 embedding path (the 0.8.5 incident lives in JUCE's X11
   host code), and the parameter/state ABI. The pin makes builds reproducible and keeps the audited
-  behaviour stable. Evidence [Verified]: CMakeLists.txt:70-72, 81-89; the X11 dependency is
+  behaviour stable. Evidence [Verified]: CMakeLists.txt:70-72, 89-96; the X11 dependency is
   documented in ADR-0011.
+- **The pinned JUCE base and effective source have distinct identities.**
+  ADR-0083 defines separate ordered-confirmation patches for X11, Darwin,
+  and Windows.
+  Both FetchContent and the clean pinned local checkout route verify the
+  original Git object, apply their platform patch in a build-owned directory,
+  and verify a canonical inventory of the complete effective tree. The
+  effective binary directory and its juceaide cache share that identity.
+  Explicit alternative comparisons use the original sources.
 - **Cached 9.0.2/9.0.3/9.0.4/9.0.5 pins cannot silently survive the 9.0.6 upgrade.** Without a local JUCE path,
   configuration fails before FetchContent if either cached pin field still identifies 9.0.2, 9.0.3, 9.0.4 or 9.0.5,
   and prints the command to reset both. Other overrides are retained; an intentional older-JUCE
@@ -52,12 +60,12 @@ Repository Governance Policy. Third-party dependency locking and upgrade safety.
   pins it to **0** on all six targets that carry the `JUCE_*` contract, which keeps the shipped
   binary's content and `THIRD_PARTY_LICENSES.md`'s "ships no MP3 decoder" claim as they were: the
   flag is the no-op, the omission would have been the change. Rule 5 governs it from here.
-  Evidence [Verified]: CMakeLists.txt:509, 550, 595, 637, 680, 723; ADR-0054.
+  Evidence [Verified]: CMakeLists.txt:520, 561, 613, 655, 698, 741; ADR-0054.
   **9.0.3 added two more by adding codecs rather than flipping one:** `JUCE_USE_OPUS` (vendored opus,
   opusfile and libopusenc) and `JUCE_USE_WEBP` (vendored libwebp) both arrive defaulting to **1**.
   Anamorph pins both to **0** on the same six targets for the same reason — the product reads and
   writes neither format, and two more third-party libraries in every binary would be dead code that
-  `THIRD_PARTY_LICENSES.md` and `NOTICE` do not carry. Evidence [Verified]: CMakeLists.txt:518-519;
+  `THIRD_PARTY_LICENSES.md` and `NOTICE` do not carry. Evidence [Verified]: CMakeLists.txt:529-530;
   ADR-0060.
 
 ## Update mechanisms
@@ -149,7 +157,7 @@ A manual upgrade requires a reviewed change:
    two trees, re-aim the live citations, and record the map in the bump's ADR (ADR-0060 §Citation
    map); accepted ADRs keep the line numbers of the tree they were written against.
 4. Prefer the offline path (`-DANAMORPH_JUCE_PATH`) for reproducibility in restricted CI.
-5. `JUCE_*` compile flags in `CMakeLists.txt:499-523` (no webview, no curl, no splash, strict
+5. `JUCE_*` compile flags in `CMakeLists.txt:510-534` (no webview, no curl, no splash, strict
    ref-counted pointer) are part of the dependency contract; changing them is a build change.
 
 ## Compliance log

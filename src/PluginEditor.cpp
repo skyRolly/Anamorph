@@ -2,7 +2,6 @@
 #include "gui/PhysicalMouseButtons.h"
 #include <cmath>
 #include <cstring>
-
 using namespace anamorph::gui;
 
 // Tooltips read terser without a trailing full stop (#3). Applied centrally so
@@ -2406,6 +2405,62 @@ void AnamorphAudioProcessorEditor::showLoadPreset()
         });
 }
 
+bool AnamorphAudioProcessorEditor::SaveNameEditor::keyPressed (const juce::KeyPress& key)
+{
+    if (key.isKeyCode (juce::KeyPress::returnKey))
+    {
+       #if defined (JUCE_ANAMORPH_ORDERED_X11_CONFIRMATION)
+        // Use the same dispatch that delivers text edits. Synthetic or ambiguous
+        // events cannot authorize a write, and mouse Save remains independent.
+        if (key.getX11Confirmation() != juce::KeyPress::X11Confirmation::fresh)
+            return true;
+       #elif defined (JUCE_ANAMORPH_ORDERED_DARWIN_CONFIRMATION)
+        // The native peer tracks both physical keys before JUCE normalizes Enter.
+        if (! hasKeyboardFocus (false) || key.getDarwinConfirmation() != juce::KeyPress::DarwinConfirmation::fresh)
+            return true;
+       #elif defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION)
+        // Only the original ordered Return press can confirm. A translated or
+        // constructed character cannot borrow its peer's release history.
+        if (! hasKeyboardFocus (false) || ! key.consumeWindowsConfirmation())
+            return true;
+       #elif JUCE_LINUX || JUCE_MAC || JUCE_WINDOWS
+        return true; // An explicit unpatched comparison build has no provenance.
+       #else
+        if (waitingForReturnRelease)
+            return true;
+       #endif
+    }
+    return juce::TextEditor::keyPressed (key);
+}
+
+#if ! JUCE_LINUX && ! JUCE_MAC && ! JUCE_WINDOWS
+void AnamorphAudioProcessorEditor::SaveNameEditor::beginConfirmation()
+{
+    waitingForReturnRelease = juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey);
+}
+
+void AnamorphAudioProcessorEditor::SaveNameEditor::endConfirmation()
+{
+    waitingForReturnRelease = false;
+}
+
+bool AnamorphAudioProcessorEditor::SaveNameEditor::keyStateChanged (bool isKeyDown)
+{
+    if (waitingForReturnRelease && ! isKeyDown && ! juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey))
+        endConfirmation();
+
+    return juce::TextEditor::keyStateChanged (isKeyDown);
+}
+
+void AnamorphAudioProcessorEditor::SaveNameEditor::focusGained (FocusChangeType cause)
+{
+    if (waitingForReturnRelease && ! juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::returnKey))
+        endConfirmation();
+
+    juce::TextEditor::focusGained (cause);
+}
+#endif
+
 void AnamorphAudioProcessorEditor::showSavePreset (bool show)
 {
     // ROUND 28b (R405-406): EVERY show and EVERY hide ends the UI association with whatever save
@@ -2414,6 +2469,14 @@ void AnamorphAudioProcessorEditor::showSavePreset (bool show)
     // write is NOT cancelled -- that is the owner's ruling, and the completion still runs; it
     // simply no longer owns the dialog.
     saveAttempt = 0;
+   #if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION)
+    saveNameEditor.setWindowsConfirmationActive (show);
+   #elif ! JUCE_LINUX && ! JUCE_MAC && ! JUCE_WINDOWS
+    if (show)
+        saveNameEditor.beginConfirmation();
+    else
+        saveNameEditor.endConfirmation();
+   #endif
     savePresetBackdrop.setVisible (show);
     if (show)
     {
