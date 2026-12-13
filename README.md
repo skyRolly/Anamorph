@@ -176,7 +176,7 @@ only the nonlinear stages. Full detail: `docs/architecture/`.
 
 ## Documentation
 
-This candidate selects JUCE 9.0.7 under [ADR-0084](docs/architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). The owner approved implementation; compatibility verification, native/Level-5 acceptance and merge/release approval remain separate.
+Main pins JUCE 9.0.7 following [PR #271](https://github.com/skyRolly/Anamorph/pull/271) under [ADR-0084](docs/architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). The owner approved implementation; compatibility verification, native/Level-5 acceptance and release approval remain separate.
 
 The [JUCE 9.0.5 review packet](worklogs/JUCE905_UPGRADE_REVIEW.md) supports
 [Accepted ADR-0071](docs/architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md).
@@ -202,7 +202,7 @@ The full technical documentation lives in **[`docs/`](docs/)**:
 
 The documentation falls into **four classes**, kept deliberately separate:
 
-[ADR-0084](docs/architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md) records the proposed dependency and its remaining verification. Historical ADR-0076 retains the 9.0.6 decision and evidence.
+[ADR-0084](docs/architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md) records the integrated dependency and its remaining verification. Historical ADR-0076 retains the 9.0.6 decision and evidence.
 
 [ADR-0082](docs/architecture/design-decisions/ADR-0082-dimensional-lfo-clock.md) records the owner-approved Dimensional timing scope.
 

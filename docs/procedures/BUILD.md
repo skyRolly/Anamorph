@@ -1,4 +1,4 @@
-**JUCE 9.0.7 candidate:** the owner approved implementation of `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` under [ADR-0084](../architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). Validation, native acceptance and merge/release approval remain separate. Reset both cached JUCE fields when upgrading.
+**JUCE 9.0.7 integration:** main pins `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` under [ADR-0084](../architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md) ([PR #271](https://github.com/skyRolly/Anamorph/pull/271)). Remaining validation, native acceptance and release approval remain separate. Reset both cached JUCE fields when upgrading.
 
 # BUILD.md
 
@@ -13,7 +13,7 @@ desired tool and set `-DANAMORPH_LR4_DIAGNOSTIC_TOOLS=ON` independently.
 Both options are compile-time selections for console targets.
 [ADR-0009](../architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md#compile-time-production-deferral-hd-37).
 
-JUCE 9.0.5 is under [Accepted ADR-0071](../architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md).
+The historical JUCE 9.0.5 pin is under [Accepted ADR-0071](../architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md).
 The prior 9.0.5 pin was approved for that version. The [review packet](../../worklogs/JUCE905_UPGRADE_REVIEW.md)
 records acquisition, comparisons and remaining validation; owner approval is recorded in the ADR.
 

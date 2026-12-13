@@ -1,5 +1,7 @@
 # HANDOVER.md
 
+**JUCE 9.0.7 integration — 2026-12-13 UTC:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) merged as `801270bd955737a400b501e34f741b94ecf6b8ba` under ADR-0084. Final reviewed-head CI passed; merged-main CI is tracked separately in the [upgrade review](../worklogs/JUCE907_UPGRADE_REVIEW.md). Native-host, Level-5, remaining attribution and release acceptance remain open. Existing tagged/draft artifacts retain their own pins and evidence.
+
 **LRV2-G50 — selected sound and owner-approved production architecture:** After extensive actual
 native macOS DAW plugin testing, the owner selected LRV2-G50 and attested native audio
 quality **PASS**; further blind A/B is waived. The owner reports complete
@@ -56,7 +58,7 @@ keyboard routing remains a separate human check. A future JUCE upgrade for
 Anamorph and Anabasis requires its own pin review. PR #250 already integrated
 JUCE 9.0.6 before the Chorus replacement.
 
-**JUCE 9.0.6 retention:** HD-10 retains the exact pin already integrated on main. [ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) remains Proposed pending the separate qualified and native/Level-5 verification. Dated 9.0.5 results below apply only to 9.0.5; resolve this independently of the Chorus PR.
+**Historical JUCE 9.0.6 retention:** HD-10 retained the prior integrated pin before PR #271. [ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) remains Proposed pending the separate qualified and native/Level-5 verification. Dated 9.0.5 results below apply only to 9.0.5; this earlier verification scope remains distinct from the 9.0.7 review.
 
 **0.10.1 unpublished draft — 2026-11-07 UTC:** annotated tag `0.10.1` points to
 `8a0bdbc0e1beb48988fe73e0aca193c2d8d1d18c`; [Release 437502618](https://github.com/skyRolly/Anamorph/releases/tag/untagged-83cae18fbcf2649340f4)
@@ -497,7 +499,7 @@ retains the validation and open gates for that checkpoint.
 
 | Dependency | Pin | Version-lock reason |
 |---|---|---|
-| **JUCE** | **9.0.7** — immutable commit `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` (ADR-0084 candidate) | Owner-approved implementation; compatibility, native/Level-5 and merge/release acceptance remain open. |
+| **JUCE** | **9.0.7** — immutable commit `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` (ADR-0084, PR #271) | Integrated; remaining compatibility, native/Level-5 and release acceptance remain open. |
 | **C++ standard** | C++23 (`CMakeLists.txt:16-18`, ADR-0027) | Raising it is a build-contract change (Build System → Architecture Review Gate). Raised 17 → 23 in the 0.9.4 cycle: engine output proven bit-identical, one missing `<algorithm>` include fixed. On MSVC, C++23 arrives as `/std:c++latest` — see ADR-0027 §Consequences. |
 | **pluginval** | `v1.0.4`, release archives and executables SHA-256 pinned in `scripts/pluginval-release.json` | The conformance gate (strictness 10). Both platform wrappers use `scripts/acquire-pluginval.py`, which verifies archive, executable and cached inventory integrity. |
 | Linux system libs | distro (`scripts/setup-linux.sh`) | ALSA/JACK/X11/FreeType/GTK/WebKit/mesa/xvfb for headless build + validation. |

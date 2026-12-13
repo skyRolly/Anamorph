@@ -4,6 +4,10 @@
 Review implementation scope on 2026-12-13 UTC. This does not approve a merge,
 a release, native-host acceptance or Level-5 listening. Those remain separate.
 
+**Integration (2026-12-13 UTC):** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) merged as `801270bd955737a400b501e34f741b94ecf6b8ba`;
+its tree matches the final reviewed head. See `worklogs/JUCE907_UPGRADE_REVIEW.md`
+for the integration evidence. This records the merge, not release or manual acceptance.
+
 ## Context and problem
 
 At this proposal, main selects JUCE 9.0.6 at `654bdbc7a9db0dae90849b44abe91f339e9f0768`.

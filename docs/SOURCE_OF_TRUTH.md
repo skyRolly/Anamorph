@@ -242,7 +242,7 @@ The owner approved this ADR on 2026-11-04 (“approve ADR / dont merge PR”).
 PR #213 pinned 9.0.5, whose native/Level-5 acceptance is owner-attested.
 At the 9.0.6 baseline, HD-10 selected its retention. ADR-0076 preserves the outstanding
 review record. The owner approved the 9.0.7 implementation scope under ADR-0084;
-version-specific validation and merge/release acceptance remain separate. The
+[PR #271](https://github.com/skyRolly/Anamorph/pull/271) integrated it into main. Remaining version-specific validation and release acceptance remain separate. The
 9.0.5 attestation does not approve either newer pin.
 
 The [post-B2 integration record](../worklogs/engineering-review/post-b2-integration.json) is supporting execution data for main `2b256e90`: compiler/source/binary identities, path witnesses and raw component outcomes. The owner's separate #222 authorization supplies merge authority; measurement does not. At that checkpoint #220 had merged only into the #219 parent, not main; the roadmap's opening register records subsequent integration.
@@ -265,7 +265,7 @@ The [independent H4 recovery follow-up](https://github.com/skyRolly/Anamorph/blo
 records HD-06's approved Mix-zero and Wet fault-observation boundaries.
 Candidate recovery and integration remain open.
 
-[ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) records HD-10 and the separate qualified and native verification still required for full acceptance.
+[ADR-0076](architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) records the historical HD-10 decision and its version-specific qualified/native verification boundary.
 
 The [Chorus temporal fusion investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md)
 and its [replay evidence](../worklogs/chorus-temporal-fusion/README.md) and

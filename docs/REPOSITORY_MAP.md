@@ -3,11 +3,11 @@
 Directory and file map with per-component responsibilities. Architecture rationale is in
 `docs/architecture/ARCHITECTURE.md`.
 
-The 9.0.7 candidate and its remaining validation are recorded in
+The integrated 9.0.7 pin (PR #271) and its remaining validation are recorded in
 [ADR-0084](architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md).
 
 `docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md` records the
-Proposed JUCE upgrade; human Architecture Review and acceptance remain pending.
+historical Proposed JUCE 9.0.6 upgrade; its recorded review and acceptance boundary is unchanged.
 The [JUCE retention decision record](../worklogs/engineering-review/juce906-owner-decision.md)
 contains the owner-delegated authorization for the unchanged upstream pin.
 

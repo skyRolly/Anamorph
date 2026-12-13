@@ -25,6 +25,13 @@ including in entries written before 0.9.9 gave it that name.
 
 ### Changed
 
+- **Upgrade JUCE from 9.0.5 to 9.0.7**, including upstream audio-buffer, VST3,
+  AU and native-window handling changes. The native keyboard confirmation
+  overlays are retained. Plugin identity, parameter IDs, saved-state format
+  and reported latency are unchanged; no state migration is required.
+  Evidence: PR #250, PR #271; ADR-0076 and ADR-0084.
+  [Verified — dependency/source; native-host and Level-5 acceptance remain pending]
+
 - **Chorus Depth defaults to 10%.** This applies to new instances, resets,
   inherited factory values and readable states with missing or unusable Depth.
   Valid stored values and the factory preset voicings are preserved.

@@ -9,16 +9,17 @@ and tracked in [`docs/architecture/RELEASE_HARDENING_PLAN.md`](docs/architecture
 The short attribution notices that must accompany a binary distribution are reproduced in
 [`NOTICE`](NOTICE).
 
-**Integrated 9.0.6:** the SPDX inventory changes the bundled AAX SDK
+**Historical 9.0.6 integration:** the SPDX inventory changes the bundled AAX SDK
 version from 2.9 to 2.10. The owner retained the dependency under HD-10.
 The [ADR-0076 record](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md)
 describes the scoped Linux object checks and the remaining platform
 inventory and native verification.
 
-**9.0.7 candidate:** the source SPDX package tuples are unchanged after
+**Integrated 9.0.7 (PR #271):** the source SPDX package tuples are unchanged after
 normalizing JUCE's version, and the VST3 SDK tree is unchanged from 9.0.6.
-The Ogg licence copyright line changed upstream. Compiled-object and
-platform attribution checks for 9.0.7 remain required under ADR-0084.
+The Ogg licence copyright line changed upstream. Representative Linux production-object
+and disabled-codec checks passed (PR #271); remaining platform attribution checks
+for 9.0.7 are required under ADR-0084.
 
 ## How this inventory was produced
 
@@ -28,7 +29,7 @@ below therefore arrives *inside the JUCE source tree* — nothing else is vendor
 package manager is used.
 
 The previous inventory was verified against JUCE 9.0.5 and its build objects, not from
-memory. The 9.0.7 compiled-component and platform inventory remains open. The verification procedure is:
+memory. The full 9.0.7 platform inventory remains open. The verification procedure is:
 
 | Question | How it was answered |
 |---|---|
@@ -41,7 +42,7 @@ To re-verify after a JUCE bump, repeat exactly that: read the new `JUCE.spdx.jso
 the list inside `LICENSE.md`), then re-run the symbol probes against a fresh Release build. See
 [`docs/policies/DEPENDENCY_POLICY.md`](docs/policies/DEPENDENCY_POLICY.md).
 
-Pinned candidate: **JUCE 9.0.7**, commit
+Current main pin: **JUCE 9.0.7**, commit
 `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` — CMakeLists.txt:71 (`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`). Paths below are relative to that checkout
 (`build/_deps/juce-src/` in a local build) unless stated otherwise.
 
