@@ -817,6 +817,24 @@ runtime evidence exists. This test-oracle correction changes no DSP code,
 compiler flags, CI gate or Accepted ADR, and does not explain the separate
 historical Test 61 scope-ring or AU teardown observations.
 
+On the isolated Rosetta investigation branch run `AnamorphTests --match-reprepare`
+for the full Test 69. The existing assertions also run in the full DSP suite.
+The crossover leg (1k) checks its premises and compares both published Match
+values and audio bit for bit. On a failed comparison the diagnostic reports
+the count and first and last positions of differing words, raw float bits
+and floating-point control/status. The focused command reports those controls
+even when (1k) passes. Observations bracket the test's denormal scope and the
+two first same-rate prepares; reporting follows the comparison.
+
+With `ANAMORPH_MATCH_REPREPARE_DUMP` set to a file path, the test also writes
+the (1k) output and Match trajectories and a separate input capture at the
+same path with `.input` appended. Each value is a raw little-endian float32
+word. The output starts with 48,128 live/restore pairs ordered by block,
+frame and L/R channel, then 94 live/restore published dB pairs. The input is
+578,560 L/R-interleaved words spanning both sides of the first re-prepare
+through the first block of the second one. Record both SHA-256 values with the
+exact binary and x86_64 slice identities. The files use seeded test buffers.
+
 How to run and interpret the validation suite. Acceptance levels and the hard gate are defined in
 `docs/policies/TESTING_POLICY.md`.
 
