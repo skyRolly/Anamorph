@@ -10266,6 +10266,15 @@ static void testLevelMatchReprepareKeepsOnlyACurrentResult (bool reportFloatingP
             run (*ln);
             (side == 0 ? lg->live : lg->restore) = std::move (ln);
         }
+        if (name.starts_with ("(1k) "))
+        {
+            auto* sample = lg->live->y.data() + static_cast<std::size_t> (rp - lg->live->recFrom) * blk;
+            const auto before = std::bit_cast<std::uint32_t> (sample[0]);
+            const auto after = before ^ 1u;
+            sample[0] = std::bit_cast<float> (after);
+            std::printf ("Test 69 control mutation: index=0 block=%d frame=0 channel=0 before=0x%08x after=0x%08x\n",
+                         rp, static_cast<unsigned> (before), static_cast<unsigned> (after));
+        }
         judgeFlush (*lg);
         flushLegs.push_back (std::move (lg));
         return flushLegs.back().get();

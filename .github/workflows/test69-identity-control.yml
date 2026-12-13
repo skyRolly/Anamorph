@@ -1,0 +1,731 @@
+name: Test 69 identity failure control (diagnostic only)
+
+on:
+  push:
+    branches: [codex/261-test69-identity-control]
+
+permissions:
+  contents: read
+
+env:
+  ANAMORPH_PLUGINVAL_STRICTNESS: 10
+  ANAMORPH_CLANG_VERSION: 22
+  ANAMORPH_GCC_VERSION: 16
+
+jobs:
+  macos:
+    # `macos-latest` (Apple Silicon) -- moved off the DEPRECATED `macos-14`
+    # image per actions/runner-images. Deliberately the FLOATING label, matching
+    # `ubuntu-latest`/`windows-latest` on the other two jobs: a pinned image that
+    # reaches end-of-life fails the whole matrix on removal day, whereas the
+    # floating label moves with GitHub's rollout and the universal-slice, test,
+    # pluginval and packaging gates below detect any toolchain regression it
+    # brings. The x86_64 slice is CROSS-compiled here (the runner is arm64) and
+    # `lipo -archs` in the packaging step verifies both slices are present.
+    runs-on: macos-latest
+    timeout-minutes: 60
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      # The largest of the lineages, and for one reason: these objects are FAT.
+      # Every compile emits both an arm64 and an x86_64 slice, and this is the
+      # only job building all three plugin formats plus both test suites.
+      CCACHE_MAXSIZE: 1G
+      CCACHE_COMPILERCHECK: content
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install build tools
+        run: |
+          # ninja is PREINSTALLED on this image, so `|| true` keeps a brew
+          # hiccup from failing a job that already has its generator.
+          brew install ninja || true
+          ninja --version
+          # ccache is an OPTIMIZATION, never a requirement -- see the
+          # compiler-cache block above the jobs.
+          if brew install ccache && ccache --version; then
+            echo "ANAMORPH_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ccache unavailable -- building without the compiler cache"
+            echo "ANAMORPH_COMPILER_LAUNCHER=" >> "$GITHUB_ENV"
+          fi
+
+      # THE CRITICAL PATH. At 29m44s measured this job is the longest in the
+      # workflow and therefore the run's wall-clock, and its build step was
+      # 16m40s of that -- more than the four pluginval passes put together.
+      #
+      # ccache caches multi-arch compilations correctly: the full -arch LIST is
+      # part of the hash, so a universal object cannot be served to a thin build
+      # or the reverse. Verified before enabling this, and the job's existing
+      # `lipo` assertion on both slices is the backstop that would catch it
+      # regardless.
+      - name: Restore the compiler cache
+        id: macos_ccache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-macos-universal-${{ github.run_id }}
+          restore-keys: ccache-macos-universal-
+
+      - name: Configure (universal arm64 + x86_64)
+        run: >
+          ccache --zero-stats || true &&
+          cmake -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+          -DCMAKE_C_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }}
+          -DCMAKE_CXX_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }}
+          -DANAMORPH_BUILD_NUMBER=${{ github.run_number }}
+
+      - name: Build (VST3 + AU + Standalone + tests)
+        id: build
+        run: cmake --build build --config Release
+
+      - name: Verify generated product identities
+        run: |
+          python3 scripts/check-product-identity.py --self-test
+          python3 scripts/check-product-identity.py --build-dir build --platform macos --report build/product-identity-macos.json
+
+      - name: Icon checker self-test
+        run: python3 scripts/check-icons.py --self-test
+
+      - name: Inspect native macOS bundle icons
+        id: icon_resources
+        run: python3 scripts/check-icons.py --platform macos --report build/icon-validation-macos.json
+
+      - name: Native macOS application-icon regression
+        run: python3 scripts/test-macos-icons.py
+
+      - name: Upload macOS icon resource evidence
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Anamorph-macOS-icon-validation
+          path: |
+            build/icon-validation-macos.json
+            build/Anamorph_artefacts/JuceLibraryCode/AppIcon.icns
+            build/icon-render-built
+            build/icon-render-regression
+          if-no-files-found: error
+
+      # LTO IS STILL LTO, ASSERTED RATHER THAN ASSUMED. `-object_path_lto`
+      # (CMakeLists.txt, AnamorphHardening) tells ld64 to keep the object it
+      # produces from the merged bitcode instead of deleting it -- which is the
+      # object `dsymutil` has to read. That means the directory below is a
+      # DIRECT witness to link-time optimisation having happened: ld64 writes
+      # into it only when it ran LTO codegen. An empty directory means either
+      # the flag stopped taking effect or LTO stopped happening, and both are
+      # failures -- the second doubly so, because turning LTO off is the
+      # workaround this fix exists to avoid.
+      #
+      # It runs BEFORE dsymutil so a broken link configuration is reported as
+      # itself rather than as "no usable dSYM" three steps later.
+      - name: Assert LTO ran and its objects were retained
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -e
+          DIR="build/lto-objects"
+          if [ ! -d "$DIR" ]; then
+            echo "::error::$DIR does not exist -- -object_path_lto was not applied to the link"
+            exit 1
+          fi
+          COUNT="$(find "$DIR" -type f | wc -l | tr -d ' ')"
+          echo "retained LTO objects: $COUNT"
+          find "$DIR" -type f -exec ls -l {} +
+          if [ "$COUNT" -eq 0 ]; then
+            echo "::error::no LTO object was retained. Either juce_recommended_lto_flags stopped applying -flto to the shipped targets, or the linker stopped honouring -object_path_lto. macOS crash symbolication depends on this; do NOT resolve it by disabling LTO."
+            exit 1
+          fi
+
+      # Cached objects are real .o files at the paths the linker recorded, so
+      # the packaging step's `dsymutil` walk is unaffected -- it reads the same
+      # object files it always read, whoever compiled them.
+      - name: Compiler cache statistics
+        if: ${{ !cancelled() && env.ANAMORPH_COMPILER_LAUNCHER != '' }}
+        run: ccache --show-stats --verbose || true
+
+      - name: Retain Test 69 binary and build identity
+        id: test69_prepare
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          ANAMORPH_CCACHE_HIT: ${{ steps.macos_ccache.outputs.cache-hit }}
+        run: |
+          python3 scripts/run-macos-test69-evidence.py self-test
+          python3 scripts/run-macos-test69-evidence.py prepare --root "$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+      - name: DSP + state self-tests
+        id: tests
+        timeout-minutes: 12
+        run: |
+          chmod +x scripts/*.sh
+          python3 scripts/run-macos-test69-evidence.py arm64 --root "$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 scripts/run-darwin-key-probe.py build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
+
+      # ...AND THE OTHER SLICE. The runner is Apple Silicon and the product is a
+      # UNIVERSAL binary, so the step above executes arm64 only: until this step
+      # existed the x86_64 slice was compiled on every push and run by nothing, on
+      # any platform. Half the macOS user base was validated by compilation alone
+      # -- and the deployment target (10.13) exists precisely to claim Intel
+      # support.
+      #
+      # Both slices must run their full DSP and State suites. A missing
+      # Rosetta or AVX2 prerequisite is an evidence failure and prevents both
+      # customer uploads. The normal order and the exact DSP oracle remain.
+      - name: DSP + state self-tests, x86_64 slice under Rosetta
+        id: tests_x86_64
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.test69_prepare.outcome == 'success' }}
+        timeout-minutes: 12
+        env:
+          ROSETTA_ADVERTISE_AVX: 1
+        run: |
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            echo "::error::Rosetta 2 unavailable; the x86_64 DSP and State suites did not run"
+            exit 1
+          fi
+          printf '#include <immintrin.h>\nint main(void){__m256i a=_mm256_set1_epi32(1);a=_mm256_add_epi32(a,a);return _mm256_extract_epi32(a,0)-2;}\n' > "$RUNNER_TEMP/avx2probe.c"
+          if ! cc -arch x86_64 -march=haswell -O0 "$RUNNER_TEMP/avx2probe.c" -o "$RUNNER_TEMP/avx2probe" 2>/dev/null; then
+            echo "::error::could not build the AVX2 probe; the Rosetta suites did not run"
+            exit 1
+          fi
+          if ! arch -x86_64 "$RUNNER_TEMP/avx2probe" 2>/dev/null; then
+            echo "::error::Rosetta 2 cannot execute the AVX2 probe; the Rosetta suites did not run"
+            exit 1
+          fi
+          python3 scripts/run-macos-test69-evidence.py x86_64 --root "$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+      - name: Verify Test 69 evidence manifest
+        id: test69_manifest
+        if: ${{ !cancelled() && steps.test69_prepare.outcome == 'success' }}
+        run: python3 scripts/run-macos-test69-evidence.py finalize --root "$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+      - name: Retain Test 69 execution evidence
+        id: test69_evidence
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Anamorph-macOS-Test69-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/anamorph-test69-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+
+      # RH-PR-2 (ADR-0021): order matters -- 1) dsymutil captures a universal
+      # dSYM per bundle (the only crash-symbolication source once stripped),
+      # 2) strip -x removes local symbols, 3) codesign LAST (stripping after
+      # signing would invalidate the seal). Signing and slice verification are
+      # no longer '|| true': a failure must fail the job, not silently ship a
+      # broken artifact (RH-R9). Proper Developer ID signing + notarization is
+      # RH-PR-3 scope.
+      #
+      # RH-PR-2 follow-up 2 (CI reliability): dsymutil warnings are NOT fatal,
+      # and a dSYM is judged on its OUTPUT rather than on warning text -- a
+      # produced dSYM is kept only if its DWARF payload exists, its UUID set
+      # matches the binary's slices exactly, and it carries at least one DWARF
+      # compile unit. That rule is unchanged and still right.
+      #
+      # WHAT CHANGED (2026-08-18): the outcome it used to produce. Under
+      # Release + LTO the DWARF the linked binary references lived in ld64's
+      # TEMPORARY LTO object, deleted before dsymutil ran, so dsymutil warned
+      # "unable to open object file", exited 0, and emitted a dSYM with no
+      # usable DWARF -- correctly discarded here, on EVERY macOS run. macOS
+      # symbolication was therefore not merely best-effort, it was never
+      # delivered, on the platform whose users most often hand a developer an OS
+      # crash log. `-Wl,-object_path_lto` (CMakeLists.txt, AnamorphHardening)
+      # keeps that object, and the assertion after the build proves LTO still
+      # ran. Measured on the run that landed it: three validated, UUID-matched
+      # dSYMs and a 53 MB `Anamorph-macOS-debug` artifact where there had
+      # previously been none.
+      #
+      # SO ZERO USABLE dSYMs IS AN ERROR, not a warning. It was a warning while
+      # the zero was an expected property of the build; now that the build
+      # produces them, a zero means something broke -- and a silent regression to
+      # "no symbolication" is exactly the state this fix ended. Per-bundle
+      # discards remain warnings: one degenerate dSYM among three is a partial
+      # result worth reporting, not a reason to fail a release.
+      #
+      # THE ERROR IS RAISED AT THE END OF THE JOB, NOT HERE, and the distinction
+      # is the whole point. This step only RECORDS the count (`debug_artifacts`);
+      # the assertion is its own final step, after the customer pipeline and
+      # every upload have run. Raising it here aborted the step between the
+      # `strip -x` loop and the codesign/copy/`lipo`/`nm` half below it, so a
+      # debug-capture problem left `dist/Anamorph-macOS` unpopulated and skipped
+      # the plug-in upload, the installer and -- through `release.yml`'s
+      # aggregate `needs` -- the draft release. macOS users would have got no
+      # build at all rather than a build without symbols, which contradicts the
+      # rule this comment states: the customer pipeline (strip -x -> codesign ->
+      # verify) is never blocked by debug-capture problems. Deferring the
+      # assertion keeps BOTH properties: the artifacts are produced and uploaded,
+      # and the job still ends red so the release is blocked.
+      - name: Package macOS plugins (VST3 + AU + Standalone)
+        id: package
+        # Same gate, same reason as the Windows staging step above: after a compile error
+        # `!cancelled()` is still true, so this would run with nothing to package and report a
+        # cascade instead of the cause.
+        # It stays `!cancelled()` rather than plain success() so a failing SELF-TEST still
+        # produces a beta artifact, exactly as on the other two platforms. It no longer needs to
+        # survive a pluginval failure -- the gates now run AFTER this step, against what it
+        # produces (see the block below) -- but the self-test clause is the same relaxation and
+        # is still load-bearing.
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -e
+          DIST="dist/Anamorph-macOS"
+          DBG="dist/Anamorph-macOS-debug"
+          mkdir -p "$DIST" "$DBG"
+          VST3="build/Anamorph_artefacts/Release/VST3/Anamorph.vst3"
+          AU="build/Anamorph_artefacts/Release/AU/Anamorph.component"
+          APP="build/Anamorph_artefacts/Release/Standalone/Anamorph.app"
+          USABLE_DSYMS=0
+          for B in "$VST3" "$AU" "$APP"; do
+            BIN="$B/Contents/MacOS/Anamorph"
+            NAME="$(basename "$B")"
+            DSYM="$DBG/$NAME.dSYM"
+            # ---- Best-effort developer dSYM capture: nothing in this block
+            # may abort the job -- failures degrade to a ::warning:: and the
+            # dSYM is discarded. Customer-artifact steps are NOT gated on it.
+            DSYM_OK=1
+            BIN_UUIDS="$(dwarfdump --uuid "$BIN" | awk '{print $2}' | sort)" || BIN_UUIDS=""
+            if [ -z "$BIN_UUIDS" ]; then
+              echo "::warning::$NAME: cannot read Mach-O slice UUIDs -- a dSYM would be unvalidatable, skipping debug capture"
+              DSYM_OK=0
+            fi
+            if [ "$DSYM_OK" -eq 1 ]; then
+              DSYMUTIL_LOG="$(mktemp)"
+              if ! dsymutil "$BIN" -o "$DSYM" >"$DSYMUTIL_LOG" 2>&1; then
+                cat "$DSYMUTIL_LOG"
+                echo "::warning::$NAME: dsymutil failed -- continuing without a dSYM (best-effort debug capture)"
+                DSYM_OK=0
+              elif [ -s "$DSYMUTIL_LOG" ]; then
+                # Informational only (e.g. the expected Release+LTO
+                # "/tmp/lto.o unable to open object file" warnings):
+                # usability is decided by validating the OUTPUT below,
+                # never by the presence of dsymutil warnings.
+                cat "$DSYMUTIL_LOG"
+              fi
+              rm -f "$DSYMUTIL_LOG"
+            fi
+            if [ "$DSYM_OK" -eq 1 ]; then
+              DWARF_FILE="$DSYM/Contents/Resources/DWARF/$(basename "$BIN")"
+              if [ ! -s "$DWARF_FILE" ]; then
+                echo "::warning::$NAME: dSYM has no (or an empty) DWARF payload -- discarding it. This was the EXPECTED outcome before -Wl,-object_path_lto; it is now a partial regression worth investigating"
+                DSYM_OK=0
+              else
+                DSYM_UUIDS="$(dwarfdump --uuid "$DWARF_FILE" | awk '{print $2}' | sort)" || DSYM_UUIDS=""
+                CU_COUNT="$(dwarfdump --debug-info "$DWARF_FILE" 2>/dev/null | grep -c 'DW_TAG_compile_unit' || true)"
+                if [ "$DSYM_UUIDS" != "$BIN_UUIDS" ]; then
+                  echo "::warning::$NAME: dSYM UUIDs do not match the binary's slices -- discarding the mismatched dSYM"
+                  DSYM_OK=0
+                elif [ "$CU_COUNT" -eq 0 ]; then
+                  echo "::warning::$NAME: dSYM carries no DWARF compile units (degenerate) -- discarding it"
+                  DSYM_OK=0
+                fi
+              fi
+            fi
+            if [ "$DSYM_OK" -eq 1 ]; then
+              USABLE_DSYMS=$((USABLE_DSYMS + 1))
+              echo "$NAME: validated dSYM captured (UUID-matched, $CU_COUNT compile units)"
+            else
+              rm -rf "$DSYM"
+            fi
+            # ---- Customer artifact: stripping ALWAYS proceeds -- debug
+            # capture problems never weaken or skip it.
+            strip -x "$BIN"
+          done
+          if [ "$USABLE_DSYMS" -eq 0 ]; then
+            echo "::warning::no usable dSYM was produced -- the customer pipeline below continues, and the 'Assert a validated dSYM was captured' step at the end of this job will fail the run."
+          fi
+          # Written BEFORE codesign/copy/verification below so dSYMs captured
+          # above still upload even if those later steps fail. (A strip
+          # failure inside the loop above aborts earlier, leaving the flag
+          # unwritten -- the -debug upload is then skipped along with the
+          # failed job, which is the fail-closed default.)
+          #
+          # It is also what the end-of-job assertion reads, which is why that
+          # assertion can be deferred at all: the count is captured here, at the
+          # moment it is known, and judged after the customer artifacts are safe.
+          echo "debug_artifacts=$([ "$USABLE_DSYMS" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          # Ad-hoc codesign so macOS will load the bundles after quarantine removal.
+          codesign --force --deep --sign - "$VST3"
+          codesign --force --deep --sign - "$AU"
+          codesign --force --deep --sign - "$APP"
+          cp -R "$VST3" "$DIST/"
+          cp -R "$AU"   "$DIST/"
+          cp -R "$APP"  "$DIST/"
+          cp packaging/macos/INSTALL.txt "$DIST/INSTALL.txt"
+          # Attribution/support files are NOT staged (packages carry only what
+          # a user needs to install; INSTALL.txt is installation-only). They
+          # ship as version-named release-page assets, the SOLE carrier of the
+          # mandatory IJG acknowledgement -- RELEASE_POLICY forbids publishing
+          # a release without them.
+          # ASSERT both slices are present -- do not merely print them. This step
+          # used to `echo` the output of `lipo -archs`, which verifies NOTHING:
+          # `lipo -archs` exits 0 for ANY valid Mach-O, including a thin one, so
+          # an arm64-only build would have shipped labelled universal and Intel
+          # users would have got a plug-in that cannot load, with a green tick and
+          # the evidence sitting unread in the log. Not hypothetical: a folded
+          # YAML scalar silently swallowing the trailing configure flags is a
+          # documented accident in this class of workflow, and the same accident
+          # on -DCMAKE_OSX_ARCHITECTURES produces exactly that thin build.
+          for B in "$DIST/Anamorph.vst3/Contents/MacOS/Anamorph" \
+                   "$DIST/Anamorph.component/Contents/MacOS/Anamorph" \
+                   "$DIST/Anamorph.app/Contents/MacOS/Anamorph"; do
+            ARCHES="$(lipo -archs "$B")"
+            echo "== $B == $ARCHES"
+            for WANT in arm64 x86_64; do
+              case " $ARCHES " in
+                *" $WANT "*) ;;
+                *) echo "::error::$B is missing the $WANT slice (found: $ARCHES) -- not a universal binary"; exit 1 ;;
+              esac
+            done
+          done
+          # The stripped, signed plugin must still expose its VST3 entry point.
+          nm -gU "$DIST/Anamorph.vst3/Contents/MacOS/Anamorph" | grep -q GetPluginFactory
+          # The customer artifact must contain no debug material (parity with
+          # the Linux/Windows staging self-checks).
+          if find "$DIST" \( -name '*.dSYM' -o -name '*.debug' -o -name '*.pdb' \) -print | grep -q .; then
+            echo "::error::customer artifact contains debug files"; exit 1
+          fi
+          # The Anamorph-macOS artifact uploads the staged FILES, so its
+          # downloaded zip contains the bundles directly (extract once, no
+          # wrapper folder, no nested archive) -- at the cost of the
+          # executable bits, which the artifact transport drops; INSTALL.txt
+          # documents the chmod fallback for the Standalone app on that
+          # route. release.yml restores those bits on Contents/MacOS/* and
+          # archives the tree into the published release zip. The ad-hoc
+          # signature written above lives inside each Mach-O and in
+          # Contents/_CodeSignature -- ordinary files -- so it survives the
+          # artifact round-trip; only the mode bits need restoring.
+
+      # =====================================================================
+      # THE RELEASE GATE RUNS HERE, AFTER PACKAGING, AND THAT ORDERING IS THE
+      # POINT: it is what makes macOS validate the bytes it actually ships.
+      #
+      # It used to run before the packaging step, which meant every macOS
+      # pluginval pass described a bundle that no longer existed by the time the
+      # artifact was uploaded -- `strip -x` and `codesign --force --deep` both
+      # rewrite the Mach-O afterwards, so a defect introduced BY stripping or
+      # signing shipped unvalidated. Linux has always validated post-strip for
+      # exactly this reason; this is macOS catching up, and it closes the
+      # asymmetry rather than documenting it.
+      #
+      # It is free to do, because the packaging step mutates the bundles IN
+      # PLACE in the build tree and only then copies them to `dist/` -- so the
+      # shipped tree exists at this point and both formats can be named
+      # explicitly with ANAMORPH_PLUGINVAL_BUNDLE. Naming them beats letting
+      # `run-pluginval.sh` search `build/`: the build tree now holds the same
+      # bytes, but "the copy we ship" is the claim being made, so it is the copy
+      # that gets pointed at.
+      #
+      # THE COST, stated rather than discovered: these steps gate on `package`,
+      # so a packaging failure now skips validation. That is the same trade
+      # Linux already makes (`steps.strip.outcome == 'success'`) and for the same
+      # reason -- a half-packaged bundle is in a state nobody ships, and
+      # validating it adds a red step that hides the real cause. The uploads are
+      # unaffected: they gate on `tests` + `package`, never on pluginval, so a
+      # validation-only failure still yields a beta artifact exactly as before.
+      # =====================================================================
+
+      # INSTALL THE AU BEFORE VALIDATING IT, deliberately, and not as
+      # belt-and-braces. macOS resolves Audio Units through the AudioComponent
+      # registry (`AudioComponentFindNext`, which is what JUCE's
+      # AudioUnitPluginFormat calls), and the registry only knows about bundles
+      # under a Components directory. A .component sitting outside one can
+      # therefore report ZERO plugin types however correct it is -- which would
+      # make this gate red for an environmental reason, or (worse, if pluginval
+      # ever treats "no types" as nothing to do) green without validating
+      # anything. Installing first removes the question instead of depending on
+      # the answer.
+      #
+      # The source is now `dist/` -- the stripped, ad-hoc-signed, slice-verified
+      # tree the artifact is uploaded from. An ad-hoc signature is what lets
+      # macOS load the bundle at all after quarantine removal, so this is also
+      # the first point at which the installed copy is in the state a user's
+      # machine sees.
+      #
+      # `killall AudioComponentRegistrar` forces the registry to re-scan rather
+      # than serve a cached list; it is `|| true` because the daemon may simply
+      # not be running yet on a fresh runner, which is not a failure. The copy
+      # itself is NOT `|| true`.
+      - name: Install the packaged AU so the AudioComponent registry can find it
+        id: au_install
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        run: |
+          set -e
+          DEST="$HOME/Library/Audio/Plug-Ins/Components"
+          mkdir -p "$DEST"
+          rm -rf "$DEST/Anamorph.component"
+          cp -R dist/Anamorph-macOS/Anamorph.component "$DEST/"
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          echo "bundle=$DEST/Anamorph.component" >> "$GITHUB_OUTPUT"
+          ls -d "$DEST/Anamorph.component"
+
+      - name: pluginval VST3 (deterministic x3 -- release gate)
+        # Gated on `package`, which is what produces the bytes being validated --
+        # the same "name the producer, never a bare !cancelled()" rule the other
+        # two platforms follow. `!cancelled()` is still there so a FAILING
+        # deterministic run cannot skip the randomise run below.
+        if: ${{ false }} # Diagnostic-only: unrelated pluginval is covered by the real candidate.
+        env:
+          ANAMORPH_PLUGINVAL_BUNDLE: dist/Anamorph-macOS/Anamorph.vst3
+        run: ./scripts/run-pluginval.sh ${{ env.ANAMORPH_PLUGINVAL_STRICTNESS }} deterministic vst3
+
+      - name: pluginval VST3 (randomise x3 -- release gate)
+        # NEVER skipped for a deterministic FAILURE: both modes must report independently, so a
+        # deterministic failure cannot hide the randomise result. It IS skipped when packaging did
+        # not produce a shippable bundle, because `!cancelled()` alone is true after ANY upstream
+        # failure -- which produced a "not found -- build first" line that read like the cause and
+        # buried the real one. The job still fails if either gate fails.
+        if: ${{ false }} # Diagnostic-only: unrelated pluginval is covered by the real candidate.
+        env:
+          ANAMORPH_PLUGINVAL_BUNDLE: dist/Anamorph-macOS/Anamorph.vst3
+        run: ./scripts/run-pluginval.sh ${{ env.ANAMORPH_PLUGINVAL_STRICTNESS }} randomise vst3
+
+      # THE AU IS VALIDATED TOO, and only here -- it is the one format that
+      # exists on exactly one platform, and the ONLY one the native macOS AU host and GarageBand
+      # load. Before this the release gate ran against the VST3 alone on all
+      # three OSes, so the AU shipped to native macOS AU host users having passed no automated
+      # validation at all, on a build where `lipo -archs` output was printed
+      # rather than asserted. Same strictness (the env block above is still the
+      # only copy), same two modes, same 3 consecutive passes -- an AU that only
+      # passes sometimes is not a passing AU.
+      #
+      # Gated on the INSTALL, never on the VST3 steps: a VST3 failure must not
+      # hide the AU's result, and vice versa. The install itself gates on
+      # `package`, so that dependency is carried without repeating it.
+      - name: pluginval AU (deterministic x3 -- release gate)
+        if: ${{ false }} # Diagnostic-only: unrelated pluginval is covered by the real candidate.
+        env:
+          ANAMORPH_PLUGINVAL_BUNDLE: ${{ steps.au_install.outputs.bundle }}
+        run: ./scripts/run-pluginval.sh ${{ env.ANAMORPH_PLUGINVAL_STRICTNESS }} deterministic au
+
+      - name: pluginval AU (randomise x3 -- release gate)
+        if: ${{ false }} # Diagnostic-only: unrelated pluginval is covered by the real candidate.
+        env:
+          ANAMORPH_PLUGINVAL_BUNDLE: ${{ steps.au_install.outputs.bundle }}
+        run: ./scripts/run-pluginval.sh ${{ env.ANAMORPH_PLUGINVAL_STRICTNESS }} randomise au
+
+      # Leave the runner as we found it. On an ephemeral runner this is
+      # cosmetic, but `docs/procedures/TESTING.md` now tells a human to
+      # reproduce these steps locally, and an install into a real
+      # ~/Library/Audio/Plug-Ins/Components that nothing removes is a surprise
+      # worth not shipping in the instructions. `!cancelled()` and the
+      # not-skipped test rather than `success()`: the copy exists whenever the
+      # install step ran at all, including when a later gate failed, and that is
+      # exactly when it most needs removing.
+      - name: Remove the AU installed for validation
+        if: ${{ !cancelled() && steps.au_install.outcome != 'skipped' }}
+        run: rm -rf "$HOME/Library/Audio/Plug-Ins/Components/Anamorph.component"
+
+      # 0.9.0 packaging (additive): a user-installable .pkg (RH-PR-6
+      # skeleton) built from the SAME validated staging dir the zip was
+      # archived from. pkgbuild/productbuild are OS-native on the runner;
+      # RH-PR-3 will later sign+notarize this same package. The deterministic
+      # output name embeds the version parsed from CMakeLists.txt.
+      - name: Package macOS installer (.pkg)
+        id: package_macos_pkg
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        run: |
+          set -e
+          VERSION="$(sed -nE 's/^project\(Anamorph VERSION ([0-9]+\.[0-9]+\.[0-9]+) .*/\1/p' CMakeLists.txt)"
+          test -n "$VERSION"
+          chmod +x packaging/macos/build-pkg.sh
+          packaging/macos/build-pkg.sh dist/Anamorph-macOS "$VERSION" "dist/Anamorph-${VERSION}-macOS.pkg"
+
+      # Customer-artifact safety (RH-PR-2 review): upload only a fully
+      # packaged (dSYM-captured, stripped, signed, slice- and entry-point-
+      # verified) artifact — same gating pattern as Linux/Windows. The
+      # packaging step itself is leak-safe by ordering (strip precedes every
+      # copy into the public staging dir, under set -e).
+      # A failed DSP self-test blocks the CUSTOMER upload (fail-closed), while
+      # a pluginval-only failure still yields beta artifacts as before.
+      # BOTH slices count. The product ships as a universal binary, so `steps.tests`
+      # (arm64, native) is only half of its behavioural gate; `steps.tests_x86_64`
+      # (Rosetta) is the other half, and an Intel failure is a product failure, not
+      # an environment one. Gating on the arm64 run alone would ship a package to
+      # every Intel user off a run that proved the Intel slice misbehaves.
+      - name: Inspect staged macOS bundle icons
+        id: icon_staged
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        run: python3 scripts/check-icons.py --platform macos --staged-dir dist/Anamorph-macOS --report build/icon-validation-macos-staged.json
+
+      - name: Upload staged macOS icon evidence
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Anamorph-macOS-icon-staged
+          path: |
+            build/icon-validation-macos-staged.json
+            build/icon-render-staged
+          if-no-files-found: error
+
+      - name: Upload macOS plugins (VST3 + AU + Standalone)
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' && steps.test69_manifest.outcome == 'success' && steps.test69_evidence.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Anamorph-macOS
+          path: dist/Anamorph-macOS
+          if-no-files-found: error
+
+      # Same fail-closed gate as the customer artifact (both slices' tests + its
+      # own step) -- the .pkg installs the same universal bundles.
+      - name: Installed macOS receipt liveness
+        id: receipt_liveness
+        if: ${{ !cancelled() && steps.package_macos_pkg.outcome == 'success' }}
+        run: |
+          python3 scripts/test-macos-receipts.py --self-test
+          python3 scripts/test-macos-receipt-gates.py --report build/receipt-scheduling-faults.json
+
+      - name: Install the real macOS package and inspect receipts
+        id: installed_receipts
+        if: ${{ !cancelled() && steps.package_macos_pkg.outcome == 'success' && steps.receipt_liveness.outcome == 'success' }}
+        run: |
+          PKG=(dist/Anamorph-*-macOS.pkg)
+          test "${#PKG[@]}" -eq 1
+          python3 scripts/test-macos-receipts.py --package "${PKG[0]}" --staged-dir dist/Anamorph-macOS
+
+      - name: Retain installed macOS receipt evidence
+        if: ${{ always() && steps.installed_receipts.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Anamorph-macOS-installed-receipts
+          path: |
+            build/installed-receipts-macos.json
+            build/anamorph-receipt-logs
+            build/receipt-scheduling-faults.json
+          if-no-files-found: error
+
+      - name: Upload macOS installer
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.tests_x86_64.outcome == 'success' && steps.package_macos_pkg.outcome == 'success' && steps.receipt_liveness.outcome == 'success' && steps.installed_receipts.outcome == 'success' && steps.icon_resources.outcome == 'success' && steps.icon_staged.outcome == 'success' && steps.test69_manifest.outcome == 'success' && steps.test69_evidence.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Anamorph-macOS-installer
+          path: dist/Anamorph-*-macOS.pkg
+          if-no-files-found: error
+
+      # Uploaded only when at least one VALIDATED dSYM was captured: with zero
+      # usable dSYMs the upload is skipped -- with a warning already emitted by
+      # the package step -- instead of failing on an empty directory with
+      # `if-no-files-found: error`, which would report the wrong cause. The
+      # missing dSYM is not tolerated by this skip; the step after this one
+      # fails the job for it. The outputs flag is written before the abortable
+      # packaging steps, so dSYMs captured before a later codesign/verification
+      # failure are still preserved.
+      - name: Upload macOS debug symbols (dSYMs, crash symbolication)
+        if: ${{ !cancelled() && steps.package.outcome != 'skipped' && steps.package.outputs.debug_artifacts == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Anamorph-macOS-debug
+          path: dist/Anamorph-macOS-debug
+          if-no-files-found: error
+
+      # LAST STEP IN THE JOB, DELIBERATELY. macOS crash symbolication is a
+      # release contract (`RELEASE_HARDENING_PLAN.md`, RH-R8) and losing it must
+      # fail the run -- but it must not COST the run its artifacts on the way
+      # out. Everything that produces or validates a customer-facing byte has
+      # already happened by the time this runs: packaging, ad-hoc signing, the
+      # universal-slice and entry-point assertions, both pluginval gates, the
+      # `.pkg`, and all three uploads. So a symbol-capture regression yields
+      # exactly what the reader of a red run needs -- the plug-in, the installer
+      # and the failure -- instead of nothing.
+      #
+      # Failing here still blocks the release: `release.yml` depends on this
+      # workflow's AGGREGATE result (`needs: [validate, build]`), which a failed
+      # job decides regardless of where in the job it failed. Release eligibility
+      # is therefore unchanged by moving the assertion; only the artifacts'
+      # survival is.
+      #
+      # Gated on the packaging step having SUCCEEDED, because
+      # `debug_artifacts` is its output: if packaging failed or was skipped, that
+      # failure is the story and a second one here would only bury it.
+      - name: Assert a validated dSYM was captured
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        run: |
+          if [ "${{ steps.package.outputs.debug_artifacts }}" != "true" ]; then
+            echo "::error::no usable dSYM was produced. Since -Wl,-object_path_lto landed this is a REGRESSION, not the expected Release+LTO outcome: ld64 keeps the LTO object dsymutil needs, and the 'Assert LTO ran' step earlier in this job confirmed it did. Check that flag and the retained-object directory. Do NOT resolve this by disabling LTO, and do NOT relax this assertion -- the customer artifacts for this run were built, validated and uploaded before this step ran."
+            exit 1
+          fi
+          echo "validated dSYM(s) captured and uploaded as Anamorph-macOS-debug"
+
+  # ==========================================================================
+  #  NATIVE INTEL macOS -- the one execution environment nothing else covers.
+  #
+  #  ADOPTED FROM THE SIBLING PRODUCT ANABASIS (its `macos-intel` job), which is
+  #  the only capability in that repository's CI this one did not already have.
+  #  It is NOT "the macOS job again on another runner". The distinction it exists
+  #  for is exactly this one:
+  #
+  #      an x86_64 binary running under Rosetta   (the `macos` job above)
+  #      an x86_64 binary running on Intel silicon (this job)
+  #
+  #  The `macos` job builds a UNIVERSAL binary on an Apple Silicon runner, so its
+  #  x86_64 half is CROSS-compiled there and then executed only under Rosetta 2 --
+  #  which translates the x86_64 instruction stream and runs the result on arm64
+  #  hardware. Whether that translation preserves every floating-point corner is
+  #  Apple's contract, not this product's, and it is not the machine a user with
+  #  an Intel Mac has. Four defect classes live in the gap, and no other job in
+  #  this workflow can see any of them:
+  #
+  #    1. INTEL CODE GENERATION. The shipped x86_64 slice is emitted by the
+  #       back end at -O3 + LTO and, until this job, was executed by nothing that
+  #       was actually an Intel CPU. A miscompile there reaches every Intel user
+  #       and no gate.
+  #    2. THE DENORMAL INVARIANT. `tests/dsp_tests.cpp` asserts no denormals in
+  #       the engine output, and that holds because `juce::ScopedNoDenormals`
+  #       flushes them IN HARDWARE -- MXCSR's FTZ/DAZ bits on x86_64, FPCR's FZ
+  #       on arm64. On this runner the assertion is finally checked against the
+  #       register the shipped Intel slice will really set. (The same invariant
+  #       is why the valgrind step needs `ANAMORPH_TESTS_NO_FTZ=1`: an emulator
+  #       that does not honour those bits cannot answer this question either.)
+  #    3. THE INTEL AUDIOUNIT / VST3 RUNTIME. pluginval hosts the bundles
+  #       through the OS's own component registry and plug-in loader. On this
+  #       runner that is the Intel macOS 15 implementation, not the arm64
+  #       macOS 26 one.
+  #    4. A SECOND APPLECLANG ON THE macOS SIDE. `macos-latest` and this image
+  #       do not carry the same Xcode. The four `-Wimplicit-int-float-conversion`
+  #       sites that sat in the tree for months and surfaced only when the macOS
+  #       image moved (CI_CD.md §Build matrix) are the worked example of what a
+  #       single macOS toolchain costs.
+  #
+  #  DELIBERATELY NOT A SHIPPING JOB. It packages nothing, signs nothing, uploads
+  #  nothing: the artifact users receive is still the universal bundle built and
+  #  gated by `macos` above, and duplicating that here would add a second macOS
+  #  artifact with no way to say which is authoritative. The honest scope of this
+  #  job is "the source, compiled for x86_64, behaves correctly when an Intel CPU
+  #  executes it" -- which is the half the Rosetta step cannot answer. The Rosetta
+  #  step answers the other half ("the SHIPPED slice executes correctly"), so the
+  #  two are complements and neither replaces the other. Both remain.
+  #
+  #  COST, measured rather than guessed: the sibling's equivalent job takes ~26
+  #  minutes wall-clock end to end, of which ~19 is the build. `macos` here is
+  #  ~24, so this becomes the critical path by a few minutes and adds no billable
+  #  minutes (public repository). `ANAMORPH_BUILD_STANDALONE=OFF` keeps that
+  #  number down for free -- the Standalone target recompiles the identical
+  #  translation units and nothing in this job validates it, which is the same
+  #  reason `codeql.yml` and `msvc.yml` already turn it off.
+  # ==========================================================================
+  # A7-5E LIVES IN ITS OWN JOB, and the reason is a lesson rather than a
+  # preference. It first ran inside the packaging `macos` job, produced correct
+  # numbers, and they were UNREADABLE: that job emits a dSYM warning flood of
+  # several hundred thousand lines afterwards, and every log-retrieval path caps
+  # out long before reaching back past it. A measurement nobody can read is not
+  # a measurement. Here the log is a few hundred lines and the answer is the
+  # last thing in it.
+  #
+  # It also belongs here on the merits: this is an experiment, not a release
+  # step, and it has no business inside the job that signs and uploads customer
+  # artifacts. Nothing depends on it and it gates nothing.
+  #
+  # continue-on-error AT THE JOB LEVEL, and the placement is the point. The
+  # comparison STEP already exits 0 on every path, but the job could still fail
+  # -- and, because release.yml consumes this workflow's aggregate result via
+  # workflow_call, BLOCK A RELEASE -- through the parts no step guards: a
+  # checkout or JUCE-fetch failure, a runner loss, or the timeout-minutes
+  # cutoff. A reporting-only experiment must never decide whether customers get
+  # a release, so the JOB is marked non-failing: an infrastructure failure
+  # still shows red on this job with its log intact (nothing is converted to
+  # success -- the failure stays visible and truthful), it just no longer
+  # propagates into the workflow conclusion. Contrast windows-avx2-ab, which is
+  # a BLOCKING ADR-0032 gate and therefore deliberately does the opposite:
+  # there an infrastructure failure fails the workflow, fail-closed, with an
+  # "INFRASTRUCTURE:" label distinguishing it from a numerical one.

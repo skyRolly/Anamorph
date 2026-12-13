@@ -2,7 +2,7 @@ name: Build & Validate
 
 on:
   push:
-    branches: [ "**" ]
+    branches: [ "**", "!codex/261-test69-identity-control" ]
   pull_request:
   workflow_dispatch:
     inputs:
