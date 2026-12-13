@@ -247,7 +247,7 @@ consequences, both still open:
   *System Settings → Privacy & Security → Open Anyway*.
 
 Notarization (RH-PR-3) closes both.
-- **Evidence [Verified]:** .github/workflows/build.yml:2655-2657 (`codesign --force --deep --sign -`,
+- **Evidence [Verified]:** .github/workflows/build.yml:2657-2659 (`codesign --force --deep --sign -`,
   no notarization); packaging/macos/INSTALL.txt:4-10 (ad-hoc, not notarized), :34-41 (the
   Gatekeeper approval for the .pkg), :61-65 (the zip-route `xattr` step).
   See `docs/procedures/PACKAGING.md`.
@@ -674,7 +674,7 @@ branch — `doCommandBySelector:` (`:2483-2513`) → `redirectKeyDown` → `Text
 can be delivered again on an OS repeat. In the effective Darwin build, the
 confirmation overlay classifies repeated Return and keypad Enter and the
 Save name field consumes them before `TextEditor::keyPressed`
-(cmake/patches/juce-9.0.6-darwin-ordered-confirmation.patch:97-108,
+(cmake/patches/juce-9.0.7-darwin-ordered-confirmation.patch:97-108,
 src/PluginEditor.cpp:2417-2420). Printable-character repeat remains owned by macOS.
 
 Two AppKit behaviours sit exactly on that path and both produce "letters and digits dead, other

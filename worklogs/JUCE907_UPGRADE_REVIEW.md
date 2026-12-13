@@ -1,0 +1,60 @@
+# JUCE 9.0.7 upgrade review
+
+## Decision and scope
+
+On 2026-12-13 UTC the owner approved the Architecture Review implementation
+scope for the shared JUCE 9.0.7 upgrade. Merge, release, native-host and
+Level-5 acceptance are separate and remain open. The candidate base is
+Anamorph main `77061b8bd63c1a658ae644bc991149db07ab3ba9`.
+The old and new upstream commits are respectively
+`654bdbc7a9db0dae90849b44abe91f339e9f0768` and
+`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`. The latter is the direct commit
+of the official 9.0.7 tag, not a floating tag used by the build.
+
+## Upstream source audit
+
+The official comparison reports 82 commits and 216 changed files. Relevant
+changes include AudioBlock per-channel allocation alignment, AudioBuffer
+allocation overflow handling, VST3 state-stream and host validation, AU state
+validation and non-parameter state notifications, Windows DPI and vblank
+lifetime handling, graphics, file paths and format readers. APVTS and the
+Linkwitz-Riley filter source files are unchanged across these commits. This
+source evidence does not establish bit-identical audio or host compatibility.
+The source SPDX inventory has 63 package records at each pin; package name,
+version, licence and download tuples match after normalizing JUCE's own version.
+The VST3 SDK tree is unchanged. Ogg's licence copyright line changes upstream.
+Per-object compiled-component and platform attribution checks remain required.
+
+## Native overlay rebase
+
+The X11 and Darwin patch bytes are unchanged. The Windows patch hunk
+coordinates were rebased around the upstream peer edits; keeping the old
+zero-context patch would apply without error but misplace some insertions.
+The `tests/verify_juce_overlay_rebase.py` positive control applies each old
+patch to 9.0.6 and each new patch to 9.0.7, then requires the latter to equal
+the former plus the exact upstream delta for every touched file. Its stale
+Windows patch negative control detects the peer mismatch. This does not
+substitute for actual Windows or AppKit execution.
+
+| Platform | 9.0.7 patch SHA-256 | Complete inventory SHA-256 |
+| --- | --- | --- |
+| X11 | `7f2dfe7fad1668fd2c450c01847a1daddc1a84f5cd95fb4f5423263b0d3cb97d` | `2d6562e970195a269ec5dfbd9d37474d2019ef923aa3dcb88a75beb376a0aed6` |
+| Darwin | `e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015` | `dc97aa206262f70be97351c019b889dc943df09b728e6baa4a5f2a679945edab` |
+| Windows | `ec7e88c3a70bebe5fb01976de53aed407f622d25f6a8cb46a6c58bf4d7fb4c58` | `aab117268aa3f3176cbabdcac5cf6f1bc81dbcc5b0cc732ef707b3bab0ffacf2` |
+
+The inventories were independently calculated from Git archives and validated
+against the existing 9.0.6 inventories first. The build-owned preparation also
+calculates its own expectation from the selected base and copied patch bytes.
+
+## Validation status
+
+Local preliminary checks on 2026-12-13 UTC: the cache migration suite passed
+30 tests; the Linux preparation driver passed with ordinary and optimized
+Python, including its corruption, rollback and provenance controls. The
+rebased-overlay source proof and stale-Windows negative control passed. These
+are not native Windows/macOS or paired-DSP results.
+
+The complete candidate validation record, exact source identity, commands and
+results must be updated before review. CI, pluginval on all platforms, named
+hosts, physical keyboard, PDC, callback performance and Level-5 acceptance
+remain open until executed. No release or merge is authorized by this worklog.

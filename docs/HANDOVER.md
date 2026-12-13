@@ -497,7 +497,7 @@ retains the validation and open gates for that checkpoint.
 
 | Dependency | Pin | Version-lock reason |
 |---|---|---|
-| **JUCE** | **9.0.6** — immutable commit `654bdbc7a9db0dae90849b44abe91f339e9f0768` (proposed ADR-0076) | Integrated pin retained under HD-10. Qualified and native/Level-5 verification remain open. |
+| **JUCE** | **9.0.7** — immutable commit `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` (ADR-0084 candidate) | Owner-approved implementation; compatibility, native/Level-5 and merge/release acceptance remain open. |
 | **C++ standard** | C++23 (`CMakeLists.txt:16-18`, ADR-0027) | Raising it is a build-contract change (Build System → Architecture Review Gate). Raised 17 → 23 in the 0.9.4 cycle: engine output proven bit-identical, one missing `<algorithm>` include fixed. On MSVC, C++23 arrives as `/std:c++latest` — see ADR-0027 §Consequences. |
 | **pluginval** | `v1.0.4`, release archives and executables SHA-256 pinned in `scripts/pluginval-release.json` | The conformance gate (strictness 10). Both platform wrappers use `scripts/acquire-pluginval.py`, which verifies archive, executable and cached inventory integrity. |
 | Linux system libs | distro (`scripts/setup-linux.sh`) | ALSA/JACK/X11/FreeType/GTK/WebKit/mesa/xvfb for headless build + validation. |

@@ -1,0 +1,449 @@
+diff --git a/modules/juce_gui_basics/keyboard/juce_KeyPress.h b/modules/juce_gui_basics/keyboard/juce_KeyPress.h
+index 923958e..4c09cab 100644
+--- a/modules/juce_gui_basics/keyboard/juce_KeyPress.h
++++ b/modules/juce_gui_basics/keyboard/juce_KeyPress.h
+@@ -37,0 +38,23 @@ namespace juce
++#if JUCE_MAC
++namespace detail
++{
++enum class DarwinConfirmation { indeterminate, repeatOrOverlap, fresh };
++
++#if defined (ANAMORPH_DARWIN_CONFIRMATION_TEST)
++/** Permits one explicitly supplied event to stand in for hardware provenance in a test window. */
++class ScopedDarwinConfirmationReplay
++{
++public:
++    explicit ScopedDarwinConfirmationReplay (const void* event, bool forceImeFallback = false) noexcept;
++    ~ScopedDarwinConfirmationReplay();
++    ScopedDarwinConfirmationReplay (const ScopedDarwinConfirmationReplay&) = delete;
++    ScopedDarwinConfirmationReplay& operator= (const ScopedDarwinConfirmationReplay&) = delete;
++
++private:
++    const void* previousEvent;
++    bool previousForceImeFallback;
++};
++#endif
++} // namespace detail
++#endif
++
+@@ -50,0 +74,14 @@ public:
++   #if JUCE_MAC
++    #define JUCE_ANAMORPH_ORDERED_DARWIN_CONFIRMATION 1
++    using DarwinConfirmation = detail::DarwinConfirmation;
++
++    /** Available only on the original focused KeyPress during native dispatch.
++        Reading a fresh result consumes its opportunity for this dispatch.
++    */
++    DarwinConfirmation getDarwinConfirmation() const noexcept;
++
++    #if defined (ANAMORPH_DARWIN_CONFIRMATION_TEST)
++    DarwinConfirmation getDarwinConfirmationForTesting() const noexcept;
++    #endif
++   #endif
++
+diff --git a/modules/juce_gui_basics/native/juce_DarwinOrderedConfirmation_mac.h b/modules/juce_gui_basics/native/juce_DarwinOrderedConfirmation_mac.h
+new file mode 100644
+index 0000000..bc919af
+--- /dev/null
++++ b/modules/juce_gui_basics/native/juce_DarwinOrderedConfirmation_mac.h
+@@ -0,0 +1,71 @@
++#pragma once
++
++namespace detail
++{
++// Message-thread state for the existing AppKit dispatch. A receiver change can
++// retire an in-flight classification, but only the ordered up of a tracked
++// physical key can release that key's pending bit.
++class DarwinOrderedConfirmation
++{
++public:
++    static constexpr unsigned bitFor (unsigned short keyCode) noexcept
++    {
++        return keyCode == 0x24 ? 1u : keyCode == 0x4c ? 2u : 0u;
++    }
++
++    constexpr DarwinConfirmation observe (unsigned short keyCode,
++                                          uint64 eventTime,
++                                          bool down,
++                                          bool repeat) noexcept
++    {
++        const auto bit = bitFor (keyCode);
++
++        if (bit == 0 || eventTime == 0)
++            return DarwinConfirmation::indeterminate;
++
++        auto& newestForKey = newestKeyEvent[bit == 1u ? 0u : 1u];
++        if (eventTime <= newestForKey)
++        {
++            // An equal-time up cannot release a pending bit. Equal-time down
++            // evidence can only strengthen the barrier.
++            if (eventTime == newestForKey && down && (pending & bit) == 0)
++            {
++                pending |= bit;
++                invalidateDispatch();
++            }
++            return DarwinConfirmation::indeterminate;
++        }
++
++        newestForKey = eventTime;
++        // Keep independent ordered custody even if another key arrived first.
++        // The shared fence denies offers from a late event or any redispatch.
++        const auto canOffer = eventTime > newestEvent;
++        if (canOffer)
++            newestEvent = eventTime;
++        else
++            invalidateDispatch(); // Late evidence can invalidate an in-flight offer.
++
++        if (! down)
++        {
++            pending &= ~bit;
++            return DarwinConfirmation::indeterminate;
++        }
++
++        const auto blocked = repeat || pending != 0;
++        pending |= bit;
++        if (! canOffer)
++            return DarwinConfirmation::indeterminate;
++
++        return blocked ? DarwinConfirmation::repeatOrOverlap : DarwinConfirmation::fresh;
++    }
++
++    constexpr void invalidateDispatch() noexcept { ++dispatchGeneration; }
++    constexpr uint64 getDispatchGeneration() const noexcept { return dispatchGeneration; }
++
++private:
++    uint64 newestEvent = 0;
++    uint64 newestKeyEvent[2] {};
++    uint64 dispatchGeneration = 0;
++    unsigned pending = 0;
++};
++} // namespace detail
+diff --git a/modules/juce_gui_basics/native/juce_NSViewComponentPeer_mac.mm b/modules/juce_gui_basics/native/juce_NSViewComponentPeer_mac.mm
+index fac3e97..c1e90dd 100644
+--- a/modules/juce_gui_basics/native/juce_NSViewComponentPeer_mac.mm
++++ b/modules/juce_gui_basics/native/juce_NSViewComponentPeer_mac.mm
+@@ -48,0 +49,22 @@ extern CheckEventBlockedByModalComps isEventBlockedByModalComps;
++#include "juce_DarwinOrderedConfirmation_mac.h"
++
++#if defined (ANAMORPH_DARWIN_CONFIRMATION_TEST)
++namespace detail
++{
++static thread_local const void* darwinReplayEvent = nullptr;
++static thread_local bool darwinReplayForceImeFallback = false;
++
++ScopedDarwinConfirmationReplay::ScopedDarwinConfirmationReplay (const void* event, bool forceImeFallback) noexcept
++    : previousEvent (std::exchange (darwinReplayEvent, event)),
++      previousForceImeFallback (std::exchange (darwinReplayForceImeFallback, forceImeFallback))
++{
++}
++
++ScopedDarwinConfirmationReplay::~ScopedDarwinConfirmationReplay()
++{
++    darwinReplayEvent = previousEvent;
++    darwinReplayForceImeFallback = previousForceImeFallback;
++}
++} // namespace detail
++#endif
++
+@@ -312,0 +335 @@ public:
++        confirmationOrder.invalidateDispatch();
+@@ -1054,0 +1078 @@ public:
++        confirmationOrder.invalidateDispatch();
+@@ -1071 +1095,134 @@ public:
+-    bool handleKeyEvent (NSEvent* ev, bool isKeyDown)
++    struct ConfirmationOffer
++    {
++        WeakReference<Component> target;
++        uint64 generation = 0;
++        KeyPress::DarwinConfirmation result = KeyPress::DarwinConfirmation::indeterminate;
++    };
++
++    struct NativeKeyDispatch
++    {
++        const NSUniquePtr<NSEvent> event;
++        ConfirmationOffer confirmation;
++        bool viewCannotHandleEvent = false;
++    };
++
++    struct ConfirmationBinding
++    {
++        const KeyPress& key;
++        const WeakReference<NSViewComponentPeer>& peer;
++        ConfirmationOffer offer;
++    };
++
++    static KeyPress::DarwinConfirmation readConfirmation (const KeyPress& key, bool consume) noexcept
++    {
++        using Result = KeyPress::DarwinConfirmation;
++        auto* binding = confirmationBinding;
++
++        if (binding == nullptr || &binding->key != &key)
++            return Result::indeterminate;
++
++        auto* peer = binding->peer.get();
++        auto& offer = binding->offer;
++        auto* target = offer.target.get();
++
++        if (peer == nullptr || target == nullptr || ! peer->hasConfirmationFocus()
++            || Component::getCurrentlyFocusedComponent() != target || ! peer->ownsConfirmationTarget (target)
++            || offer.generation != confirmationOrder.getDispatchGeneration())
++            return Result::indeterminate;
++
++        if (consume && offer.result == Result::fresh)
++            return std::exchange (offer.result, Result::indeterminate);
++
++        return offer.result;
++    }
++
++    bool hasConfirmationFocus() const noexcept
++    {
++        auto* owningWindow = [view window];
++        return owningWindow != nil && [owningWindow isKeyWindow]
++               && [owningWindow firstResponder] == view && isFocused();
++    }
++
++    bool ownsConfirmationTarget (const Component* target) const noexcept
++    {
++        const auto* modal = Component::getCurrentlyModalComponent();
++        return target != nullptr && target->getPeer() == this
++               && (modal == nullptr || modal == target || modal->isParentOf (target));
++    }
++
++    bool shouldDeferConfirmationEquivalent (NSEvent* ev) const
++    {
++        if ([ev type] != NSEventTypeKeyDown
++            || detail::DarwinOrderedConfirmation::bitFor ([ev keyCode]) == 0
++            || getKeyCodeFromEvent (ev) != KeyPress::returnKey)
++            return false;
++
++        auto* owningWindow = [view window];
++        if (owningWindow == nil || [ev window] != owningWindow || [owningWindow firstResponder] == view)
++            return false;
++
++        const auto* target = Component::getCurrentlyFocusedComponent();
++        if (target == nullptr)
++            return false;
++
++        const auto* receiver = dynamic_cast<const NSViewComponentPeer*> (target->getPeer());
++        return receiver != nullptr && receiver != this && [receiver->view window] == owningWindow
++               && receiver->hasConfirmationFocus() && receiver->ownsConfirmationTarget (target);
++    }
++
++    static uint64 hardwareConfirmationTime (NSEvent* ev, bool down) noexcept
++    {
++        if ([ev type] != (down ? NSEventTypeKeyDown : NSEventTypeKeyUp))
++            return 0;
++
++       #if defined (ANAMORPH_DARWIN_CONFIRMATION_TEST)
++        if (ev == detail::darwinReplayEvent)
++        {
++            const auto seconds = [ev timestamp];
++            return seconds > 0.0 && seconds < 1.0e10 ? static_cast<uint64> (seconds * 1.0e9) : 0;
++        }
++       #endif
++
++        // The native objects must agree on direction, physical code and repeat.
++        // Require the HID-system source and absence of a posting process.
++        const auto native = [ev CGEvent];
++        if (native == nullptr || CGEventGetType (native) != (down ? kCGEventKeyDown : kCGEventKeyUp)
++            || CGEventGetIntegerValueField (native, kCGKeyboardEventKeycode) != [ev keyCode]
++            || CGEventGetIntegerValueField (native, kCGEventSourceUnixProcessID) != 0
++            || CGEventGetIntegerValueField (native, kCGEventSourceStateID) != kCGEventSourceStateHIDSystemState
++            || (down && (CGEventGetIntegerValueField (native, kCGKeyboardEventAutorepeat) != 0)
++                            != static_cast<bool> ([ev isARepeat])))
++            return 0;
++
++        return CGEventGetTimestamp (native);
++    }
++
++    ConfirmationOffer observeNativeConfirmation (NSEvent* ev, bool down)
++    {
++        auto* owningWindow = [view window];
++        if ([ev type] != (down ? NSEventTypeKeyDown : NSEventTypeKeyUp)
++            || owningWindow == nil || [ev window] != owningWindow)
++            return {};
++
++        const auto code = [ev keyCode];
++        if (detail::DarwinOrderedConfirmation::bitFor (code) == 0)
++            return {};
++
++        auto* target = Component::getCurrentlyFocusedComponent();
++        const auto ownsTarget = ownsConfirmationTarget (target);
++        const auto hasFocus = hasConfirmationFocus();
++        // Unrelated views may see the key-equivalent traversal before the
++        // receiver. An opening event delivered to the JUCE target can establish
++        // custody before the native focus handoff, but cannot offer a Save.
++        if (down && ! hasFocus && ! ownsTarget)
++            return {};
++
++        const auto eventTime = hardwareConfirmationTime (ev, down);
++        const auto result = confirmationOrder.observe (code, eventTime, down, down && [ev isARepeat]);
++        if (result == KeyPress::DarwinConfirmation::indeterminate || ! hasFocus || ! ownsTarget)
++            return {};
++
++        return { WeakReference<Component> { target }, confirmationOrder.getDispatchGeneration(), result };
++    }
++
++    bool handleKeyEvent (NSEvent* ev, bool isKeyDown, ConfirmationOffer offer)
+@@ -1086,0 +1244 @@ public:
++                const WeakReference ref { this };
+@@ -1112 +1270,10 @@ public:
+-                    used |= handleKeyPress (keyCode, textCharacter);
++                    if (ref == nullptr)
++                        return used;
++
++                    const KeyPress key (keyCode, ModifierKeys::getCurrentModifiers().withoutMouseButtons(), textCharacter);
++                    ConfirmationBinding binding { key, ref, std::exchange (offer, {}) };
++                    const ScopedValueSetter<ConfirmationBinding*> nativeBinding (confirmationBinding,
++                        key.isKeyCode (KeyPress::returnKey) ? &binding : nullptr);
++                    used |= handleKeyPress (key);
++                    if (ref == nullptr)
++                        return used;
+@@ -1125 +1292 @@ public:
+-    bool redirectKeyDown (NSEvent* ev)
++    bool redirectKeyDown (NativeKeyDispatch& dispatch)
+@@ -1129 +1296,3 @@ public:
+-        const NSUniquePtr<NSEvent> r ([ev retain]);
++        auto* ev = dispatch.event.get();
++        const WeakReference ref { this };
++        const ScopedValueSetter<ConfirmationBinding*> suspendOuterBinding (confirmationBinding, nullptr);
+@@ -1132 +1301,3 @@ public:
+-        bool used = handleKeyEvent (ev, true);
++        // Both the IME selector and outer fallback reach this function with
++        // the same frame. Claim its offer before any component callbacks.
++        bool used = handleKeyEvent (ev, true, std::exchange (dispatch.confirmation, {}));
+@@ -1138 +1309 @@ public:
+-            used = (isValidPeer (this) && handleKeyEvent (ev, false)) || used;
++            used = (ref != nullptr && handleKeyEvent (ev, false, {})) || used;
+@@ -1149 +1320 @@ public:
+-    bool redirectKeyUp (NSEvent* ev)
++    bool redirectKeyUp (NSEvent* ev, bool nativeRelease = false)
+@@ -1150,0 +1322,4 @@ public:
++        const ScopedValueSetter<ConfirmationBinding*> suspendOuterBinding (confirmationBinding, nullptr);
++        if (nativeRelease)
++            (void) observeNativeConfirmation (ev, false);
++
+@@ -1152 +1327 @@ public:
+-        return handleKeyEvent (ev, false)
++        return handleKeyEvent (ev, false, {})
+@@ -1783,0 +1959 @@ public:
++            confirmationOrder.invalidateDispatch();
+@@ -1795,0 +1972 @@ public:
++            confirmationOrder.invalidateDispatch();
+@@ -1824,0 +2002 @@ public:
++        confirmationOrder.invalidateDispatch();
+@@ -1853,0 +2032,3 @@ public:
++        // Record trusted physical deliveries even if legacy dispatch suppresses
++        // a duplicate. The physical timeline independently rejects replay.
++        auto confirmation = observeNativeConfirmation (ev, true);
+@@ -1867,2 +2048,2 @@ public:
+-        viewCannotHandleEvent = false;
+-        keyEventBeingHandled.reset ([ev retain]);
++        NativeKeyDispatch dispatch { NSUniquePtr<NSEvent> { [ev retain] }, std::move (confirmation) };
++        auto* previous = std::exchange (keyEventBeingHandled, &dispatch);
+@@ -1870,2 +2051,9 @@ public:
+-        // redirectKeyDown may delete this peer!
+-        const ScopeGuard scope { [&ref] { if (ref != nullptr) ref->keyEventBeingHandled = nullptr; } };
++        const ScopedValueSetter<ConfirmationBinding*> suspendOuterBinding (confirmationBinding, nullptr);
++
++        // Nested IME dispatch gets its own frame. Restoring a pointer to the
++        // previous frame does not copy back any spent confirmation offer.
++        const ScopeGuard scope { [&ref, previous]
++        {
++            if (ref != nullptr)
++                ref->keyEventBeingHandled = previous;
++        } };
+@@ -1874,0 +2063,8 @@ public:
++           #if defined (ANAMORPH_DARWIN_CONFIRMATION_TEST)
++            if (ev == detail::darwinReplayEvent && detail::darwinReplayForceImeFallback)
++            {
++                [view doCommandBySelector: @selector (insertNewline:)];
++                return false;
++            }
++           #endif
++
+@@ -1877 +2073 @@ public:
+-                    return [inputContext handleEvent: ev] && ! viewCannotHandleEvent;
++                    return [inputContext handleEvent: ev] && ! dispatch.viewCannotHandleEvent;
+@@ -1882 +2078 @@ public:
+-        if (handled)
++        if (handled || ref == nullptr)
+@@ -1886 +2082 @@ public:
+-        return redirectKeyDown (ev);
++        return redirectKeyDown (dispatch);
+@@ -1966,2 +2162,2 @@ public:
+-    NSUniquePtr<NSEvent> keyEventBeingHandled;
+-    bool isFirstLiveResize = false, viewCannotHandleEvent = false;
++    NativeKeyDispatch* keyEventBeingHandled = nullptr;
++    bool isFirstLiveResize = false;
+@@ -1983,0 +2180,2 @@ public:
++    static inline detail::DarwinOrderedConfirmation confirmationOrder;
++    static inline thread_local ConfirmationBinding* confirmationBinding = nullptr;
+@@ -2109,0 +2308 @@ private:
++        confirmationOrder.invalidateDispatch();
+@@ -2394,0 +2594,12 @@ struct NSViewComponentPeerWrapper : public Base
++KeyPress::DarwinConfirmation KeyPress::getDarwinConfirmation() const noexcept
++{
++    return NSViewComponentPeer::readConfirmation (*this, true);
++}
++
++#if defined (ANAMORPH_DARWIN_CONFIRMATION_TEST)
++KeyPress::DarwinConfirmation KeyPress::getDarwinConfirmationForTesting() const noexcept
++{
++    return NSViewComponentPeer::readConfirmation (*this, false);
++}
++#endif
++
+@@ -2586 +2797,6 @@ struct JuceNSViewClass final : public NSViewComponentPeerWrapper<ObjCClass<NSVie
+-            auto* owner = getOwner (self);
++            if (auto* owner = getOwner (self))
++            {
++                const WeakReference ref { owner };
++                if (owner->redirectKeyUp (ev, true) || ref == nullptr)
++                    return;
++            }
+@@ -2588,2 +2804 @@ struct JuceNSViewClass final : public NSViewComponentPeerWrapper<ObjCClass<NSVie
+-            if (! owner->redirectKeyUp (ev))
+-                sendSuperclassMessage<void> (self, @selector (keyUp:), ev);
++            sendSuperclassMessage<void> (self, @selector (keyUp:), ev);
+@@ -2623 +2838,6 @@ struct JuceNSViewClass final : public NSViewComponentPeerWrapper<ObjCClass<NSVie
+-                const auto ref = owner->safeComponent;
++                // ComponentPeer uses JUCE's global focus. An offer to a sibling
++                // NSView must reach its proven receiver through AppKit traversal.
++                if (owner->shouldDeferConfirmationEquivalent (ev))
++                    return NO;
++
++                const WeakReference ref { owner };
+@@ -2709,2 +2929 @@ struct JuceNSViewClass final : public NSViewComponentPeerWrapper<ObjCClass<NSVie
+-                {
+-                    owner->viewCannotHandleEvent = [&]
++                    if (auto* dispatch = owner->keyEventBeingHandled)
+@@ -2712 +2931,2 @@ struct JuceNSViewClass final : public NSViewComponentPeerWrapper<ObjCClass<NSVie
+-                        if (auto* e = owner->keyEventBeingHandled.get())
++                        const WeakReference ref { owner };
++                        const auto result = [&]
+@@ -2714,9 +2934,7 @@ struct JuceNSViewClass final : public NSViewComponentPeerWrapper<ObjCClass<NSVie
+-                            if ([e type] != NSEventTypeKeyDown && [e type] != NSEventTypeKeyUp)
+-                                return true;
+-
+-                            return ! ([e type] == NSEventTypeKeyDown ? owner->redirectKeyDown (e)
+-                                                                     : owner->redirectKeyUp (e));
+-                        }
+-
+-                        return true;
+-                    }();
++                            auto* e = dispatch->event.get();
++                            if ([e type] == NSEventTypeKeyDown)
++                                return owner->redirectKeyDown (*dispatch);
++                            if ([e type] == NSEventTypeKeyUp)
++                                return owner->redirectKeyUp (e);
++                            return false;
++                        }();
+@@ -2724,2 +2942,5 @@ struct JuceNSViewClass final : public NSViewComponentPeerWrapper<ObjCClass<NSVie
+-                    return ! owner->viewCannotHandleEvent;
+-                }
++                        // The component callback may have deleted the peer. The
++                        // frame is still alive on the outer native dispatch stack.
++                        dispatch->viewCannotHandleEvent = ! result;
++                        return result || ref == nullptr;
++                    }

@@ -13,8 +13,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = "654bdbc7a9db0dae90849b44abe91f339e9f0768"
-PATCH = Path("cmake/patches/juce-9.0.6-windows-ordered-confirmation.patch")
+PIN = "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a"
+PATCH = Path("cmake/patches/juce-9.0.7-windows-ordered-confirmation.patch")
 PREPARE = Path("cmake/PrepareJuceOverlay.cmake")
 NATIVE = "modules/juce_gui_basics/native"
 WINDOW = f"{NATIVE}/juce_Windowing_windows.cpp"

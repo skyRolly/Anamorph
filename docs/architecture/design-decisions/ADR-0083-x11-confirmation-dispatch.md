@@ -348,3 +348,22 @@ and canonical inventory SHA-256
 `1eaf3d6ac3a7fc4b77933d242dff5d11c70f353bd8d7a020bc01c34356075b9e`
 on the same immutable JUCE commit.
 [Windows source overlay](../../../cmake/patches/juce-9.0.6-windows-ordered-confirmation.patch)
+
+## JUCE 9.0.7 overlay base - 2026-12-13 UTC
+
+The owner approved the 9.0.7 implementation scope under ADR-0084. The earlier
+9.0.6 patch and inventory receipts remain historical. The new base is
+`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` and the prepared identities are:
+
+| Platform | Patch SHA-256 | Complete inventory SHA-256 |
+| --- | --- | --- |
+| X11 | `7f2dfe7fad1668fd2c450c01847a1daddc1a84f5cd95fb4f5423263b0d3cb97d` | `2d6562e970195a269ec5dfbd9d37474d2019ef923aa3dcb88a75beb376a0aed6` |
+| Darwin | `e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015` | `dc97aa206262f70be97351c019b889dc943df09b728e6baa4a5f2a679945edab` |
+| Windows | `ec7e88c3a70bebe5fb01976de53aed407f622d25f6a8cb46a6c58bf4d7fb4c58` | `aab117268aa3f3176cbabdcac5cf6f1bc81dbcc5b0cc732ef707b3bab0ffacf2` |
+
+The X11 and Darwin patch bytes are unchanged. The Windows patch has rebased
+hunk coordinates because the upstream peer changed before several zero-context
+insertions. A clean application of the old patch can silently misplace those
+insertions. `tests/verify_juce_overlay_rebase.py` verifies the applied-source
+relationship and contains a stale-patch negative control. This source proof
+is not native, physical-keyboard or named-host acceptance.

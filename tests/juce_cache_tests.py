@@ -16,8 +16,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 OLD_VERSION = "9.0.4"
 OLD_TAG = "3fb5cbc0340758596dac39f7c8de47d562b4896e"
-VERSION = "9.0.6"
-TAG = "654bdbc7a9db0dae90849b44abe91f339e9f0768"
+VERSION = "9.0.7"
+TAG = "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a"
 MARKER = "ANAMORPH_JUCE_CACHE_PROBE_REACHED"
 
 
@@ -64,7 +64,7 @@ class JuceCacheTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertNotIn(MARKER, result.stdout)
         self.assertIn("stale JUCE cache", result.stdout)
-        self.assertIn("this tree pins JUCE 9.0.6", result.stdout)
+        self.assertIn("this tree pins JUCE 9.0.7", result.stdout)
         self.assertIn(
             "-UANAMORPH_JUCE_TAG -UANAMORPH_JUCE_VERSION",
             " ".join(result.stdout.split()),
@@ -92,6 +92,26 @@ class JuceCacheTests(unittest.TestCase):
                 self.assert_stale(self.configure(f"-UANAMORPH_JUCE_{field}"))
 
         self.build = self.base / "local-905"
+        self.seed_cache(old_version, old_tag)
+        self.assert_selected(self.configure(f"-DANAMORPH_JUCE_PATH={self.juce}"), old_version, old_tag)
+
+    def test_906_cache_fields_are_rejected_until_both_are_reset(self):
+        old_version = "9.0.6"
+        old_tag = "654bdbc7a9db0dae90849b44abe91f339e9f0768"
+        for i, pair in enumerate(((old_version, old_tag), (old_version, TAG), (VERSION, old_tag))):
+            with self.subTest(pair=pair):
+                self.build = self.base / f"old-906-{i}"
+                self.seed_cache(*pair)
+                self.assert_stale(self.configure())
+                self.assert_selected(self.configure("-UANAMORPH_JUCE_TAG", "-UANAMORPH_JUCE_VERSION"))
+
+        for field in ("TAG", "VERSION"):
+            with self.subTest(reset=field):
+                self.build = self.base / f"partial-906-{field}"
+                self.seed_cache(old_version, old_tag)
+                self.assert_stale(self.configure(f"-UANAMORPH_JUCE_{field}"))
+
+        self.build = self.base / "local-906"
         self.seed_cache(old_version, old_tag)
         self.assert_selected(self.configure(f"-DANAMORPH_JUCE_PATH={self.juce}"), old_version, old_tag)
 

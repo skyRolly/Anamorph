@@ -17,7 +17,7 @@ Build & Validate, CodeQL and MSVC analysis. Named-host performance, native PDC,
 session and preset recall, automation playback, GUI, and applicable manual
 platform checks remain open. The audio attestation retains its original scope.
 
-**JUCE 9.0.6:** Current main pins this version; [proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) still awaits its human Architecture Review and applicable native/Level-5 acceptance. Dated 9.0.5 results below apply only to 9.0.5.
+**JUCE 9.0.7 candidate:** the owner approved implementation under [ADR-0084](../architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). Compatibility, native/Level-5 and merge/release acceptance remain separate. Earlier results retain their original version scope.
 
 ## Chorus Depth default change (ADR-0081)
 

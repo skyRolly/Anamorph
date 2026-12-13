@@ -15,15 +15,20 @@ The [ADR-0076 record](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upg
 describes the scoped Linux object checks and the remaining platform
 inventory and native verification.
 
+**9.0.7 candidate:** the source SPDX package tuples are unchanged after
+normalizing JUCE's version, and the VST3 SDK tree is unchanged from 9.0.6.
+The Ogg licence copyright line changed upstream. Compiled-object and
+platform attribution checks for 9.0.7 remain required under ADR-0084.
+
 ## How this inventory was produced
 
 Anamorph has exactly one declared dependency: **JUCE**, fetched by CMake `FetchContent` and
-pinned to an immutable commit (`CMakeLists.txt:70-72` (`9.0.6`); proposed ADR-0076). Every third-party component
+pinned to an immutable commit (`CMakeLists.txt:70-72` (`9.0.7`); ADR-0084). Every third-party component
 below therefore arrives *inside the JUCE source tree* — nothing else is vendored, and no
 package manager is used.
 
 The previous inventory was verified against JUCE 9.0.5 and its build objects, not from
-memory. Any unverified 9.0.6 platform inventory remains open. The verification procedure is:
+memory. The 9.0.7 compiled-component and platform inventory remains open. The verification procedure is:
 
 | Question | How it was answered |
 |---|---|
@@ -36,8 +41,8 @@ To re-verify after a JUCE bump, repeat exactly that: read the new `JUCE.spdx.jso
 the list inside `LICENSE.md`), then re-run the symbol probes against a fresh Release build. See
 [`docs/policies/DEPENDENCY_POLICY.md`](docs/policies/DEPENDENCY_POLICY.md).
 
-Pinned version at the time of writing: **JUCE 9.0.6**, commit
-`654bdbc7a9db0dae90849b44abe91f339e9f0768` — CMakeLists.txt:71 (`654bdbc7a9db0dae90849b44abe91f339e9f0768`). Paths below are relative to that checkout
+Pinned candidate: **JUCE 9.0.7**, commit
+`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` — CMakeLists.txt:71 (`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`). Paths below are relative to that checkout
 (`build/_deps/juce-src/` in a local build) unless stated otherwise.
 
 ---
@@ -147,7 +152,7 @@ zlib and libpng ask for acknowledgement but explicitly do *not* require it; it i
 
 ## 3. Steinberg VST 3 — separate review required
 
-The VST 3 SDK **source code** bundled with JUCE 9.0.6 (byte-identical to the copies in 9.0.3 and 9.0.2) is under the **MIT licence**
+The VST 3 SDK **source code** bundled with JUCE 9.0.7 (byte-identical to the copies in 9.0.3 and 9.0.2) is under the **MIT licence**
 (`.../VST3_SDK/LICENSE.txt`, "Copyright (c) 2025, Steinberg Media Technologies GmbH"). That is a
 change from older SDK releases, which were dual-licensed GPLv3 / proprietary agreement — earlier
 Anamorph documentation described that older arrangement and has been corrected.

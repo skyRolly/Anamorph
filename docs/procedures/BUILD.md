@@ -1,4 +1,4 @@
-**JUCE 9.0.6:** current main's default pin is `654bdbc7a9db0dae90849b44abe91f339e9f0768`; human Architecture Review and applicable native acceptance remain pending ([proposed ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md)). Reset both cached JUCE fields when upgrading.
+**JUCE 9.0.7 candidate:** the owner approved implementation of `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` under [ADR-0084](../architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). Validation, native acceptance and merge/release approval remain separate. Reset both cached JUCE fields when upgrading.
 
 # BUILD.md
 
@@ -59,14 +59,14 @@ Evidence [Verified]: `CMakeLists.txt` (`juce_add_plugin`), `resources/icons/PROV
   figure moved with the CI runner: the C++23 migration was verified on the then-current
   `macos-14` image, whose AppleClang identifies as 15.0.0.15000309 (Xcode 15.4) — the compiler
   version, not the Xcode version, is what `CMAKE_CXX_COMPILER_VERSION` reports.
-- **JUCE 9.0.6** is fetched automatically (CMake `FetchContent`, pinned to the tag's immutable
-  commit SHA `654bdbc…`) — or pointed at a local checkout. See
+- **JUCE 9.0.7** is fetched automatically (CMake `FetchContent`, pinned to the tag's immutable
+  commit SHA `ae9ad0d…`) — or pointed at a local checkout. See
   `docs/policies/DEPENDENCY_POLICY.md` for the version-lock reasoning, ADR-0022 for the move to
   the 9.0 line and the SHA pin, ADR-0026 for the 9.0.1 bump, ADR-0054 for the 9.0.2 bump and
   ADR-0060 for the 9.0.3 bump and ADR-0061 for the 9.0.4 bump.
 
 Evidence [Verified]: CMakeLists.txt:1 (`cmake_minimum_required(VERSION 3.22)`), :16-18 (C++23),
-:67-72 (JUCE 9.0.6 commit pin), :81-89 (FetchContent).
+:67-72 (JUCE 9.0.7 commit pin), :81-89 (FetchContent).
 
 On Linux, macOS, and Windows, [ADR-0083](../architecture/design-decisions/ADR-0083-x11-confirmation-dispatch.md)
 defines separate ordered-key overlays on the pinned JUCE commit. The
@@ -138,7 +138,7 @@ Evidence [Verified]: `cmake/CheckJuceCache.cmake`, included before FetchContent 
 | `ANAMORPH_BUILD_TESTS` | ON | Build the `AnamorphTests` + `AnamorphStateTests` console apps (CMakeLists.txt:27, 555) |
 | `ANAMORPH_BUILD_STANDALONE` | ON | Add the Standalone target (CMakeLists.txt:28, 429-431) |
 | `ANAMORPH_JUCE_PATH` | "" | Use a local JUCE checkout instead of fetching (CMakeLists.txt:64-66, 78-81) |
-| `ANAMORPH_JUCE_TAG` | `654bdbc…` (= tag 9.0.6) — CMakeLists.txt:71 (`654bdbc`) | JUCE git rev to fetch when no local path; `ANAMORPH_JUCE_VERSION` carries the readable version — CMakeLists.txt:70-72 (`9.0.6`) |
+| `ANAMORPH_JUCE_TAG` | `ae9ad0d…` (= tag 9.0.7) — CMakeLists.txt:71 (`ae9ad0d`) | JUCE git rev to fetch when no local path; `ANAMORPH_JUCE_VERSION` carries the readable version — CMakeLists.txt:70-72 (`9.0.7`) |
 | `ANAMORPH_BUILD_NUMBER` | 0 | CI build/dev number shown in the About box (CMakeLists.txt:483) |
 
 Offline build (no network) with a local JUCE:
@@ -273,7 +273,7 @@ error, and normal fetched sources cannot silently use the archive exception.
 The stale-cache checks still apply: reset both `ANAMORPH_JUCE_TAG` and
 `ANAMORPH_JUCE_VERSION` when upgrading an existing build. The separate
 `-DANAMORPH_JUCE_PATH=/path/to/JUCE` escape hatch retains its intentional local-comparison
-behavior. Release/CI evidence for the default 9.0.6 pin must use a verifiable Git checkout.
+behavior. Release/CI evidence for the default 9.0.7 pin must use a verifiable Git checkout.
 Verification follows JUCE's configuration; it is not a gate on executing untrusted CMake code.
 
 
