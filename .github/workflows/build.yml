@@ -2,7 +2,7 @@ name: Build & Validate
 
 on:
   push:
-    branches: [ "**" ]
+    branches: [ "**", "!codex/261-rosetta-diagnostic" ]
   pull_request:
   workflow_dispatch:
     inputs:

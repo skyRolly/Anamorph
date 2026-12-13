@@ -1,0 +1,109 @@
+name: PR 261 bounded Rosetta Test 69 investigation
+
+on:
+  push:
+    branches: [codex/261-rosetta-diagnostic]
+
+permissions:
+  contents: read
+
+jobs:
+  rosetta:
+    if: >-
+      github.repository == 'skyRolly/Anamorph' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/codex/261-rosetta-diagnostic'
+    runs-on: macos-latest
+    timeout-minutes: 70
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+      CCACHE_COMPILERCHECK: content
+      CCACHE_READONLY: '1'
+    outputs:
+      slices-ready: ${{ steps.slices.outputs.ready }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: diagnostic
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout the exact failing source separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 50bcc6ea2a752ef872f8ec234935ad8d37e7d667
+          path: baseline
+          persist-credentials: false
+      - name: Restore the historical compiler-cache candidate without writing it back
+        id: restore
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-macos-universal-48943901753
+      - name: Verify the native build tools
+        run: |
+          ninja --version
+          if ! ccache --version; then
+            echo '::warning::ccache unavailable; both variants will compile directly'
+          fi
+      - name: Build both universal DSP executables and run translated controls
+        env:
+          ROSETTA_ADVERTISE_AVX: 1
+          ANAMORPH_DIAGNOSTIC_CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
+        run: >-
+          python3 diagnostic/scripts/diagnose-261-rosetta.py rosetta
+          --baseline baseline --diagnostic diagnostic --evidence rosetta-evidence
+      - name: Check whether both immutable comparison slices are available
+        id: slices
+        if: ${{ !cancelled() }}
+        run: |
+          test -f rosetta-evidence/SHA256SUMS || exit 0
+          for variant in baseline diagnostic; do
+            test -f "rosetta-evidence/$variant/identity.json" || exit 0
+            for suite in AnamorphTests AnamorphStateTests; do
+              test -f "rosetta-evidence/$variant/$suite-universal" || exit 0
+              test -f "rosetta-evidence/$variant/$suite-x86_64" || exit 0
+            done
+          done
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - name: Retain raw translated results and both build identities
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PR261-Rosetta-Test69-diagnostic
+          path: rosetta-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  native-intel:
+    needs: rosetta
+    if: >-
+      !cancelled() &&
+      github.repository == 'skyRolly/Anamorph' &&
+      github.ref == 'refs/heads/codex/261-rosetta-diagnostic' &&
+      needs.rosetta.outputs.slices-ready == 'true'
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: diagnostic
+          persist-credentials: false
+      - name: Retrieve the same exact binaries from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: PR261-Rosetta-Test69-diagnostic
+          path: rosetta-inputs
+          digest-mismatch: error
+      - name: Verify native Intel and run the identical x86_64 slices
+        run: >-
+          python3 diagnostic/scripts/diagnose-261-rosetta.py intel
+          --inputs rosetta-inputs --evidence intel-evidence
+      - name: Retain native results and exact transferred binary identities
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PR261-Native-Intel-Test69-diagnostic
+          path: intel-evidence/
+          if-no-files-found: error
+          retention-days: 14
