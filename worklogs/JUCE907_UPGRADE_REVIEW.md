@@ -68,8 +68,11 @@ The five transition scenarios also matched (output SHA-256
 These finite hash comparisons do not prove identity for every input. Hosted
 Windows omission run 49130744691 passed all three controls on `2241e5d`;
 that result is not physical-keyboard acceptance. The
-9.0.6 State baseline passed 17,362 checks; 9.0.7 State build was still running when
-this record was written. The subsequent notice correction changes no DSP.
+9.0.6 and 9.0.7 State suites each passed 17,362 checks and their filesystem
+isolation controls. The 9.0.7 private X11 runs passed 98 ordinary and 159
+queued checks, and the launcher cleanup control passed. These local candidate
+executables were built from `2241e5d`; the later notice and record edits do
+not change their source, test, CMake or overlay inputs.
 
 The complete candidate validation record, exact source identity, commands and
 results must be updated before review. CI, pluginval on all platforms, named

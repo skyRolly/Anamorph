@@ -2,7 +2,7 @@
 
 **JUCE 9.0.7 candidate:** the owner approved implementation on 2026-12-13 UTC under [ADR-0084](../architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). Validation and native/Level-5 acceptance remain open; this does not authorize merge or release.
 
-**JUCE 9.0.6:** HD-10 retains the integrated exact pin under [ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md). Qualified verification and native/Level-5 acceptance remain separate. The 9.0.5 acceptance keeps its original scope. Both LR4 test profiles use the same JUCE pin. Their source selection only changes which first-party crossover implementation the tests compile.
+**Historical JUCE 9.0.6 integration:** HD-10 retains the prior integrated pin under [ADR-0076](../architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md). Qualified verification and native/Level-5 acceptance remain separate. The 9.0.5 acceptance keeps its original scope. Both LR4 test profiles use the same JUCE pin. Their source selection only changes which first-party crossover implementation the tests compile.
 
 **Integration — 2026-11-04:** owner-authorized [PR #213](https://github.com/skyRolly/Anamorph/pull/213) merged as `18a51df773d8701004fe86e85df820fdf6949f2d`; its tree equals approved head `520537e849b3f42a4300d55acc652a354d360025`. ADR-0071 remains **Accepted**. At that integration, `main` pinned JUCE **9.0.5** at `d60b7a78030661574a615b586d9325ba7a7fa7dd`. Level-5 listening and native/manual acceptance are **PASS — owner-attested**; execution date, exact payload and environment were not supplied. No new release is authorized.
 
