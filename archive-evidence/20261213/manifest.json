@@ -1,0 +1,288 @@
+{
+  "schema": 1,
+  "repository": "skyRolly/Anamorph",
+  "classification": "Nonshipping archival history only. Never merge or release.",
+  "previous_archive": {
+    "tag": "archive/validation-and-research-20261205",
+    "commit": "edbe5c3d9b24a0b2713867ad33d60d60a5da9fc7"
+  },
+  "main_at_audit": "77061b8bd63c1a658ae644bc991149db07ab3ba9",
+  "proposed_tag": "archive/validation-and-research-20261213",
+  "staging_branch": "archive/validation-and-research-20261213-staging",
+  "original_tips": [
+    {
+      "branch": "codex/0102-h4-recovery-followup",
+      "sha": "b6c1ca299cca7122a626cd312d21e2811c919a3c",
+      "reason": "Historical H4 development and independent research; HD-04 accepted and PR 263 merged. Native performance, PDC and deferred LR4 integration remain open.",
+      "already_absent": false
+    },
+    {
+      "branch": "codex/261-observable-evidence-20261213",
+      "sha": "366c1efaf19fdfbeb69617e8fbed133194cce7c8",
+      "reason": "Static report index and receipts, including original report ZIP as a Git object; separate hosted captures retained separately.",
+      "already_absent": false
+    },
+    {
+      "branch": "codex/261-test69-failure-control",
+      "sha": "464217faf4f598275d8d3f20a3a8780453d37fe2",
+      "reason": "Completed deliberate one-word failure control. Do not treat its failed workflow as an unexpected product regression.",
+      "already_absent": false
+    },
+    {
+      "branch": "codex/261-test69-identity-control",
+      "sha": "6fa42583ed0cce9b6ba23a91fa4383cfd6a956d7",
+      "reason": "Completed deliberate identity-path failure control; preserve both intended failures and capture evidence.",
+      "already_absent": false
+    },
+    {
+      "branch": "coderabbit/add-pull-request-tests/980c61d8",
+      "sha": "b2faa5509448d6eae366e4120f01aabbe5535d0f",
+      "reason": "Branch already absent before this operation; refs/pull/269/head resolves to this exact SHA. PR 269 closed unmerged, unique test contributions adapted in merged PR 268. Preserve original commit independently as an additional archive parent.",
+      "already_absent": true
+    }
+  ],
+  "retained_branches": [
+    {
+      "branch": "main",
+      "sha": "77061b8bd63c1a658ae644bc991149db07ab3ba9"
+    },
+    {
+      "branch": "archive/chorus-production-pre-parked-df4bcb8",
+      "sha": "df4bcb869ae0e920fdd64f1628eb794e7634b74a"
+    },
+    {
+      "branch": "codex/au-938-native-observer",
+      "sha": "1aa312496a330f9fb6c022e3e8d6b358b945e2d4"
+    },
+    {
+      "branch": "codex/rosetta-d01-comparison-2026-11-29",
+      "sha": "aa1c21263aee122ba1f654a0700caf8086131842"
+    },
+    {
+      "branch": "codex/rosetta-d01-diagnostic-2026-11-29",
+      "sha": "3f685d8c17b6675df5e5257c3cdaf9af9a76989b"
+    },
+    {
+      "branch": "codex/scope-r7-diagnostic-20261130",
+      "sha": "b4e0e8d1e998946358ca532782c9f303d3c92a3d"
+    },
+    {
+      "branch": "codex/261-rosetta-diagnostic",
+      "sha": "ef935c55ac9ba1e2013d869ee5adc996fdddc6ac"
+    },
+    {
+      "branch": "codex/261-native-proof",
+      "sha": "3ac3b14c2d5aba860465ef472e60f5de3be02517"
+    }
+  ],
+  "retention_package": {
+    "filename": "Anamorph_CI_evidence_20261213.zip",
+    "sha256": "e8df1678d2fae559cfa4cbfc190792d5f31109a323cf448fd226357a21ee9a02",
+    "size_bytes": 135008573,
+    "verification": "11 original ZIP bytes matched GitHub size and SHA-256; ZIP CRC checks passed. This package is separate from the Git tree; maintainer must save it before cleanup.",
+    "artifacts": [
+      {
+        "run_id": 46304894722,
+        "artifact_id": 15327821359,
+        "filename": "d01-original-diagnostic-15327821359.zip",
+        "sha256": "70cacf7e37f21bc4b6d367c4070cd87c8f33d0a20e71d2b1a9215816ba843240",
+        "size_bytes": 4349860,
+        "expires_utc": "2026-12-13T20:13:43Z",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46304894722/artifacts/15327821359"
+      },
+      {
+        "run_id": 46306438896,
+        "artifact_id": 15328976835,
+        "filename": "d01-failing-source-15328976835.zip",
+        "sha256": "725264c88a645127399c5b2e956823ec27dfbbeef378e46d1cf08ffc22dda95f",
+        "size_bytes": 4407517,
+        "expires_utc": "2026-12-13T20:42:30Z",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46306438896/artifacts/15328976835"
+      },
+      {
+        "run_id": 46306438896,
+        "artifact_id": 15328642269,
+        "filename": "d01-passing-source-15328642269.zip",
+        "sha256": "c39aa5f11c326042e5db0b382aacd4073980855ad07a2082223ed18e89e74c90",
+        "size_bytes": 2211410,
+        "expires_utc": "2026-12-13T20:43:24Z",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/46306438896/artifacts/15328642269"
+      },
+      {
+        "run_id": 49063113386,
+        "artifact_id": 16654569090,
+        "filename": "pr261-final-candidate-test69-16654569090.zip",
+        "sha256": "c149015dbd934632e16e99ab66156b895425f1ae87c7e082a3b942ec4591d812",
+        "size_bytes": 7295063,
+        "expires_utc": "2027-03-13T03:45:11Z",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/49063113386/artifacts/16654569090"
+      },
+      {
+        "run_id": 49058711714,
+        "artifact_id": 16653388478,
+        "filename": "pr261-full-failure-control-16653388478.zip",
+        "sha256": "365824772e77cfe9d41812299c17954b3c3f1f12033e70022c5ff64569c4e590",
+        "size_bytes": 7236989,
+        "expires_utc": "2027-03-13T02:53:52Z",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/49058711714/artifacts/16653388478"
+      },
+      {
+        "run_id": 49063065338,
+        "artifact_id": 16656155091,
+        "filename": "pr261-identity-failure-control-16656155091.zip",
+        "sha256": "576a9713bce7568d20a9a335e47852f5a4638490f5134f12cca3f74861334fe6",
+        "size_bytes": 7236981,
+        "expires_utc": "2027-03-13T03:44:39Z",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/49063065338/artifacts/16656155091"
+      },
+      {
+        "run_id": 49066718778,
+        "artifact_id": 16656349091,
+        "filename": "pr261-post-merge-test69-16656349091.zip",
+        "sha256": "2619ca51f89ab7092e502abaeb78898b219d2c8e654ed1ac8eceb2da7f09ded6",
+        "size_bytes": 7295053,
+        "expires_utc": "2027-03-13T04:27:56Z",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/49066718778/artifacts/16656349091"
+      },
+      {
+        "run_id": 49047971119,
+        "artifact_id": 16649931673,
+        "filename": "pr261-reconstructed-native-intel-16649931673.zip",
+        "sha256": "48892cb45046c85e017f2673b08452c3864368085658d4bdaa431edde0b76c70",
+        "size_bytes": 6430479,
+        "expires_utc": "2026-12-27T01:42:35Z",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/49047971119/artifacts/16649931673"
+      },
+      {
+        "run_id": 49047971119,
+        "artifact_id": 16649474235,
+        "filename": "pr261-reconstructed-rosetta-16649474235.zip",
+        "sha256": "369689c47498ff48e46a948a9df215f610ab8bcac4d1a17b3a7b46a3fbc925a0",
+        "size_bytes": 43505691,
+        "expires_utc": "2026-12-27T01:41:05Z",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/49047971119/artifacts/16649474235"
+      },
+      {
+        "run_id": 49045726063,
+        "artifact_id": 16648455077,
+        "filename": "pr261-reconstructed-earlier-rosetta-16648455077.zip",
+        "sha256": "4422abfb3e4d2bbfb3ba20b78c035594f721edc886904cb3aa6dd93266d40425",
+        "size_bytes": 38600382,
+        "expires_utc": "2026-12-27T00:51:01Z",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/49045726063/artifacts/16648455077"
+      },
+      {
+        "run_id": 49045726063,
+        "artifact_id": 16648325929,
+        "filename": "pr261-reconstructed-earlier-native-intel-16648325929.zip",
+        "sha256": "9081ee44a26fee1f54bb7f34b6b4df9c0fb7f9d537e15af209b8bf41f711a669",
+        "size_bytes": 6430113,
+        "expires_utc": "2026-12-27T00:52:26Z",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/49045726063/artifacts/16648325929"
+      }
+    ]
+  },
+  "selected_ci_logs": {
+    "format": "Connector-returned decoded UTF-8 job logs; concatenate parts in order. Not raw ZIP bytes or all historical CI attempts.",
+    "jobs": [
+      {
+        "run_id": 49058711714,
+        "job_id": 150905070901,
+        "conclusion": "failure",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/49058711714/job/150905070901",
+        "parts": [
+          {
+            "part": 1,
+            "git_blob_sha": "5d02880f7340cfa59dcf7575dc0d2b659fd5e522",
+            "characters": 449977,
+            "path": "archive-evidence/20261213/actions/49058711714/150905070901.part-01.log"
+          },
+          {
+            "part": 2,
+            "git_blob_sha": "9a44df348fadbcd47cbc95249aff8ec671a2f014",
+            "characters": 449841,
+            "path": "archive-evidence/20261213/actions/49058711714/150905070901.part-02.log"
+          },
+          {
+            "part": 3,
+            "git_blob_sha": "392f99e877ae803722fc025caf701dd7c84c7e0f",
+            "characters": 449820,
+            "path": "archive-evidence/20261213/actions/49058711714/150905070901.part-03.log"
+          },
+          {
+            "part": 4,
+            "git_blob_sha": "26f3383b607fac578f27910f02ef71909c348aff",
+            "characters": 387125,
+            "path": "archive-evidence/20261213/actions/49058711714/150905070901.part-04.log"
+          }
+        ]
+      },
+      {
+        "run_id": 49063065338,
+        "job_id": 150918968276,
+        "conclusion": "failure",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/49063065338/job/150918968276",
+        "parts": [
+          {
+            "part": 1,
+            "git_blob_sha": "8038661233097e4a946344ab8b5b05f8acdaf309",
+            "characters": 449991,
+            "path": "archive-evidence/20261213/actions/49063065338/150918968276.part-01.log"
+          },
+          {
+            "part": 2,
+            "git_blob_sha": "85f0b48bb1f024f749efd83453c0f289d247b642",
+            "characters": 449841,
+            "path": "archive-evidence/20261213/actions/49063065338/150918968276.part-02.log"
+          },
+          {
+            "part": 3,
+            "git_blob_sha": "b96b7ef915d6a56cdf0fa12b1a2395327a02d869",
+            "characters": 449820,
+            "path": "archive-evidence/20261213/actions/49063065338/150918968276.part-03.log"
+          },
+          {
+            "part": 4,
+            "git_blob_sha": "a66d9513f7a849063dc3e5e745fa28c7d71f19f9",
+            "characters": 233975,
+            "path": "archive-evidence/20261213/actions/49063065338/150918968276.part-04.log"
+          }
+        ]
+      },
+      {
+        "run_id": 44006496372,
+        "job_id": 133783015874,
+        "conclusion": "success",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/44006496372/job/133783015874",
+        "parts": [
+          {
+            "part": 1,
+            "git_blob_sha": "eb3d98a00951f045a0ab144e55d159090486a230",
+            "characters": 679097,
+            "path": "archive-evidence/20261213/actions/44006496372/133783015874.part-01.log"
+          }
+        ]
+      },
+      {
+        "run_id": 44006496372,
+        "job_id": 133783015888,
+        "conclusion": "success",
+        "source": "https://github.com/skyRolly/Anamorph/actions/runs/44006496372/job/133783015888",
+        "parts": [
+          {
+            "part": 1,
+            "git_blob_sha": "1a5d7aaaf2fc255a088ae65c9f984f99fa46547a",
+            "characters": 18668,
+            "path": "archive-evidence/20261213/actions/44006496372/133783015888.part-01.log"
+          }
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "Historical PR 261 original failing binary at 50bcc6ea was not retained; reconstructed diagnostics are not a retroactive pass or a fix.",
+    "H4 native host deadlines/PDC and deferred LR4 integration remain open.",
+    "Not a complete backup of every CI artifact or log. No production source, tests, workflows, or main modified by this archive operation.",
+    "Tag creation and branch deletion are separate actions requiring verification; connector does not support them."
+  ]
+}

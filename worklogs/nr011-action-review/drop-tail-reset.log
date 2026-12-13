@@ -1,1 +1,0 @@
-dsp-dump action self-check FAILED: transition-reset-idle, tail reset at block 64 has no audio effect when omitted alone.
