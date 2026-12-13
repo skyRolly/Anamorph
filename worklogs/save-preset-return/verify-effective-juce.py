@@ -15,36 +15,36 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 PREPARE = ROOT / "cmake" / "PrepareJuceOverlay.cmake"
 ISOLATE_GIT = PREPARE.with_name("IsolateJuceGit.cmake")
-PIN = "654bdbc7a9db0dae90849b44abe91f339e9f0768"
+PIN = "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a"
 RECEIPT = "anamorph-effective-juce.txt"
 OVERLAYS = {
     "Linux": {
         "platform": "X11",
         "directory": "juce-x11",
-        "patch": "juce-9.0.6-ordered-x11.patch",
+        "patch": "juce-9.0.7-ordered-x11.patch",
         "marker": "modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h",
         "definition": None,
-        "inventory": "e387d5ad015bca6268cd1c3f65540d703e67e5cb5c7ba4ba85e4def7b8feee07",
+        "inventory": "2d6562e970195a269ec5dfbd9d37474d2019ef923aa3dcb88a75beb376a0aed6",
         "patch_edit": (b"a split legacy repeat's release before a later dispatch.",
                        b"a split repeat release before a later dispatch."),
     },
     "Darwin": {
         "platform": "Darwin",
         "directory": "juce-darwin",
-        "patch": "juce-9.0.6-darwin-ordered-confirmation.patch",
+        "patch": "juce-9.0.7-darwin-ordered-confirmation.patch",
         "marker": "modules/juce_gui_basics/keyboard/juce_KeyPress.h",
         "definition": b"#define JUCE_ANAMORPH_ORDERED_DARWIN_CONFIRMATION 1",
-        "inventory": "ae4884be291804ab7bd4b6ba511272795f21493e041fa15b1328173ec103e418",
+        "inventory": "dc97aa206262f70be97351c019b889dc943df09b728e6baa4a5f2a679945edab",
         "patch_edit": (b"Available only on the original focused KeyPress during native dispatch.",
                        b"Available on the original focused KeyPress during native dispatch only."),
     },
     "Windows": {
         "platform": "Windows",
         "directory": "juce-windows",
-        "patch": "juce-9.0.6-windows-ordered-confirmation.patch",
+        "patch": "juce-9.0.7-windows-ordered-confirmation.patch",
         "marker": "modules/juce_gui_basics/keyboard/juce_KeyPress.h",
         "definition": b"#define JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION 1",
-        "inventory": "1eaf3d6ac3a7fc4b77933d242dff5d11c70f353bd8d7a020bc01c34356075b9e",
+        "inventory": "aab117268aa3f3176cbabdcac5cf6f1bc81dbcc5b0cc732ef707b3bab0ffacf2",
         "patch_edit": (b"True once on the original opt-in Return KeyPress in its native dispatch.",
                        b"True once on the original opt-in Return KeyPress in native dispatch."),
     },

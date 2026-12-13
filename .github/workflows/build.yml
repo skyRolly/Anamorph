@@ -792,6 +792,8 @@ jobs:
             -DCMAKE_C_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }} -DCMAKE_CXX_COMPILER_LAUNCHER=${{ env.ANAMORPH_COMPILER_LAUNCHER }} \
             -DANAMORPH_BUILD_NUMBER=${{ github.run_number }}
           python3 worklogs/save-preset-return/verify-effective-juce.py --configured-build-only build
+          git -C build/_deps/juce-src fetch --no-tags --depth=1 https://github.com/juce-framework/JUCE.git 654bdbc7a9db0dae90849b44abe91f339e9f0768
+          python3 tests/verify_juce_overlay_rebase.py build/_deps/juce-src
       # ABSORBED FROM THE FORMER `linux-clang` JOB, which built the same targets
       # with the same compiler in a second build directory purely because this
       # job used to be GCC's. Now that the shipped build IS the Clang build,

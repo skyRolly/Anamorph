@@ -89,8 +89,8 @@ def prepare(root, build):
     if len(receipts) != 1:
         raise ValueError("Expected exactly one prepared Darwin JUCE receipt")
     dependency = receipts[0].read_text(encoding="ascii").splitlines()
-    pin = "654bdbc7a9db0dae90849b44abe91f339e9f0768"
-    patch = source / "cmake/patches/juce-9.0.6-darwin-ordered-confirmation.patch"
+    pin = "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a"
+    patch = source / "cmake/patches/juce-9.0.7-darwin-ordered-confirmation.patch"
     if len(dependency) != 3 or dependency[:2] != [pin, digest(patch)] or not re.fullmatch(r"[0-9a-f]{64}", dependency[2]):
         raise ValueError("Prepared JUCE identity is incomplete or mismatched")
     (root / "effective-juce.txt").write_text("\n".join(dependency) + "\n", encoding="ascii")

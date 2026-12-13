@@ -1,5 +1,14 @@
 # DOCUMENTATION_COVERAGE.md
 
+## JUCE 9.0.7 candidate - 2026-12-13 UTC
+
+ADR-0084 and the JUCE upgrade worklog record the immutable 9.0.7 pin,
+upstream audit, platform overlay receipts and applied-source verification.
+ADR-0083 retains the historical overlay identities. Build, Dependency Policy,
+CI, Testing and Troubleshooting cover preparation, cache migration and the
+affected build-directory reset. Licence records and compatibility guidance
+describe the candidate without claiming native-host or release acceptance.
+
 ## Darwin Save Preset confirmation - 2026-12-10 UTC
 
 ADR-0083 records the owner-approved Darwin amendment and the AppKit
@@ -3427,7 +3436,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3974` and `.github/workflows/build.yml:4059`, this round being
+`.github/workflows/build.yml:3976` and `.github/workflows/build.yml:4061`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -3461,7 +3470,7 @@ silence is being read.
 
 **Read off the workflow, not off the review.** The report asserted that
 `check-clang-warnings.py` and `check-gcc-warnings.py` "self-test in one job and gate in another".
-They do not — `check-clang-warnings.py` self-tests at `.github/workflows/build.yml:817` and gates at
+They do not — `check-clang-warnings.py` self-tests at `.github/workflows/build.yml:819` and gates at
 `:944`, both in one job; `check-gcc-warnings.py` self-tests at `:2530` and gates at `:2551`,
 both in `linux-lto-tests`. All seven pairs are same-job. (The Clang pair was in `linux-clang` when
 this round ran; ADR-0030 folded that job into `linux`, moving both lines together and leaving the

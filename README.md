@@ -123,7 +123,7 @@ identities and original/P1 human attestations with their scope. The earlier
   Below that floor the failure is an illegal-instruction fault inside the host (`SIGILL`;
   `STATUS_ILLEGAL_INSTRUCTION` on Windows). Only Apple Silicon carries no ISA floor.
   `docs/policies/COMPATIBILITY_POLICY.md`.
-- **CMake ≥ 3.22**, a **C++23** compiler, **Ninja** (recommended). **JUCE 9.0.6** is fetched
+- **CMake ≥ 3.22**, a **C++23** compiler, **Ninja** (recommended). **JUCE 9.0.7** is fetched
   automatically (pinned to an immutable commit via CMake `FetchContent`) or pointed at a local
   checkout.
 - Linux build deps install via `scripts/setup-linux.sh`. See `docs/procedures/BUILD.md`.
@@ -176,7 +176,7 @@ only the nonlinear stages. Full detail: `docs/architecture/`.
 
 ## Documentation
 
-Current main pins JUCE 9.0.6. [Proposed ADR-0076](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) links the owner's decision to retain the integrated pin. Qualified verification and native/Level-5 acceptance remain open.
+This candidate selects JUCE 9.0.7 under [ADR-0084](docs/architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). The owner approved implementation; compatibility verification, native/Level-5 acceptance and merge/release approval remain separate.
 
 The [JUCE 9.0.5 review packet](worklogs/JUCE905_UPGRADE_REVIEW.md) supports
 [Accepted ADR-0071](docs/architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md).
@@ -202,7 +202,7 @@ The full technical documentation lives in **[`docs/`](docs/)**:
 
 The documentation falls into **four classes**, kept deliberately separate:
 
-Proposed [ADR-0076](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md) records the integrated dependency and the remaining qualified and native verification.
+[ADR-0084](docs/architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md) records the proposed dependency and its remaining verification. Historical ADR-0076 retains the 9.0.6 decision and evidence.
 
 [ADR-0082](docs/architecture/design-decisions/ADR-0082-dimensional-lfo-clock.md) records the owner-approved Dimensional timing scope.
 

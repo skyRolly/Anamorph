@@ -15,15 +15,20 @@ The [ADR-0076 record](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upg
 describes the scoped Linux object checks and the remaining platform
 inventory and native verification.
 
+**9.0.7 candidate:** the source SPDX package tuples are unchanged after
+normalizing JUCE's version, and the VST3 SDK tree is unchanged from 9.0.6.
+The Ogg licence copyright line changed upstream. Compiled-object and
+platform attribution checks for 9.0.7 remain required under ADR-0084.
+
 ## How this inventory was produced
 
 Anamorph has exactly one declared dependency: **JUCE**, fetched by CMake `FetchContent` and
-pinned to an immutable commit (`CMakeLists.txt:70-72` (`9.0.6`); proposed ADR-0076). Every third-party component
+pinned to an immutable commit (`CMakeLists.txt:70-72` (`9.0.7`); ADR-0084). Every third-party component
 below therefore arrives *inside the JUCE source tree* — nothing else is vendored, and no
 package manager is used.
 
 The previous inventory was verified against JUCE 9.0.5 and its build objects, not from
-memory. Any unverified 9.0.6 platform inventory remains open. The verification procedure is:
+memory. The 9.0.7 compiled-component and platform inventory remains open. The verification procedure is:
 
 | Question | How it was answered |
 |---|---|
@@ -36,8 +41,8 @@ To re-verify after a JUCE bump, repeat exactly that: read the new `JUCE.spdx.jso
 the list inside `LICENSE.md`), then re-run the symbol probes against a fresh Release build. See
 [`docs/policies/DEPENDENCY_POLICY.md`](docs/policies/DEPENDENCY_POLICY.md).
 
-Pinned version at the time of writing: **JUCE 9.0.6**, commit
-`654bdbc7a9db0dae90849b44abe91f339e9f0768` — CMakeLists.txt:71 (`654bdbc7a9db0dae90849b44abe91f339e9f0768`). Paths below are relative to that checkout
+Pinned candidate: **JUCE 9.0.7**, commit
+`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` — CMakeLists.txt:71 (`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`). Paths below are relative to that checkout
 (`build/_deps/juce-src/` in a local build) unless stated otherwise.
 
 ---
@@ -93,7 +98,7 @@ All of it arrives via JUCE modules; none of it is separately vendored by this re
 | **libjpeg (IJG)** | JPEG image decoding | Independent JPEG Group licence — **carries a mandatory acknowledgement** (see below) | `modules/juce_graphics/image_formats/jpglib/README` §LEGAL ISSUES |
 | **zlib** | Deflate/inflate used by JUCE's zip and PNG paths | zlib licence — © 1995-2026 Jean-loup Gailly and Mark Adler | `modules/juce_core/zip/zlib/README` (§"Copyright notice") |
 | **FLAC** | Audio-file reading via `juce_audio_formats` | BSD 3-clause — © Josh Coalson / Xiph.Org Foundation | `modules/juce_audio_formats/codecs/flac/Flac Licence.txt` |
-| **Ogg Vorbis** (libvorbis 1.3.7, libogg 1.3.6) | Audio-file reading via `juce_audio_formats` | BSD 3-clause — © 2002-2020 Xiph.org Foundation | `modules/juce_audio_formats/codecs/vorbis/COPYING` and `modules/juce_audio_formats/codecs/ogg/COPYING` (identical text). **JUCE 9.0.3 split the old `codecs/oggvorbis/` tree** into `codecs/vorbis/` and `codecs/ogg/`, moved libogg into its own C translation unit (`juce_audio_formats_ogg.c`) and upgraded it from 1.3.4 to 1.3.6; libvorbis is still 1.3.7 and the licence text is byte-identical to the `libvorbis-1.3.7/COPYING` this row cited through 9.0.2 (ADR-0060) |
+| **Ogg Vorbis** (libogg 1.3.6, libvorbis 1.3.7, with JUCE-documented changes) | Audio-file reading via `juce_audio_formats`; Ogg and Vorbis compile as separate C translation units | BSD 3-clause - Xiph.org Foundation; Ogg copyright 2002, Vorbis copyright 2002-2020 | `modules/juce_audio_formats/codecs/ogg/COPYING`, `modules/juce_audio_formats/codecs/vorbis/COPYING` and their `JUCE_UPSTREAM.txt` files. The licence terms match; the copyright lines differ. |
 | **GLEW / Mesa / Khronos OpenGL declarations** | The OpenGL entry points in `juce_gl.h` (used by the macOS/Windows GPU compositing path; Anamorph renders CPU-side on Linux per ADR-0011) | BSD (GLEW), MIT (Mesa), MIT (Khronos) | `modules/juce_opengl/opengl/juce_gl.h`, between the `BEGIN_GLEW_LICENSE` / `END_GLEW_LICENSE` markers |
 | **AudioUnitSDK** | The AU wrapper — **macOS builds only** | Apache License 2.0 | `modules/juce_audio_plugin_client/AU/AudioUnitSDK/LICENSE.txt` |
 
@@ -147,7 +152,7 @@ zlib and libpng ask for acknowledgement but explicitly do *not* require it; it i
 
 ## 3. Steinberg VST 3 — separate review required
 
-The VST 3 SDK **source code** bundled with JUCE 9.0.6 (byte-identical to the copies in 9.0.3 and 9.0.2) is under the **MIT licence**
+The VST 3 SDK **source code** bundled with JUCE 9.0.7 (byte-identical to the copies in 9.0.3 and 9.0.2) is under the **MIT licence**
 (`.../VST3_SDK/LICENSE.txt`, "Copyright (c) 2025, Steinberg Media Technologies GmbH"). That is a
 change from older SDK releases, which were dual-licensed GPLv3 / proprietary agreement — earlier
 Anamorph documentation described that older arrangement and has been corrected.

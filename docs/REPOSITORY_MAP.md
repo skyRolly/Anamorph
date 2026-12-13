@@ -3,6 +3,9 @@
 Directory and file map with per-component responsibilities. Architecture rationale is in
 `docs/architecture/ARCHITECTURE.md`.
 
+The 9.0.7 candidate and its remaining validation are recorded in
+[ADR-0084](architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md).
+
 `docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md` records the
 Proposed JUCE upgrade; human Architecture Review and acceptance remain pending.
 The [JUCE retention decision record](../worklogs/engineering-review/juce906-owner-decision.md)
@@ -65,7 +68,7 @@ evidence lives in `worklogs/engineering-review/nr026-b2/`. No release is approve
 
 ```
 Anamorph/
-├── CMakeLists.txt          Build: JUCE FetchContent (9.0.6, pinned by commit SHA), AnamorphDSP INTERFACE lib,
+├── CMakeLists.txt          Build: JUCE FetchContent (9.0.7, pinned by commit SHA), AnamorphDSP INTERFACE lib,
 │                           AnamorphHardening flags (ADR-0021), plugin target
 │                           (VST3 [+AU on macOS] [+Standalone]), tests app.
 ├── README.md               Project façade (features, status, quick start, docs nav).
@@ -301,7 +304,7 @@ Its 2026-10-29 fallback amendment adds `cmake/MacIcon.cmake` and
 ## `docs/` — documentation library
 
 The historical 9.0.5 decision is `docs/architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md`;
-its execution record is `worklogs/JUCE905_UPGRADE_REVIEW.md`. Main now pins 9.0.6;
+its execution record is `worklogs/JUCE905_UPGRADE_REVIEW.md`. At that checkpoint main pinned 9.0.6;
 HD-10 retains it. ADR-0076 still tracks separate qualified and native verification. The JUCE904 and ADR-0060
 records retain their dated 9.0.4/9.0.3 evidence.
 
