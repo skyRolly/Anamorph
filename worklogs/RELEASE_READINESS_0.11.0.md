@@ -23,6 +23,19 @@ creates no tag, draft, release, acceptance or permission to merge.
 | Audible behavior, PDC and performance | **OPEN for applicable final-candidate coverage.** The owner's LRV2-G50 audio attestation and earlier Level-5 approvals retain their documented scopes; they are not relabelled as 9.0.7 final-binary evidence. | Check H4 and Mix transitions, Apply/Match and retained state, Dimensional musical behavior, oversampling/Bypass/algorithm PDC, and callback deadlines, including 192 kHz/8x with 64/128-frame buffers and one, two, four and eight instances where supported. |
 | Level 5, packaging and release | **OPEN.** Previous owner attestations remain historical evidence; a successful automated run is not a new listening sign-off. | Complete the applicable owner Level-5 and release checklist, check exact-binary assets and notices, and obtain separate authorization for versioning, tag, draft and publication. |
 
+## Applicable decision and acceptance scopes
+
+| Decision | Retained disposition | Remaining release-specific evidence |
+| --- | --- | --- |
+| ADR-0070 ScopeBuffer | The owner accepted item 5's measured cost on the recorded physical Intel Mac and workloads, and separately attested the then-applicable manual gates. The accepted atomic-window contract is unchanged. | Keep Test 61 open and its normal gate blocking; the historical cost acceptance does not establish other machines, GUI/FFT cost or this anomaly's cause. |
+| ADR-0074 H4 | HD-04 was accepted and PR #263 integrated the recovery. | Named-host reconstruction, Mix transitions, PDC and callback deadlines remain separate. |
+| ADR-0075 and D265 | HD-06 and the bounded implementation decisions were accepted; PR #265 integrated recovery and Apply authority. The protocol record identifies owner-authorized AI technical review. | Confirm any required human Architecture Review coverage for release and exercise actual host recovery, Apply, Match and state behavior. |
+| ADR-0080 and ADR-0081 Chorus | The owner explicitly reviewed the production Chorus compatibility exception and the Depth default; the LRV2-G50 audio attestation retains its documented scope. | Check the applicable final-binary state, preset, automation, host and performance matrix without inventing a new host attestation. |
+| ADR-0082 Dimensional | HD-05 was accepted and PR #264 integrated the clock correction. | Check applicable named-host transitions, timing and musical acceptance. |
+| ADR-0083 native confirmation | HD-12 and subsequent bounded amendments were accepted and PR #261 integrated them; the Darwin and Windows records identify owner-authorized AI technical review. | Confirm applicable human Architecture Review coverage for release and test physical input, focus, accessibility and the actual hosts. |
+| ADR-0084 JUCE 9.0.7 | The owner approved the implementation scope and PR #271 integrated it. That approval is not native-host, Level-5 or release acceptance. | Complete the remaining attribution assessment and applicable final-source compatibility, host and release gates. |
+| HD-15 / HD-37 | The existing instruction ceilings and deferral of the wider production LR4 candidate remain binding. | No production activation is proposed; any future activation requires its own specified correctness, cost and owner gates. |
+
 ## Owner-only validation handoff
 
 For each new native result record the final source commit and tree, effective
