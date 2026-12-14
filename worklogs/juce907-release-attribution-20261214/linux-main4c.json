@@ -1,0 +1,182 @@
+{
+  "observed_utc": "2026-12-14T03:37:35.619218+00:00",
+  "archives": {
+    "/dev/shm/anamorph-release-tools/main4c-linux.zip": "f9729ffe4eaf0a8feb6fcd10d19a4ecd9ae1ab0a26cb8842b9ebd82830c114ab",
+    "/dev/shm/anamorph-release-tools/main4c-linux-debug.zip": "75d3d7b56790ad483b5c0e10193bf5247e132c15ad882f05c59f8c80b59dcf07"
+  },
+  "tools": {
+    "llvm-nm": "ed2427f2e14ac235a12fc3ca878f3621dd347e1e0dba7a316824f4d2a5e78403",
+    "llvm-dwarfdump": "9024e3f44128b70751e2e7a73271701336da28eb94d2aa2775d999a90dd3948c",
+    "llvm-readobj": "e513bd45eb2b0f4d3740dfa312416a250c2e95c5dd5d4713c0e04d253c89b4eb"
+  },
+  "linux": {
+    "vst3": {
+      "image_sha256": "cc8512dc7cc19bbaaa9a97a76ab405cf63b68de84e1652ff4b1a8e489b0a6dd0",
+      "debug_sha256": "c16e850181b85bf4a41672b4045b8fae2f37bdf8f961610347c9625458615a61",
+      "build_id": "638aebbf59a0ae31006c49310051d1fac3b1395f",
+      "symbols": {
+        "LunaSVG": {
+          "count": 223,
+          "example": "void (anonymous namespace)::lunasvg::SVGElement::transverse<(anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&)::$_0>((anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&)::$_0)"
+        },
+        "PlutoVG": {
+          "count": 17,
+          "example": "juce_plutovg_color_init_hsla"
+        },
+        "stb_truetype": {
+          "count": 5,
+          "example": "stbtt_GetFontOffsetForIndex"
+        },
+        "stb_image": {
+          "count": 44,
+          "example": "stbi__YCbCr_to_RGB_simd"
+        },
+        "stb_image_write": {
+          "count": 0,
+          "example": null
+        },
+        "FreeType": {
+          "count": 0,
+          "example": null
+        },
+        "FLAC": {
+          "count": 0,
+          "example": null
+        },
+        "Ogg": {
+          "count": 0,
+          "example": null
+        },
+        "Vorbis": {
+          "count": 0,
+          "example": null
+        },
+        "JPEG": {
+          "count": 0,
+          "example": null
+        },
+        "PNG": {
+          "count": 0,
+          "example": null
+        },
+        "SheenBidi": {
+          "count": 0,
+          "example": null
+        },
+        "HarfBuzz": {
+          "count": 0,
+          "example": null
+        },
+        "zlib": {
+          "count": 0,
+          "example": null
+        },
+        "MP3": {
+          "count": 0,
+          "example": null
+        },
+        "Opus": {
+          "count": 0,
+          "example": null
+        },
+        "WebP": {
+          "count": 0,
+          "example": null
+        }
+      }
+    },
+    "standalone": {
+      "image_sha256": "5d6b338ac457bb856605d1582c739017a3b4c6d20356ecac87962f6708e0cf8d",
+      "debug_sha256": "7e8b75dd5a9660aa70828d3804adb42a2c634096a42e5de0897aa104da02215e",
+      "build_id": "08b42c4c600fa3f12587d7a2476e8e3a7a40ad28",
+      "symbols": {
+        "LunaSVG": {
+          "count": 223,
+          "example": "void (anonymous namespace)::lunasvg::SVGElement::transverse<(anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&)::$_0>((anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&)::$_0)"
+        },
+        "PlutoVG": {
+          "count": 17,
+          "example": "juce_plutovg_color_init_hsla"
+        },
+        "stb_truetype": {
+          "count": 5,
+          "example": "stbtt_GetFontOffsetForIndex"
+        },
+        "stb_image": {
+          "count": 44,
+          "example": "stbi__YCbCr_to_RGB_simd"
+        },
+        "stb_image_write": {
+          "count": 0,
+          "example": null
+        },
+        "FreeType": {
+          "count": 0,
+          "example": null
+        },
+        "FLAC": {
+          "count": 0,
+          "example": null
+        },
+        "Ogg": {
+          "count": 0,
+          "example": null
+        },
+        "Vorbis": {
+          "count": 0,
+          "example": null
+        },
+        "JPEG": {
+          "count": 0,
+          "example": null
+        },
+        "PNG": {
+          "count": 0,
+          "example": null
+        },
+        "SheenBidi": {
+          "count": 0,
+          "example": null
+        },
+        "HarfBuzz": {
+          "count": 0,
+          "example": null
+        },
+        "zlib": {
+          "count": 1,
+          "example": "deflateInit2_"
+        },
+        "MP3": {
+          "count": 0,
+          "example": null
+        },
+        "Opus": {
+          "count": 0,
+          "example": null
+        },
+        "WebP": {
+          "count": 0,
+          "example": null
+        }
+      }
+    }
+  },
+  "macos": {},
+  "limitations": [
+    "Names present in matched debug data identify selected linked code only.",
+    "Absent names do not prove exclusion after LTO, inlining or stripping.",
+    "These historical artifacts are not a 0.11.0 candidate or native-host acceptance."
+  ],
+  "tool_warnings": [
+    {
+      "member": "Anamorph.vst3.so.debug",
+      "tool": "/dev/shm/anamorph-release-tools/llvm-readobj",
+      "stderr": "/dev/shm/anamorph-release-tools/llvm-readobj: warning: '<stdin>': no valid dynamic table was found\n"
+    },
+    {
+      "member": "Anamorph.standalone.debug",
+      "tool": "/dev/shm/anamorph-release-tools/llvm-readobj",
+      "stderr": "/dev/shm/anamorph-release-tools/llvm-readobj: warning: '<stdin>': no valid dynamic table was found\n"
+    }
+  ]
+}
