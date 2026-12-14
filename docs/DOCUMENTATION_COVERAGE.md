@@ -1,5 +1,21 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Native Intel AppKit recurrence - 2026-12-14 UTC
+
+RISK-022, its investigation record, the readiness matrix and handover now
+record the second required-CI failure and reopened investigation. The two
+bounded pump replays retain their separate source, binary and timing evidence;
+neither established the cause. The earlier passing baseline remains separate
+evidence, not a causal repair.
+The old 0.10.1 operational snapshot is explicitly historical; the release
+branch's candidate version is 0.11.0.
+
+The 2026-12-14 UTC owner disposition defers further RISK-022 investigation and
+accepts its unresolved residual risk for continued 0.11.0 preparation on
+condition that all mandatory validation gates pass. Known Issues, Handover,
+the owner checklist, risk and readiness records retain both failures and all
+three diagnostic nonreproductions without claiming a fix or infrastructure cause.
+
 ## 0.11.0 release preparation - 2026-12-14 UTC
 
 The release-readiness, compatibility, Level-5 and Architecture Review records

@@ -8,8 +8,60 @@ including the native Intel AppKit replay. This is validation of that later
 source, not a diagnosis or repair of the historical failure. The issue remains
 OPEN under [RISK-022](../docs/FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure),
 and the final versioned main and tag-triggered workflow still need their own
-unchanged validation. The following observations and then-current hold are
-historical and retain their original execution identities.
+unchanged validation. The [PR #277 run 49256800917](https://github.com/skyRolly/Anamorph/actions/runs/49256800917)
+subsequently failed the same check in [native Intel job 151540756816](https://github.com/skyRolly/Anamorph/actions/runs/49256800917/job/151540756816),
+after 7,621 DSP and 17,207 State checks passed. The recurrence reopened active
+investigation; neither the earlier nonreproduction nor the later failure proves
+its cause. On 2026-12-14 UTC the owner concluded this diagnostic campaign and
+accepted the unresolved residual risk for continued 0.11.0 preparation,
+conditional on all mandatory gates passing. This does not accept the failed
+PR-head gate, establish a repair or waive any test. Further active investigation
+is deferred unless the RISK-022 reopening criteria are met. The following
+observations and then-current hold are historical and retain their original
+execution identities.
+
+The reopened investigation's first [pump observer](https://github.com/skyRolly/Anamorph/actions/runs/49270665029)
+at diagnostic commit `d23652ce1a6a04a0d30f8921bcd7bd8bc807f873` passed all
+635 checks without reproducing check 23. The first fixture setup marker to
+the text post took 2,502.110 ms; the separate text wait took 1,643.427 ms.
+Its first callback entered 1,642.984 ms after posting; two earlier CF pump
+calls took 638.617 and 964.855 ms. The
+handled-source return does not identify the source. Insertion took 0.276 ms.
+The [25-payload artifact](https://github.com/skyRolly/Anamorph/actions/runs/49270665029/artifacts/16742878982)
+was independently checked against its manifest and ZIP CRCs; its SHA-256 is
+`dff369c9dbf699855226b298bd2704cd5eb4bcdb20cc65095afedfa47fa66d46`.
+Its instrumented executable SHA-256 is
+`ac710c291d5eb6ec2bb23156ad297f01d000afa230832e38e19a6c849cbb2f06`;
+its x86_64 Mach-O UUID `B16C8FCD-16E0-3FAB-88AA-71523059B1B1` was
+independently checked from the retained binary. It is not the unavailable
+failed binary. The second and final authorized
+[follow-up](https://github.com/skyRolly/Anamorph/actions/runs/49275518725),
+diagnostic commit `964ec1cda916694311a00ca31067ae5ebfe0a21c`, also passed
+635 checks. Its first fixture setup marker to the text post took 2,479.517 ms;
+its first callback entered 1,620.843 ms after posting, and the separate text
+wait took 1,622.648 ms. One preceding CF call took 1,040.203 ms
+elapsed and 0.107 ms of test-thread CPU. The observer recorded the gap after
+its before-sources marker and before its exit marker, but did not identify
+the handled source or distinguish blocking from descheduling. A second CF
+call took 556.743 ms elapsed and 57.277 ms of test-thread CPU. Its
+[25-payload artifact](https://github.com/skyRolly/Anamorph/actions/runs/49275518725/artifacts/16747921100)
+passed manifest, ZIP CRC and independent Mach-O UUID checks; SHA-256 is
+`424ec89d83570981a16dc7c98b52226f3b04198b64d674cd11cdd6e84e4acab9`.
+The separately built executable SHA-256 is
+`4c1c1d92006fc481950fbfb204d112add07a58bfd83ec4775658261ac650a056`,
+with x86_64 UUID `50433648-8240-3890-8CF7-5403C242858F`. Both replays are
+inconclusive nonreproduction. Their observer and phase hooks can alter timing;
+neither identifies the source or establishes a cause or a justified production
+or test-harness correction for either failed run. The two-replay authorization
+is exhausted. The failed historical PR head remains blocked; a revised
+candidate must pass all unchanged required gates under the owner disposition.
+
+The prior unpushed documentation commit `1ab7a881b8745e4f23882c8497eb1524c2be30c4`
+is represented by the preserved documentation-only equivalent
+[`aad5ac5921646b3bc46af53a665591bc27682451`](https://github.com/skyRolly/Anamorph/commit/aad5ac5921646b3bc46af53a665591bc27682451).
+That equivalent's five-file change was applied to the release branch and
+updated for the subsequent owner disposition; the diagnostic branch and its
+historical source and execution identities remain unchanged.
 
 Observed: 2026-12-14 04:04 UTC.
 
@@ -64,8 +116,9 @@ rerun of the original binary.
 One new observer result warrants attention: its first heartbeat was accepted
 but had not entered when its 250 ms check ended, about 695 ms after posting.
 It entered about 1,509 ms after posting, after the text callback had been
-queued. The first text callback entered about 814 ms after its own post and
-completed within the original deadline. The other three heartbeats completed
+queued. The first text callback entered about 814 ms after its own post;
+the observed insertion took about 0.244 ms and completed within the original
+deadline. The other three heartbeats completed
 before their heartbeat checks ended. The 250 ms deadline is checked between
 pump iterations, so a blocking iteration can exceed it. The observer does not
 separately time `CFRunLoopRunInMode` and AppKit event dispatch; it does not

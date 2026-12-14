@@ -12,8 +12,11 @@ and [CodeQL 49227370193](https://github.com/skyRolly/Anamorph/actions/runs/49227
 The final versioned main and tag workflow still need separate exact-source
 validation. [RISK-021](FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved)
 and [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
-remain OPEN; the latter records the separate historical Intel AppKit replay
-failure and inconclusive diagnostic. The [readiness matrix](../worklogs/RELEASE_READINESS_0.11.0.md)
+remain OPEN. The latter recurred at PR #277's native Intel AppKit check 23;
+three diagnostic replays did not establish its cause. On 2026-12-14 UTC the
+owner deferred active investigation and accepted the unresolved residual risk
+for continued 0.11.0 preparation, conditional on every mandatory gate passing.
+The failed PR head remains failed. The [readiness matrix](../worklogs/RELEASE_READINESS_0.11.0.md)
 records the remaining engineering and legal boundaries.
 
 **Historical 0.11.0 preparation - 2026-12-14 03:52 UTC:** The owner merged PRs #274 and #275;
@@ -499,9 +502,9 @@ carries its 2026-07-26 review date — its content (product model, distribution 
 owner/legal decisions) is unaffected by the version renumbering, and it is re-dated when its
 substance next changes rather than on every version bump.
 
-## Operational status — current
+## Operational status — historical 0.10.1 snapshot
 
-Product version is 0.10.1. The main audit baseline is
+At this historical snapshot, product version was 0.10.1. The main audit baseline was
 `e1607daff23bdd2bb9840cd1c63a4dd5655d9d15` and includes PRs #256, #258 and #259.
 Exact-head [Build & Validate](https://github.com/skyRolly/Anamorph/actions/runs/47503753441),
 [CodeQL](https://github.com/skyRolly/Anamorph/actions/runs/47503753431) and

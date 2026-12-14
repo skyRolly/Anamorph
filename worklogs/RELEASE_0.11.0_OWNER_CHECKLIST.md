@@ -15,6 +15,12 @@ release artifacts still need their own verification. The owner authorizes the
 version PR, guarded merge, tag and unpublished Draft only after the required
 gates; public publication and commercial/legal decisions remain separate.
 
+On 2026-12-14 UTC the owner also deferred further active RISK-022 investigation
+and accepted its unresolved residual risk for continued 0.11.0 preparation,
+conditional on all mandatory gates passing. This does not accept the failed
+PR-head job, establish a causal repair or waive a test. RISK-021 remains open
+and separate. A new mandatory failure stops release progression.
+
 ## Historical prospective checklist - earlier 2026-12-14 UTC
 
 The following unexecuted handoff is preserved as the earlier planning record.
