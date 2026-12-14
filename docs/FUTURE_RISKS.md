@@ -1,5 +1,36 @@
 # FUTURE_RISKS.md
 
+## RISK-021 - Recurrent Rosetta Test 61 failure, cause unresolved
+
+- **Status: OPEN; active investigation deferred by owner on 2026-12-14 UTC.**
+  The earlier main run 40221042187 and main `98232689` run 49167681691
+  both failed the serial x86_64 Rosetta Test 61. The latter reported 7,621
+  DSP checks and one failure; its following translated State suite did not
+  run. The identical printed pairs do not establish the comparison-time right
+  operand or flags because the print path reloads that value.
+- **Impact and likelihood:** a mandatory test gate has failed. Product or
+  real-host impact and the rate of recurrence are unverified; neither data
+  corruption nor a Rosetta, compiler or product cause has been established.
+  The historical and current failures used different ScopeBuffer implementations.
+- **Evidence and disposition:** Phase I preserved and verified the failing
+  executable. The owner-authorized Phase II ran that slice once on each of
+  Rosetta and native Intel, then an instrumented full DSP suite once on each;
+  all four reported 7,621 checks and zero failures. This is bounded
+  nonreproduction, not causal repair, defect closure, gate waiver or final
+  residual-risk acceptance. The [Phase II report and verified archive](https://github.com/skyRolly/Anamorph/tree/dc67f1a242577882f2c2144ffd13177d73361b17)
+  retain the original failure, binaries, controls, outcomes and limitations.
+  RISK-017 is a separate AU teardown precedent, not a shared cause or severity.
+- **Reopen active investigation:** if Test 61 fails again in ordinary CI, stop
+  and preserve that run's exact binary, source, output, comparison evidence
+  and environment. Also reopen on a supported host's observed scope-window,
+  vectorscope or spectrum anomaly plausibly related to this path, retaining the
+  host, artifact, source and reproduction details. A new discriminating
+  technical observation also warrants review. No additional speculative
+  campaign follows from this deferral.
+- **Release boundary:** the existing DSP, State, Rosetta and all other required
+  gates remain blocking. A later passing build is source-bound validation,
+  not proof of the cause or repair. The 0.11.0 decision remains separate.
+
 ## RISK-020 — Unguarded reference-processor model can reverse source-time reads
 
 - **Research candidate only; mathematical counterexample Verified, current
@@ -193,6 +224,7 @@ sanctioned staleness-hint pattern, H3/H4/H11 are bounded Class-B changes); befor
 | RISK-014 | **RESOLVED 2026-09-19 (round 51, ADR-0056), COMPLETED 2026-09-21 (round 53)** — both host-state XML parser surfaces (the session chunk and each A/B slot payload) are bounded at 256 KB / depth 8 / no `DOCTYPE` before `juce::parseXML`, each on its own. Round 51's closure claim was overstated: the boundary admitted an opening tag whose quote never closes, and a 12 KB chunk still SIGSEGV'd until round 53 refused it. Valid and legacy sessions are unchanged in both rounds | — | — |
 | RISK-015 | Host state accepts first-document/trailing-content, NUL-hidden tail, invalid UTF-8 and some parseable truncated chunks that preset files refuse | Low for the tested bounded cases — silent recovery or defaulting rather than refusal | Mechanism verified on JUCE 9.0.4 by State 116 E and State 144 on both outer/inner surfaces; truncation is not uniformly accepted. Additional restrictions need an owner ruling; see the 0.9.10 decision package. |
 | RISK-016 | **RESOLVED 2026-09-21 (round 53)** — the three `fuzz` corpus seeds were stored in a container no pinned JUCE writes, so they decoded to nothing and the release-blocking fuzz budget started from inputs that reached no parser | Medium (were it reached) | — |
+| RISK-021 | Recurrent Rosetta Test 61 failure; cause and product impact unconfirmed | Unassessed for product; CI gate failure confirmed | Intermittent observation; rate unknown |
 
 ---
 

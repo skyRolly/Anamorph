@@ -1,5 +1,22 @@
 # Next release investigation and development roadmap
 
+## 0.11.0 readiness boundary - 2026-12-14 UTC
+
+The owner concluded active Rosetta Test 61 diagnosis while keeping the issue
+OPEN. Main `98232689` failed Build 49167681691; four bounded Phase II DSP
+executions did not reproduce it. [RISK-021](../docs/FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved)
+records the evidence and reopen triggers. The current source version remains
+0.10.1; no 0.11.0 tag, draft or release is created by this record.
+
+After separately authorized review and integration of preparation changes,
+run one unchanged normal Build & Validate on the actual integrated candidate.
+It must execute the DSP and State suites, including x86_64 Rosetta, and every
+other mandatory release gate. Stop and retain evidence on any failure. A pass
+is source-bound validation, not a causal fix or final risk acceptance. Native
+host, Level-5, attribution and owner release decisions remain separate.
+The existing 0.10.1 unpublished draft and historical approvals below retain
+their own identities and scope.
+
 ## Current 0.10.1 unpublished draft — 2026-11-07 UTC
 
 The owner-merged [PR #229](https://github.com/skyRolly/Anamorph/pull/229) produced
