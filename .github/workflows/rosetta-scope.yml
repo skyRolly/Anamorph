@@ -1,11 +1,11 @@
-name: Bounded native Intel AppKit observer (nonshipping)
+name: Bounded native Intel AppKit pump observer (nonshipping)
 
-# This branch-only workflow replaces no production gate. Never merge it.
+# Existing isolated diagnostic branch only. Never merge into a product branch.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Explicitly authorized focused observer
+        description: One authorized focused native replay
         type: choice
         options: [scope]
         default: scope
@@ -24,17 +24,20 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
-      - name: Validate observer state and source-contract omission controls
+          fetch-depth: 0
+      - name: Verify the observer and partial-trace controls
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 4c585246ba0812ba76e3c0d9692d40d7ab9733db
-          c++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic tests/appkit_peer_observer_controls.cpp -o "$RUNNER_TEMP/appkit-observer-controls"
-          "$RUNNER_TEMP/appkit-observer-controls"
-          python3 scripts/check-appkit-observer-contract.py
-          python3 -O scripts/check-appkit-observer-contract.py
-          python3 scripts/run-appkit-observer.py --self-test
-          python3 -O scripts/run-appkit-observer.py --self-test
+          git merge-base --is-ancestor 09c96912eba0e28cc5235232ff6d2608b159b27e HEAD
+          git diff --exit-code 09c96912eba0e28cc5235232ff6d2608b159b27e HEAD -- src/ cmake/ CMakeLists.txt
+          git diff --exit-code 80a404c5d360eefc84cdca147577a7572bbb4ede HEAD -- .github/workflows/build.yml .github/workflows/release.yml
+          python3 scripts/check-appkit-pump-contract.py
+          python3 -O scripts/check-appkit-pump-contract.py
+          python3 scripts/appkit-pump-observer.py --self-test
+          python3 -O scripts/appkit-pump-observer.py --self-test
+          c++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic tests/appkit_pump_trace_controls.cpp -o "$RUNNER_TEMP/pump-control"
+          python3 -c 'import subprocess,sys; p=subprocess.run(sys.argv[1:]); print("partial-writer exit:",p.returncode); sys.exit(0 if p.returncode == -9 else 1)' "$RUNNER_TEMP/pump-control" "$RUNNER_TEMP/pump-partial.bin"
+          python3 scripts/appkit-pump-observer.py --verify-partial "$RUNNER_TEMP/pump-partial.bin"
 
   native-intel:
     needs: observer-controls
@@ -43,15 +46,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
-      - name: Record source and native runner identity
+          fetch-depth: 0
+      - name: Record exact source, environment and comparison
         run: |
           set -euo pipefail
-          mkdir -p evidence
-          test "$(git rev-parse HEAD^)" = 4c585246ba0812ba76e3c0d9692d40d7ab9733db
           test -z "$(git status --porcelain)"
-          git rev-parse HEAD HEAD^{tree} HEAD^ 'HEAD^^{tree}' > evidence/source-identities.txt
-          git diff --binary --no-ext-diff HEAD^ HEAD > evidence/diagnostic.patch
+          git merge-base --is-ancestor 09c96912eba0e28cc5235232ff6d2608b159b27e HEAD
+          git diff --exit-code 09c96912eba0e28cc5235232ff6d2608b159b27e HEAD -- src/ cmake/ CMakeLists.txt
+          git diff --exit-code 80a404c5d360eefc84cdca147577a7572bbb4ede HEAD -- .github/workflows/build.yml .github/workflows/release.yml
+          mkdir -p evidence
+          git rev-parse HEAD HEAD^{tree} 09c96912eba0e28cc5235232ff6d2608b159b27e '09c96912eba0e28cc5235232ff6d2608b159b27e^{tree}' > evidence/source-identities.txt
+          git diff --binary 09c96912eba0e28cc5235232ff6d2608b159b27e HEAD -- tests/editor_darwin_return_key_tests.mm tests/appkit_pump_trace.h tests/appkit_pump_trace_controls.cpp scripts/appkit-pump-observer.py scripts/check-appkit-pump-contract.py .github/workflows/rosetta-scope.yml > evidence/diagnostic.patch
           {
             date -u '+%Y-%m-%dT%H:%M:%SZ'
             printf 'ImageOS=%s\nImageVersion=%s\nRUNNER_ARCH=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}" "${RUNNER_ARCH:-unknown}"
@@ -59,24 +64,29 @@ jobs:
             sw_vers
             sysctl -n machdep.cpu.brand_string
             xcodebuild -version
+            xcrun --show-sdk-version
             clang --version
             cmake --version
+            printf 'Compiler launcher: empty, matching failed run 49256800917 (ccache unavailable).\n'
+            printf 'Build number: 3185, matching failed run.\n'
           } > evidence/environment.txt 2>&1
           test "$(uname -m)" = x86_64
           test "$(sysctl -n sysctl.proc_translated 2>/dev/null || printf 0)" = 0
-      - name: Check native observer controls before the replay
+      - name: Recheck observer controls on native Intel
         run: |
           set -euo pipefail
-          c++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic tests/appkit_peer_observer_controls.cpp -o "$RUNNER_TEMP/appkit-observer-controls"
-          "$RUNNER_TEMP/appkit-observer-controls" | tee evidence/observer-controls.txt
-          python3 scripts/check-appkit-observer-contract.py | tee evidence/source-contract.txt
-          python3 scripts/run-appkit-observer.py --self-test | tee evidence/outcome-controls.txt
+          python3 scripts/check-appkit-pump-contract.py | tee evidence/source-contract.txt
+          python3 scripts/appkit-pump-observer.py --self-test | tee evidence/outcome-controls.txt
+          c++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic tests/appkit_pump_trace_controls.cpp -o "$RUNNER_TEMP/pump-control"
+          python3 -c 'import subprocess,sys; p=subprocess.run(sys.argv[1:]); print("partial-writer exit:",p.returncode); sys.exit(0 if p.returncode == -9 else 1)' "$RUNNER_TEMP/pump-control" "$RUNNER_TEMP/pump-partial.bin"
+          python3 scripts/appkit-pump-observer.py --verify-partial "$RUNNER_TEMP/pump-partial.bin" | tee evidence/partial-control.txt
+          cp "$RUNNER_TEMP/pump-partial.bin" evidence/
       - name: Install normal build generator
         run: |
           set -euo pipefail
           if ! command -v ninja >/dev/null; then brew install ninja; fi
           ninja --version | tee evidence/ninja-version.txt
-      - name: Configure normal native Intel Release inputs
+      - name: Configure the failed run's native Intel Release inputs
         run: |
           set -euo pipefail
           cmake -B build -G Ninja \
@@ -86,15 +96,16 @@ jobs:
             -DCMAKE_C_COMPILER_LAUNCHER= \
             -DCMAKE_CXX_COMPILER_LAUNCHER= \
             -DANAMORPH_BUILD_STANDALONE=OFF \
-            -DANAMORPH_BUILD_NUMBER=3173 \
+            -DANAMORPH_BUILD_NUMBER=3185 \
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON 2>&1 | tee evidence/configure.log
           cp build/CMakeCache.txt build/compile_commands.json evidence/
-      - name: Verify effective JUCE and overlay identity
+      - name: Verify pinned JUCE and Darwin overlay
         run: |
           set -euo pipefail
           test "$(git -C build/_deps/juce-src rev-parse HEAD)" = ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a
           test -z "$(git -C build/_deps/juce-src status --porcelain)"
           shasum -a 256 cmake/patches/juce-9.0.7-darwin-ordered-confirmation.patch > evidence/overlay.sha256
+          printf '%s  %s\n' e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015 cmake/patches/juce-9.0.7-darwin-ordered-confirmation.patch | shasum -a 256 --check
           python3 - <<'PY'
           from pathlib import Path
           expected = ['ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a',
@@ -105,13 +116,12 @@ jobs:
               raise SystemExit('missing, ambiguous or mismatched effective JUCE receipt')
           Path('evidence/effective-juce.txt').write_text(str(receipts[0]) + '\n' + receipts[0].read_text())
           PY
-          printf '%s  %s\n' e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015 cmake/patches/juce-9.0.7-darwin-ordered-confirmation.patch | shasum -a 256 --check
       - name: Build the normal Release targets
         run: |
           set -euo pipefail
           cmake --build build --config Release --verbose > evidence/build.log 2>&1
           ninja -C build -t commands AnamorphStateTests > evidence/state-compile-link-commands.txt
-      - name: Retain the diagnostic executable before execution
+      - name: Retain the actual observer executable
         run: |
           set -euo pipefail
           BIN=build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
@@ -123,12 +133,25 @@ jobs:
           dwarfdump --uuid "$BIN" > evidence/macho-uuid.txt
           file "$BIN" > evidence/executable-file.txt
           otool -L "$BIN" > evidence/runtime-libraries.txt
-      - name: Execute the focused AppKit replay once
-        run: python3 scripts/run-appkit-observer.py --executable build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --report-dir evidence
-      - name: Retain source, binary, stage observations and outcomes
+      - name: Execute the focused replay exactly once
+        run: python3 scripts/appkit-pump-observer.py --executable build/AnamorphStateTests_artefacts/Release/AnamorphStateTests --report-dir evidence
+      - name: Manifest all retained evidence
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          root = Path('evidence')
+          files = sorted(p for p in root.rglob('*') if p.is_file() and p.name != 'SHA256SUMS')
+          with (root / 'SHA256SUMS').open('w') as stream:
+              for path in files:
+                  stream.write(sha256(path.read_bytes()).hexdigest() + '  ' + path.relative_to(root).as_posix() + '\n')
+          PY
+      - name: Retain binary, full output and partial trace even on failure
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Anamorph-Intel-AppKit-observer-${{ github.run_id }}-${{ github.run_attempt }}
+          name: Anamorph-Intel-AppKit-pump-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           path: evidence/

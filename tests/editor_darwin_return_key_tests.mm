@@ -2,11 +2,9 @@
 // the system event stream. The replay scope supplies the controlled source
 // prerequisite for constructed NSEvents in this nonshipping target only.
 #include "PluginEditor.h"
-#include "appkit_peer_observer.h"
+#include "appkit_pump_trace.h"
 #import <AppKit/AppKit.h>
 #include <Carbon/Carbon.h>
-#include <objc/runtime.h>
-#include <pthread.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -25,78 +23,6 @@ static_assert (mainReturn == 0x24 && keypadEnter == 0x4c);
 
 enum class Delivery { key, equivalentThenKey, imeThenFallback };
 
-static void printAppKitObservation (const char* point, const appkit_observer::Observer& observer,
-                                    bool textObserved)
-{
-    const auto state = observer.snapshot();
-    std::uint64_t threadId = 0;
-    const auto threadStatus = pthread_threadid_np (nullptr, &threadId);
-    const bool mainThread = [NSThread isMainThread];
-    auto* manager = juce::MessageManager::getInstanceWithoutCreating();
-    char mode[160] = "unavailable";
-    if (auto* currentMode = CFRunLoopCopyCurrentMode (CFRunLoopGetCurrent()))
-    {
-        if (! CFStringGetCString (currentMode, mode, sizeof (mode), kCFStringEncodingUTF8))
-            std::snprintf (mode, sizeof (mode), "unrepresentable");
-        CFRelease (currentMode);
-    }
-    int running = -1, active = -1;
-    long windowNumber = -1;
-    const void* windowIdentity = nullptr;
-    const void* responderIdentity = nullptr;
-    const char* responderClass = "unavailable";
-    if (mainThread && NSApp != nil)
-    {
-        running = [NSApp isRunning] ? 1 : 0;
-        active = [NSApp isActive] ? 1 : 0;
-        auto* window = [NSApp keyWindow];
-        auto* responder = [window firstResponder];
-        windowIdentity = (const void*) window;
-        responderIdentity = (const void*) responder;
-        windowNumber = window != nil ? static_cast<long> ([window windowNumber]) : -1;
-        if (responder != nil) responderClass = object_getClassName (responder);
-    }
-    std::fprintf (stderr,
-                  "APPKIT_OBSERVER point=%s monotonic_ms=%.3f marks=0x%04x class=%s observed=%d "
-                  "heartbeat_accepted=%d heartbeat_entered=%d heartbeat_completed=%d "
-                  "text_accepted=%d text_entered=%d field_valid=%d field_invalid=%d "
-                  "before_insert=%d after_insert=%d published=%d callback_tail=%d pump_after_tail=%d "
-                  "thread=%llu thread_status=%d ns_thread=%p ns_main_thread=%p main=%d "
-                  "juce_thread=%p juce_message=%d "
-                  "ns_running=%d ns_active=%d key_window=%p window_number=%ld "
-                  "expected_window=%p window_matches=%d first_responder=%p expected_receiver=%p "
-                  "receiver_matches=%d responder_class=%s runloop_mode=%s cf_loop=%p cf_main_loop=%p "
-                  "cf_unknown=%u cf_finished=%u cf_stopped=%u cf_timeout=%u "
-                  "cf_handled=%u polls=%u events_dequeued=%u\n",
-                  point, juce::Time::getMillisecondCounterHiRes(), static_cast<unsigned> (state.marks),
-                  appkit_observer::classification (state, textObserved), textObserved ? 1 : 0,
-                  appkit_observer::has (state, appkit_observer::heartbeatAccepted),
-                  appkit_observer::has (state, appkit_observer::heartbeatEntered),
-                  appkit_observer::has (state, appkit_observer::heartbeatCompleted),
-                  appkit_observer::has (state, appkit_observer::textAccepted),
-                  appkit_observer::has (state, appkit_observer::textEntered),
-                  appkit_observer::has (state, appkit_observer::fieldValid),
-                  appkit_observer::has (state, appkit_observer::fieldInvalid),
-                  appkit_observer::has (state, appkit_observer::beforeInsert),
-                  appkit_observer::has (state, appkit_observer::afterInsert),
-                  appkit_observer::has (state, appkit_observer::published),
-                  appkit_observer::has (state, appkit_observer::callbackTailReached),
-                  appkit_observer::has (state, appkit_observer::pumpReturnedAfterTail),
-                  static_cast<unsigned long long> (threadId), threadStatus,
-                  (const void*) [NSThread currentThread], (const void*) [NSThread mainThread],
-                  mainThread ? 1 : 0,
-                  manager != nullptr ? manager->getCurrentMessageThread() : nullptr,
-                  manager != nullptr && manager->isThisTheMessageThread() ? 1 : 0,
-                  running, active, windowIdentity, windowNumber, reinterpret_cast<const void*> (state.expectedWindow),
-                  mainThread ? (windowIdentity != nullptr && reinterpret_cast<std::uintptr_t> (windowIdentity) == state.expectedWindow) : -1,
-                  responderIdentity, reinterpret_cast<const void*> (state.expectedReceiver),
-                  mainThread ? (responderIdentity != nullptr && reinterpret_cast<std::uintptr_t> (responderIdentity) == state.expectedReceiver) : -1,
-                  responderClass, mode, (const void*) CFRunLoopGetCurrent(), (const void*) CFRunLoopGetMain(),
-                  state.runLoopResults[0], state.runLoopResults[1], state.runLoopResults[2],
-                  state.runLoopResults[3], state.runLoopResults[4], state.polls, state.events);
-    std::fflush (stderr);
-}
-
 template<class T, class Match>
 T* findComponent (juce::Component& root, Match match)
 {
@@ -111,6 +37,7 @@ struct Fixture
 {
     int checks = 0;
     NSTimeInterval lastTimestamp = 0.0;
+    std::shared_ptr<appkit_pump_trace::Trace> trace;
 
     void require (bool condition, const char* observation)
     {
@@ -119,32 +46,37 @@ struct Fixture
     }
 
     template<class Predicate>
-    void waitFor (Predicate ready, const char* observation,
-                  appkit_observer::Observer* diagnostic = nullptr)
+    void waitFor (Predicate ready, const char* observation, bool traceWait = false)
     {
         const auto deadline = juce::Time::getMillisecondCounterHiRes() + 3000.0;
+        if (traceWait) trace->mark (appkit_pump_trace::waitStart);
         while (! ready() && juce::Time::getMillisecondCounterHiRes() < deadline)
         {
             @autoreleasepool
             {
-                const auto result = CFRunLoopRunInMode (kCFRunLoopDefaultMode, 0.01, true);
-                if (diagnostic != nullptr
-                    && appkit_observer::has (diagnostic->snapshot(), appkit_observer::callbackTailReached))
-                    diagnostic->mark (appkit_observer::pumpReturnedAfterTail);
+                if (traceWait) trace->mark (appkit_pump_trace::cfStart);
+                const auto cfResult = CFRunLoopRunInMode (kCFRunLoopDefaultMode, 0.01, true);
+                if (traceWait) trace->mark (appkit_pump_trace::cfEnd, static_cast<std::uint64_t> (cfResult));
+                if (traceWait) trace->mark (appkit_pump_trace::nextStart);
                 auto* event = [NSApp nextEventMatchingMask: NSEventMaskAny
-                                                 untilDate: NSDate.distantPast
-                                                    inMode: NSDefaultRunLoopMode dequeue: YES];
-                if (diagnostic != nullptr) diagnostic->pump (static_cast<int> (result), event != nil);
+                                                  untilDate: NSDate.distantPast
+                                                     inMode: NSDefaultRunLoopMode dequeue: YES];
+                if (traceWait) trace->mark (appkit_pump_trace::nextEnd, event != nil);
                 if (event != nil)
+                {
+                    if (traceWait) trace->mark (appkit_pump_trace::sendStart);
                     [NSApp sendEvent: event];
-                if (diagnostic != nullptr
-                    && appkit_observer::has (diagnostic->snapshot(), appkit_observer::callbackTailReached))
-                    diagnostic->mark (appkit_observer::pumpReturnedAfterTail);
+                    if (traceWait) trace->mark (appkit_pump_trace::sendEnd);
+                }
             }
         }
-        const auto observed = ready();
-        if (diagnostic != nullptr) printAppKitObservation ("text-wait-finished", *diagnostic, observed);
-        require (observed, observation);
+        const auto completed = ready();
+        if (traceWait)
+        {
+            trace->mark (appkit_pump_trace::observed, completed);
+            trace->mark (appkit_pump_trace::waitEnd, completed);
+        }
+        require (completed, observation);
     }
 
     void saveFence()
@@ -669,6 +601,7 @@ void overlap (Fixture& test, unsigned short opener, unsigned short other, bool d
 
 void sameWindowEquivalentRouting (Fixture& test)
 {
+    test.trace->mark (appkit_pump_trace::setupStart);
     const auto closeHost = [] (NSWindow* host) {
         [host close];
         [host release];
@@ -686,6 +619,7 @@ void sameWindowEquivalentRouting (Fixture& test)
     second.open (parent);
 
     const auto run = [&] (Window& unrelated, Window& receiver, unsigned short key, const juce::String& name) {
+        test.trace->mark (appkit_pump_trace::setupStart, key);
         receiver.focus();
         // The embedded peer also maintains JUCE focus separately from AppKit's
         // first responder. Establish both via the real peer before opening.
@@ -736,6 +670,7 @@ void sameWindowEquivalentRouting (Fixture& test)
         };
 
         const auto accept = [&] {
+            test.trace->nextCase (key);
             const auto baseline = bytes (test, file);
             const auto previousFresh = witness.fresh;
             const auto [returned, clicked, captured, written, published] = receiver.effects();
@@ -744,58 +679,37 @@ void sameWindowEquivalentRouting (Fixture& test)
             receiver.nameField->moveCaretToEnd();
             const juce::Component::SafePointer<juce::TextEditor> field (receiver.nameField);
             auto textDelivered = std::make_shared<bool> (false);
-            auto diagnostic = std::make_shared<appkit_observer::Observer>();
-            diagnostic->setTargets (reinterpret_cast<std::uintptr_t> ((const void*) host.get()),
-                                    reinterpret_cast<std::uintptr_t> ((const void*) b));
-            diagnostic->mark (appkit_observer::heartbeatAttempted);
-            const auto heartbeatPosted = juce::MessageManager::callAsync ([diagnostic] {
-                diagnostic->mark (appkit_observer::heartbeatEntered);
-                printAppKitObservation ("heartbeat-entered", *diagnostic, false);
-                diagnostic->mark (appkit_observer::heartbeatCompleted);
-            });
-            if (heartbeatPosted) diagnostic->mark (appkit_observer::heartbeatAccepted);
-            printAppKitObservation ("heartbeat-post-result", *diagnostic, false);
-            const auto heartbeatDeadline = juce::Time::getMillisecondCounterHiRes() + 250.0;
-            while (heartbeatPosted
-                   && ! appkit_observer::has (diagnostic->snapshot(), appkit_observer::heartbeatCompleted)
-                   && juce::Time::getMillisecondCounterHiRes() < heartbeatDeadline)
-            {
-                @autoreleasepool
+            const auto context = static_cast<std::uint64_t> ([NSThread isMainThread])
+                               | (static_cast<std::uint64_t> (juce::MessageManager::getInstance()->isThisTheMessageThread()) << 1)
+                               | (static_cast<std::uint64_t> ([NSApp isRunning]) << 2)
+                               | (static_cast<std::uint64_t> ([NSApp isActive]) << 3)
+                               | (static_cast<std::uint64_t> (host.get().isKeyWindow) << 4)
+                               | (static_cast<std::uint64_t> (host.get().firstResponder == b) << 5)
+                               | (static_cast<std::uint64_t> (field != nullptr && field->hasKeyboardFocus (false)) << 6)
+                               | (static_cast<std::uint64_t> ([[[NSRunLoop currentRunLoop] currentMode] isEqualToString: NSDefaultRunLoopMode]) << 7)
+                               | (static_cast<std::uint64_t> ([NSApp keyWindow] == host.get()) << 8);
+            test.trace->mark (appkit_pump_trace::setupComplete, context);
+            test.trace->mark (appkit_pump_trace::postStart);
+            const auto trace = test.trace;
+            const auto posted = juce::MessageManager::callAsync ([field, b, textDelivered, trace] {
+                const auto callbackContext = static_cast<std::uint64_t> (field != nullptr)
+                                           | (static_cast<std::uint64_t> ([NSThread isMainThread]) << 1)
+                                           | (static_cast<std::uint64_t> (juce::MessageManager::getInstance()->isThisTheMessageThread()) << 2);
+                trace->mark (appkit_pump_trace::callbackStart, callbackContext);
+                if (field != nullptr)
                 {
-                    const auto result = CFRunLoopRunInMode (kCFRunLoopDefaultMode, 0.01, true);
-                    auto* event = [NSApp nextEventMatchingMask: NSEventMaskAny
-                                                     untilDate: NSDate.distantPast
-                                                        inMode: NSDefaultRunLoopMode dequeue: YES];
-                    diagnostic->pump (static_cast<int> (result), event != nil);
-                    if (event != nil) [NSApp sendEvent: event];
-                }
-            }
-            printAppKitObservation ("heartbeat-wait-finished", *diagnostic, false);
-            diagnostic->mark (appkit_observer::textAttempted);
-            const auto textPosted = juce::MessageManager::callAsync ([field, b, textDelivered, diagnostic] {
-                diagnostic->mark (appkit_observer::textEntered);
-                const auto valid = field != nullptr;
-                diagnostic->mark (valid ? appkit_observer::fieldValid : appkit_observer::fieldInvalid);
-                printAppKitObservation ("text-entered", *diagnostic, false);
-                if (valid)
-                {
-                    diagnostic->mark (appkit_observer::beforeInsert);
-                    printAppKitObservation ("before-insert", *diagnostic, false);
+                    trace->mark (appkit_pump_trace::insertStart);
                     [(id<NSTextInputClient>) b insertText: @"z" replacementRange: NSMakeRange (NSNotFound, 0)];
-                    diagnostic->mark (appkit_observer::afterInsert);
-                    printAppKitObservation ("after-insert", *diagnostic, false);
+                    trace->mark (appkit_pump_trace::insertEnd);
                 }
+                trace->mark (appkit_pump_trace::publishStart);
                 *textDelivered = true;
-                diagnostic->mark (appkit_observer::published);
-                // The waiter has not observed the flag merely because this write ran.
-                printAppKitObservation ("text-published", *diagnostic, false);
-                diagnostic->mark (appkit_observer::callbackTailReached);
+                trace->mark (appkit_pump_trace::publishEnd);
+                trace->mark (appkit_pump_trace::callbackEnd);
             });
-            if (textPosted) diagnostic->mark (appkit_observer::textAccepted);
-            printAppKitObservation ("text-post-result", *diagnostic, false);
-            test.require (textPosted, "queued text for the actual same-window receiver");
-            test.waitFor ([&] { return *textDelivered; }, "same-window text input reached its native receiver",
-                          diagnostic.get());
+            test.trace->mark (appkit_pump_trace::postResult, posted);
+            test.require (posted, "queued text for the actual same-window receiver");
+            test.waitFor ([&] { return *textDelivered; }, "same-window text input reached its native receiver", true);
             test.require (field != nullptr && field->getText() == name,
                           "native text input completed the name before confirmation");
             route (test.keyEvent (b, key, true), true);
@@ -1006,6 +920,15 @@ int runEditorDarwinReturnKeyTests (bool comparison)
             return 2;
         }
         Fixture test;
+        try
+        {
+            test.trace = std::make_shared<appkit_pump_trace::Trace> (std::getenv ("ANAMORPH_APPKIT_PUMP_TRACE"));
+        }
+        catch (const std::exception& error)
+        {
+            std::fprintf (stderr, "AppKit pump observer setup failed: %s\n", error.what());
+            return 2;
+        }
         [NSApplication sharedApplication];
         if (! [NSApp setActivationPolicy: NSApplicationActivationPolicyRegular])
         {
@@ -1029,6 +952,7 @@ int runEditorDarwinReturnKeyTests (bool comparison)
                     pendingAndRetry (test);
                 }
                 mouseAndEscape (test);
+                test.trace->mark (appkit_pump_trace::testEnd, test.checks);
                 std::printf ("%d checks, 0 failure(s) in test-owned AppKit peer replay\n", test.checks);
                 result = 0;
             }
