@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           (cd retained-original && shasum -a 256 -c SHA256SUMS)
-          lipo retained-original/AnamorphTests-universal -extract x86_64 -output phase2-evidence/${{ matrix.platform }}/extracted-x86
+          lipo retained-original/AnamorphTests-universal -thin x86_64 -output phase2-evidence/${{ matrix.platform }}/extracted-x86
           cmp retained-original/AnamorphTests-x86_64 phase2-evidence/${{ matrix.platform }}/extracted-x86
           shasum -a 256 retained-original/AnamorphTests-x86_64 phase2-evidence/${{ matrix.platform }}/extracted-x86
           chmod 755 retained-original/AnamorphTests-x86_64
