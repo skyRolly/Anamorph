@@ -45,6 +45,10 @@ CI gates permit it, not a merge, tag, release or publication.
 
 ## Readiness matrix
 
+**Historical matrix — 2026-12-14 03:52 UTC.** The pending gates and instructions
+below predate the owner attestation and version-finalization authorization;
+the Current disposition section above supersedes them.
+
 | Area | Evidence and present disposition | Remaining gate |
 | --- | --- | --- |
 | Normal build and tests | **PENDING.** The current integrated [Build & Validate 49202352620](https://github.com/skyRolly/Anamorph/actions/runs/49202352620) has not completed; its macOS job did pass native and Rosetta DSP and State. Earlier main [run 49167681691](https://github.com/skyRolly/Anamorph/actions/runs/49167681691) failed Test 61 on translated x86_64; its subsequent translated State suite did not run. | Inspect the existing current-main runs. After authorized preparation merges and the version change, run one unchanged normal Build & Validate for the exact versioned candidate. Require all selected gates, both DSP and State, including Rosetta, to pass. Stop and retain evidence on any failure. A later pass does not establish a causal fix. |
@@ -60,6 +64,9 @@ CI gates permit it, not a merge, tag, release or publication.
 
 ## Applicable decision and acceptance scopes
 
+**Historical scope review.** The remaining-evidence column records the earlier
+checkpoint, not additional approval requests after the current owner attestation.
+
 | Decision | Retained disposition | Remaining release-specific evidence |
 | --- | --- | --- |
 | ADR-0070 ScopeBuffer | The owner accepted item 5's measured cost on the recorded physical Intel Mac and workloads, and separately attested the then-applicable manual gates. The accepted atomic-window contract is unchanged. | Keep Test 61 open and its normal gate blocking; the historical cost acceptance does not establish other machines, GUI/FFT cost or this anomaly's cause. |
@@ -72,6 +79,12 @@ CI gates permit it, not a merge, tag, release or publication.
 | HD-15 / HD-37 | The existing instruction ceilings and deferral of the wider production LR4 candidate remain binding. | No production activation is proposed; any future activation requires its own specified correctness, cost and owner gates. |
 
 ## Owner-only validation handoff
+
+**Historical handoff, not a current task list.** The owner has since attested
+Compatibility, Level-5 and applicable human Architecture Review PASS and
+authorized the version PR, guarded merge, annotated tag and unpublished Draft.
+The exact-candidate CI, integrated-main and Release workflow gates still apply;
+public publication is not authorized. See Current disposition above.
 
 For each new native result record the final source commit and tree, effective
 JUCE and overlay identity, loaded binary SHA-256 and format, build settings,
