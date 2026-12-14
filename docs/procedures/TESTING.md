@@ -1123,8 +1123,12 @@ on failure it prints the first mismatched frame's write count, read length, inde
 hexadecimal expected/actual samples at reporting time (Build & Validate #1777's Rosetta
 investigation). Those print operands may be reloaded after the comparison; they do not
 necessarily identify the values or flags used by the failing comparison. The main
-98232689 recurrence and proposed capture are recorded in
-`worklogs/2026-10-25-normal-validation.md`.
+98232689 recurrence is recorded in `worklogs/2026-10-25-normal-validation.md`.
+The owner-authorized [Phase II](https://github.com/skyRolly/Anamorph/blob/dc67f1a242577882f2c2144ffd13177d73361b17/TEST61_PHASE2_REPORT.md)
+completed four bounded original/observer DSP runs without reproduction; it did
+not run State or repair the original failure. Active investigation is deferred,
+with reopen triggers in `docs/FUTURE_RISKS.md` RISK-021. The unchanged normal
+Rosetta DSP and following State suites remain mandatory release gates.
 That original Test 61 is deliberately serial. ADR-0070 adds independent production
 State tests 150–151 for the cross-thread contract and consumer failure behavior;
 the original test is retained unchanged. Tests 55–58, from the same

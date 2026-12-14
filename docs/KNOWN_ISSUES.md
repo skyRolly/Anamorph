@@ -1314,8 +1314,13 @@ different full-file hashes and UUIDs but identical x86_64 code sections.
 The failing code reloads the right sample for the diagnostic print, so the
 printed pair does not establish the right operand or flags at the comparison.
 The earlier 14bde706 failure predates the ADR-0070 atomic ring and remains a
-separate observation. A bounded comparison-time capture is proposed, not a
-product fix. See the [investigation and evidence](../worklogs/2026-10-25-normal-validation.md#rosetta-test-61-recurrence-on-main-2026-12-13-utc).
+separate observation. The owner-authorized Phase II completed four bounded
+original/observer DSP runs without reproduction; it is not a product fix.
+The issue stays **OPEN**, with active investigation deferred and recurrence or
+supported-host observation triggers in [RISK-021](FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved).
+Product impact is unconfirmed; all existing gates remain blocking. See the
+[investigation and evidence](../worklogs/2026-10-25-normal-validation.md#rosetta-test-61-recurrence-on-main-2026-12-13-utc)
+and [Phase II report](https://github.com/skyRolly/Anamorph/blob/dc67f1a242577882f2c2144ffd13177d73361b17/TEST61_PHASE2_REPORT.md).
 
 
 ## Nonshipping Rosetta debugger cleanup limit (2026-10-26)

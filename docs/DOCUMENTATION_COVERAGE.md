@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Rosetta Test 61 residual disposition - 2026-12-14 UTC
+
+Known Issues and RISK-021 retain the confirmed failures, bounded Phase II
+nonreproduction and reopen triggers. Handover, Testing and the next-release
+roadmap distinguish investigation deferral from resolution, final risk
+acceptance and the unchanged release gates. The worklog links the preserved
+original and Phase II evidence.
+
 ## Rosetta Test 61 recurrence - 2026-12-13 UTC
 
 Known Issues and Testing record the new main failure and the limitation of

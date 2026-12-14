@@ -579,3 +579,19 @@ native Linux controls and rejected four mutations; it is not a Rosetta or
 full-suite result. The plan does not use the earlier LLDB route, whose
 translated launch and debugger-service cleanup remain unresolved. No native
 experiment, product fix, merge or release is claimed here.
+
+## Phase II disposition - 2026-12-14 UTC
+
+The owner authorized and then concluded the bounded Phase II investigation.
+The preserved original x86_64 slice ran once under Rosetta and once on native
+Intel; a separately identified comparison observer ran the full DSP suite once
+on each. All four returned 7,621 checks and zero failures. The observer recorded
+matching operand bits and equality flags at the historical position in those
+new passing processes. It did not recover the original failure's operands or
+flags, and its calls, stores and code layout can affect reproduction. Neither
+Phase II execution ran State. [Raw evidence and limitations](https://github.com/skyRolly/Anamorph/blob/dc67f1a242577882f2c2144ffd13177d73361b17/TEST61_PHASE2_REPORT.md).
+
+The issue remains open under [RISK-021](../docs/FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved).
+Investigation deferral is not defect closure, final residual-risk acceptance
+or a release-gate waiver. Reopen triggers are recorded with the risk; the
+existing final-source validation requirements remain unchanged.

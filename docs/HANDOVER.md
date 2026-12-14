@@ -1,5 +1,14 @@
 # HANDOVER.md
 
+**Rosetta Test 61 - open residual, 2026-12-14 UTC:** Main `98232689` failed
+Build 49167681691 before translated State. The owner concluded active diagnosis
+without closing the defect: four authorized Phase II DSP executions did not
+reproduce it. [RISK-021](FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved)
+records recurrence and supported-host triggers. This is neither product-impact
+confirmation, final risk acceptance nor a gate waiver; 0.11.0 still needs a
+successful normal final-source matrix and separate release authorization.
+[Phase II evidence](https://github.com/skyRolly/Anamorph/blob/dc67f1a242577882f2c2144ffd13177d73361b17/TEST61_PHASE2_REPORT.md).
+
 **JUCE 9.0.7 integration — 2026-12-13 UTC:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) merged as `801270bd955737a400b501e34f741b94ecf6b8ba` under ADR-0084. Final reviewed-head CI passed; merged-main CI is tracked separately in the [upgrade review](../worklogs/JUCE907_UPGRADE_REVIEW.md). Native-host, Level-5, remaining attribution and release acceptance remain open. Existing tagged/draft artifacts retain their own pins and evidence.
 
 **LRV2-G50 — selected sound and owner-approved production architecture:** After extensive actual
