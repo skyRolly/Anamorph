@@ -39,15 +39,21 @@ def main() -> int:
     ap.add_argument('--binary', required=True, type=Path)
     ap.add_argument('--output', required=True, type=Path)
     ap.add_argument('--platform', choices=('rosetta', 'intel'), required=True)
+    ap.add_argument('--observer-receipt', type=Path)
     a = ap.parse_args()
+    build = json.loads(a.observer_receipt.read_text()) if a.observer_receipt else None
+    expected = build['x86_64_sha256'] if build else EXPECTED
+    if build and expected == EXPECTED:
+        raise SystemExit('observer binary must not be the original executable')
     a.output.mkdir(parents=True, exist_ok=True)
     binary = a.binary.resolve(strict=True)
     before = digest(binary)
-    receipt = {'kind': 'original-failing-executable', 'platform': a.platform,
-               'source_commit': '98232689b7dd689b61ff3c56a1842a3d79ed9d25',
-               'source_tree': '65f37e55175e5fe797f40eb184bb96306afbb7e6',
+    receipt = {'kind': 'observer' if build else 'original-failing-executable', 'platform': a.platform,
+               'source_commit': build['source_commit'] if build else '98232689b7dd689b61ff3c56a1842a3d79ed9d25',
+               'source_tree': build['source_tree'] if build else '65f37e55175e5fe797f40eb184bb96306afbb7e6',
+               'observer_build': build,
                'original_run': 49167681691, 'artifact': 16699975625,
-               'path': str(binary), 'expected_sha256': EXPECTED,
+               'path': str(binary), 'expected_sha256': expected,
                'sha256_before': before, 'started_utc': utc(),
                'cwd': os.getcwd(), 'python': sys.version,
                'runner_image': os.getenv('ImageOS'),
@@ -72,8 +78,8 @@ def main() -> int:
                }.items()}}
     path = a.output / 'receipt.json'
     path.write_text(json.dumps(receipt, indent=2) + '\n')
-    if before != EXPECTED:
-        receipt['outcome'] = 'BLOCKED: original binary hash mismatch'
+    if before != expected:
+        receipt['outcome'] = 'BLOCKED: binary hash mismatch'
         path.write_text(json.dumps(receipt, indent=2) + '\n')
         return 2
     expected_machine = 'arm64' if a.platform == 'rosetta' else 'x86_64'
@@ -116,13 +122,15 @@ def main() -> int:
     receipt['full_suite_log_sha256'] = digest(a.output / 'full-suite.log')
     receipt['test61_observed'] = b'Test 61: the scope ring' in log
     receipt['summary_observed'] = b'7621 checks,' in log
+    receipt['observer_observed'] = b'PHASE2_OBSERVER active' in log if build else None
     for name in ('test69.bin', 'test69.bin.input'):
         item = a.output / name
         if item.exists():
             receipt[name] = {'sha256': digest(item), 'bytes': item.stat().st_size}
     receipt['outcome'] = ('COMPLETED' if receipt['process_exit'] is not None
                           and receipt['test61_observed'] and receipt['summary_observed']
-                          and receipt['sha256_after'] == EXPECTED else 'INCOMPLETE')
+                          and receipt['sha256_after'] == expected
+                          and (not build or receipt['observer_observed']) else 'INCOMPLETE')
     path.write_text(json.dumps(receipt, indent=2) + '\n')
     print(json.dumps(receipt, indent=2))
     if receipt['outcome'] != 'COMPLETED':

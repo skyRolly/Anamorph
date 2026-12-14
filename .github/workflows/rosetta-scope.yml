@@ -10,6 +10,11 @@ on:
         type: choice
         options: [scope, launch-control, handshake-trace]
         default: scope
+      producer_run:
+        description: Completed observer-build run ID for the two executions
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -69,3 +74,158 @@ jobs:
           name: Anamorph-Test61-original-${{ matrix.platform }}-attempt-${{ github.run_attempt }}
           if-no-files-found: error
           path: phase2-evidence/${{ matrix.platform }}/
+
+  observer-build:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'skyRolly/Anamorph' &&
+      github.ref == 'refs/heads/codex/test61-phase2' &&
+      inputs.mode == 'launch-control'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      ROSETTA_ADVERTISE_AVX: '1'
+      ANAMORPH_CCACHE_HIT: disabled-diagnostic-build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Initialize build evidence
+        run: |
+          set -euo pipefail
+          mkdir -p phase2-evidence/observer-build
+          git rev-parse HEAD > phase2-evidence/observer-build/build-source.txt
+          git rev-parse 'HEAD^{tree}' >> phase2-evidence/observer-build/build-source.txt
+          git diff 98232689b7dd689b61ff3c56a1842a3d79ed9d25 HEAD > phase2-evidence/observer-build/source.diff
+          git diff --name-only 98232689b7dd689b61ff3c56a1842a3d79ed9d25 HEAD > phase2-evidence/observer-build/changed-paths.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          allowed = {'.github/workflows/rosetta-scope.yml', 'tests/dsp_tests.cpp',
+                     'tests/test61_phase2_observer.h', 'tests/test61_phase2_controls.cpp',
+                     'scripts/test61_phase2_original.py', 'scripts/test61_phase2_controls.py',
+                     'scripts/test61_phase2_verify_macho.py', 'scripts/test61_phase2_build_verify.py',
+                     'worklogs/TEST61_PHASE2_DESIGN.md'}
+          paths = set(Path('phase2-evidence/observer-build/changed-paths.txt').read_text().splitlines())
+          if not paths <= allowed or 'tests/dsp_tests.cpp' not in paths:
+              raise SystemExit(f'unexpected diagnostic source paths: {sorted(paths - allowed)}')
+          PY
+          ninja --version | tee phase2-evidence/observer-build/ninja-version.txt
+      - name: Configure the ordinary universal Release test target
+        run: |
+          set -euo pipefail
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES='arm64;x86_64' \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DANAMORPH_BUILD_NUMBER=3157 \
+            > phase2-evidence/observer-build/configure.log 2>&1
+      - name: Build the diagnostic DSP executable
+        run: |
+          set -euo pipefail
+          cmake --build build --config Release --target AnamorphTests --verbose \
+            > phase2-evidence/observer-build/build.log 2>&1
+      - name: Bind executable, compiler and effective JUCE receipts
+        run: |
+          set -euo pipefail
+          python3 scripts/run-macos-test69-evidence.py prepare --root phase2-evidence/observer-build/receipt
+          cp build/compile_commands.json phase2-evidence/observer-build/compile_commands.json
+          python3 scripts/test61_phase2_verify_macho.py --self-test \
+            --binary phase2-evidence/observer-build/receipt/AnamorphTests-x86_64 \
+            --output phase2-evidence/observer-build/machine-code.json \
+            | tee phase2-evidence/observer-build/machine-code.log
+      - name: Prove observer controls and generated-code sequence
+        run: |
+          set -euo pipefail
+          python3 scripts/test61_phase2_controls.py --compiler 'xcrun clang++ -arch x86_64' \
+            --runner 'arch -x86_64' --output phase2-evidence/observer-build/observer-controls
+          python3 scripts/test61_phase2_build_verify.py \
+            --binary phase2-evidence/observer-build/receipt/AnamorphTests-x86_64 \
+            --machine-record phase2-evidence/observer-build/machine-code.json \
+            --output phase2-evidence/observer-build/test61-controls
+      - name: Manifest the validated build and controls
+        run: |
+          cd phase2-evidence/observer-build
+          python3 - <<'PY2'
+          import hashlib
+          from pathlib import Path
+          root = Path('.')
+          lines = []
+          for path in sorted(p for p in root.rglob('*') if p.is_file() and p.name != 'SHA256SUMS'):
+              if '\n' in str(path):
+                  raise SystemExit('unsupported newline in evidence path')
+              lines.append(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.as_posix()}\n')
+          Path('SHA256SUMS').write_text(''.join(lines))
+          PY2
+          shasum -a 256 -c SHA256SUMS
+      - name: Retain diagnostic build and controls, including failures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Anamorph-Test61-observer-build
+          if-no-files-found: error
+          path: phase2-evidence/observer-build/
+
+  observer:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'skyRolly/Anamorph' &&
+      github.ref == 'refs/heads/codex/test61-phase2' &&
+      inputs.mode == 'handshake-trace' && inputs.producer_run != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            platform: rosetta
+          - runner: macos-26-intel
+            platform: intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Initialize execution evidence
+        run: mkdir -p phase2-evidence/observer-${{ matrix.platform }}
+      - name: Retrieve the reviewed observer build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Anamorph-Test61-observer-build
+          github-token: ${{ github.token }}
+          repository: skyRolly/Anamorph
+          run-id: ${{ inputs.producer_run }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: retained-observer
+      - name: Verify build identity and all retained payloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCER_RUN: ${{ inputs.producer_run }}
+        run: |
+          set -euo pipefail
+          (cd retained-observer && shasum -a 256 -c SHA256SUMS)
+          gh api "repos/skyRolly/Anamorph/actions/runs/$PRODUCER_RUN" > phase2-evidence/observer-${{ matrix.platform }}/producer-run.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          run = json.loads(Path('phase2-evidence/observer-${{ matrix.platform }}/producer-run.json').read_text())
+          receipt = json.loads(Path('retained-observer/receipt/binary-receipt.json').read_text())
+          if run['status'] != 'completed' or run['conclusion'] != 'success' or run['head_sha'] != receipt['source_commit']:
+              raise SystemExit('observer producer run is not the successful recorded build')
+          if run['path'] != '.github/workflows/rosetta-scope.yml':
+              raise SystemExit('unexpected producer workflow')
+          PY
+          chmod 755 retained-observer/receipt/AnamorphTests-x86_64
+      - name: Run the diagnostic full DSP suite once
+        env:
+          ROSETTA_ADVERTISE_AVX: '1'
+        run: >-
+          python3 scripts/test61_phase2_original.py
+          --binary retained-observer/receipt/AnamorphTests-x86_64
+          --observer-receipt retained-observer/receipt/binary-receipt.json
+          --output phase2-evidence/observer-${{ matrix.platform }}
+          --platform ${{ matrix.platform }}
+      - name: Retain observer execution and prerequisite evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Anamorph-Test61-observer-${{ matrix.platform }}-attempt-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: phase2-evidence/observer-${{ matrix.platform }}/

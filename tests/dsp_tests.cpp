@@ -29,6 +29,22 @@
 #include <utility>
 #include <random>
 
+#if defined(__x86_64__) && (defined(__clang__) || defined(__GNUC__))
+#include "test61_phase2_observer.h"
+namespace anamorph
+{
+struct ScopeBufferTestAccess
+{
+    static std::uint64_t tag (const ScopeBuffer& r, std::uint64_t p)
+    { return r.slots[p & ScopeBuffer::mask].tag.load (std::memory_order_acquire); }
+    static std::uint64_t stereo (const ScopeBuffer& r, std::uint64_t p)
+    { return r.slots[p & ScopeBuffer::mask].stereo.load (std::memory_order_acquire); }
+};
+}
+static bool phase2InjectBadSample = false;
+static bool phase2DidInject = false;
+#endif
+
 namespace
 {
     int failures = 0;
@@ -6675,6 +6691,9 @@ static void testEngagedWrapCarriesTheReportedLatency()
 static void testScopeRingHandsTheNewestFramesOldestFirst()
 {
     std::printf ("Test 61: the scope ring hands the GUI the newest frames, oldest first\n");
+#if defined(__x86_64__) && (defined(__clang__) || defined(__GNUC__))
+    std::puts ("  PHASE2_OBSERVER active: x86_64 comparison-time capture");
+#endif
 
     using anamorph::ScopeBuffer;
     constexpr int cap = ScopeBuffer::capacity;
@@ -6683,9 +6702,17 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
     std::vector<float> dstL ((size_t) cap), dstR ((size_t) cap);
     std::uint64_t written = 0;
     bool reportedMismatch = false;
+#if defined(__x86_64__) && (defined(__clang__) || defined(__GNUC__))
+    std::uint64_t lastSourceStart = 0;
+    int lastSourceCount = 0;
+#endif
 
     auto fill = [&] (int n)
     {
+#if defined(__x86_64__) && (defined(__clang__) || defined(__GNUC__))
+        lastSourceStart = written;
+        lastSourceCount = n;
+#endif
         for (int i = 0; i < n; ++i)
         {
             srcL[(size_t) i] = (float) (written + (std::uint64_t) i);
@@ -6698,10 +6725,40 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
         for (int i = 0; i < got; ++i)
         {
             const float k = (float) (written - (std::uint64_t) got + (std::uint64_t) i);
+#if defined(__x86_64__) && (defined(__clang__) || defined(__GNUC__))
+            test61_phase2::Observation comparison {};
+            const bool leftEqual = test61_phase2::anamorph_test61_phase2_compare (dstL[(size_t) i], k, comparison);
+            if (! leftEqual || ! test61_phase2::anamorph_test61_phase2_compare (dstR[(size_t) i], -k, comparison))
+#else
             if (! juce::exactlyEqual (dstL[(size_t) i], k) || ! juce::exactlyEqual (dstR[(size_t) i], -k))
+#endif
             {
                 if (! reportedMismatch)
                 {
+#if defined(__x86_64__) && (defined(__clang__) || defined(__GNUC__))
+                    const auto pos = written - (std::uint64_t) got + (std::uint64_t) i;
+                    const auto tag = anamorph::ScopeBufferTestAccess::tag (*ring, pos);
+                    const auto stereo = anamorph::ScopeBufferTestAccess::stereo (*ring, pos);
+                    const bool sourceAvailable = pos >= lastSourceStart
+                        && pos - lastSourceStart < (std::uint64_t) lastSourceCount;
+                    std::printf ("  PHASE2_COMPARE side=%c lhs=%08x rhs=%08x zf=%u pf=%u cf=%u branch_equal=%u mxcsr_before=%08x mxcsr_after=%08x\n",
+                                 leftEqual ? 'R' : 'L', comparison.lhs, comparison.rhs,
+                                 comparison.zf, comparison.pf, comparison.cf, comparison.branchEqual,
+                                 comparison.mxcsrBefore, comparison.mxcsrAfter);
+                    std::printf ("  PHASE2_LATER position=%llu slot=%llu tag=%llu stereo=%016llx dst_l=%08x dst_r=%08x source_available=%d source_start=%llu source_count=%d\n",
+                                 (unsigned long long) pos, (unsigned long long) (pos & (std::uint64_t) ScopeBuffer::mask),
+                                 (unsigned long long) tag, (unsigned long long) stereo,
+                                 std::bit_cast<std::uint32_t> (dstL[(size_t) i]),
+                                 std::bit_cast<std::uint32_t> (dstR[(size_t) i]), sourceAvailable ? 1 : 0,
+                                 (unsigned long long) lastSourceStart, lastSourceCount);
+                    if (sourceAvailable)
+                    {
+                        const auto sourceIndex = (size_t) (pos - lastSourceStart);
+                        std::printf ("  PHASE2_LATER_SOURCE index=%zu src_l=%08x src_r=%08x\n", sourceIndex,
+                                     std::bit_cast<std::uint32_t> (srcL[sourceIndex]),
+                                     std::bit_cast<std::uint32_t> (srcR[sourceIndex]));
+                    }
+#endif
                     std::printf ("  scope mismatch: written=%llu got=%d index=%d expected=(%a,%a) actual=(%a,%a)\n",
                                  (unsigned long long) written, got, i, (double) k, (double) -k,
                                  (double) dstL[(size_t) i], (double) dstR[(size_t) i]);
@@ -6731,6 +6788,15 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
         for (int n : { 1, block, 8192, cap })
         {
             const int got = ring->readLatest (dstL.data(), dstR.data(), n);
+#if defined(__x86_64__) && (defined(__clang__) || defined(__GNUC__))
+            if (phase2InjectBadSample && ! phase2DidInject && written == 17199 && got == cap)
+            {
+                auto& target = dstL[10949];
+                target = std::bit_cast<float> (std::bit_cast<std::uint32_t> (target) ^ 1u);
+                phase2DidInject = true;
+                std::puts ("  PHASE2_CONTROL seeded one destination bit");
+            }
+#endif
             counts = counts && (std::uint64_t) got == std::min<std::uint64_t> ({ (std::uint64_t) n, written,
                                                                                (std::uint64_t) cap });
             frames = frames && newest (got);
@@ -14895,6 +14961,21 @@ static void testBypassExactEndpoints()
 
 int main (int argc, char* argv[])
 {
+#if defined(__x86_64__) && (defined(__clang__) || defined(__GNUC__))
+    if (argc > 1 && std::strcmp (argv[1], "--scope-phase2-positive") == 0)
+    {
+        testScopeRingHandsTheNewestFramesOldestFirst();
+        std::printf ("%d checks, %d failures; injected=%d\n", checks, failures, phase2DidInject ? 1 : 0);
+        return failures == 0 && ! phase2DidInject ? 0 : 1;
+    }
+    if (argc > 1 && std::strcmp (argv[1], "--scope-phase2-bad-sample") == 0)
+    {
+        phase2InjectBadSample = true;
+        testScopeRingHandsTheNewestFramesOldestFirst();
+        std::printf ("%d checks, %d failures; injected=%d\n", checks, failures, phase2DidInject ? 1 : 0);
+        return failures != 0 && phase2DidInject ? 1 : 2;
+    }
+#endif
     if (argc > 1 && std::strcmp(argv[1], "--n2-controls") == 0) { testCrossfadedControlsDuringOrdinaryDuck(); std::printf("%d checks, %d failures\n",checks,failures); return failures==0?0:1; }
 
     if (argc > 1 && std::strcmp(argv[1], "--drive-endpoint") == 0) { n2_drive_endpoint_tests::test(); std::printf("%d checks, %d failures\n",checks,failures); return failures==0?0:1; }
