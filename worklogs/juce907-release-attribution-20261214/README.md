@@ -74,21 +74,33 @@ python3 scripts/audit_juce_windows_pdb.py --self-test
 python3 scripts/audit_juce_binary_debug.py --self-test
 ```
 
-To reproduce the selected Windows audit, first verify the Action artifact ZIP
-digests above and extract the matching image and PDB from those ZIPs into a
-private working directory. Then run the following with explicit matching paths
-and the recorded LLVM tools; repeat for the other format:
+To reproduce the selected audits, first verify the Action artifact ZIP
+digests above and extract the matching images and debug files into a private
+working directory. Run the Windows command once for each format, using a
+different output directory each time: the PDB auditor writes fixed-name dumps
+and `report.json`, so reusing a directory would overwrite the earlier audit.
+The combined Linux/macOS audit uses a third, separate output directory.
 
 ```sh
+# Windows VST3
 python3 scripts/audit_juce_windows_pdb.py \
   --image /path/to/Anamorph.vst3/Contents/x86_64-win/Anamorph.vst3 \
   --pdb /path/to/Anamorph.vst3.pdb --juce /path/to/clean/JUCE-9.0.7 \
   --pdbutil /path/to/llvm-pdbutil --readobj /path/to/llvm-readobj \
-  --output /path/to/private/output
+  --output /path/to/private/output/windows-vst3
+
+# Windows Standalone
+python3 scripts/audit_juce_windows_pdb.py \
+  --image /path/to/Anamorph.exe \
+  --pdb /path/to/Anamorph.standalone.pdb --juce /path/to/clean/JUCE-9.0.7 \
+  --pdbutil /path/to/llvm-pdbutil --readobj /path/to/llvm-readobj \
+  --output /path/to/private/output/windows-standalone
+
+# Combined Linux and macOS debug-symbol audit
 python3 scripts/audit_juce_binary_debug.py \
   --linux /path/to/linux-artifact.zip --linux-debug /path/to/linux-debug.zip \
   --mac /path/to/macos-artifact.zip --mac-debug /path/to/macos-debug.zip \
-  --tools /path/to/llvm/bin --output /path/to/private/output
+  --tools /path/to/llvm/bin --output /path/to/private/output/linux-macos
 ```
 
 The image/PDB paths above are placeholders, not evidence of an extraction
