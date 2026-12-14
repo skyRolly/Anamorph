@@ -1,5 +1,15 @@
 # DOCUMENTATION_COVERAGE.md
 
+## 0.11.0 integrated readiness - 2026-12-14 UTC
+
+The readiness matrix and handover identify the integrated source and existing
+main workflows without treating incomplete jobs as passing. The JUCE upgrade
+record and attribution inventory distinguish compiled, selected linked and
+redistributed evidence, including matched Windows LTCG PDBs and platform debug
+identities. The owner checklist and focused Architecture Review packet retain
+prior approvals while identifying native, legal and review-coverage gaps.
+RISK-021 remains open; no version, production behavior or release gate changes.
+
 ## Rosetta Test 61 residual disposition - 2026-12-14 UTC
 
 Known Issues and RISK-021 retain the confirmed failures, bounded Phase II

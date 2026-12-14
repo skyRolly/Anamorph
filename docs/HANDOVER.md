@@ -1,5 +1,17 @@
 # HANDOVER.md
 
+**0.11.0 preparation - 2026-12-14 UTC:** The owner merged PRs #274 and #275;
+integrated main `4c585246ba0812ba76e3c0d9692d40d7ab9733db` remains version
+0.10.1. [Build & Validate 49202352620](https://github.com/skyRolly/Anamorph/actions/runs/49202352620)
+and [CodeQL 49202352815](https://github.com/skyRolly/Anamorph/actions/runs/49202352815)
+were incomplete at 03:52 UTC. The [readiness matrix](../worklogs/RELEASE_READINESS_0.11.0.md),
+[owner checklist](../worklogs/RELEASE_0.11.0_OWNER_CHECKLIST.md),
+[Architecture Review packet](../worklogs/RELEASE_0.11.0_ARCH_REVIEW_PACKET.md)
+and [attribution inventory](../worklogs/juce907-release-attribution-20261214/README.md)
+distinguish source-bound evidence from outstanding human, native and legal
+acceptance. The owner authorized a version bump only on a review branch after
+the applicable engineering and CI gates; merging and release remain separate.
+
 **Rosetta Test 61 - open residual, 2026-12-14 UTC:** Main `98232689` failed
 Build 49167681691 before translated State. The owner concluded active diagnosis
 without closing the defect: four authorized Phase II DSP executions did not

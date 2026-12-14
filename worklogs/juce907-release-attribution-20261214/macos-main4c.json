@@ -1,0 +1,471 @@
+{
+  "observed_utc": "2026-12-14T03:51:06.535958+00:00",
+  "archives": {
+    "/run/codex-docker/user/anamorph-release-0110/main4c-macos.zip": "0f83d5d61ae4485566350cfe414ab982ca8ebba23390d3e3141c5e64cdfedc9b",
+    "/run/codex-docker/user/anamorph-release-0110/main4c-macos-debug.zip": "f40e34a132d7ecaf819bda28f3702ece61645ee729442f8630a7d1d4edcea20e"
+  },
+  "tools": {
+    "llvm-nm": "ed2427f2e14ac235a12fc3ca878f3621dd347e1e0dba7a316824f4d2a5e78403",
+    "llvm-dwarfdump": "9024e3f44128b70751e2e7a73271701336da28eb94d2aa2775d999a90dd3948c",
+    "llvm-readobj": "e513bd45eb2b0f4d3740dfa312416a250c2e95c5dd5d4713c0e04d253c89b4eb"
+  },
+  "linux": {},
+  "macos": {
+    "vst3": {
+      "image_sha256": "08c20ffb8b6f7a75b58d36bad897b9ffea7a3972c37dfe781d29d362ec5c9eb0",
+      "debug_sha256": "04b41baa7afb6a50a6b5b479badb1ea6ab264ab4601555ae468f44b856bf116c",
+      "uuids": {
+        "x86_64": "3EB4572A-0B6D-320E-94D8-80AD0A60A4E1",
+        "arm64": "22EE864C-D409-340A-B3DF-DC8BFAF6364A"
+      },
+      "architectures": {
+        "arm64": {
+          "LunaSVG": {
+            "count": 260,
+            "example": "void (anonymous namespace)::lunasvg::SVGElement::transverse<(anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0>((anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0)"
+          },
+          "PlutoVG": {
+            "count": 16,
+            "example": "_juce_plutovg_color_init_hsla"
+          },
+          "stb_truetype": {
+            "count": 7,
+            "example": "_stbtt_GetFontOffsetForIndex"
+          },
+          "stb_image": {
+            "count": 44,
+            "example": "_stbi__YCbCr_to_RGB_row"
+          },
+          "stb_image_write": {
+            "count": 0,
+            "example": null
+          },
+          "FreeType": {
+            "count": 0,
+            "example": null
+          },
+          "FLAC": {
+            "count": 0,
+            "example": null
+          },
+          "Ogg": {
+            "count": 0,
+            "example": null
+          },
+          "Vorbis": {
+            "count": 0,
+            "example": null
+          },
+          "JPEG": {
+            "count": 0,
+            "example": null
+          },
+          "PNG": {
+            "count": 0,
+            "example": null
+          },
+          "SheenBidi": {
+            "count": 0,
+            "example": null
+          },
+          "HarfBuzz": {
+            "count": 0,
+            "example": null
+          },
+          "zlib": {
+            "count": 0,
+            "example": null
+          },
+          "MP3": {
+            "count": 0,
+            "example": null
+          },
+          "Opus": {
+            "count": 0,
+            "example": null
+          },
+          "WebP": {
+            "count": 0,
+            "example": null
+          }
+        },
+        "x86_64": {
+          "LunaSVG": {
+            "count": 257,
+            "example": "void (anonymous namespace)::lunasvg::SVGElement::transverse<(anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0>((anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0)"
+          },
+          "PlutoVG": {
+            "count": 16,
+            "example": "_juce_plutovg_color_init_hsla"
+          },
+          "stb_truetype": {
+            "count": 5,
+            "example": "_stbtt_GetFontOffsetForIndex"
+          },
+          "stb_image": {
+            "count": 44,
+            "example": "_stbi__YCbCr_to_RGB_simd"
+          },
+          "stb_image_write": {
+            "count": 0,
+            "example": null
+          },
+          "FreeType": {
+            "count": 0,
+            "example": null
+          },
+          "FLAC": {
+            "count": 0,
+            "example": null
+          },
+          "Ogg": {
+            "count": 0,
+            "example": null
+          },
+          "Vorbis": {
+            "count": 0,
+            "example": null
+          },
+          "JPEG": {
+            "count": 0,
+            "example": null
+          },
+          "PNG": {
+            "count": 0,
+            "example": null
+          },
+          "SheenBidi": {
+            "count": 0,
+            "example": null
+          },
+          "HarfBuzz": {
+            "count": 0,
+            "example": null
+          },
+          "zlib": {
+            "count": 0,
+            "example": null
+          },
+          "MP3": {
+            "count": 0,
+            "example": null
+          },
+          "Opus": {
+            "count": 0,
+            "example": null
+          },
+          "WebP": {
+            "count": 0,
+            "example": null
+          }
+        }
+      }
+    },
+    "au": {
+      "image_sha256": "4760cb4582552d3b55d6497ed954b1475de94ff9d35b3cbcd229c953a9caa70c",
+      "debug_sha256": "532a41520f5d25e3dfe5c47010c06ae011662e26b82a0b6e1967a80e3036198d",
+      "uuids": {
+        "x86_64": "1C2BA045-6F8C-3161-8CE9-BFDB717AA2D2",
+        "arm64": "D4F2AD28-5F10-32CF-B0A1-9C6063782E6F"
+      },
+      "architectures": {
+        "arm64": {
+          "LunaSVG": {
+            "count": 260,
+            "example": "void (anonymous namespace)::lunasvg::SVGElement::transverse<(anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0>((anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0)"
+          },
+          "PlutoVG": {
+            "count": 16,
+            "example": "_juce_plutovg_color_init_hsla"
+          },
+          "stb_truetype": {
+            "count": 7,
+            "example": "_stbtt_GetFontOffsetForIndex"
+          },
+          "stb_image": {
+            "count": 44,
+            "example": "_stbi__YCbCr_to_RGB_row"
+          },
+          "stb_image_write": {
+            "count": 0,
+            "example": null
+          },
+          "FreeType": {
+            "count": 0,
+            "example": null
+          },
+          "FLAC": {
+            "count": 0,
+            "example": null
+          },
+          "Ogg": {
+            "count": 0,
+            "example": null
+          },
+          "Vorbis": {
+            "count": 0,
+            "example": null
+          },
+          "JPEG": {
+            "count": 0,
+            "example": null
+          },
+          "PNG": {
+            "count": 0,
+            "example": null
+          },
+          "SheenBidi": {
+            "count": 0,
+            "example": null
+          },
+          "HarfBuzz": {
+            "count": 0,
+            "example": null
+          },
+          "zlib": {
+            "count": 0,
+            "example": null
+          },
+          "MP3": {
+            "count": 0,
+            "example": null
+          },
+          "Opus": {
+            "count": 0,
+            "example": null
+          },
+          "WebP": {
+            "count": 0,
+            "example": null
+          }
+        },
+        "x86_64": {
+          "LunaSVG": {
+            "count": 257,
+            "example": "void (anonymous namespace)::lunasvg::SVGElement::transverse<(anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0>((anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0)"
+          },
+          "PlutoVG": {
+            "count": 16,
+            "example": "_juce_plutovg_color_init_hsla"
+          },
+          "stb_truetype": {
+            "count": 5,
+            "example": "_stbtt_GetFontOffsetForIndex"
+          },
+          "stb_image": {
+            "count": 44,
+            "example": "_stbi__YCbCr_to_RGB_simd"
+          },
+          "stb_image_write": {
+            "count": 0,
+            "example": null
+          },
+          "FreeType": {
+            "count": 0,
+            "example": null
+          },
+          "FLAC": {
+            "count": 0,
+            "example": null
+          },
+          "Ogg": {
+            "count": 0,
+            "example": null
+          },
+          "Vorbis": {
+            "count": 0,
+            "example": null
+          },
+          "JPEG": {
+            "count": 0,
+            "example": null
+          },
+          "PNG": {
+            "count": 0,
+            "example": null
+          },
+          "SheenBidi": {
+            "count": 0,
+            "example": null
+          },
+          "HarfBuzz": {
+            "count": 0,
+            "example": null
+          },
+          "zlib": {
+            "count": 0,
+            "example": null
+          },
+          "MP3": {
+            "count": 0,
+            "example": null
+          },
+          "Opus": {
+            "count": 0,
+            "example": null
+          },
+          "WebP": {
+            "count": 0,
+            "example": null
+          }
+        }
+      }
+    },
+    "standalone": {
+      "image_sha256": "6a29447537fcebfec3ee7bb1e5177134d8a9622ca995a162deb9bf053433ed5a",
+      "debug_sha256": "9501c686464e20bb93ec46c2e10e19af7e75f746130acc95afdf3eec7ecfb0f8",
+      "uuids": {
+        "x86_64": "F02F09DA-3D23-3D76-A89D-7D69C3847683",
+        "arm64": "C6638F39-F654-3BE3-AA5C-0A78E5833161"
+      },
+      "architectures": {
+        "arm64": {
+          "LunaSVG": {
+            "count": 260,
+            "example": "void (anonymous namespace)::lunasvg::SVGElement::transverse<(anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0>((anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0)"
+          },
+          "PlutoVG": {
+            "count": 16,
+            "example": "_juce_plutovg_color_init_hsla"
+          },
+          "stb_truetype": {
+            "count": 7,
+            "example": "_stbtt_GetFontOffsetForIndex"
+          },
+          "stb_image": {
+            "count": 44,
+            "example": "_stbi__YCbCr_to_RGB_row"
+          },
+          "stb_image_write": {
+            "count": 0,
+            "example": null
+          },
+          "FreeType": {
+            "count": 0,
+            "example": null
+          },
+          "FLAC": {
+            "count": 0,
+            "example": null
+          },
+          "Ogg": {
+            "count": 0,
+            "example": null
+          },
+          "Vorbis": {
+            "count": 0,
+            "example": null
+          },
+          "JPEG": {
+            "count": 0,
+            "example": null
+          },
+          "PNG": {
+            "count": 0,
+            "example": null
+          },
+          "SheenBidi": {
+            "count": 0,
+            "example": null
+          },
+          "HarfBuzz": {
+            "count": 0,
+            "example": null
+          },
+          "zlib": {
+            "count": 1,
+            "example": "_deflateInit2_"
+          },
+          "MP3": {
+            "count": 0,
+            "example": null
+          },
+          "Opus": {
+            "count": 0,
+            "example": null
+          },
+          "WebP": {
+            "count": 0,
+            "example": null
+          }
+        },
+        "x86_64": {
+          "LunaSVG": {
+            "count": 257,
+            "example": "void (anonymous namespace)::lunasvg::SVGElement::transverse<(anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0>((anonymous namespace)::lunasvg::Document::applyStyleSheet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0)"
+          },
+          "PlutoVG": {
+            "count": 16,
+            "example": "_juce_plutovg_color_init_hsla"
+          },
+          "stb_truetype": {
+            "count": 5,
+            "example": "_stbtt_GetFontOffsetForIndex"
+          },
+          "stb_image": {
+            "count": 44,
+            "example": "_stbi__YCbCr_to_RGB_simd"
+          },
+          "stb_image_write": {
+            "count": 0,
+            "example": null
+          },
+          "FreeType": {
+            "count": 0,
+            "example": null
+          },
+          "FLAC": {
+            "count": 0,
+            "example": null
+          },
+          "Ogg": {
+            "count": 0,
+            "example": null
+          },
+          "Vorbis": {
+            "count": 0,
+            "example": null
+          },
+          "JPEG": {
+            "count": 0,
+            "example": null
+          },
+          "PNG": {
+            "count": 0,
+            "example": null
+          },
+          "SheenBidi": {
+            "count": 0,
+            "example": null
+          },
+          "HarfBuzz": {
+            "count": 0,
+            "example": null
+          },
+          "zlib": {
+            "count": 1,
+            "example": "_deflateInit2_"
+          },
+          "MP3": {
+            "count": 0,
+            "example": null
+          },
+          "Opus": {
+            "count": 0,
+            "example": null
+          },
+          "WebP": {
+            "count": 0,
+            "example": null
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Names present in matched debug data identify selected linked code only.",
+    "Absent names do not prove exclusion after LTO, inlining or stripping.",
+    "These historical artifacts are not a 0.11.0 candidate or native-host acceptance."
+  ],
+  "tool_warnings": []
+}

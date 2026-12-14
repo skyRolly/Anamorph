@@ -1,7 +1,8 @@
 # Third-party components in Anamorph
 
-Complete inventory of third-party software that Anamorph compiles, links or redistributes,
-with the licence of each and the exact file the licence was read from.
+Inventory of third-party software that Anamorph may compile, link or redistribute,
+with the licence of each and the exact file the licence was read from. The
+platform and final-link evidence limits are recorded below and in the upgrade review.
 
 **This is a factual record, not legal advice.** No licensing or legal determination is made
 here; open decisions are listed under [Open licensing decisions](#open-licensing-decisions)
@@ -81,10 +82,12 @@ no licence of its own.
 
 ---
 
-## 2. Compiled into the shipped binaries
+## 2. Components in applicable builds
 
-Everything in this table produces object code in the Anamorph VST3 / AU / Standalone builds.
-All of it arrives via JUCE modules; none of it is separately vendored by this repository.
+These components arrive via JUCE modules; none is separately vendored by this
+repository. Applicable formats, platform guards and LTO affect the linked
+binary. A source or object-file record alone does not prove final-link survival
+in every VST3, AU or Standalone artifact.
 
 | Component | Purpose in Anamorph | Licence | Licence file (in the JUCE tree) |
 |---|---|---|---|
@@ -103,9 +106,12 @@ All of it arrives via JUCE modules; none of it is separately vendored by this re
 | **GLEW / Mesa / Khronos OpenGL declarations** | The OpenGL entry points in `juce_gl.h` (used by the macOS/Windows GPU compositing path; Anamorph renders CPU-side on Linux per ADR-0011) | BSD (GLEW), MIT (Mesa), MIT (Khronos) | `modules/juce_opengl/opengl/juce_gl.h`, between the `BEGIN_GLEW_LICENSE` / `END_GLEW_LICENSE` markers |
 | **AudioUnitSDK** | The AU wrapper — **macOS builds only** | Apache License 2.0 | `modules/juce_audio_plugin_client/AU/AudioUnitSDK/LICENSE.txt` |
 
-FLAC and Ogg Vorbis reach the binary because `JUCE_USE_FLAC` and `JUCE_USE_OGGVORBIS` both
-default to `1` (`modules/juce_audio_formats/juce_audio_formats.h:74-76,101-103`) and Anamorph does not
-override them. Anamorph itself never reads audio files; the codecs come along with the module.
+FLAC and Ogg Vorbis are enabled for compilation because `JUCE_USE_FLAC` and
+`JUCE_USE_OGGVORBIS` default to `1` (`modules/juce_audio_formats/juce_audio_formats.h:74-76,101-103`)
+and Anamorph does not override them. Linked-code witnesses in the historical
+Windows Release artifacts and the limits of other-platform symbol observations
+are recorded in [`worklogs/JUCE907_UPGRADE_REVIEW.md`](worklogs/JUCE907_UPGRADE_REVIEW.md).
+Anamorph itself never reads audio files; the codecs come along with the module.
 
 ### Notices that are *mandatory*, not courtesy
 
@@ -139,7 +145,9 @@ file along:
   additional copyright credit encouraged by the licence.
 
 zlib and libpng ask for acknowledgement but explicitly do *not* require it; it is given anyway.
-**stb** is dual MIT/public-domain, so attribution is optional; it is listed for completeness.
+**stb** offers MIT and public-domain alternatives. `NOTICE` includes the MIT
+copyright and permission text; the choice and applicable distribution terms
+remain part of the owner/legal review.
 
 > **Two of these are not in JUCE's own dependency list** (`LICENSE.md` through 9.0.1,
 > `JUCE.spdx.json` from 9.0.2). FreeType and stb reach the
@@ -176,8 +184,10 @@ which VST 3 plug-ins may be developed and distributed. Evidence in the pinned tr
 
 ## 4. Present in the JUCE tree but NOT built into Anamorph
 
-Listed for completeness so a future audit does not have to re-derive the exclusions. Each was
-confirmed excluded by the stated gate *and* by the absence of its symbols from the build.
+Listed for completeness so a future audit does not have to re-derive the source
+guards and configuration. The recorded earlier Linux object check and later
+binary-symbol observations have platform and optimization limits; absent symbols
+alone do not prove that all possible inlined code is absent.
 
 | Component | Licence (per JUCE's dependency list / its own file) | Why it is not in Anamorph |
 |---|---|---|
@@ -198,16 +208,21 @@ confirmed excluded by the stated gate *and* by the absence of its symbols from t
 
 ## 5. Dynamically linked system libraries
 
-These are **not redistributed** by Anamorph — they are provided by the operating system or the
-user's distribution and resolved at load time. Recorded because a downstream packager may need
-to know. Verified with `ldd` on a Release Linux VST3 build:
+These are resolved at load time. The following historical `ldd` list includes
+transitive dependencies on that Linux system, not a universal list for every
+distribution:
 
 `libX11`, `libxcb`, `libXau`, `libXdmcp`, `libGL`, `libGLX`, `libGLdispatch`, `libEGL`,
 `libfreetype`, `libfontconfig`, `libpng16`, `libz`, `libexpat`, `libbrotlicommon`,
 `libbrotlidec`, `libbz2`, `libbsd`, `libmd`, `libstdc++`, `libgcc_s`, `libm`, `libc`.
 
-On Windows and macOS the equivalents are OS frameworks (Core Audio / Audio Units, Direct2D,
-etc.) shipped with the operating system.
+The 9.0.7 Windows VST3 inspected in the upgrade record imports system DLLs and
+Microsoft C++ runtime DLLs including `MSVCP140.dll`, `VCRUNTIME140.dll` and
+`VCRUNTIME140_1.dll`. The inspected loose Windows artifact does not contain
+those runtime DLLs; the installer source does not list them as files. Runtime
+availability and redistribution terms require separate owner/legal review.
+macOS imports system frameworks and libraries; platform and format differences
+are recorded in the source-bound audit rather than assumed from the Linux list.
 
 ---
 
@@ -218,7 +233,7 @@ notice obligation attaches to the shipped product.
 
 | Tool | Where | Note |
 |---|---|---|
-| **pluginval** (Tracktion) | `scripts/run-pluginval.sh` / `.ps1` — downloaded at validation time | The validation gate; not packaged. Its version is not pinned — tracked as a supply-chain follow-up in `docs/policies/DEPENDENCY_POLICY.md`. |
+| **pluginval** (Tracktion) | `scripts/run-pluginval.sh` / `.ps1` — downloaded at validation time | The validation gate; not packaged. `scripts/pluginval-release.json` pins its release and per-platform archive and executable hashes. |
 | **Inno Setup 6** | Preinstalled on the `windows-latest` GitHub runner; compiles `packaging/windows/Anamorph.iss` | Produces the installer; the compiler itself is not shipped. |
 | **`pkgbuild` / `productbuild`** | macOS runner, `packaging/macos/build-pkg.sh` | OS-native tools. |
 | **GitHub Actions** (`actions/checkout`, `actions/upload-artifact`, `actions/download-artifact`, `github/codeql-action`, `actions/dependency-review-action`, `microsoft/msvc-code-analysis-action`) | `.github/workflows/` | CI only. |
