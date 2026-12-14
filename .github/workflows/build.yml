@@ -2,7 +2,8 @@ name: Build & Validate
 
 on:
   push:
-    branches: [ "**" ]
+    # Disposable observer branch only. Never merge this diagnostic exclusion.
+    branches: [ "**", "!codex/intel-appkit-observer" ]
   pull_request:
   workflow_dispatch:
     inputs:
