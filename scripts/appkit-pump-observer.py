@@ -19,7 +19,8 @@ POINTS = ('', 'setup-start', 'case-start', 'setup-complete', 'post-start',
           'post-result', 'wait-start', 'cf-start', 'cf-end', 'next-start',
           'next-end', 'send-start', 'send-end', 'callback-start',
           'insert-start', 'insert-end', 'publish-start', 'publish-end',
-          'callback-end', 'observed', 'wait-end', 'test-end')
+          'callback-end', 'observed', 'wait-end', 'test-end', 'cf-cpu-start',
+          'cf-cpu-end', 'cf-activity')
 PAIRS = {'post-start': 'post-result', 'wait-start': 'wait-end',
          'cf-start': 'cf-end', 'next-start': 'next-end',
          'send-start': 'send-end', 'callback-start': 'callback-end',
@@ -76,6 +77,15 @@ def summarize(events, dropped):
                                       'result': event['value']})
         values = {event['point']: event['value'] for event in selected}
         seen = {event['point'] for event in selected}
+        cpu_starts = [event for event in selected if event['point'] == 'cf-cpu-start']
+        cpu_ends = [event for event in selected if event['point'] == 'cf-cpu-end']
+        cf_starts = sum(event['point'] == 'cf-start' for event in selected)
+        cf_ends = sum(event['point'] == 'cf-end' for event in selected)
+        cpu_valid = (bool(cpu_starts) and len(cpu_starts) == len(cpu_ends) == cf_starts == cf_ends
+                     and all(a['value'] != (1 << 64) - 1 and b['value'] != (1 << 64) - 1
+                             and a['ns'] <= b['ns'] and a['value'] <= b['value']
+                             for a, b in zip(cpu_starts, cpu_ends)))
+        phases = sum(event['point'] == 'cf-activity' for event in selected)
         required = {'post-result', 'callback-start', 'insert-start', 'insert-end',
                     'publish-start', 'publish-end', 'callback-end', 'observed', 'wait-end'}
         complete = (not dropped and not errors and not stack and required <= seen
@@ -90,6 +100,7 @@ def summarize(events, dropped):
                       'insert_returned': 'insert-end' in seen,
                       'publication_recorded': 'publish-end' in seen,
                       'observation': values.get('observed'),
+                      'thread_cpu_pairs_valid': cpu_valid, 'runloop_phase_records': phases,
                       'last_event': selected[-1]['point'],
                       'last_completed_operation': completed[-1] if completed else None,
                       'open_operations': [item['point'] for item in stack],
@@ -109,6 +120,8 @@ def outcome(code, timeout, output, summary):
         return 'different-failure-or-incomplete-observation'
     if (summary['dropped'] or len(summary['cases']) != 4
             or not all(case['complete'] for case in summary['cases'])
+            or not all(case['thread_cpu_pairs_valid'] and case['runloop_phase_records']
+                       for case in summary['cases'])
             or not summary['test_end']
             or '635 checks, 0 failure(s) in test-owned AppKit peer replay' not in output):
         return 'observer-incomplete'
@@ -136,9 +149,10 @@ def self_test():
     good = []
     for case in range(1, 5):
         for point, value in [('case-start', 0x24), ('post-start', 0), ('post-result', 1),
-                             ('wait-start', 0), ('cf-start', 0), ('callback-start', 7),
+                             ('wait-start', 0), ('cf-cpu-start', 100), ('cf-start', 0),
+                             ('cf-activity', 4), ('callback-start', 7),
                              ('insert-start', 0), ('insert-end', 0), ('publish-start', 0),
-                             ('publish-end', 0), ('callback-end', 0), ('cf-end', 4),
+                             ('publish-end', 0), ('callback-end', 0), ('cf-end', 4), ('cf-cpu-end', 200),
                              ('observed', 1), ('wait-end', 1)]:
             good.append(e(point, case, value))
     good.append(e('test-end', 4, 635))
@@ -148,12 +162,16 @@ def self_test():
     check(outcome(0, False, passing, summarize(missing_callback, 0)) == 'observer-incomplete', 'missing callback')
     missing_insert = [event for event in good if event['point'] != 'insert-end']
     check(outcome(0, False, passing, summarize(missing_insert, 0)) == 'observer-incomplete', 'missing insert return')
+    missing_cpu = [event for event in good if event['point'] != 'cf-cpu-end']
+    check(outcome(0, False, passing, summarize(missing_cpu, 0)) == 'observer-incomplete', 'missing CPU evidence')
+    missing_phase = [event for event in good if event['point'] != 'cf-activity']
+    check(outcome(0, False, passing, summarize(missing_phase, 0)) == 'observer-incomplete', 'missing phase evidence')
     unobserved = [dict(event, value=0) if event['point'] == 'observed' and event['case'] == 1
                   else event for event in good]
     check(outcome(1, False, FAILURE, summarize(unobserved, 0)) == 'check-23-reproduced', 'observed failure')
     check(outcome(0, False, passing, summarize(good, 1)) == 'observer-incomplete', 'overflow')
     check(outcome(-9, True, '', summarize(good[:5], 0)) == 'timeout-partial-evidence', 'timeout')
-    check(summarize(good[:5], 0)['cases'][0]['open_operations'] == ['wait-start', 'cf-start'], 'partial operation')
+    check(summarize(good[:6], 0)['cases'][0]['open_operations'] == ['wait-start', 'cf-start'], 'partial operation')
     check(status(1, False, 'check-23-reproduced') == 1, 'failure exit')
     check(status(-9, True, 'timeout-partial-evidence') == 124, 'timeout exit')
     check(status(0, False, 'observer-incomplete') == 3, 'missing evidence exit')
@@ -163,7 +181,7 @@ def self_test():
         pass
     else:
         raise AssertionError('truncated trace accepted')
-    print('AppKit pump observer: 10 status, missing-stage, overflow and partial-trace controls passed')
+    print('AppKit pump observer: 12 status, missing-stage, CPU, phase, overflow and partial-trace controls passed')
 
 
 def main():

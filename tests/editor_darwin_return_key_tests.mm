@@ -12,6 +12,7 @@
 #include <functional>
 #include <memory>
 #include <stdexcept>
+#include <time.h>
 #include <tuple>
 #include <vector>
 
@@ -38,6 +39,15 @@ struct Fixture
     int checks = 0;
     NSTimeInterval lastTimestamp = 0.0;
     std::shared_ptr<appkit_pump_trace::Trace> trace;
+    bool traceWaitActive = false;
+
+    static std::uint64_t currentThreadCpuTime() noexcept
+    {
+        timespec value {};
+        if (clock_gettime (CLOCK_THREAD_CPUTIME_ID, &value) != 0) return UINT64_MAX;
+        return static_cast<std::uint64_t> (value.tv_sec) * 1000000000ULL
+             + static_cast<std::uint64_t> (value.tv_nsec);
+    }
 
     void require (bool condition, const char* observation)
     {
@@ -48,15 +58,33 @@ struct Fixture
     template<class Predicate>
     void waitFor (Predicate ready, const char* observation, bool traceWait = false)
     {
+        struct RestoreTraceActivity
+        {
+            bool& active;
+            bool previous;
+            ~RestoreTraceActivity() { active = previous; }
+        } restore { traceWaitActive, traceWaitActive };
         const auto deadline = juce::Time::getMillisecondCounterHiRes() + 3000.0;
-        if (traceWait) trace->mark (appkit_pump_trace::waitStart);
+        if (traceWait)
+        {
+            traceWaitActive = true;
+            trace->mark (appkit_pump_trace::waitStart);
+        }
         while (! ready() && juce::Time::getMillisecondCounterHiRes() < deadline)
         {
             @autoreleasepool
             {
-                if (traceWait) trace->mark (appkit_pump_trace::cfStart);
+                if (traceWait)
+                {
+                    trace->mark (appkit_pump_trace::cfCpuStart, currentThreadCpuTime());
+                    trace->mark (appkit_pump_trace::cfStart);
+                }
                 const auto cfResult = CFRunLoopRunInMode (kCFRunLoopDefaultMode, 0.01, true);
-                if (traceWait) trace->mark (appkit_pump_trace::cfEnd, static_cast<std::uint64_t> (cfResult));
+                if (traceWait)
+                {
+                    trace->mark (appkit_pump_trace::cfEnd, static_cast<std::uint64_t> (cfResult));
+                    trace->mark (appkit_pump_trace::cfCpuEnd, currentThreadCpuTime());
+                }
                 if (traceWait) trace->mark (appkit_pump_trace::nextStart);
                 auto* event = [NSApp nextEventMatchingMask: NSEventMaskAny
                                                   untilDate: NSDate.distantPast
@@ -144,6 +172,39 @@ struct Fixture
         else
             send();
     }
+};
+
+struct PumpPhaseObserver
+{
+    explicit PumpPhaseObserver (Fixture& fixture)
+    {
+        CFRunLoopObserverContext context {};
+        context.info = &fixture;
+        observer = CFRunLoopObserverCreate (kCFAllocatorDefault, kCFRunLoopAllActivities,
+                                           true, 0, [] (CFRunLoopObserverRef, CFRunLoopActivity activity, void* info) {
+            auto& target = *static_cast<Fixture*> (info);
+            if (target.traceWaitActive)
+                target.trace->mark (appkit_pump_trace::cfActivity, static_cast<std::uint64_t> (activity));
+        }, &context);
+        if (observer == nullptr) throw std::runtime_error ("cannot create AppKit pump phase observer");
+        CFRunLoopAddObserver (CFRunLoopGetMain(), observer, kCFRunLoopDefaultMode);
+        if (! CFRunLoopContainsObserver (CFRunLoopGetMain(), observer, kCFRunLoopDefaultMode))
+        {
+            CFRelease (observer);
+            observer = nullptr;
+            throw std::runtime_error ("cannot install AppKit pump phase observer");
+        }
+    }
+
+    ~PumpPhaseObserver()
+    {
+        CFRunLoopRemoveObserver (CFRunLoopGetMain(), observer, kCFRunLoopDefaultMode);
+        CFRelease (observer);
+    }
+
+    PumpPhaseObserver (const PumpPhaseObserver&) = delete;
+    PumpPhaseObserver& operator= (const PumpPhaseObserver&) = delete;
+    CFRunLoopObserverRef observer = nullptr;
 };
 
 struct KeyWitness final : juce::KeyListener
@@ -937,6 +998,13 @@ int runEditorDarwinReturnKeyTests (bool comparison)
         }
 
         auto* messages = juce::MessageManager::getInstance();
+        std::unique_ptr<PumpPhaseObserver> phaseObserver;
+        try { phaseObserver = std::make_unique<PumpPhaseObserver> (test); }
+        catch (const std::exception& error)
+        {
+            std::fprintf (stderr, "AppKit pump phase observer setup failed: %s\n", error.what());
+            return 2;
+        }
         int result = 2;
         const auto run = [&] {
             try

@@ -25,6 +25,9 @@ def conforms(source):
         'appkit_pump_trace::insertStart', 'appkit_pump_trace::insertEnd',
         'appkit_pump_trace::publishStart', 'appkit_pump_trace::publishEnd',
         'appkit_pump_trace::observed', 'appkit_pump_trace::waitEnd',
+        'appkit_pump_trace::cfCpuStart', 'appkit_pump_trace::cfCpuEnd',
+        'appkit_pump_trace::cfActivity', 'CLOCK_THREAD_CPUTIME_ID',
+        'CFRunLoopObserverCreate', 'CFRunLoopRemoveObserver',
     )
     return (all(part in source for part in necessary)
             and 'heartbeat' not in source.lower()

@@ -23,7 +23,7 @@ enum Point : std::uint32_t
     setupStart = 1, caseStart, setupComplete, postStart, postResult,
     waitStart, cfStart, cfEnd, nextStart, nextEnd, sendStart, sendEnd,
     callbackStart, insertStart, insertEnd, publishStart, publishEnd,
-    callbackEnd, observed, waitEnd, testEnd
+    callbackEnd, observed, waitEnd, testEnd, cfCpuStart, cfCpuEnd, cfActivity
 };
 
 struct Event

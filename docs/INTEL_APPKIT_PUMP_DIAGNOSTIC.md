@@ -31,6 +31,19 @@ workflow is branch-only and does not modify normal Build or Release gating.
 The review candidate and observer commit, trees, compiler configuration,
 dependency receipts, binary, raw trace and output have separate identities.
 
+The first pump observer, commit `d23652ce1a6a04a0d30f8921bcd7bd8bc807f873`,
+passed once with no reproduction. Its first queued text callback entered
+about 1,643 ms after posting. Two earlier CF calls took about 639 ms and
+965 ms, both returning the handled-source status; neither status identifies
+the source. That observation justifies one follow-up that adds a CF run-loop
+activity observer and paired thread CPU-clock readings around each CF call.
+This can distinguish CPU consumed by the main thread from elapsed time and
+show the recorded run-loop phases. It cannot by itself distinguish blocking
+from descheduling, identify every CF source, or establish the earlier failed
+run's cause. The extra run-loop observer and clock reads may alter scheduling;
+they do not enqueue a heartbeat. The original assertion and timeout remain.
+The follow-up is the second and final authorized native replay.
+
 The callback-context bit mask is: 0 = live SafePointer, 1 = AppKit main
 thread, 2 = JUCE message thread. The setup mask is: 0 = main thread, 1 = JUCE
 message thread, 2 = NSApp running, 3 = NSApp active, 4 = target window key,
