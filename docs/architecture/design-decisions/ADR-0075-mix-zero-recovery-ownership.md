@@ -4,8 +4,8 @@
 
 ## Context
 
-The reviewed-main and proposed alternatives below are historical; HD-06 and
-the subsequent PR #265 integration carry the status stated above.
+The reviewed-main, proposed alternatives and [candidate feasibility result](#candidate-feasibility-result) below are historical checkpoints; the feasibility result's need for a selective recovery design predates integration.
+HD-06 and the subsequent PR #265 recovery and Apply integration carry the current status stated above.
 
 ADR-0005 requires the clean, bit-exact Mix=0 null; ADR-0009 requires finite
 output and self-healing without an output limiter. On reviewed main

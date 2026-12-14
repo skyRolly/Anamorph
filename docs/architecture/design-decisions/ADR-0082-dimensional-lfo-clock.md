@@ -4,10 +4,10 @@
 
 ## Context and problem
 
-Dimensional carries a binary32 phase between blocks. Its double oscillator
-reseeds at each block boundary, so rounding changes the period and reseeding
-changes the rendered samples across block partitions. Conventional Chorus
-has its own independent LRV2-G50 control phase.
+Before PR #264, Dimensional carried a binary32 phase between blocks. Its double oscillator
+reseeded at each block boundary, so rounding changed the period and reseeding changed the rendered samples across block partitions.
+The integrated `ChorusEngine` now carries a double phase ([header](../../../src/dsp/ChorusEngine.h)) and uses the same increment for phase and rotation ([implementation](../../../src/dsp/ChorusEngine.cpp)).
+Conventional Chorus retains its own independent LRV2-G50 control phase.
 
 ## Options
 
