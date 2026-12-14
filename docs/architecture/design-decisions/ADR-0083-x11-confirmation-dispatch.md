@@ -1,6 +1,9 @@
 # ADR-0083 - Ordered X11 Save Preset confirmation
 
-**Status:** Accepted X11 engineering scope under owner decision HD-12 (2026-12-06 UTC). The D261-DARWIN amendment below has owner-authorized implementation scope. Human merge approval and named-host acceptance remain open.
+**Status:** Accepted X11 engineering scope under owner decision HD-12 (2026-12-06 UTC). The D261-DARWIN amendment below has owner-authorized implementation scope. PR #261 integrated the platform work at `77061b8bd63c1a658ae644bc991149db07ab3ba9`; named-host and release acceptance remain separate.
+
+The original 9.0.6 pin below is historical. ADR-0084 records the later 9.0.7
+upgrade and its rebased platform overlay identities.
 
 ## Context and problem
 

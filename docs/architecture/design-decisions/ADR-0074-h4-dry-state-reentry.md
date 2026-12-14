@@ -1,6 +1,6 @@
 # ADR-0074 — H4 dry-state continuity and guarded warm-bank tradeoff
 
-**Status:** Accepted architecture scope under owner decision HD-04 (2026-12-06 UTC). Candidate verification and integration remain open.
+**Status:** Accepted architecture scope under owner decision HD-04 (2026-12-06 UTC). PR #263 integrated the H4 implementation at `48896891b82e3a32019b20d129943857991c391c`; named-host and release acceptance remain separate.
 
 ## Context
 
@@ -70,6 +70,10 @@ stay intact with corrected claim text. N2-04–07 are not silently included.
 under `worklogs/h4-dry-state-0102/`.
 
 ## Evidence and confidence
+
+The following November checkpoints retain their then-current Proposed status
+and historical source identities. The later HD-04 decision and PR #263
+integration above supersede those checkpoint status statements.
 
 [Decision packet](../../../worklogs/H4_DRY_RECONSTRUCTION_0.10.2.md): reproduced
 ordinary transient, actual gate/state observations, independent production

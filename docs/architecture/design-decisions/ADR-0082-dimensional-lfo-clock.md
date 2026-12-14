@@ -1,6 +1,6 @@
 # ADR-0082 - Dimensional clock precision
 
-**Status:** Accepted architecture scope under owner decision HD-05 (2026-12-06 UTC). Candidate validation and integration remain open.
+**Status:** Accepted architecture scope under owner decision HD-05 (2026-12-06 UTC). PR #264 integrated the implementation at `adeb79df5d4b01a3dbb36839804fe23fc2271d94`; named-host musical and release acceptance remain separate.
 
 ## Context and problem
 

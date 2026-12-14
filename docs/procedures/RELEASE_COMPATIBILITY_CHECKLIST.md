@@ -1,5 +1,12 @@
 # RELEASE_COMPATIBILITY_CHECKLIST.md
 
+## 0.11.0 preparation - 2026-12-14 UTC
+
+The [release-readiness matrix](../../worklogs/RELEASE_READINESS_0.11.0.md)
+separates historical approvals, the open Test 61 risk, final-source CI and the
+remaining owner-only native, compatibility and Level-5 checks. No new release
+acceptance or version, tag, draft or publication authorization is inferred.
+
 ## LRV2-G50 production disposition — 2026-12-04
 
 The owner selected LRV2-G50, attests native DAW audio quality PASS and waives

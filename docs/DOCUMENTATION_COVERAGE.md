@@ -20290,3 +20290,13 @@ named-host acceptance. CI and Testing record the build-bound State
 receipt, the separate cleanup-blocked result and stop rule, and the
 customer upload prerequisite. The omission workflow runs on every push
 to the topic branch.
+
+## 0.11.0 readiness and JUCE attribution audit - 2026-12-14 UTC
+
+The release-readiness record reconciles integrated ADR and known-issue status,
+the Unreleased changelog audit, remaining native acceptance and final-source
+gates. `NOTICE` and the third-party inventory retain selected pinned JUCE 9.0.7
+licence texts; `scripts/verify_juce_attribution.py` provides a bounded manual
+source comparison and omission controls. It does not replace legal review or
+platform-linked attribution verification. Historical approvals and failures
+retain their original identities.
