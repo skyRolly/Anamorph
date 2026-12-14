@@ -30,7 +30,7 @@ including in entries written before 0.9.9 gave it that name.
   overlays are retained. Plugin identity, parameter IDs, saved-state format
   and reported latency are unchanged; no state migration is required.
   Evidence: PR #250, PR #271; ADR-0076 and ADR-0084.
-  [Verified — dependency/source; applicable native-host and Level-5 acceptance owner-attested 2026-12-14]
+  [Verified — dependency/source]
 
 - **Chorus Depth defaults to 10%.** This applies to new instances, resets,
   inherited factory values and readable states with missing or unusable Depth.
@@ -43,8 +43,7 @@ including in entries written before 0.9.9 gave it that name.
   Chorus character. Existing sessions and presets retain their stored parameter
   values but use the new Chorus sound; there is no old-sound migration. Plugin
   identity, public parameter IDs and reported latency remain unchanged.
-  Evidence: PR #256; owner-reviewed ADR-0080; owner-attested native DAW audio
-  validation. Final engineering and release checks remain separate. [Verified]
+  Evidence: PR #256; ADR-0080. [Verified]
 
 ### Fixed
 
