@@ -1300,6 +1300,28 @@ Native Intel/arm64 and AU/pluginval results do not substitute for the failed
 Rosetta check. Keep it separate from run 40036154695's AU teardown observation.
 No retry or product/test behavior change was made by this documentation audit.
 
+## Rosetta Test 61 recurrence (2026-12-13 UTC)
+
+Main `98232689b7dd689b61ff3c56a1842a3d79ed9d25`, Build 49167681691/macOS
+job 151250943811, again failed the serial x86_64 Rosetta DSP Test 61: 7,621
+checks and one failure. At `written=17199`, `got=16384`, `index=10949`, the
+printed expected and actual pairs both displayed
+`(0x1.6fap+13,-0x1.6fap+13)`. The translated State suite did not run after
+the failed DSP command. The cause remains unresolved; no check is waived.
+
+The retained failing executable and the earlier passing 9.0.7 executable have
+different full-file hashes and UUIDs but identical x86_64 code sections.
+The failing code reloads the right sample for the diagnostic print, so the
+printed pair does not establish the right operand or flags at the comparison.
+The earlier 14bde706 failure predates the ADR-0070 atomic ring and remains a
+separate observation. The owner-authorized Phase II completed four bounded
+original/observer DSP runs without reproduction; it is not a product fix.
+The issue stays **OPEN**, with active investigation deferred and recurrence or
+supported-host observation triggers in [RISK-021](FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved).
+Product impact is unconfirmed; all existing gates remain blocking. See the
+[investigation and evidence](../worklogs/2026-10-25-normal-validation.md#rosetta-test-61-recurrence-on-main-2026-12-13-utc)
+and [Phase II report](https://github.com/skyRolly/Anamorph/blob/dc67f1a242577882f2c2144ffd13177d73361b17/TEST61_PHASE2_REPORT.md).
+
 
 ## Nonshipping Rosetta debugger cleanup limit (2026-10-26)
 
