@@ -7,7 +7,7 @@ on:
       mode:
         description: Explicitly authorized attribution audit
         type: choice
-        options: [scope, launch-control, handshake-trace]
+        options: [scope, windows-corrected, launch-control, handshake-trace]
         default: scope
 
 permissions:
@@ -54,7 +54,7 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       github.repository == 'skyRolly/Anamorph' &&
       github.ref == 'refs/heads/codex/juce907-attribution-audit' &&
-      inputs.mode == 'scope'
+      (inputs.mode == 'scope' || inputs.mode == 'windows-corrected')
     runs-on: windows-latest
     timeout-minutes: 45
     steps:

@@ -65,7 +65,8 @@ def main():
  else:
   dumpbin=None;archive=''
  for label,(stem,pattern) in CHECKS.items():
-  found=[p for p in entries if p.name.lower() in (stem.lower()+'.o',stem.lower()+'.obj')]
+  expected = (stem.lower()+'.o') if a.platform=='macos' else (Path(stem).stem.lower()+'.obj')
+  found=[p for p in entries if p.name.lower() == expected]
   item={'objects':[{'path':str(p),'sha256':sha(p)} for p in found],'results':[]}
   if len(found)!=1: item['status']='BLOCKED: expected one production object'
   else:
