@@ -19,8 +19,10 @@ inventory and native verification.
 **Integrated 9.0.7 (PR #271):** the source SPDX package tuples are unchanged after
 normalizing JUCE's version, and the VST3 SDK tree is unchanged from 9.0.6.
 The Ogg licence copyright line changed upstream. Representative Linux production-object
-and disabled-codec checks passed (PR #271); remaining platform attribution checks
-for 9.0.7 are required under ADR-0084.
+and disabled-codec checks passed (PR #271). Matching Release binary/debug
+identities and selected linked-code witnesses for Linux, Windows and macOS are
+recorded in the [0.11.0 attribution assessment](worklogs/JUCE907_0110_ATTRIBUTION_FINALIZATION.md).
+They do not constitute a complete final-link or transitive-component census.
 
 ## How this inventory was produced
 
@@ -30,14 +32,16 @@ below therefore arrives *inside the JUCE source tree* — nothing else is vendor
 package manager is used.
 
 The previous inventory was verified against JUCE 9.0.5 and its build objects, not from
-memory. The full 9.0.7 platform inventory remains open. The verification procedure is:
+memory. The 9.0.7 assessment distinguishes selected source, compile and linked
+witnesses from unobserved components; exact 0.11.0 release assets still require
+their own validation. The verification procedure is:
 
 | Question | How it was answered |
 |---|---|
 | Which components exist? | `JUCE.spdx.json` at the root of the fetched JUCE checkout — JUCE's own authoritative dependency list. **It moved there at 9.0.2**: `LICENSE.md` carried the inline list through 9.0.1 and now points at this SPDX software bill of materials instead (ADR-0054). |
 | What licence does each carry? | the component's real licence file inside the JUCE tree (paths cited per row) |
 | Which are actually compiled into Anamorph? | the generated `build/build.ninja` translation-unit list, plus `nm` on the produced object files (e.g. `jcopy_block_row` for libjpeg, `SBAlgorithmCreate` for SheenBidi, `FLAC__*`, `juce::OggVorbisNamespace::*`, `PVG_FT_*` for PlutoVG) |
-| Which are present but *not* built? | the compile-time gate that excludes them (`#if` guard, platform guard, or a `FORMATS` value Anamorph does not build), confirmed by the absence of their symbols |
+| Which are present but *not* built? | the relevant compile-time or platform guard and selected build configuration (`#if`, platform guard, or a `FORMATS` value Anamorph does not build). A missing optimized symbol alone does not establish exclusion |
 
 To re-verify after a JUCE bump, repeat exactly that: read the new `JUCE.spdx.json` (before 9.0.2,
 the list inside `LICENSE.md`), then re-run the symbol probes against a fresh Release build. See

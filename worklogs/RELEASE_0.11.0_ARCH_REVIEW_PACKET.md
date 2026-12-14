@@ -1,5 +1,20 @@
 # Anamorph 0.11.0 Architecture Review evidence packet
 
+## Owner review disposition - 2026-12-14 UTC
+
+The repository owner explicitly confirms **human Architecture Review: PASS**
+for the applicable 0.11.0 release scope, including the integrated changes in
+PRs #265, #261 and #268. This is a human owner attestation; the earlier
+owner-authorized AI technical reviews remain accurately recorded as AI reviews
+and are not relabelled as separate human review submissions. No GitHub
+APPROVED review, named host or execution details are inferred. Existing ADR
+scope, HD-15 and HD-37 remain unchanged.
+
+## Historical coverage packet - earlier 2026-12-14 UTC
+
+The questions and pending status below predate the owner's attestation above;
+they are retained to document the coverage that was requested.
+
 Status: **review coverage to be confirmed; no new decision asserted**.
 This packet records the integrated source at
 `4c585246ba0812ba76e3c0d9692d40d7ab9733db` (tree

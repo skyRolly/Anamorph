@@ -1,0 +1,31 @@
+{
+  "start_utc": "2026-12-14T06:41:15.725771+00:00",
+  "end_utc": "2026-12-14T06:41:26.739125+00:00",
+  "command": [
+    "/Users/runner/work/Anamorph/Anamorph/build/AnamorphStateTests_artefacts/Release/AnamorphStateTests",
+    "--editor-darwin-return-key-probe"
+  ],
+  "timeout_seconds": 120,
+  "timed_out": false,
+  "process_exit_code": 0,
+  "executable_sha256_before": "85c002a3b2d97983c76e12d553d62fd2591184a0132b4990eb7bd60f37ba509e",
+  "executable_sha256_after": "85c002a3b2d97983c76e12d553d62fd2591184a0132b4990eb7bd60f37ba509e",
+  "output_sha256": "b147d5bacd59157d7d5c01350ac7ee0b203cd91e28d270873a1609bb6faf5e38",
+  "outcome": "inconclusive-nonreproduction",
+  "stage_counts": {
+    "heartbeat-post-result": 4,
+    "heartbeat-entered": 4,
+    "heartbeat-wait-finished": 4,
+    "text-post-result": 4,
+    "text-entered": 4,
+    "before-insert": 4,
+    "after-insert": 4,
+    "text-published": 4,
+    "text-wait-finished": 4
+  },
+  "limitations": [
+    "The test-only heartbeat and stage logging alter timing.",
+    "A passing single execution does not establish the original cause.",
+    "Constructed-event replay is not physical-keyboard or named-host acceptance."
+  ]
+}

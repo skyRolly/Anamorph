@@ -1,5 +1,72 @@
 # FUTURE_RISKS.md
 
+## RISK-022 - Native Intel AppKit callback completion failure
+
+- **Status: OPEN; active investigation deferred by owner on 2026-12-14 UTC;
+  cause and product impact unconfirmed.** The owner accepts the unresolved
+  residual risk for continued 0.11.0 release preparation only if every
+  mandatory validation gate passes. This is not a causal repair, acceptance
+  of a failed gate or a test waiver. On main
+  `4c585246ba0812ba76e3c0d9692d40d7ab9733db`,
+  [Build 49202352620, Intel job 151362620151](https://github.com/skyRolly/Anamorph/actions/runs/49202352620/job/151362620151)
+  passed 7,621 DSP and 17,207 State checks, then failed AppKit replay check 23
+  while awaiting completion of a queued same-window text callback. The log
+  does not establish whether the callback entered `insertText`, returned or
+  published completion. The failure precedes the Return/keypad routing test.
+- **Recurrence:** PR #277 head `09c96912eba0e28cc5235232ff6d2608b159b27e`
+  failed the same AppKit check 23 in [Build 49256800917, Intel job
+  151540756816](https://github.com/skyRolly/Anamorph/actions/runs/49256800917/job/151540756816)
+  after 7,621 DSP and 17,207 State checks passed. The required-CI recurrence
+  triggered the active-investigation condition below. The two observations
+  do not establish a shared cause. The executed State test executable was not
+  retained in the Intel icon artifact; its logged SHA-256 was
+  `7bd9f1d873414c7a0c89ac228d133f33930ba34659ad5a96b2ac14a5d72e5d10`.
+- **Likelihood and impact:** two observed CI failures; recurrence rate and any
+  supported-host or product impact are unknown. A prior Intel replay and the
+  ARM64 replay in the first failing workflow passed. Their results do not
+  identify the cause of either failure.
+- **Evidence and disposition:** one separately built, instrumented
+  [native Intel replay](https://github.com/skyRolly/Anamorph/actions/runs/49226663363)
+  passed 635 checks: inconclusive nonreproduction, not a fix. Its first queued
+  heartbeat was still unentered when its 250 ms check finished after about
+  695 ms and entered about 1,509 ms after posting. Its first text callback
+  entered about 814 ms after its own post; insertion took about 0.244 ms. The
+  heartbeat and logging alter timing; individual pump operations were not
+  separately timed. The
+  original failing executable was not retained. The
+  [evidence record](../worklogs/MAIN_4C585_INTEL_APPKIT_GATE.md) and
+  [preserved traces](../worklogs/intel-appkit-20261214/README.md) identify
+  logs, executables, manifests and the focused artifact.
+- **Reopened investigation and owner disposition:** the [first pump observer](https://github.com/skyRolly/Anamorph/actions/runs/49270665029)
+  passed 635 checks without reproducing the failure. Its first text callback
+  entered 1,642.984 ms after posting; setup from the first fixture marker to
+  that post took 2,502.110 ms, and the separate text wait took 1,643.427 ms.
+  Two preceding CF pump calls took about 639 ms and 965 ms. This identifies
+  elapsed-time boundaries in that run, not
+  the source handled or either failed run's cause. A separately built
+  [follow-up](https://github.com/skyRolly/Anamorph/actions/runs/49275518725)
+  also passed 635 checks. Setup from its first fixture marker to the post took
+  2,479.517 ms; its callback entered 1,620.843 ms after posting and the
+  separate wait took 1,622.648 ms. One CF call took 1,040.203 ms elapsed
+  while the test thread used 0.107 ms CPU. The trace cannot distinguish
+  blocking from descheduling or identify the source. All three focused
+  diagnostic replays are bounded nonreproductions. They do not establish the
+  cause or support a production or test-harness correction. The owner has
+  deferred further active investigation within this release-preparation scope.
+- **Reopen active investigation:** on recurrence in a required CI replay, stop
+  and prioritize evidence from that actual failing process, retaining its
+  source, executable, raw callback stages, environment and complete logs when
+  available. If retention needs a workflow change, propose the smallest
+  evidence-only change for owner review. Also reopen on a supported host's
+  reproducible Save-field text-delivery or callback-completion anomaly, or new
+  discriminating native evidence. Do not assume the same cause without evidence.
+- **Release boundary:** the successful later main Build & Validate validates
+  its exact source; it is not a causal repair. The failed PR #277 job blocks
+  progression for that head. The owner permits continued preparation under the
+  stated residual-risk disposition, subject to every normal PR, integrated-main
+  and tag-triggered release gate. A failure stops progression. This is separate
+  from RISK-021 and does not close it.
+
 ## RISK-021 - Recurrent Rosetta Test 61 failure, cause unresolved
 
 - **Status: OPEN; active investigation deferred by owner on 2026-12-14 UTC.**

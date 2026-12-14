@@ -1,5 +1,31 @@
 # Anamorph 0.11.0 owner validation checklist
 
+## Current owner attestation - 2026-12-14 UTC
+
+The owner explicitly confirms **PASS** for all applicable 0.11.0
+compatibility and Level-5 audio/visual acceptance, and for the applicable human
+Architecture Review including PRs #265, #261 and #268. This is the owner's
+human attestation of the release scope. No individual host, device, format,
+measurement, observation, execution date or human-tested binary hash was
+supplied; none is inferred. It does not turn the historical prospective rows
+below into individually documented executions or fabricate a GitHub review.
+
+The versioned source, its unchanged automated gates and the tag-triggered
+release artifacts still need their own verification. The owner authorizes the
+version PR, guarded merge, tag and unpublished Draft only after the required
+gates; public publication and commercial/legal decisions remain separate.
+
+On 2026-12-14 UTC the owner also deferred further active RISK-022 investigation
+and accepted its unresolved residual risk for continued 0.11.0 preparation,
+conditional on all mandatory gates passing. This does not accept the failed
+PR-head job, establish a causal repair or waive a test. RISK-021 remains open
+and separate. A new mandatory failure stops release progression.
+
+## Historical prospective checklist - earlier 2026-12-14 UTC
+
+The following unexecuted handoff is preserved as the earlier planning record.
+Its OPEN labels describe that checkpoint, before the owner attestation above.
+
 Status: **NOT EXECUTED**. This is a handoff for the final 0.11.0 candidate,
 not an attestation. As of 2026-12-14 UTC, integrated main is
 `4c585246ba0812ba76e3c0d9692d40d7ab9733db` (tree

@@ -1,0 +1,1 @@
+AppKit observer controls: positive and omission cases passed

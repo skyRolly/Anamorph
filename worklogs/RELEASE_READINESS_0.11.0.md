@@ -1,5 +1,36 @@
 # Anamorph 0.11.0 release-readiness record
 
+## Current disposition - 2026-12-14 UTC
+
+The repository owner explicitly attests **PASS** for all applicable 0.11.0
+compatibility, Level-5 audio/visual acceptance and human Architecture Review,
+including the release scope of PRs #265, #261 and #268. This is a direct human
+owner attestation, not a GitHub approval, agent-performed testing or an inferred
+per-host result. Individual host identities, dates, measurements, observations
+and human-tested binary hashes were not supplied and are not recorded.
+Earlier scoped approvals remain valid within their recorded boundaries.
+
+The owner authorizes a narrowly scoped 0.11.0 version PR, its merge after its
+required checks and repository protections, an annotated tag only after the
+exact integrated versioned main passes all applicable gates, and creation of
+an unpublished Draft by the existing tag-triggered Release workflow. Public
+publication is not authorized. The changelog date is intended to be the actual
+UTC tag date and must be corrected and revalidated if that date changes.
+
+| Area | Current disposition and remaining requirement |
+| --- | --- |
+| Integrated baseline | Main `e5a8853125af78ab33071d97aaccfc3335b19354`, tree `56e805184657676323a43b50a541c8870c9f76b9`, is version 0.10.1 with JUCE 9.0.7 at `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`. Its [Build & Validate 49227370196](https://github.com/skyRolly/Anamorph/actions/runs/49227370196) passed 19 jobs with three configured skips and its [CodeQL 49227370193](https://github.com/skyRolly/Anamorph/actions/runs/49227370193) passed. This does not validate a future 0.11.0 commit. |
+| Human requirements | Compatibility, Level 5 and applicable human Architecture Review: **PASS, owner-attested** on 2026-12-14. [Owner checklist](RELEASE_0.11.0_OWNER_CHECKLIST.md), [Architecture Review](RELEASE_0.11.0_ARCH_REVIEW_PACKET.md), [compatibility record](../docs/procedures/RELEASE_COMPATIBILITY_CHECKLIST.md) and [Level-5 record](../docs/procedures/LEVEL5_AUDITION.md) preserve scope and missing detail. |
+| Open risks | [RISK-021](../docs/FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved) remains OPEN and separate. [RISK-022](../docs/FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure) recurred on PR #277; three focused diagnostic replays did not reproduce it or establish a correction. On 2026-12-14 UTC the owner deferred active investigation and accepted the unresolved residual risk for continued 0.11.0 preparation conditional on all mandatory gates. This is not a causal repair or test waiver. |
+| JUCE attribution | Selected pinned notice texts and matching Release binary/debug evidence have been verified within the [attribution finalization record](JUCE907_0110_ATTRIBUTION_FINALIZATION.md). LTO and unobserved-component limitations remain explicit; release assets must carry NOTICE and THIRD_PARTY_LICENSES. Legal/commercial decisions are separate and remain open. |
+| Exact candidate and Draft | PR #277 head `09c96912eba0e28cc5235232ff6d2608b159b27e` failed [Build 49256800917, native Intel job 151540756816](https://github.com/skyRolly/Anamorph/actions/runs/49256800917/job/151540756816) at AppKit check 23 after 7,621 DSP and 17,207 State checks passed; that head remains failed. The owner permits this disposition and a revised candidate to proceed to normal exact-head validation. Unchanged PR, final-main and tag-triggered Release gates remain required; any mandatory failure stops progression and retains its evidence. |
+
+## Historical preparation snapshot - 2026-12-14 03:52 UTC
+
+The following snapshot predates the owner attestation, the `e5a88531` main
+result and the version-finalization authorization above. It is retained for
+its original evidence and is not the current disposition.
+
 Status as of 2026-12-14 03:52 UTC: **preparation only; not release-ready**.
 After the owner merged PRs #274 and #275, main is
 `4c585246ba0812ba76e3c0d9692d40d7ab9733db`, tree
@@ -13,6 +44,10 @@ authorized a review-branch version change after the engineering and integrated
 CI gates permit it, not a merge, tag, release or publication.
 
 ## Readiness matrix
+
+**Historical matrix — 2026-12-14 03:52 UTC.** The pending gates and instructions
+below predate the owner attestation and version-finalization authorization;
+the Current disposition section above supersedes them.
 
 | Area | Evidence and present disposition | Remaining gate |
 | --- | --- | --- |
@@ -29,6 +64,9 @@ CI gates permit it, not a merge, tag, release or publication.
 
 ## Applicable decision and acceptance scopes
 
+**Historical scope review.** The remaining-evidence column records the earlier
+checkpoint, not additional approval requests after the current owner attestation.
+
 | Decision | Retained disposition | Remaining release-specific evidence |
 | --- | --- | --- |
 | ADR-0070 ScopeBuffer | The owner accepted item 5's measured cost on the recorded physical Intel Mac and workloads, and separately attested the then-applicable manual gates. The accepted atomic-window contract is unchanged. | Keep Test 61 open and its normal gate blocking; the historical cost acceptance does not establish other machines, GUI/FFT cost or this anomaly's cause. |
@@ -41,6 +79,12 @@ CI gates permit it, not a merge, tag, release or publication.
 | HD-15 / HD-37 | The existing instruction ceilings and deferral of the wider production LR4 candidate remain binding. | No production activation is proposed; any future activation requires its own specified correctness, cost and owner gates. |
 
 ## Owner-only validation handoff
+
+**Historical handoff, not a current task list.** The owner has since attested
+Compatibility, Level-5 and applicable human Architecture Review PASS and
+authorized the version PR, guarded merge, annotated tag and unpublished Draft.
+The exact-candidate CI, integrated-main and Release workflow gates still apply;
+public publication is not authorized. See Current disposition above.
 
 For each new native result record the final source commit and tree, effective
 JUCE and overlay identity, loaded binary SHA-256 and format, build settings,

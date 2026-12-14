@@ -1,6 +1,25 @@
 # HANDOVER.md
 
-**0.11.0 preparation - 2026-12-14 UTC:** The owner merged PRs #274 and #275;
+**0.11.0 release preparation - 2026-12-14 UTC:** The owner directly attests
+PASS for applicable compatibility, Level-5 audio/visual acceptance and human
+Architecture Review, including PRs #265, #261 and #268. Individual tested
+hosts, artifacts and observations were not supplied. The owner authorized a
+version-finalization PR, its guarded merge and an annotated tag followed by the
+existing workflow's unpublished Draft, subject to all required checks. Public
+publication remains unauthorized. The starting integrated main `e5a88531`
+passed [Build & Validate 49227370196](https://github.com/skyRolly/Anamorph/actions/runs/49227370196)
+and [CodeQL 49227370193](https://github.com/skyRolly/Anamorph/actions/runs/49227370193).
+The final versioned main and tag workflow still need separate exact-source
+validation. [RISK-021](FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved)
+and [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
+remain OPEN. The latter recurred at PR #277's native Intel AppKit check 23;
+three diagnostic replays did not establish its cause. On 2026-12-14 UTC the
+owner deferred active investigation and accepted the unresolved residual risk
+for continued 0.11.0 preparation, conditional on every mandatory gate passing.
+The failed PR head remains failed. The [readiness matrix](../worklogs/RELEASE_READINESS_0.11.0.md)
+records the remaining engineering and legal boundaries.
+
+**Historical 0.11.0 preparation - 2026-12-14 03:52 UTC:** The owner merged PRs #274 and #275;
 integrated main `4c585246ba0812ba76e3c0d9692d40d7ab9733db` remains version
 0.10.1. [Build & Validate 49202352620](https://github.com/skyRolly/Anamorph/actions/runs/49202352620)
 and [CodeQL 49202352815](https://github.com/skyRolly/Anamorph/actions/runs/49202352815)
@@ -21,7 +40,7 @@ confirmation, final risk acceptance nor a gate waiver; 0.11.0 still needs a
 successful normal final-source matrix and separate release authorization.
 [Phase II evidence](https://github.com/skyRolly/Anamorph/blob/dc67f1a242577882f2c2144ffd13177d73361b17/TEST61_PHASE2_REPORT.md).
 
-**JUCE 9.0.7 integration — 2026-12-13 UTC:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) merged as `801270bd955737a400b501e34f741b94ecf6b8ba` under ADR-0084. Final reviewed-head CI passed; merged-main CI is tracked separately in the [upgrade review](../worklogs/JUCE907_UPGRADE_REVIEW.md). Native-host, Level-5, remaining attribution and release acceptance remain open. Existing tagged/draft artifacts retain their own pins and evidence.
+**Historical JUCE 9.0.7 integration — 2026-12-13 UTC:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) merged as `801270bd955737a400b501e34f741b94ecf6b8ba` under ADR-0084. Final reviewed-head CI passed; merged-main CI is tracked separately in the [upgrade review](../worklogs/JUCE907_UPGRADE_REVIEW.md). Native-host, Level-5, remaining attribution and release acceptance remain open. Existing tagged/draft artifacts retain their own pins and evidence.
 
 **LRV2-G50 — selected sound and owner-approved production architecture:** After extensive actual
 native macOS DAW plugin testing, the owner selected LRV2-G50 and attested native audio
@@ -483,9 +502,9 @@ carries its 2026-07-26 review date — its content (product model, distribution 
 owner/legal decisions) is unaffected by the version renumbering, and it is re-dated when its
 substance next changes rather than on every version bump.
 
-## Operational status — current
+## Operational status — historical 0.10.1 snapshot
 
-Product version is 0.10.1. The main audit baseline is
+At this historical snapshot, product version was 0.10.1. The main audit baseline was
 `e1607daff23bdd2bb9840cd1c63a4dd5655d9d15` and includes PRs #256, #258 and #259.
 Exact-head [Build & Validate](https://github.com/skyRolly/Anamorph/actions/runs/47503753441),
 [CodeQL](https://github.com/skyRolly/Anamorph/actions/runs/47503753431) and

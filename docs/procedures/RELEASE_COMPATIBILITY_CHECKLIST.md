@@ -1,6 +1,18 @@
 # RELEASE_COMPATIBILITY_CHECKLIST.md
 
-## 0.11.0 preparation - 2026-12-14 UTC
+## 0.11.0 owner attestation - 2026-12-14 UTC
+
+The repository owner explicitly confirms **compatibility: PASS**, **Level-5
+audio/visual acceptance: PASS**, and **human Architecture Review: PASS** for
+all applicable 0.11.0 release scope, including PRs #265, #261 and #268. This
+is a human owner attestation, not an agent-executed test. Individual host,
+format, device, test date, measurement, observation and tested binary hash
+were not supplied; none is inferred. The versioned candidate and tag-triggered
+workflow must still pass their own unchanged automated checks. Publication and
+commercial/legal decisions remain separate. Earlier dated checkpoints below
+are retained as historical records and do not override this attestation.
+
+## Historical 0.11.0 preparation - 2026-12-14 03:52 UTC
 
 The [release-readiness matrix](../../worklogs/RELEASE_READINESS_0.11.0.md)
 separates historical approvals, the open Test 61 risk, final-source CI and the
@@ -18,7 +30,7 @@ must remain intact. No legacy mode, new revision property or old-sound
 migration is authorized. [Accepted ADR-0080](../architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 records the owner's human review and exact bounded compatibility and DSP-policy amendments.
 
-**Release compatibility remains open.** The owner approved the Architecture Review
+**At the 2026-12-04 checkpoint, release compatibility remained open.** The owner approved the Architecture Review
 and the bounded decision. PR #256 is on main at `2e47cdc6`, with passing automated
 Build & Validate, CodeQL and MSVC analysis. Named-host performance, native PDC,
 session and preset recall, automation playback, GUI, and applicable manual
@@ -34,7 +46,8 @@ closing this checklist. Load a prior session with explicit 50%, a readable state
 no usable Depth, a saved user preset, and both A/B slots. Verify the host default shows
 10%, restored explicit values and automation remain addressable, and old payloads
 reach 10% only when existing rules select the fallback. Check VST3/AU and any host that
-suppresses or caches default parameter metadata. Applicable manual checks remain open.
+suppresses or caches default parameter metadata. The owner later attested the
+applicable 0.11.0 manual scope on 2026-12-14; individual results were not supplied.
 
 ## Historical ADR-0077 parallel nonshipping Chorus candidates
 

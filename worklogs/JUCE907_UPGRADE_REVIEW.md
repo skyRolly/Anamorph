@@ -1,5 +1,15 @@
 # JUCE 9.0.7 upgrade review
 
+## 0.11.0 owner and attribution update - 2026-12-14 UTC
+
+The repository owner directly attests PASS for applicable 0.11.0 compatibility,
+Level-5 audio/visual acceptance and human Architecture Review, including the
+integrated JUCE scope. Exact tested hosts, artifacts and individual observations
+were not supplied. The later [attribution assessment](JUCE907_0110_ATTRIBUTION_FINALIZATION.md)
+records selected pinned-source and platform final-link evidence and its LTO
+limits. The 2026-12-13 decision and pending statuses below are historical;
+the versioned candidate and tag-triggered workflow still require their own CI.
+
 ## Decision and scope
 
 On 2026-12-13 UTC the owner approved the Architecture Review implementation

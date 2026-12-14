@@ -1,0 +1,1 @@
+AppKit observer contract: original deadline/assertion and 8 omission controls passed
