@@ -51,13 +51,16 @@ def inspect(data: bytes) -> dict:
     strings = data[stroff:stroff+strsize]
     symbols = []
     for i in range(nsyms):
-        strx, _, _, _, value = struct.unpack_from('<IBBHQ', data, symoff+16*i)
+        strx, symbol_type, section_index, _, value = struct.unpack_from('<IBBHQ', data, symoff+16*i)
         if strx >= len(strings):
             raise ValueError('invalid symbol name offset')
         stop = strings.find(b'\0', strx)
         if stop < 0:
             raise ValueError('unterminated symbol')
-        if strings[strx:stop] == SYMBOL:
+        # A debug N_FUN stab can carry the same name/address as the real
+        # section-defined symbol. It is not a second executable definition.
+        if (strings[strx:stop] == SYMBOL and not (symbol_type & 0xe0)
+                and (symbol_type & 0x0e) == 0x0e and section_index != 0):
             symbols.append(value)
     if len(symbols) != 1:
         raise ValueError(f'expected one observer symbol; found {len(symbols)}')
@@ -76,23 +79,30 @@ def inspect(data: bytes) -> dict:
             'sequence_file_offset': hex(location), 'sequence_hex': EXPECTED.hex(),
             'binary_sha256': hashlib.sha256(data).hexdigest()}
 
-def synthetic(sequence: bytes) -> bytes:
+def synthetic(sequence: bytes, duplicate_definition: bool = False) -> bytes:
     commands_size = 72 + 80 + 24
     code_off = 32 + commands_size
     symoff = code_off + len(sequence)
     strings = b'\0' + SYMBOL + b'\0'
-    stroff = symoff + 16
+    stroff = symoff + 32
     header = struct.pack('<IiiIIIII', 0xfeedfacf, 0x1000007, 3, 1, 2, commands_size, 0, 0)
     segment = struct.pack('<II16sQQQQiiII', 0x19, 152, b'__TEXT', 0x1000,
                           len(sequence), code_off, len(sequence), 7, 5, 1, 0)
     section = struct.pack('<16s16sQQIIIIIIII', b'__text', b'__TEXT', 0x1000,
                           len(sequence), code_off, 0, 0, 0, 0, 0, 0, 0)
-    symcmd = struct.pack('<IIIIII', 2, 24, symoff, 1, stroff, len(strings))
+    symcmd = struct.pack('<IIIIII', 2, 24, symoff, 2, stroff, len(strings))
+    debug_symbol = struct.pack('<IBBHQ', 1, 0x0f if duplicate_definition else 0x24, 1, 0, 0x1000)
     symbol = struct.pack('<IBBHQ', 1, 0xf, 1, 0, 0x1000)
-    return header + segment + section + symcmd + sequence + symbol + strings
+    return header + segment + section + symcmd + sequence + debug_symbol + symbol + strings
 
 def self_test() -> None:
     assert inspect(synthetic(EXPECTED))['symbol_address'] == '0x1000'
+    try:
+        inspect(synthetic(EXPECTED, duplicate_definition=True))
+    except ValueError:
+        pass
+    else:
+        raise SystemExit('verifier accepted two real observer definitions')
     for index in (7, 20, 30):
         mutant = bytearray(EXPECTED)
         mutant[index] ^= 1
@@ -101,7 +111,7 @@ def self_test() -> None:
         except ValueError:
             continue
         raise SystemExit(f'verifier accepted mutation at {index}')
-    print('MACHO_VERIFIER_PASS baseline and three instruction mutations')
+    print('MACHO_VERIFIER_PASS debug-symbol control, duplicate-definition rejection and three instruction mutations')
 
 def main() -> None:
     ap = argparse.ArgumentParser()
