@@ -1,13 +1,13 @@
 # ADR-0082 - Dimensional clock precision
 
-**Status:** Accepted architecture scope under owner decision HD-05 (2026-12-06 UTC). Candidate validation and integration remain open.
+**Status:** Accepted architecture scope under owner decision HD-05 (2026-12-06 UTC). PR #264 integrated the implementation at `adeb79df5d4b01a3dbb36839804fe23fc2271d94`; named-host musical and release acceptance remain separate.
 
 ## Context and problem
 
-Dimensional carries a binary32 phase between blocks. Its double oscillator
-reseeds at each block boundary, so rounding changes the period and reseeding
-changes the rendered samples across block partitions. Conventional Chorus
-has its own independent LRV2-G50 control phase.
+Before PR #264, Dimensional carried a binary32 phase between blocks. Its double oscillator
+reseeded at each block boundary, so rounding changed the period and reseeding changed the rendered samples across block partitions.
+The integrated `ChorusEngine` now carries a double phase ([header](../../../src/dsp/ChorusEngine.h)) and uses the same increment for phase and rotation ([implementation](../../../src/dsp/ChorusEngine.cpp)).
+Conventional Chorus retains its own independent LRV2-G50 control phase.
 
 ## Options
 

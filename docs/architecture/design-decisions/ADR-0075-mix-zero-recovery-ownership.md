@@ -1,8 +1,11 @@
 # ADR-0075 — Mix-zero output selection and recovery ownership
 
-**Status:** Accepted architecture scope under owner decision HD-06 (2026-12-06 UTC). Recovery feasibility and candidate verification remain open.
+**Status:** Accepted architecture scope under owner decision HD-06 (2026-12-06 UTC). PR #265 integrated the recovery and Apply implementation at `20a50500e66a3d6bb1d60001dcaee5366cd4cdda`; named-host and release acceptance remain separate.
 
 ## Context
+
+The reviewed-main, proposed alternatives and [candidate feasibility result](#candidate-feasibility-result) below are historical checkpoints; the feasibility result's need for a selective recovery design predates integration.
+HD-06 and the subsequent PR #265 recovery and Apply integration carry the current status stated above.
 
 ADR-0005 requires the clean, bit-exact Mix=0 null; ADR-0009 requires finite
 output and self-healing without an output limiter. On reviewed main

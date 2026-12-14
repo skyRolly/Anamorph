@@ -609,3 +609,35 @@ is insufficient: missing/duplicate End, lost/wrong history and lost continuation
 all fail surviving host/processor assertions. Final-head CI, separate PR review and
 merge permission remain necessary. Native host incidence and processor destruction
 inside notification are unmeasured; no release risk is accepted.
+
+## 2026-12-14 integration status reconciliation
+
+The following observations describe earlier source identities. Their integrated
+corrections do not establish named-host, musical or release acceptance.
+
+- **KI-039:** at a 1.536 MHz working rate, the old Dimensional float clock's
+  measured eight-period averages were 0.383802, 0.479311, 0.635066 and
+  0.737673 Hz for Subtle, Classic, Wide and Lush; Classic's nominal rate was
+  0.50 Hz. The block-partition dependence and measurements are retained in the
+  [original clock investigation](../worklogs/CHORUS_TEMPORAL_FUSION_INVESTIGATION.md#independent-clock-recheck-2026-12-05-utc).
+  PR #264 integrated the accepted double clock at
+  `adeb79df5d4b01a3dbb36839804fe23fc2271d94` under ADR-0082. Actual host timing,
+  transitions and musical evaluation remain separate.
+- **N2-01 / V2-01:** the old H4 skipped recursive dry crossover state at full
+  Wet and produced a measured low-frequency Mix re-entry transient. Test 25's
+  aggregate RMS criterion was not a universal reconstruction guarantee. The
+  [decision packet](../worklogs/H4_DRY_RECONSTRUCTION_0.10.2.md) preserves the
+  original oracle. PR #263 integrated the accepted H4 recovery at
+  `48896891b82e3a32019b20d129943857991c391c`; host reconstruction, transitions
+  and PDC remain separately unverified.
+- **N2-05:** the [original numerical audit](../worklogs/dsp-numerical-audit-0102/original/REPORT.md)
+  describes the former Mix-zero and recovery failure. PR #265 integrated the
+  bounded recovery and destination authority at
+  `20a50500e66a3d6bb1d60001dcaee5366cd4cdda` under ADR-0075. The historical
+  reproduction is not execution on current main; actual host recovery remains
+  a separate acceptance requirement.
+- **N2-09:** the [original trace](https://github.com/skyRolly/Anamorph/blob/6982e81bd2c4e6f08bb56a40bc8b86bbb0dc9db6/worklogs/h4-decision-checkpoint-0102/followup/shipping-trace-70bb-results/README.md)
+  records a finite-operand interior Enable interpolation overflow on reviewed
+  `70bbdc22`. PR #267 integrated the bounded correction at
+  `c18680e32054a05cb47e87a4883b791595d744fa`. N2-08's deferred wider LR4
+  arithmetic is a distinct open issue and remains subject to HD-15 and HD-37.

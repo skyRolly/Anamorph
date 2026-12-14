@@ -109,9 +109,10 @@ override them. Anamorph itself never reads audio files; the codecs come along wi
 
 ### Notices that are *mandatory*, not courtesy
 
-Three of the above impose an attribution obligation on binary distribution. All three are
-discharged by [`NOTICE`](NOTICE), which — together with this file — is published as a
-**version-named asset on every GitHub release**, next to the zips and installers. The
+Several of the above have attribution or licence-text requirements for binary distribution.
+[`NOTICE`](NOTICE) carries the pinned-source notice and licence texts, including the full
+Apache 2.0 and OpenGL header grants. This file and `NOTICE` are published as
+**version-named assets on every GitHub release**, next to the zips and installers. The
 packages themselves are deliberately lean and, since 2026-07-26 (owner decision), each
 `INSTALL.txt` inside them carries installation instructions only — so these release-page
 assets are the **sole** carrier of the IJG acknowledgement, and a release must not be
@@ -133,9 +134,9 @@ file along:
   `NOTICE` section was added 2026-08-31 — engineering-review finding ER-DEP-01, which caught the
   two same-licence components getting opposite treatment).
 
-- **FreeType** (FTL) does not mandate a specific form, but §"Legal Terms" asks distributors to
-  credit it and supplies the wording — *"Portions of this software are copyright © &lt;year&gt; The
-  FreeType Project (www.freetype.org). All rights reserved."* — which `NOTICE` uses verbatim.
+- **FreeType** (FTL) requires binary distribution documentation to state that the software is
+  based in part on the work of the FreeType Team. `NOTICE` includes that statement and the
+  additional copyright credit encouraged by the licence.
 
 zlib and libpng ask for acknowledgement but explicitly do *not* require it; it is given anyway.
 **stb** is dual MIT/public-domain, so attribution is optional; it is listed for completeness.

@@ -74,11 +74,90 @@ queued checks, and the launcher cleanup control passed. These local candidate
 executables were built from `2241e5d`; the later notice and record edits do
 not change their source, test, CMake or overlay inputs.
 
-The complete candidate validation record, exact source identity, commands and
-results must be updated before review. CI, pluginval on all platforms, named
-hosts, physical keyboard, PDC, callback performance and Level-5 acceptance
-remain open until executed. No release or merge is authorized by this worklog.
+At this preliminary checkpoint the complete hosted candidate validation was
+still open. The later integration record below identifies the reviewed-head
+runs separately. Named-host, physical-keyboard, PDC, callback-performance,
+Level-5 and release acceptance remain separate; the historical preliminary
+results are not relabelled as final-source validation.
 
 ## Integration — 2026-12-13 UTC
 
 [PR #271](https://github.com/skyRolly/Anamorph/pull/271) merged into `main` as `801270bd955737a400b501e34f741b94ecf6b8ba` at 21:28:13 UTC. The merge tree equals the final reviewed head `0b0a0290004f62c34b33bf05d801d81e8ecf36c5`. The final-head [push Build & Validate](https://github.com/skyRolly/Anamorph/actions/runs/49156834747), [Windows custody controls](https://github.com/skyRolly/Anamorph/actions/runs/49156834692) and all four PR workflows succeeded. The [merged-main Build & Validate](https://github.com/skyRolly/Anamorph/actions/runs/49166214237), [CodeQL](https://github.com/skyRolly/Anamorph/actions/runs/49166214210) and [MSVC analysis](https://github.com/skyRolly/Anamorph/actions/runs/49166214192) are separate runs; their conclusions are not asserted here. The PR records finite Linux session/render comparisons and representative Linux production-object/codec-exclusion checks, not universal bit identity or other-platform attribution. Named-host compatibility, physical-keyboard acceptance, remaining attribution, Level-5 and release approval remain separate. No product version, tag, draft or release asset is changed by this documentation reconciliation.
+
+## Attribution and 0.11.0 preparation - 2026-12-14 UTC
+
+The clean pinned 9.0.6 and 9.0.7 source trees each contain 63 SPDX package
+records. Package name, version, licence and download tuples agree after
+normalizing JUCE's own version; this is source-inventory evidence, not proof of
+final linked contents. The Ogg copyright and upstream provenance files change
+at 9.0.7. The prior Linux Release object check at `2241e5d` remains historical;
+the object files are no longer available locally to rerun. No files under
+`src/`, `tests/`, `cmake/` or `CMakeLists.txt` differ between that source and
+main `98232689b7dd689b61ff3c56a1842a3d79ed9d25`.
+
+A bounded source audit found that the main `NOTICE` did not contain the full
+pinned Apache 2.0 text or OpenGL header grants, the complete HarfBuzz, PNG and
+zlib texts, or the explicit FreeType Team attribution sentence. This
+preparation restores those selected texts without asserting legal sufficiency.
+Against a clean pinned JUCE checkout, run from the repository root:
+
+```sh
+python3 scripts/verify_juce_attribution.py --self-test --juce /path/to/clean/JUCE-9.0.7
+```
+
+The verifier normalizes whitespace and checks selected source texts, not every
+transitive licence or final linked binary. Its fixture controls detected eleven
+omissions and differing Apache source copies; main's pre-change `NOTICE` failed
+all six categories listed above. The full Apache licence copies in the pinned
+SheenBidi and AudioUnitSDK trees are byte-identical, SHA-256
+`cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`.
+Owner/legal review of licensing and distribution remains required.
+
+An attribution-only, nonshipping build on branch
+`codex/juce907-attribution-audit` changed no product, test, CMake or overlay
+inputs from main. Its first [macOS and Windows run](https://github.com/skyRolly/Anamorph/actions/runs/49188053312)
+built production targets but produced partial inspection results: the macOS
+`nm` probe could not read universal LTO bitcode and the Windows object matcher
+used the wrong MSVC filename form. Both failures are retained, not reported as
+passes. The follow-up [macOS object audit](https://github.com/skyRolly/Anamorph/actions/runs/49189512444)
+at `394159edd343ff7960e419cb1e6a3099cd0c8877` built universal Release VST3,
+AU and Standalone targets. It extracted each selected LTO object slice and
+inspected LLVM definitions without changing the shipping build flags. All 12
+selected component checks found definitions on both arm64 and x86_64,
+including FreeType and stb in PlutoVG. The disabled MP3, Opus and WebP
+compiler definitions were observed, but final-link exclusion and a complete
+binary inventory were not established. The job and its artifact are scoped
+object evidence, not DSP/State, host or release validation.
+
+The historical 9.0.7 reviewed-head build passed 19 jobs and had three
+configured skips. Its merged-main Build & Validate run `49166214237` was
+cancelled. Later main run `49167681691` failed Test 61 under Rosetta; its
+translated State suite did not run. The bounded Test 61 Phase II
+nonreproduction and separate release-readiness requirements are recorded in
+[the readiness matrix](RELEASE_READINESS_0.11.0.md). No later result turns the
+historical failure into a pass or establishes its cause.
+
+The follow-up [Windows object audit](https://github.com/skyRolly/Anamorph/actions/runs/49189242269)
+at `463bcae328ba4d9b6a09cc29af2fa5c02bc7a7d3` built the Release VST3 and
+Standalone targets. Eleven selected names appeared in the shared-code archive
+index, but MSVC `/GL` objects did not provide the selected per-object symbols;
+the stb symbol and final-link exclusions remain unproved. The disabled MP3,
+Opus and WebP compiler definitions were observed. The audit's collection job
+succeeded while its report correctly remains PARTIAL. It did not run DSP,
+State, physical-keyboard or named-host tests.
+
+The original and corrected platform artifacts, selected source-inventory
+comparison, notice controls and their manifest are preserved in the separate
+[attribution evidence archive](https://github.com/skyRolly/Anamorph/blob/619b09492fea0acc1a859cab866ddb5613c8ac42/evidence/Anamorph-JUCE907-attribution-20261214.zip),
+SHA-256 `090ab73333604e410af8e7453fa85ea97729d0c0f4d57b304c868512a8f98edf`.
+All 11 manifest payloads and four nested ZIPs were verified. This evidence
+retains the incomplete inspections; it does not establish the entire linked
+inventory or waive the distribution and legal review.
+
+The archived `source-audit-after.json` was recorded against an intermediate
+notice with SHA-256 `9f9f50a8c1442772d101f49970271f837c88da993fd8f45307cdc82e3336ed40`;
+its source inventory is unchanged, but that notice hash is not the final
+proposal. The later positive notice control in the archive used the final
+`NOTICE` bytes, SHA-256
+`2f3d29e01ed987938e8d51d381300654fe7730a23aed9610cf86724cf6896858`.
+The two observations retain their original execution identities.
