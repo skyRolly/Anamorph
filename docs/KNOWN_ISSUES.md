@@ -1301,6 +1301,17 @@ Product impact is unconfirmed; all existing gates remain blocking. See the
 and [Phase II report](https://github.com/skyRolly/Anamorph/blob/dc67f1a242577882f2c2144ffd13177d73361b17/TEST61_PHASE2_REPORT.md).
 
 
+## Native Intel AppKit replay callback completion (2026-12-14 UTC)
+
+The native Intel replay on main `4c585246` failed check 23 after its DSP and
+State suites passed. That check waits for a queued text-insertion callback to
+publish completion; the original log does not show which callback stage was
+reached. One focused instrumented Intel replay passed but had a delayed first
+heartbeat, so nonreproduction does not establish a cause or repair. Product
+impact is unconfirmed. The original failure, diagnostic identities and
+reopening criteria remain OPEN in [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure).
+This is separate from the open Rosetta Test 61 issue above.
+
 ## Nonshipping Rosetta debugger cleanup limit (2026-10-26)
 
 The census-error control-flow defect in the draft diagnostic tool has a bounded

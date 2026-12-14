@@ -1,5 +1,15 @@
 # JUCE 9.0.7 upgrade review
 
+## 0.11.0 owner and attribution update - 2026-12-14 UTC
+
+The repository owner directly attests PASS for applicable 0.11.0 compatibility,
+Level-5 audio/visual acceptance and human Architecture Review, including the
+integrated JUCE scope. Exact tested hosts, artifacts and individual observations
+were not supplied. The later [attribution assessment](JUCE907_0110_ATTRIBUTION_FINALIZATION.md)
+records selected pinned-source and platform final-link evidence and its LTO
+limits. The 2026-12-13 decision and pending statuses below are historical;
+the versioned candidate and tag-triggered workflow still require their own CI.
+
 ## Decision and scope
 
 On 2026-12-13 UTC the owner approved the Architecture Review implementation
@@ -161,3 +171,26 @@ proposal. The later positive notice control in the archive used the final
 `NOTICE` bytes, SHA-256
 `2f3d29e01ed987938e8d51d381300654fe7730a23aed9610cf86724cf6896858`.
 The two observations retain their original execution identities.
+
+## Matched shipping-build debug evidence - 2026-12-14 UTC
+
+After PRs #274 and #275 were integrated, main is
+`4c585246ba0812ba76e3c0d9692d40d7ab9733db`, tree
+`42d64a3bbd494dc2644deced42b33405c535d397`. The
+[bounded attribution inventory](juce907-release-attribution-20261214/README.md)
+records matching Release PE/PDB identities and LTCG executable-code witnesses
+for selected components, including all three stb headers, on the historical
+`98232689` Windows job. It also records matching integrated-main Linux build
+IDs and integrated-main macOS image/dSYM UUIDs for both slices. These are selected witnesses,
+not complete final-link inventories; source entries or absent optimized names
+alone cannot establish that particular code is linked or excluded. No build
+flags or production binaries were changed for the inspection.
+
+The source verifier now separately checks the pinned LunaSVG, PlutoVG and stb
+licence alternatives against their own NOTICE sections. The selected JUCE
+MP3, Opus and WebP paths are disabled by the actual configuration and upstream
+guards. Final 0.11.0 artifacts, applicable installer payloads and legal and
+redistribution decisions still require their own review. Main's current
+[Build & Validate](https://github.com/skyRolly/Anamorph/actions/runs/49202352620)
+and [CodeQL](https://github.com/skyRolly/Anamorph/actions/runs/49202352815)
+runs were incomplete at 03:52 UTC; a later pass does not resolve RISK-021.

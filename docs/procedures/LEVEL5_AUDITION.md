@@ -1,5 +1,17 @@
 # LEVEL5_AUDITION.md
 
+## 0.11.0 owner attestation - 2026-12-14 UTC
+
+The repository owner explicitly confirms that all applicable Level-5
+audio/visual acceptance for the 0.11.0 release scope has **PASSED**. The same
+owner instruction confirms compatibility and applicable human Architecture
+Review, including PRs #265, #261 and #268. This is a human owner attestation,
+not agent-performed listening or a CI result. Exact execution dates, hosts,
+operating systems, devices, formats, measurements, individual observations
+and human-tested artifact hashes were not supplied and are **NOT RECORDED**.
+The final versioned candidate and release workflow retain their separate
+automated gates; public publication is not authorized by this attestation.
+
 ## LRV2-G50 native audio — owner attestation, 2026-12-04
 
 The owner reports extensive actual-plugin testing in the native macOS DAW, selects

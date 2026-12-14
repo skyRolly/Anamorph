@@ -101,12 +101,13 @@ None of these is an engineering task; no code change can close any of them.
 
 So that these are not re-opened as if outstanding:
 
-- **Third-party attribution.** `NOTICE` + `THIRD_PARTY_LICENSES.md` inventory the components
-  verified for JUCE 9.0.5; the integrated 9.0.7 pin has representative Linux object
-  evidence, with remaining platform attribution tracked in `THIRD_PARTY_LICENSES.md`. The historical inventory covers the mandatory
-  binary-distribution notices (IJG libjpeg, FLAC, Ogg Vorbis, HarfBuzz, SheenBidi). Published with
-  every release, and are the sole carrier of the IJG line since `INSTALL.txt` became
-  installation-only. (`RH-R10` engineering half — closed.)
+- **Third-party attribution.** `NOTICE` and `THIRD_PARTY_LICENSES.md` include
+  the verified selected JUCE 9.0.7 texts. The [0.11.0 engineering assessment](../worklogs/JUCE907_0110_ATTRIBUTION_FINALIZATION.md)
+  records representative Linux, Windows and macOS linked-code evidence and
+  explicit LTO and unobserved-component limits. The release workflow attaches
+  both files as assets, the sole carrier of the IJG line since `INSTALL.txt`
+  became installation-only. Actual release-run assets still require verification;
+  no legal decision in section 4 is closed by this assessment.
 - **Build/supply-chain hardening.** `ADR-0021`; JUCE pinned to an immutable commit (`ADR-0022`).
 - **Release pipeline.** Tag-triggered, fail-closed, draft-only (`RH-PR-8`).
 - **Installers** for Windows and macOS, plus Linux install scripts (`RH-PR-5b`/`RH-PR-6`) — built

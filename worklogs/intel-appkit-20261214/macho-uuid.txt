@@ -1,0 +1,1 @@
+UUID: F1F466AC-E1A3-33AC-8E17-66983D08DB4C (x86_64) build/AnamorphStateTests_artefacts/Release/AnamorphStateTests

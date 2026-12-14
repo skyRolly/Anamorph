@@ -1,0 +1,287 @@
+{
+  "observed_utc": "2026-12-14T04:08:12.423921+00:00",
+  "image_path": "/run/codex-docker/user/anamorph-release-0110/main4c-standalone.bin",
+  "image_sha256": "612b9079955e5afcb354ad8a2f4a71511d4cd30303809cc7fd6243cffd157ef5",
+  "pdb_path": "/dev/shm/anamorph-main4c-win-extract/Anamorph.standalone.pdb",
+  "pdb_sha256": "648c2c670c507d9981d80ef37004a8e1d18bc3f08b580b88da06cdfd3602f516",
+  "juce_pin": "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a",
+  "pdbutil_version": "Debian LLVM version 19.1.7",
+  "readobj_version": "Debian LLVM version 19.1.7",
+  "pe_pdb_identity": {
+    "guid": "04FAFD7E-3AE3-4746-8468-54B580824A7D",
+    "age": 1
+  },
+  "text_section": {
+    "number": 1,
+    "virtual_size": 6716833,
+    "raw_size": 6716928,
+    "raw_offset": 1024
+  },
+  "plutovg_module": 130,
+  "lunasvg_module": 110,
+  "public_functions": {
+    "FLAC": {
+      "name": "FLAC__stream_decoder_init_stream",
+      "section": 1,
+      "offset": 6353184
+    },
+    "Ogg": {
+      "name": "ogg_sync_init",
+      "section": 1,
+      "offset": 6242512
+    },
+    "Vorbis": {
+      "name": "vorbis_synthesis",
+      "section": 1,
+      "offset": 6428928
+    },
+    "JPEG": {
+      "name": "jcopy_block_row",
+      "section": 1,
+      "offset": 5731024
+    },
+    "PNG": {
+      "name": "png_create_read_struct",
+      "section": 1,
+      "offset": 4829056
+    },
+    "SheenBidi": {
+      "name": "SBAlgorithmCreate",
+      "section": 1,
+      "offset": 5473424
+    },
+    "HarfBuzz": {
+      "name": "hb_buffer_create",
+      "section": 1,
+      "offset": 5309184
+    },
+    "PlutoVG": {
+      "name": "juce_plutovg_path_traverse",
+      "section": 1,
+      "offset": 5403424
+    },
+    "zlib": {
+      "name": "deflateInit2_",
+      "section": 1,
+      "offset": 4670864
+    }
+  },
+  "source_line_ranges": {
+    "plutovg-stb-truetype.h": {
+      "source_path": "D:\\a\\Anamorph\\Anamorph\\build\\juce-windows-d31f4e2dc5be23bea7c4585ecd3597990cca81d18fe5d6d7b9db87e9bb49c0f5\\juce-src\\modules\\juce_graphics\\drawables\\lunasvg\\plutovg\\source\\plutovg-stb-truetype.h",
+      "source_sha256": "cb41ac8668608666febd1f3a5e92efb5eb3658da6f3ea88f3340d6baaf38d50f",
+      "section": 1,
+      "offset_start": 5414448,
+      "offset_end": 5414453,
+      "line_entries": 2
+    },
+    "plutovg-stb-image.h": {
+      "source_path": "D:\\a\\Anamorph\\Anamorph\\build\\juce-windows-d31f4e2dc5be23bea7c4585ecd3597990cca81d18fe5d6d7b9db87e9bb49c0f5\\juce-src\\modules\\juce_graphics\\drawables\\lunasvg\\plutovg\\source\\plutovg-stb-image.h",
+      "source_sha256": "fe5f282e81c5248e2545fc3098ed0462de8e1be8a8a7a835a7921508ee47f1a4",
+      "section": 1,
+      "offset_start": 5321504,
+      "offset_end": 5322090,
+      "line_entries": 30
+    },
+    "plutovg-stb-image-write.h": {
+      "source_path": "D:\\a\\Anamorph\\Anamorph\\build\\juce-windows-d31f4e2dc5be23bea7c4585ecd3597990cca81d18fe5d6d7b9db87e9bb49c0f5\\juce-src\\modules\\juce_graphics\\drawables\\lunasvg\\plutovg\\source\\plutovg-stb-image-write.h",
+      "source_sha256": "427607ad2cd885e51af7ef58a2c45c25106fcfbadb43063853e706d86362b933",
+      "section": 1,
+      "offset_start": 5399712,
+      "offset_end": 5399736,
+      "line_entries": 2
+    },
+    "svgtextelement.cpp": {
+      "source_path": "D:\\a\\Anamorph\\Anamorph\\build\\juce-windows-d31f4e2dc5be23bea7c4585ecd3597990cca81d18fe5d6d7b9db87e9bb49c0f5\\juce-src\\modules\\juce_graphics\\drawables\\lunasvg\\source\\svgtextelement.cpp",
+      "source_sha256": "f9c622b83fd293fcd1800d441ac6977c30cc1a3b8d917a6349f8cda2b84c1a07",
+      "section": 1,
+      "offset_start": 3311104,
+      "offset_end": 3312058,
+      "line_entries": 18
+    }
+  },
+  "module_evidence": {
+    "FLAC": {
+      "module": 151,
+      "source_path": "modules/juce_audio_formats/juce_audio_formats_flac_2.c",
+      "source_sha256": "c8faf9ee0bc1d1a4cc3791e1526278c101c69bca1a2353899c9e96aea78c3410",
+      "source_record_matches_pin": true,
+      "procedure": {
+        "dump_sha256": "f409bcd6eec6fbd8fd303ca1e6d2238b70de7b0e59d1e3759039277464889d8a",
+        "dump_bytes": 934012,
+        "witnesses": [
+          {
+            "record": "128704 | S_GPROC32 [size = 72] `FLAC__stream_decoder_init_stream`",
+            "location": "parent = 0, end = 130040, addr = 0001:6353184, code size = 540",
+            "code_size": 540
+          }
+        ],
+        "stderr": ""
+      }
+    },
+    "Ogg": {
+      "module": 150,
+      "source_path": "modules/juce_audio_formats/juce_audio_formats_ogg.c",
+      "source_sha256": "7bb7d014fe7c993a9d12721fdb0ae406005eec8fb418e150b26523a766d5bf61",
+      "source_record_matches_pin": true,
+      "procedure": {
+        "dump_sha256": "18524fc63bd55242037337d470b3f6f9233703fbc7edc1d41dc42ba81732eb79",
+        "dump_bytes": 105858,
+        "witnesses": [
+          {
+            "record": "5544 | S_GPROC32 [size = 56] `ogg_sync_init`",
+            "location": "parent = 0, end = 5684, addr = 0001:6242512, code size = 19",
+            "code_size": 19
+          }
+        ],
+        "stderr": ""
+      }
+    },
+    "Vorbis": {
+      "module": 153,
+      "source_path": "modules/juce_audio_formats/juce_audio_formats_vorbis.c",
+      "source_sha256": "fa5b8ba34ae31391b0b801c40d11117737394d9ed62f3bbb9e0604f1d0500cef",
+      "source_record_matches_pin": true,
+      "procedure": {
+        "dump_sha256": "4017621de1702d96cb8b65b057e8a500490136738240494a20bf80cd7dc180e2",
+        "dump_bytes": 1855180,
+        "witnesses": [
+          {
+            "record": "44384 | S_GPROC32 [size = 56] `vorbis_synthesis`",
+            "location": "parent = 0, end = 45148, addr = 0001:6428928, code size = 495",
+            "code_size": 495
+          }
+        ],
+        "stderr": ""
+      }
+    },
+    "JPEG": {
+      "module": 133,
+      "source_path": "modules/juce_graphics/juce_graphics_libjpg_1.c",
+      "source_sha256": "3b10169b8810d0ca028f7db936b9a9cc042aefcb10b06835a0b9b7630fa3223d",
+      "source_record_matches_pin": true,
+      "procedure": {
+        "dump_sha256": "f9950ae42a2ffada46e63cc0afddaadd5a4455ff68d850747889c6383d490752",
+        "dump_bytes": 1571989,
+        "witnesses": [
+          {
+            "record": "217196 | S_GPROC32 [size = 56] `jcopy_block_row`",
+            "location": "parent = 0, end = 217472, addr = 0001:5731024, code size = 42",
+            "code_size": 42
+          }
+        ],
+        "stderr": ""
+      }
+    },
+    "PNG": {
+      "module": 128,
+      "source_path": "modules/juce_graphics/juce_graphics_libpng.c",
+      "source_sha256": "a3122e6ed18aafcdd9a55949c334046d55e34c2fb2b9bacfec3b720b1376a6f6",
+      "source_record_matches_pin": true,
+      "procedure": {
+        "dump_sha256": "7fd27ef2d9fe3701a32ed7bbd57dab0ed207bb88dc64af182bac8cddf114b809",
+        "dump_bytes": 2509896,
+        "witnesses": [
+          {
+            "record": "313716 | S_GPROC32 [size = 64] `png_create_read_struct`",
+            "location": "parent = 0, end = 314344, addr = 0001:4829056, code size = 215",
+            "code_size": 215
+          }
+        ],
+        "stderr": ""
+      }
+    },
+    "SheenBidi": {
+      "module": 131,
+      "source_path": "modules/juce_graphics/juce_graphics_Sheenbidi.c",
+      "source_sha256": "9b42a7021a333eaf5041bbd83a2a29c22dfddcf70ec8e33100474792be0892c8",
+      "source_record_matches_pin": true,
+      "procedure": {
+        "dump_sha256": "39824af30153c56e632bbf09c56a961f2e40527118cdd59a40316d00c4a4d63c",
+        "dump_bytes": 467767,
+        "witnesses": [
+          {
+            "record": "57304 | S_GPROC32 [size = 60] `SBAlgorithmCreate`",
+            "location": "parent = 0, end = 58252, addr = 0001:5473424, code size = 377",
+            "code_size": 377
+          }
+        ],
+        "stderr": ""
+      }
+    },
+    "HarfBuzz": {
+      "module": 129,
+      "source_path": "modules/juce_graphics/juce_graphics_Harfbuzz.cpp",
+      "source_sha256": "043ae2808fdf126d3c46bccb351e8d20d8b059099c00ed849cd06d943bdc61c2",
+      "source_record_matches_pin": true,
+      "procedure": {
+        "dump_sha256": "5d5272db97afeb8e8a848cf892d89f61ca331e661f65ddde16df2915ff0e3538",
+        "dump_bytes": 40483079,
+        "witnesses": [
+          {
+            "record": "2687112 | S_GPROC32 [size = 56] `hb_buffer_create`",
+            "location": "parent = 0, end = 2688000, addr = 0001:5309184, code size = 116",
+            "code_size": 116
+          }
+        ],
+        "stderr": ""
+      }
+    },
+    "PlutoVG": {
+      "module": 130,
+      "source_path": "modules/juce_graphics/juce_graphics_lunasvg.c",
+      "source_sha256": "8d60599a2bafb0db33b9144ff58186584352fb3b351f82dc3aec4b98195be814",
+      "source_record_matches_pin": true,
+      "procedure": {
+        "dump_sha256": "dc58aa0af5b1b4ebdf15f4d405fb02a2eebd6a145053febe64dd06e4c9b859f3",
+        "dump_bytes": 1886011,
+        "witnesses": [
+          {
+            "record": "138532 | S_GPROC32 [size = 68] `juce_plutovg_path_traverse`",
+            "location": "parent = 0, end = 139108, addr = 0001:5403424, code size = 231",
+            "code_size": 231
+          }
+        ],
+        "stderr": ""
+      }
+    },
+    "zlib": {
+      "module": 126,
+      "source_path": "modules/juce_core/juce_core_zlib.c",
+      "source_sha256": "2e00f772a6a362450b4ab0bce25a8559797f31e9f939b62adef281666a51ee03",
+      "source_record_matches_pin": true,
+      "procedure": {
+        "dump_sha256": "baecaa73e3dd2200cab38cd0b72f431f2e60eb38e83f3eca26a39b35ab28c09a",
+        "dump_bytes": 256930,
+        "witnesses": [
+          {
+            "record": "31568 | S_GPROC32 [size = 56] `deflateInit2_`",
+            "location": "parent = 0, end = 32828, addr = 0001:4670864, code size = 837",
+            "code_size": 837
+          }
+        ],
+        "stderr": ""
+      }
+    }
+  },
+  "freetype_source_file_records_match_pin": {
+    "plutovg-ft-math.c": true,
+    "plutovg-ft-raster.c": true,
+    "plutovg-ft-stroker.c": true
+  },
+  "plutovg_compile_record_mentions_ltcg": true,
+  "representative_excluded_public_names_observed": {
+    "MP3AudioFormat": false,
+    "OpusAudioFormat": false,
+    "opus_decoder_create": false,
+    "WebPDecode": false,
+    "WebPEncode": false
+  },
+  "limitations": [
+    "Matching PDB debug records and executable section ranges support the identified linked code only.",
+    "A source file record establishes debug-source provenance, not survival of that file's code.",
+    "Missing symbols or line records do not prove code is absent after optimization or inlining.",
+    "Source pin and binary/PDB identity do not establish legal sufficiency or every redistributed component."
+  ],
+  "selected_witnesses_complete": true
+}

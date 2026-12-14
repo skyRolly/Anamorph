@@ -1,27 +1,62 @@
 # Anamorph 0.11.0 release-readiness record
 
-Status as of 2026-12-14 UTC: **preparation only; not release-ready**. Main
-`98232689b7dd689b61ff3c56a1842a3d79ed9d25`, tree
-`65f37e55175e5fe797f40eb184bb96306afbb7e6`, still declares product version
+## Current disposition - 2026-12-14 UTC
+
+The repository owner explicitly attests **PASS** for all applicable 0.11.0
+compatibility, Level-5 audio/visual acceptance and human Architecture Review,
+including the release scope of PRs #265, #261 and #268. This is a direct human
+owner attestation, not a GitHub approval, agent-performed testing or an inferred
+per-host result. Individual host identities, dates, measurements, observations
+and human-tested binary hashes were not supplied and are not recorded.
+Earlier scoped approvals remain valid within their recorded boundaries.
+
+The owner authorizes a narrowly scoped 0.11.0 version PR, its merge after its
+required checks and repository protections, an annotated tag only after the
+exact integrated versioned main passes all applicable gates, and creation of
+an unpublished Draft by the existing tag-triggered Release workflow. Public
+publication is not authorized. The changelog date is intended to be the actual
+UTC tag date and must be corrected and revalidated if that date changes.
+
+| Area | Current disposition and remaining requirement |
+| --- | --- |
+| Integrated baseline | Main `e5a8853125af78ab33071d97aaccfc3335b19354`, tree `56e805184657676323a43b50a541c8870c9f76b9`, is version 0.10.1 with JUCE 9.0.7 at `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`. Its [Build & Validate 49227370196](https://github.com/skyRolly/Anamorph/actions/runs/49227370196) passed 19 jobs with three configured skips and its [CodeQL 49227370193](https://github.com/skyRolly/Anamorph/actions/runs/49227370193) passed. This does not validate a future 0.11.0 commit. |
+| Human requirements | Compatibility, Level 5 and applicable human Architecture Review: **PASS, owner-attested** on 2026-12-14. [Owner checklist](RELEASE_0.11.0_OWNER_CHECKLIST.md), [Architecture Review](RELEASE_0.11.0_ARCH_REVIEW_PACKET.md), [compatibility record](../docs/procedures/RELEASE_COMPATIBILITY_CHECKLIST.md) and [Level-5 record](../docs/procedures/LEVEL5_AUDITION.md) preserve scope and missing detail. |
+| Open historical risks | [RISK-021](../docs/FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved) and [RISK-022](../docs/FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure) remain OPEN. The successful baseline is source-bound validation, not a causal repair or test waiver. Reopen active investigation on their recorded triggers. |
+| JUCE attribution | Selected pinned notice texts and matching Release binary/debug evidence have been verified within the [attribution finalization record](JUCE907_0110_ATTRIBUTION_FINALIZATION.md). LTO and unobserved-component limitations remain explicit; release assets must carry NOTICE and THIRD_PARTY_LICENSES. Legal/commercial decisions are separate and remain open. |
+| Exact candidate and Draft | PR checks, unchanged normal final-main platform/DSP/State, Rosetta, AppKit, pluginval, sanitizer, fuzz, realtime and applicable analysis gates are pending for the versioned commit. Then the existing tag-triggered Release workflow must pass and create the Draft from that same run's artifacts. Inspect the Draft and keep it unpublished. Any mandatory failure stops progression. |
+
+## Historical preparation snapshot - 2026-12-14 03:52 UTC
+
+The following snapshot predates the owner attestation, the `e5a88531` main
+result and the version-finalization authorization above. It is retained for
+its original evidence and is not the current disposition.
+
+Status as of 2026-12-14 03:52 UTC: **preparation only; not release-ready**.
+After the owner merged PRs #274 and #275, main is
+`4c585246ba0812ba76e3c0d9692d40d7ab9733db`, tree
+`42d64a3bbd494dc2644deced42b33405c535d397`. It still declares product version
 0.10.1 and pins JUCE 9.0.7 at
-`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`. The final integrated source and
-any separately authorized version change have not been selected. This record
-creates no tag, draft, release, acceptance or permission to merge.
+`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`. The existing
+[Build & Validate](https://github.com/skyRolly/Anamorph/actions/runs/49202352620)
+and [CodeQL](https://github.com/skyRolly/Anamorph/actions/runs/49202352815)
+runs are not complete. No 0.11.0 versioned candidate has been built. The owner
+authorized a review-branch version change after the engineering and integrated
+CI gates permit it, not a merge, tag, release or publication.
 
 ## Readiness matrix
 
 | Area | Evidence and present disposition | Remaining gate |
 | --- | --- | --- |
-| Normal build and tests | **BLOCKED.** Main [Build & Validate 49167681691](https://github.com/skyRolly/Anamorph/actions/runs/49167681691) failed Test 61 on translated x86_64; its subsequent translated State suite did not run. | After separately authorized preparation merges and any separately authorized version change, run one unchanged normal Build & Validate for the exact integrated candidate. Require all selected gates, both DSP and State, including Rosetta, to pass. Stop and retain evidence on any failure. A later pass does not establish a causal fix. |
-| Open Test 61 risk | **OPEN; cause and product impact unknown.** The confirmed recurrence and four nonreproducing Phase II full-DSP executions have distinct identities in the [Phase II report](https://github.com/skyRolly/Anamorph/blob/dc67f1a242577882f2c2144ffd13177d73361b17/TEST61_PHASE2_REPORT.md). None ran State. | Review the separate [risk-disposition PR #274](https://github.com/skyRolly/Anamorph/pull/274). Reopen active investigation on the defined CI recurrence or supported real-host observation. Deferral is not a waiver or final risk acceptance. |
+| Normal build and tests | **PENDING.** The current integrated [Build & Validate 49202352620](https://github.com/skyRolly/Anamorph/actions/runs/49202352620) has not completed; its macOS job did pass native and Rosetta DSP and State. Earlier main [run 49167681691](https://github.com/skyRolly/Anamorph/actions/runs/49167681691) failed Test 61 on translated x86_64; its subsequent translated State suite did not run. | Inspect the existing current-main runs. After authorized preparation merges and the version change, run one unchanged normal Build & Validate for the exact versioned candidate. Require all selected gates, both DSP and State, including Rosetta, to pass. Stop and retain evidence on any failure. A later pass does not establish a causal fix. |
+| Open Test 61 risk | **OPEN; cause and product impact unknown.** The confirmed recurrence and four nonreproducing Phase II full-DSP executions have distinct identities in the [Phase II report](https://github.com/skyRolly/Anamorph/blob/dc67f1a242577882f2c2144ffd13177d73361b17/TEST61_PHASE2_REPORT.md). None ran State. | [Risk-disposition PR #274](https://github.com/skyRolly/Anamorph/pull/274) was integrated as `cdbfae37f8334e4442bfacdce8d2df6281a7bde8`; RISK-021 remains open. Reopen active investigation on the defined CI recurrence or supported real-host observation. Deferral is not a waiver or final risk acceptance. |
 | JUCE integration and overlays | **INTEGRATED.** ADR-0084 and PR #271 document the approved 9.0.7 scope and its exact source, overlay and inventory identities. The [reviewed-head build](https://github.com/skyRolly/Anamorph/actions/runs/49156834747) passed 19 jobs with three configured skips at `0b0a0290004f62c34b33bf05d801d81e8ecf36c5`; it is not validation of later main. The initial merged-main build was cancelled. | Normal exact-candidate platform checks and the distinct native acceptance below remain required. |
-| Third-party attribution | **REVIEW REQUIRED.** `NOTICE` is reconciled against selected texts in the clean pinned JUCE tree using `scripts/verify_juce_attribution.py`; its self-test detects omissions. This is a bounded text check, not legal advice, a complete transitive-source audit, or proof of every final binary's linked contents. Selected macOS bitcode definitions were verified on both slices; Windows archive-index evidence is partial and does not prove per-object or final-link contents. See the [JUCE upgrade review](JUCE907_UPGRADE_REVIEW.md). | Complete the remaining platform/final-link inventory assessment and review JUCE licensing tier, VST3 terms and distribution obligations. Publish the policy-required `NOTICE` and `THIRD_PARTY_LICENSES.md` assets with every authorized binary distribution. |
+| Third-party attribution | **REVIEW REQUIRED.** `NOTICE` is reconciled against selected texts in the clean pinned JUCE tree using `scripts/verify_juce_attribution.py`; its self-test detects omissions. This is a bounded text check, not legal advice, a complete transitive-source audit, or proof of every final binary's linked contents. Matched Windows Release PDB/PE records establish selected linked code, including all three stb headers; matched Linux and macOS debug identities establish additional selected linked code. Evidence and limits are recorded in the [attribution inventory](juce907-release-attribution-20261214/README.md). | Complete remaining exact-candidate and unobserved-component assessment and review JUCE licensing tier, VST3 terms and distribution obligations. Publish the policy-required `NOTICE` and `THIRD_PARTY_LICENSES.md` assets with every authorized binary distribution. |
 | Architecture and compatibility | **SCOPED APPROVALS RETAINED; release review evidence to be confirmed.** ADRs 0074, 0075, 0080, 0081, 0082, 0083 and 0084 record their respective decisions; integration does not itself extend their approval scope. Some #261 and #265 implementation decisions explicitly record owner-authorized AI technical review, which is not independent human review. HD-15/HD-37 still defer the wider production LR4 candidate. | The release policy requires human Architecture Review of gated changes. Confirm the recorded human review covers applicable final-source scope; do not infer it from AI review or reopen settled implementation approvals without new evidence. Review remaining compatibility acceptance conditions. |
 | Changelog | **AUDITED FOR CURRENT SOURCE.** The Unreleased entries cover the integrated JUCE, Chorus, Dimensional, H4, Mix/Apply, Enable and keyboard work. PR #270's direct re-prepare safeguard has no independently demonstrated user-visible change in the normal engine path; PR #268's diagnostic-only LR4 work does not activate production code. The policy calls for user-visible entries. | Recheck the final integrated diff before the owner-authorized version/date step; do not make a release entry or version bump in this preparation. |
 | Parameter, state and plugin compatibility | **MANUAL ACCEPTANCE OPEN for the applicable final candidate.** Existing exact-scope historical owner approvals remain valid as recorded; no new host or artifact is inferred. | Exercise IDs, ranges, defaults, AU/VST3 identity, sessions and prior presets, A/B, Undo/Redo and automation in the applicable named hosts and formats. |
 | Native GUI and keyboard | **OPEN.** Xvfb, controlled native replay, hosted compilation and pluginval are not physical-keyboard or named-host acceptance. | Check Linux/X11, Windows and macOS Save Preset with both physical keys, repeat/overlap, focus, text ordering, multi-editor lifetime and accessibility; retain platform-specific limitations. |
 | Audible behavior, PDC and performance | **OPEN for applicable final-candidate coverage.** The owner's LRV2-G50 audio attestation and earlier Level-5 approvals retain their documented scopes; they are not relabelled as 9.0.7 final-binary evidence. | Check H4 and Mix transitions, Apply/Match and retained state, Dimensional musical behavior, oversampling/Bypass/algorithm PDC, and callback deadlines, including 192 kHz/8x with 64/128-frame buffers and one, two, four and eight instances where supported. |
-| Level 5, packaging and release | **OPEN.** Previous owner attestations remain historical evidence; a successful automated run is not a new listening sign-off. | Complete the applicable owner Level-5 and release checklist, check exact-binary assets and notices, and obtain separate authorization for versioning, tag, draft and publication. |
+| Level 5, packaging and release | **OPEN.** Previous owner attestations remain historical evidence; a successful automated run is not a new listening sign-off. | Complete the applicable owner Level-5 and release checklist, check exact-binary assets and notices, and obtain separate authorization for merging the version PR, tag, draft release and publication. |
 
 ## Applicable decision and acceptance scopes
 
@@ -54,8 +89,9 @@ physical audio monitoring hardware.
 3. Complete applicable [Level-5 listening and visual acceptance](../docs/procedures/LEVEL5_AUDITION.md). Preserve the
    earlier attested results without inventing their missing host or artifact
    identities.
-4. After separate authorization for any preparation merges and version change,
-   run the ordinary final-source validation described above. Verify individual
+4. After separately authorized preparation merges and the owner-authorized
+   review-branch version change, run the ordinary final-source validation
+   described above on the eventual integrated versioned candidate. Verify individual
    jobs, configured skips, artifacts, source identities and all required PR,
    security and platform checks. A failed mandatory gate stops preparation and
    retains its logs and artifacts.
@@ -64,3 +100,9 @@ physical audio monitoring hardware.
 
 No additional Rosetta diagnostic campaign, failure waiver, retry policy or
 change to release-gate semantics is proposed by this record.
+
+The consolidated [owner validation checklist](RELEASE_0.11.0_OWNER_CHECKLIST.md)
+contains the platform, format, procedure and evidence fields. The focused
+[Architecture Review coverage packet](RELEASE_0.11.0_ARCH_REVIEW_PACKET.md)
+identifies only approval scopes that still need a human-review record or
+limited review. The historical approvals described above remain intact.
