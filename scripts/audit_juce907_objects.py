@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bounded JUCE 9.0.7 production-object attribution evidence; no DSP tests."""
 from __future__ import annotations
-import argparse, hashlib, json, os, platform, re, shutil, subprocess, sys
+import argparse, hashlib, json, os, platform, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 CHECKS = {
@@ -47,6 +47,26 @@ def main():
  binaries=[p for p in build.rglob('*') if p.is_file() and ('Anamorph_artefacts' in str(p)) and (p.name in ('Anamorph','Anamorph.exe','Anamorph.vst3'))]
  receipt['product_binaries']=[{'path':str(p),'sha256':sha(p)} for p in binaries]
 
+ ir_cache={}
+ def mac_symbols(obj,arch,pattern):
+  key=(str(obj),arch)
+  if key not in ir_cache:
+   with tempfile.TemporaryDirectory(prefix='juce-attribution-') as td:
+    thin=Path(td)/'slice.bc'; ir=Path(td)/'slice.ll'
+    rc1, out1=run(['lipo',obj,'-thin',arch,'-output',thin])
+    if rc1 != 0:
+     ir_cache[key]={'lipo_exit':rc1,'error':out1}
+    else:
+     target='arm64-apple-macos11' if arch=='arm64' else 'x86_64-apple-macos10.13'
+     rc2,out2=run(['xcrun','clang','-target',target,'-S','-emit-llvm','-x','ir',thin,'-o',ir])
+     definitions=[]
+     if rc2 == 0 and ir.exists():
+      with ir.open(encoding='utf-8',errors='replace') as f:
+       definitions=[line.strip() for line in f if line.startswith('define ') or (line.startswith('@') and ' = ' in line)]
+     ir_cache[key]={'lipo_exit':rc1,'slice_sha256':sha(thin),'ir_exit':rc2,'diagnostic':out2,'definitions':definitions}
+  record=ir_cache[key]; matches=[line for line in record.get('definitions',[]) if re.search(pattern,line,re.I)]
+  return {k:v for k,v in record.items() if k!='definitions'} | {'matched':bool(matches),'matched_definitions':matches[:5]}
+
  if a.platform=='windows':
   programfiles=os.environ.get('ProgramFiles(x86)','C:/Program Files (x86)')
   vswhere=Path(programfiles)/'Microsoft Visual Studio/Installer/vswhere.exe'
@@ -65,7 +85,7 @@ def main():
  else:
   dumpbin=None;archive=''
  for label,(stem,pattern) in CHECKS.items():
-  expected = (stem.lower()+'.o') if a.platform=='macos' else (Path(stem).stem.lower()+'.obj')
+  expected = (('juce_graphics.mm.o' if stem=='juce_graphics.cpp' else stem.lower()+'.o') if a.platform=='macos' else (Path(stem).stem.lower()+'.obj'))
   found=[p for p in entries if p.name.lower() == expected]
   item={'objects':[{'path':str(p),'sha256':sha(p)} for p in found],'results':[]}
   if len(found)!=1: item['status']='BLOCKED: expected one production object'
@@ -73,9 +93,9 @@ def main():
    obj=found[0]
    if a.platform=='macos':
     for arch in ('arm64','x86_64'):
-     rc,text=run(['nm','-arch',arch,'-U',obj]);(a.out/f'{stem}-{arch}.nm.txt').write_text(text)
-     item['results'].append({'arch':arch,'exit':rc,'matched':bool(re.search(pattern,text))})
-    item['status']='PASS' if all(x['exit']==0 and x['matched'] for x in item['results']) else 'BLOCKED: missing symbol or nm failure'
+     result=mac_symbols(obj,arch,pattern)
+     item['results'].append({'arch':arch,**result})
+    item['status']='PASS bitcode definition' if all(x.get('lipo_exit')==0 and x.get('ir_exit')==0 and x['matched'] for x in item['results']) else 'BLOCKED: missing definition or bitcode inspection failure'
    else:
     rc,text=run([dumpbin,'/symbols',obj]);(a.out/f'{stem}.dumpbin.txt').write_text(text)
     item['results'].append({'tool':'dumpbin /symbols','exit':rc,'matched':bool(re.search(pattern,text,re.I))})
@@ -87,15 +107,8 @@ def main():
   if re.search(r'(juce_graphics_libwebp|juce_audio_formats_opus)',p.name,re.I): disabled.append(p)
  receipt['disabled_objects']=[{'path':str(p),'sha256':sha(p)} for p in disabled]
  if a.platform=='macos':
-  bad=[]
-  allowed={'juce_audioFormatsOpusPlaceholder','juce_audioFormatsOpusfilePlaceholder'}
-  for p in disabled:
-   for arch in ('arm64','x86_64'):
-    rc,text=run(['nm','-arch',arch,'-U','-j',p]);name=f'disabled-{p.name}-{arch}.txt';(a.out/name).write_text(text)
-    names=[x.strip().lstrip('_') for x in text.splitlines() if x.strip() and not x.endswith(':')]
-    unexpected=[x for x in names if x not in allowed]
-    if rc!=0 or unexpected: bad.append({'object':str(p),'arch':arch,'exit':rc,'unexpected':unexpected[:20]})
-  receipt['disabled_symbol_result']='PASS' if disabled and not bad else 'BLOCKED';receipt['disabled_symbol_bad']=bad
+  receipt['disabled_symbol_result']='PARTIAL: disabled compiler flags observed; final-link exclusion not established'
+  receipt['limitations'].append('Bitcode definition checks identify compiled inputs, not complete final-link contents.')
  else:
   receipt['disabled_symbol_result']='PARTIAL: require per-object or final-link proof'
  for key in ('JUCE_USE_MP3AUDIOFORMAT','JUCE_USE_OPUS','JUCE_USE_WEBP'):
