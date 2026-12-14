@@ -31,8 +31,9 @@ Observed: 2026-12-14 04:04 UTC.
   its completion flag after optionally calling native insertText. The observed
   failure does not establish why the flag was not observed or whether the
   native receiver or product Save behavior is defective.
-- The connector-decoded complete job log is retained in this package as
-  `main4c-intel-job-151362620151.log`, SHA-256
+- The connector-decoded complete job log is preserved losslessly as
+  [base64-encoded gzip](intel-appkit-20261214/main4c-intel-job-151362620151.log.gz.b64).
+  Its reconstructed SHA-256 is
   7d71f54530467fbbbe8bd9ccbd37f5dc76acba1fdb04ce7bbc129f2be2326645.
   Its bytes are the decoded log returned by the GitHub connector, not a claim
   that the original runner filesystem or binary was retained.
