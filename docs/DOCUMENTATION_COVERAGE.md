@@ -1,5 +1,16 @@
 # DOCUMENTATION_COVERAGE.md
 
+## 0.11.0 release preparation - 2026-12-14 UTC
+
+The release-readiness, compatibility, Level-5 and Architecture Review records
+capture the owner's explicit 0.11.0 attestations without inventing per-host
+observations. RISK-022 and its retained evidence document the separate native
+Intel AppKit callback failure; RISK-021 remains open. The JUCE attribution
+finalization record separates pinned source notices, selected production
+binary/debug evidence, disabled configurations, redistribution and legal
+limits. CHANGELOG and CMake identify the intended 0.11.0 tag date; final-main
+and tag-triggered validation remain required before an unpublished Draft.
+
 ## JUCE attribution audit output isolation - 2026-12-14 UTC
 
 The reproduction instructions give Windows VST3, Windows Standalone and the

@@ -1,11 +1,18 @@
 # COMPATIBILITY_MATRIX.md
 
+**0.11.0 owner attestation - 2026-12-14 UTC:** The owner explicitly
+confirms PASS for all applicable release-scope compatibility, Level-5
+and human Architecture Review, including PRs #265, #261 and #268. Exact tested
+hosts, formats, artifacts and individual observations were not supplied. This
+human attestation does not turn the historical per-host rows below into new
+recorded measurements. Final versioned-source CI remains separately required.
+
 **Owner-attested candidate audio:** The owner reports extensive native macOS
 DAW testing and accepts the LRV2-G50 Chorus sound. The individual host version,
 plugin format, settings and artifact identity were not supplied. The broader
 historical host/format matrix below remains scoped to its recorded evidence.
 
-**JUCE 9.0.7 integration:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) is merged on main under [ADR-0084](design-decisions/ADR-0084-juce-9.0.7-upgrade.md); compatibility and native/Level-5 acceptance remain open. Dated results below retain their original version scope.
+**JUCE 9.0.7 integration:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) is merged on main under [ADR-0084](design-decisions/ADR-0084-juce-9.0.7-upgrade.md). The 2026-12-14 owner attestation above covers applicable 0.11.0 compatibility and Level-5 acceptance; dated results below retain their original version scope.
 
 **JUCE 9.0.5 human acceptance: PASS — owner-attested**, recorded 2026-11-04
 (Asia/Shanghai). Level-5 listening and native/manual acceptance are complete for this upgrade;
@@ -24,7 +31,7 @@ Status taxonomy: **Verified** (provable from build/CI/code) · **Partially Verif
 (README/CI claim, not fully provable here) · **Unverified** (could work, no evidence in repo) ·
 **Not Supported** (deliberate, evidence-backed exclusion).
 
-## Current release attestation — 0.9.9 / JUCE 9.0.4
+## Historical release attestation — 0.9.9 / JUCE 9.0.4
 
 **Host matrix PASS**, explicitly attested by the repository owner **2026-10-21 UTC**;
 compatibility **8/8 PASS**, Level-5 **PASS (A–G)**. Planned release: **2026-10-22**.

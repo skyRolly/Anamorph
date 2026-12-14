@@ -1,5 +1,37 @@
 # FUTURE_RISKS.md
 
+## RISK-022 - Native Intel AppKit callback completion failure
+
+- **Status: OPEN; cause and product impact unconfirmed.** On main
+  `4c585246ba0812ba76e3c0d9692d40d7ab9733db`,
+  [Build 49202352620, Intel job 151362620151](https://github.com/skyRolly/Anamorph/actions/runs/49202352620/job/151362620151)
+  passed 7,621 DSP and 17,207 State checks, then failed AppKit replay check 23
+  while awaiting completion of a queued same-window text callback. The log
+  does not establish whether the callback entered `insertText`, returned or
+  published completion. The failure precedes the Return/keypad routing test.
+- **Likelihood and impact:** one observed CI failure; recurrence rate and any
+  supported-host or product impact are unknown. A prior Intel replay and the
+  ARM64 replay in the failing workflow passed. Their results do not identify
+  the cause of this failure.
+- **Evidence and disposition:** one separately built, instrumented
+  [native Intel replay](https://github.com/skyRolly/Anamorph/actions/runs/49226663363)
+  passed 635 checks: inconclusive nonreproduction, not a fix. Its first queued
+  heartbeat was still unentered when its 250 ms check finished after about
+  695 ms and entered about 1,509 ms after posting. The heartbeat and logging
+  alter timing; individual pump operations were not separately timed. The
+  original failing executable was not retained. The
+  [evidence record](../worklogs/MAIN_4C585_INTEL_APPKIT_GATE.md) and
+  [preserved traces](../worklogs/intel-appkit-20261214/README.md) identify
+  logs, executables, manifests and the focused artifact.
+- **Reopen active investigation:** on recurrence in a required CI replay, stop
+  and retain its source, executable, raw callback stages, environment and
+  complete logs. Also reopen on a supported host's reproducible Save-field
+  text-delivery or callback-completion anomaly, or new discriminating native
+  evidence. Do not assume the same cause without evidence.
+- **Release boundary:** the successful later main Build & Validate validates
+  its exact source; it is not a causal repair. Required CI and release gates
+  remain blocking. This is separate from RISK-021 and does not close it.
+
 ## RISK-021 - Recurrent Rosetta Test 61 failure, cause unresolved
 
 - **Status: OPEN; active investigation deferred by owner on 2026-12-14 UTC.**

@@ -1,5 +1,36 @@
 # Anamorph 0.11.0 release-readiness record
 
+## Current disposition - 2026-12-14 UTC
+
+The repository owner explicitly attests **PASS** for all applicable 0.11.0
+compatibility, Level-5 audio/visual acceptance and human Architecture Review,
+including the release scope of PRs #265, #261 and #268. This is a direct human
+owner attestation, not a GitHub approval, agent-performed testing or an inferred
+per-host result. Individual host identities, dates, measurements, observations
+and human-tested binary hashes were not supplied and are not recorded.
+Earlier scoped approvals remain valid within their recorded boundaries.
+
+The owner authorizes a narrowly scoped 0.11.0 version PR, its merge after its
+required checks and repository protections, an annotated tag only after the
+exact integrated versioned main passes all applicable gates, and creation of
+an unpublished Draft by the existing tag-triggered Release workflow. Public
+publication is not authorized. The changelog date is intended to be the actual
+UTC tag date and must be corrected and revalidated if that date changes.
+
+| Area | Current disposition and remaining requirement |
+| --- | --- |
+| Integrated baseline | Main `e5a8853125af78ab33071d97aaccfc3335b19354`, tree `56e805184657676323a43b50a541c8870c9f76b9`, is version 0.10.1 with JUCE 9.0.7 at `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`. Its [Build & Validate 49227370196](https://github.com/skyRolly/Anamorph/actions/runs/49227370196) passed 19 jobs with three configured skips and its [CodeQL 49227370193](https://github.com/skyRolly/Anamorph/actions/runs/49227370193) passed. This does not validate a future 0.11.0 commit. |
+| Human requirements | Compatibility, Level 5 and applicable human Architecture Review: **PASS, owner-attested** on 2026-12-14. [Owner checklist](RELEASE_0.11.0_OWNER_CHECKLIST.md), [Architecture Review](RELEASE_0.11.0_ARCH_REVIEW_PACKET.md), [compatibility record](../docs/procedures/RELEASE_COMPATIBILITY_CHECKLIST.md) and [Level-5 record](../docs/procedures/LEVEL5_AUDITION.md) preserve scope and missing detail. |
+| Open historical risks | [RISK-021](../docs/FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved) and [RISK-022](../docs/FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure) remain OPEN. The successful baseline is source-bound validation, not a causal repair or test waiver. Reopen active investigation on their recorded triggers. |
+| JUCE attribution | Selected pinned notice texts and matching Release binary/debug evidence have been verified within the [attribution finalization record](JUCE907_0110_ATTRIBUTION_FINALIZATION.md). LTO and unobserved-component limitations remain explicit; release assets must carry NOTICE and THIRD_PARTY_LICENSES. Legal/commercial decisions are separate and remain open. |
+| Exact candidate and Draft | PR checks, unchanged normal final-main platform/DSP/State, Rosetta, AppKit, pluginval, sanitizer, fuzz, realtime and applicable analysis gates are pending for the versioned commit. Then the existing tag-triggered Release workflow must pass and create the Draft from that same run's artifacts. Inspect the Draft and keep it unpublished. Any mandatory failure stops progression. |
+
+## Historical preparation snapshot - 2026-12-14 03:52 UTC
+
+The following snapshot predates the owner attestation, the `e5a88531` main
+result and the version-finalization authorization above. It is retained for
+its original evidence and is not the current disposition.
+
 Status as of 2026-12-14 03:52 UTC: **preparation only; not release-ready**.
 After the owner merged PRs #274 and #275, main is
 `4c585246ba0812ba76e3c0d9692d40d7ab9733db`, tree
