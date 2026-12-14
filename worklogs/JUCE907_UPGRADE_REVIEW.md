@@ -153,3 +153,11 @@ SHA-256 `090ab73333604e410af8e7453fa85ea97729d0c0f4d57b304c868512a8f98edf`.
 All 11 manifest payloads and four nested ZIPs were verified. This evidence
 retains the incomplete inspections; it does not establish the entire linked
 inventory or waive the distribution and legal review.
+
+The archived `source-audit-after.json` was recorded against an intermediate
+notice with SHA-256 `9f9f50a8c1442772d101f49970271f837c88da993fd8f45307cdc82e3336ed40`;
+its source inventory is unchanged, but that notice hash is not the final
+proposal. The later positive notice control in the archive used the final
+`NOTICE` bytes, SHA-256
+`2f3d29e01ed987938e8d51d381300654fe7730a23aed9610cf86724cf6896858`.
+The two observations retain their original execution identities.
