@@ -136,3 +136,20 @@ translated State suite did not run. The bounded Test 61 Phase II
 nonreproduction and separate release-readiness requirements are recorded in
 [the readiness matrix](RELEASE_READINESS_0.11.0.md). No later result turns the
 historical failure into a pass or establishes its cause.
+
+The follow-up [Windows object audit](https://github.com/skyRolly/Anamorph/actions/runs/49189242269)
+at `463bcae328ba4d9b6a09cc29af2fa5c02bc7a7d3` built the Release VST3 and
+Standalone targets. Eleven selected names appeared in the shared-code archive
+index, but MSVC `/GL` objects did not provide the selected per-object symbols;
+the stb symbol and final-link exclusions remain unproved. The disabled MP3,
+Opus and WebP compiler definitions were observed. The audit's collection job
+succeeded while its report correctly remains PARTIAL. It did not run DSP,
+State, physical-keyboard or named-host tests.
+
+The original and corrected platform artifacts, selected source-inventory
+comparison, notice controls and their manifest are preserved in the separate
+[attribution evidence archive](https://github.com/skyRolly/Anamorph/blob/619b09492fea0acc1a859cab866ddb5613c8ac42/evidence/Anamorph-JUCE907-attribution-20261214.zip),
+SHA-256 `090ab73333604e410af8e7453fa85ea97729d0c0f4d57b304c868512a8f98edf`.
+All 11 manifest payloads and four nested ZIPs were verified. This evidence
+retains the incomplete inspections; it does not establish the entire linked
+inventory or waive the distribution and legal review.
