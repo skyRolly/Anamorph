@@ -6705,6 +6705,8 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
 #if defined(__x86_64__) && (defined(__clang__) || defined(__GNUC__))
     std::uint64_t lastSourceStart = 0;
     int lastSourceCount = 0;
+    bool targetObserved = false, targetRightObserved = false;
+    test61_phase2::Observation targetLeft {}, targetRight {};
 #endif
 
     auto fill = [&] (int n)
@@ -6727,8 +6729,16 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
             const float k = (float) (written - (std::uint64_t) got + (std::uint64_t) i);
 #if defined(__x86_64__) && (defined(__clang__) || defined(__GNUC__))
             test61_phase2::Observation comparison {};
+            const bool atTarget = written == 17199 && got == cap && i == 10949;
             const bool leftEqual = test61_phase2::anamorph_test61_phase2_compare (dstL[(size_t) i], k, comparison);
-            if (! leftEqual || ! test61_phase2::anamorph_test61_phase2_compare (dstR[(size_t) i], -k, comparison))
+            if (atTarget) { targetObserved = true; targetLeft = comparison; }
+            bool rightEqual = false;
+            if (leftEqual)
+            {
+                rightEqual = test61_phase2::anamorph_test61_phase2_compare (dstR[(size_t) i], -k, comparison);
+                if (atTarget) { targetRightObserved = true; targetRight = comparison; }
+            }
+            if (! leftEqual || ! rightEqual)
 #else
             if (! juce::exactlyEqual (dstL[(size_t) i], k) || ! juce::exactlyEqual (dstR[(size_t) i], -k))
 #endif
@@ -6743,7 +6753,8 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
                         && pos - lastSourceStart < (std::uint64_t) lastSourceCount;
                     std::printf ("  PHASE2_COMPARE side=%c lhs=%08x rhs=%08x zf=%u pf=%u cf=%u branch_equal=%u mxcsr_before=%08x mxcsr_after=%08x\n",
                                  leftEqual ? 'R' : 'L', comparison.lhs, comparison.rhs,
-                                 comparison.zf, comparison.pf, comparison.cf, comparison.branchEqual,
+                                 (unsigned) comparison.zf, (unsigned) comparison.pf, (unsigned) comparison.cf,
+                                 (unsigned) comparison.branchEqual,
                                  comparison.mxcsrBefore, comparison.mxcsrAfter);
                     std::printf ("  PHASE2_LATER position=%llu slot=%llu tag=%llu stereo=%016llx dst_l=%08x dst_r=%08x source_available=%d source_start=%llu source_count=%d\n",
                                  (unsigned long long) pos, (unsigned long long) (pos & (std::uint64_t) ScopeBuffer::mask),
@@ -6802,6 +6813,18 @@ static void testScopeRingHandsTheNewestFramesOldestFirst()
             frames = frames && newest (got);
         }
     }
+#if defined(__x86_64__) && (defined(__clang__) || defined(__GNUC__))
+    const auto printTarget = [] (const char* side, const test61_phase2::Observation& v)
+    {
+        std::printf ("  PHASE2_TARGET side=%s lhs=%08x rhs=%08x zf=%u pf=%u cf=%u branch_equal=%u mxcsr_before=%08x mxcsr_after=%08x\n",
+                     side, v.lhs, v.rhs, (unsigned) v.zf, (unsigned) v.pf, (unsigned) v.cf,
+                     (unsigned) v.branchEqual, v.mxcsrBefore, v.mxcsrAfter);
+    };
+    if (targetObserved) printTarget ("L", targetLeft);
+    else std::puts ("  PHASE2_TARGET left not reached");
+    if (targetRightObserved) printTarget ("R", targetRight);
+    else std::puts ("  PHASE2_TARGET right not reached or short-circuited");
+#endif
     std::printf ("  %d blocks of %d frames, %d of them straddling the ring's end: counts %s, frames %s\n",
                  blocks, block, straddles, counts ? "exact" : "WRONG", frames ? "newest, in order" : "WRONG");
     check (straddles > 0, "R7 scope control: blocks really straddled the ring's end (the second segment ran)");

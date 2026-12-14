@@ -35,11 +35,16 @@ def main() -> int:
     env['ROSETTA_ADVERTISE_AVX'] = '1'
     controls = [
         ('positive', '--scope-phase2-positive', 0,
-         ['PHASE2_OBSERVER active', '6 checks, 0 failures; injected=0']),
+         ['PHASE2_OBSERVER active',
+          'PHASE2_TARGET side=L lhs=4637d000 rhs=4637d000 zf=1 pf=0 cf=0 branch_equal=1',
+          'PHASE2_TARGET side=R lhs=c637d000 rhs=c637d000 zf=1 pf=0 cf=0 branch_equal=1',
+          '6 checks, 0 failures; injected=0']),
         ('seeded-sample', '--scope-phase2-bad-sample', 1,
          ['PHASE2_CONTROL seeded one destination bit',
           'PHASE2_COMPARE side=L lhs=4637d001 rhs=4637d000',
           'scope mismatch: written=17199 got=16384 index=10949',
+          'PHASE2_TARGET side=L lhs=4637d001 rhs=4637d000',
+          'PHASE2_TARGET right not reached or short-circuited',
           '[FAIL] R7 scope: ...and they are exactly the newest frames, oldest first',
           '6 checks, 1 failures; injected=1'])]
     results = []

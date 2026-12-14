@@ -26,8 +26,11 @@ therefore inconclusive about the original failure. `setcc`, the captured
 operands and branch marker are observations by the same execution environment;
 they are not independent proof that the translator or observer is correct.
 
-Only the first reported failing comparison is printed, with comparison-time
-XMM words, flags, branch marker, and MXCSR. Later destination words and the
+The first reported failing comparison is printed, with comparison-time
+XMM words, flags, branch marker, and MXCSR. The observer also retains the
+comparison-time record at the historical position (`written=17199`,
+`got=16384`, `index=10949`) even if no failure occurs there; it reports an
+unreached or short-circuited comparison explicitly. Later destination words and the
 atomic ring slot tag/payload are explicitly labeled `PHASE2_LATER`; they are
 not represented as the values at the comparison. A source-vector word is
 reported only if the failing absolute position belongs to the most recently

@@ -123,6 +123,10 @@ def main() -> int:
     receipt['test61_observed'] = b'Test 61: the scope ring' in log
     receipt['summary_observed'] = b'7621 checks,' in log
     receipt['observer_observed'] = b'PHASE2_OBSERVER active' in log if build else None
+    if build:
+        lines = log.decode('utf-8', errors='replace').splitlines()
+        receipt['comparison_observations'] = [line.strip() for line in lines if 'PHASE2_COMPARE ' in line]
+        receipt['target_observations'] = [line.strip() for line in lines if 'PHASE2_TARGET ' in line]
     for name in ('test69.bin', 'test69.bin.input'):
         item = a.output / name
         if item.exists():
