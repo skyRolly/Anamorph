@@ -416,6 +416,14 @@ Historical audit records retain their original shorthand observations.
 The parameter reference and Unreleased changelog describe the corrected contract;
 other affected evidence anchors are re-derived without changing policy/ADR decisions.
 
+## 0.11.0 Draft integrity audit
+
+The [developer verification record](../worklogs/RELEASE_VERIFICATION_0.11.0.md)
+records the exact tagged source, PR #277 merge sequence, Release attempts,
+independent asset hashes and staging and installer comparisons for Draft
+482511893. README, SOURCE_OF_TRUTH and REPOSITORY_MAP index the record. Draft
+inspection does not grant publication, native acceptance or licensing approval.
+
 ## 0.10.1 draft release record — 2026-11-07 UTC
 
 Recorded the independent annotated tag, release source, successful tag-triggered workflow,

@@ -154,6 +154,11 @@ is supporting developer evidence for CI orchestration and actual job outcomes.
 Its parallel-process correction does not change the product thread model,
 accept source-level races or confer merge/release approval.
 
+The [0.11.0 Draft verification record](../worklogs/RELEASE_VERIFICATION_0.11.0.md)
+is supporting developer evidence for the tag, workflow attempts, asset
+identities and package verification. Publication remains an owner decision
+under the release policy.
+
 ## Scope: the other three documentation classes
 
 The numbered order above governs the **developer documentation** chain. The README's other

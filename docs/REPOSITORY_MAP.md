@@ -96,7 +96,7 @@ Anamorph/
 │                        opt-in benchmark / fuzz / compile-only realtime targets.
 ├── worklogs/               Current forward execution register: NEXT_RELEASE_DEVELOPMENT_ROADMAP.md;
 │                           release execution/history: RELEASE_READINESS_0.10.0.md.
-│                           current release preparation: RELEASE_READINESS_0.11.0.md.
+│                           release readiness and verification: RELEASE_READINESS_0.11.0.md, RELEASE_VERIFICATION_0.11.0.md.
 │                           MULTIBAND_FREQUENCY_INPUT.md — focused text-entry/animation investigation.
 │                           CHORUS_TEMPORAL_FUSION_INVESTIGATION.md — Chorus evidence and proposals.
 │                           CHORUS_RESEARCH_AUTHORIZATION.md — owner-reviewed nonshipping scope and provenance.
@@ -263,7 +263,8 @@ Its 2026-10-29 fallback amendment adds `cmake/MacIcon.cmake` and
 | `tests/state_hardening_tests.h` | State tests 142–146 and focused non-finite/F9 probes, included after the existing state fixtures in the same console target. |
 | `worklogs/STATE_HOST_HARDENING_0.9.10.md` | State/host implementation evidence from the original development version, RISK-015 owner decision package, conditional payload bounds and validation limits. |
 | `worklogs/RELEASE_READINESS_0.10.0.md` | Original draft provenance, current P1 decision/diagnostic evidence, required approvals and guarded replacement/recovery plan. |
-| [`worklogs/RELEASE_READINESS_0.11.0.md`](../worklogs/RELEASE_READINESS_0.11.0.md) | Current preparation matrix, evidence scopes, outstanding acceptance and final-source validation plan; not release authorization. |
+| [`worklogs/RELEASE_READINESS_0.11.0.md`](../worklogs/RELEASE_READINESS_0.11.0.md) | Preparation matrix, evidence scopes, acceptance checkpoints and final-source validation plan. |
+| [`worklogs/RELEASE_VERIFICATION_0.11.0.md`](../worklogs/RELEASE_VERIFICATION_0.11.0.md) | Tag and Draft identity, workflow attempts, asset hashes and package provenance. |
 | `worklogs/CI_1957_NATIVE_INTEL_AU_TEARDOWN.md` | Native Intel AU post-SUCCESS abort investigation; captured first throws, hash-verified native controls and intermittent-failure disposition with reopen conditions. |
 | `scripts/diagnose-au-teardown.py` | Nonshipping bounded LLDB observer, inert outcome controls and actual empty-function throw canary; never a validation-gate substitute. |
 | `scripts/au_teardown_lldb.py` | Native Intel LLDB exception-type filter: stop on the first bad_function_call before AppKit unwinds the originating frame. |
