@@ -19114,6 +19114,14 @@ escape remains unconfirmed; these fixtures are bounded evidence, not universal
 safety proof. Existing ownership/content/location/selection/co-installation checks
 and the production default-full exact-three gate remain unchanged.
 
+### Release prerequisite routing coverage (NEXT-003)
+
+The earlier routing checker accepted local controls with either the validation-to-Build
+or Build-to-draft dependency removed. The checker now verifies the actual Release job
+dependencies and rejects both omissions. `CI_CD.md` and `TESTING.md` document the
+success, failure, cancellation, and skip coverage. Build and Release workflow files
+remain identical to the baseline.
+
 ## 2026-10-25 staged-merge reconciliation
 
 The owner merged PR #174 as `04e6ed48acc3532a112ab8a6ea1fb969f4abc83b`. Its complete
