@@ -47,7 +47,9 @@ The owner later selected the sound and attested its audio quality in the native 
 [Accepted ADR-0080](architecture/design-decisions/ADR-0080-chorus-production-compatibility-proposal.md)
 records the owner's production Architecture Review, direct replacement and
 bounded compatibility and DSP amendments. PR #256 is integrated on main at
-`2e47cdc6`. Final binary manual validation and the release checklist remain open.
+`2e47cdc6`. Final binary manual validation and the release checklist were
+open at that checkpoint. The later 0.11.0 owner attestation applies within its
+[recorded scope](../worklogs/RELEASE_READINESS_0.11.0.md).
 
 [ADR-0082](architecture/design-decisions/ADR-0082-dimensional-lfo-clock.md) is the developer decision record for the Dimensional clock correction.
 
@@ -145,7 +147,11 @@ Accepted on the owner's explicit 2026-10-30 approval and effective on main via P
 (`b085c87`). Final-main and normal Release gates passed; targeted manual completion is
 owner-attested separately. The new unpublished draft and archived original identities are recorded there. The worklog does not replace binding policies.
 
-The [0.11.0 release-readiness record](../worklogs/RELEASE_READINESS_0.11.0.md) is a supporting developer worklog for current preparation, evidence scopes and remaining validation/approval gates; it is not release authorization and does not replace binding policies or Accepted ADRs.
+The [0.11.0 release-readiness record](../worklogs/RELEASE_READINESS_0.11.0.md)
+is a supporting developer worklog for the verified unpublished Draft, source
+and workflow provenance, and the scope of owner attestations. Release and
+publication decisions remain governed by the owner's authorization, binding
+policies and Accepted ADRs.
 
 `AGENTS.md` is the primary root-level contributor/agent guide and belongs to the developer documentation class. It points readers to binding policies and does not override the authority order above. `CLAUDE.md` is retained as a Claude-compatible import of `AGENTS.md`; it is a compatibility pointer, not a separate source of rules.
 

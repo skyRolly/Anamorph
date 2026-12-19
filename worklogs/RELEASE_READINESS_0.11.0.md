@@ -1,6 +1,23 @@
 # Anamorph 0.11.0 release-readiness record
 
-## Current disposition - 2026-12-14 UTC
+## Current disposition for the verified unpublished Draft
+
+[Draft Release 482511893](https://github.com/skyRolly/Anamorph/releases/tag/untagged-598cea7cdf8b5fa7c083)
+targets the validated `0.11.0` commit. GitHub reports `draft=true` and
+`published_at=null`. This record was updated after the tag.
+
+| Area | Verified disposition |
+| --- | --- |
+| Owner requirements | Applicable Compatibility, Level-5 audio/visual acceptance and human Architecture Review passed on the owner's direct attestation of 2026-12-14 UTC. The attestation covers PRs #265, #261 and #268 within the release scope. Individual hosts, observations and tested artifact identities were not supplied. |
+| PR #277 | Final reviewed head `ce6b18528666c542ae02375abb78245626d2c32b` has tree `9913d23500bb98056feb6799ed62839ff801dbaa`. [Build & Validate 49400789534](https://github.com/skyRolly/Anamorph/actions/runs/49400789534/attempts/2) passed with three configured skips. The owner merged [PR #277](https://github.com/skyRolly/Anamorph/pull/277) at 22:28:36 UTC on 2026-12-14 while [macOS native evidence smoke](https://github.com/skyRolly/Anamorph/actions/runs/49400789534/job/152077108006) and [macOS JUCE preparation](https://github.com/skyRolly/Anamorph/actions/runs/49400789534/job/152077107367) were still running. Both subsequently passed at 22:31:53 and 22:32:52 UTC. |
+| Integrated release source | Merge commit `0b7ff30d2b1f1af4ca693e44622c50942b9dc7a1` has the same tree, declares version 0.11.0 and pins JUCE 9.0.7 at `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`. [Build & Validate 49408978436](https://github.com/skyRolly/Anamorph/actions/runs/49408978436/attempts/2), [CodeQL 49408978312](https://github.com/skyRolly/Anamorph/actions/runs/49408978312) and [MSVC analysis 49408978305](https://github.com/skyRolly/Anamorph/actions/runs/49408978305) passed on that commit. |
+| Tag and Release workflow | Annotated `0.11.0` tag object `f99e240e7085a929609589b45792cc705f52ed84` peels to the integrated release commit. It was pushed on 2026-12-14 UTC, matching the dated Changelog. [Tag-triggered Release 49424368397](https://github.com/skyRolly/Anamorph/actions/runs/49424368397/attempts/2) finished with 19 successful jobs, including validate and draft creation, and three configured skips. [Attempt 1](https://github.com/skyRolly/Anamorph/actions/runs/49424368397/attempts/1) retained its pre-runner macOS JUCE preparation and reporting-only cross-slice cancellations. |
+| Notes and assets | All eleven downloaded assets match their GitHub digests. The nine payload hashes match both `SHA256SUMS.txt` and `RELEASE_MANIFEST.txt`. The manifest identifies the release commit and Release run, and the notes match the tagged Changelog extraction. `NOTICE` and `THIRD_PARTY_LICENSES.md` accompany the Draft. The [JUCE attribution finalization](JUCE907_0110_ATTRIBUTION_FINALIZATION.md) records the LTO and unobserved-component limits. |
+| Open risks | [RISK-021](../docs/FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved) and [RISK-022](../docs/FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure) remain OPEN under their recorded owner dispositions and reopen triggers. The later passing runs qualify their own source only. The earlier PR #277 head `09c96912` retains its AppKit check 23 failure. |
+| Later development source | Main advanced to `1a991539e95f2794d689eca2e8c5894956b119e9` via [PR #278](https://github.com/skyRolly/Anamorph/pull/278), which changed only the CodeQL and MSVC action pins. Its [Build & Validate 50423367812](https://github.com/skyRolly/Anamorph/actions/runs/50423367812) passed. The Draft remains bound to the tag and its own build. |
+| Publication | Public publication awaits separate owner authorization and applicable [commercial and legal decisions](../docs/COMMERCIAL_STATUS.md#4-open-owner--legal-decisions). |
+
+## Historical version-finalization decision - 2026-12-14 UTC
 
 The repository owner explicitly attests **PASS** for all applicable 0.11.0
 compatibility, Level-5 audio/visual acceptance and human Architecture Review,
@@ -17,7 +34,7 @@ an unpublished Draft by the existing tag-triggered Release workflow. Public
 publication is not authorized. The changelog date is intended to be the actual
 UTC tag date and must be corrected and revalidated if that date changes.
 
-| Area | Current disposition and remaining requirement |
+| Area | Disposition at this checkpoint |
 | --- | --- |
 | Integrated baseline | Main `e5a8853125af78ab33071d97aaccfc3335b19354`, tree `56e805184657676323a43b50a541c8870c9f76b9`, is version 0.10.1 with JUCE 9.0.7 at `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`. Its [Build & Validate 49227370196](https://github.com/skyRolly/Anamorph/actions/runs/49227370196) passed 19 jobs with three configured skips and its [CodeQL 49227370193](https://github.com/skyRolly/Anamorph/actions/runs/49227370193) passed. This does not validate a future 0.11.0 commit. |
 | Human requirements | Compatibility, Level 5 and applicable human Architecture Review: **PASS, owner-attested** on 2026-12-14. [Owner checklist](RELEASE_0.11.0_OWNER_CHECKLIST.md), [Architecture Review](RELEASE_0.11.0_ARCH_REVIEW_PACKET.md), [compatibility record](../docs/procedures/RELEASE_COMPATIBILITY_CHECKLIST.md) and [Level-5 record](../docs/procedures/LEVEL5_AUDITION.md) preserve scope and missing detail. |
@@ -83,8 +100,9 @@ checkpoint, not additional approval requests after the current owner attestation
 **Historical handoff, not a current task list.** The owner has since attested
 Compatibility, Level-5 and applicable human Architecture Review PASS and
 authorized the version PR, guarded merge, annotated tag and unpublished Draft.
-The exact-candidate CI, integrated-main and Release workflow gates still apply;
-public publication is not authorized. See Current disposition above.
+The exact-candidate CI, integrated-main and Release workflow gates applied
+to creation of the Draft. See Current disposition for their results and the
+remaining owner publication decision.
 
 For each new native result record the final source commit and tree, effective
 JUCE and overlay identity, loaded binary SHA-256 and format, build settings,

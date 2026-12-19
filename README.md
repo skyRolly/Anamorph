@@ -14,11 +14,13 @@ only — it configures and builds entirely from the command line on a headless L
 
 ## Project status
 
-**0.11.0 release candidate:** The owner attests applicable compatibility,
-Level-5 audio/visual acceptance and human Architecture Review PASS. Individual
-host and tested-artifact details were not supplied. The versioned main and
-release workflow still require their own validation; public publication is not
-authorized. See the [current readiness record](worklogs/RELEASE_READINESS_0.11.0.md).
+**0.11.0 unpublished Draft.** The annotated tag points to `0b7ff30d`, built
+with JUCE 9.0.7. The versioned main and tag-triggered Release workflow passed,
+and all eleven Draft assets were verified. The owner attests applicable
+compatibility, Level-5 audio/visual acceptance and human Architecture Review
+PASS. Individual host and tested-artifact details were not supplied. Public
+publication awaits separate owner authorization. See the
+[release-readiness record](worklogs/RELEASE_READINESS_0.11.0.md).
 
 **Historical 0.10.1:** it has an unpublished Draft Release, built from tag `0.10.1` on commit
 `8a0bdbc0` with JUCE 9.0.5. Its eleven assets were independently verified; see the
@@ -63,7 +65,7 @@ is owner-deferred for the current independent engineering-review round; acceptan
 The [release-readiness record](worklogs/RELEASE_READINESS_0.10.0.md) preserves earlier
 identities and original/P1 human attestations with their scope. The earlier
 [state/host record](worklogs/STATE_HOST_HARDENING_0.9.10.md) retains its development filename.
-- **Version 0.11.0** (pre-1.0, release preparation), in the **internal-testing phase** — builds go to testers for
+- **Version 0.11.0** (pre-1.0, unpublished Draft) is in the **internal-testing phase**. Builds go to testers for
   evaluation, not to customers (see [Licensing](#licensing); internal record:
   [`docs/COMMERCIAL_STATUS.md`](docs/COMMERCIAL_STATUS.md)).
 - **0.9.5 is a performance release, and it changes nothing you can hear.** With Velvet Noise

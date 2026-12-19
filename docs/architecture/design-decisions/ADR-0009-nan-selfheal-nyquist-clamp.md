@@ -382,10 +382,15 @@ remain open.
 ### Compile-time production deferral (HD-37)
 
 The plugin and its Standalone format compile the approved crossover
-sources in `src/dsp/lr4_production/`. These files are byte-identical to
-the production crossover sources on main at
-`b2acf840784178fb7165eb99d18020f45955a844`, including the independent PR #270 re-prepare fix. The DSP and State suites,
-fuzzer, benchmark and DSP dump also use those sources by default.
+sources in `src/dsp/lr4_production/`. At the #268 reconciliation
+(`465a70e`), those copies were byte-identical to the production crossover
+sources at `b2acf840784178fb7165eb99d18020f45955a844`, including the
+independent PR #270 re-prepare fix. PR #265 subsequently added selective
+Wet recovery and a shared processing status interface to the production
+profile under [ADR-0075](ADR-0075-mix-zero-recovery-ownership.md). This
+changed the production file identities while retaining the compile-time
+selection. The DSP and State suites, fuzzer, benchmark and DSP dump also
+use production sources by default.
 `ANAMORPH_LR4_DIAGNOSTIC_TESTS=ON` independently selects the candidate
 for the DSP, State and fuzz targets. The benchmark and DSP dump can select
 it with `ANAMORPH_LR4_DIAGNOSTIC_TOOLS=ON`. Every profile selects matching

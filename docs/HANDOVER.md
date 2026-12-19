@@ -1,6 +1,17 @@
 # HANDOVER.md
 
-**0.11.0 release preparation - 2026-12-14 UTC:** The owner directly attests
+**0.11.0 unpublished Draft.** The annotated `0.11.0` tag points to integrated
+commit `0b7ff30d`, which pins JUCE 9.0.7. Versioned main
+[Build & Validate 49408978436](https://github.com/skyRolly/Anamorph/actions/runs/49408978436/attempts/2)
+and [Release 49424368397](https://github.com/skyRolly/Anamorph/actions/runs/49424368397/attempts/2)
+passed. All eleven assets and the tagged release notes were independently
+verified on [Draft 482511893](https://github.com/skyRolly/Anamorph/releases/tag/untagged-598cea7cdf8b5fa7c083).
+The [readiness record](../worklogs/RELEASE_READINESS_0.11.0.md)
+captures the exact source, merge and check chronology, open risks and
+limits of the owner attestations. Public publication awaits separate owner
+authorization.
+
+**Historical 0.11.0 release preparation - 2026-12-14 UTC:** The owner directly attests
 PASS for applicable compatibility, Level-5 audio/visual acceptance and human
 Architecture Review, including PRs #265, #261 and #268. Individual tested
 hosts, artifacts and observations were not supplied. The owner authorized a
@@ -36,8 +47,8 @@ Build 49167681691 before translated State. The owner concluded active diagnosis
 without closing the defect: four authorized Phase II DSP executions did not
 reproduce it. [RISK-021](FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved)
 records recurrence and supported-host triggers. This is neither product-impact
-confirmation, final risk acceptance nor a gate waiver; 0.11.0 still needs a
-successful normal final-source matrix and separate release authorization.
+confirmation, final risk acceptance nor a gate waiver. The successful 0.11.0
+runs validate the tagged source. The risk and its reopen triggers remain open.
 [Phase II evidence](https://github.com/skyRolly/Anamorph/blob/dc67f1a242577882f2c2144ffd13177d73361b17/TEST61_PHASE2_REPORT.md).
 
 **Historical JUCE 9.0.7 integration — 2026-12-13 UTC:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) merged as `801270bd955737a400b501e34f741b94ecf6b8ba` under ADR-0084. Final reviewed-head CI passed; merged-main CI is tracked separately in the [upgrade review](../worklogs/JUCE907_UPGRADE_REVIEW.md). Native-host, Level-5, remaining attribution and release acceptance remain open. Existing tagged/draft artifacts retain their own pins and evidence.
@@ -55,8 +66,9 @@ records the owner's production Architecture Review, direct replacement and narro
 one-time compatibility exception. The prior dual-revision plan was rejected.
 PR #256 integrated the implementation into main at `2e47cdc6`. The reviewed-head
 and merged-main Build & Validate and merged-main CodeQL and MSVC analysis passed.
-Final binary manual validation and the release checklist remain pending. The
-owner retains final merge for follow-up work.
+Final binary manual validation and the release checklist were pending at
+that checkpoint. The later 0.11.0 owner attestation applies within the scope
+recorded above. The owner retains final merge for follow-up work.
 [Execution evidence](../worklogs/CHORUS_LRV2_G50_EXPERIMENT.md) · [V1/V2 investigation](../worklogs/CHORUS_REFERENCE_V1_V2_INVESTIGATION.md)
 
 The [parked-path record](../worklogs/chorus-production-parked/README.md)
@@ -403,7 +415,7 @@ RISK-017 retains the uncertainty and concrete reopen conditions.
 See `worklogs/CI_1957_NATIVE_INTEL_AU_TEARDOWN.md`. The validated 0.10.0 tag/draft
 are unchanged and unpublished; no crash retry or conformance gate is relaxed.
 
-**Current snapshot: 2026-10-30, 0.10.0 P1 draft replacement complete; unpublished.**
+**Historical snapshot: 2026-10-30, 0.10.0 P1 draft replacement complete; unpublished.**
 PR #187 merged at `b085c87d139f124e33a525e75ec13b8218c96f06` with Accepted ADR-0067/0068 and the owner's
 targeted human-completion attestation of 2026-10-30. Runtime source is unchanged from the
 validated `9f9a76e` candidate. Final-main [Build 1956](https://github.com/skyRolly/Anamorph/actions/runs/40997892863) and normal
