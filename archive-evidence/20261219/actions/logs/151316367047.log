@@ -1,0 +1,799 @@
+﻿2026-12-14T00:54:08.1927030Z Current runner version: '2.338.2'
+2026-12-14T00:54:08.1943280Z ##[group]Runner Image Provisioner
+2026-12-14T00:54:08.1943860Z Hosted Compute Agent
+2026-12-14T00:54:08.1944250Z Version: 20261111.635
+2026-12-14T00:54:08.1944690Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-14T00:54:08.1945210Z Build Date: 2026-11-11T01:49:01Z
+2026-12-14T00:54:08.1945770Z Worker ID: {58dddf9b-2d7f-4e25-aed7-2ec96d65f39c}
+2026-12-14T00:54:08.1946310Z Region: westus
+2026-12-14T00:54:08.1946650Z Cloud: MacCloud
+2026-12-14T00:54:08.1946990Z ##[endgroup]
+2026-12-14T00:54:08.1947990Z ##[group]Operating System
+2026-12-14T00:54:08.1948360Z macOS
+2026-12-14T00:54:08.1948700Z 26.7.3
+2026-12-14T00:54:08.1949020Z 25G342
+2026-12-14T00:54:08.1949340Z ##[endgroup]
+2026-12-14T00:54:08.1949740Z ##[group]Runner Image
+2026-12-14T00:54:08.1950160Z Image: macos-26-arm64
+2026-12-14T00:54:08.1950650Z Version: 20261207.0551.1
+2026-12-14T00:54:08.1951530Z Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261207.0551/images/macos/macos-26-arm64-Readme.md
+2026-12-14T00:54:08.1952560Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261207.0551
+2026-12-14T00:54:08.1953220Z ##[endgroup]
+2026-12-14T00:54:08.1953950Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T00:54:08.1955170Z Contents: read
+2026-12-14T00:54:08.1955520Z Metadata: read
+2026-12-14T00:54:08.1955880Z ##[endgroup]
+2026-12-14T00:54:08.1957260Z Secret source: Actions
+2026-12-14T00:54:08.1957880Z Cache mode: write
+2026-12-14T00:54:08.1958320Z Prepare workflow directory
+2026-12-14T00:54:08.2264430Z Prepare all required actions
+2026-12-14T00:54:08.2336120Z Getting action download info
+2026-12-14T00:54:08.6012340Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-14T00:54:09.5183320Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-14T00:54:09.7163830Z Complete job name: macos-objects
+2026-12-14T00:54:09.7792200Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-14T00:54:09.7793030Z with:
+2026-12-14T00:54:09.7793350Z   repository: skyRolly/Anamorph
+2026-12-14T00:54:09.7796640Z   token: ***
+2026-12-14T00:54:09.7796940Z   ssh-strict: true
+2026-12-14T00:54:09.7797250Z   ssh-user: git
+2026-12-14T00:54:09.7797590Z   persist-credentials: true
+2026-12-14T00:54:09.7798010Z   clean: true
+2026-12-14T00:54:09.7798350Z   sparse-checkout-cone-mode: true
+2026-12-14T00:54:09.7798780Z   fetch-depth: 1
+2026-12-14T00:54:09.7799120Z   fetch-tags: false
+2026-12-14T00:54:09.7799430Z   show-progress: true
+2026-12-14T00:54:09.7799860Z   lfs: false
+2026-12-14T00:54:09.7800230Z   submodules: false
+2026-12-14T00:54:09.7802650Z   set-safe-directory: true
+2026-12-14T00:54:09.7804550Z   allow-unsafe-pr-checkout: false
+2026-12-14T00:54:09.7808130Z ##[endgroup]
+2026-12-14T00:54:10.4495130Z Syncing repository: skyRolly/Anamorph
+2026-12-14T00:54:10.4497170Z ##[group]Getting Git version info
+2026-12-14T00:54:10.4498000Z Working directory is '/Users/runner/work/Anamorph/Anamorph'
+2026-12-14T00:54:10.4498940Z [command]/opt/homebrew/bin/git version
+2026-12-14T00:54:10.5141240Z git version 2.56.1
+2026-12-14T00:54:10.5161160Z ##[endgroup]
+2026-12-14T00:54:10.5171990Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/259e190f-acdb-4f4a-9de0-da40aa13dbae/.gitconfig'
+2026-12-14T00:54:10.5175940Z Temporarily overriding HOME='/Users/runner/work/_temp/259e190f-acdb-4f4a-9de0-da40aa13dbae' before making global git config changes
+2026-12-14T00:54:10.5180040Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T00:54:10.5183380Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/Anamorph/Anamorph
+2026-12-14T00:54:10.5372430Z Deleting the contents of '/Users/runner/work/Anamorph/Anamorph'
+2026-12-14T00:54:10.5375550Z ##[group]Determining repository object format
+2026-12-14T00:54:10.5377200Z ##[endgroup]
+2026-12-14T00:54:10.5377930Z ##[group]Initializing the repository
+2026-12-14T00:54:10.5378550Z [command]/opt/homebrew/bin/git init /Users/runner/work/Anamorph/Anamorph
+2026-12-14T00:54:10.5627500Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-14T00:54:10.5629370Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-14T00:54:10.5630680Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-14T00:54:10.5631430Z hint: call:
+2026-12-14T00:54:10.5631820Z hint:
+2026-12-14T00:54:10.5632270Z hint: 	git config --global init.defaultBranch <name>
+2026-12-14T00:54:10.5632880Z hint:
+2026-12-14T00:54:10.5633340Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-14T00:54:10.5634090Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-14T00:54:10.5634790Z hint:
+2026-12-14T00:54:10.5635120Z hint: 	git branch -m <name>
+2026-12-14T00:54:10.5635530Z hint:
+2026-12-14T00:54:10.5636020Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-14T00:54:10.5643720Z Initialized empty Git repository in /Users/runner/work/Anamorph/Anamorph/.git/
+2026-12-14T00:54:10.5653810Z [command]/opt/homebrew/bin/git remote add origin https://github.com/skyRolly/Anamorph
+2026-12-14T00:54:10.5749610Z ##[endgroup]
+2026-12-14T00:54:10.5752090Z ##[group]Disabling automatic garbage collection
+2026-12-14T00:54:10.5754590Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-14T00:54:10.5857460Z ##[endgroup]
+2026-12-14T00:54:10.5859470Z ##[group]Setting up auth
+2026-12-14T00:54:10.5860970Z Removing SSH command configuration
+2026-12-14T00:54:10.5866900Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T00:54:10.5940800Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T00:54:10.7259390Z Removing HTTP extra header
+2026-12-14T00:54:10.7268720Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T00:54:10.7346080Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T00:54:10.9047130Z Removing includeIf entries pointing to credentials config files
+2026-12-14T00:54:10.9149380Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T00:54:10.9456950Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T00:54:11.0707970Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/_temp/git-credentials-f1c94417-5ecd-41c5-b05e-6408760752d9.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-14T00:54:11.0737220Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path /Users/runner/work/_temp/git-credentials-f1c94417-5ecd-41c5-b05e-6408760752d9.config
+2026-12-14T00:54:11.0822230Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path /Users/runner/work/_temp/git-credentials-f1c94417-5ecd-41c5-b05e-6408760752d9.config
+2026-12-14T00:54:11.0903540Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-f1c94417-5ecd-41c5-b05e-6408760752d9.config
+2026-12-14T00:54:11.0979620Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-f1c94417-5ecd-41c5-b05e-6408760752d9.config
+2026-12-14T00:54:11.1043100Z ##[endgroup]
+2026-12-14T00:54:11.1045670Z ##[group]Fetching the repository
+2026-12-14T00:54:11.1053570Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +bc854cf3509e5c5c7ea408abc3ac2f9248850542:refs/remotes/origin/codex/juce907-attribution-audit
+2026-12-14T00:54:14.1637320Z From https://github.com/skyRolly/Anamorph
+2026-12-14T00:54:14.1640870Z  * [new ref]         bc854cf3509e5c5c7ea408abc3ac2f9248850542 -> origin/codex/juce907-attribution-audit
+2026-12-14T00:54:14.1645960Z [command]/opt/homebrew/bin/git branch --list --remote origin/codex/juce907-attribution-audit
+2026-12-14T00:54:14.1800440Z   origin/codex/juce907-attribution-audit
+2026-12-14T00:54:14.1814970Z [command]/opt/homebrew/bin/git rev-parse refs/remotes/origin/codex/juce907-attribution-audit
+2026-12-14T00:54:14.1930870Z bc854cf3509e5c5c7ea408abc3ac2f9248850542
+2026-12-14T00:54:14.1936330Z ##[endgroup]
+2026-12-14T00:54:14.1937500Z ##[group]Determining the checkout info
+2026-12-14T00:54:14.1939010Z ##[endgroup]
+2026-12-14T00:54:14.1941080Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-14T00:54:14.2126850Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-14T00:54:14.2293160Z ##[group]Checking out the ref
+2026-12-14T00:54:14.2294390Z [command]/opt/homebrew/bin/git checkout --progress --force -B codex/juce907-attribution-audit refs/remotes/origin/codex/juce907-attribution-audit
+2026-12-14T00:54:15.2920100Z Switched to a new branch 'codex/juce907-attribution-audit'
+2026-12-14T00:54:15.3028790Z branch 'codex/juce907-attribution-audit' set up to track 'origin/codex/juce907-attribution-audit'.
+2026-12-14T00:54:15.3232020Z ##[endgroup]
+2026-12-14T00:54:15.3568420Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-14T00:54:15.3658540Z bc854cf3509e5c5c7ea408abc3ac2f9248850542
+2026-12-14T00:54:15.4040100Z ##[group]Run mkdir -p audit-macos
+2026-12-14T00:54:15.4040440Z [36;1mmkdir -p audit-macos[0m
+2026-12-14T00:54:15.4142910Z shell: /bin/bash -e {0}
+2026-12-14T00:54:15.4143280Z ##[endgroup]
+2026-12-14T00:54:15.4820310Z ##[group]Run cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DANAMORPH_BUILD_NUMBER=3157
+2026-12-14T00:54:15.4821480Z [36;1mcmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DANAMORPH_BUILD_NUMBER=3157[0m
+2026-12-14T00:54:15.4856370Z shell: /bin/bash -e {0}
+2026-12-14T00:54:15.4856590Z ##[endgroup]
+2026-12-14T00:54:18.3626900Z -- The C compiler identification is AppleClang 21.0.0.21000101
+2026-12-14T00:54:20.1643430Z -- The CXX compiler identification is AppleClang 21.0.0.21000101
+2026-12-14T00:54:20.2211300Z -- Detecting C compiler ABI info
+2026-12-14T00:54:20.4464070Z -- Detecting C compiler ABI info - done
+2026-12-14T00:54:20.4825640Z -- Check for working C compiler: /usr/bin/cc - skipped
+2026-12-14T00:54:20.4832470Z -- Detecting C compile features
+2026-12-14T00:54:20.4840580Z -- Detecting C compile features - done
+2026-12-14T00:54:20.4923740Z -- Detecting CXX compiler ABI info
+2026-12-14T00:54:20.6899690Z -- Detecting CXX compiler ABI info - done
+2026-12-14T00:54:20.7713740Z -- Check for working CXX compiler: /usr/bin/c++ - skipped
+2026-12-14T00:54:20.7816140Z -- Detecting CXX compile features
+2026-12-14T00:54:20.7919480Z -- Detecting CXX compile features - done
+2026-12-14T00:54:20.7926290Z -- Anamorph: requested JUCE 9.0.7 (ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a); resolving via FetchContent
+2026-12-14T00:54:31.5172120Z -- Anamorph: effective JUCE Darwin source ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a plus SHA-256 e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015, inventory dc97aa206262f70be97351c019b889dc943df09b728e6baa4a5f2a679945edab
+2026-12-14T00:54:31.7265540Z -- Configuring juceaide
+2026-12-14T00:54:33.1520250Z -- Building juceaide
+2026-12-14T00:54:48.5139550Z -- Exporting juceaide
+2026-12-14T00:54:48.5259780Z -- Testing juceaide
+2026-12-14T00:54:48.6480400Z -- Finished setting up juceaide
+2026-12-14T00:54:48.7193050Z -- Anamorph: verified JUCE source HEAD ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a at /Users/runner/work/Anamorph/Anamorph/build/_deps/juce-src
+2026-12-14T00:54:48.7194340Z -- Anamorph: x86-64 ISA baseline (ADR-0031) applied to the x86_64 slice
+2026-12-14T00:54:51.4948510Z -- Configuring done (35.9s)
+2026-12-14T00:54:51.5584360Z -- Generating done (0.1s)
+2026-12-14T00:54:51.5609210Z -- Build files have been written to: /Users/runner/work/Anamorph/Anamorph/build
+2026-12-14T00:54:51.5713830Z ##[group]Run set -euo pipefail
+2026-12-14T00:54:51.5715540Z [36;1mset -euo pipefail[0m
+2026-12-14T00:54:51.5717040Z [36;1mcmake --build build --config Release --target Anamorph_VST3 Anamorph_AU Anamorph_Standalone --verbose > audit-macos/build.log 2>&1[0m
+2026-12-14T00:54:51.5719640Z [36;1mninja -C build -t commands Anamorph_VST3 > audit-macos/commands.txt[0m
+2026-12-14T00:54:51.5720570Z [36;1mcp build/compile_commands.json audit-macos/compile_commands.json[0m
+2026-12-14T00:54:51.6024460Z shell: /bin/bash -e {0}
+2026-12-14T00:54:51.6024840Z ##[endgroup]
+2026-12-14T01:04:11.2389930Z ##[group]Run python3 scripts/audit_juce907_objects.py --platform macos --build build --out audit-macos
+2026-12-14T01:04:11.2398820Z [36;1mpython3 scripts/audit_juce907_objects.py --platform macos --build build --out audit-macos[0m
+2026-12-14T01:04:11.2855040Z shell: /bin/bash -e {0}
+2026-12-14T01:04:11.2857820Z ##[endgroup]
+2026-12-14T01:04:18.9649620Z {
+2026-12-14T01:04:18.9651780Z   "source": "bc854cf3509e5c5c7ea408abc3ac2f9248850542",
+2026-12-14T01:04:18.9652770Z   "tree": "bc5de6239235dad53557069b117d3fcc4df25b03",
+2026-12-14T01:04:18.9653460Z   "build": "/Users/runner/work/Anamorph/Anamorph/build",
+2026-12-14T01:04:18.9653960Z   "platform": "macos",
+2026-12-14T01:04:18.9656140Z   "host": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+2026-12-14T01:04:18.9661580Z   "machine": "arm64",
+2026-12-14T01:04:18.9661910Z   "run_id": "49188053312",
+2026-12-14T01:04:18.9663030Z   "run_attempt": "1",
+2026-12-14T01:04:18.9663560Z   "image": "20261207.0551.1",
+2026-12-14T01:04:18.9665350Z   "effective_juce": [
+2026-12-14T01:04:18.9665730Z     "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a",
+2026-12-14T01:04:18.9666800Z     "e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015",
+2026-12-14T01:04:18.9667710Z     "dc97aa206262f70be97351c019b889dc943df09b728e6baa4a5f2a679945edab"
+2026-12-14T01:04:18.9668600Z   ],
+2026-12-14T01:04:18.9669200Z   "objects_found": 64,
+2026-12-14T01:04:18.9669670Z   "checks": {
+2026-12-14T01:04:18.9670920Z     "FLAC": {
+2026-12-14T01:04:18.9671420Z       "objects": [
+2026-12-14T01:04:18.9672030Z         {
+2026-12-14T01:04:18.9673080Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o",
+2026-12-14T01:04:18.9674980Z           "sha256": "0ff268e3652298c9ec215f8b2c34f1db652449d2f817d61cbb290c24c1ba276c"
+2026-12-14T01:04:18.9675690Z         }
+2026-12-14T01:04:18.9676040Z       ],
+2026-12-14T01:04:18.9676650Z       "results": [
+2026-12-14T01:04:18.9677020Z         {
+2026-12-14T01:04:18.9677470Z           "arch": "arm64",
+2026-12-14T01:04:18.9677920Z           "exit": 1,
+2026-12-14T01:04:18.9678470Z           "matched": false
+2026-12-14T01:04:18.9679200Z         },
+2026-12-14T01:04:18.9679640Z         {
+2026-12-14T01:04:18.9680000Z           "arch": "x86_64",
+2026-12-14T01:04:18.9680430Z           "exit": 1,
+2026-12-14T01:04:18.9681510Z           "matched": false
+2026-12-14T01:04:18.9681800Z         }
+2026-12-14T01:04:18.9682820Z       ],
+2026-12-14T01:04:18.9683210Z       "status": "BLOCKED: missing symbol or nm failure"
+2026-12-14T01:04:18.9683850Z     },
+2026-12-14T01:04:18.9684210Z     "Ogg": {
+2026-12-14T01:04:18.9685440Z       "objects": [
+2026-12-14T01:04:18.9685940Z         {
+2026-12-14T01:04:18.9687150Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_ogg.c.o",
+2026-12-14T01:04:18.9703120Z           "sha256": "177d22ed19fc3826e1b27e68d93c0ed912021ea41db38db61f595c36c95e0ea5"
+2026-12-14T01:04:18.9703790Z         }
+2026-12-14T01:04:18.9704260Z       ],
+2026-12-14T01:04:18.9704560Z       "results": [
+2026-12-14T01:04:18.9705000Z         {
+2026-12-14T01:04:18.9705260Z           "arch": "arm64",
+2026-12-14T01:04:18.9709780Z           "exit": 1,
+2026-12-14T01:04:18.9710090Z           "matched": false
+2026-12-14T01:04:18.9710670Z         },
+2026-12-14T01:04:18.9710960Z         {
+2026-12-14T01:04:18.9711370Z           "arch": "x86_64",
+2026-12-14T01:04:18.9711780Z           "exit": 1,
+2026-12-14T01:04:18.9712250Z           "matched": false
+2026-12-14T01:04:18.9712720Z         }
+2026-12-14T01:04:18.9713090Z       ],
+2026-12-14T01:04:18.9713650Z       "status": "BLOCKED: missing symbol or nm failure"
+2026-12-14T01:04:18.9714030Z     },
+2026-12-14T01:04:18.9715890Z     "Vorbis": {
+2026-12-14T01:04:18.9716390Z       "objects": [
+2026-12-14T01:04:18.9716800Z         {
+2026-12-14T01:04:18.9718080Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_vorbis.c.o",
+2026-12-14T01:04:18.9719440Z           "sha256": "426a4b41c2bc67c49eda96444e9c1661bbb6649eaabea1d696ac29871bf65089"
+2026-12-14T01:04:18.9720060Z         }
+2026-12-14T01:04:18.9720720Z       ],
+2026-12-14T01:04:18.9721510Z       "results": [
+2026-12-14T01:04:18.9721970Z         {
+2026-12-14T01:04:18.9722520Z           "arch": "arm64",
+2026-12-14T01:04:18.9722880Z           "exit": 1,
+2026-12-14T01:04:18.9723390Z           "matched": false
+2026-12-14T01:04:18.9723850Z         },
+2026-12-14T01:04:18.9724240Z         {
+2026-12-14T01:04:18.9724840Z           "arch": "x86_64",
+2026-12-14T01:04:18.9725180Z           "exit": 1,
+2026-12-14T01:04:18.9725760Z           "matched": false
+2026-12-14T01:04:18.9726110Z         }
+2026-12-14T01:04:18.9726500Z       ],
+2026-12-14T01:04:18.9726990Z       "status": "BLOCKED: missing symbol or nm failure"
+2026-12-14T01:04:18.9727620Z     },
+2026-12-14T01:04:18.9728500Z     "JPEG": {
+2026-12-14T01:04:18.9728910Z       "objects": [
+2026-12-14T01:04:18.9729250Z         {
+2026-12-14T01:04:18.9730470Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libjpg_1.c.o",
+2026-12-14T01:04:18.9731970Z           "sha256": "3cc5dbdbbf6745aebdc2113ef100913971f981bfefc74f179855de9309e54c26"
+2026-12-14T01:04:18.9732440Z         }
+2026-12-14T01:04:18.9732830Z       ],
+2026-12-14T01:04:18.9733140Z       "results": [
+2026-12-14T01:04:18.9733550Z         {
+2026-12-14T01:04:18.9738220Z           "arch": "arm64",
+2026-12-14T01:04:18.9738700Z           "exit": 1,
+2026-12-14T01:04:18.9739220Z           "matched": false
+2026-12-14T01:04:18.9739550Z         },
+2026-12-14T01:04:18.9740090Z         {
+2026-12-14T01:04:18.9740670Z           "arch": "x86_64",
+2026-12-14T01:04:18.9741290Z           "exit": 1,
+2026-12-14T01:04:18.9741960Z           "matched": false
+2026-12-14T01:04:18.9742390Z         }
+2026-12-14T01:04:18.9743030Z       ],
+2026-12-14T01:04:18.9743850Z       "status": "BLOCKED: missing symbol or nm failure"
+2026-12-14T01:04:18.9744300Z     },
+2026-12-14T01:04:18.9744800Z     "PNG": {
+2026-12-14T01:04:18.9745230Z       "objects": [
+2026-12-14T01:04:18.9913290Z         {
+2026-12-14T01:04:18.9915180Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libpng.c.o",
+2026-12-14T01:04:18.9917770Z           "sha256": "a1bcf669c6f288db878ffd89c77397c9e9e626b7181ffb5cece20c72ef668853"
+2026-12-14T01:04:18.9918810Z         }
+2026-12-14T01:04:18.9919610Z       ],
+2026-12-14T01:04:18.9920200Z       "results": [
+2026-12-14T01:04:18.9920810Z         {
+2026-12-14T01:04:18.9921280Z           "arch": "arm64",
+2026-12-14T01:04:18.9922150Z           "exit": 1,
+2026-12-14T01:04:18.9922580Z           "matched": false
+2026-12-14T01:04:18.9923130Z         },
+2026-12-14T01:04:18.9923650Z         {
+2026-12-14T01:04:18.9924150Z           "arch": "x86_64",
+2026-12-14T01:04:18.9924980Z           "exit": 1,
+2026-12-14T01:04:18.9925970Z           "matched": false
+2026-12-14T01:04:18.9926230Z         }
+2026-12-14T01:04:18.9926580Z       ],
+2026-12-14T01:04:18.9926920Z       "status": "BLOCKED: missing symbol or nm failure"
+2026-12-14T01:04:18.9927230Z     },
+2026-12-14T01:04:18.9927400Z     "SheenBidi": {
+2026-12-14T01:04:18.9927570Z       "objects": [
+2026-12-14T01:04:18.9927830Z         {
+2026-12-14T01:04:18.9928860Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_Sheenbidi.c.o",
+2026-12-14T01:04:18.9929970Z           "sha256": "698c1afb50ef57f308df210bc046ebf89d5b4e3e12a15c5de17ba94a21c6a273"
+2026-12-14T01:04:18.9930270Z         }
+2026-12-14T01:04:18.9930530Z       ],
+2026-12-14T01:04:18.9930740Z       "results": [
+2026-12-14T01:04:18.9931020Z         {
+2026-12-14T01:04:18.9931150Z           "arch": "arm64",
+2026-12-14T01:04:18.9931300Z           "exit": 1,
+2026-12-14T01:04:18.9931540Z           "matched": false
+2026-12-14T01:04:18.9931830Z         },
+2026-12-14T01:04:18.9931950Z         {
+2026-12-14T01:04:18.9932190Z           "arch": "x86_64",
+2026-12-14T01:04:18.9932500Z           "exit": 1,
+2026-12-14T01:04:18.9932750Z           "matched": false
+2026-12-14T01:04:18.9933050Z         }
+2026-12-14T01:04:18.9933220Z       ],
+2026-12-14T01:04:18.9933510Z       "status": "BLOCKED: missing symbol or nm failure"
+2026-12-14T01:04:18.9933730Z     },
+2026-12-14T01:04:18.9934030Z     "HarfBuzz": {
+2026-12-14T01:04:18.9934230Z       "objects": [
+2026-12-14T01:04:18.9934500Z         {
+2026-12-14T01:04:18.9935340Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o",
+2026-12-14T01:04:18.9936380Z           "sha256": "8ffdc244aec039028dbe536f0501671ca0a98a02120ebf27f718e8699ffaf21f"
+2026-12-14T01:04:18.9936750Z         }
+2026-12-14T01:04:18.9936860Z       ],
+2026-12-14T01:04:18.9937040Z       "results": [
+2026-12-14T01:04:18.9937180Z         {
+2026-12-14T01:04:18.9937430Z           "arch": "arm64",
+2026-12-14T01:04:18.9937650Z           "exit": 1,
+2026-12-14T01:04:18.9937800Z           "matched": false
+2026-12-14T01:04:18.9937940Z         },
+2026-12-14T01:04:18.9938130Z         {
+2026-12-14T01:04:18.9938260Z           "arch": "x86_64",
+2026-12-14T01:04:18.9938410Z           "exit": 1,
+2026-12-14T01:04:18.9938690Z           "matched": false
+2026-12-14T01:04:18.9938900Z         }
+2026-12-14T01:04:18.9939130Z       ],
+2026-12-14T01:04:18.9939410Z       "status": "BLOCKED: missing symbol or nm failure"
+2026-12-14T01:04:18.9939680Z     },
+2026-12-14T01:04:18.9939910Z     "LunaSVG": {
+2026-12-14T01:04:18.9940180Z       "objects": [],
+2026-12-14T01:04:18.9940380Z       "results": [],
+2026-12-14T01:04:18.9940640Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:04:18.9940860Z     },
+2026-12-14T01:04:18.9941030Z     "PlutoVG": {
+2026-12-14T01:04:18.9941250Z       "objects": [
+2026-12-14T01:04:18.9941380Z         {
+2026-12-14T01:04:18.9942150Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_lunasvg.c.o",
+2026-12-14T01:04:18.9943350Z           "sha256": "56a1e696bd917baacf93ff085ee2086466dec43a724f4344df23529e64ac0e55"
+2026-12-14T01:04:18.9943770Z         }
+2026-12-14T01:04:18.9943950Z       ],
+2026-12-14T01:04:18.9944250Z       "results": [
+2026-12-14T01:04:18.9944450Z         {
+2026-12-14T01:04:18.9944570Z           "arch": "arm64",
+2026-12-14T01:04:18.9944720Z           "exit": 1,
+2026-12-14T01:04:18.9944860Z           "matched": false
+2026-12-14T01:04:18.9945010Z         },
+2026-12-14T01:04:18.9945120Z         {
+2026-12-14T01:04:18.9945360Z           "arch": "x86_64",
+2026-12-14T01:04:18.9945620Z           "exit": 1,
+2026-12-14T01:04:18.9945900Z           "matched": false
+2026-12-14T01:04:18.9946130Z         }
+2026-12-14T01:04:18.9946300Z       ],
+2026-12-14T01:04:18.9946460Z       "status": "BLOCKED: missing symbol or nm failure"
+2026-12-14T01:04:18.9946680Z     },
+2026-12-14T01:04:18.9946810Z     "PlutoVG FreeType": {
+2026-12-14T01:04:18.9947100Z       "objects": [
+2026-12-14T01:04:18.9947280Z         {
+2026-12-14T01:04:18.9948150Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_lunasvg.c.o",
+2026-12-14T01:04:18.9949080Z           "sha256": "56a1e696bd917baacf93ff085ee2086466dec43a724f4344df23529e64ac0e55"
+2026-12-14T01:04:18.9949370Z         }
+2026-12-14T01:04:18.9949480Z       ],
+2026-12-14T01:04:18.9949590Z       "results": [
+2026-12-14T01:04:18.9949730Z         {
+2026-12-14T01:04:18.9949850Z           "arch": "arm64",
+2026-12-14T01:04:18.9950010Z           "exit": 1,
+2026-12-14T01:04:18.9950150Z           "matched": false
+2026-12-14T01:04:18.9950300Z         },
+2026-12-14T01:04:18.9950460Z         {
+2026-12-14T01:04:18.9950650Z           "arch": "x86_64",
+2026-12-14T01:04:18.9950860Z           "exit": 1,
+2026-12-14T01:04:18.9951100Z           "matched": false
+2026-12-14T01:04:18.9951300Z         }
+2026-12-14T01:04:18.9951470Z       ],
+2026-12-14T01:04:18.9951630Z       "status": "BLOCKED: missing symbol or nm failure"
+2026-12-14T01:04:18.9951840Z     },
+2026-12-14T01:04:18.9951960Z     "PlutoVG stb": {
+2026-12-14T01:04:18.9952240Z       "objects": [
+2026-12-14T01:04:18.9952400Z         {
+2026-12-14T01:04:18.9953280Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_lunasvg.c.o",
+2026-12-14T01:04:18.9954270Z           "sha256": "56a1e696bd917baacf93ff085ee2086466dec43a724f4344df23529e64ac0e55"
+2026-12-14T01:04:18.9954610Z         }
+2026-12-14T01:04:18.9954810Z       ],
+2026-12-14T01:04:18.9954980Z       "results": [
+2026-12-14T01:04:18.9955120Z         {
+2026-12-14T01:04:18.9955240Z           "arch": "arm64",
+2026-12-14T01:04:18.9955390Z           "exit": 1,
+2026-12-14T01:04:18.9955530Z           "matched": false
+2026-12-14T01:04:18.9955680Z         },
+2026-12-14T01:04:18.9955800Z         {
+2026-12-14T01:04:18.9955920Z           "arch": "x86_64",
+2026-12-14T01:04:18.9956070Z           "exit": 1,
+2026-12-14T01:04:18.9956210Z           "matched": false
+2026-12-14T01:04:18.9956360Z         }
+2026-12-14T01:04:18.9956460Z       ],
+2026-12-14T01:04:18.9956620Z       "status": "BLOCKED: missing symbol or nm failure"
+2026-12-14T01:04:18.9956820Z     },
+2026-12-14T01:04:18.9956940Z     "zlib": {
+2026-12-14T01:04:18.9957060Z       "objects": [
+2026-12-14T01:04:18.9957190Z         {
+2026-12-14T01:04:18.9957920Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_core/juce_core_zlib.c.o",
+2026-12-14T01:04:18.9959060Z           "sha256": "2fce821835cdb33b5e2feb6a3823d5656c46bee6932b789b25d42c22f23a21af"
+2026-12-14T01:04:18.9959360Z         }
+2026-12-14T01:04:18.9959470Z       ],
+2026-12-14T01:04:18.9959590Z       "results": [
+2026-12-14T01:04:18.9959720Z         {
+2026-12-14T01:04:18.9959840Z           "arch": "arm64",
+2026-12-14T01:04:18.9959990Z           "exit": 1,
+2026-12-14T01:04:18.9960130Z           "matched": false
+2026-12-14T01:04:18.9960280Z         },
+2026-12-14T01:04:18.9960390Z         {
+2026-12-14T01:04:18.9960510Z           "arch": "x86_64",
+2026-12-14T01:04:18.9960660Z           "exit": 1,
+2026-12-14T01:04:18.9960800Z           "matched": false
+2026-12-14T01:04:18.9960950Z         }
+2026-12-14T01:04:18.9961060Z       ],
+2026-12-14T01:04:18.9961210Z       "status": "BLOCKED: missing symbol or nm failure"
+2026-12-14T01:04:18.9961430Z     }
+2026-12-14T01:04:18.9961530Z   },
+2026-12-14T01:04:18.9961650Z   "limitations": [],
+2026-12-14T01:04:18.9961820Z   "format_wrapper_objects": [
+2026-12-14T01:04:18.9961980Z     {
+2026-12-14T01:04:18.9962940Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_VST3.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o",
+2026-12-14T01:04:18.9963930Z       "sha256": "5c8a925334cfb0ead7fa34743d4b133a5df3c0545746b9999ec4968011c09b64"
+2026-12-14T01:04:18.9964220Z     },
+2026-12-14T01:04:18.9964340Z     {
+2026-12-14T01:04:18.9965150Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_VST3.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o",
+2026-12-14T01:04:18.9966140Z       "sha256": "df227768e13b1b2ff15114f3da6bafc3032393f4bd147dadbb5b6a5eaf48e0ef"
+2026-12-14T01:04:18.9966430Z     },
+2026-12-14T01:04:18.9966540Z     {
+2026-12-14T01:04:18.9967370Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_VST3.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o",
+2026-12-14T01:04:18.9968350Z       "sha256": "96a6734ef85314b065b2b2243681c2d47e3904a3d6604d9b3f643dffeb16f957"
+2026-12-14T01:04:18.9968630Z     },
+2026-12-14T01:04:18.9968740Z     {
+2026-12-14T01:04:18.9969560Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_VST3.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o",
+2026-12-14T01:04:18.9970540Z       "sha256": "769b31ba5ce378a3575852a5a3ede821154859b21bfb9e5cdc4caa2e9e888c8d"
+2026-12-14T01:04:18.9970830Z     },
+2026-12-14T01:04:18.9970940Z     {
+2026-12-14T01:04:18.9971780Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_Standalone.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o",
+2026-12-14T01:04:18.9972780Z       "sha256": "f4d9a4ff81a452b2eac0a00ad887ca1efe36564a3ec43c30be2df37c4094285d"
+2026-12-14T01:04:18.9973080Z     },
+2026-12-14T01:04:18.9973200Z     {
+2026-12-14T01:04:18.9974030Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_Standalone.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o",
+2026-12-14T01:04:18.9975040Z       "sha256": "df227768e13b1b2ff15114f3da6bafc3032393f4bd147dadbb5b6a5eaf48e0ef"
+2026-12-14T01:04:18.9975390Z     },
+2026-12-14T01:04:18.9975520Z     {
+2026-12-14T01:04:18.9976520Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_Standalone.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o",
+2026-12-14T01:04:18.9978060Z       "sha256": "96a6734ef85314b065b2b2243681c2d47e3904a3d6604d9b3f643dffeb16f957"
+2026-12-14T01:04:18.9978390Z     },
+2026-12-14T01:04:18.9978520Z     {
+2026-12-14T01:04:18.9979380Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_Standalone.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o",
+2026-12-14T01:04:18.9994200Z       "sha256": "769b31ba5ce378a3575852a5a3ede821154859b21bfb9e5cdc4caa2e9e888c8d"
+2026-12-14T01:04:18.9994610Z     },
+2026-12-14T01:04:18.9994760Z     {
+2026-12-14T01:04:18.9996710Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_AU.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o",
+2026-12-14T01:04:18.9997990Z       "sha256": "f4d9a4ff81a452b2eac0a00ad887ca1efe36564a3ec43c30be2df37c4094285d"
+2026-12-14T01:04:18.9998370Z     },
+2026-12-14T01:04:18.9998510Z     {
+2026-12-14T01:04:18.9999410Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_AU.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o",
+2026-12-14T01:04:19.0000510Z       "sha256": "df227768e13b1b2ff15114f3da6bafc3032393f4bd147dadbb5b6a5eaf48e0ef"
+2026-12-14T01:04:19.0000840Z     },
+2026-12-14T01:04:19.0000980Z     {
+2026-12-14T01:04:19.0001820Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_AU.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o",
+2026-12-14T01:04:19.0003820Z       "sha256": "d7d30ad683a093f4052f14e376a65591febd339b3ccd3e660ec2cbef9a42726f"
+2026-12-14T01:04:19.0004210Z     },
+2026-12-14T01:04:19.0004330Z     {
+2026-12-14T01:04:19.0005290Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_AU.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o",
+2026-12-14T01:04:19.0006350Z       "sha256": "415fd7d01a8f0abb0f08640177742f2679c712e45b64f12b13155413cfd180fa"
+2026-12-14T01:04:19.0006740Z     }
+2026-12-14T01:04:19.0006880Z   ],
+2026-12-14T01:04:19.0007040Z   "product_binaries": [
+2026-12-14T01:04:19.0007220Z     {
+2026-12-14T01:04:19.0007610Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/Anamorph_artefacts/Release/AU/Anamorph.component/Contents/MacOS/Anamorph",
+2026-12-14T01:04:19.0008200Z       "sha256": "36bcb908bcf7c044b06583cff72b4167be2c2f6f41b38b45b437c1c7ee7b10ab"
+2026-12-14T01:04:19.0008540Z     },
+2026-12-14T01:04:19.0008690Z     {
+2026-12-14T01:04:19.0009160Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/Anamorph_artefacts/Release/Standalone/Anamorph.app/Contents/MacOS/Anamorph",
+2026-12-14T01:04:19.0009830Z       "sha256": "c947bbf665cfb870f1df73b81f6f3313bbdbb5bc51f9129b54e63e6e56d56ebe"
+2026-12-14T01:04:19.0010150Z     },
+2026-12-14T01:04:19.0010260Z     {
+2026-12-14T01:04:19.0010620Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/Anamorph_artefacts/Release/VST3/Anamorph.vst3/Contents/MacOS/Anamorph",
+2026-12-14T01:04:19.0011150Z       "sha256": "7db934240f92ad7013586e26ad6235fa383f8e6519867a7bfe8e9d70bc7bb91b"
+2026-12-14T01:04:19.0011440Z     }
+2026-12-14T01:04:19.0011550Z   ],
+2026-12-14T01:04:19.0011670Z   "disabled_objects": [
+2026-12-14T01:04:19.0012390Z     {
+2026-12-14T01:04:19.0013170Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_enc.c.o",
+2026-12-14T01:04:19.0014150Z       "sha256": "6d2dfff526fbdda072e6c5164c958d21ef92266c536ee2c75677b63c88b8e4bf"
+2026-12-14T01:04:19.0014500Z     },
+2026-12-14T01:04:19.0014610Z     {
+2026-12-14T01:04:19.0015400Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_sse41.c.o",
+2026-12-14T01:04:19.0016350Z       "sha256": "dc47a6d871215acd01807e7c299dfda7351841c3c3eadf46b2044d17398b5d20"
+2026-12-14T01:04:19.0016640Z     },
+2026-12-14T01:04:19.0016750Z     {
+2026-12-14T01:04:19.0017700Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc.c.o",
+2026-12-14T01:04:19.0018920Z       "sha256": "9d3948a257c993b527e8b70ded1493cd2780c111bf2f44128ed25307082fa2bf"
+2026-12-14T01:04:19.0019460Z     },
+2026-12-14T01:04:19.0019820Z     {
+2026-12-14T01:04:19.0020750Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dec.c.o",
+2026-12-14T01:04:19.0021920Z       "sha256": "dd0059e0fcf7d5b90b4fcb11a8adb8d97871295508c7120d8841d8851da80791"
+2026-12-14T01:04:19.0022730Z     },
+2026-12-14T01:04:19.0023190Z     {
+2026-12-14T01:04:19.0024230Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec.c.o",
+2026-12-14T01:04:19.0025620Z       "sha256": "6a7a7d196d11a4a71daedda77f7acf50ad4e7a185ebfd1d501da1a23008f7da6"
+2026-12-14T01:04:19.0026070Z     },
+2026-12-14T01:04:19.0026480Z     {
+2026-12-14T01:04:19.0027390Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_sse41.c.o",
+2026-12-14T01:04:19.0028630Z       "sha256": "497e6a84865ec312b53063ae6885284684a46bda53c4eccf60da97485a7eeb95"
+2026-12-14T01:04:19.0029050Z     },
+2026-12-14T01:04:19.0029390Z     {
+2026-12-14T01:04:19.0034360Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_avx2.c.o",
+2026-12-14T01:04:19.0035770Z       "sha256": "992304c0db4b2d87b86b533e7e227daef560662e71035854858bd42ea8e65aeb"
+2026-12-14T01:04:19.0036330Z     },
+2026-12-14T01:04:19.0042500Z     {
+2026-12-14T01:04:19.0043470Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_utils.c.o",
+2026-12-14T01:04:19.0044440Z       "sha256": "47f8491b070d5d649ba7bf9f298f027c9b4af6141f1c23fa874528a6c22d7421"
+2026-12-14T01:04:19.0044730Z     },
+2026-12-14T01:04:19.0044850Z     {
+2026-12-14T01:04:19.0045630Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_sharpyuv.c.o",
+2026-12-14T01:04:19.0047230Z       "sha256": "0e978e427f03a06224cd806d051507b2a14e13c3dd458dc568050e27f8724637"
+2026-12-14T01:04:19.0047510Z     },
+2026-12-14T01:04:19.0047620Z     {
+2026-12-14T01:04:19.0048410Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_avx2.c.o",
+2026-12-14T01:04:19.0049370Z       "sha256": "a4f7ab46f89903a7ad177ce41b1a5fe62e6246debd6ff1798edf45ecda97b51d"
+2026-12-14T01:04:19.0049670Z     },
+2026-12-14T01:04:19.0049780Z     {
+2026-12-14T01:04:19.0050540Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opus.c.o",
+2026-12-14T01:04:19.0051460Z       "sha256": "b7f99cbc4e818322cad298c6a296dbcaf00956a8bacc4b4bfa194b0e9483b50a"
+2026-12-14T01:04:19.0051910Z     },
+2026-12-14T01:04:19.0052030Z     {
+2026-12-14T01:04:19.0052790Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opusfile.c.o",
+2026-12-14T01:04:19.0053710Z       "sha256": "47bb28a2f4a932d2eeee1f31cb431aad47a99ecf716937b58b2b5e3cb738b70c"
+2026-12-14T01:04:19.0053990Z     }
+2026-12-14T01:04:19.0054100Z   ],
+2026-12-14T01:04:19.0054230Z   "disabled_symbol_result": "BLOCKED",
+2026-12-14T01:04:19.0054420Z   "disabled_symbol_bad": [
+2026-12-14T01:04:19.0054710Z     {
+2026-12-14T01:04:19.0055530Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_enc.c.o",
+2026-12-14T01:04:19.0056370Z       "arch": "arm64",
+2026-12-14T01:04:19.0056520Z       "exit": 1,
+2026-12-14T01:04:19.0056660Z       "unexpected": [
+2026-12-14T01:04:19.0058050Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_enc.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0059310Z       ]
+2026-12-14T01:04:19.0059420Z     },
+2026-12-14T01:04:19.0059520Z     {
+2026-12-14T01:04:19.0060270Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_enc.c.o",
+2026-12-14T01:04:19.0061080Z       "arch": "x86_64",
+2026-12-14T01:04:19.0061220Z       "exit": 1,
+2026-12-14T01:04:19.0061360Z       "unexpected": [
+2026-12-14T01:04:19.0062580Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_enc.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0063830Z       ]
+2026-12-14T01:04:19.0063940Z     },
+2026-12-14T01:04:19.0064040Z     {
+2026-12-14T01:04:19.0064800Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_sse41.c.o",
+2026-12-14T01:04:19.0066040Z       "arch": "arm64",
+2026-12-14T01:04:19.0066190Z       "exit": 1,
+2026-12-14T01:04:19.0066330Z       "unexpected": [
+2026-12-14T01:04:19.0067660Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_sse41.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0069060Z       ]
+2026-12-14T01:04:19.0069170Z     },
+2026-12-14T01:04:19.0069280Z     {
+2026-12-14T01:04:19.0071080Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_sse41.c.o",
+2026-12-14T01:04:19.0071990Z       "arch": "x86_64",
+2026-12-14T01:04:19.0072130Z       "exit": 1,
+2026-12-14T01:04:19.0072270Z       "unexpected": [
+2026-12-14T01:04:19.0073570Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_sse41.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0074930Z       ]
+2026-12-14T01:04:19.0075040Z     },
+2026-12-14T01:04:19.0075140Z     {
+2026-12-14T01:04:19.0075910Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc.c.o",
+2026-12-14T01:04:19.0076760Z       "arch": "arm64",
+2026-12-14T01:04:19.0076900Z       "exit": 1,
+2026-12-14T01:04:19.0077030Z       "unexpected": [
+2026-12-14T01:04:19.0078370Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0079860Z       ]
+2026-12-14T01:04:19.0080000Z     },
+2026-12-14T01:04:19.0080120Z     {
+2026-12-14T01:04:19.0081000Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc.c.o",
+2026-12-14T01:04:19.0081950Z       "arch": "x86_64",
+2026-12-14T01:04:19.0082120Z       "exit": 1,
+2026-12-14T01:04:19.0082280Z       "unexpected": [
+2026-12-14T01:04:19.0083700Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0085100Z       ]
+2026-12-14T01:04:19.0085210Z     },
+2026-12-14T01:04:19.0085320Z     {
+2026-12-14T01:04:19.0086200Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dec.c.o",
+2026-12-14T01:04:19.0087440Z       "arch": "arm64",
+2026-12-14T01:04:19.0087630Z       "exit": 1,
+2026-12-14T01:04:19.0087790Z       "unexpected": [
+2026-12-14T01:04:19.0089200Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dec.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0090560Z       ]
+2026-12-14T01:04:19.0090700Z     },
+2026-12-14T01:04:19.0090840Z     {
+2026-12-14T01:04:19.0092180Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dec.c.o",
+2026-12-14T01:04:19.0093120Z       "arch": "x86_64",
+2026-12-14T01:04:19.0093280Z       "exit": 1,
+2026-12-14T01:04:19.0093420Z       "unexpected": [
+2026-12-14T01:04:19.0094790Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dec.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0096290Z       ]
+2026-12-14T01:04:19.0096400Z     },
+2026-12-14T01:04:19.0096520Z     {
+2026-12-14T01:04:19.0097450Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec.c.o",
+2026-12-14T01:04:19.0098320Z       "arch": "arm64",
+2026-12-14T01:04:19.0098480Z       "exit": 1,
+2026-12-14T01:04:19.0098620Z       "unexpected": [
+2026-12-14T01:04:19.0100010Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0101450Z       ]
+2026-12-14T01:04:19.0101570Z     },
+2026-12-14T01:04:19.0101680Z     {
+2026-12-14T01:04:19.0102570Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec.c.o",
+2026-12-14T01:04:19.0103430Z       "arch": "x86_64",
+2026-12-14T01:04:19.0103570Z       "exit": 1,
+2026-12-14T01:04:19.0103700Z       "unexpected": [
+2026-12-14T01:04:19.0105040Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0106720Z       ]
+2026-12-14T01:04:19.0106870Z     },
+2026-12-14T01:04:19.0106990Z     {
+2026-12-14T01:04:19.0107910Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_sse41.c.o",
+2026-12-14T01:04:19.0109570Z       "arch": "arm64",
+2026-12-14T01:04:19.0109740Z       "exit": 1,
+2026-12-14T01:04:19.0109910Z       "unexpected": [
+2026-12-14T01:04:19.0111330Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_sse41.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0112680Z       ]
+2026-12-14T01:04:19.0112820Z     },
+2026-12-14T01:04:19.0112960Z     {
+2026-12-14T01:04:19.0114070Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_sse41.c.o",
+2026-12-14T01:04:19.0115200Z       "arch": "x86_64",
+2026-12-14T01:04:19.0115350Z       "exit": 1,
+2026-12-14T01:04:19.0115480Z       "unexpected": [
+2026-12-14T01:04:19.0116770Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_sse41.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0118090Z       ]
+2026-12-14T01:04:19.0118200Z     },
+2026-12-14T01:04:19.0118310Z     {
+2026-12-14T01:04:19.0119110Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_avx2.c.o",
+2026-12-14T01:04:19.0119970Z       "arch": "arm64",
+2026-12-14T01:04:19.0120110Z       "exit": 1,
+2026-12-14T01:04:19.0120240Z       "unexpected": [
+2026-12-14T01:04:19.0121520Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_avx2.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0122840Z       ]
+2026-12-14T01:04:19.0122960Z     },
+2026-12-14T01:04:19.0123060Z     {
+2026-12-14T01:04:19.0123860Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_avx2.c.o",
+2026-12-14T01:04:19.0124710Z       "arch": "x86_64",
+2026-12-14T01:04:19.0124860Z       "exit": 1,
+2026-12-14T01:04:19.0125000Z       "unexpected": [
+2026-12-14T01:04:19.0126280Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_avx2.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0127600Z       ]
+2026-12-14T01:04:19.0127710Z     },
+2026-12-14T01:04:19.0128020Z     {
+2026-12-14T01:04:19.0128790Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_utils.c.o",
+2026-12-14T01:04:19.0129630Z       "arch": "arm64",
+2026-12-14T01:04:19.0129770Z       "exit": 1,
+2026-12-14T01:04:19.0129900Z       "unexpected": [
+2026-12-14T01:04:19.0131180Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_utils.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0132460Z       ]
+2026-12-14T01:04:19.0132570Z     },
+2026-12-14T01:04:19.0132680Z     {
+2026-12-14T01:04:19.0133620Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_utils.c.o",
+2026-12-14T01:04:19.0134480Z       "arch": "x86_64",
+2026-12-14T01:04:19.0134620Z       "exit": 1,
+2026-12-14T01:04:19.0134750Z       "unexpected": [
+2026-12-14T01:04:19.0136030Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_utils.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0137330Z       ]
+2026-12-14T01:04:19.0137440Z     },
+2026-12-14T01:04:19.0137560Z     {
+2026-12-14T01:04:19.0138350Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_sharpyuv.c.o",
+2026-12-14T01:04:19.0139200Z       "arch": "arm64",
+2026-12-14T01:04:19.0139340Z       "exit": 1,
+2026-12-14T01:04:19.0139470Z       "unexpected": [
+2026-12-14T01:04:19.0140760Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_sharpyuv.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0142070Z       ]
+2026-12-14T01:04:19.0142180Z     },
+2026-12-14T01:04:19.0142290Z     {
+2026-12-14T01:04:19.0143180Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_sharpyuv.c.o",
+2026-12-14T01:04:19.0144160Z       "arch": "x86_64",
+2026-12-14T01:04:19.0144340Z       "exit": 1,
+2026-12-14T01:04:19.0144500Z       "unexpected": [
+2026-12-14T01:04:19.0145970Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_sharpyuv.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0147320Z       ]
+2026-12-14T01:04:19.0147660Z     },
+2026-12-14T01:04:19.0147800Z     {
+2026-12-14T01:04:19.0148760Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_avx2.c.o",
+2026-12-14T01:04:19.0149620Z       "arch": "arm64",
+2026-12-14T01:04:19.0149770Z       "exit": 1,
+2026-12-14T01:04:19.0149900Z       "unexpected": [
+2026-12-14T01:04:19.0151190Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_avx2.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0152510Z       ]
+2026-12-14T01:04:19.0152630Z     },
+2026-12-14T01:04:19.0152730Z     {
+2026-12-14T01:04:19.0153680Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_avx2.c.o",
+2026-12-14T01:04:19.0154820Z       "arch": "x86_64",
+2026-12-14T01:04:19.0154990Z       "exit": 1,
+2026-12-14T01:04:19.0155120Z       "unexpected": [
+2026-12-14T01:04:19.0156530Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_avx2.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0158020Z       ]
+2026-12-14T01:04:19.0158130Z     },
+2026-12-14T01:04:19.0158240Z     {
+2026-12-14T01:04:19.0159030Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opus.c.o",
+2026-12-14T01:04:19.0159930Z       "arch": "arm64",
+2026-12-14T01:04:19.0160110Z       "exit": 1,
+2026-12-14T01:04:19.0160280Z       "unexpected": [
+2026-12-14T01:04:19.0161740Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opus.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0163150Z       ]
+2026-12-14T01:04:19.0163260Z     },
+2026-12-14T01:04:19.0163370Z     {
+2026-12-14T01:04:19.0164170Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opus.c.o",
+2026-12-14T01:04:19.0165200Z       "arch": "x86_64",
+2026-12-14T01:04:19.0165340Z       "exit": 1,
+2026-12-14T01:04:19.0165470Z       "unexpected": [
+2026-12-14T01:04:19.0166850Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opus.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0168580Z       ]
+2026-12-14T01:04:19.0168720Z     },
+2026-12-14T01:04:19.0168850Z     {
+2026-12-14T01:04:19.0169690Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opusfile.c.o",
+2026-12-14T01:04:19.0170540Z       "arch": "arm64",
+2026-12-14T01:04:19.0170680Z       "exit": 1,
+2026-12-14T01:04:19.0170810Z       "unexpected": [
+2026-12-14T01:04:19.0172330Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opusfile.c.o for architecture arm64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0173890Z       ]
+2026-12-14T01:04:19.0174010Z     },
+2026-12-14T01:04:19.0174120Z     {
+2026-12-14T01:04:19.0175420Z       "object": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opusfile.c.o",
+2026-12-14T01:04:19.0176330Z       "arch": "x86_64",
+2026-12-14T01:04:19.0176470Z       "exit": 1,
+2026-12-14T01:04:19.0176610Z       "unexpected": [
+2026-12-14T01:04:19.0178000Z         "/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/nm: error: Mach-O universal file: /Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opusfile.c.o for architecture x86_64 is not a Mach-O file or an archive file"
+2026-12-14T01:04:19.0179550Z       ]
+2026-12-14T01:04:19.0179670Z     }
+2026-12-14T01:04:19.0179790Z   ],
+2026-12-14T01:04:19.0179920Z   "build_definition_lines": {
+2026-12-14T01:04:19.0180110Z     "JUCE_USE_MP3AUDIOFORMAT": {
+2026-12-14T01:04:19.0180300Z       "lines": 172,
+2026-12-14T01:04:19.0180450Z       "matching_zero": 172
+2026-12-14T01:04:19.0180610Z     },
+2026-12-14T01:04:19.0180740Z     "JUCE_USE_OPUS": {
+2026-12-14T01:04:19.0180890Z       "lines": 172,
+2026-12-14T01:04:19.0181040Z       "matching_zero": 172
+2026-12-14T01:04:19.0181190Z     },
+2026-12-14T01:04:19.0181320Z     "JUCE_USE_WEBP": {
+2026-12-14T01:04:19.0181480Z       "lines": 172,
+2026-12-14T01:04:19.0181630Z       "matching_zero": 172
+2026-12-14T01:04:19.0181780Z     }
+2026-12-14T01:04:19.0181900Z   },
+2026-12-14T01:04:19.0182040Z   "status": "PARTIAL"
+2026-12-14T01:04:19.0182180Z }
+2026-12-14T01:04:19.0439910Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-14T01:04:19.0440320Z with:
+2026-12-14T01:04:19.0440490Z   name: Anamorph-JUCE907-attribution-macos
+2026-12-14T01:04:19.0440700Z   if-no-files-found: error
+2026-12-14T01:04:19.0440870Z   path: audit-macos/
+2026-12-14T01:04:19.0441030Z   compression-level: 6
+2026-12-14T01:04:19.0441200Z   overwrite: false
+2026-12-14T01:04:19.0453000Z   include-hidden-files: false
+2026-12-14T01:04:19.0453680Z   archive: true
+2026-12-14T01:04:19.0453900Z ##[endgroup]
+2026-12-14T01:04:20.3689290Z With the provided path, there will be 47 files uploaded
+2026-12-14T01:04:20.3689830Z Artifact name is valid!
+2026-12-14T01:04:20.3690010Z Root directory input is valid!
+2026-12-14T01:04:20.7692310Z Uploading artifact: Anamorph-JUCE907-attribution-macos.zip
+2026-12-14T01:04:20.7693580Z Beginning upload of artifact content to blob storage
+2026-12-14T01:04:20.9880910Z Uploaded bytes 61222
+2026-12-14T01:04:21.0302750Z Finished uploading artifact content to blob storage!
+2026-12-14T01:04:21.0304470Z SHA256 digest of uploaded artifact is 3627a0bfdcc4372b182485ba179dfce4be485f55ea4c1764b09bbaacdc1c7870
+2026-12-14T01:04:21.0307650Z Finalizing artifact upload
+2026-12-14T01:04:21.4561750Z Artifact Anamorph-JUCE907-attribution-macos successfully finalized. Artifact ID 16707169321
+2026-12-14T01:04:21.4564840Z Artifact Anamorph-JUCE907-attribution-macos has been successfully uploaded! Final size is 61222 bytes. Artifact ID is 16707169321
+2026-12-14T01:04:21.4690960Z Artifact download URL: https://github.com/skyRolly/Anamorph/actions/runs/49188053312/artifacts/16707169321
+2026-12-14T01:04:21.5161590Z Post job cleanup.
+2026-12-14T01:04:21.8070330Z [command]/opt/homebrew/bin/git version
+2026-12-14T01:04:21.8302910Z git version 2.56.1
+2026-12-14T01:04:21.8323860Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/6ecce100-d3b7-457c-b4a8-0b38ba45f3c6/.gitconfig'
+2026-12-14T01:04:21.8333430Z Temporarily overriding HOME='/Users/runner/work/_temp/6ecce100-d3b7-457c-b4a8-0b38ba45f3c6' before making global git config changes
+2026-12-14T01:04:21.8335070Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T01:04:21.8336570Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/Anamorph/Anamorph
+2026-12-14T01:04:21.8458240Z Removing SSH command configuration
+2026-12-14T01:04:21.8463870Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T01:04:21.8591300Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T01:04:22.0213010Z Removing HTTP extra header
+2026-12-14T01:04:22.0218180Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T01:04:22.0299210Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T01:04:22.2684700Z Removing includeIf entries pointing to credentials config files
+2026-12-14T01:04:22.2690510Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T01:04:22.2766430Z includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path
+2026-12-14T01:04:22.2767130Z includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path
+2026-12-14T01:04:22.2767660Z includeif.gitdir:/github/workspace/.git.path
+2026-12-14T01:04:22.2768210Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T01:04:22.2776440Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path
+2026-12-14T01:04:22.2876010Z /Users/runner/work/_temp/git-credentials-f1c94417-5ecd-41c5-b05e-6408760752d9.config
+2026-12-14T01:04:22.2878060Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path \/Users\/runner\/work\/_temp\/git\-credentials\-f1c94417\-5ecd\-41c5\-b05e\-6408760752d9\.config
+2026-12-14T01:04:22.2979350Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path
+2026-12-14T01:04:22.3060050Z /Users/runner/work/_temp/git-credentials-f1c94417-5ecd-41c5-b05e-6408760752d9.config
+2026-12-14T01:04:22.3076770Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path \/Users\/runner\/work\/_temp\/git\-credentials\-f1c94417\-5ecd\-41c5\-b05e\-6408760752d9\.config
+2026-12-14T01:04:22.3164640Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-14T01:04:22.3243970Z /github/runner_temp/git-credentials-f1c94417-5ecd-41c5-b05e-6408760752d9.config
+2026-12-14T01:04:22.3248040Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-f1c94417\-5ecd\-41c5\-b05e\-6408760752d9\.config
+2026-12-14T01:04:22.3325990Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T01:04:22.3397900Z /github/runner_temp/git-credentials-f1c94417-5ecd-41c5-b05e-6408760752d9.config
+2026-12-14T01:04:22.3403150Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-f1c94417\-5ecd\-41c5\-b05e\-6408760752d9\.config
+2026-12-14T01:04:22.3483550Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T01:04:22.4905660Z Removing credentials config '/Users/runner/work/_temp/git-credentials-f1c94417-5ecd-41c5-b05e-6408760752d9.config'
+2026-12-14T01:04:22.5068320Z Cleaning up orphan processes

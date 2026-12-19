@@ -1,0 +1,323 @@
+﻿2026-12-14T00:04:28.9819920Z Current runner version: '2.338.2'
+2026-12-14T00:04:29.0657160Z ##[group]Runner Image Provisioner
+2026-12-14T00:04:29.0658830Z Hosted Compute Agent
+2026-12-14T00:04:29.0659950Z Version: 20261207.648
+2026-12-14T00:04:29.0661160Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-14T00:04:29.0662650Z Build Date: 2026-12-07T12:11:09Z
+2026-12-14T00:04:29.0664050Z Worker ID: {a0aeb9ad-6cde-4b4f-8ccf-b638e2bdbda2}
+2026-12-14T00:04:29.0675590Z Region: westus
+2026-12-14T00:04:29.0676890Z Cloud: MacCloud
+2026-12-14T00:04:29.0677980Z ##[endgroup]
+2026-12-14T00:04:29.0689780Z ##[group]Operating System
+2026-12-14T00:04:29.0691080Z macOS
+2026-12-14T00:04:29.0692050Z 26.7.3
+2026-12-14T00:04:29.0693010Z 25G342
+2026-12-14T00:04:29.0693980Z ##[endgroup]
+2026-12-14T00:04:29.0695030Z ##[group]Runner Image
+2026-12-14T00:04:29.0696180Z Image: macos-26
+2026-12-14T00:04:29.0697250Z Version: 20261208.0923.1
+2026-12-14T00:04:29.0699970Z Included Software: https://github.com/actions/runner-images/blob/macos-26/20261208.0923/images/macos/macos-26-Readme.md
+2026-12-14T00:04:29.0712200Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-26%2F20261208.0923
+2026-12-14T00:04:29.0714510Z ##[endgroup]
+2026-12-14T00:04:29.0717410Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T00:04:29.0723450Z Actions: read
+2026-12-14T00:04:29.0730030Z Contents: read
+2026-12-14T00:04:29.0732260Z Metadata: read
+2026-12-14T00:04:29.0733340Z ##[endgroup]
+2026-12-14T00:04:29.0737860Z Secret source: Actions
+2026-12-14T00:04:29.0739650Z Cache mode: write
+2026-12-14T00:04:29.0741970Z Prepare workflow directory
+2026-12-14T00:04:29.4435230Z Prepare all required actions
+2026-12-14T00:04:29.6018300Z Getting action download info
+2026-12-14T00:04:30.1120220Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-14T00:04:31.5770810Z Download action repository 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333' (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+2026-12-14T00:04:32.8845400Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-14T00:04:34.2325160Z Complete job name: original (macos-26-intel, intel)
+2026-12-14T00:04:34.8175240Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-14T00:04:34.8501120Z with:
+2026-12-14T00:04:34.8503720Z   repository: skyRolly/Anamorph
+2026-12-14T00:04:34.8617660Z   token: ***
+2026-12-14T00:04:34.8620310Z   ssh-strict: true
+2026-12-14T00:04:34.8622870Z   ssh-user: git
+2026-12-14T00:04:34.8625420Z   persist-credentials: true
+2026-12-14T00:04:34.8628290Z   clean: true
+2026-12-14T00:04:34.8630970Z   sparse-checkout-cone-mode: true
+2026-12-14T00:04:34.8634180Z   fetch-depth: 1
+2026-12-14T00:04:34.8636810Z   fetch-tags: false
+2026-12-14T00:04:34.8639710Z   show-progress: true
+2026-12-14T00:04:34.8642460Z   lfs: false
+2026-12-14T00:04:34.8645140Z   submodules: false
+2026-12-14T00:04:34.8648200Z   set-safe-directory: true
+2026-12-14T00:04:34.8651330Z   allow-unsafe-pr-checkout: false
+2026-12-14T00:04:34.8660760Z ##[endgroup]
+2026-12-14T00:04:36.7388340Z Syncing repository: skyRolly/Anamorph
+2026-12-14T00:04:36.8382880Z ##[group]Getting Git version info
+2026-12-14T00:04:36.9402140Z Working directory is '/Users/runner/work/Anamorph/Anamorph'
+2026-12-14T00:04:37.0788210Z [command]/usr/local/bin/git version
+2026-12-14T00:04:37.1711600Z git version 2.55.0
+2026-12-14T00:04:37.4430610Z ##[endgroup]
+2026-12-14T00:04:37.5385370Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/b0aa3f58-cd8d-4240-b585-e6b88c44ecdf/.gitconfig'
+2026-12-14T00:04:37.5500050Z Temporarily overriding HOME='/Users/runner/work/_temp/b0aa3f58-cd8d-4240-b585-e6b88c44ecdf' before making global git config changes
+2026-12-14T00:04:37.5658700Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T00:04:37.5773940Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/Anamorph/Anamorph
+2026-12-14T00:04:37.6030080Z Deleting the contents of '/Users/runner/work/Anamorph/Anamorph'
+2026-12-14T00:04:37.6780160Z ##[group]Determining repository object format
+2026-12-14T00:04:37.6977170Z ##[endgroup]
+2026-12-14T00:04:37.7296800Z ##[group]Initializing the repository
+2026-12-14T00:04:37.7700040Z [command]/usr/local/bin/git init /Users/runner/work/Anamorph/Anamorph
+2026-12-14T00:04:37.8158950Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-14T00:04:37.8926020Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-14T00:04:37.9421850Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-14T00:04:37.9829830Z hint: call:
+2026-12-14T00:04:38.0192440Z hint:
+2026-12-14T00:04:38.1014160Z hint: 	git config --global init.defaultBranch <name>
+2026-12-14T00:04:38.1573020Z hint:
+2026-12-14T00:04:38.2133140Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-14T00:04:38.2429410Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-14T00:04:38.2941120Z hint:
+2026-12-14T00:04:38.3653980Z hint: 	git branch -m <name>
+2026-12-14T00:04:38.3692990Z hint:
+2026-12-14T00:04:38.3988400Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-14T00:04:38.4076020Z Initialized empty Git repository in /Users/runner/work/Anamorph/Anamorph/.git/
+2026-12-14T00:04:38.4485590Z [command]/usr/local/bin/git remote add origin https://github.com/skyRolly/Anamorph
+2026-12-14T00:04:38.5224410Z ##[endgroup]
+2026-12-14T00:04:38.5501150Z ##[group]Disabling automatic garbage collection
+2026-12-14T00:04:38.6228660Z [command]/usr/local/bin/git config --local gc.auto 0
+2026-12-14T00:04:38.8492360Z ##[endgroup]
+2026-12-14T00:04:38.9248080Z ##[group]Setting up auth
+2026-12-14T00:04:38.9329670Z Removing SSH command configuration
+2026-12-14T00:04:38.9354060Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T00:04:38.9497330Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T00:04:38.9700300Z Removing HTTP extra header
+2026-12-14T00:04:38.9721550Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T00:04:38.9806820Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T00:04:38.9961150Z Removing includeIf entries pointing to credentials config files
+2026-12-14T00:04:38.9971110Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T00:04:38.9990630Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T00:04:39.0081780Z [command]/usr/local/bin/git config --file /Users/runner/work/_temp/git-credentials-621eab7c-5653-43fa-9975-b899d9a120c2.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-14T00:04:39.0160900Z [command]/usr/local/bin/git config --local includeIf.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path /Users/runner/work/_temp/git-credentials-621eab7c-5653-43fa-9975-b899d9a120c2.config
+2026-12-14T00:04:39.0188920Z [command]/usr/local/bin/git config --local includeIf.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path /Users/runner/work/_temp/git-credentials-621eab7c-5653-43fa-9975-b899d9a120c2.config
+2026-12-14T00:04:39.0225570Z [command]/usr/local/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-621eab7c-5653-43fa-9975-b899d9a120c2.config
+2026-12-14T00:04:39.0246020Z [command]/usr/local/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-621eab7c-5653-43fa-9975-b899d9a120c2.config
+2026-12-14T00:04:39.0267770Z ##[endgroup]
+2026-12-14T00:04:39.0283010Z ##[group]Fetching the repository
+2026-12-14T00:04:39.0293810Z [command]/usr/local/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +37a74c675d0805cc296f690b7fe8636a60d4cbb9:refs/remotes/origin/codex/test61-phase2
+2026-12-14T00:04:47.5460770Z From https://github.com/skyRolly/Anamorph
+2026-12-14T00:04:47.6467980Z  * [new ref]         37a74c675d0805cc296f690b7fe8636a60d4cbb9 -> origin/codex/test61-phase2
+2026-12-14T00:04:47.7614790Z [command]/usr/local/bin/git branch --list --remote origin/codex/test61-phase2
+2026-12-14T00:04:47.7701700Z   origin/codex/test61-phase2
+2026-12-14T00:04:47.7911800Z [command]/usr/local/bin/git rev-parse refs/remotes/origin/codex/test61-phase2
+2026-12-14T00:04:47.7979700Z 37a74c675d0805cc296f690b7fe8636a60d4cbb9
+2026-12-14T00:04:47.8193060Z ##[endgroup]
+2026-12-14T00:04:47.8526850Z ##[group]Determining the checkout info
+2026-12-14T00:04:47.8603770Z ##[endgroup]
+2026-12-14T00:04:47.8738780Z [command]/usr/local/bin/git sparse-checkout disable
+2026-12-14T00:04:47.8934990Z [command]/usr/local/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-14T00:04:47.9046670Z ##[group]Checking out the ref
+2026-12-14T00:04:47.9048740Z [command]/usr/local/bin/git checkout --progress --force -B codex/test61-phase2 refs/remotes/origin/codex/test61-phase2
+2026-12-14T00:04:48.7949070Z Updating files:  29% (622/2088)
+2026-12-14T00:04:48.8234950Z Updating files:  30% (627/2088)
+2026-12-14T00:04:48.8808410Z Updating files:  31% (648/2088)
+2026-12-14T00:04:48.9034830Z Updating files:  32% (669/2088)
+2026-12-14T00:04:48.9324780Z Updating files:  33% (690/2088)
+2026-12-14T00:04:49.0169490Z Updating files:  34% (710/2088)
+2026-12-14T00:04:49.0565920Z Updating files:  35% (731/2088)
+2026-12-14T00:04:49.3999910Z Updating files:  36% (752/2088)
+2026-12-14T00:04:50.3346550Z Updating files:  37% (773/2088)
+2026-12-14T00:04:50.4300330Z Updating files:  37% (783/2088)
+2026-12-14T00:04:50.7869490Z Updating files:  38% (794/2088)
+2026-12-14T00:04:50.8174340Z Updating files:  38% (802/2088)
+2026-12-14T00:04:50.9036620Z Updating files:  39% (815/2088)
+2026-12-14T00:04:50.9086580Z Updating files:  40% (836/2088)
+2026-12-14T00:04:50.9404420Z Updating files:  41% (857/2088)
+2026-12-14T00:04:51.1963910Z Updating files:  42% (877/2088)
+2026-12-14T00:04:51.2482240Z Updating files:  43% (898/2088)
+2026-12-14T00:04:51.2981990Z Updating files:  44% (919/2088)
+2026-12-14T00:04:51.9158280Z Updating files:  45% (940/2088)
+2026-12-14T00:04:51.9415030Z Updating files:  45% (954/2088)
+2026-12-14T00:04:52.0114190Z Updating files:  46% (961/2088)
+2026-12-14T00:04:52.0529080Z Updating files:  47% (982/2088)
+2026-12-14T00:04:52.0847090Z Updating files:  48% (1003/2088)
+2026-12-14T00:04:52.2539240Z Updating files:  49% (1024/2088)
+2026-12-14T00:04:52.3544120Z Updating files:  50% (1044/2088)
+2026-12-14T00:04:52.4554270Z Updating files:  51% (1065/2088)
+2026-12-14T00:04:52.5501530Z Updating files:  52% (1086/2088)
+2026-12-14T00:04:52.5503280Z Updating files:  53% (1107/2088)
+2026-12-14T00:04:52.5938960Z Updating files:  54% (1128/2088)
+2026-12-14T00:04:52.5970100Z Updating files:  55% (1149/2088)
+2026-12-14T00:04:52.7531440Z Updating files:  56% (1170/2088)
+2026-12-14T00:04:52.8065330Z Updating files:  56% (1182/2088)
+2026-12-14T00:04:52.9304580Z Updating files:  57% (1191/2088)
+2026-12-14T00:04:52.9769180Z Updating files:  58% (1212/2088)
+2026-12-14T00:04:52.9908490Z Updating files:  59% (1232/2088)
+2026-12-14T00:04:53.0284540Z Updating files:  60% (1253/2088)
+2026-12-14T00:04:53.0538360Z Updating files:  61% (1274/2088)
+2026-12-14T00:04:53.0865840Z Updating files:  62% (1295/2088)
+2026-12-14T00:04:53.0916400Z Updating files:  63% (1316/2088)
+2026-12-14T00:04:53.1216610Z Updating files:  64% (1337/2088)
+2026-12-14T00:04:53.1664850Z Updating files:  65% (1358/2088)
+2026-12-14T00:04:53.1772850Z Updating files:  66% (1379/2088)
+2026-12-14T00:04:53.2022320Z Updating files:  67% (1399/2088)
+2026-12-14T00:04:53.2542670Z Updating files:  68% (1420/2088)
+2026-12-14T00:04:53.2858760Z Updating files:  69% (1441/2088)
+2026-12-14T00:04:53.2870650Z Updating files:  70% (1462/2088)
+2026-12-14T00:04:53.2990640Z Updating files:  71% (1483/2088)
+2026-12-14T00:04:54.0737020Z Updating files:  72% (1504/2088)
+2026-12-14T00:04:54.4257340Z Updating files:  72% (1516/2088)
+2026-12-14T00:04:54.5450680Z Updating files:  73% (1525/2088)
+2026-12-14T00:04:54.6221040Z Updating files:  74% (1546/2088)
+2026-12-14T00:04:54.6271790Z Updating files:  75% (1566/2088)
+2026-12-14T00:04:54.6299190Z Updating files:  76% (1587/2088)
+2026-12-14T00:04:54.7032000Z Updating files:  77% (1608/2088)
+2026-12-14T00:04:54.7274730Z Updating files:  78% (1629/2088)
+2026-12-14T00:04:54.8381130Z Updating files:  79% (1650/2088)
+2026-12-14T00:04:54.8400190Z Updating files:  79% (1665/2088)
+2026-12-14T00:04:54.8995940Z Updating files:  80% (1671/2088)
+2026-12-14T00:04:54.9065590Z Updating files:  81% (1692/2088)
+2026-12-14T00:04:54.9187200Z Updating files:  82% (1713/2088)
+2026-12-14T00:04:54.9212010Z Updating files:  83% (1734/2088)
+2026-12-14T00:04:54.9797390Z Updating files:  84% (1754/2088)
+2026-12-14T00:04:55.1996480Z Updating files:  85% (1775/2088)
+2026-12-14T00:04:55.8905820Z Updating files:  86% (1796/2088)
+2026-12-14T00:04:56.4667610Z Updating files:  86% (1802/2088)
+2026-12-14T00:04:56.5237710Z Updating files:  87% (1817/2088)
+2026-12-14T00:04:56.7605800Z Updating files:  88% (1838/2088)
+2026-12-14T00:04:56.7788490Z Updating files:  89% (1859/2088)
+2026-12-14T00:04:56.8826780Z Updating files:  90% (1880/2088)
+2026-12-14T00:04:56.9897700Z Updating files:  91% (1901/2088)
+2026-12-14T00:04:57.1433990Z Updating files:  91% (1913/2088)
+2026-12-14T00:04:57.1489080Z Updating files:  92% (1921/2088)
+2026-12-14T00:04:57.1701210Z Updating files:  93% (1942/2088)
+2026-12-14T00:04:57.1931230Z Updating files:  94% (1963/2088)
+2026-12-14T00:04:57.1933330Z Updating files:  95% (1984/2088)
+2026-12-14T00:04:57.2831410Z Updating files:  96% (2005/2088)
+2026-12-14T00:04:57.3444810Z Updating files:  97% (2026/2088)
+2026-12-14T00:04:57.3828250Z Updating files:  98% (2047/2088)
+2026-12-14T00:04:57.4031830Z Updating files:  99% (2068/2088)
+2026-12-14T00:04:57.4092900Z Updating files: 100% (2088/2088)
+2026-12-14T00:04:57.4095590Z Updating files: 100% (2088/2088), done.
+2026-12-14T00:04:57.4302000Z Switched to a new branch 'codex/test61-phase2'
+2026-12-14T00:04:57.4320000Z branch 'codex/test61-phase2' set up to track 'origin/codex/test61-phase2'.
+2026-12-14T00:04:57.4659120Z ##[endgroup]
+2026-12-14T00:04:57.5022850Z [command]/usr/local/bin/git log -1 --format=%H
+2026-12-14T00:04:57.5250860Z 37a74c675d0805cc296f690b7fe8636a60d4cbb9
+2026-12-14T00:04:57.5921260Z ##[group]Run mkdir -p phase2-evidence/intel
+2026-12-14T00:04:57.5922350Z [36;1mmkdir -p phase2-evidence/intel[0m
+2026-12-14T00:04:57.6089520Z shell: /bin/bash -e {0}
+2026-12-14T00:04:57.6090230Z ##[endgroup]
+2026-12-14T00:04:57.8559300Z ##[group]Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+2026-12-14T00:04:57.8561660Z with:
+2026-12-14T00:04:57.8562730Z   artifact-ids: 16699975625
+2026-12-14T00:04:57.8577980Z   github-token: ***
+2026-12-14T00:04:57.8579340Z   repository: skyRolly/Anamorph
+2026-12-14T00:04:57.8580670Z   run-id: 49167681691
+2026-12-14T00:04:57.8581600Z   merge-multiple: true
+2026-12-14T00:04:57.8582630Z   digest-mismatch: error
+2026-12-14T00:04:57.8583820Z   path: retained-original
+2026-12-14T00:04:57.8584900Z   skip-decompress: false
+2026-12-14T00:04:57.8587500Z ##[endgroup]
+2026-12-14T00:04:58.5286320Z Downloading artifacts by ID
+2026-12-14T00:04:58.5376080Z Fetching artifact list for workflow run 49167681691 in repository skyRolly/Anamorph
+2026-12-14T00:04:58.8182110Z Found 23 artifact(s)
+2026-12-14T00:04:58.8461750Z Preparing to download the following artifacts:
+2026-12-14T00:04:58.8584960Z - Anamorph-macOS-Test69-attempt-1 (ID: 16699975625, Size: 7255910, Expected Digest: sha256:731099d4570c1dc2430846690c35b7aa060530179984a99eaf633e6df85a1c05)
+2026-12-14T00:04:58.8691290Z Downloading artifact '16699975625' from 'skyRolly/Anamorph'
+2026-12-14T00:04:59.0981920Z Redirecting to blob download url: https://productionresultssa2.blob.core.windows.net/actions-results/77f960c5-61ad-8fe1-8b36-d2af7e44de58/workflow-job-run-98da4ef6-6154-5f2d-a1dc-cb63b4537695/artifacts/9cba62c1485578b3ee581a41af556f73b6f9434971ea963206904d745ff36f39.zip
+2026-12-14T00:04:59.1545840Z Starting download of artifact to: /Users/runner/work/Anamorph/Anamorph/retained-original
+2026-12-14T00:04:59.2717770Z (node:2024) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-14T00:04:59.3376230Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-14T00:05:01.2971800Z SHA256 digest of downloaded artifact is 731099d4570c1dc2430846690c35b7aa060530179984a99eaf633e6df85a1c05
+2026-12-14T00:05:01.3332430Z Artifact download completed successfully.
+2026-12-14T00:05:01.3449760Z Total of 1 artifact(s) downloaded
+2026-12-14T00:05:01.3628090Z Download artifact has finished successfully
+2026-12-14T00:05:01.4574920Z ##[group]Run set -euo pipefail
+2026-12-14T00:05:01.4575890Z [36;1mset -euo pipefail[0m
+2026-12-14T00:05:01.4576960Z [36;1m(cd retained-original && shasum -a 256 -c SHA256SUMS)[0m
+2026-12-14T00:05:01.4578950Z [36;1mlipo retained-original/AnamorphTests-universal -extract x86_64 -output phase2-evidence/intel/extracted-x86[0m
+2026-12-14T00:05:01.4581270Z [36;1mcmp retained-original/AnamorphTests-x86_64 phase2-evidence/intel/extracted-x86[0m
+2026-12-14T00:05:01.4583370Z [36;1mshasum -a 256 retained-original/AnamorphTests-x86_64 phase2-evidence/intel/extracted-x86[0m
+2026-12-14T00:05:01.4585160Z [36;1mchmod 755 retained-original/AnamorphTests-x86_64[0m
+2026-12-14T00:05:01.4722750Z shell: /bin/bash -e {0}
+2026-12-14T00:05:01.4723560Z ##[endgroup]
+2026-12-14T00:05:01.7076680Z AnamorphTests-universal: OK
+2026-12-14T00:05:01.7330790Z AnamorphTests-x86_64: OK
+2026-12-14T00:05:01.7334180Z CMakeCache.txt: OK
+2026-12-14T00:05:01.7362940Z arm64/full-suite.log: OK
+2026-12-14T00:05:01.7364940Z arm64/result.json: OK
+2026-12-14T00:05:01.7403760Z arm64/test69.bin: OK
+2026-12-14T00:05:01.7634220Z arm64/test69.bin.input: OK
+2026-12-14T00:05:01.7642610Z binary-receipt.json: OK
+2026-12-14T00:05:01.7710690Z ccache-stats.txt: OK
+2026-12-14T00:05:01.7713630Z clang.txt: OK
+2026-12-14T00:05:01.7730300Z cpu.txt: OK
+2026-12-14T00:05:01.7732410Z dsp-commands.txt: OK
+2026-12-14T00:05:01.7734570Z effective-juce.txt: OK
+2026-12-14T00:05:01.7756210Z evidence-status.json: OK
+2026-12-14T00:05:01.7759420Z kernel.txt: OK
+2026-12-14T00:05:01.7805160Z linked-libraries.txt: OK
+2026-12-14T00:05:01.7850220Z mach-o-uuid.txt: OK
+2026-12-14T00:05:01.7903770Z os.txt: OK
+2026-12-14T00:05:01.7915900Z sdk.txt: OK
+2026-12-14T00:05:01.7931980Z x86_64/full-suite.log: OK
+2026-12-14T00:05:01.7960920Z x86_64/result.json: OK
+2026-12-14T00:05:01.7980420Z x86_64/test69.bin: OK
+2026-12-14T00:05:01.7984620Z x86_64/test69.bin.input: OK
+2026-12-14T00:05:01.7986780Z xcode.txt: OK
+2026-12-14T00:05:08.6942020Z retained-original/AnamorphTests-x86_64 phase2-evidence/intel/extracted-x86 differ: char 1, line 1
+2026-12-14T00:05:08.7246240Z ##[error]Process completed with exit code 1.
+2026-12-14T00:05:08.8942320Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-14T00:05:08.8944000Z with:
+2026-12-14T00:05:08.8945000Z   name: Anamorph-Test61-original-intel-attempt-1
+2026-12-14T00:05:08.8946030Z   if-no-files-found: error
+2026-12-14T00:05:08.8946920Z   path: phase2-evidence/intel/
+2026-12-14T00:05:08.8949690Z   compression-level: 6
+2026-12-14T00:05:08.8950440Z   overwrite: false
+2026-12-14T00:05:08.8951130Z   include-hidden-files: false
+2026-12-14T00:05:08.8951900Z   archive: true
+2026-12-14T00:05:08.8952520Z ##[endgroup]
+2026-12-14T00:05:11.1554870Z With the provided path, there will be 1 file uploaded
+2026-12-14T00:05:11.1687860Z Artifact name is valid!
+2026-12-14T00:05:11.1703740Z Root directory input is valid!
+2026-12-14T00:05:11.5267400Z Uploading artifact: Anamorph-Test61-original-intel-attempt-1.zip
+2026-12-14T00:05:11.5291420Z Beginning upload of artifact content to blob storage
+2026-12-14T00:05:12.1328000Z Uploaded bytes 856502
+2026-12-14T00:05:12.1771120Z Finished uploading artifact content to blob storage!
+2026-12-14T00:05:12.1842400Z SHA256 digest of uploaded artifact is 5e0ab8924e2325be0993bdba65f8fb97de7b16e1362b79897444f5a5f416625d
+2026-12-14T00:05:12.1874940Z Finalizing artifact upload
+2026-12-14T00:05:12.6136560Z Artifact Anamorph-Test61-original-intel-attempt-1 successfully finalized. Artifact ID 16704184520
+2026-12-14T00:05:12.6140410Z Artifact Anamorph-Test61-original-intel-attempt-1 has been successfully uploaded! Final size is 856502 bytes. Artifact ID is 16704184520
+2026-12-14T00:05:12.6149220Z Artifact download URL: https://github.com/skyRolly/Anamorph/actions/runs/49182541399/artifacts/16704184520
+2026-12-14T00:05:12.6583000Z Post job cleanup.
+2026-12-14T00:05:12.9087420Z [command]/usr/local/bin/git version
+2026-12-14T00:05:12.9262520Z git version 2.55.0
+2026-12-14T00:05:12.9325870Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/300a5025-c236-4613-a4ea-febdea695eeb/.gitconfig'
+2026-12-14T00:05:12.9345230Z Temporarily overriding HOME='/Users/runner/work/_temp/300a5025-c236-4613-a4ea-febdea695eeb' before making global git config changes
+2026-12-14T00:05:12.9349620Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T00:05:12.9352620Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/Anamorph/Anamorph
+2026-12-14T00:05:12.9609210Z Removing SSH command configuration
+2026-12-14T00:05:12.9628540Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T00:05:12.9745950Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T00:05:13.2525480Z Removing HTTP extra header
+2026-12-14T00:05:13.2566120Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T00:05:13.2689540Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T00:05:13.6737830Z Removing includeIf entries pointing to credentials config files
+2026-12-14T00:05:13.6842720Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T00:05:13.6869780Z includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path
+2026-12-14T00:05:13.7114200Z includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path
+2026-12-14T00:05:13.7117290Z includeif.gitdir:/github/workspace/.git.path
+2026-12-14T00:05:13.7119890Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T00:05:13.7126900Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path
+2026-12-14T00:05:13.7130790Z /Users/runner/work/_temp/git-credentials-621eab7c-5653-43fa-9975-b899d9a120c2.config
+2026-12-14T00:05:13.7139130Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path \/Users\/runner\/work\/_temp\/git\-credentials\-621eab7c\-5653\-43fa\-9975\-b899d9a120c2\.config
+2026-12-14T00:05:13.7148280Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path
+2026-12-14T00:05:13.7152550Z /Users/runner/work/_temp/git-credentials-621eab7c-5653-43fa-9975-b899d9a120c2.config
+2026-12-14T00:05:13.7161360Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path \/Users\/runner\/work\/_temp\/git\-credentials\-621eab7c\-5653\-43fa\-9975\-b899d9a120c2\.config
+2026-12-14T00:05:13.7171830Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-14T00:05:13.7175600Z /github/runner_temp/git-credentials-621eab7c-5653-43fa-9975-b899d9a120c2.config
+2026-12-14T00:05:13.7224030Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-621eab7c\-5653\-43fa\-9975\-b899d9a120c2\.config
+2026-12-14T00:05:13.7231430Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T00:05:13.7411980Z /github/runner_temp/git-credentials-621eab7c-5653-43fa-9975-b899d9a120c2.config
+2026-12-14T00:05:13.7434230Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-621eab7c\-5653\-43fa\-9975\-b899d9a120c2\.config
+2026-12-14T00:05:13.7778650Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T00:05:14.0538100Z Removing credentials config '/Users/runner/work/_temp/git-credentials-621eab7c-5653-43fa-9975-b899d9a120c2.config'
+2026-12-14T00:05:14.0928950Z Cleaning up orphan processes

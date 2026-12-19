@@ -1,0 +1,874 @@
+{
+  "schema": 1,
+  "repository": "skyRolly/Anamorph",
+  "archive_date": "2026-12-19",
+  "archive_tag": "archive/validation-and-research-20261219",
+  "staging_branch": "archive/validation-and-research-20261219-staging",
+  "previous_archive_commit": "2d9f65b264ce99fc959247c7020988fe10dd39ca",
+  "previous_archive_tag": "archive/validation-and-research-20261213",
+  "targets": {
+    "codex/juce907-attribution-audit": "619b09492fea0acc1a859cab866ddb5613c8ac42",
+    "evidence/juce-907-local-20261213": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+    "codex/test61-phase2": "82faea049b8a613924c9e5251aea239d4d1fe07d",
+    "evidence/rosetta-test61-98232689": "dc67f1a242577882f2c2144ffd13177d73361b17"
+  },
+  "retained_branches": [
+    "archive/chorus-production-pre-parked-df4bcb8",
+    "codex/au-938-native-observer",
+    "codex/intel-appkit-observer",
+    "codex/rosetta-d01-comparison-2026-11-29",
+    "codex/rosetta-d01-diagnostic-2026-11-29",
+    "codex/scope-r7-diagnostic-20261130",
+    "codex/261-native-proof",
+    "codex/261-rosetta-diagnostic",
+    "main"
+  ],
+  "run_ids": [
+    49189512444,
+    49189242269,
+    49188053312,
+    49185139218,
+    49184611291,
+    49184121676,
+    49183790567,
+    49182657685,
+    49182541399
+  ],
+  "jobs": [
+    {
+      "id": 151321090512,
+      "run_id": 49189512444,
+      "name": "macos-objects",
+      "conclusion": "success",
+      "status": "completed",
+      "head_sha": "394159edd343ff7960e419cb1e6a3099cd0c8877",
+      "run_attempt": 1
+    },
+    {
+      "id": 151321092434,
+      "run_id": 49189512444,
+      "name": "windows-objects",
+      "conclusion": "skipped",
+      "status": "completed",
+      "head_sha": "394159edd343ff7960e419cb1e6a3099cd0c8877",
+      "run_attempt": 1
+    },
+    {
+      "id": 151320235155,
+      "run_id": 49189242269,
+      "name": "windows-objects",
+      "conclusion": "success",
+      "status": "completed",
+      "head_sha": "463bcae328ba4d9b6a09cc29af2fa5c02bc7a7d3",
+      "run_attempt": 1
+    },
+    {
+      "id": 151320237300,
+      "run_id": 49189242269,
+      "name": "macos-objects",
+      "conclusion": "skipped",
+      "status": "completed",
+      "head_sha": "463bcae328ba4d9b6a09cc29af2fa5c02bc7a7d3",
+      "run_attempt": 1
+    },
+    {
+      "id": 151316367047,
+      "run_id": 49188053312,
+      "name": "macos-objects",
+      "conclusion": "success",
+      "status": "completed",
+      "head_sha": "bc854cf3509e5c5c7ea408abc3ac2f9248850542",
+      "run_attempt": 1
+    },
+    {
+      "id": 151316367292,
+      "run_id": 49188053312,
+      "name": "windows-objects",
+      "conclusion": "success",
+      "status": "completed",
+      "head_sha": "bc854cf3509e5c5c7ea408abc3ac2f9248850542",
+      "run_attempt": 1
+    },
+    {
+      "id": 151306925626,
+      "run_id": 49185139218,
+      "name": "observer (macos-26-intel, intel)",
+      "conclusion": "success",
+      "status": "completed",
+      "head_sha": "82faea049b8a613924c9e5251aea239d4d1fe07d",
+      "run_attempt": 1
+    },
+    {
+      "id": 151306925896,
+      "run_id": 49185139218,
+      "name": "observer (macos-latest, rosetta)",
+      "conclusion": "success",
+      "status": "completed",
+      "head_sha": "82faea049b8a613924c9e5251aea239d4d1fe07d",
+      "run_attempt": 1
+    },
+    {
+      "id": 151306927358,
+      "run_id": 49185139218,
+      "name": "observer-build",
+      "conclusion": "skipped",
+      "status": "completed",
+      "head_sha": "82faea049b8a613924c9e5251aea239d4d1fe07d",
+      "run_attempt": 1
+    },
+    {
+      "id": 151306927663,
+      "run_id": 49185139218,
+      "name": "original",
+      "conclusion": "skipped",
+      "status": "completed",
+      "head_sha": "82faea049b8a613924c9e5251aea239d4d1fe07d",
+      "run_attempt": 1
+    },
+    {
+      "id": 151305220730,
+      "run_id": 49184611291,
+      "name": "observer-build",
+      "conclusion": "success",
+      "status": "completed",
+      "head_sha": "82faea049b8a613924c9e5251aea239d4d1fe07d",
+      "run_attempt": 1
+    },
+    {
+      "id": 151305222971,
+      "run_id": 49184611291,
+      "name": "original",
+      "conclusion": "skipped",
+      "status": "completed",
+      "head_sha": "82faea049b8a613924c9e5251aea239d4d1fe07d",
+      "run_attempt": 1
+    },
+    {
+      "id": 151305223293,
+      "run_id": 49184611291,
+      "name": "observer",
+      "conclusion": "skipped",
+      "status": "completed",
+      "head_sha": "82faea049b8a613924c9e5251aea239d4d1fe07d",
+      "run_attempt": 1
+    },
+    {
+      "id": 151303656457,
+      "run_id": 49184121676,
+      "name": "observer-build",
+      "conclusion": "failure",
+      "status": "completed",
+      "head_sha": "de6d34e06ec80cd801a661c1c63f8d517673a197",
+      "run_attempt": 1
+    },
+    {
+      "id": 151303657665,
+      "run_id": 49184121676,
+      "name": "original",
+      "conclusion": "skipped",
+      "status": "completed",
+      "head_sha": "de6d34e06ec80cd801a661c1c63f8d517673a197",
+      "run_attempt": 1
+    },
+    {
+      "id": 151303658089,
+      "run_id": 49184121676,
+      "name": "observer",
+      "conclusion": "skipped",
+      "status": "completed",
+      "head_sha": "de6d34e06ec80cd801a661c1c63f8d517673a197",
+      "run_attempt": 1
+    },
+    {
+      "id": 151302601949,
+      "run_id": 49183790567,
+      "name": "observer-build",
+      "conclusion": "cancelled",
+      "status": "completed",
+      "head_sha": "5eaffeec3051647e6709e870dd1cf51a11055370",
+      "run_attempt": 1
+    },
+    {
+      "id": 151302603111,
+      "run_id": 49183790567,
+      "name": "original",
+      "conclusion": "skipped",
+      "status": "completed",
+      "head_sha": "5eaffeec3051647e6709e870dd1cf51a11055370",
+      "run_attempt": 1
+    },
+    {
+      "id": 151302603836,
+      "run_id": 49183790567,
+      "name": "observer",
+      "conclusion": "skipped",
+      "status": "completed",
+      "head_sha": "5eaffeec3051647e6709e870dd1cf51a11055370",
+      "run_attempt": 1
+    },
+    {
+      "id": 151298998118,
+      "run_id": 49182657685,
+      "name": "original (macos-latest, rosetta)",
+      "conclusion": "success",
+      "status": "completed",
+      "head_sha": "6f1f1b2948ccee4e2f52b59c716cd16655aef3d3",
+      "run_attempt": 1
+    },
+    {
+      "id": 151298998407,
+      "run_id": 49182657685,
+      "name": "original (macos-26-intel, intel)",
+      "conclusion": "success",
+      "status": "completed",
+      "head_sha": "6f1f1b2948ccee4e2f52b59c716cd16655aef3d3",
+      "run_attempt": 1
+    },
+    {
+      "id": 151298620530,
+      "run_id": 49182541399,
+      "name": "original (macos-latest, rosetta)",
+      "conclusion": "failure",
+      "status": "completed",
+      "head_sha": "37a74c675d0805cc296f690b7fe8636a60d4cbb9",
+      "run_attempt": 1
+    },
+    {
+      "id": 151298620771,
+      "run_id": 49182541399,
+      "name": "original (macos-26-intel, intel)",
+      "conclusion": "failure",
+      "status": "completed",
+      "head_sha": "37a74c675d0805cc296f690b7fe8636a60d4cbb9",
+      "run_attempt": 1
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16706964034,
+      "run_id": 49189512444,
+      "name": "Anamorph-JUCE907-attribution-macos",
+      "size": 43317,
+      "sha256": "1cf5fc136c5fa5650aeab0c7eaec73cdd1bbfa5201da198802202709dd55b311",
+      "package_path": "actions/artifacts/16706964034.zip"
+    },
+    {
+      "id": 16708200893,
+      "run_id": 49189242269,
+      "name": "Anamorph-JUCE907-attribution-windows",
+      "size": 1302427,
+      "sha256": "e2702904715fac0e5c8e6f27c5554a5774feea96b5e9e5d0d37b2983df120d6e",
+      "package_path": "actions/artifacts/16708200893.zip"
+    },
+    {
+      "id": 16707805283,
+      "run_id": 49188053312,
+      "name": "Anamorph-JUCE907-attribution-windows",
+      "size": 1298329,
+      "sha256": "649ff1430e9526f57c0f9836421f1e6ba0a04bb0a153bd1fe50dd5f2d47b2df1",
+      "package_path": "actions/artifacts/16707805283.zip"
+    },
+    {
+      "id": 16707169321,
+      "run_id": 49188053312,
+      "name": "Anamorph-JUCE907-attribution-macos",
+      "size": 61222,
+      "sha256": "3627a0bfdcc4372b182485ba179dfce4be485f55ea4c1764b09bbaacdc1c7870",
+      "package_path": "actions/artifacts/16707169321.zip"
+    },
+    {
+      "id": 16705956978,
+      "run_id": 49185139218,
+      "name": "Anamorph-Test61-observer-rosetta-attempt-1",
+      "size": 2355111,
+      "sha256": "a2a6e89be93cf94c9de386eb62347a0cfb86a372a7ef8dee78896fc6283657d3",
+      "package_path": "actions/artifacts/16705956978.zip"
+    },
+    {
+      "id": 16705567808,
+      "run_id": 49185139218,
+      "name": "Anamorph-Test61-observer-intel-attempt-1",
+      "size": 2355087,
+      "sha256": "82cf61977734a8352d63dd8ba09b49d71242b47fc2ce5e4009d5b133096a82cd",
+      "package_path": "actions/artifacts/16705567808.zip"
+    },
+    {
+      "id": 16706051208,
+      "run_id": 49184611291,
+      "name": "Anamorph-Test61-observer-build",
+      "size": 2584586,
+      "sha256": "83c76229a394fae70cb7ee07d66d8b2d8fb3eb4b75fd21dd4b39da20f9857b21",
+      "package_path": "actions/artifacts/16706051208.zip"
+    },
+    {
+      "id": 16704778586,
+      "run_id": 49184121676,
+      "name": "Anamorph-Test61-observer-build",
+      "size": 2561209,
+      "sha256": "ae7b0da9f4ce7b4fe619391638520b5c2d812fafb82509fc3c17ce751d656e41",
+      "package_path": "actions/artifacts/16704778586.zip"
+    },
+    {
+      "id": 16704772941,
+      "run_id": 49182657685,
+      "name": "Anamorph-Test61-original-rosetta-attempt-1",
+      "size": 3209265,
+      "sha256": "e5854596b89d2e2fb9331f9b3b9bed1aef7ebd6d36a84a6df22c837b69e25ca0",
+      "package_path": "actions/artifacts/16704772941.zip"
+    },
+    {
+      "id": 16703819504,
+      "run_id": 49182657685,
+      "name": "Anamorph-Test61-original-intel-attempt-1",
+      "size": 3209240,
+      "sha256": "1b263a6c02b5605315e7bd9da1a71cc9bd33d9c7afba64cb52b080e15bb44963",
+      "package_path": "actions/artifacts/16703819504.zip"
+    },
+    {
+      "id": 16704718019,
+      "run_id": 49182541399,
+      "name": "Anamorph-Test61-original-rosetta-attempt-1",
+      "size": 856502,
+      "sha256": "65140d5ab0958ae28cf50dc8ddaa13af68aaa419e54953294fb0a98e58d257b4",
+      "package_path": "actions/artifacts/16704718019.zip"
+    },
+    {
+      "id": 16704184520,
+      "run_id": 49182541399,
+      "name": "Anamorph-Test61-original-intel-attempt-1",
+      "size": 856502,
+      "sha256": "5e0ab8924e2325be0993bdba65f8fb97de7b16e1362b79897444f5a5f416625d",
+      "package_path": "actions/artifacts/16704184520.zip"
+    },
+    {
+      "id": 16699975625,
+      "run_id": 49167681691,
+      "name": "historical original Test 61 failure (report verified)",
+      "size": 7255910,
+      "sha256": "731099d4570c1dc2430846690c35b7aa060530179984a99eaf633e6df85a1c05",
+      "package_path": "actions/artifacts/16699975625.zip"
+    }
+  ],
+  "git_source_files": [
+    {
+      "branch": "codex/juce907-attribution-audit",
+      "head": "619b09492fea0acc1a859cab866ddb5613c8ac42",
+      "source_path": "evidence/Anamorph-JUCE907-attribution-20261214.zip",
+      "archive_path": "source/codex/juce907-attribution-audit/evidence/Anamorph-JUCE907-attribution-20261214.zip",
+      "blob_sha": "fdb720fa307d8a30adb2410efcfa9cd74fd6a83d",
+      "size": 2690217,
+      "package_path": "git-checks/0/evidence/Anamorph-JUCE907-attribution-20261214.zip",
+      "sha256": "090ab73333604e410af8e7453fa85ea97729d0c0f4d57b304c868512a8f98edf",
+      "sha256_verified_here": true
+    },
+    {
+      "branch": "codex/juce907-attribution-audit",
+      "head": "619b09492fea0acc1a859cab866ddb5613c8ac42",
+      "source_path": "evidence/Anamorph-JUCE907-attribution-20261214.zip.sha256",
+      "archive_path": "source/codex/juce907-attribution-audit/evidence/Anamorph-JUCE907-attribution-20261214.zip.sha256",
+      "blob_sha": "c8e032586d70bc000d86cfe841ba90cce0205e21",
+      "size": 108,
+      "package_path": "git-checks/0/evidence/Anamorph-JUCE907-attribution-20261214.zip.sha256"
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-anamorph-object-addendum.zip",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-anamorph-object-addendum.zip",
+      "blob_sha": "a1962f2ca2113450788b577099d478564cb0ad0a",
+      "size": 19078,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-anamorph-object-addendum.zip",
+      "sha256": "531c76f6ab0a577c22dc1992f45fd5664e42b5af87552cc4510011daf534858c",
+      "sha256_verified_here": true
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-anamorph-object-addendum.zip.sha256",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-anamorph-object-addendum.zip.sha256",
+      "blob_sha": "0812d4286af59780db0dd8316b13610ded67a6a3",
+      "size": 103,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-anamorph-object-addendum.zip.sha256"
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-final-ci-addendum.zip",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-final-ci-addendum.zip",
+      "blob_sha": "d115920a3a603bd7ab65fed18f974843090653b2",
+      "size": 10530,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-final-ci-addendum.zip",
+      "sha256": "2804fdfd60c3721d6164347fa1a43750ce90b5db0a80e0988d4c84fb59b2c02d",
+      "sha256_verified_here": true
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-final-ci-addendum.zip.sha256",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-final-ci-addendum.zip.sha256",
+      "blob_sha": "2ac1d2e4598227dd4bf43b47848bc3acc1a54cb0",
+      "size": 96,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-final-ci-addendum.zip.sha256"
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-intel-setup-addendum.zip",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-intel-setup-addendum.zip",
+      "blob_sha": "ec3b8020079d4ecc9ba3d675c25864ee4343f0a6",
+      "size": 7022,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-intel-setup-addendum.zip",
+      "sha256": "c968a300abb24fc2608151d02ccb63797b47e108accb4953da412d99cb4f2743",
+      "sha256_verified_here": true
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-intel-setup-addendum.zip.sha256",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-intel-setup-addendum.zip.sha256",
+      "blob_sha": "93e05a2557a6f5c1b65c165050210e0d5f1f4647",
+      "size": 99,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-intel-setup-addendum.zip.sha256"
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-local-evidence-addendum.zip",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-local-evidence-addendum.zip",
+      "blob_sha": "352b5ce1dcbe32c58da4bae3d8988767cc20fa25",
+      "size": 18404,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-local-evidence-addendum.zip",
+      "sha256": "ac2b0baa9acce90669ed8ee63ea41e7ed36a123a4b8188b358a6834d181819f2",
+      "sha256_verified_here": true
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-local-evidence-addendum.zip.sha256",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-local-evidence-addendum.zip.sha256",
+      "blob_sha": "fc8a9f7b29e8eaf1b180f20c5e7fbfecf1d93f21",
+      "size": 102,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-local-evidence-addendum.zip.sha256"
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-local-evidence-preliminary.zip",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-local-evidence-preliminary.zip",
+      "blob_sha": "82fbc216d98c0a9fbce26d9589a01150e887b224",
+      "size": 2916309,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-local-evidence-preliminary.zip",
+      "sha256": "0ccc546c487207c0828cb9fb19a5b4161407260e06c656463769fb47c5db7c96",
+      "sha256_verified_here": true
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-local-evidence-preliminary.zip.sha256",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-local-evidence-preliminary.zip.sha256",
+      "blob_sha": "c2b0fd12c571b1ab7dcc0dc71bad558997a10ea5",
+      "size": 105,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-local-evidence-preliminary.zip.sha256"
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-review-fixes-addendum.zip",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-review-fixes-addendum.zip",
+      "blob_sha": "0134401895eab1448e72191ed4b2fadac38659df",
+      "size": 28949,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-review-fixes-addendum.zip",
+      "sha256": "e908844cf734f48573de64cd1646e0eb48293335b1622ec454c076a88469ad05",
+      "sha256_verified_here": true
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-review-fixes-addendum.zip.sha256",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-review-fixes-addendum.zip.sha256",
+      "blob_sha": "8f89884900afdbc6b757e07ae2229fb626f54212",
+      "size": 100,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-review-fixes-addendum.zip.sha256"
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-session-and-identity-addendum.zip",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-session-and-identity-addendum.zip",
+      "blob_sha": "54c8d9c291c8fcb804443e643b9d7c15606f071e",
+      "size": 3358080,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-session-and-identity-addendum.zip",
+      "sha256": "9388985745483baf4b9fc1461b5ca0dcf2b81eee9fc4ae1d40ca13e79b8a005d",
+      "sha256_verified_here": true
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-session-and-identity-addendum.zip.sha256",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-session-and-identity-addendum.zip.sha256",
+      "blob_sha": "7a5d794d754a9b1374d3e5ca721316305fc64b96",
+      "size": 108,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-session-and-identity-addendum.zip.sha256"
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-windows-native-addendum.zip",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-windows-native-addendum.zip",
+      "blob_sha": "e1c6aa532049f27d82fa63b889fcdda909284fa2",
+      "size": 26460,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-windows-native-addendum.zip",
+      "sha256": "61b245b299b1f43b636de4b1a217166cc2873f9adc930eca6a6abce1967ff3c1",
+      "sha256_verified_here": true
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/JUCE907-windows-native-addendum.zip.sha256",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/JUCE907-windows-native-addendum.zip.sha256",
+      "blob_sha": "fc73f00a35b8baf7e4f9182ac84864434e467d2d",
+      "size": 102,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/JUCE907-windows-native-addendum.zip.sha256"
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/README.md",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/README.md",
+      "blob_sha": "efab4ab4a63167d3f7ad25588c54b2b79e994120",
+      "size": 559
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/a-macos-test69-summary.exit",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/a-macos-test69-summary.exit",
+      "blob_sha": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "size": 2
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/a-macos-test69-summary.txt",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/a-macos-test69-summary.txt",
+      "blob_sha": "fb22b67f08bbae130ef845a9dc8579fccf25f037",
+      "size": 1025
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/anamorph-macos-test69-artifact.zip",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/anamorph-macos-test69-artifact.zip",
+      "blob_sha": "7fb3cc4bf02205ae4acde385356a7bac4750d51f",
+      "size": 7285138,
+      "sha256": "0b9dc5fdadeee241796fa3d743c162d6795ceca31a5a0e6ddbadaaec9dda827c",
+      "sha256_verified_here": false
+    },
+    {
+      "branch": "evidence/juce-907-local-20261213",
+      "head": "0516571e7ca8f48905235c85a61e5061b0b7220c",
+      "source_path": "worklogs/juce907-evidence/anamorph-macos-test69-artifact.zip.sha256",
+      "archive_path": "source/evidence/juce-907-local-20261213/worklogs/juce907-evidence/anamorph-macos-test69-artifact.zip.sha256",
+      "blob_sha": "2cf0c5d7f796832218bed68c96559e89088af6a0",
+      "size": 101,
+      "package_path": "git-checks/1/worklogs/juce907-evidence/anamorph-macos-test69-artifact.zip.sha256"
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "ANAMORPH_TEST61_PHASE2_EVIDENCE.zip",
+      "archive_path": "source/evidence/rosetta-test61-98232689/ANAMORPH_TEST61_PHASE2_EVIDENCE.zip",
+      "blob_sha": "2fa10ad089cf23ba67fb4c34f6772f3e884cfdbf",
+      "size": 25407044,
+      "sha256": "92e31614c1920245c441f0ac8a515846d1eea7ea6b0403df4bcc218d89e3168c",
+      "sha256_verified_here": false
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "ANAMORPH_TEST61_PHASE2_EVIDENCE.zip.sha256",
+      "archive_path": "source/evidence/rosetta-test61-98232689/ANAMORPH_TEST61_PHASE2_EVIDENCE.zip.sha256",
+      "blob_sha": "b5aab6a52c7ae0f3f7e893ed9dcd0afbfd7e3e02",
+      "size": 102,
+      "package_path": "git-checks/3/ANAMORPH_TEST61_PHASE2_EVIDENCE.zip.sha256"
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "DOCUMENTATION-CHECKS/README.md",
+      "archive_path": "source/evidence/rosetta-test61-98232689/DOCUMENTATION-CHECKS/README.md",
+      "blob_sha": "33534336ef0c31d9ba2685f9fa934fc48ec09c08",
+      "size": 1200
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "DOCUMENTATION-CHECKS/SHA256SUMS",
+      "archive_path": "source/evidence/rosetta-test61-98232689/DOCUMENTATION-CHECKS/SHA256SUMS",
+      "blob_sha": "7b2d02e1bb00b7fc2008c0a94f9c95f1eae07a6f",
+      "size": 729
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "DOCUMENTATION-CHECKS/check-cite-head.log",
+      "archive_path": "source/evidence/rosetta-test61-98232689/DOCUMENTATION-CHECKS/check-cite-head.log",
+      "blob_sha": "18fe2b179ab6befc5aac8cdc260159488ef873ab",
+      "size": 210646
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "DOCUMENTATION-CHECKS/check-cite-self.log",
+      "archive_path": "source/evidence/rosetta-test61-98232689/DOCUMENTATION-CHECKS/check-cite-self.log",
+      "blob_sha": "cf5a274c1dfb94a19bd1a3730291052e9f4f5d0d",
+      "size": 1688
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "DOCUMENTATION-CHECKS/check-docs-self.log",
+      "archive_path": "source/evidence/rosetta-test61-98232689/DOCUMENTATION-CHECKS/check-docs-self.log",
+      "blob_sha": "735eb3e204358281a5447e5898557fed13ea8112",
+      "size": 410
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "DOCUMENTATION-CHECKS/check-docs-unshallow.log",
+      "archive_path": "source/evidence/rosetta-test61-98232689/DOCUMENTATION-CHECKS/check-docs-unshallow.log",
+      "blob_sha": "74a54ed8e914bee43a8f00fd7508f0563c730384",
+      "size": 399
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "DOCUMENTATION-CHECKS/check-docs.log",
+      "archive_path": "source/evidence/rosetta-test61-98232689/DOCUMENTATION-CHECKS/check-docs.log",
+      "blob_sha": "4b9e14a903850345685ff2c62d2c0c93cac69a49",
+      "size": 899
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "DOCUMENTATION-RECURRENCE.patch",
+      "archive_path": "source/evidence/rosetta-test61-98232689/DOCUMENTATION-RECURRENCE.patch",
+      "blob_sha": "e894ccb51f8388b3848fd8f940db5aff80e5ca31",
+      "size": 8184
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "REPORT.md",
+      "archive_path": "source/evidence/rosetta-test61-98232689/REPORT.md",
+      "blob_sha": "fc1f227a07bf800ce2b4aa03b97bbca28afa4671",
+      "size": 9304
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "ROSETTA-TEST61-98232689-EVIDENCE.zip",
+      "archive_path": "source/evidence/rosetta-test61-98232689/ROSETTA-TEST61-98232689-EVIDENCE.zip",
+      "blob_sha": "0cfbe9ea8c38efea351300e0aeb3e6067d5befc8",
+      "size": 14579085,
+      "sha256": "3179e0e66f35081f7475ef0cafa8d01a9b2eae45043a48e61825ad49cc3c47f7",
+      "sha256_verified_here": false
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "ROSETTA-TEST61-98232689-EVIDENCE.zip.sha256",
+      "archive_path": "source/evidence/rosetta-test61-98232689/ROSETTA-TEST61-98232689-EVIDENCE.zip.sha256",
+      "blob_sha": "ba65cf2bda4d743be27d04897751abee4cf8b2c1",
+      "size": 103,
+      "package_path": "git-checks/3/ROSETTA-TEST61-98232689-EVIDENCE.zip.sha256"
+    },
+    {
+      "branch": "evidence/rosetta-test61-98232689",
+      "head": "dc67f1a242577882f2c2144ffd13177d73361b17",
+      "source_path": "TEST61_PHASE2_REPORT.md",
+      "archive_path": "source/evidence/rosetta-test61-98232689/TEST61_PHASE2_REPORT.md",
+      "blob_sha": "0847df1508ebb40d764e97dda970b8a97cb50f06",
+      "size": 10579
+    }
+  ],
+  "logs": [
+    {
+      "job_id": 151321090512,
+      "archive_path": "actions/logs/151321090512.log",
+      "package_path": "actions/logs/151321090512.log",
+      "sha256": "f69348ec958dc6ab873acf6899d4ca790db16330b452d5448c4783863cd045b2",
+      "blob_sha": "5dc40f64daa870c6a23726e83b736f3136e073a4",
+      "size": 76570,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151320235155,
+      "archive_path": "actions/logs/151320235155.log",
+      "package_path": "actions/logs/151320235155.log",
+      "sha256": "6d1665ee63c57c7ff83ad8d95b62a4c2f5df954d046022c5cc806b8d0bde9f3b",
+      "blob_sha": "8d9c79dff57bee43101bc221c7e83e7b909db740",
+      "size": 41047,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151305220730,
+      "archive_path": "actions/logs/151305220730.log",
+      "package_path": "actions/logs/151305220730.log",
+      "sha256": "ec1dc856fd2e13bc53c0e50ce95d15932e595cc55cd8f2f381c6d02a587c2ab4",
+      "blob_sha": "27c052d3d531395603731da5aff606d29afecd3c",
+      "size": 33126,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151316367047,
+      "archive_path": "actions/logs/151316367047.log",
+      "package_path": "actions/logs/151316367047.log",
+      "sha256": "85e7b0c19384704e0cd2e09d7a688281e32f690ef7e456c63ba794bf866701fc",
+      "blob_sha": "ab11ec58707c7f8a88dc0a75e1f99e885b33cf4e",
+      "size": 74670,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151303656457,
+      "archive_path": "actions/logs/151303656457.log",
+      "package_path": "actions/logs/151303656457.log",
+      "sha256": "ee666a568b033a42bc2b67d7981e10938aedfac3c2978b837779938d90553bf1",
+      "blob_sha": "4da775e2b35306b6fb5f9934d0768e453ae4e79a",
+      "size": 26540,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151316367292,
+      "archive_path": "actions/logs/151316367292.log",
+      "package_path": "actions/logs/151316367292.log",
+      "sha256": "dfa6ce9b71d95cd9dba66e9ce461c3bfe33d41a1ddfb8cd404e45b00533bf9b8",
+      "blob_sha": "2ce04d59bc0e009eb5742445b778d8aa9077b534",
+      "size": 31170,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151302601949,
+      "archive_path": "actions/logs/151302601949.log",
+      "package_path": "actions/logs/151302601949.log",
+      "sha256": "008c00d02ba5af408922f78007cbff08ee32158a1b1527ae790c45cd27fffc80",
+      "blob_sha": "e6079fdfd98151bc188532f8a52e1d7bb80bbaf4",
+      "size": 21822,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151306925626,
+      "archive_path": "actions/logs/151306925626.log",
+      "package_path": "actions/logs/151306925626.log",
+      "sha256": "63114822a149773301afb47c0ac03dbb6041d4abfcdca609f13d4a023099352c",
+      "blob_sha": "a798cbeb66777e60110feabdf0a6a0236b798a66",
+      "size": 41090,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151298998118,
+      "archive_path": "actions/logs/151298998118.log",
+      "package_path": "actions/logs/151298998118.log",
+      "sha256": "f2acd5416646dbd6609f954f20f8598685c9e57435c49f2bac52cdc06d73e823",
+      "blob_sha": "baad331745947d923600b7d70fec3c4978f0ec50",
+      "size": 34451,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151298620771,
+      "archive_path": "actions/logs/151298620771.log",
+      "package_path": "actions/logs/151298620771.log",
+      "sha256": "8273ae398b99dbe071e371cf66a3d36e7f395990f12a9412a902d79b89fa031e",
+      "blob_sha": "cfafdb8f6b22aff66a4067a3e2c1bdbff9a0f466",
+      "size": 25951,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151298998407,
+      "archive_path": "actions/logs/151298998407.log",
+      "package_path": "actions/logs/151298998407.log",
+      "sha256": "d9f4211b51b3dfaddf6b80d8ce5216808098b53f12fb6b202aef7579075f6ff0",
+      "blob_sha": "c903ea2899b42539caf13ba64183fb56e3a5bcab",
+      "size": 38071,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151306925896,
+      "archive_path": "actions/logs/151306925896.log",
+      "package_path": "actions/logs/151306925896.log",
+      "sha256": "1e3959e378180f4acbbf33b083570c14984a97b746a8f1c8bcdb4442e1256002",
+      "blob_sha": "cded8f3af6bdf31ca022673e614cea3a5fb964f1",
+      "size": 39497,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151298620530,
+      "archive_path": "actions/logs/151298620530.log",
+      "package_path": "actions/logs/151298620530.log",
+      "sha256": "52ba5b0e7b7dfb45b923dd822779373db5f8c111496418e1870c0281a6155df8",
+      "blob_sha": "90bd3796a3d5181e67b163e26de4fd6301f19679",
+      "size": 21107,
+      "format": "GitHub decoded UTF-8 job log"
+    },
+    {
+      "job_id": 151250943811,
+      "package_path": "actions/logs/151250943811.log",
+      "sha256": "d3d3c84ff4f9f4daa36500f4016a4f61d8d635ffdffddca0035bc62ab5778f67",
+      "size": 1950204,
+      "parts": [
+        {
+          "archive_path": "actions/historical-logs/151250943811.part-01.log",
+          "blob_sha": "6693261eea454a4173774bf305aed9d3553a038e"
+        },
+        {
+          "archive_path": "actions/historical-logs/151250943811.part-02.log",
+          "blob_sha": "e301b9939e29531bae3397ea2d9784583f60df66"
+        },
+        {
+          "archive_path": "actions/historical-logs/151250943811.part-03.log",
+          "blob_sha": "2f1def6af80c286decb77e39630f1eb980e0257c"
+        },
+        {
+          "archive_path": "actions/historical-logs/151250943811.part-04.log",
+          "blob_sha": "4def39528066e4751433a1556dadfe24b3003205"
+        },
+        {
+          "archive_path": "actions/historical-logs/151250943811.part-05.log",
+          "blob_sha": "196d0e686ea1acbc4bb1c33e47db2ff256a9ee08"
+        },
+        {
+          "archive_path": "actions/historical-logs/151250943811.part-06.log",
+          "blob_sha": "7ef88e35cadf8e5c1c4dacec35d0211d23b5aa36"
+        },
+        {
+          "archive_path": "actions/historical-logs/151250943811.part-07.log",
+          "blob_sha": "c672db2f26a130ca03b83731195efc99109d6866"
+        },
+        {
+          "archive_path": "actions/historical-logs/151250943811.part-08.log",
+          "blob_sha": "9e05d64ed3130589d47030cfc39f1e8e733d6833"
+        },
+        {
+          "archive_path": "actions/historical-logs/151250943811.part-09.log",
+          "blob_sha": "c0740be9939802e3bd886ecf3b08cf33f22138e1"
+        },
+        {
+          "archive_path": "actions/historical-logs/151250943811.part-10.log",
+          "blob_sha": "ef98b9886196824b32546798dc0fe03f445ac8d7"
+        }
+      ],
+      "format": "GitHub decoded UTF-8 job log; concatenate numbered parts"
+    }
+  ],
+  "historical": {
+    "run_id": 49167681691,
+    "job_id": 151250943811,
+    "artifact_id": 16699975625,
+    "scope": "Original Test 61 failure, referenced by Phase II report"
+  },
+  "metadata": {
+    "archive_path": "actions/full-metadata.json",
+    "package_path": "actions/full-metadata.json",
+    "blob_sha": "3b350707a097acf9d9d2d36d84778171d993d289"
+  }
+}

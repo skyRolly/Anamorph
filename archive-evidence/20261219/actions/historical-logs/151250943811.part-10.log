@@ -1,0 +1,1853 @@
+8] and sub-block size [32]
+2026-12-13T22:11:31.3372730Z Testing with sample rate [44100] and block size [256] and sub-block size [32]
+2026-12-13T22:11:31.3378170Z Testing with sample rate [44100] and block size [512] and sub-block size [32]
+2026-12-13T22:11:31.3383190Z Testing with sample rate [44100] and block size [1024] and sub-block size [32]
+2026-12-13T22:11:31.3389520Z Testing with sample rate [48000] and block size [64] and sub-block size [32]
+2026-12-13T22:11:31.3394540Z Testing with sample rate [48000] and block size [128] and sub-block size [32]
+2026-12-13T22:11:31.3400320Z Testing with sample rate [48000] and block size [256] and sub-block size [32]
+2026-12-13T22:11:31.3404140Z Testing with sample rate [48000] and block size [512] and sub-block size [32]
+2026-12-13T22:11:31.3409300Z Testing with sample rate [48000] and block size [1024] and sub-block size [32]
+2026-12-13T22:11:31.3415240Z Testing with sample rate [96000] and block size [64] and sub-block size [32]
+2026-12-13T22:11:31.3420010Z Testing with sample rate [96000] and block size [128] and sub-block size [32]
+2026-12-13T22:11:31.3424670Z Testing with sample rate [96000] and block size [256] and sub-block size [32]
+2026-12-13T22:11:31.3429310Z Testing with sample rate [96000] and block size [512] and sub-block size [32]
+2026-12-13T22:11:31.3434590Z Testing with sample rate [96000] and block size [1024] and sub-block size [32]
+2026-12-13T22:11:31.3441890Z Completed tests in pluginval / Automation
+2026-12-13T22:11:31.3443280Z -----------------------------------------------------------------
+2026-12-13T22:11:31.3444430Z Starting tests in: pluginval / Editor Automation...
+2026-12-13T22:12:28.8934240Z Completed tests in pluginval / Editor Automation
+2026-12-13T22:12:28.9057580Z -----------------------------------------------------------------
+2026-12-13T22:12:28.9064020Z Starting tests in: pluginval / Automatable Parameters...
+2026-12-13T22:12:28.9064730Z Completed tests in pluginval / Automatable Parameters
+2026-12-13T22:12:28.9065320Z -----------------------------------------------------------------
+2026-12-13T22:12:28.9065810Z Starting tests in: pluginval / Parameters...
+2026-12-13T22:12:28.9066300Z Completed tests in pluginval / Parameters
+2026-12-13T22:12:28.9069920Z -----------------------------------------------------------------
+2026-12-13T22:12:28.9070570Z Starting tests in: pluginval / Background thread state...
+2026-12-13T22:12:31.2518990Z Completed tests in pluginval / Background thread state
+2026-12-13T22:12:31.2520570Z -----------------------------------------------------------------
+2026-12-13T22:12:31.2522090Z Starting tests in: pluginval / Parameter thread safety...
+2026-12-13T22:12:31.2782350Z Completed tests in pluginval / Parameter thread safety
+2026-12-13T22:12:31.2783790Z -----------------------------------------------------------------
+2026-12-13T22:12:31.2784700Z Starting tests in: pluginval / auval...
+2026-12-13T22:12:31.2785600Z Completed tests in pluginval / auval
+2026-12-13T22:12:31.2786670Z -----------------------------------------------------------------
+2026-12-13T22:12:31.2787800Z Starting tests in: pluginval / vst3 validator...
+2026-12-13T22:12:31.2788880Z INFO: Skipping vst3 validator as validator path hasn't been set
+2026-12-13T22:12:31.2790190Z Completed tests in pluginval / vst3 validator
+2026-12-13T22:12:31.2791420Z -----------------------------------------------------------------
+2026-12-13T22:12:31.2803250Z Starting tests in: pluginval / Basic bus...
+2026-12-13T22:12:31.2804100Z Completed tests in pluginval / Basic bus
+2026-12-13T22:12:31.2804940Z -----------------------------------------------------------------
+2026-12-13T22:12:31.2805840Z Starting tests in: pluginval / Listing available buses...
+2026-12-13T22:12:31.2815760Z Inputs:
+2026-12-13T22:12:31.2816310Z 	Named layouts: Mono, Stereo
+2026-12-13T22:12:31.2817010Z 	Discrete layouts: Discrete #1
+2026-12-13T22:12:31.2845840Z Outputs:
+2026-12-13T22:12:31.2846460Z 	Named layouts: Stereo
+2026-12-13T22:12:31.2847160Z 	Discrete layouts: None
+2026-12-13T22:12:31.2847720Z Main bus num input channels: 2
+2026-12-13T22:12:31.2848410Z Main bus num output channels: 2
+2026-12-13T22:12:31.2849400Z Completed tests in pluginval / Listing available buses
+2026-12-13T22:12:31.2850410Z -----------------------------------------------------------------
+2026-12-13T22:12:31.2854330Z Starting tests in: pluginval / Enabling all buses...
+2026-12-13T22:12:31.2855360Z Completed tests in pluginval / Enabling all buses
+2026-12-13T22:12:31.2856390Z -----------------------------------------------------------------
+2026-12-13T22:12:31.2857510Z Starting tests in: pluginval / Disabling non-main busses...
+2026-12-13T22:12:31.2858600Z Completed tests in pluginval / Disabling non-main busses
+2026-12-13T22:12:31.2859630Z -----------------------------------------------------------------
+2026-12-13T22:12:31.2860870Z Starting tests in: pluginval / Restoring default layout...
+2026-12-13T22:12:31.2862080Z Main bus num input channels: 2
+2026-12-13T22:12:31.2862800Z Main bus num output channels: 2
+2026-12-13T22:12:31.2863570Z Completed tests in pluginval / Restoring default layout
+2026-12-13T22:12:31.2864790Z -----------------------------------------------------------------
+2026-12-13T22:12:31.2865880Z Starting tests in: pluginval / Fuzz parameters...
+2026-12-13T22:12:31.4748610Z Completed tests in pluginval / Fuzz parameters
+2026-12-13T22:12:31.4750000Z SUCCESS
+2026-12-13T22:12:31.6752810Z pluginval: PASSED (vst3 deterministic pass 3/3) at strictness 10 (attempt 1/1)
+2026-12-13T22:12:31.6855120Z pluginval: ALL 3 deterministic pass(es) succeeded for vst3 at strictness 10
+2026-12-13T22:12:31.7124600Z ##[group]Run ./scripts/run-pluginval.sh 10 randomise vst3
+2026-12-13T22:12:31.7125710Z [36;1m./scripts/run-pluginval.sh 10 randomise vst3[0m
+2026-12-13T22:12:31.7378880Z shell: /bin/bash -e {0}
+2026-12-13T22:12:31.7379180Z env:
+2026-12-13T22:12:31.7379510Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:12:31.7379900Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:12:31.7380180Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:12:31.7380560Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:12:31.7381010Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:12:31.7381360Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:12:31.7381730Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:12:31.7382490Z   ANAMORPH_PLUGINVAL_BUNDLE: dist/Anamorph-macOS/Anamorph.vst3
+2026-12-13T22:12:31.7382900Z ##[endgroup]
+2026-12-13T22:12:31.9694950Z Validating dist/Anamorph-macOS/Anamorph.vst3 at strictness 10 -- format=vst3 mode=randomise (3 consecutive pass(es) required)
+2026-12-13T22:12:32.1851800Z Started validating: /Users/runner/work/Anamorph/Anamorph/dist/Anamorph-macOS/Anamorph.vst3
+2026-12-13T22:12:32.2939780Z Random seed: 0x393b74f
+2026-12-13T22:12:32.3208270Z Validation started
+2026-12-13T22:12:32.3429280Z Strictness level: 10
+2026-12-13T22:12:32.3630090Z -----------------------------------------------------------------
+2026-12-13T22:12:32.3724580Z Starting tests in: pluginval / Scan for plugins located in: /Users/runner/work/Anamorph/Anamorph/dist/Anamorph-macOS/Anamorph.vst3...
+2026-12-13T22:12:32.3727120Z Num plugins found: 1
+2026-12-13T22:12:32.3727370Z 
+2026-12-13T22:12:32.3828620Z Testing plugin: VST3-Anamorph-7414bef5-880ec5f9
+2026-12-13T22:12:32.3829790Z RollyTech: Anamorph v0.10.1
+2026-12-13T22:12:32.4070130Z Completed tests in pluginval / Scan for plugins located in: /Users/runner/work/Anamorph/Anamorph/dist/Anamorph-macOS/Anamorph.vst3
+2026-12-13T22:12:32.4075590Z -----------------------------------------------------------------
+2026-12-13T22:12:32.4076620Z Starting tests in: pluginval / Open plugin (cold)...
+2026-12-13T22:12:32.5349010Z Completed tests in pluginval / Open plugin (cold)
+2026-12-13T22:12:32.5349490Z -----------------------------------------------------------------
+2026-12-13T22:12:32.5350010Z Starting tests in: pluginval / Open plugin (warm)...
+2026-12-13T22:12:32.5356810Z Running tests 1 times
+2026-12-13T22:12:32.8333290Z Completed tests in pluginval / Open plugin (warm)
+2026-12-13T22:12:32.8337340Z -----------------------------------------------------------------
+2026-12-13T22:12:32.8338590Z Starting tests in: pluginval / Plugin info...
+2026-12-13T22:12:32.8339410Z 
+2026-12-13T22:12:32.8339810Z Plugin name: Anamorph
+2026-12-13T22:12:32.8340800Z Alternative names: Anamorph
+2026-12-13T22:12:32.8341770Z SupportsDoublePrecision: no
+2026-12-13T22:12:32.8342890Z Reported latency: 0
+2026-12-13T22:12:32.8343600Z Reported taillength: 0.5
+2026-12-13T22:12:32.8344560Z Completed tests in pluginval / Plugin info
+2026-12-13T22:12:32.8345710Z -----------------------------------------------------------------
+2026-12-13T22:12:32.8347060Z Starting tests in: pluginval / Open editor whilst processing...
+2026-12-13T22:12:33.1356320Z Completed tests in pluginval / Open editor whilst processing
+2026-12-13T22:12:33.1357150Z -----------------------------------------------------------------
+2026-12-13T22:12:33.1357670Z Starting tests in: pluginval / Plugin state...
+2026-12-13T22:12:33.1378460Z Completed tests in pluginval / Plugin state
+2026-12-13T22:12:33.1380000Z -----------------------------------------------------------------
+2026-12-13T22:12:33.1380660Z Starting tests in: pluginval / Basic bus...
+2026-12-13T22:12:33.1381130Z Completed tests in pluginval / Basic bus
+2026-12-13T22:12:33.1381540Z -----------------------------------------------------------------
+2026-12-13T22:12:33.1382040Z Starting tests in: pluginval / Listing available buses...
+2026-12-13T22:12:33.1391290Z Inputs:
+2026-12-13T22:12:33.1391650Z 	Named layouts: Mono, Stereo
+2026-12-13T22:12:33.1391950Z 	Discrete layouts: Discrete #1
+2026-12-13T22:12:33.1404560Z Outputs:
+2026-12-13T22:12:33.1404890Z 	Named layouts: Stereo
+2026-12-13T22:12:33.1405220Z 	Discrete layouts: None
+2026-12-13T22:12:33.1405510Z Main bus num input channels: 2
+2026-12-13T22:12:33.1405940Z Main bus num output channels: 2
+2026-12-13T22:12:33.1406370Z Completed tests in pluginval / Listing available buses
+2026-12-13T22:12:33.1406840Z -----------------------------------------------------------------
+2026-12-13T22:12:33.1407200Z Starting tests in: pluginval / Enabling all buses...
+2026-12-13T22:12:33.1407670Z Completed tests in pluginval / Enabling all buses
+2026-12-13T22:12:33.1408040Z -----------------------------------------------------------------
+2026-12-13T22:12:33.1408670Z Starting tests in: pluginval / Disabling non-main busses...
+2026-12-13T22:12:33.1409000Z Completed tests in pluginval / Disabling non-main busses
+2026-12-13T22:12:33.1409310Z -----------------------------------------------------------------
+2026-12-13T22:12:33.1409630Z Starting tests in: pluginval / Restoring default layout...
+2026-12-13T22:12:33.1409910Z Main bus num input channels: 2
+2026-12-13T22:12:33.1410120Z Main bus num output channels: 2
+2026-12-13T22:12:33.1410380Z Completed tests in pluginval / Restoring default layout
+2026-12-13T22:12:33.1410700Z -----------------------------------------------------------------
+2026-12-13T22:12:33.1411000Z Starting tests in: pluginval / Editor Automation...
+2026-12-13T22:13:31.4024550Z Completed tests in pluginval / Editor Automation
+2026-12-13T22:13:31.4115600Z -----------------------------------------------------------------
+2026-12-13T22:13:31.4116510Z Starting tests in: pluginval / auval...
+2026-12-13T22:13:31.4118660Z Completed tests in pluginval / auval
+2026-12-13T22:13:31.4119120Z -----------------------------------------------------------------
+2026-12-13T22:13:31.4119620Z Starting tests in: pluginval / Plugin programs...
+2026-12-13T22:13:31.4131430Z Num programs: 0
+2026-12-13T22:13:31.4134120Z All program names checked
+2026-12-13T22:13:31.4135760Z Completed tests in pluginval / Plugin programs
+2026-12-13T22:13:31.4136480Z -----------------------------------------------------------------
+2026-12-13T22:13:31.4137050Z Starting tests in: pluginval / Audio processing...
+2026-12-13T22:13:31.4137830Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:13:31.4138320Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:13:31.4138960Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:13:31.4139580Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:13:31.4140270Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:13:31.4140830Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:13:31.4141460Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:13:31.4144120Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:13:31.4147300Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:13:31.4150170Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:13:31.4159480Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:13:31.4164980Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:13:31.4176070Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:13:31.4185920Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:13:31.4194960Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:13:31.4212770Z Completed tests in pluginval / Audio processing
+2026-12-13T22:13:31.4213940Z -----------------------------------------------------------------
+2026-12-13T22:13:31.4215100Z Starting tests in: pluginval / vst3 validator...
+2026-12-13T22:13:31.4216200Z INFO: Skipping vst3 validator as validator path hasn't been set
+2026-12-13T22:13:31.4217240Z Completed tests in pluginval / vst3 validator
+2026-12-13T22:13:31.4218110Z -----------------------------------------------------------------
+2026-12-13T22:13:31.4221270Z Starting tests in: pluginval / Non-releasing audio processing...
+2026-12-13T22:13:31.4222660Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:13:31.4223710Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:13:31.4224610Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:13:31.4226590Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:13:31.4238230Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:13:31.4257840Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:13:31.4263310Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:13:31.4269940Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:13:31.4278400Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:13:31.4290020Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:13:31.4308030Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:13:31.4314200Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:13:31.4320840Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:13:31.4329470Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:13:31.4340420Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:13:31.4358650Z Completed tests in pluginval / Non-releasing audio processing
+2026-12-13T22:13:31.4360070Z -----------------------------------------------------------------
+2026-12-13T22:13:31.4361070Z Starting tests in: pluginval / Editor...
+2026-12-13T22:13:32.1072690Z Completed tests in pluginval / Editor
+2026-12-13T22:13:32.1073190Z -----------------------------------------------------------------
+2026-12-13T22:13:32.1073670Z Starting tests in: pluginval / Parameters...
+2026-12-13T22:13:32.1127280Z Completed tests in pluginval / Parameters
+2026-12-13T22:13:32.1128390Z -----------------------------------------------------------------
+2026-12-13T22:13:32.1129300Z Starting tests in: pluginval / Fuzz parameters...
+2026-12-13T22:13:32.1258680Z Completed tests in pluginval / Fuzz parameters
+2026-12-13T22:13:32.1259330Z -----------------------------------------------------------------
+2026-12-13T22:13:32.1259880Z Starting tests in: pluginval / Parameter thread safety...
+2026-12-13T22:13:32.1358790Z Completed tests in pluginval / Parameter thread safety
+2026-12-13T22:13:32.1410320Z -----------------------------------------------------------------
+2026-12-13T22:13:32.1411010Z Starting tests in: pluginval / Plugin state restoration...
+2026-12-13T22:13:32.1724580Z Completed tests in pluginval / Plugin state restoration
+2026-12-13T22:13:32.1724970Z -----------------------------------------------------------------
+2026-12-13T22:13:32.1726100Z Starting tests in: pluginval / Background thread state...
+2026-12-13T22:13:34.4947920Z Completed tests in pluginval / Background thread state
+2026-12-13T22:13:34.4949210Z -----------------------------------------------------------------
+2026-12-13T22:13:34.4950140Z Starting tests in: pluginval / Automation...
+2026-12-13T22:13:34.4997180Z Testing with sample rate [44100] and block size [64] and sub-block size [32]
+2026-12-13T22:13:34.5012380Z Testing with sample rate [44100] and block size [128] and sub-block size [32]
+2026-12-13T22:13:34.5022870Z Testing with sample rate [44100] and block size [256] and sub-block size [32]
+2026-12-13T22:13:34.5031900Z Testing with sample rate [44100] and block size [512] and sub-block size [32]
+2026-12-13T22:13:34.5041590Z Testing with sample rate [44100] and block size [1024] and sub-block size [32]
+2026-12-13T22:13:34.5064960Z Testing with sample rate [48000] and block size [64] and sub-block size [32]
+2026-12-13T22:13:34.5073310Z Testing with sample rate [48000] and block size [128] and sub-block size [32]
+2026-12-13T22:13:34.5083750Z Testing with sample rate [48000] and block size [256] and sub-block size [32]
+2026-12-13T22:13:34.5098270Z Testing with sample rate [48000] and block size [512] and sub-block size [32]
+2026-12-13T22:13:34.5112720Z Testing with sample rate [48000] and block size [1024] and sub-block size [32]
+2026-12-13T22:13:34.5124060Z Testing with sample rate [96000] and block size [64] and sub-block size [32]
+2026-12-13T22:13:34.5131290Z Testing with sample rate [96000] and block size [128] and sub-block size [32]
+2026-12-13T22:13:34.5134550Z Testing with sample rate [96000] and block size [256] and sub-block size [32]
+2026-12-13T22:13:34.5142210Z Testing with sample rate [96000] and block size [512] and sub-block size [32]
+2026-12-13T22:13:34.5145450Z Testing with sample rate [96000] and block size [1024] and sub-block size [32]
+2026-12-13T22:13:34.5150080Z Completed tests in pluginval / Automation
+2026-12-13T22:13:34.5150620Z -----------------------------------------------------------------
+2026-12-13T22:13:34.5151480Z Starting tests in: pluginval / Automatable Parameters...
+2026-12-13T22:13:34.8067590Z Completed tests in pluginval / Automatable Parameters
+2026-12-13T22:13:34.8068340Z SUCCESS
+2026-12-13T22:13:34.9323340Z pluginval: PASSED (vst3 randomise pass 1/3) at strictness 10 (attempt 1/1)
+2026-12-13T22:13:35.2782820Z Started validating: /Users/runner/work/Anamorph/Anamorph/dist/Anamorph-macOS/Anamorph.vst3
+2026-12-13T22:13:35.3005180Z Random seed: 0x3cd1a0f
+2026-12-13T22:13:35.3006380Z Validation started
+2026-12-13T22:13:35.3008130Z Strictness level: 10
+2026-12-13T22:13:35.3008810Z -----------------------------------------------------------------
+2026-12-13T22:13:35.3010380Z Starting tests in: pluginval / Scan for plugins located in: /Users/runner/work/Anamorph/Anamorph/dist/Anamorph-macOS/Anamorph.vst3...
+2026-12-13T22:13:35.3017280Z Num plugins found: 1
+2026-12-13T22:13:35.3017890Z 
+2026-12-13T22:13:35.3018050Z Testing plugin: VST3-Anamorph-7414bef5-880ec5f9
+2026-12-13T22:13:35.3018390Z RollyTech: Anamorph v0.10.1
+2026-12-13T22:13:35.3020670Z Completed tests in pluginval / Scan for plugins located in: /Users/runner/work/Anamorph/Anamorph/dist/Anamorph-macOS/Anamorph.vst3
+2026-12-13T22:13:35.3021300Z -----------------------------------------------------------------
+2026-12-13T22:13:35.3021840Z Starting tests in: pluginval / Open plugin (cold)...
+2026-12-13T22:13:35.6256570Z Completed tests in pluginval / Open plugin (cold)
+2026-12-13T22:13:35.6257410Z -----------------------------------------------------------------
+2026-12-13T22:13:35.6258200Z Starting tests in: pluginval / Open plugin (warm)...
+2026-12-13T22:13:35.6272860Z Running tests 1 times
+2026-12-13T22:13:35.9223850Z Completed tests in pluginval / Open plugin (warm)
+2026-12-13T22:13:35.9225200Z -----------------------------------------------------------------
+2026-12-13T22:13:35.9226350Z Starting tests in: pluginval / Fuzz parameters...
+2026-12-13T22:13:35.9315540Z Completed tests in pluginval / Fuzz parameters
+2026-12-13T22:13:35.9317570Z -----------------------------------------------------------------
+2026-12-13T22:13:35.9319240Z Starting tests in: pluginval / Background thread state...
+2026-12-13T22:13:38.3147630Z Completed tests in pluginval / Background thread state
+2026-12-13T22:13:38.3149780Z -----------------------------------------------------------------
+2026-12-13T22:13:38.3150900Z Starting tests in: pluginval / Editor...
+2026-12-13T22:13:38.7862870Z Completed tests in pluginval / Editor
+2026-12-13T22:13:38.7863930Z -----------------------------------------------------------------
+2026-12-13T22:13:38.7865010Z Starting tests in: pluginval / Open editor whilst processing...
+2026-12-13T22:13:39.0431380Z Completed tests in pluginval / Open editor whilst processing
+2026-12-13T22:13:39.0433050Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0433500Z Starting tests in: pluginval / Basic bus...
+2026-12-13T22:13:39.0452460Z Completed tests in pluginval / Basic bus
+2026-12-13T22:13:39.0454430Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0456270Z Starting tests in: pluginval / Listing available buses...
+2026-12-13T22:13:39.0481890Z Inputs:
+2026-12-13T22:13:39.0483800Z 	Named layouts: Mono, Stereo
+2026-12-13T22:13:39.0487110Z 	Discrete layouts: Discrete #1
+2026-12-13T22:13:39.0511660Z Outputs:
+2026-12-13T22:13:39.0513400Z 	Named layouts: Stereo
+2026-12-13T22:13:39.0514830Z 	Discrete layouts: None
+2026-12-13T22:13:39.0515310Z Main bus num input channels: 2
+2026-12-13T22:13:39.0515900Z Main bus num output channels: 2
+2026-12-13T22:13:39.0516350Z Completed tests in pluginval / Listing available buses
+2026-12-13T22:13:39.0518980Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0519500Z Starting tests in: pluginval / Enabling all buses...
+2026-12-13T22:13:39.0520130Z Completed tests in pluginval / Enabling all buses
+2026-12-13T22:13:39.0520630Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0523740Z Starting tests in: pluginval / Disabling non-main busses...
+2026-12-13T22:13:39.0524130Z Completed tests in pluginval / Disabling non-main busses
+2026-12-13T22:13:39.0524640Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0525080Z Starting tests in: pluginval / Restoring default layout...
+2026-12-13T22:13:39.0525500Z Main bus num input channels: 2
+2026-12-13T22:13:39.0526870Z Main bus num output channels: 2
+2026-12-13T22:13:39.0527790Z Completed tests in pluginval / Restoring default layout
+2026-12-13T22:13:39.0529200Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0529680Z Starting tests in: pluginval / Plugin state...
+2026-12-13T22:13:39.0541190Z Completed tests in pluginval / Plugin state
+2026-12-13T22:13:39.0542140Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0543110Z Starting tests in: pluginval / Plugin info...
+2026-12-13T22:13:39.0543740Z 
+2026-12-13T22:13:39.0544030Z Plugin name: Anamorph
+2026-12-13T22:13:39.0544710Z Alternative names: Anamorph
+2026-12-13T22:13:39.0545380Z SupportsDoublePrecision: no
+2026-12-13T22:13:39.0546090Z Reported latency: 0
+2026-12-13T22:13:39.0546730Z Reported taillength: 0.5
+2026-12-13T22:13:39.0547510Z Completed tests in pluginval / Plugin info
+2026-12-13T22:13:39.0548320Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0549250Z Starting tests in: pluginval / Audio processing...
+2026-12-13T22:13:39.0550220Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:13:39.0551240Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:13:39.0552160Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:13:39.0555490Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:13:39.0564330Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:13:39.0581030Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:13:39.0586770Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:13:39.0595070Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:13:39.0602490Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:13:39.0609270Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:13:39.0618290Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:13:39.0621480Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:13:39.0624170Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:13:39.0627890Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:13:39.0632740Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:13:39.0641530Z Completed tests in pluginval / Audio processing
+2026-12-13T22:13:39.0642650Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0644050Z Starting tests in: pluginval / Automation...
+2026-12-13T22:13:39.0645080Z Testing with sample rate [44100] and block size [64] and sub-block size [32]
+2026-12-13T22:13:39.0646350Z Testing with sample rate [44100] and block size [128] and sub-block size [32]
+2026-12-13T22:13:39.0648440Z Testing with sample rate [44100] and block size [256] and sub-block size [32]
+2026-12-13T22:13:39.0656490Z Testing with sample rate [44100] and block size [512] and sub-block size [32]
+2026-12-13T22:13:39.0664150Z Testing with sample rate [44100] and block size [1024] and sub-block size [32]
+2026-12-13T22:13:39.0672250Z Testing with sample rate [48000] and block size [64] and sub-block size [32]
+2026-12-13T22:13:39.0678540Z Testing with sample rate [48000] and block size [128] and sub-block size [32]
+2026-12-13T22:13:39.0681480Z Testing with sample rate [48000] and block size [256] and sub-block size [32]
+2026-12-13T22:13:39.0684510Z Testing with sample rate [48000] and block size [512] and sub-block size [32]
+2026-12-13T22:13:39.0689290Z Testing with sample rate [48000] and block size [1024] and sub-block size [32]
+2026-12-13T22:13:39.0693420Z Testing with sample rate [96000] and block size [64] and sub-block size [32]
+2026-12-13T22:13:39.0696480Z Testing with sample rate [96000] and block size [128] and sub-block size [32]
+2026-12-13T22:13:39.0699550Z Testing with sample rate [96000] and block size [256] and sub-block size [32]
+2026-12-13T22:13:39.0702940Z Testing with sample rate [96000] and block size [512] and sub-block size [32]
+2026-12-13T22:13:39.0707010Z Testing with sample rate [96000] and block size [1024] and sub-block size [32]
+2026-12-13T22:13:39.0710800Z Completed tests in pluginval / Automation
+2026-12-13T22:13:39.0711460Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0712350Z Starting tests in: pluginval / vst3 validator...
+2026-12-13T22:13:39.0712860Z INFO: Skipping vst3 validator as validator path hasn't been set
+2026-12-13T22:13:39.0713370Z Completed tests in pluginval / vst3 validator
+2026-12-13T22:13:39.0713810Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0714320Z Starting tests in: pluginval / Automatable Parameters...
+2026-12-13T22:13:39.0729910Z Completed tests in pluginval / Automatable Parameters
+2026-12-13T22:13:39.0730360Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0730820Z Starting tests in: pluginval / Plugin state restoration...
+2026-12-13T22:13:39.0961850Z Completed tests in pluginval / Plugin state restoration
+2026-12-13T22:13:39.0962340Z -----------------------------------------------------------------
+2026-12-13T22:13:39.0963180Z Starting tests in: pluginval / Parameter thread safety...
+2026-12-13T22:13:39.1067240Z Completed tests in pluginval / Parameter thread safety
+2026-12-13T22:13:39.1067850Z -----------------------------------------------------------------
+2026-12-13T22:13:39.1068340Z Starting tests in: pluginval / Editor Automation...
+2026-12-13T22:14:36.0215640Z Completed tests in pluginval / Editor Automation
+2026-12-13T22:14:36.0235350Z -----------------------------------------------------------------
+2026-12-13T22:14:36.0236950Z Starting tests in: pluginval / Plugin programs...
+2026-12-13T22:14:36.0239130Z Num programs: 0
+2026-12-13T22:14:36.0243360Z All program names checked
+2026-12-13T22:14:36.0245590Z Completed tests in pluginval / Plugin programs
+2026-12-13T22:14:36.0246780Z -----------------------------------------------------------------
+2026-12-13T22:14:36.0249740Z Starting tests in: pluginval / auval...
+2026-12-13T22:14:36.0251140Z Completed tests in pluginval / auval
+2026-12-13T22:14:36.0252320Z -----------------------------------------------------------------
+2026-12-13T22:14:36.0253650Z Starting tests in: pluginval / Non-releasing audio processing...
+2026-12-13T22:14:36.0254810Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:14:36.0256390Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:14:36.0257460Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:14:36.0257880Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:14:36.0259260Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:14:36.0260980Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:14:36.0263350Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:14:36.0267620Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:14:36.0278670Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:14:36.0280250Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:14:36.0281790Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:14:36.0283300Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:14:36.0286210Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:14:36.0289250Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:14:36.0295150Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:14:36.0303350Z Completed tests in pluginval / Non-releasing audio processing
+2026-12-13T22:14:36.0308070Z -----------------------------------------------------------------
+2026-12-13T22:14:36.0309580Z Starting tests in: pluginval / Parameters...
+2026-12-13T22:14:36.1998040Z Completed tests in pluginval / Parameters
+2026-12-13T22:14:36.1998450Z SUCCESS
+2026-12-13T22:14:36.5817090Z pluginval: PASSED (vst3 randomise pass 2/3) at strictness 10 (attempt 1/1)
+2026-12-13T22:14:36.8285630Z Started validating: /Users/runner/work/Anamorph/Anamorph/dist/Anamorph-macOS/Anamorph.vst3
+2026-12-13T22:14:36.8571590Z Random seed: 0x502e6fd
+2026-12-13T22:14:36.8573190Z Validation started
+2026-12-13T22:14:36.8576060Z Strictness level: 10
+2026-12-13T22:14:36.8579060Z -----------------------------------------------------------------
+2026-12-13T22:14:36.8580960Z Starting tests in: pluginval / Scan for plugins located in: /Users/runner/work/Anamorph/Anamorph/dist/Anamorph-macOS/Anamorph.vst3...
+2026-12-13T22:14:36.8582490Z Num plugins found: 1
+2026-12-13T22:14:36.8583830Z 
+2026-12-13T22:14:36.8712640Z Testing plugin: VST3-Anamorph-7414bef5-880ec5f9
+2026-12-13T22:14:36.8713280Z RollyTech: Anamorph v0.10.1
+2026-12-13T22:14:36.8713860Z Completed tests in pluginval / Scan for plugins located in: /Users/runner/work/Anamorph/Anamorph/dist/Anamorph-macOS/Anamorph.vst3
+2026-12-13T22:14:36.8714460Z -----------------------------------------------------------------
+2026-12-13T22:14:36.8714900Z Starting tests in: pluginval / Open plugin (cold)...
+2026-12-13T22:14:37.0846990Z Completed tests in pluginval / Open plugin (cold)
+2026-12-13T22:14:37.0847670Z -----------------------------------------------------------------
+2026-12-13T22:14:37.0848050Z Starting tests in: pluginval / Open plugin (warm)...
+2026-12-13T22:14:37.0855650Z Running tests 1 times
+2026-12-13T22:14:37.3801450Z Completed tests in pluginval / Open plugin (warm)
+2026-12-13T22:14:37.3808680Z -----------------------------------------------------------------
+2026-12-13T22:14:37.3810820Z Starting tests in: pluginval / Editor Automation...
+2026-12-13T22:15:36.4793270Z Completed tests in pluginval / Editor Automation
+2026-12-13T22:15:36.4796450Z -----------------------------------------------------------------
+2026-12-13T22:15:36.4797340Z Starting tests in: pluginval / Automation...
+2026-12-13T22:15:36.4815020Z Testing with sample rate [44100] and block size [64] and sub-block size [32]
+2026-12-13T22:15:36.4818610Z Testing with sample rate [44100] and block size [128] and sub-block size [32]
+2026-12-13T22:15:36.4820240Z Testing with sample rate [44100] and block size [256] and sub-block size [32]
+2026-12-13T22:15:36.4832830Z Testing with sample rate [44100] and block size [512] and sub-block size [32]
+2026-12-13T22:15:36.4839270Z Testing with sample rate [44100] and block size [1024] and sub-block size [32]
+2026-12-13T22:15:36.4845110Z Testing with sample rate [48000] and block size [64] and sub-block size [32]
+2026-12-13T22:15:36.4846980Z Testing with sample rate [48000] and block size [128] and sub-block size [32]
+2026-12-13T22:15:36.4852430Z Testing with sample rate [48000] and block size [256] and sub-block size [32]
+2026-12-13T22:15:36.4855180Z Testing with sample rate [48000] and block size [512] and sub-block size [32]
+2026-12-13T22:15:36.4864050Z Testing with sample rate [48000] and block size [1024] and sub-block size [32]
+2026-12-13T22:15:36.4872460Z Testing with sample rate [96000] and block size [64] and sub-block size [32]
+2026-12-13T22:15:36.4874720Z Testing with sample rate [96000] and block size [128] and sub-block size [32]
+2026-12-13T22:15:36.4881830Z Testing with sample rate [96000] and block size [256] and sub-block size [32]
+2026-12-13T22:15:36.4886830Z Testing with sample rate [96000] and block size [512] and sub-block size [32]
+2026-12-13T22:15:36.4890190Z Testing with sample rate [96000] and block size [1024] and sub-block size [32]
+2026-12-13T22:15:36.4895470Z Completed tests in pluginval / Automation
+2026-12-13T22:15:36.4896130Z -----------------------------------------------------------------
+2026-12-13T22:15:36.4896810Z Starting tests in: pluginval / vst3 validator...
+2026-12-13T22:15:36.4898650Z INFO: Skipping vst3 validator as validator path hasn't been set
+2026-12-13T22:15:36.4899260Z Completed tests in pluginval / vst3 validator
+2026-12-13T22:15:36.4899830Z -----------------------------------------------------------------
+2026-12-13T22:15:36.4900440Z Starting tests in: pluginval / Parameter thread safety...
+2026-12-13T22:15:36.4980300Z Completed tests in pluginval / Parameter thread safety
+2026-12-13T22:15:36.4981070Z -----------------------------------------------------------------
+2026-12-13T22:15:36.4983790Z Starting tests in: pluginval / Parameters...
+2026-12-13T22:15:36.5011990Z Completed tests in pluginval / Parameters
+2026-12-13T22:15:36.5012530Z -----------------------------------------------------------------
+2026-12-13T22:15:36.5013150Z Starting tests in: pluginval / Plugin info...
+2026-12-13T22:15:36.5013380Z 
+2026-12-13T22:15:36.5013500Z Plugin name: Anamorph
+2026-12-13T22:15:36.5014060Z Alternative names: Anamorph
+2026-12-13T22:15:36.5014520Z SupportsDoublePrecision: no
+2026-12-13T22:15:36.5014850Z Reported latency: 0
+2026-12-13T22:15:36.5015070Z Reported taillength: 0.5
+2026-12-13T22:15:36.5015400Z Completed tests in pluginval / Plugin info
+2026-12-13T22:15:36.5015780Z -----------------------------------------------------------------
+2026-12-13T22:15:36.5016540Z Starting tests in: pluginval / Open editor whilst processing...
+2026-12-13T22:15:36.7315610Z Completed tests in pluginval / Open editor whilst processing
+2026-12-13T22:15:36.7319120Z -----------------------------------------------------------------
+2026-12-13T22:15:36.7319940Z Starting tests in: pluginval / Plugin state restoration...
+2026-12-13T22:15:36.7565920Z Completed tests in pluginval / Plugin state restoration
+2026-12-13T22:15:36.7566560Z -----------------------------------------------------------------
+2026-12-13T22:15:36.7567080Z Starting tests in: pluginval / Editor...
+2026-12-13T22:15:37.2127430Z Completed tests in pluginval / Editor
+2026-12-13T22:15:37.2128670Z -----------------------------------------------------------------
+2026-12-13T22:15:37.2129900Z Starting tests in: pluginval / Plugin state...
+2026-12-13T22:15:37.2186160Z Completed tests in pluginval / Plugin state
+2026-12-13T22:15:37.2188550Z -----------------------------------------------------------------
+2026-12-13T22:15:37.2190340Z Starting tests in: pluginval / Non-releasing audio processing...
+2026-12-13T22:15:37.2198000Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:15:37.2198880Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:15:37.2199470Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:15:37.2200680Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:15:37.2203230Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:15:37.2212670Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:15:37.2215800Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:15:37.2219660Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:15:37.2226330Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:15:37.2232800Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:15:37.2243040Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:15:37.2245220Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:15:37.2249180Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:15:37.2253550Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:15:37.2260560Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:15:37.2267110Z Completed tests in pluginval / Non-releasing audio processing
+2026-12-13T22:15:37.2267750Z -----------------------------------------------------------------
+2026-12-13T22:15:37.2268210Z Starting tests in: pluginval / Background thread state...
+2026-12-13T22:15:39.5119790Z Completed tests in pluginval / Background thread state
+2026-12-13T22:15:39.5122060Z -----------------------------------------------------------------
+2026-12-13T22:15:39.5123210Z Starting tests in: pluginval / auval...
+2026-12-13T22:15:39.5156700Z Completed tests in pluginval / auval
+2026-12-13T22:15:39.5158720Z -----------------------------------------------------------------
+2026-12-13T22:15:39.5160350Z Starting tests in: pluginval / Automatable Parameters...
+2026-12-13T22:15:39.5188750Z Completed tests in pluginval / Automatable Parameters
+2026-12-13T22:15:39.5190200Z -----------------------------------------------------------------
+2026-12-13T22:15:39.5191470Z Starting tests in: pluginval / Audio processing...
+2026-12-13T22:15:39.5195320Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:15:39.5203270Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:15:39.5213450Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:15:39.5248430Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:15:39.5271710Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:15:39.5295570Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:15:39.5304690Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:15:39.5312530Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:15:39.5323470Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:15:39.5337240Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:15:39.5354580Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:15:39.5362680Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:15:39.5371870Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:15:39.5385270Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:15:39.5407300Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:15:39.5421650Z Completed tests in pluginval / Audio processing
+2026-12-13T22:15:39.5423750Z -----------------------------------------------------------------
+2026-12-13T22:15:39.5425220Z Starting tests in: pluginval / Fuzz parameters...
+2026-12-13T22:15:39.5515110Z Completed tests in pluginval / Fuzz parameters
+2026-12-13T22:15:39.5515830Z -----------------------------------------------------------------
+2026-12-13T22:15:39.5516430Z Starting tests in: pluginval / Plugin programs...
+2026-12-13T22:15:39.5516880Z Num programs: 0
+2026-12-13T22:15:39.5517190Z All program names checked
+2026-12-13T22:15:39.5517800Z Completed tests in pluginval / Plugin programs
+2026-12-13T22:15:39.5518410Z -----------------------------------------------------------------
+2026-12-13T22:15:39.5518920Z Starting tests in: pluginval / Basic bus...
+2026-12-13T22:15:39.5519420Z Completed tests in pluginval / Basic bus
+2026-12-13T22:15:39.5519900Z -----------------------------------------------------------------
+2026-12-13T22:15:39.5520480Z Starting tests in: pluginval / Listing available buses...
+2026-12-13T22:15:39.5534200Z Inputs:
+2026-12-13T22:15:39.5535070Z 	Named layouts: Mono, Stereo
+2026-12-13T22:15:39.5535920Z 	Discrete layouts: Discrete #1
+2026-12-13T22:15:39.5547630Z Outputs:
+2026-12-13T22:15:39.5548210Z 	Named layouts: Stereo
+2026-12-13T22:15:39.5548510Z 	Discrete layouts: None
+2026-12-13T22:15:39.5549010Z Main bus num input channels: 2
+2026-12-13T22:15:39.5549310Z Main bus num output channels: 2
+2026-12-13T22:15:39.5550440Z Completed tests in pluginval / Listing available buses
+2026-12-13T22:15:39.5551450Z -----------------------------------------------------------------
+2026-12-13T22:15:39.5551950Z Starting tests in: pluginval / Enabling all buses...
+2026-12-13T22:15:39.5552480Z Completed tests in pluginval / Enabling all buses
+2026-12-13T22:15:39.5553160Z -----------------------------------------------------------------
+2026-12-13T22:15:39.5553750Z Starting tests in: pluginval / Disabling non-main busses...
+2026-12-13T22:15:39.5554270Z Completed tests in pluginval / Disabling non-main busses
+2026-12-13T22:15:39.5554710Z -----------------------------------------------------------------
+2026-12-13T22:15:39.5555360Z Starting tests in: pluginval / Restoring default layout...
+2026-12-13T22:15:39.5555750Z Main bus num input channels: 2
+2026-12-13T22:15:39.5556080Z Main bus num output channels: 2
+2026-12-13T22:15:39.7814940Z Completed tests in pluginval / Restoring default layout
+2026-12-13T22:15:39.7816750Z SUCCESS
+2026-12-13T22:15:40.2286740Z pluginval: PASSED (vst3 randomise pass 3/3) at strictness 10 (attempt 1/1)
+2026-12-13T22:15:40.2362020Z pluginval: ALL 3 randomise pass(es) succeeded for vst3 at strictness 10
+2026-12-13T22:15:40.2574370Z ##[group]Run ./scripts/run-pluginval.sh 10 deterministic au
+2026-12-13T22:15:40.2592950Z [36;1m./scripts/run-pluginval.sh 10 deterministic au[0m
+2026-12-13T22:15:40.2674610Z shell: /bin/bash -e {0}
+2026-12-13T22:15:40.2674940Z env:
+2026-12-13T22:15:40.2675200Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:15:40.2675490Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:15:40.2675800Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:15:40.2676140Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:15:40.2676440Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:15:40.2676620Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:15:40.2676950Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:15:40.2677410Z   ANAMORPH_PLUGINVAL_BUNDLE: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:15:40.2677830Z ##[endgroup]
+2026-12-13T22:15:40.5538640Z Validating /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component at strictness 10 -- format=au mode=deterministic (3 consecutive pass(es) required)
+2026-12-13T22:15:40.9082940Z Started validating: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:15:40.9616310Z Random seed: 0x1
+2026-12-13T22:15:40.9780000Z Validation started
+2026-12-13T22:15:40.9882360Z Strictness level: 10
+2026-12-13T22:15:40.9983770Z -----------------------------------------------------------------
+2026-12-13T22:15:41.0020000Z Starting tests in: pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component...
+2026-12-13T22:15:42.1234560Z Num plugins found: 1
+2026-12-13T22:15:42.1234910Z 
+2026-12-13T22:15:42.1235190Z Testing plugin: AudioUnit-Anamorph-eb3894e1-724f6e69
+2026-12-13T22:15:42.1235680Z RollyTech: Anamorph v0.10.1
+2026-12-13T22:15:42.1236240Z Completed tests in pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:15:42.1236930Z -----------------------------------------------------------------
+2026-12-13T22:15:42.1237400Z Starting tests in: pluginval / Open plugin (cold)...
+2026-12-13T22:15:42.3834330Z Completed tests in pluginval / Open plugin (cold)
+2026-12-13T22:15:42.3836400Z -----------------------------------------------------------------
+2026-12-13T22:15:42.3838190Z Starting tests in: pluginval / Open plugin (warm)...
+2026-12-13T22:15:42.3920830Z Running tests 1 times
+2026-12-13T22:15:42.6057840Z Completed tests in pluginval / Open plugin (warm)
+2026-12-13T22:15:42.6066530Z -----------------------------------------------------------------
+2026-12-13T22:15:42.6068740Z Starting tests in: pluginval / Plugin info...
+2026-12-13T22:15:42.6069800Z 
+2026-12-13T22:15:42.6070240Z Plugin name: Anamorph
+2026-12-13T22:15:42.6071330Z Alternative names: Anamorph
+2026-12-13T22:15:42.6072540Z SupportsDoublePrecision: no
+2026-12-13T22:15:42.6073760Z Reported latency: 0
+2026-12-13T22:15:42.6074820Z Reported taillength: 0.5
+2026-12-13T22:15:42.6076030Z Completed tests in pluginval / Plugin info
+2026-12-13T22:15:42.6077650Z -----------------------------------------------------------------
+2026-12-13T22:15:42.6079390Z Starting tests in: pluginval / Plugin programs...
+2026-12-13T22:15:42.6080790Z Num programs: 1
+2026-12-13T22:15:42.6081810Z All program names checked
+2026-12-13T22:15:42.6082490Z 
+2026-12-13T22:15:42.6082920Z Changing program
+2026-12-13T22:15:42.6084250Z !!! WARNING: Current program is -1... Is this correct?
+2026-12-13T22:15:42.6086110Z Completed tests in pluginval / Plugin programs
+2026-12-13T22:15:42.6089050Z -----------------------------------------------------------------
+2026-12-13T22:15:42.6090640Z Starting tests in: pluginval / Editor...
+2026-12-13T22:15:43.1921120Z Completed tests in pluginval / Editor
+2026-12-13T22:15:43.1922030Z -----------------------------------------------------------------
+2026-12-13T22:15:43.1922960Z Starting tests in: pluginval / Open editor whilst processing...
+2026-12-13T22:15:43.4369310Z Completed tests in pluginval / Open editor whilst processing
+2026-12-13T22:15:43.4371760Z -----------------------------------------------------------------
+2026-12-13T22:15:43.4372950Z Starting tests in: pluginval / Audio processing...
+2026-12-13T22:15:43.4378550Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:15:43.4392040Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:15:43.4400200Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:15:43.4411960Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:15:43.4421540Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:15:43.4432710Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:15:43.4439670Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:15:43.4442650Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:15:43.4446840Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:15:43.4451820Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:15:43.4458800Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:15:43.4462210Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:15:43.4466100Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:15:43.4470740Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:15:43.4475670Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:15:43.4484640Z Completed tests in pluginval / Audio processing
+2026-12-13T22:15:43.4485900Z -----------------------------------------------------------------
+2026-12-13T22:15:43.4487160Z Starting tests in: pluginval / Non-releasing audio processing...
+2026-12-13T22:15:43.4488700Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:15:43.4519800Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:15:43.4520470Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:15:43.4523820Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:15:43.4530430Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:15:43.4537030Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:15:43.4543610Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:15:43.4552250Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:15:43.4557680Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:15:43.4562030Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:15:43.4569830Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:15:43.4572990Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:15:43.4577500Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:15:43.4581300Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:15:43.4586380Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:15:43.4595930Z Completed tests in pluginval / Non-releasing audio processing
+2026-12-13T22:15:43.4597180Z -----------------------------------------------------------------
+2026-12-13T22:15:43.4601000Z Starting tests in: pluginval / Plugin state...
+2026-12-13T22:15:43.4605260Z Completed tests in pluginval / Plugin state
+2026-12-13T22:15:43.4606290Z -----------------------------------------------------------------
+2026-12-13T22:15:43.4607400Z Starting tests in: pluginval / Plugin state restoration...
+2026-12-13T22:15:43.4757460Z Completed tests in pluginval / Plugin state restoration
+2026-12-13T22:15:43.4759010Z -----------------------------------------------------------------
+2026-12-13T22:15:43.4759830Z Starting tests in: pluginval / Automation...
+2026-12-13T22:15:43.4760770Z Testing with sample rate [44100] and block size [64] and sub-block size [32]
+2026-12-13T22:15:43.4769470Z Testing with sample rate [44100] and block size [128] and sub-block size [32]
+2026-12-13T22:15:43.4778350Z Testing with sample rate [44100] and block size [256] and sub-block size [32]
+2026-12-13T22:15:43.4788780Z Testing with sample rate [44100] and block size [512] and sub-block size [32]
+2026-12-13T22:15:43.4791810Z Testing with sample rate [44100] and block size [1024] and sub-block size [32]
+2026-12-13T22:15:43.4803080Z Testing with sample rate [48000] and block size [64] and sub-block size [32]
+2026-12-13T22:15:43.4805800Z Testing with sample rate [48000] and block size [128] and sub-block size [32]
+2026-12-13T22:15:43.4808770Z Testing with sample rate [48000] and block size [256] and sub-block size [32]
+2026-12-13T22:15:43.4812190Z Testing with sample rate [48000] and block size [512] and sub-block size [32]
+2026-12-13T22:15:43.4816730Z Testing with sample rate [48000] and block size [1024] and sub-block size [32]
+2026-12-13T22:15:43.4821810Z Testing with sample rate [96000] and block size [64] and sub-block size [32]
+2026-12-13T22:15:43.4824340Z Testing with sample rate [96000] and block size [128] and sub-block size [32]
+2026-12-13T22:15:43.4827490Z Testing with sample rate [96000] and block size [256] and sub-block size [32]
+2026-12-13T22:15:43.4831190Z Testing with sample rate [96000] and block size [512] and sub-block size [32]
+2026-12-13T22:15:43.4835820Z Testing with sample rate [96000] and block size [1024] and sub-block size [32]
+2026-12-13T22:15:43.4841210Z Completed tests in pluginval / Automation
+2026-12-13T22:15:43.4842050Z -----------------------------------------------------------------
+2026-12-13T22:15:43.4842880Z Starting tests in: pluginval / Editor Automation...
+2026-12-13T22:16:42.8965840Z Completed tests in pluginval / Editor Automation
+2026-12-13T22:16:42.9017160Z -----------------------------------------------------------------
+2026-12-13T22:16:42.9019930Z Starting tests in: pluginval / Automatable Parameters...
+2026-12-13T22:16:42.9021120Z Completed tests in pluginval / Automatable Parameters
+2026-12-13T22:16:42.9025850Z -----------------------------------------------------------------
+2026-12-13T22:16:42.9030140Z Starting tests in: pluginval / Parameters...
+2026-12-13T22:16:42.9032060Z Completed tests in pluginval / Parameters
+2026-12-13T22:16:42.9037490Z -----------------------------------------------------------------
+2026-12-13T22:16:42.9059040Z Starting tests in: pluginval / Background thread state...
+2026-12-13T22:16:45.1872000Z Completed tests in pluginval / Background thread state
+2026-12-13T22:16:45.1877830Z -----------------------------------------------------------------
+2026-12-13T22:16:45.1880450Z Starting tests in: pluginval / Parameter thread safety...
+2026-12-13T22:16:45.2370670Z Completed tests in pluginval / Parameter thread safety
+2026-12-13T22:16:45.2372090Z -----------------------------------------------------------------
+2026-12-13T22:16:45.2373220Z Starting tests in: pluginval / auval...
+2026-12-13T22:16:45.9074460Z auval exited with code: 0
+2026-12-13T22:16:45.9077960Z Completed tests in pluginval / auval
+2026-12-13T22:16:45.9080430Z -----------------------------------------------------------------
+2026-12-13T22:16:45.9084230Z Starting tests in: pluginval / vst3 validator...
+2026-12-13T22:16:45.9086490Z Completed tests in pluginval / vst3 validator
+2026-12-13T22:16:45.9088810Z -----------------------------------------------------------------
+2026-12-13T22:16:45.9090760Z Starting tests in: pluginval / Basic bus...
+2026-12-13T22:16:45.9093170Z Completed tests in pluginval / Basic bus
+2026-12-13T22:16:45.9095970Z -----------------------------------------------------------------
+2026-12-13T22:16:45.9099490Z Starting tests in: pluginval / Listing available buses...
+2026-12-13T22:16:45.9100930Z Inputs:
+2026-12-13T22:16:45.9103660Z 	Named layouts: Mono, Stereo
+2026-12-13T22:16:45.9104840Z 	Discrete layouts: None
+2026-12-13T22:16:45.9105680Z Outputs:
+2026-12-13T22:16:45.9107510Z 	Named layouts: Stereo
+2026-12-13T22:16:45.9109020Z 	Discrete layouts: None
+2026-12-13T22:16:45.9163980Z Main bus num input channels: 2
+2026-12-13T22:16:45.9165270Z Main bus num output channels: 2
+2026-12-13T22:16:45.9166500Z Completed tests in pluginval / Listing available buses
+2026-12-13T22:16:45.9170350Z -----------------------------------------------------------------
+2026-12-13T22:16:45.9171570Z Starting tests in: pluginval / Enabling all buses...
+2026-12-13T22:16:45.9172800Z Completed tests in pluginval / Enabling all buses
+2026-12-13T22:16:45.9173970Z -----------------------------------------------------------------
+2026-12-13T22:16:45.9175350Z Starting tests in: pluginval / Disabling non-main busses...
+2026-12-13T22:16:45.9176680Z Completed tests in pluginval / Disabling non-main busses
+2026-12-13T22:16:45.9177660Z -----------------------------------------------------------------
+2026-12-13T22:16:45.9178680Z Starting tests in: pluginval / Restoring default layout...
+2026-12-13T22:16:45.9179570Z Main bus num input channels: 2
+2026-12-13T22:16:45.9180230Z Main bus num output channels: 2
+2026-12-13T22:16:45.9181350Z Completed tests in pluginval / Restoring default layout
+2026-12-13T22:16:45.9182640Z -----------------------------------------------------------------
+2026-12-13T22:16:45.9183700Z Starting tests in: pluginval / Fuzz parameters...
+2026-12-13T22:16:46.2029620Z Completed tests in pluginval / Fuzz parameters
+2026-12-13T22:16:46.2030340Z SUCCESS
+2026-12-13T22:16:46.5762260Z pluginval: PASSED (au deterministic pass 1/3) at strictness 10 (attempt 1/1)
+2026-12-13T22:16:46.8316560Z Started validating: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:16:46.8683110Z Random seed: 0x1
+2026-12-13T22:16:46.8684680Z Validation started
+2026-12-13T22:16:46.8690110Z Strictness level: 10
+2026-12-13T22:16:46.8690590Z -----------------------------------------------------------------
+2026-12-13T22:16:46.8691130Z Starting tests in: pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component...
+2026-12-13T22:16:46.9034640Z Num plugins found: 1
+2026-12-13T22:16:46.9034910Z 
+2026-12-13T22:16:46.9035080Z Testing plugin: AudioUnit-Anamorph-eb3894e1-724f6e69
+2026-12-13T22:16:46.9035390Z RollyTech: Anamorph v0.10.1
+2026-12-13T22:16:46.9036420Z Completed tests in pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:16:46.9037350Z -----------------------------------------------------------------
+2026-12-13T22:16:46.9037730Z Starting tests in: pluginval / Open plugin (cold)...
+2026-12-13T22:16:47.1364270Z Completed tests in pluginval / Open plugin (cold)
+2026-12-13T22:16:47.1366290Z -----------------------------------------------------------------
+2026-12-13T22:16:47.1367200Z Starting tests in: pluginval / Open plugin (warm)...
+2026-12-13T22:16:47.1384770Z Running tests 1 times
+2026-12-13T22:16:47.3829970Z Completed tests in pluginval / Open plugin (warm)
+2026-12-13T22:16:47.3932710Z -----------------------------------------------------------------
+2026-12-13T22:16:47.4014830Z Starting tests in: pluginval / Plugin info...
+2026-12-13T22:16:47.4022220Z 
+2026-12-13T22:16:47.4022480Z Plugin name: Anamorph
+2026-12-13T22:16:47.4026200Z Alternative names: Anamorph
+2026-12-13T22:16:47.4026620Z SupportsDoublePrecision: no
+2026-12-13T22:16:47.4027050Z Reported latency: 0
+2026-12-13T22:16:47.4027440Z Reported taillength: 0.5
+2026-12-13T22:16:47.4027970Z Completed tests in pluginval / Plugin info
+2026-12-13T22:16:47.4028410Z -----------------------------------------------------------------
+2026-12-13T22:16:47.4029040Z Starting tests in: pluginval / Plugin programs...
+2026-12-13T22:16:47.4029420Z Num programs: 1
+2026-12-13T22:16:47.4029720Z All program names checked
+2026-12-13T22:16:47.4029960Z 
+2026-12-13T22:16:47.4030200Z Changing program
+2026-12-13T22:16:47.4034780Z !!! WARNING: Current program is -1... Is this correct?
+2026-12-13T22:16:47.4035390Z Completed tests in pluginval / Plugin programs
+2026-12-13T22:16:47.4038370Z -----------------------------------------------------------------
+2026-12-13T22:16:47.4040280Z Starting tests in: pluginval / Editor...
+2026-12-13T22:16:47.9774410Z Completed tests in pluginval / Editor
+2026-12-13T22:16:47.9777390Z -----------------------------------------------------------------
+2026-12-13T22:16:47.9779440Z Starting tests in: pluginval / Open editor whilst processing...
+2026-12-13T22:16:48.2345850Z Completed tests in pluginval / Open editor whilst processing
+2026-12-13T22:16:48.2347080Z -----------------------------------------------------------------
+2026-12-13T22:16:48.2347670Z Starting tests in: pluginval / Audio processing...
+2026-12-13T22:16:48.2355140Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:16:48.2365020Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:16:48.2379460Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:16:48.2388490Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:16:48.2400540Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:16:48.2407460Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:16:48.2410390Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:16:48.2413650Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:16:48.2417850Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:16:48.2422950Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:16:48.2429700Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:16:48.2432840Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:16:48.2436960Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:16:48.2440950Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:16:48.2446040Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:16:48.2453190Z Completed tests in pluginval / Audio processing
+2026-12-13T22:16:48.2454070Z -----------------------------------------------------------------
+2026-12-13T22:16:48.2455020Z Starting tests in: pluginval / Non-releasing audio processing...
+2026-12-13T22:16:48.2456080Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:16:48.2458890Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:16:48.2462360Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:16:48.2466540Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:16:48.2476050Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:16:48.2494910Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:16:48.2499600Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:16:48.2509650Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:16:48.2517550Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:16:48.2528450Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:16:48.2535370Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:16:48.2537890Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:16:48.2541210Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:16:48.2545820Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:16:48.2551310Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:16:48.2558380Z Completed tests in pluginval / Non-releasing audio processing
+2026-12-13T22:16:48.2559430Z -----------------------------------------------------------------
+2026-12-13T22:16:48.2560260Z Starting tests in: pluginval / Plugin state...
+2026-12-13T22:16:48.2566660Z Completed tests in pluginval / Plugin state
+2026-12-13T22:16:48.2567460Z -----------------------------------------------------------------
+2026-12-13T22:16:48.2568470Z Starting tests in: pluginval / Plugin state restoration...
+2026-12-13T22:16:48.2711180Z Completed tests in pluginval / Plugin state restoration
+2026-12-13T22:16:48.2712290Z -----------------------------------------------------------------
+2026-12-13T22:16:48.2713120Z Starting tests in: pluginval / Automation...
+2026-12-13T22:16:48.2714180Z Testing with sample rate [44100] and block size [64] and sub-block size [32]
+2026-12-13T22:16:48.2716030Z Testing with sample rate [44100] and block size [128] and sub-block size [32]
+2026-12-13T22:16:48.2720100Z Testing with sample rate [44100] and block size [256] and sub-block size [32]
+2026-12-13T22:16:48.2722600Z Testing with sample rate [44100] and block size [512] and sub-block size [32]
+2026-12-13T22:16:48.2726560Z Testing with sample rate [44100] and block size [1024] and sub-block size [32]
+2026-12-13T22:16:48.2732000Z Testing with sample rate [48000] and block size [64] and sub-block size [32]
+2026-12-13T22:16:48.2734930Z Testing with sample rate [48000] and block size [128] and sub-block size [32]
+2026-12-13T22:16:48.2742240Z Testing with sample rate [48000] and block size [256] and sub-block size [32]
+2026-12-13T22:16:48.2749280Z Testing with sample rate [48000] and block size [512] and sub-block size [32]
+2026-12-13T22:16:48.2752750Z Testing with sample rate [48000] and block size [1024] and sub-block size [32]
+2026-12-13T22:16:48.2758380Z Testing with sample rate [96000] and block size [64] and sub-block size [32]
+2026-12-13T22:16:48.2761340Z Testing with sample rate [96000] and block size [128] and sub-block size [32]
+2026-12-13T22:16:48.2764460Z Testing with sample rate [96000] and block size [256] and sub-block size [32]
+2026-12-13T22:16:48.2768010Z Testing with sample rate [96000] and block size [512] and sub-block size [32]
+2026-12-13T22:16:48.2772930Z Testing with sample rate [96000] and block size [1024] and sub-block size [32]
+2026-12-13T22:16:48.2777800Z Completed tests in pluginval / Automation
+2026-12-13T22:16:48.2779010Z -----------------------------------------------------------------
+2026-12-13T22:16:48.2780000Z Starting tests in: pluginval / Editor Automation...
+2026-12-13T22:17:45.4381120Z Completed tests in pluginval / Editor Automation
+2026-12-13T22:17:45.4416890Z -----------------------------------------------------------------
+2026-12-13T22:17:45.4419660Z Starting tests in: pluginval / Automatable Parameters...
+2026-12-13T22:17:45.4421240Z Completed tests in pluginval / Automatable Parameters
+2026-12-13T22:17:45.4422340Z -----------------------------------------------------------------
+2026-12-13T22:17:45.4422990Z Starting tests in: pluginval / Parameters...
+2026-12-13T22:17:45.4423750Z Completed tests in pluginval / Parameters
+2026-12-13T22:17:45.4424290Z -----------------------------------------------------------------
+2026-12-13T22:17:45.4424760Z Starting tests in: pluginval / Background thread state...
+2026-12-13T22:17:47.8100010Z Completed tests in pluginval / Background thread state
+2026-12-13T22:17:47.8107030Z -----------------------------------------------------------------
+2026-12-13T22:17:47.8113020Z Starting tests in: pluginval / Parameter thread safety...
+2026-12-13T22:17:47.8431670Z Completed tests in pluginval / Parameter thread safety
+2026-12-13T22:17:47.8432500Z -----------------------------------------------------------------
+2026-12-13T22:17:47.8433060Z Starting tests in: pluginval / auval...
+2026-12-13T22:17:48.3870550Z auval exited with code: 0
+2026-12-13T22:17:48.3885630Z Completed tests in pluginval / auval
+2026-12-13T22:17:48.3886840Z -----------------------------------------------------------------
+2026-12-13T22:17:48.3889430Z Starting tests in: pluginval / vst3 validator...
+2026-12-13T22:17:48.3890230Z Completed tests in pluginval / vst3 validator
+2026-12-13T22:17:48.3890960Z -----------------------------------------------------------------
+2026-12-13T22:17:48.3891630Z Starting tests in: pluginval / Basic bus...
+2026-12-13T22:17:48.3892040Z Completed tests in pluginval / Basic bus
+2026-12-13T22:17:48.3892870Z -----------------------------------------------------------------
+2026-12-13T22:17:48.3896010Z Starting tests in: pluginval / Listing available buses...
+2026-12-13T22:17:48.3896710Z Inputs:
+2026-12-13T22:17:48.3896970Z 	Named layouts: Mono, Stereo
+2026-12-13T22:17:48.3897350Z 	Discrete layouts: None
+2026-12-13T22:17:48.3898250Z Outputs:
+2026-12-13T22:17:48.3898840Z 	Named layouts: Stereo
+2026-12-13T22:17:48.3899360Z 	Discrete layouts: None
+2026-12-13T22:17:48.3899750Z Main bus num input channels: 2
+2026-12-13T22:17:48.3900220Z Main bus num output channels: 2
+2026-12-13T22:17:48.3902240Z Completed tests in pluginval / Listing available buses
+2026-12-13T22:17:48.3904580Z -----------------------------------------------------------------
+2026-12-13T22:17:48.3905440Z Starting tests in: pluginval / Enabling all buses...
+2026-12-13T22:17:48.3906150Z Completed tests in pluginval / Enabling all buses
+2026-12-13T22:17:48.3906570Z -----------------------------------------------------------------
+2026-12-13T22:17:48.3909630Z Starting tests in: pluginval / Disabling non-main busses...
+2026-12-13T22:17:48.3912880Z Completed tests in pluginval / Disabling non-main busses
+2026-12-13T22:17:48.3914880Z -----------------------------------------------------------------
+2026-12-13T22:17:48.3916480Z Starting tests in: pluginval / Restoring default layout...
+2026-12-13T22:17:48.3917540Z Main bus num input channels: 2
+2026-12-13T22:17:48.3917880Z Main bus num output channels: 2
+2026-12-13T22:17:48.3918610Z Completed tests in pluginval / Restoring default layout
+2026-12-13T22:17:48.3919310Z -----------------------------------------------------------------
+2026-12-13T22:17:48.3919860Z Starting tests in: pluginval / Fuzz parameters...
+2026-12-13T22:17:48.5643400Z Completed tests in pluginval / Fuzz parameters
+2026-12-13T22:17:48.5670140Z SUCCESS
+2026-12-13T22:17:48.8277100Z pluginval: PASSED (au deterministic pass 2/3) at strictness 10 (attempt 1/1)
+2026-12-13T22:17:49.0639380Z Started validating: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:17:49.1040030Z Random seed: 0x1
+2026-12-13T22:17:49.1040980Z Validation started
+2026-12-13T22:17:49.1042150Z Strictness level: 10
+2026-12-13T22:17:49.1042870Z -----------------------------------------------------------------
+2026-12-13T22:17:49.1044160Z Starting tests in: pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component...
+2026-12-13T22:17:49.1483020Z Num plugins found: 1
+2026-12-13T22:17:49.1483580Z 
+2026-12-13T22:17:49.1483970Z Testing plugin: AudioUnit-Anamorph-eb3894e1-724f6e69
+2026-12-13T22:17:49.1484530Z RollyTech: Anamorph v0.10.1
+2026-12-13T22:17:49.1486770Z Completed tests in pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:17:49.1490700Z -----------------------------------------------------------------
+2026-12-13T22:17:49.1493080Z Starting tests in: pluginval / Open plugin (cold)...
+2026-12-13T22:17:49.4547090Z Completed tests in pluginval / Open plugin (cold)
+2026-12-13T22:17:49.4548150Z -----------------------------------------------------------------
+2026-12-13T22:17:49.4549860Z Starting tests in: pluginval / Open plugin (warm)...
+2026-12-13T22:17:49.4574380Z Running tests 1 times
+2026-12-13T22:17:49.6377200Z Completed tests in pluginval / Open plugin (warm)
+2026-12-13T22:17:49.6385570Z -----------------------------------------------------------------
+2026-12-13T22:17:49.6499800Z Starting tests in: pluginval / Plugin info...
+2026-12-13T22:17:49.6527200Z 
+2026-12-13T22:17:49.6527630Z Plugin name: Anamorph
+2026-12-13T22:17:49.6530020Z Alternative names: Anamorph
+2026-12-13T22:17:49.6530510Z SupportsDoublePrecision: no
+2026-12-13T22:17:49.6531090Z Reported latency: 0
+2026-12-13T22:17:49.6531440Z Reported taillength: 0.5
+2026-12-13T22:17:49.6532360Z Completed tests in pluginval / Plugin info
+2026-12-13T22:17:49.6533020Z -----------------------------------------------------------------
+2026-12-13T22:17:49.6533600Z Starting tests in: pluginval / Plugin programs...
+2026-12-13T22:17:49.6535930Z Num programs: 1
+2026-12-13T22:17:49.6536790Z All program names checked
+2026-12-13T22:17:49.6537640Z 
+2026-12-13T22:17:49.6537880Z Changing program
+2026-12-13T22:17:49.6538370Z !!! WARNING: Current program is -1... Is this correct?
+2026-12-13T22:17:49.6539010Z Completed tests in pluginval / Plugin programs
+2026-12-13T22:17:49.6539560Z -----------------------------------------------------------------
+2026-12-13T22:17:49.6540020Z Starting tests in: pluginval / Editor...
+2026-12-13T22:17:50.2104260Z Completed tests in pluginval / Editor
+2026-12-13T22:17:50.2109270Z -----------------------------------------------------------------
+2026-12-13T22:17:50.2111940Z Starting tests in: pluginval / Open editor whilst processing...
+2026-12-13T22:17:50.4623100Z Completed tests in pluginval / Open editor whilst processing
+2026-12-13T22:17:50.4654330Z -----------------------------------------------------------------
+2026-12-13T22:17:50.4665980Z Starting tests in: pluginval / Audio processing...
+2026-12-13T22:17:50.4666580Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:17:50.4667130Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:17:50.4667550Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:17:50.4667960Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:17:50.4668360Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:17:50.4668700Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:17:50.4676630Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:17:50.4691670Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:17:50.4692760Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:17:50.4695550Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:17:50.4703640Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:17:50.4707420Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:17:50.4711490Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:17:50.4715780Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:17:50.4721150Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:17:50.4729510Z Completed tests in pluginval / Audio processing
+2026-12-13T22:17:50.4730790Z -----------------------------------------------------------------
+2026-12-13T22:17:50.4732710Z Starting tests in: pluginval / Non-releasing audio processing...
+2026-12-13T22:17:50.4734100Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:17:50.4735910Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:17:50.4747190Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:17:50.4750340Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:17:50.4756210Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:17:50.4763430Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:17:50.4766060Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:17:50.4769580Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:17:50.4774540Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:17:50.4780050Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:17:50.4788290Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:17:50.4791070Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:17:50.4794970Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:17:50.4800460Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:17:50.4817150Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:17:50.4829030Z Completed tests in pluginval / Non-releasing audio processing
+2026-12-13T22:17:50.4829810Z -----------------------------------------------------------------
+2026-12-13T22:17:50.4831140Z Starting tests in: pluginval / Plugin state...
+2026-12-13T22:17:50.4844430Z Completed tests in pluginval / Plugin state
+2026-12-13T22:17:50.4846260Z -----------------------------------------------------------------
+2026-12-13T22:17:50.4846760Z Starting tests in: pluginval / Plugin state restoration...
+2026-12-13T22:17:50.4993470Z Completed tests in pluginval / Plugin state restoration
+2026-12-13T22:17:50.4996430Z -----------------------------------------------------------------
+2026-12-13T22:17:50.4996880Z Starting tests in: pluginval / Automation...
+2026-12-13T22:17:50.5003720Z Testing with sample rate [44100] and block size [64] and sub-block size [32]
+2026-12-13T22:17:50.5022560Z Testing with sample rate [44100] and block size [128] and sub-block size [32]
+2026-12-13T22:17:50.5024990Z Testing with sample rate [44100] and block size [256] and sub-block size [32]
+2026-12-13T22:17:50.5028350Z Testing with sample rate [44100] and block size [512] and sub-block size [32]
+2026-12-13T22:17:50.5034470Z Testing with sample rate [44100] and block size [1024] and sub-block size [32]
+2026-12-13T22:17:50.5042400Z Testing with sample rate [48000] and block size [64] and sub-block size [32]
+2026-12-13T22:17:50.5045960Z Testing with sample rate [48000] and block size [128] and sub-block size [32]
+2026-12-13T22:17:50.5048510Z Testing with sample rate [48000] and block size [256] and sub-block size [32]
+2026-12-13T22:17:50.5054070Z Testing with sample rate [48000] and block size [512] and sub-block size [32]
+2026-12-13T22:17:50.5057190Z Testing with sample rate [48000] and block size [1024] and sub-block size [32]
+2026-12-13T22:17:50.5064000Z Testing with sample rate [96000] and block size [64] and sub-block size [32]
+2026-12-13T22:17:50.5066030Z Testing with sample rate [96000] and block size [128] and sub-block size [32]
+2026-12-13T22:17:50.5069640Z Testing with sample rate [96000] and block size [256] and sub-block size [32]
+2026-12-13T22:17:50.5073550Z Testing with sample rate [96000] and block size [512] and sub-block size [32]
+2026-12-13T22:17:50.5079150Z Testing with sample rate [96000] and block size [1024] and sub-block size [32]
+2026-12-13T22:17:50.5085000Z Completed tests in pluginval / Automation
+2026-12-13T22:17:50.5086010Z -----------------------------------------------------------------
+2026-12-13T22:17:50.5087010Z Starting tests in: pluginval / Editor Automation...
+2026-12-13T22:18:49.5361290Z Completed tests in pluginval / Editor Automation
+2026-12-13T22:18:49.5369390Z -----------------------------------------------------------------
+2026-12-13T22:18:49.5373520Z Starting tests in: pluginval / Automatable Parameters...
+2026-12-13T22:18:49.5374480Z Completed tests in pluginval / Automatable Parameters
+2026-12-13T22:18:49.5374970Z -----------------------------------------------------------------
+2026-12-13T22:18:49.5375550Z Starting tests in: pluginval / Parameters...
+2026-12-13T22:18:49.5376060Z Completed tests in pluginval / Parameters
+2026-12-13T22:18:49.5376460Z -----------------------------------------------------------------
+2026-12-13T22:18:49.5381200Z Starting tests in: pluginval / Background thread state...
+2026-12-13T22:18:51.7781230Z Completed tests in pluginval / Background thread state
+2026-12-13T22:18:51.7784100Z -----------------------------------------------------------------
+2026-12-13T22:18:51.7843510Z Starting tests in: pluginval / Parameter thread safety...
+2026-12-13T22:18:51.8142030Z Completed tests in pluginval / Parameter thread safety
+2026-12-13T22:18:51.8143780Z -----------------------------------------------------------------
+2026-12-13T22:18:51.8145540Z Starting tests in: pluginval / auval...
+2026-12-13T22:18:52.6143200Z auval exited with code: 0
+2026-12-13T22:18:52.6144720Z Completed tests in pluginval / auval
+2026-12-13T22:18:52.6145580Z -----------------------------------------------------------------
+2026-12-13T22:18:52.6146330Z Starting tests in: pluginval / vst3 validator...
+2026-12-13T22:18:52.6146850Z Completed tests in pluginval / vst3 validator
+2026-12-13T22:18:52.6147280Z -----------------------------------------------------------------
+2026-12-13T22:18:52.6148110Z Starting tests in: pluginval / Basic bus...
+2026-12-13T22:18:52.6149480Z Completed tests in pluginval / Basic bus
+2026-12-13T22:18:52.6150300Z -----------------------------------------------------------------
+2026-12-13T22:18:52.6150830Z Starting tests in: pluginval / Listing available buses...
+2026-12-13T22:18:52.6151370Z Inputs:
+2026-12-13T22:18:52.6153570Z 	Named layouts: Mono, Stereo
+2026-12-13T22:18:52.6154060Z 	Discrete layouts: None
+2026-12-13T22:18:52.6156180Z Outputs:
+2026-12-13T22:18:52.6156470Z 	Named layouts: Stereo
+2026-12-13T22:18:52.6157160Z 	Discrete layouts: None
+2026-12-13T22:18:52.6157490Z Main bus num input channels: 2
+2026-12-13T22:18:52.6157840Z Main bus num output channels: 2
+2026-12-13T22:18:52.6158190Z Completed tests in pluginval / Listing available buses
+2026-12-13T22:18:52.6158540Z -----------------------------------------------------------------
+2026-12-13T22:18:52.6158950Z Starting tests in: pluginval / Enabling all buses...
+2026-12-13T22:18:52.6159330Z Completed tests in pluginval / Enabling all buses
+2026-12-13T22:18:52.6159740Z -----------------------------------------------------------------
+2026-12-13T22:18:52.6160140Z Starting tests in: pluginval / Disabling non-main busses...
+2026-12-13T22:18:52.6160500Z Completed tests in pluginval / Disabling non-main busses
+2026-12-13T22:18:52.6160910Z -----------------------------------------------------------------
+2026-12-13T22:18:52.6161400Z Starting tests in: pluginval / Restoring default layout...
+2026-12-13T22:18:52.6161770Z Main bus num input channels: 2
+2026-12-13T22:18:52.6162040Z Main bus num output channels: 2
+2026-12-13T22:18:52.6162480Z Completed tests in pluginval / Restoring default layout
+2026-12-13T22:18:52.6162940Z -----------------------------------------------------------------
+2026-12-13T22:18:52.6163360Z Starting tests in: pluginval / Fuzz parameters...
+2026-12-13T22:18:52.8106550Z Completed tests in pluginval / Fuzz parameters
+2026-12-13T22:18:52.8107570Z SUCCESS
+2026-12-13T22:18:53.0291600Z pluginval: PASSED (au deterministic pass 3/3) at strictness 10 (attempt 1/1)
+2026-12-13T22:18:53.0315540Z pluginval: ALL 3 deterministic pass(es) succeeded for au at strictness 10
+2026-12-13T22:18:53.0691340Z ##[group]Run ./scripts/run-pluginval.sh 10 randomise au
+2026-12-13T22:18:53.0692190Z [36;1m./scripts/run-pluginval.sh 10 randomise au[0m
+2026-12-13T22:18:53.1024550Z shell: /bin/bash -e {0}
+2026-12-13T22:18:53.1024970Z env:
+2026-12-13T22:18:53.1045960Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:18:53.1046390Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:18:53.1046830Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:18:53.1048010Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:18:53.1049060Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:18:53.1049680Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:18:53.1050100Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:18:53.1050560Z   ANAMORPH_PLUGINVAL_BUNDLE: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:18:53.1051140Z ##[endgroup]
+2026-12-13T22:18:53.3954950Z Validating /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component at strictness 10 -- format=au mode=randomise (3 consecutive pass(es) required)
+2026-12-13T22:18:53.5983160Z Started validating: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:18:53.6259770Z Random seed: 0x35cbf32
+2026-12-13T22:18:53.6261280Z Validation started
+2026-12-13T22:18:53.6262730Z Strictness level: 10
+2026-12-13T22:18:53.6263800Z -----------------------------------------------------------------
+2026-12-13T22:18:53.6264970Z Starting tests in: pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component...
+2026-12-13T22:18:53.6549750Z Num plugins found: 1
+2026-12-13T22:18:53.6550890Z 
+2026-12-13T22:18:53.6551710Z Testing plugin: AudioUnit-Anamorph-eb3894e1-724f6e69
+2026-12-13T22:18:53.6553270Z RollyTech: Anamorph v0.10.1
+2026-12-13T22:18:53.6554130Z Completed tests in pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:18:53.6557050Z -----------------------------------------------------------------
+2026-12-13T22:18:53.6558820Z Starting tests in: pluginval / Open plugin (cold)...
+2026-12-13T22:18:53.9725590Z Completed tests in pluginval / Open plugin (cold)
+2026-12-13T22:18:53.9726990Z -----------------------------------------------------------------
+2026-12-13T22:18:53.9728380Z Starting tests in: pluginval / Open plugin (warm)...
+2026-12-13T22:18:53.9755850Z Running tests 1 times
+2026-12-13T22:18:54.2925190Z Completed tests in pluginval / Open plugin (warm)
+2026-12-13T22:18:54.3026450Z -----------------------------------------------------------------
+2026-12-13T22:18:54.3159040Z Starting tests in: pluginval / auval...
+2026-12-13T22:18:55.1258470Z auval exited with code: 0
+2026-12-13T22:18:55.1260980Z Completed tests in pluginval / auval
+2026-12-13T22:18:55.1262760Z -----------------------------------------------------------------
+2026-12-13T22:18:55.1264020Z Starting tests in: pluginval / Background thread state...
+2026-12-13T22:18:57.4625990Z Completed tests in pluginval / Background thread state
+2026-12-13T22:18:57.4737400Z -----------------------------------------------------------------
+2026-12-13T22:18:57.4830250Z Starting tests in: pluginval / Parameters...
+2026-12-13T22:18:57.4832360Z Completed tests in pluginval / Parameters
+2026-12-13T22:18:57.4833040Z -----------------------------------------------------------------
+2026-12-13T22:18:57.4833760Z Starting tests in: pluginval / Plugin programs...
+2026-12-13T22:18:57.4834670Z Num programs: 1
+2026-12-13T22:18:57.4835640Z All program names checked
+2026-12-13T22:18:57.4837860Z 
+2026-12-13T22:18:57.4838330Z Changing program
+2026-12-13T22:18:57.4839230Z !!! WARNING: Current program is -1... Is this correct?
+2026-12-13T22:18:57.4844130Z Completed tests in pluginval / Plugin programs
+2026-12-13T22:18:57.4846320Z -----------------------------------------------------------------
+2026-12-13T22:18:57.4851640Z Starting tests in: pluginval / Plugin state restoration...
+2026-12-13T22:18:57.4945200Z Completed tests in pluginval / Plugin state restoration
+2026-12-13T22:18:57.4948230Z -----------------------------------------------------------------
+2026-12-13T22:18:57.4949330Z Starting tests in: pluginval / Fuzz parameters...
+2026-12-13T22:18:57.4950370Z Completed tests in pluginval / Fuzz parameters
+2026-12-13T22:18:57.4951220Z -----------------------------------------------------------------
+2026-12-13T22:18:57.4952230Z Starting tests in: pluginval / Basic bus...
+2026-12-13T22:18:57.4952890Z Completed tests in pluginval / Basic bus
+2026-12-13T22:18:57.4953870Z -----------------------------------------------------------------
+2026-12-13T22:18:57.4954350Z Starting tests in: pluginval / Listing available buses...
+2026-12-13T22:18:57.4956260Z Inputs:
+2026-12-13T22:18:57.4957070Z 	Named layouts: Mono, Stereo
+2026-12-13T22:18:57.4957510Z 	Discrete layouts: None
+2026-12-13T22:18:57.4958250Z Outputs:
+2026-12-13T22:18:57.4960710Z 	Named layouts: Stereo
+2026-12-13T22:18:57.4961080Z 	Discrete layouts: None
+2026-12-13T22:18:57.4961540Z Main bus num input channels: 2
+2026-12-13T22:18:57.4961910Z Main bus num output channels: 2
+2026-12-13T22:18:57.4962340Z Completed tests in pluginval / Listing available buses
+2026-12-13T22:18:57.4962830Z -----------------------------------------------------------------
+2026-12-13T22:18:57.4963300Z Starting tests in: pluginval / Enabling all buses...
+2026-12-13T22:18:57.4964020Z Completed tests in pluginval / Enabling all buses
+2026-12-13T22:18:57.4964470Z -----------------------------------------------------------------
+2026-12-13T22:18:57.4965240Z Starting tests in: pluginval / Disabling non-main busses...
+2026-12-13T22:18:57.4965760Z Completed tests in pluginval / Disabling non-main busses
+2026-12-13T22:18:57.4966250Z -----------------------------------------------------------------
+2026-12-13T22:18:57.4966650Z Starting tests in: pluginval / Restoring default layout...
+2026-12-13T22:18:57.4967030Z Main bus num input channels: 2
+2026-12-13T22:18:57.4968310Z Main bus num output channels: 2
+2026-12-13T22:18:57.4969030Z Completed tests in pluginval / Restoring default layout
+2026-12-13T22:18:57.4969640Z -----------------------------------------------------------------
+2026-12-13T22:18:57.4970230Z Starting tests in: pluginval / Editor...
+2026-12-13T22:18:57.9200880Z Completed tests in pluginval / Editor
+2026-12-13T22:18:57.9204550Z -----------------------------------------------------------------
+2026-12-13T22:18:57.9205250Z Starting tests in: pluginval / Parameter thread safety...
+2026-12-13T22:18:57.9637700Z Completed tests in pluginval / Parameter thread safety
+2026-12-13T22:18:57.9638840Z -----------------------------------------------------------------
+2026-12-13T22:18:57.9640150Z Starting tests in: pluginval / Automation...
+2026-12-13T22:18:57.9640910Z Testing with sample rate [44100] and block size [64] and sub-block size [32]
+2026-12-13T22:18:57.9643690Z Testing with sample rate [44100] and block size [128] and sub-block size [32]
+2026-12-13T22:18:57.9646990Z Testing with sample rate [44100] and block size [256] and sub-block size [32]
+2026-12-13T22:18:57.9650520Z Testing with sample rate [44100] and block size [512] and sub-block size [32]
+2026-12-13T22:18:57.9654570Z Testing with sample rate [44100] and block size [1024] and sub-block size [32]
+2026-12-13T22:18:57.9660840Z Testing with sample rate [48000] and block size [64] and sub-block size [32]
+2026-12-13T22:18:57.9664360Z Testing with sample rate [48000] and block size [128] and sub-block size [32]
+2026-12-13T22:18:57.9668390Z Testing with sample rate [48000] and block size [256] and sub-block size [32]
+2026-12-13T22:18:57.9672030Z Testing with sample rate [48000] and block size [512] and sub-block size [32]
+2026-12-13T22:18:57.9676530Z Testing with sample rate [48000] and block size [1024] and sub-block size [32]
+2026-12-13T22:18:57.9682790Z Testing with sample rate [96000] and block size [64] and sub-block size [32]
+2026-12-13T22:18:57.9686840Z Testing with sample rate [96000] and block size [128] and sub-block size [32]
+2026-12-13T22:18:57.9690640Z Testing with sample rate [96000] and block size [256] and sub-block size [32]
+2026-12-13T22:18:57.9694180Z Testing with sample rate [96000] and block size [512] and sub-block size [32]
+2026-12-13T22:18:57.9698450Z Testing with sample rate [96000] and block size [1024] and sub-block size [32]
+2026-12-13T22:18:57.9704300Z Completed tests in pluginval / Automation
+2026-12-13T22:18:57.9704960Z -----------------------------------------------------------------
+2026-12-13T22:18:57.9705420Z Starting tests in: pluginval / Audio processing...
+2026-12-13T22:18:57.9707770Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:18:57.9712620Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:18:57.9716480Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:18:57.9721510Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:18:57.9728070Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:18:57.9738890Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:18:57.9748150Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:18:57.9753920Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:18:57.9758400Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:18:57.9764270Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:18:57.9775820Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:18:57.9778080Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:18:57.9782420Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:18:57.9787250Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:18:57.9793540Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:18:57.9805540Z Completed tests in pluginval / Audio processing
+2026-12-13T22:18:57.9806660Z -----------------------------------------------------------------
+2026-12-13T22:18:57.9807820Z Starting tests in: pluginval / Automatable Parameters...
+2026-12-13T22:18:57.9808700Z Completed tests in pluginval / Automatable Parameters
+2026-12-13T22:18:57.9809450Z -----------------------------------------------------------------
+2026-12-13T22:18:57.9810150Z Starting tests in: pluginval / Non-releasing audio processing...
+2026-12-13T22:18:57.9817100Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:18:57.9823890Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:18:57.9828960Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:18:57.9836160Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:18:57.9847170Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:18:57.9861370Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:18:57.9868860Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:18:57.9883120Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:18:57.9897480Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:18:57.9902450Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:18:57.9911530Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:18:57.9915360Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:18:57.9918960Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:18:57.9923700Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:18:57.9931780Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:18:57.9940480Z Completed tests in pluginval / Non-releasing audio processing
+2026-12-13T22:18:57.9941050Z -----------------------------------------------------------------
+2026-12-13T22:18:57.9941510Z Starting tests in: pluginval / Editor Automation...
+2026-12-13T22:19:55.6424460Z Completed tests in pluginval / Editor Automation
+2026-12-13T22:19:55.6457040Z -----------------------------------------------------------------
+2026-12-13T22:19:55.6459230Z Starting tests in: pluginval / vst3 validator...
+2026-12-13T22:19:55.6489270Z Completed tests in pluginval / vst3 validator
+2026-12-13T22:19:55.6500690Z -----------------------------------------------------------------
+2026-12-13T22:19:55.6574740Z Starting tests in: pluginval / Plugin state...
+2026-12-13T22:19:55.6589470Z Completed tests in pluginval / Plugin state
+2026-12-13T22:19:55.6590050Z -----------------------------------------------------------------
+2026-12-13T22:19:55.6590650Z Starting tests in: pluginval / Open editor whilst processing...
+2026-12-13T22:19:56.0702600Z Completed tests in pluginval / Open editor whilst processing
+2026-12-13T22:19:56.0705560Z -----------------------------------------------------------------
+2026-12-13T22:19:56.0706640Z Starting tests in: pluginval / Plugin info...
+2026-12-13T22:19:56.0708270Z 
+2026-12-13T22:19:56.0709250Z Plugin name: Anamorph
+2026-12-13T22:19:56.0710280Z Alternative names: Anamorph
+2026-12-13T22:19:56.0711320Z SupportsDoublePrecision: no
+2026-12-13T22:19:56.0715160Z Reported latency: 0
+2026-12-13T22:19:56.0716250Z Reported taillength: 0.5
+2026-12-13T22:19:56.3740580Z Completed tests in pluginval / Plugin info
+2026-12-13T22:19:56.3746190Z SUCCESS
+2026-12-13T22:19:56.5667460Z pluginval: PASSED (au randomise pass 1/3) at strictness 10 (attempt 1/1)
+2026-12-13T22:19:56.8013940Z Started validating: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:19:56.8247600Z Random seed: 0x2042c85
+2026-12-13T22:19:56.8249420Z Validation started
+2026-12-13T22:19:56.8250920Z Strictness level: 10
+2026-12-13T22:19:56.8251860Z -----------------------------------------------------------------
+2026-12-13T22:19:56.8253160Z Starting tests in: pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component...
+2026-12-13T22:19:56.8543850Z Num plugins found: 1
+2026-12-13T22:19:56.8544610Z 
+2026-12-13T22:19:56.8545880Z Testing plugin: AudioUnit-Anamorph-eb3894e1-724f6e69
+2026-12-13T22:19:56.8547120Z RollyTech: Anamorph v0.10.1
+2026-12-13T22:19:56.8551270Z Completed tests in pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:19:56.8553740Z -----------------------------------------------------------------
+2026-12-13T22:19:56.8554950Z Starting tests in: pluginval / Open plugin (cold)...
+2026-12-13T22:19:57.1328680Z Completed tests in pluginval / Open plugin (cold)
+2026-12-13T22:19:57.1330640Z -----------------------------------------------------------------
+2026-12-13T22:19:57.1331650Z Starting tests in: pluginval / Open plugin (warm)...
+2026-12-13T22:19:57.1359850Z Running tests 1 times
+2026-12-13T22:19:57.3823780Z Completed tests in pluginval / Open plugin (warm)
+2026-12-13T22:19:57.3828640Z -----------------------------------------------------------------
+2026-12-13T22:19:57.3831470Z Starting tests in: pluginval / Fuzz parameters...
+2026-12-13T22:19:57.3832420Z Completed tests in pluginval / Fuzz parameters
+2026-12-13T22:19:57.3833430Z -----------------------------------------------------------------
+2026-12-13T22:19:57.3834270Z Starting tests in: pluginval / Basic bus...
+2026-12-13T22:19:57.3835700Z Completed tests in pluginval / Basic bus
+2026-12-13T22:19:57.3836880Z -----------------------------------------------------------------
+2026-12-13T22:19:57.3837510Z Starting tests in: pluginval / Listing available buses...
+2026-12-13T22:19:57.3838620Z Inputs:
+2026-12-13T22:19:57.3840560Z 	Named layouts: Mono, Stereo
+2026-12-13T22:19:57.3841990Z 	Discrete layouts: None
+2026-12-13T22:19:57.3843050Z Outputs:
+2026-12-13T22:19:57.3843690Z 	Named layouts: Stereo
+2026-12-13T22:19:57.3846320Z 	Discrete layouts: None
+2026-12-13T22:19:57.3849180Z Main bus num input channels: 2
+2026-12-13T22:19:57.3849880Z Main bus num output channels: 2
+2026-12-13T22:19:57.3850860Z Completed tests in pluginval / Listing available buses
+2026-12-13T22:19:57.3851450Z -----------------------------------------------------------------
+2026-12-13T22:19:57.3851900Z Starting tests in: pluginval / Enabling all buses...
+2026-12-13T22:19:57.3852910Z Completed tests in pluginval / Enabling all buses
+2026-12-13T22:19:57.3855180Z -----------------------------------------------------------------
+2026-12-13T22:19:57.3857170Z Starting tests in: pluginval / Disabling non-main busses...
+2026-12-13T22:19:57.3857990Z Completed tests in pluginval / Disabling non-main busses
+2026-12-13T22:19:57.3858720Z -----------------------------------------------------------------
+2026-12-13T22:19:57.3859340Z Starting tests in: pluginval / Restoring default layout...
+2026-12-13T22:19:57.3860070Z Main bus num input channels: 2
+2026-12-13T22:19:57.3860660Z Main bus num output channels: 2
+2026-12-13T22:19:57.3861920Z Completed tests in pluginval / Restoring default layout
+2026-12-13T22:19:57.3862810Z -----------------------------------------------------------------
+2026-12-13T22:19:57.3863310Z Starting tests in: pluginval / Editor Automation...
+2026-12-13T22:20:42.3725180Z Completed tests in pluginval / Editor Automation
+2026-12-13T22:20:42.3783580Z -----------------------------------------------------------------
+2026-12-13T22:20:42.3801890Z Starting tests in: pluginval / Editor...
+2026-12-13T22:20:42.8557210Z Completed tests in pluginval / Editor
+2026-12-13T22:20:42.8570410Z -----------------------------------------------------------------
+2026-12-13T22:20:42.8574320Z Starting tests in: pluginval / auval...
+2026-12-13T22:20:43.0579820Z auval exited with code: 0
+2026-12-13T22:20:43.0686060Z Completed tests in pluginval / auval
+2026-12-13T22:20:43.0700190Z -----------------------------------------------------------------
+2026-12-13T22:20:43.0710910Z Starting tests in: pluginval / Plugin programs...
+2026-12-13T22:20:43.0717420Z Num programs: 1
+2026-12-13T22:20:43.0722920Z All program names checked
+2026-12-13T22:20:43.0727550Z 
+2026-12-13T22:20:43.0728760Z Changing program
+2026-12-13T22:20:43.0729610Z !!! WARNING: Current program is -1... Is this correct?
+2026-12-13T22:20:43.0732140Z Completed tests in pluginval / Plugin programs
+2026-12-13T22:20:43.0773630Z -----------------------------------------------------------------
+2026-12-13T22:20:43.0786410Z Starting tests in: pluginval / Automation...
+2026-12-13T22:20:43.0795840Z Testing with sample rate [44100] and block size [64] and sub-block size [32]
+2026-12-13T22:20:43.0800040Z Testing with sample rate [44100] and block size [128] and sub-block size [32]
+2026-12-13T22:20:43.0858260Z Testing with sample rate [44100] and block size [256] and sub-block size [32]
+2026-12-13T22:20:43.0869750Z Testing with sample rate [44100] and block size [512] and sub-block size [32]
+2026-12-13T22:20:43.0874690Z Testing with sample rate [44100] and block size [1024] and sub-block size [32]
+2026-12-13T22:20:43.0884590Z Testing with sample rate [48000] and block size [64] and sub-block size [32]
+2026-12-13T22:20:43.0886130Z Testing with sample rate [48000] and block size [128] and sub-block size [32]
+2026-12-13T22:20:43.0886980Z Testing with sample rate [48000] and block size [256] and sub-block size [32]
+2026-12-13T22:20:43.0893070Z Testing with sample rate [48000] and block size [512] and sub-block size [32]
+2026-12-13T22:20:43.0904710Z Testing with sample rate [48000] and block size [1024] and sub-block size [32]
+2026-12-13T22:20:43.0907940Z Testing with sample rate [96000] and block size [64] and sub-block size [32]
+2026-12-13T22:20:43.0917900Z Testing with sample rate [96000] and block size [128] and sub-block size [32]
+2026-12-13T22:20:43.0919460Z Testing with sample rate [96000] and block size [256] and sub-block size [32]
+2026-12-13T22:20:43.1029730Z Testing with sample rate [96000] and block size [512] and sub-block size [32]
+2026-12-13T22:20:43.1039200Z Testing with sample rate [96000] and block size [1024] and sub-block size [32]
+2026-12-13T22:20:43.1144180Z Completed tests in pluginval / Automation
+2026-12-13T22:20:43.1246960Z -----------------------------------------------------------------
+2026-12-13T22:20:43.1351270Z Starting tests in: pluginval / Audio processing...
+2026-12-13T22:20:43.1431270Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:20:43.1435410Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:20:43.1437510Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:20:43.1439250Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:20:43.1440720Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:20:43.1442080Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:20:43.1443560Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:20:43.1445240Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:20:43.1447460Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:20:43.1448890Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:20:43.1450310Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:20:43.1451480Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:20:43.1452710Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:20:43.1454340Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:20:43.1455940Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:20:43.1457810Z Completed tests in pluginval / Audio processing
+2026-12-13T22:20:43.1459660Z -----------------------------------------------------------------
+2026-12-13T22:20:43.1460940Z Starting tests in: pluginval / vst3 validator...
+2026-12-13T22:20:43.1461690Z Completed tests in pluginval / vst3 validator
+2026-12-13T22:20:43.1462630Z -----------------------------------------------------------------
+2026-12-13T22:20:43.1463480Z Starting tests in: pluginval / Plugin info...
+2026-12-13T22:20:43.1464070Z 
+2026-12-13T22:20:43.1464820Z Plugin name: Anamorph
+2026-12-13T22:20:43.1465250Z Alternative names: Anamorph
+2026-12-13T22:20:43.1465920Z SupportsDoublePrecision: no
+2026-12-13T22:20:43.1466600Z Reported latency: 0
+2026-12-13T22:20:43.1467240Z Reported taillength: 0.5
+2026-12-13T22:20:43.1467940Z Completed tests in pluginval / Plugin info
+2026-12-13T22:20:43.1470670Z -----------------------------------------------------------------
+2026-12-13T22:20:43.1471730Z Starting tests in: pluginval / Parameter thread safety...
+2026-12-13T22:20:43.1545110Z Completed tests in pluginval / Parameter thread safety
+2026-12-13T22:20:43.1621300Z -----------------------------------------------------------------
+2026-12-13T22:20:43.1642590Z Starting tests in: pluginval / Plugin state...
+2026-12-13T22:20:43.1702530Z Completed tests in pluginval / Plugin state
+2026-12-13T22:20:43.1704150Z -----------------------------------------------------------------
+2026-12-13T22:20:43.1705970Z Starting tests in: pluginval / Plugin state restoration...
+2026-12-13T22:20:43.1808740Z Completed tests in pluginval / Plugin state restoration
+2026-12-13T22:20:43.1809910Z -----------------------------------------------------------------
+2026-12-13T22:20:43.1810850Z Starting tests in: pluginval / Open editor whilst processing...
+2026-12-13T22:20:43.5162160Z Completed tests in pluginval / Open editor whilst processing
+2026-12-13T22:20:43.5181950Z -----------------------------------------------------------------
+2026-12-13T22:20:43.5182960Z Starting tests in: pluginval / Non-releasing audio processing...
+2026-12-13T22:20:43.5184910Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:20:43.5185790Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:20:43.5186480Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:20:43.5187450Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:20:43.5202540Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:20:43.5229220Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:20:43.5233230Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:20:43.5245540Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:20:43.5250540Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:20:43.5287420Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:20:43.5291460Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:20:43.5321940Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:20:43.5334170Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:20:43.5366540Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:20:43.5375400Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:20:43.5390540Z Completed tests in pluginval / Non-releasing audio processing
+2026-12-13T22:20:43.5392360Z -----------------------------------------------------------------
+2026-12-13T22:20:43.5393610Z Starting tests in: pluginval / Automatable Parameters...
+2026-12-13T22:20:43.5395010Z Completed tests in pluginval / Automatable Parameters
+2026-12-13T22:20:43.5396460Z -----------------------------------------------------------------
+2026-12-13T22:20:43.5397410Z Starting tests in: pluginval / Parameters...
+2026-12-13T22:20:43.5398480Z Completed tests in pluginval / Parameters
+2026-12-13T22:20:43.5399500Z -----------------------------------------------------------------
+2026-12-13T22:20:43.5401100Z Starting tests in: pluginval / Background thread state...
+2026-12-13T22:20:46.1645640Z Completed tests in pluginval / Background thread state
+2026-12-13T22:20:46.1674820Z SUCCESS
+2026-12-13T22:20:46.4338340Z pluginval: PASSED (au randomise pass 2/3) at strictness 10 (attempt 1/1)
+2026-12-13T22:20:46.9358350Z Started validating: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:20:47.2504870Z Random seed: 0x31e674c
+2026-12-13T22:20:47.2507460Z Validation started
+2026-12-13T22:20:47.2510390Z Strictness level: 10
+2026-12-13T22:20:47.2518140Z -----------------------------------------------------------------
+2026-12-13T22:20:47.2519280Z Starting tests in: pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component...
+2026-12-13T22:20:47.2830350Z Num plugins found: 1
+2026-12-13T22:20:47.2939430Z 
+2026-12-13T22:20:47.2941940Z Testing plugin: AudioUnit-Anamorph-eb3894e1-724f6e69
+2026-12-13T22:20:47.2945060Z RollyTech: Anamorph v0.10.1
+2026-12-13T22:20:47.2945870Z Completed tests in pluginval / Scan for plugins located in: /Users/runner/Library/Audio/Plug-Ins/Components/Anamorph.component
+2026-12-13T22:20:47.2948160Z -----------------------------------------------------------------
+2026-12-13T22:20:47.2949430Z Starting tests in: pluginval / Open plugin (cold)...
+2026-12-13T22:20:47.5516140Z Completed tests in pluginval / Open plugin (cold)
+2026-12-13T22:20:47.5555060Z -----------------------------------------------------------------
+2026-12-13T22:20:47.5556660Z Starting tests in: pluginval / Open plugin (warm)...
+2026-12-13T22:20:47.5604070Z Running tests 1 times
+2026-12-13T22:20:47.8214190Z Completed tests in pluginval / Open plugin (warm)
+2026-12-13T22:20:47.8217640Z -----------------------------------------------------------------
+2026-12-13T22:20:47.8219110Z Starting tests in: pluginval / Automation...
+2026-12-13T22:20:47.8234850Z Testing with sample rate [44100] and block size [64] and sub-block size [32]
+2026-12-13T22:20:47.8260930Z Testing with sample rate [44100] and block size [128] and sub-block size [32]
+2026-12-13T22:20:47.8276350Z Testing with sample rate [44100] and block size [256] and sub-block size [32]
+2026-12-13T22:20:47.8294140Z Testing with sample rate [44100] and block size [512] and sub-block size [32]
+2026-12-13T22:20:47.8306930Z Testing with sample rate [44100] and block size [1024] and sub-block size [32]
+2026-12-13T22:20:47.8329990Z Testing with sample rate [48000] and block size [64] and sub-block size [32]
+2026-12-13T22:20:47.8342160Z Testing with sample rate [48000] and block size [128] and sub-block size [32]
+2026-12-13T22:20:47.8430710Z Testing with sample rate [48000] and block size [256] and sub-block size [32]
+2026-12-13T22:20:47.8444300Z Testing with sample rate [48000] and block size [512] and sub-block size [32]
+2026-12-13T22:20:47.8448280Z Testing with sample rate [48000] and block size [1024] and sub-block size [32]
+2026-12-13T22:20:47.8454340Z Testing with sample rate [96000] and block size [64] and sub-block size [32]
+2026-12-13T22:20:47.8455650Z Testing with sample rate [96000] and block size [128] and sub-block size [32]
+2026-12-13T22:20:47.8457260Z Testing with sample rate [96000] and block size [256] and sub-block size [32]
+2026-12-13T22:20:47.8458430Z Testing with sample rate [96000] and block size [512] and sub-block size [32]
+2026-12-13T22:20:47.8472190Z Testing with sample rate [96000] and block size [1024] and sub-block size [32]
+2026-12-13T22:20:47.8484780Z Completed tests in pluginval / Automation
+2026-12-13T22:20:47.8487940Z -----------------------------------------------------------------
+2026-12-13T22:20:47.8489550Z Starting tests in: pluginval / Open editor whilst processing...
+2026-12-13T22:20:48.9676780Z Completed tests in pluginval / Open editor whilst processing
+2026-12-13T22:20:48.9789960Z -----------------------------------------------------------------
+2026-12-13T22:20:48.9893750Z Starting tests in: pluginval / Editor...
+2026-12-13T22:20:49.7002450Z Completed tests in pluginval / Editor
+2026-12-13T22:20:49.7112500Z -----------------------------------------------------------------
+2026-12-13T22:20:49.7211680Z Starting tests in: pluginval / Basic bus...
+2026-12-13T22:20:49.7232890Z Completed tests in pluginval / Basic bus
+2026-12-13T22:20:49.7238580Z -----------------------------------------------------------------
+2026-12-13T22:20:49.7252440Z Starting tests in: pluginval / Listing available buses...
+2026-12-13T22:20:49.7269160Z Inputs:
+2026-12-13T22:20:49.7276310Z 	Named layouts: Mono, Stereo
+2026-12-13T22:20:49.7279700Z 	Discrete layouts: None
+2026-12-13T22:20:49.7300570Z Outputs:
+2026-12-13T22:20:49.7389220Z 	Named layouts: Stereo
+2026-12-13T22:20:49.7390870Z 	Discrete layouts: None
+2026-12-13T22:20:49.7392100Z Main bus num input channels: 2
+2026-12-13T22:20:49.7392690Z Main bus num output channels: 2
+2026-12-13T22:20:49.7397820Z Completed tests in pluginval / Listing available buses
+2026-12-13T22:20:49.7416580Z -----------------------------------------------------------------
+2026-12-13T22:20:49.7424470Z Starting tests in: pluginval / Enabling all buses...
+2026-12-13T22:20:49.7445150Z Completed tests in pluginval / Enabling all buses
+2026-12-13T22:20:49.7483680Z -----------------------------------------------------------------
+2026-12-13T22:20:49.7528640Z Starting tests in: pluginval / Disabling non-main busses...
+2026-12-13T22:20:49.7549940Z Completed tests in pluginval / Disabling non-main busses
+2026-12-13T22:20:49.7588480Z -----------------------------------------------------------------
+2026-12-13T22:20:49.7653410Z Starting tests in: pluginval / Restoring default layout...
+2026-12-13T22:20:49.7655550Z Main bus num input channels: 2
+2026-12-13T22:20:49.7664260Z Main bus num output channels: 2
+2026-12-13T22:20:49.7694000Z Completed tests in pluginval / Restoring default layout
+2026-12-13T22:20:49.7715020Z -----------------------------------------------------------------
+2026-12-13T22:20:49.7716110Z Starting tests in: pluginval / Fuzz parameters...
+2026-12-13T22:20:49.7716910Z Completed tests in pluginval / Fuzz parameters
+2026-12-13T22:20:49.7717790Z -----------------------------------------------------------------
+2026-12-13T22:20:49.7721330Z Starting tests in: pluginval / Parameter thread safety...
+2026-12-13T22:20:49.7733350Z Completed tests in pluginval / Parameter thread safety
+2026-12-13T22:20:49.7734310Z -----------------------------------------------------------------
+2026-12-13T22:20:49.7735210Z Starting tests in: pluginval / Plugin state...
+2026-12-13T22:20:49.7736050Z Completed tests in pluginval / Plugin state
+2026-12-13T22:20:49.7738140Z -----------------------------------------------------------------
+2026-12-13T22:20:49.7802440Z Starting tests in: pluginval / Plugin state restoration...
+2026-12-13T22:20:49.7909140Z Completed tests in pluginval / Plugin state restoration
+2026-12-13T22:20:49.7913030Z -----------------------------------------------------------------
+2026-12-13T22:20:49.7928430Z Starting tests in: pluginval / vst3 validator...
+2026-12-13T22:20:49.7936630Z Completed tests in pluginval / vst3 validator
+2026-12-13T22:20:49.7959830Z -----------------------------------------------------------------
+2026-12-13T22:20:49.7983770Z Starting tests in: pluginval / Automatable Parameters...
+2026-12-13T22:20:49.7987360Z Completed tests in pluginval / Automatable Parameters
+2026-12-13T22:20:49.7999060Z -----------------------------------------------------------------
+2026-12-13T22:20:49.8021970Z Starting tests in: pluginval / Non-releasing audio processing...
+2026-12-13T22:20:49.8028680Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:20:49.8036730Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:20:49.8052160Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:20:49.8065820Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:20:49.8076860Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:20:49.8103150Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:20:49.8106560Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:20:49.8108990Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:20:49.8111870Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:20:49.8114300Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:20:49.8116020Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:20:49.8118150Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:20:49.8120290Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:20:49.8122750Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:20:49.8125350Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:20:49.8127440Z Completed tests in pluginval / Non-releasing audio processing
+2026-12-13T22:20:49.8130700Z -----------------------------------------------------------------
+2026-12-13T22:20:49.8135140Z Starting tests in: pluginval / auval...
+2026-12-13T22:20:50.5024430Z auval exited with code: 0
+2026-12-13T22:20:50.5036070Z Completed tests in pluginval / auval
+2026-12-13T22:20:50.5047830Z -----------------------------------------------------------------
+2026-12-13T22:20:50.5051960Z Starting tests in: pluginval / Parameters...
+2026-12-13T22:20:50.5055270Z Completed tests in pluginval / Parameters
+2026-12-13T22:20:50.5056730Z -----------------------------------------------------------------
+2026-12-13T22:20:50.5060560Z Starting tests in: pluginval / Editor Automation...
+2026-12-13T22:21:35.3358250Z Completed tests in pluginval / Editor Automation
+2026-12-13T22:21:35.3566690Z -----------------------------------------------------------------
+2026-12-13T22:21:35.3700720Z Starting tests in: pluginval / Plugin programs...
+2026-12-13T22:21:35.3805020Z Num programs: 1
+2026-12-13T22:21:35.3922840Z All program names checked
+2026-12-13T22:21:35.4007080Z 
+2026-12-13T22:21:35.4009150Z Changing program
+2026-12-13T22:21:35.4011070Z !!! WARNING: Current program is -1... Is this correct?
+2026-12-13T22:21:35.4020190Z Completed tests in pluginval / Plugin programs
+2026-12-13T22:21:35.4023050Z -----------------------------------------------------------------
+2026-12-13T22:21:35.4025400Z Starting tests in: pluginval / Background thread state...
+2026-12-13T22:21:37.7353840Z Completed tests in pluginval / Background thread state
+2026-12-13T22:21:37.7409940Z -----------------------------------------------------------------
+2026-12-13T22:21:37.7428610Z Starting tests in: pluginval / Plugin info...
+2026-12-13T22:21:37.7430630Z 
+2026-12-13T22:21:37.7435590Z Plugin name: Anamorph
+2026-12-13T22:21:37.7441780Z Alternative names: Anamorph
+2026-12-13T22:21:37.7444380Z SupportsDoublePrecision: no
+2026-12-13T22:21:37.7451110Z Reported latency: 0
+2026-12-13T22:21:37.7476500Z Reported taillength: 0.5
+2026-12-13T22:21:37.7487230Z Completed tests in pluginval / Plugin info
+2026-12-13T22:21:37.7493570Z -----------------------------------------------------------------
+2026-12-13T22:21:37.7498150Z Starting tests in: pluginval / Audio processing...
+2026-12-13T22:21:37.7499920Z Testing with sample rate [44100] and block size [64]
+2026-12-13T22:21:37.7501060Z Testing with sample rate [44100] and block size [128]
+2026-12-13T22:21:37.7501760Z Testing with sample rate [44100] and block size [256]
+2026-12-13T22:21:37.7502660Z Testing with sample rate [44100] and block size [512]
+2026-12-13T22:21:37.7504250Z Testing with sample rate [44100] and block size [1024]
+2026-12-13T22:21:37.7505790Z Testing with sample rate [48000] and block size [64]
+2026-12-13T22:21:37.7508050Z Testing with sample rate [48000] and block size [128]
+2026-12-13T22:21:37.7508510Z Testing with sample rate [48000] and block size [256]
+2026-12-13T22:21:37.7510590Z Testing with sample rate [48000] and block size [512]
+2026-12-13T22:21:37.7513450Z Testing with sample rate [48000] and block size [1024]
+2026-12-13T22:21:37.7514090Z Testing with sample rate [96000] and block size [64]
+2026-12-13T22:21:37.7514740Z Testing with sample rate [96000] and block size [128]
+2026-12-13T22:21:37.7515580Z Testing with sample rate [96000] and block size [256]
+2026-12-13T22:21:37.7516840Z Testing with sample rate [96000] and block size [512]
+2026-12-13T22:21:37.7517600Z Testing with sample rate [96000] and block size [1024]
+2026-12-13T22:21:38.0269050Z Completed tests in pluginval / Audio processing
+2026-12-13T22:21:38.0273020Z SUCCESS
+2026-12-13T22:21:38.3264170Z pluginval: PASSED (au randomise pass 3/3) at strictness 10 (attempt 1/1)
+2026-12-13T22:21:38.3366630Z pluginval: ALL 3 randomise pass(es) succeeded for au at strictness 10
+2026-12-13T22:21:38.4431300Z ##[group]Run rm -rf "$HOME/Library/Audio/Plug-Ins/Components/Anamorph.component"
+2026-12-13T22:21:38.4432890Z [36;1mrm -rf "$HOME/Library/Audio/Plug-Ins/Components/Anamorph.component"[0m
+2026-12-13T22:21:38.5149560Z shell: /bin/bash -e {0}
+2026-12-13T22:21:38.5150020Z env:
+2026-12-13T22:21:38.5151120Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:21:38.5151410Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:21:38.5152510Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:21:38.5154030Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:21:38.5155340Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:21:38.5155790Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:21:38.5156900Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:21:38.5157500Z ##[endgroup]
+2026-12-13T22:21:38.6521970Z ##[group]Run set -e
+2026-12-13T22:21:38.6522680Z [36;1mset -e[0m
+2026-12-13T22:21:38.6523490Z [36;1mVERSION="$(sed -nE 's/^project\(Anamorph VERSION ([0-9]+\.[0-9]+\.[0-9]+) .*/\1/p' CMakeLists.txt)"[0m
+2026-12-13T22:21:38.6524090Z [36;1mtest -n "$VERSION"[0m
+2026-12-13T22:21:38.6524690Z [36;1mchmod +x packaging/macos/build-pkg.sh[0m
+2026-12-13T22:21:38.6525330Z [36;1mpackaging/macos/build-pkg.sh dist/Anamorph-macOS "$VERSION" "dist/Anamorph-${VERSION}-macOS.pkg"[0m
+2026-12-13T22:21:38.6643990Z shell: /bin/bash -e {0}
+2026-12-13T22:21:38.6644550Z env:
+2026-12-13T22:21:38.6645040Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:21:38.6645660Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:21:38.6646130Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:21:38.6646740Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:21:38.6647190Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:21:38.6647740Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:21:38.6648450Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:21:38.6649050Z ##[endgroup]
+2026-12-13T22:21:39.0241440Z pkgbuild: Inferring bundle components from contents of /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/root-vst3
+2026-12-13T22:21:39.0674090Z pkgbuild: Writing new component property list to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/component-vst3.plist
+2026-12-13T22:21:40.4030760Z pkgbuild: Reading components from /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/component-vst3.plist
+2026-12-13T22:21:40.4034570Z pkgbuild: Adding component at Anamorph.vst3
+2026-12-13T22:21:40.4035040Z pkgbuild: Adding top-level postinstall script
+2026-12-13T22:21:40.4038590Z pkgbuild: Wrote package to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/AnamorphVST3.pkg
+2026-12-13T22:21:40.4676720Z pkgbuild: Inferring bundle components from contents of /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/root-au
+2026-12-13T22:21:40.4679950Z pkgbuild: Writing new component property list to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/component-au.plist
+2026-12-13T22:21:41.3126180Z pkgbuild: Reading components from /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/component-au.plist
+2026-12-13T22:21:41.3189090Z pkgbuild: Adding component at Anamorph.component
+2026-12-13T22:21:41.3190460Z pkgbuild: Adding top-level postinstall script
+2026-12-13T22:21:41.3195330Z pkgbuild: Wrote package to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/AnamorphAU.pkg
+2026-12-13T22:21:41.4098830Z pkgbuild: Inferring bundle components from contents of /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/root-app
+2026-12-13T22:21:41.4102650Z pkgbuild: Writing new component property list to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/component-app.plist
+2026-12-13T22:21:42.4018290Z pkgbuild: Reading components from /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/component-app.plist
+2026-12-13T22:21:42.4023100Z pkgbuild: Adding component at Anamorph.app
+2026-12-13T22:21:42.4042090Z pkgbuild: Adding top-level postinstall script
+2026-12-13T22:21:42.4048830Z pkgbuild: Wrote package to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/tmp.EYOzakO9Ui/AnamorphApp.pkg
+2026-12-13T22:21:42.5000100Z productbuild: Wrote product to dist/Anamorph-0.10.1-macOS.pkg
+2026-12-13T22:21:45.8074200Z Anamorph
+2026-12-13T22:21:45.8084510Z VST3 Plug-in
+2026-12-13T22:21:45.8086170Z AU Plug-in
+2026-12-13T22:21:45.8086770Z Standalone Application
+2026-12-13T22:21:46.4383130Z product identity VERSIONINFO API-boundary fixture passed
+2026-12-13T22:21:46.4410290Z product identity self-test passed (source, generated Linux/Windows/macOS, AU, VST3, packages; good/bad fixtures)
+2026-12-13T22:21:46.5853710Z {
+2026-12-13T22:21:46.5854820Z   "source": {
+2026-12-13T22:21:46.5855990Z     "base": "tech.rolly.anamorph",
+2026-12-13T22:21:46.5856980Z     "WindowsAppId": "D1E3D8F8-C9CE-415C-AC73-A6AA842987BD",
+2026-12-13T22:21:46.5862430Z     "manufacturer": "RTec",
+2026-12-13T22:21:46.5863320Z     "plugin_code": "Anmr",
+2026-12-13T22:21:46.5864650Z     "package_components": [
+2026-12-13T22:21:46.5865200Z       "tech.rolly.anamorph.app",
+2026-12-13T22:21:46.5866410Z       "tech.rolly.anamorph.au",
+2026-12-13T22:21:46.5867820Z       "tech.rolly.anamorph.vst3"
+2026-12-13T22:21:46.5868910Z     ]
+2026-12-13T22:21:46.5869650Z   },
+2026-12-13T22:21:46.5870310Z   "package": {
+2026-12-13T22:21:46.5871050Z     "package_receipts": [
+2026-12-13T22:21:46.5872340Z       "tech.rolly.anamorph.app",
+2026-12-13T22:21:46.5874050Z       "tech.rolly.anamorph.au",
+2026-12-13T22:21:46.5875770Z       "tech.rolly.anamorph.vst3"
+2026-12-13T22:21:46.5876570Z     ],
+2026-12-13T22:21:46.5878200Z     "package_owners": {
+2026-12-13T22:21:46.5879100Z       "AnamorphAU.pkg": "tech.rolly.anamorph.au",
+2026-12-13T22:21:46.5879920Z       "AnamorphApp.pkg": "tech.rolly.anamorph.app",
+2026-12-13T22:21:46.5881150Z       "AnamorphVST3.pkg": "tech.rolly.anamorph.vst3"
+2026-12-13T22:21:46.5882350Z     },
+2026-12-13T22:21:46.5883580Z     "distribution_refs": [
+2026-12-13T22:21:46.5885100Z       "tech.rolly.anamorph.vst3",
+2026-12-13T22:21:46.5887250Z       "tech.rolly.anamorph.au",
+2026-12-13T22:21:46.5888590Z       "tech.rolly.anamorph.app",
+2026-12-13T22:21:46.5889530Z       "tech.rolly.anamorph.vst3",
+2026-12-13T22:21:46.5890630Z       "tech.rolly.anamorph.au",
+2026-12-13T22:21:46.5891630Z       "tech.rolly.anamorph.app",
+2026-12-13T22:21:46.5892240Z       "tech.rolly.anamorph.vst3",
+2026-12-13T22:21:46.5893190Z       "tech.rolly.anamorph.au",
+2026-12-13T22:21:46.5893940Z       "tech.rolly.anamorph.app"
+2026-12-13T22:21:46.5895160Z     ]
+2026-12-13T22:21:46.5896570Z   }
+2026-12-13T22:21:46.5897610Z }
+2026-12-13T22:21:49.7536620Z built dist/Anamorph-0.10.1-macOS.pkg
+2026-12-13T22:21:49.8194090Z ##[group]Run python3 scripts/check-icons.py --platform macos --staged-dir dist/Anamorph-macOS --report build/icon-validation-macos-staged.json
+2026-12-13T22:21:49.8195530Z [36;1mpython3 scripts/check-icons.py --platform macos --staged-dir dist/Anamorph-macOS --report build/icon-validation-macos-staged.json[0m
+2026-12-13T22:21:49.8358610Z shell: /bin/bash -e {0}
+2026-12-13T22:21:49.8362620Z env:
+2026-12-13T22:21:49.8364310Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:21:49.8366240Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:21:49.8366520Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:21:49.8367040Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:21:49.8367410Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:21:49.8367800Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:21:49.8368240Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:21:49.8368610Z ##[endgroup]
+2026-12-13T22:21:59.7113900Z icon sources/resources validated on macos
+2026-12-13T22:21:59.7861720Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-13T22:21:59.7864070Z with:
+2026-12-13T22:21:59.7865900Z   name: Anamorph-macOS-icon-staged
+2026-12-13T22:21:59.7867400Z   path: build/icon-validation-macos-staged.json
+build/icon-render-staged
+
+2026-12-13T22:21:59.7874100Z   if-no-files-found: error
+2026-12-13T22:21:59.7876220Z   compression-level: 6
+2026-12-13T22:21:59.7880440Z   overwrite: false
+2026-12-13T22:21:59.7881520Z   include-hidden-files: false
+2026-12-13T22:21:59.7883490Z   archive: true
+2026-12-13T22:21:59.7885920Z env:
+2026-12-13T22:21:59.7890160Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:21:59.7892150Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:21:59.7893710Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:21:59.7895860Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:21:59.7918610Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:21:59.7919200Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:21:59.7919880Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:21:59.7920520Z ##[endgroup]
+2026-12-13T22:22:00.5489470Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-13T22:22:00.5774020Z The least common ancestor is /Users/runner/work/Anamorph/Anamorph/build. This will be the root directory of the artifact
+2026-12-13T22:22:00.5882440Z With the provided path, there will be 28 files uploaded
+2026-12-13T22:22:00.6025900Z Artifact name is valid!
+2026-12-13T22:22:00.6032690Z Root directory input is valid!
+2026-12-13T22:22:00.8472950Z Uploading artifact: Anamorph-macOS-icon-staged.zip
+2026-12-13T22:22:00.8475490Z Beginning upload of artifact content to blob storage
+2026-12-13T22:22:01.5617090Z Uploaded bytes 2193576
+2026-12-13T22:22:01.6100700Z Finished uploading artifact content to blob storage!
+2026-12-13T22:22:01.6106340Z SHA256 digest of uploaded artifact is 13c48630ea38bd7e109be203ce55f5aaa2d18cebe612950744b7d392525aaa7b
+2026-12-13T22:22:01.6109660Z Finalizing artifact upload
+2026-12-13T22:22:02.1387920Z Artifact Anamorph-macOS-icon-staged successfully finalized. Artifact ID 16699824633
+2026-12-13T22:22:02.1389340Z Artifact Anamorph-macOS-icon-staged has been successfully uploaded! Final size is 2193576 bytes. Artifact ID is 16699824633
+2026-12-13T22:22:02.1393960Z Artifact download URL: https://github.com/skyRolly/Anamorph/actions/runs/49167681691/artifacts/16699824633
+2026-12-13T22:22:02.1579240Z ##[group]Run python3 scripts/test-macos-receipts.py --self-test
+2026-12-13T22:22:02.1579710Z [36;1mpython3 scripts/test-macos-receipts.py --self-test[0m
+2026-12-13T22:22:02.1580190Z [36;1mpython3 scripts/test-macos-receipt-gates.py --report build/receipt-scheduling-faults.json[0m
+2026-12-13T22:22:02.1915830Z shell: /bin/bash -e {0}
+2026-12-13T22:22:02.1916050Z env:
+2026-12-13T22:22:02.1916300Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:22:02.1916610Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:22:02.1916850Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:22:02.1917310Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:22:02.1917750Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:22:02.1917970Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:22:02.1918310Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:22:02.1918580Z ##[endgroup]
+2026-12-13T22:22:02.4593490Z installed-receipt self-test passed: 3 valid components, metadata/payload/ownership/separation/guard negatives
+2026-12-13T22:22:02.5745380Z receipt scheduling contract verified; dependency mutants rejected
+2026-12-13T22:22:02.5902100Z ##[group]Run PKG=(dist/Anamorph-*-macOS.pkg)
+2026-12-13T22:22:02.5902470Z [36;1mPKG=(dist/Anamorph-*-macOS.pkg)[0m
+2026-12-13T22:22:02.5902730Z [36;1mtest "${#PKG[@]}" -eq 1[0m
+2026-12-13T22:22:02.5903160Z [36;1mpython3 scripts/test-macos-receipts.py --package "${PKG[0]}" --staged-dir dist/Anamorph-macOS[0m
+2026-12-13T22:22:02.5941220Z shell: /bin/bash -e {0}
+2026-12-13T22:22:02.5941450Z env:
+2026-12-13T22:22:02.5941660Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:22:02.5941930Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:22:02.5942130Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:22:02.5942410Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:22:02.5942710Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:22:02.5942910Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:22:02.5943150Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:22:02.5943390Z ##[endgroup]
+2026-12-13T22:22:15.1952850Z {
+2026-12-13T22:22:15.2053740Z   "product": "Anamorph",
+2026-12-13T22:22:15.2079270Z   "package": "/Users/runner/work/Anamorph/Anamorph/dist/Anamorph-0.10.1-macOS.pkg",
+2026-12-13T22:22:15.2085430Z   "package_sha256": "a9f1c2225393aff84124d3475c927b49473bfe9335451ec8f4db7fbed334d9b8",
+2026-12-13T22:22:15.2093960Z   "version": "0.10.1",
+2026-12-13T22:22:15.2110280Z   "components": {
+2026-12-13T22:22:15.2118030Z     "vst3": {
+2026-12-13T22:22:15.2132040Z       "receipt": {
+2026-12-13T22:22:15.2134900Z         "install-location": "Library/Audio/Plug-Ins/VST3",
+2026-12-13T22:22:15.2144240Z         "install-time": 1797200533,
+2026-12-13T22:22:15.2150280Z         "pkg-version": "0.10.1",
+2026-12-13T22:22:15.2163980Z         "pkgid": "tech.rolly.anamorph.vst3",
+2026-12-13T22:22:15.2164920Z         "receipt-plist-version": 1.0,
+2026-12-13T22:22:15.2166030Z         "volume": "/"
+2026-12-13T22:22:15.2166870Z       },
+2026-12-13T22:22:15.2167660Z       "bundle": "/Library/Audio/Plug-Ins/VST3/Anamorph.vst3",
+2026-12-13T22:22:15.2168510Z       "CFBundleIdentifier": "tech.rolly.anamorph",
+2026-12-13T22:22:15.2169360Z       "file_count": 11,
+2026-12-13T22:22:15.2170660Z       "payload_sha256": {
+2026-12-13T22:22:15.2173650Z         "Contents/Info.plist": "4722943a01e877adccf16b334f1c60050ac31ac1cb3b9901580616380ae75437",
+2026-12-13T22:22:15.2174910Z         "Contents/MacOS/Anamorph": "af65b0c757f43e01a6211e391322acf8ff1ea318b2c555223160a7b4bacf1886",
+2026-12-13T22:22:15.2176990Z         "Contents/PkgInfo": "d06a80ba92de0833d0ed03de1b02b7c8913f126d9e8c8931b190765dd5d83b11",
+2026-12-13T22:22:15.2177800Z         "Contents/Resources/AppIcon.icns": "9915858b2df52c20eb857c3329ac3e52bf1a1aa1f048be46550b499e9be3cb4d",
+2026-12-13T22:22:15.2179450Z         "Contents/Resources/moduleinfo.json": "bec2b3dbf01b47298f61d4316159883a7612da1d1f8cf8803aa5da43c0bed7ce",
+2026-12-13T22:22:15.2181220Z         "Contents/_CodeSignature/CodeResources": "a929cf558d7464b9d84144c90068972ffa370852343c0b3aa9d8ed3bf748e085"
+2026-12-13T22:22:15.2182230Z       }
+2026-12-13T22:22:15.2182650Z     },
+2026-12-13T22:22:15.2183650Z     "au": {
+2026-12-13T22:22:15.2184270Z       "receipt": {
+2026-12-13T22:22:15.2185160Z         "install-location": "Library/Audio/Plug-Ins/Components",
+2026-12-13T22:22:15.2186940Z         "install-time": 1797200533,
+2026-12-13T22:22:15.2187690Z         "pkg-version": "0.10.1",
+2026-12-13T22:22:15.2188510Z         "pkgid": "tech.rolly.anamorph.au",
+2026-12-13T22:22:15.2189340Z         "receipt-plist-version": 1.0,
+2026-12-13T22:22:15.2190310Z         "volume": "/"
+2026-12-13T22:22:15.2191080Z       },
+2026-12-13T22:22:15.2191780Z       "bundle": "/Library/Audio/Plug-Ins/Components/Anamorph.component",
+2026-12-13T22:22:15.2192590Z       "CFBundleIdentifier": "tech.rolly.anamorph",
+2026-12-13T22:22:15.2193760Z       "file_count": 10,
+2026-12-13T22:22:15.2194330Z       "payload_sha256": {
+2026-12-13T22:22:15.2195110Z         "Contents/Info.plist": "6624e0b3a0b26e001880db1a30e3c25721cad70203ebc5c8cc6ee1767367819f",
+2026-12-13T22:22:15.2197930Z         "Contents/MacOS/Anamorph": "1efbc64b089dd6a08b668b57b61243cf5e9be726f0d5875dd991b8dda963e3e4",
+2026-12-13T22:22:15.2199200Z         "Contents/PkgInfo": "d06a80ba92de0833d0ed03de1b02b7c8913f126d9e8c8931b190765dd5d83b11",
+2026-12-13T22:22:15.2200240Z         "Contents/Resources/AppIcon.icns": "9915858b2df52c20eb857c3329ac3e52bf1a1aa1f048be46550b499e9be3cb4d",
+2026-12-13T22:22:15.2202400Z         "Contents/_CodeSignature/CodeResources": "ee0708d01b8e27a3480a6dd642453feba06c1110299af8077d5cebb8af2a646f"
+2026-12-13T22:22:15.2204560Z       }
+2026-12-13T22:22:15.2205510Z     },
+2026-12-13T22:22:15.2206660Z     "app": {
+2026-12-13T22:22:15.2208120Z       "receipt": {
+2026-12-13T22:22:15.2211930Z         "install-location": "Applications",
+2026-12-13T22:22:15.2218090Z         "install-time": 1797200533,
+2026-12-13T22:22:15.2223120Z         "pkg-version": "0.10.1",
+2026-12-13T22:22:15.2226130Z         "pkgid": "tech.rolly.anamorph.app",
+2026-12-13T22:22:15.2228750Z         "receipt-plist-version": 1.0,
+2026-12-13T22:22:15.2231390Z         "volume": "/"
+2026-12-13T22:22:15.2234160Z       },
+2026-12-13T22:22:15.2236280Z       "bundle": "/Applications/Anamorph.app",
+2026-12-13T22:22:15.2238700Z       "CFBundleIdentifier": "tech.rolly.anamorph",
+2026-12-13T22:22:15.2240570Z       "file_count": 11,
+2026-12-13T22:22:15.2244990Z       "payload_sha256": {
+2026-12-13T22:22:15.2251980Z         "Contents/Info.plist": "f69b2f317f3bc78eb4be71546244e7aff28702902368934d28cfd36996316abb",
+2026-12-13T22:22:15.2253760Z         "Contents/MacOS/Anamorph": "d7527c611dd36109f118de99ceabcec85dab15e7e233a77ba182253700e7c0c5",
+2026-12-13T22:22:15.2256340Z         "Contents/PkgInfo": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0",
+2026-12-13T22:22:15.2258110Z         "Contents/Resources/AppIcon.icns": "9915858b2df52c20eb857c3329ac3e52bf1a1aa1f048be46550b499e9be3cb4d",
+2026-12-13T22:22:15.2259250Z         "Contents/Resources/RecentFilesMenuTemplate.nib": "718eb4c5a3a5564dd832ae9a36cf649f3ef257ce896dd921693eeb6101bd008a",
+2026-12-13T22:22:15.2260270Z         "Contents/_CodeSignature/CodeResources": "e3ed673d7f56576730e463cfafc426e300593bbbfd1a8b31946884761d6944e9"
+2026-12-13T22:22:15.2263610Z       }
+2026-12-13T22:22:15.2267060Z     }
+2026-12-13T22:22:15.2273200Z   },
+2026-12-13T22:22:15.2275280Z   "failure": null,
+2026-12-13T22:22:15.2275970Z   "installation_started": true,
+2026-12-13T22:22:15.2281120Z   "scope": "real default full installation on disposable GitHub macOS VM; no GUI/DAW certification",
+2026-12-13T22:22:15.2282170Z   "host": {
+2026-12-13T22:22:15.2284190Z     "macOS": "26.7.3",
+2026-12-13T22:22:15.2287310Z     "architecture": "arm64",
+2026-12-13T22:22:15.2289760Z     "source_head": "98232689b7dd689b61ff3c56a1842a3d79ed9d25",
+2026-12-13T22:22:15.2294620Z     "run": "49167681691"
+2026-12-13T22:22:15.2296880Z   },
+2026-12-13T22:22:15.2300890Z   "preexisting_receipts_preserved": true,
+2026-12-13T22:22:15.2315340Z   "sibling_receipts_unchanged": true,
+2026-12-13T22:22:15.2316190Z   "sibling_receipt_count": 0,
+2026-12-13T22:22:15.2317690Z   "both_product_coinstallation_tested": false
+2026-12-13T22:22:15.2332210Z }
+2026-12-13T22:22:15.2807830Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-13T22:22:15.2808190Z with:
+2026-12-13T22:22:15.2808590Z   name: Anamorph-macOS-installed-receipts
+2026-12-13T22:22:15.2809270Z   path: build/installed-receipts-macos.json
+build/anamorph-receipt-logs
+build/receipt-scheduling-faults.json
+
+2026-12-13T22:22:15.2809920Z   if-no-files-found: error
+2026-12-13T22:22:15.2810600Z   compression-level: 6
+2026-12-13T22:22:15.2810960Z   overwrite: false
+2026-12-13T22:22:15.2811420Z   include-hidden-files: false
+2026-12-13T22:22:15.2811850Z   archive: true
+2026-12-13T22:22:15.2812020Z env:
+2026-12-13T22:22:15.2812250Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:22:15.2812640Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:22:15.2812910Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:22:15.2813670Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:22:15.2814130Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:22:15.2814840Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:22:15.2815260Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:22:15.2815480Z ##[endgroup]
+2026-12-13T22:22:15.7186410Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-13T22:22:15.7189000Z The least common ancestor is /Users/runner/work/Anamorph/Anamorph/build. This will be the root directory of the artifact
+2026-12-13T22:22:15.7189960Z With the provided path, there will be 16 files uploaded
+2026-12-13T22:22:15.7191560Z Artifact name is valid!
+2026-12-13T22:22:15.7192340Z Root directory input is valid!
+2026-12-13T22:22:16.1083060Z Uploading artifact: Anamorph-macOS-installed-receipts.zip
+2026-12-13T22:22:16.1315750Z Beginning upload of artifact content to blob storage
+2026-12-13T22:22:16.3029520Z Uploaded bytes 7522
+2026-12-13T22:22:16.3504990Z Finished uploading artifact content to blob storage!
+2026-12-13T22:22:16.3507970Z SHA256 digest of uploaded artifact is 0ad6af4004b527e95b4d5aa284132975176389dd287e9ae5610ecac3daea41fc
+2026-12-13T22:22:16.3510130Z Finalizing artifact upload
+2026-12-13T22:22:16.7746620Z Artifact Anamorph-macOS-installed-receipts successfully finalized. Artifact ID 16700755805
+2026-12-13T22:22:16.7749070Z Artifact Anamorph-macOS-installed-receipts has been successfully uploaded! Final size is 7522 bytes. Artifact ID is 16700755805
+2026-12-13T22:22:16.7755560Z Artifact download URL: https://github.com/skyRolly/Anamorph/actions/runs/49167681691/artifacts/16700755805
+2026-12-13T22:22:16.8083690Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-13T22:22:16.8084230Z with:
+2026-12-13T22:22:16.8084700Z   name: Anamorph-macOS-debug
+2026-12-13T22:22:16.8085070Z   path: dist/Anamorph-macOS-debug
+2026-12-13T22:22:16.8085460Z   if-no-files-found: error
+2026-12-13T22:22:16.8085790Z   compression-level: 6
+2026-12-13T22:22:16.8086080Z   overwrite: false
+2026-12-13T22:22:16.8086380Z   include-hidden-files: false
+2026-12-13T22:22:16.8086700Z   archive: true
+2026-12-13T22:22:16.8086940Z env:
+2026-12-13T22:22:16.8087190Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:22:16.8087790Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:22:16.8088110Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:22:16.8088660Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:22:16.8089140Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:22:16.8089780Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:22:16.8090320Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:22:16.8091170Z ##[endgroup]
+2026-12-13T22:22:17.4032660Z With the provided path, there will be 12 files uploaded
+2026-12-13T22:22:17.4072790Z Artifact name is valid!
+2026-12-13T22:22:17.4094130Z Root directory input is valid!
+2026-12-13T22:22:17.6438750Z Uploading artifact: Anamorph-macOS-debug.zip
+2026-12-13T22:22:17.6448980Z Beginning upload of artifact content to blob storage
+2026-12-13T22:22:20.4642150Z Uploaded bytes 8388608
+2026-12-13T22:22:21.6868830Z Uploaded bytes 16777216
+2026-12-13T22:22:23.4027660Z Uploaded bytes 25165824
+2026-12-13T22:22:24.9536910Z Uploaded bytes 33554432
+2026-12-13T22:22:26.3573740Z Uploaded bytes 41943040
+2026-12-13T22:22:29.2216220Z Uploaded bytes 50331648
+2026-12-13T22:22:31.2307740Z Uploaded bytes 58720256
+2026-12-13T22:22:31.4779890Z Uploaded bytes 59809551
+2026-12-13T22:22:31.5469790Z Finished uploading artifact content to blob storage!
+2026-12-13T22:22:31.5581270Z SHA256 digest of uploaded artifact is 0c1797afbbc7cd6a3ca960709edcf6522d7706ed140ac117da021293f6d3559b
+2026-12-13T22:22:31.5729200Z Finalizing artifact upload
+2026-12-13T22:22:32.0306390Z Artifact Anamorph-macOS-debug successfully finalized. Artifact ID 16699969407
+2026-12-13T22:22:32.0326770Z Artifact Anamorph-macOS-debug has been successfully uploaded! Final size is 59809551 bytes. Artifact ID is 16699969407
+2026-12-13T22:22:32.0352060Z Artifact download URL: https://github.com/skyRolly/Anamorph/actions/runs/49167681691/artifacts/16699969407
+2026-12-13T22:22:32.0827730Z ##[group]Run if [ "true" != "true" ]; then
+2026-12-13T22:22:32.0828560Z [36;1mif [ "true" != "true" ]; then[0m
+2026-12-13T22:22:32.0831110Z [36;1m  echo "::error::no usable dSYM was produced. Since -Wl,-object_path_lto landed this is a REGRESSION, not the expected Release+LTO outcome: ld64 keeps the LTO object dsymutil needs, and the 'Assert LTO ran' step earlier in this job confirmed it did. Check that flag and the retained-object directory. Do NOT resolve this by disabling LTO, and do NOT relax this assertion -- the customer artifacts for this run were built, validated and uploaded before this step ran."[0m
+2026-12-13T22:22:32.0836300Z [36;1m  exit 1[0m
+2026-12-13T22:22:32.0837670Z [36;1mfi[0m
+2026-12-13T22:22:32.0839440Z [36;1mecho "validated dSYM(s) captured and uploaded as Anamorph-macOS-debug"[0m
+2026-12-13T22:22:32.1042620Z shell: /bin/bash -e {0}
+2026-12-13T22:22:32.1043330Z env:
+2026-12-13T22:22:32.1044310Z   ANAMORPH_PLUGINVAL_STRICTNESS: 10
+2026-12-13T22:22:32.1045430Z   ANAMORPH_CLANG_VERSION: 22
+2026-12-13T22:22:32.1045770Z   ANAMORPH_GCC_VERSION: 16
+2026-12-13T22:22:32.1046400Z   CCACHE_DIR: /Users/runner/work/Anamorph/Anamorph/.ccache
+2026-12-13T22:22:32.1047030Z   CCACHE_MAXSIZE: 1G
+2026-12-13T22:22:32.1047530Z   CCACHE_COMPILERCHECK: content
+2026-12-13T22:22:32.1048170Z   ANAMORPH_COMPILER_LAUNCHER: ccache
+2026-12-13T22:22:32.1048650Z ##[endgroup]
+2026-12-13T22:22:32.1870370Z validated dSYM(s) captured and uploaded as Anamorph-macOS-debug
+2026-12-13T22:22:32.2261370Z Post job cleanup.
+2026-12-13T22:22:32.6032260Z [command]/opt/homebrew/bin/git version
+2026-12-13T22:22:32.6772100Z git version 2.56.1
+2026-12-13T22:22:32.7351800Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/6ae1184a-d2cd-4d2d-ba80-59540d719849/.gitconfig'
+2026-12-13T22:22:32.7459820Z Temporarily overriding HOME='/Users/runner/work/_temp/6ae1184a-d2cd-4d2d-ba80-59540d719849' before making global git config changes
+2026-12-13T22:22:32.7572370Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-13T22:22:32.7706560Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/Anamorph/Anamorph
+2026-12-13T22:22:32.8041620Z Removing SSH command configuration
+2026-12-13T22:22:32.8148500Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-13T22:22:32.8507230Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-13T22:22:33.4080580Z Removing HTTP extra header
+2026-12-13T22:22:33.4184770Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-13T22:22:33.4440520Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-13T22:22:33.6735720Z Removing includeIf entries pointing to credentials config files
+2026-12-13T22:22:33.6742580Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-13T22:22:33.6830090Z includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path
+2026-12-13T22:22:33.6831090Z includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path
+2026-12-13T22:22:33.6832180Z includeif.gitdir:/github/workspace/.git.path
+2026-12-13T22:22:33.6832930Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-13T22:22:33.6842110Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path
+2026-12-13T22:22:33.6917580Z /Users/runner/work/_temp/git-credentials-8d7f5209-f74b-4782-ae83-667970736e3b.config
+2026-12-13T22:22:33.6926570Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path \/Users\/runner\/work\/_temp\/git\-credentials\-8d7f5209\-f74b\-4782\-ae83\-667970736e3b\.config
+2026-12-13T22:22:33.7049620Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path
+2026-12-13T22:22:33.7143850Z /Users/runner/work/_temp/git-credentials-8d7f5209-f74b-4782-ae83-667970736e3b.config
+2026-12-13T22:22:33.7156040Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path \/Users\/runner\/work\/_temp\/git\-credentials\-8d7f5209\-f74b\-4782\-ae83\-667970736e3b\.config
+2026-12-13T22:22:33.7307720Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-13T22:22:33.7378180Z /github/runner_temp/git-credentials-8d7f5209-f74b-4782-ae83-667970736e3b.config
+2026-12-13T22:22:33.7461670Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8d7f5209\-f74b\-4782\-ae83\-667970736e3b\.config
+2026-12-13T22:22:33.7473330Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-13T22:22:33.7562200Z /github/runner_temp/git-credentials-8d7f5209-f74b-4782-ae83-667970736e3b.config
+2026-12-13T22:22:33.7565870Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8d7f5209\-f74b\-4782\-ae83\-667970736e3b\.config
+2026-12-13T22:22:33.7679080Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-13T22:22:33.9112990Z Removing credentials config '/Users/runner/work/_temp/git-credentials-8d7f5209-f74b-4782-ae83-667970736e3b.config'
+2026-12-13T22:22:33.9258340Z Cleaning up orphan processes

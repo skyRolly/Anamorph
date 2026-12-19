@@ -1,0 +1,383 @@
+﻿2026-12-14T00:54:07.7237463Z Current runner version: '2.338.2'
+2026-12-14T00:54:07.7255040Z ##[group]Runner Image Provisioner
+2026-12-14T00:54:07.7255523Z Hosted Compute Agent
+2026-12-14T00:54:07.7255818Z Version: 20261207.648
+2026-12-14T00:54:07.7256185Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-14T00:54:07.7256580Z Build Date: 2026-12-07T12:11:09Z
+2026-12-14T00:54:07.7257253Z Worker ID: {4b1fc1c2-d76e-4377-800d-b5de8d72b0b2}
+2026-12-14T00:54:07.7257640Z Region: westus3
+2026-12-14T00:54:07.7257917Z Cloud: Azure
+2026-12-14T00:54:07.7258192Z ##[endgroup]
+2026-12-14T00:54:07.7258882Z ##[group]Operating System
+2026-12-14T00:54:07.7259240Z Microsoft Windows Server 2025
+2026-12-14T00:54:07.7259552Z 10.0.26100
+2026-12-14T00:54:07.7259887Z Datacenter
+2026-12-14T00:54:07.7260188Z ##[endgroup]
+2026-12-14T00:54:07.7260465Z ##[group]Runner Image
+2026-12-14T00:54:07.7260772Z Image: windows-2025-vs2026
+2026-12-14T00:54:07.7261077Z Version: 20261207.335.1
+2026-12-14T00:54:07.7261976Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+2026-12-14T00:54:07.7262806Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+2026-12-14T00:54:07.7263312Z ##[endgroup]
+2026-12-14T00:54:07.7263896Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T00:54:07.7265009Z Contents: read
+2026-12-14T00:54:07.7265298Z Metadata: read
+2026-12-14T00:54:07.7265573Z ##[endgroup]
+2026-12-14T00:54:07.7266815Z Secret source: Actions
+2026-12-14T00:54:07.7267297Z Cache mode: write
+2026-12-14T00:54:07.7267749Z Prepare workflow directory
+2026-12-14T00:54:07.7507584Z Prepare all required actions
+2026-12-14T00:54:07.7550857Z Getting action download info
+2026-12-14T00:54:08.1577716Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-14T00:54:08.2358366Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-14T00:54:08.3891091Z Complete job name: windows-objects
+2026-12-14T00:54:08.5555915Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-14T00:54:08.5556651Z with:
+2026-12-14T00:54:08.5556865Z   repository: skyRolly/Anamorph
+2026-12-14T00:54:08.5558894Z   token: ***
+2026-12-14T00:54:08.5559099Z   ssh-strict: true
+2026-12-14T00:54:08.5559309Z   ssh-user: git
+2026-12-14T00:54:08.5559525Z   persist-credentials: true
+2026-12-14T00:54:08.5559763Z   clean: true
+2026-12-14T00:54:08.5559981Z   sparse-checkout-cone-mode: true
+2026-12-14T00:54:08.5560231Z   fetch-depth: 1
+2026-12-14T00:54:08.5560439Z   fetch-tags: false
+2026-12-14T00:54:08.5560656Z   show-progress: true
+2026-12-14T00:54:08.5560870Z   lfs: false
+2026-12-14T00:54:08.5561063Z   submodules: false
+2026-12-14T00:54:08.5561280Z   set-safe-directory: true
+2026-12-14T00:54:08.5561527Z   allow-unsafe-pr-checkout: false
+2026-12-14T00:54:08.5561858Z ##[endgroup]
+2026-12-14T00:54:08.6583875Z Syncing repository: skyRolly/Anamorph
+2026-12-14T00:54:08.6584929Z ##[group]Getting Git version info
+2026-12-14T00:54:08.6585238Z Working directory is 'D:\a\Anamorph\Anamorph'
+2026-12-14T00:54:08.7063916Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-14T00:54:09.0786317Z git version 2.56.1.windows.2
+2026-12-14T00:54:09.0818717Z ##[endgroup]
+2026-12-14T00:54:09.0830063Z Temporarily overriding HOME='D:\a\_temp\e97bac36-dd74-4236-95af-00e2ae13bed8' before making global git config changes
+2026-12-14T00:54:09.0830728Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T00:54:09.0836561Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Anamorph\Anamorph
+2026-12-14T00:54:09.1372645Z Deleting the contents of 'D:\a\Anamorph\Anamorph'
+2026-12-14T00:54:09.1375866Z ##[group]Determining repository object format
+2026-12-14T00:54:09.1377310Z ##[endgroup]
+2026-12-14T00:54:09.1377824Z ##[group]Initializing the repository
+2026-12-14T00:54:09.1384209Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\Anamorph\Anamorph
+2026-12-14T00:54:09.2051388Z Initialized empty Git repository in D:/a/Anamorph/Anamorph/.git/
+2026-12-14T00:54:09.2084566Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/skyRolly/Anamorph
+2026-12-14T00:54:09.2606809Z ##[endgroup]
+2026-12-14T00:54:09.2607245Z ##[group]Disabling automatic garbage collection
+2026-12-14T00:54:09.2614159Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-14T00:54:09.2853264Z ##[endgroup]
+2026-12-14T00:54:09.2854012Z ##[group]Setting up auth
+2026-12-14T00:54:09.2854453Z Removing SSH command configuration
+2026-12-14T00:54:09.2861726Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T00:54:09.3099791Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-14T00:54:10.6802576Z Removing HTTP extra header
+2026-12-14T00:54:10.6808234Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T00:54:10.7047938Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-14T00:54:11.0741361Z Removing includeIf entries pointing to credentials config files
+2026-12-14T00:54:11.0748396Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T00:54:11.0992657Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-14T00:54:11.4445641Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-6db56602-83c2-457d-93f8-43fb387e9729.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-14T00:54:11.4686891Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Anamorph/Anamorph/.git.path D:\a\_temp\git-credentials-6db56602-83c2-457d-93f8-43fb387e9729.config
+2026-12-14T00:54:11.4916045Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Anamorph/Anamorph/.git/worktrees/*.path D:\a\_temp\git-credentials-6db56602-83c2-457d-93f8-43fb387e9729.config
+2026-12-14T00:54:11.5206522Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-6db56602-83c2-457d-93f8-43fb387e9729.config
+2026-12-14T00:54:11.5443904Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-6db56602-83c2-457d-93f8-43fb387e9729.config
+2026-12-14T00:54:11.5678413Z ##[endgroup]
+2026-12-14T00:54:11.5678797Z ##[group]Fetching the repository
+2026-12-14T00:54:11.5686748Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +bc854cf3509e5c5c7ea408abc3ac2f9248850542:refs/remotes/origin/codex/juce907-attribution-audit
+2026-12-14T00:54:14.9511016Z From https://github.com/skyRolly/Anamorph
+2026-12-14T00:54:14.9511751Z  * [new ref]         bc854cf3509e5c5c7ea408abc3ac2f9248850542 -> origin/codex/juce907-attribution-audit
+2026-12-14T00:54:14.9546411Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/codex/juce907-attribution-audit
+2026-12-14T00:54:14.9879216Z   origin/codex/juce907-attribution-audit
+2026-12-14T00:54:14.9909781Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/codex/juce907-attribution-audit
+2026-12-14T00:54:15.0217030Z bc854cf3509e5c5c7ea408abc3ac2f9248850542
+2026-12-14T00:54:15.0243007Z ##[endgroup]
+2026-12-14T00:54:15.0243314Z ##[group]Determining the checkout info
+2026-12-14T00:54:15.0243595Z ##[endgroup]
+2026-12-14T00:54:15.0247780Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-14T00:54:15.0565205Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-14T00:54:15.0804416Z ##[group]Checking out the ref
+2026-12-14T00:54:15.0810404Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B codex/juce907-attribution-audit refs/remotes/origin/codex/juce907-attribution-audit
+2026-12-14T00:54:15.9347412Z Switched to a new branch 'codex/juce907-attribution-audit'
+2026-12-14T00:54:15.9463461Z branch 'codex/juce907-attribution-audit' set up to track 'origin/codex/juce907-attribution-audit'.
+2026-12-14T00:54:15.9580978Z ##[endgroup]
+2026-12-14T00:54:15.9955005Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-14T00:54:16.0194119Z bc854cf3509e5c5c7ea408abc3ac2f9248850542
+2026-12-14T00:54:16.0500853Z ##[group]Run New-Item -ItemType Directory -Force audit-windows | Out-Null
+2026-12-14T00:54:16.0501271Z [36;1mNew-Item -ItemType Directory -Force audit-windows | Out-Null[0m
+2026-12-14T00:54:16.0978222Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T00:54:16.0978459Z ##[endgroup]
+2026-12-14T00:54:16.4303259Z ##[group]Run cmake -B build -DANAMORPH_BUILD_NUMBER=3157
+2026-12-14T00:54:16.4303520Z [36;1mcmake -B build -DANAMORPH_BUILD_NUMBER=3157[0m
+2026-12-14T00:54:16.4349929Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T00:54:16.4350119Z ##[endgroup]
+2026-12-14T00:54:27.2089275Z -- Building for: Visual Studio 18 2026
+2026-12-14T00:54:27.2089709Z -- The C compiler identification is MSVC 19.52.37029.0
+2026-12-14T00:54:28.6189014Z -- The CXX compiler identification is MSVC 19.52.37029.0
+2026-12-14T00:54:28.7513709Z -- Detecting C compiler ABI info
+2026-12-14T00:54:29.7326767Z -- Detecting C compiler ABI info - done
+2026-12-14T00:54:29.7585909Z -- Check for working C compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+2026-12-14T00:54:29.7642681Z -- Detecting C compile features
+2026-12-14T00:54:29.7643037Z -- Detecting C compile features - done
+2026-12-14T00:54:29.8170832Z -- Detecting CXX compiler ABI info
+2026-12-14T00:54:30.2884464Z -- Detecting CXX compiler ABI info - done
+2026-12-14T00:54:30.2991694Z -- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+2026-12-14T00:54:30.2995718Z -- Detecting CXX compile features
+2026-12-14T00:54:30.3001132Z -- Detecting CXX compile features - done
+2026-12-14T00:54:30.3475881Z -- Anamorph: requested JUCE 9.0.7 (ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a); resolving via FetchContent
+2026-12-14T00:54:39.8117769Z -- Anamorph: effective JUCE Windows source ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a plus SHA-256 ec7e88c3a70bebe5fb01976de53aed407f622d25f6a8cb46a6c58bf4d7fb4c58, inventory aab117268aa3f3176cbabdcac5cf6f1bc81dbcc5b0cc732ef707b3bab0ffacf2
+2026-12-14T00:54:40.3900571Z -- Configuring juceaide
+2026-12-14T00:54:42.8816317Z -- Building juceaide
+2026-12-14T00:55:46.0561697Z -- Exporting juceaide
+2026-12-14T00:55:46.0566232Z -- Testing juceaide
+2026-12-14T00:55:46.0753072Z -- Finished setting up juceaide
+2026-12-14T00:55:46.1473243Z -- Anamorph: verified JUCE source HEAD ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a at D:/a/Anamorph/Anamorph/build/_deps/juce-src
+2026-12-14T00:55:46.1473863Z -- Anamorph: x86-64 ISA baseline (ADR-0032) -- /arch:AVX2 (MSVC target x64)
+2026-12-14T00:55:46.3003826Z -- Configuring done (89.0s)
+2026-12-14T00:55:46.4091732Z -- Generating done (0.1s)
+2026-12-14T00:55:46.4097820Z -- Build files have been written to: D:/a/Anamorph/Anamorph/build
+2026-12-14T00:55:46.4908415Z ##[group]Run cmake --build build --config Release --target Anamorph_VST3 Anamorph_Standalone --verbose *> audit-windows/build.log
+2026-12-14T00:55:46.4909116Z [36;1mcmake --build build --config Release --target Anamorph_VST3 Anamorph_Standalone --verbose *> audit-windows/build.log[0m
+2026-12-14T00:55:46.4909432Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-14T00:55:46.4953737Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T00:55:46.4953940Z ##[endgroup]
+2026-12-14T01:00:15.8646535Z ##[group]Run python scripts/audit_juce907_objects.py --platform windows --build build --out audit-windows
+2026-12-14T01:00:15.8647060Z [36;1mpython scripts/audit_juce907_objects.py --platform windows --build build --out audit-windows[0m
+2026-12-14T01:00:15.8697019Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T01:00:15.8697269Z ##[endgroup]
+2026-12-14T01:00:19.2269965Z {
+2026-12-14T01:00:19.2270517Z   "source": "bc854cf3509e5c5c7ea408abc3ac2f9248850542",
+2026-12-14T01:00:19.2270900Z   "tree": "bc5de6239235dad53557069b117d3fcc4df25b03",
+2026-12-14T01:00:19.2271322Z   "build": "D:\\a\\Anamorph\\Anamorph\\build",
+2026-12-14T01:00:19.2271627Z   "platform": "windows",
+2026-12-14T01:00:19.2271908Z   "host": "Windows-2025Server-10.0.26100-SP0",
+2026-12-14T01:00:19.2272196Z   "machine": "AMD64",
+2026-12-14T01:00:19.2272421Z   "run_id": "49188053312",
+2026-12-14T01:00:19.2272705Z   "run_attempt": "1",
+2026-12-14T01:00:19.2273022Z   "image": "20261207.335.1",
+2026-12-14T01:00:19.2273294Z   "effective_juce": [
+2026-12-14T01:00:19.2273509Z     "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a",
+2026-12-14T01:00:19.2273785Z     "ec7e88c3a70bebe5fb01976de53aed407f622d25f6a8cb46a6c58bf4d7fb4c58",
+2026-12-14T01:00:19.2274106Z     "aab117268aa3f3176cbabdcac5cf6f1bc81dbcc5b0cc732ef707b3bab0ffacf2"
+2026-12-14T01:00:19.2274358Z   ],
+2026-12-14T01:00:19.2274509Z   "objects_found": 63,
+2026-12-14T01:00:19.2274676Z   "checks": {
+2026-12-14T01:00:19.2274830Z     "FLAC": {
+2026-12-14T01:00:19.2275005Z       "objects": [],
+2026-12-14T01:00:19.2275164Z       "results": [],
+2026-12-14T01:00:19.2275354Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2275583Z     },
+2026-12-14T01:00:19.2275729Z     "Ogg": {
+2026-12-14T01:00:19.2275877Z       "objects": [],
+2026-12-14T01:00:19.2276035Z       "results": [],
+2026-12-14T01:00:19.2276220Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2276428Z     },
+2026-12-14T01:00:19.2276575Z     "Vorbis": {
+2026-12-14T01:00:19.2276730Z       "objects": [],
+2026-12-14T01:00:19.2276886Z       "results": [],
+2026-12-14T01:00:19.2277066Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2277269Z     },
+2026-12-14T01:00:19.2277409Z     "JPEG": {
+2026-12-14T01:00:19.2277603Z       "objects": [],
+2026-12-14T01:00:19.2277848Z       "results": [],
+2026-12-14T01:00:19.2278032Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2278243Z     },
+2026-12-14T01:00:19.2278428Z     "PNG": {
+2026-12-14T01:00:19.2278583Z       "objects": [],
+2026-12-14T01:00:19.2278741Z       "results": [],
+2026-12-14T01:00:19.2278924Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2279129Z     },
+2026-12-14T01:00:19.2279271Z     "SheenBidi": {
+2026-12-14T01:00:19.2279446Z       "objects": [],
+2026-12-14T01:00:19.2279597Z       "results": [],
+2026-12-14T01:00:19.2279782Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2279983Z     },
+2026-12-14T01:00:19.2280119Z     "HarfBuzz": {
+2026-12-14T01:00:19.2280280Z       "objects": [],
+2026-12-14T01:00:19.2280435Z       "results": [],
+2026-12-14T01:00:19.2280615Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2280811Z     },
+2026-12-14T01:00:19.2280947Z     "LunaSVG": {
+2026-12-14T01:00:19.2281099Z       "objects": [],
+2026-12-14T01:00:19.2281270Z       "results": [],
+2026-12-14T01:00:19.2281445Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2281893Z     },
+2026-12-14T01:00:19.2282045Z     "PlutoVG": {
+2026-12-14T01:00:19.2282198Z       "objects": [],
+2026-12-14T01:00:19.2282349Z       "results": [],
+2026-12-14T01:00:19.2282530Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2282731Z     },
+2026-12-14T01:00:19.2282885Z     "PlutoVG FreeType": {
+2026-12-14T01:00:19.2283059Z       "objects": [],
+2026-12-14T01:00:19.2284782Z       "results": [],
+2026-12-14T01:00:19.2285012Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2285217Z     },
+2026-12-14T01:00:19.2285362Z     "PlutoVG stb": {
+2026-12-14T01:00:19.2285520Z       "objects": [],
+2026-12-14T01:00:19.2285673Z       "results": [],
+2026-12-14T01:00:19.2285853Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2286057Z     },
+2026-12-14T01:00:19.2286192Z     "zlib": {
+2026-12-14T01:00:19.2286340Z       "objects": [],
+2026-12-14T01:00:19.2286491Z       "results": [],
+2026-12-14T01:00:19.2286678Z       "status": "BLOCKED: expected one production object"
+2026-12-14T01:00:19.2286899Z     }
+2026-12-14T01:00:19.2287039Z   },
+2026-12-14T01:00:19.2287182Z   "limitations": [
+2026-12-14T01:00:19.2287515Z     "MSVC /GL objects may not expose /symbols; archive-index matches are supplemental and do not prove final linked contents."
+2026-12-14T01:00:19.2287849Z   ],
+2026-12-14T01:00:19.2288012Z   "format_wrapper_objects": [
+2026-12-14T01:00:19.2288184Z     {
+2026-12-14T01:00:19.2288472Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph_Standalone.dir\\Release\\juce_audio_plugin_client_VST3.obj",
+2026-12-14T01:00:19.2288878Z       "sha256": "82ca1cc29236ab2d00cf90d42ecdf35f8e24afb5c745db23f6faa4afebd508a6"
+2026-12-14T01:00:19.2289144Z     },
+2026-12-14T01:00:19.2289299Z     {
+2026-12-14T01:00:19.2289554Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph_VST3.dir\\Release\\juce_audio_plugin_client_VST3.obj",
+2026-12-14T01:00:19.2289933Z       "sha256": "a98a9eed1d261b4c21fc2f9e542342a382394d6abc7ec329028636ee1943c97b"
+2026-12-14T01:00:19.2290184Z     }
+2026-12-14T01:00:19.2290330Z   ],
+2026-12-14T01:00:19.2290471Z   "product_binaries": [
+2026-12-14T01:00:19.2290630Z     {
+2026-12-14T01:00:19.2290872Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph_artefacts\\Release\\Standalone\\Anamorph.exe",
+2026-12-14T01:00:19.2291227Z       "sha256": "7944c6add09c14911b7539ba34588592351dca34c2369ce01ed539d0ffcab3db"
+2026-12-14T01:00:19.2291475Z     },
+2026-12-14T01:00:19.2291626Z     {
+2026-12-14T01:00:19.2291929Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph_artefacts\\Release\\VST3\\Anamorph.vst3\\Contents\\x86_64-win\\Anamorph.vst3",
+2026-12-14T01:00:19.2292346Z       "sha256": "fc4efdb7eb49c7c2a7ffb3dd94575d32c7d148e3e90f18809a26bc12bbb6d0e6"
+2026-12-14T01:00:19.2292608Z     }
+2026-12-14T01:00:19.2292740Z   ],
+2026-12-14T01:00:19.2293042Z   "dumpbin": "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\dumpbin.exe",
+2026-12-14T01:00:19.2293385Z   "libraries": [
+2026-12-14T01:00:19.2293551Z     {
+2026-12-14T01:00:19.2293790Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph_artefacts\\Release\\Anamorph_SharedCode.lib",
+2026-12-14T01:00:19.2294145Z       "sha256": "789a9e9fd6cde6a45d3109657a67ed2659902d0e4b6b0f004bdf5822d86cb21e"
+2026-12-14T01:00:19.2294397Z     }
+2026-12-14T01:00:19.2294530Z   ],
+2026-12-14T01:00:19.2294674Z   "archive_exit": [
+2026-12-14T01:00:19.2294829Z     0
+2026-12-14T01:00:19.2294968Z   ],
+2026-12-14T01:00:19.2295110Z   "disabled_objects": [
+2026-12-14T01:00:19.2295273Z     {
+2026-12-14T01:00:19.2295512Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_audio_formats_opus.obj",
+2026-12-14T01:00:19.2295880Z       "sha256": "58c25451d497e705e2fa63960cb10b2bee46fd6cf4c0c2768b94aaba5c40f8a2"
+2026-12-14T01:00:19.2296132Z     },
+2026-12-14T01:00:19.2296269Z     {
+2026-12-14T01:00:19.2296511Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_audio_formats_opusfile.obj",
+2026-12-14T01:00:19.2297295Z       "sha256": "8dcfecdc65bf99ae482b768f814c3a19238b1890ef055fbd024219564812f9c8"
+2026-12-14T01:00:19.2297544Z     },
+2026-12-14T01:00:19.2297678Z     {
+2026-12-14T01:00:19.2297914Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_graphics_libwebp_dec.obj",
+2026-12-14T01:00:19.2298541Z       "sha256": "3b2292df8d525b83a78f35e2b86d3a6f539ed5e438b55b78733e0030193ae645"
+2026-12-14T01:00:19.2298806Z     },
+2026-12-14T01:00:19.2298939Z     {
+2026-12-14T01:00:19.2299183Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_graphics_libwebp_dsp_dec.obj",
+2026-12-14T01:00:19.2299545Z       "sha256": "44b4b254e573ceb615893d3391c3a09b0c1ff2a29b64f662da062267260212e7"
+2026-12-14T01:00:19.2299807Z     },
+2026-12-14T01:00:19.2299941Z     {
+2026-12-14T01:00:19.2300195Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_graphics_libwebp_dsp_dec_avx2.obj",
+2026-12-14T01:00:19.2300560Z       "sha256": "3d1f21ed42708c414d3ec783b378b310d678048ff100c6bd203839475087117c"
+2026-12-14T01:00:19.2300806Z     },
+2026-12-14T01:00:19.2300941Z     {
+2026-12-14T01:00:19.2301193Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_graphics_libwebp_dsp_dec_sse41.obj",
+2026-12-14T01:00:19.2301587Z       "sha256": "001c503bc4ed01779e659d77c6005a87844c1feab968f94dd7dea25b426ae69c"
+2026-12-14T01:00:19.2301833Z     },
+2026-12-14T01:00:19.2301968Z     {
+2026-12-14T01:00:19.2302209Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_graphics_libwebp_dsp_enc.obj",
+2026-12-14T01:00:19.2302566Z       "sha256": "c08e10e1ed1429d74d09fd1cd6c5911bad869eedbeb7644dfd421dc5be64f796"
+2026-12-14T01:00:19.2302813Z     },
+2026-12-14T01:00:19.2302947Z     {
+2026-12-14T01:00:19.2303195Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_graphics_libwebp_dsp_enc_avx2.obj",
+2026-12-14T01:00:19.2303683Z       "sha256": "3493609146eaa1a39101d09a7f30a2dae89c5d60650ecc935077caa2f690b35d"
+2026-12-14T01:00:19.2304045Z     },
+2026-12-14T01:00:19.2304177Z     {
+2026-12-14T01:00:19.2304424Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_graphics_libwebp_dsp_enc_sse41.obj",
+2026-12-14T01:00:19.2304797Z       "sha256": "2f591869a0356ee5edb683c7746a6b67a4223b45ff7e4ad1ca186f647ced6c9c"
+2026-12-14T01:00:19.2305044Z     },
+2026-12-14T01:00:19.2305176Z     {
+2026-12-14T01:00:19.2305410Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_graphics_libwebp_enc.obj",
+2026-12-14T01:00:19.2305767Z       "sha256": "fede64a0114ed2e9fe2d5bd1a7cf75dc1d97ed5dd6b4aa3080dfa4892e5c08b4"
+2026-12-14T01:00:19.2306025Z     },
+2026-12-14T01:00:19.2306160Z     {
+2026-12-14T01:00:19.2306427Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_graphics_libwebp_sharpyuv.obj",
+2026-12-14T01:00:19.2306786Z       "sha256": "fe41c36f8e2b19786e10ace775134e6c6859e2705dfd6f45b79d15eb63c809be"
+2026-12-14T01:00:19.2307040Z     },
+2026-12-14T01:00:19.2307180Z     {
+2026-12-14T01:00:19.2307420Z       "path": "D:\\a\\Anamorph\\Anamorph\\build\\Anamorph.dir\\Release\\juce_graphics_libwebp_utils.obj",
+2026-12-14T01:00:19.2307764Z       "sha256": "434b8774a9680fbf37c0cbfc123a15ea886b9fca2abc5be0853bfb15dbe14c63"
+2026-12-14T01:00:19.2308072Z     }
+2026-12-14T01:00:19.2308204Z   ],
+2026-12-14T01:00:19.2308445Z   "disabled_symbol_result": "PARTIAL: require per-object or final-link proof",
+2026-12-14T01:00:19.2308707Z   "build_definition_lines": {
+2026-12-14T01:00:19.2308896Z     "JUCE_USE_MP3AUDIOFORMAT": {
+2026-12-14T01:00:19.2309076Z       "lines": 5,
+2026-12-14T01:00:19.2309236Z       "matching_zero": 5
+2026-12-14T01:00:19.2309398Z     },
+2026-12-14T01:00:19.2309542Z     "JUCE_USE_OPUS": {
+2026-12-14T01:00:19.2309698Z       "lines": 5,
+2026-12-14T01:00:19.2309847Z       "matching_zero": 5
+2026-12-14T01:00:19.2310006Z     },
+2026-12-14T01:00:19.2310147Z     "JUCE_USE_WEBP": {
+2026-12-14T01:00:19.2310389Z       "lines": 5,
+2026-12-14T01:00:19.2310547Z       "matching_zero": 5
+2026-12-14T01:00:19.2310704Z     }
+2026-12-14T01:00:19.2310837Z   },
+2026-12-14T01:00:19.2310980Z   "status": "PARTIAL"
+2026-12-14T01:00:19.2311141Z }
+2026-12-14T01:00:19.3255355Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-14T01:00:19.3255672Z with:
+2026-12-14T01:00:19.3255861Z   name: Anamorph-JUCE907-attribution-windows
+2026-12-14T01:00:19.3256084Z   if-no-files-found: error
+2026-12-14T01:00:19.3256264Z   path: audit-windows/
+2026-12-14T01:00:19.3256437Z   compression-level: 6
+2026-12-14T01:00:19.3256624Z   overwrite: false
+2026-12-14T01:00:19.3256790Z   include-hidden-files: false
+2026-12-14T01:00:19.3256967Z   archive: true
+2026-12-14T01:00:19.3257123Z ##[endgroup]
+2026-12-14T01:00:19.4447008Z With the provided path, there will be 4 files uploaded
+2026-12-14T01:00:19.4451762Z Artifact name is valid!
+2026-12-14T01:00:19.4452785Z Root directory input is valid!
+2026-12-14T01:00:19.7649665Z Uploading artifact: Anamorph-JUCE907-attribution-windows.zip
+2026-12-14T01:00:19.7674177Z Beginning upload of artifact content to blob storage
+2026-12-14T01:00:20.4511484Z Uploaded bytes 1298329
+2026-12-14T01:00:20.5057148Z Finished uploading artifact content to blob storage!
+2026-12-14T01:00:20.5057887Z SHA256 digest of uploaded artifact is 649ff1430e9526f57c0f9836421f1e6ba0a04bb0a153bd1fe50dd5f2d47b2df1
+2026-12-14T01:00:20.5058550Z Finalizing artifact upload
+2026-12-14T01:00:20.9836030Z Artifact Anamorph-JUCE907-attribution-windows successfully finalized. Artifact ID 16707805283
+2026-12-14T01:00:20.9836794Z Artifact Anamorph-JUCE907-attribution-windows has been successfully uploaded! Final size is 1298329 bytes. Artifact ID is 16707805283
+2026-12-14T01:00:20.9842514Z Artifact download URL: https://github.com/skyRolly/Anamorph/actions/runs/49188053312/artifacts/16707805283
+2026-12-14T01:00:21.0122492Z Post job cleanup.
+2026-12-14T01:00:21.1198706Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-14T01:00:21.1438606Z git version 2.56.1.windows.2
+2026-12-14T01:00:21.1481828Z Temporarily overriding HOME='D:\a\_temp\d185c2bd-22f5-45e1-a1c0-b632656c2b60' before making global git config changes
+2026-12-14T01:00:21.1482496Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T01:00:21.1488268Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Anamorph\Anamorph
+2026-12-14T01:00:21.1727312Z Removing SSH command configuration
+2026-12-14T01:00:21.1733605Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T01:00:21.1972117Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-14T01:00:21.6045942Z Removing HTTP extra header
+2026-12-14T01:00:21.6053727Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T01:00:21.6300258Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-14T01:00:22.0162349Z Removing includeIf entries pointing to credentials config files
+2026-12-14T01:00:22.0171344Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T01:00:22.0386306Z includeif.gitdir:D:/a/Anamorph/Anamorph/.git.path
+2026-12-14T01:00:22.0386704Z includeif.gitdir:D:/a/Anamorph/Anamorph/.git/worktrees/*.path
+2026-12-14T01:00:22.0387043Z includeif.gitdir:/github/workspace/.git.path
+2026-12-14T01:00:22.0387872Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T01:00:22.0413282Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Anamorph/Anamorph/.git.path
+2026-12-14T01:00:22.0637288Z D:\a\_temp\git-credentials-6db56602-83c2-457d-93f8-43fb387e9729.config
+2026-12-14T01:00:22.0664861Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Anamorph/Anamorph/.git.path D\:\\a\\_temp\\git\-credentials\-6db56602\-83c2\-457d\-93f8\-43fb387e9729\.config
+2026-12-14T01:00:22.0905561Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Anamorph/Anamorph/.git/worktrees/*.path
+2026-12-14T01:00:22.1115748Z D:\a\_temp\git-credentials-6db56602-83c2-457d-93f8-43fb387e9729.config
+2026-12-14T01:00:22.1142524Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Anamorph/Anamorph/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-6db56602\-83c2\-457d\-93f8\-43fb387e9729\.config
+2026-12-14T01:00:22.1378325Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-14T01:00:22.1583246Z /github/runner_temp/git-credentials-6db56602-83c2-457d-93f8-43fb387e9729.config
+2026-12-14T01:00:22.1607762Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-6db56602\-83c2\-457d\-93f8\-43fb387e9729\.config
+2026-12-14T01:00:22.1845873Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T01:00:22.2051901Z /github/runner_temp/git-credentials-6db56602-83c2-457d-93f8-43fb387e9729.config
+2026-12-14T01:00:22.2077833Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-6db56602\-83c2\-457d\-93f8\-43fb387e9729\.config
+2026-12-14T01:00:22.2322243Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-14T01:00:22.5746055Z Removing credentials config 'D:\a\_temp\git-credentials-6db56602-83c2-457d-93f8-43fb387e9729.config'
+2026-12-14T01:00:22.5900222Z Cleaning up orphan processes
+2026-12-14T01:00:22.6089053Z Terminate orphan process: pid (3736) (vctip)
+2026-12-14T01:00:22.6161981Z Terminate orphan process: pid (7820) (mspdbsrv)

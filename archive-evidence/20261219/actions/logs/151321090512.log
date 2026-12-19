@@ -1,0 +1,805 @@
+﻿2026-12-14T01:07:11.1494840Z Current runner version: '2.338.2'
+2026-12-14T01:07:11.1506920Z ##[group]Runner Image Provisioner
+2026-12-14T01:07:11.1507380Z Hosted Compute Agent
+2026-12-14T01:07:11.1507720Z Version: 20261111.635
+2026-12-14T01:07:11.1508080Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-14T01:07:11.1508510Z Build Date: 2026-11-11T01:49:01Z
+2026-12-14T01:07:11.1508900Z Worker ID: {4fa68690-b23a-451a-8664-285a7cde3a1e}
+2026-12-14T01:07:11.1509330Z Region: westus
+2026-12-14T01:07:11.1509650Z Cloud: MacCloud
+2026-12-14T01:07:11.1509960Z ##[endgroup]
+2026-12-14T01:07:11.1510650Z ##[group]Operating System
+2026-12-14T01:07:11.1510990Z macOS
+2026-12-14T01:07:11.1511280Z 26.7.3
+2026-12-14T01:07:11.1511570Z 25G342
+2026-12-14T01:07:11.1511870Z ##[endgroup]
+2026-12-14T01:07:11.1512190Z ##[group]Runner Image
+2026-12-14T01:07:11.1512520Z Image: macos-26-arm64
+2026-12-14T01:07:11.1512850Z Version: 20261207.0551.1
+2026-12-14T01:07:11.1513570Z Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261207.0551/images/macos/macos-26-arm64-Readme.md
+2026-12-14T01:07:11.1514470Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261207.0551
+2026-12-14T01:07:11.1515040Z ##[endgroup]
+2026-12-14T01:07:11.1515650Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T01:07:11.1549410Z Contents: read
+2026-12-14T01:07:11.1549740Z Metadata: read
+2026-12-14T01:07:11.1550050Z ##[endgroup]
+2026-12-14T01:07:11.1551220Z Secret source: Actions
+2026-12-14T01:07:11.1551710Z Cache mode: write
+2026-12-14T01:07:11.1552100Z Prepare workflow directory
+2026-12-14T01:07:11.1741520Z Prepare all required actions
+2026-12-14T01:07:11.1771090Z Getting action download info
+2026-12-14T01:07:11.5013460Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-14T01:07:11.7591560Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-14T01:07:11.8845900Z Complete job name: macos-objects
+2026-12-14T01:07:11.9388810Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-14T01:07:11.9389450Z with:
+2026-12-14T01:07:11.9389760Z   repository: skyRolly/Anamorph
+2026-12-14T01:07:11.9392720Z   token: ***
+2026-12-14T01:07:11.9393100Z   ssh-strict: true
+2026-12-14T01:07:11.9393530Z   ssh-user: git
+2026-12-14T01:07:11.9393860Z   persist-credentials: true
+2026-12-14T01:07:11.9394240Z   clean: true
+2026-12-14T01:07:11.9394700Z   sparse-checkout-cone-mode: true
+2026-12-14T01:07:11.9395120Z   fetch-depth: 1
+2026-12-14T01:07:11.9395460Z   fetch-tags: false
+2026-12-14T01:07:11.9395870Z   show-progress: true
+2026-12-14T01:07:11.9404770Z   lfs: false
+2026-12-14T01:07:11.9405110Z   submodules: false
+2026-12-14T01:07:11.9405410Z   set-safe-directory: true
+2026-12-14T01:07:11.9405750Z   allow-unsafe-pr-checkout: false
+2026-12-14T01:07:11.9406240Z ##[endgroup]
+2026-12-14T01:07:12.1145660Z Syncing repository: skyRolly/Anamorph
+2026-12-14T01:07:12.1148340Z ##[group]Getting Git version info
+2026-12-14T01:07:12.1148980Z Working directory is '/Users/runner/work/Anamorph/Anamorph'
+2026-12-14T01:07:12.1265760Z [command]/opt/homebrew/bin/git version
+2026-12-14T01:07:12.1520660Z git version 2.56.1
+2026-12-14T01:07:12.1532810Z ##[endgroup]
+2026-12-14T01:07:12.1539130Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/cb372e8d-37fd-452e-882e-78da88b0b582/.gitconfig'
+2026-12-14T01:07:12.1545430Z Temporarily overriding HOME='/Users/runner/work/_temp/cb372e8d-37fd-452e-882e-78da88b0b582' before making global git config changes
+2026-12-14T01:07:12.1546450Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T01:07:12.1548720Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/Anamorph/Anamorph
+2026-12-14T01:07:12.1652460Z Deleting the contents of '/Users/runner/work/Anamorph/Anamorph'
+2026-12-14T01:07:12.1655800Z ##[group]Determining repository object format
+2026-12-14T01:07:12.1657090Z ##[endgroup]
+2026-12-14T01:07:12.1658880Z ##[group]Initializing the repository
+2026-12-14T01:07:12.1661100Z [command]/opt/homebrew/bin/git init /Users/runner/work/Anamorph/Anamorph
+2026-12-14T01:07:12.1845990Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-14T01:07:12.1847290Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-14T01:07:12.1848020Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-14T01:07:12.1848520Z hint: call:
+2026-12-14T01:07:12.1848890Z hint:
+2026-12-14T01:07:12.1849380Z hint: 	git config --global init.defaultBranch <name>
+2026-12-14T01:07:12.1849920Z hint:
+2026-12-14T01:07:12.1850380Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-14T01:07:12.1851130Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-14T01:07:12.1851750Z hint:
+2026-12-14T01:07:12.1852110Z hint: 	git branch -m <name>
+2026-12-14T01:07:12.1852520Z hint:
+2026-12-14T01:07:12.1852940Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-14T01:07:12.1853760Z Initialized empty Git repository in /Users/runner/work/Anamorph/Anamorph/.git/
+2026-12-14T01:07:12.1861320Z [command]/opt/homebrew/bin/git remote add origin https://github.com/skyRolly/Anamorph
+2026-12-14T01:07:12.1938710Z ##[endgroup]
+2026-12-14T01:07:12.1939420Z ##[group]Disabling automatic garbage collection
+2026-12-14T01:07:12.1941400Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-14T01:07:12.2008480Z ##[endgroup]
+2026-12-14T01:07:12.2009040Z ##[group]Setting up auth
+2026-12-14T01:07:12.2009470Z Removing SSH command configuration
+2026-12-14T01:07:12.2013310Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T01:07:12.2074790Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T01:07:12.2954190Z Removing HTTP extra header
+2026-12-14T01:07:12.2956560Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T01:07:12.3018830Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T01:07:12.3805930Z Removing includeIf entries pointing to credentials config files
+2026-12-14T01:07:12.3814200Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T01:07:12.3883920Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T01:07:12.5080150Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/_temp/git-credentials-5d1b1b00-de8c-4454-b23b-3f4b4c812dd0.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-14T01:07:12.5156280Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path /Users/runner/work/_temp/git-credentials-5d1b1b00-de8c-4454-b23b-3f4b4c812dd0.config
+2026-12-14T01:07:12.5217180Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path /Users/runner/work/_temp/git-credentials-5d1b1b00-de8c-4454-b23b-3f4b4c812dd0.config
+2026-12-14T01:07:12.5277200Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-5d1b1b00-de8c-4454-b23b-3f4b4c812dd0.config
+2026-12-14T01:07:12.5341350Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-5d1b1b00-de8c-4454-b23b-3f4b4c812dd0.config
+2026-12-14T01:07:12.5394820Z ##[endgroup]
+2026-12-14T01:07:12.5395440Z ##[group]Fetching the repository
+2026-12-14T01:07:12.5400880Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +394159edd343ff7960e419cb1e6a3099cd0c8877:refs/remotes/origin/codex/juce907-attribution-audit
+2026-12-14T01:07:16.3898640Z From https://github.com/skyRolly/Anamorph
+2026-12-14T01:07:16.3899980Z  * [new ref]         394159edd343ff7960e419cb1e6a3099cd0c8877 -> origin/codex/juce907-attribution-audit
+2026-12-14T01:07:16.3905630Z [command]/opt/homebrew/bin/git branch --list --remote origin/codex/juce907-attribution-audit
+2026-12-14T01:07:16.3990940Z   origin/codex/juce907-attribution-audit
+2026-12-14T01:07:16.3999410Z [command]/opt/homebrew/bin/git rev-parse refs/remotes/origin/codex/juce907-attribution-audit
+2026-12-14T01:07:16.4063150Z 394159edd343ff7960e419cb1e6a3099cd0c8877
+2026-12-14T01:07:16.4065750Z ##[endgroup]
+2026-12-14T01:07:16.4066650Z ##[group]Determining the checkout info
+2026-12-14T01:07:16.4067670Z ##[endgroup]
+2026-12-14T01:07:16.4070730Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-14T01:07:16.4152370Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-14T01:07:16.4210790Z ##[group]Checking out the ref
+2026-12-14T01:07:16.4214860Z [command]/opt/homebrew/bin/git checkout --progress --force -B codex/juce907-attribution-audit refs/remotes/origin/codex/juce907-attribution-audit
+2026-12-14T01:07:17.2625860Z Switched to a new branch 'codex/juce907-attribution-audit'
+2026-12-14T01:07:17.2628910Z branch 'codex/juce907-attribution-audit' set up to track 'origin/codex/juce907-attribution-audit'.
+2026-12-14T01:07:17.2646900Z ##[endgroup]
+2026-12-14T01:07:17.2836430Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-14T01:07:17.2913170Z 394159edd343ff7960e419cb1e6a3099cd0c8877
+2026-12-14T01:07:17.3261860Z ##[group]Run mkdir -p audit-macos
+2026-12-14T01:07:17.3262530Z [36;1mmkdir -p audit-macos[0m
+2026-12-14T01:07:17.3316150Z shell: /bin/bash -e {0}
+2026-12-14T01:07:17.3317110Z ##[endgroup]
+2026-12-14T01:07:17.3883910Z ##[group]Run cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DANAMORPH_BUILD_NUMBER=3157
+2026-12-14T01:07:17.3885720Z [36;1mcmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DANAMORPH_BUILD_NUMBER=3157[0m
+2026-12-14T01:07:17.3919620Z shell: /bin/bash -e {0}
+2026-12-14T01:07:17.3920080Z ##[endgroup]
+2026-12-14T01:07:19.3979880Z -- The C compiler identification is AppleClang 21.0.0.21000101
+2026-12-14T01:07:20.7587480Z -- The CXX compiler identification is AppleClang 21.0.0.21000101
+2026-12-14T01:07:20.7955560Z -- Detecting C compiler ABI info
+2026-12-14T01:07:21.0112400Z -- Detecting C compiler ABI info - done
+2026-12-14T01:07:21.0482110Z -- Check for working C compiler: /usr/bin/cc - skipped
+2026-12-14T01:07:21.0489260Z -- Detecting C compile features
+2026-12-14T01:07:21.0495150Z -- Detecting C compile features - done
+2026-12-14T01:07:21.0582680Z -- Detecting CXX compiler ABI info
+2026-12-14T01:07:21.2320270Z -- Detecting CXX compiler ABI info - done
+2026-12-14T01:07:21.2722040Z -- Check for working CXX compiler: /usr/bin/c++ - skipped
+2026-12-14T01:07:21.2725490Z -- Detecting CXX compile features
+2026-12-14T01:07:21.2729830Z -- Detecting CXX compile features - done
+2026-12-14T01:07:21.2804010Z -- Anamorph: requested JUCE 9.0.7 (ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a); resolving via FetchContent
+2026-12-14T01:07:30.1561170Z -- Anamorph: effective JUCE Darwin source ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a plus SHA-256 e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015, inventory dc97aa206262f70be97351c019b889dc943df09b728e6baa4a5f2a679945edab
+2026-12-14T01:07:30.2503860Z -- Configuring juceaide
+2026-12-14T01:07:30.9282860Z -- Building juceaide
+2026-12-14T01:07:38.0867770Z -- Exporting juceaide
+2026-12-14T01:07:38.0869280Z -- Testing juceaide
+2026-12-14T01:07:38.2025560Z -- Finished setting up juceaide
+2026-12-14T01:07:38.2217960Z -- Anamorph: verified JUCE source HEAD ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a at /Users/runner/work/Anamorph/Anamorph/build/_deps/juce-src
+2026-12-14T01:07:38.2250970Z -- Anamorph: x86-64 ISA baseline (ADR-0031) applied to the x86_64 slice
+2026-12-14T01:07:40.0259130Z -- Configuring done (22.5s)
+2026-12-14T01:07:40.0647370Z -- Generating done (0.0s)
+2026-12-14T01:07:40.0652200Z -- Build files have been written to: /Users/runner/work/Anamorph/Anamorph/build
+2026-12-14T01:07:40.0716760Z ##[group]Run set -euo pipefail
+2026-12-14T01:07:40.0716960Z [36;1mset -euo pipefail[0m
+2026-12-14T01:07:40.0717350Z [36;1mcmake --build build --config Release --target Anamorph_VST3 Anamorph_AU Anamorph_Standalone --verbose > audit-macos/build.log 2>&1[0m
+2026-12-14T01:07:40.0717830Z [36;1mninja -C build -t commands Anamorph_VST3 > audit-macos/commands.txt[0m
+2026-12-14T01:07:40.0718150Z [36;1mcp build/compile_commands.json audit-macos/compile_commands.json[0m
+2026-12-14T01:07:40.0747350Z shell: /bin/bash -e {0}
+2026-12-14T01:07:40.0747550Z ##[endgroup]
+2026-12-14T01:11:15.6062960Z ##[group]Run python3 scripts/audit_juce907_objects.py --platform macos --build build --out audit-macos
+2026-12-14T01:11:15.6064030Z [36;1mpython3 scripts/audit_juce907_objects.py --platform macos --build build --out audit-macos[0m
+2026-12-14T01:11:15.6867690Z shell: /bin/bash -e {0}
+2026-12-14T01:11:15.6868190Z ##[endgroup]
+2026-12-14T01:11:27.3640320Z {
+2026-12-14T01:11:27.3640770Z   "source": "394159edd343ff7960e419cb1e6a3099cd0c8877",
+2026-12-14T01:11:27.3641460Z   "tree": "0680f791455e53f667c72c8b2e214acba1b4891b",
+2026-12-14T01:11:27.3641870Z   "build": "/Users/runner/work/Anamorph/Anamorph/build",
+2026-12-14T01:11:27.3642460Z   "platform": "macos",
+2026-12-14T01:11:27.3643970Z   "host": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+2026-12-14T01:11:27.3644490Z   "machine": "arm64",
+2026-12-14T01:11:27.3645660Z   "run_id": "49189512444",
+2026-12-14T01:11:27.3661520Z   "run_attempt": "1",
+2026-12-14T01:11:27.3661810Z   "image": "20261207.0551.1",
+2026-12-14T01:11:27.3662210Z   "effective_juce": [
+2026-12-14T01:11:27.3662410Z     "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a",
+2026-12-14T01:11:27.3662910Z     "e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015",
+2026-12-14T01:11:27.3663360Z     "dc97aa206262f70be97351c019b889dc943df09b728e6baa4a5f2a679945edab"
+2026-12-14T01:11:27.3663710Z   ],
+2026-12-14T01:11:27.3663840Z   "objects_found": 64,
+2026-12-14T01:11:27.3664010Z   "checks": {
+2026-12-14T01:11:27.3664170Z     "FLAC": {
+2026-12-14T01:11:27.3664390Z       "objects": [
+2026-12-14T01:11:27.3664590Z         {
+2026-12-14T01:11:27.3665520Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o",
+2026-12-14T01:11:27.3668000Z           "sha256": "0ff268e3652298c9ec215f8b2c34f1db652449d2f817d61cbb290c24c1ba276c"
+2026-12-14T01:11:27.3668300Z         }
+2026-12-14T01:11:27.3668500Z       ],
+2026-12-14T01:11:27.3668640Z       "results": [
+2026-12-14T01:11:27.3668780Z         {
+2026-12-14T01:11:27.3668930Z           "arch": "arm64",
+2026-12-14T01:11:27.3669150Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3669460Z           "slice_sha256": "abd454b59aaaca1a23296c45d18c3dda71be6f0de89b4fc03a66d236b6196e38",
+2026-12-14T01:11:27.3669760Z           "ir_exit": 0,
+2026-12-14T01:11:27.3670230Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3671850Z           "matched": true,
+2026-12-14T01:11:27.3672040Z           "matched_definitions": [
+2026-12-14T01:11:27.3673540Z             "define hidden range(i32 0, 6) i32 @FLAC__stream_decoder_init_stream(ptr noundef %0, ptr noundef %1, ptr noundef %2, ptr noundef %3, ptr noundef %4, ptr noundef %5, ptr noundef %6, ptr noundef %7, ptr noundef %8, ptr noundef %9) local_unnamed_addr #14 !dbg !22057 {"
+2026-12-14T01:11:27.3680080Z           ]
+2026-12-14T01:11:27.3680230Z         },
+2026-12-14T01:11:27.3680370Z         {
+2026-12-14T01:11:27.3680510Z           "arch": "x86_64",
+2026-12-14T01:11:27.3680700Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3681010Z           "slice_sha256": "440adf94433a2f0d00c28da4f37daf77f3dbecb84ba35a3c7cff8bf974188c6d",
+2026-12-14T01:11:27.3681710Z           "ir_exit": 0,
+2026-12-14T01:11:27.3681900Z           "diagnostic": "",
+2026-12-14T01:11:27.3682150Z           "matched": true,
+2026-12-14T01:11:27.3682340Z           "matched_definitions": [
+2026-12-14T01:11:27.3683200Z             "define hidden range(i32 0, 6) i32 @FLAC__stream_decoder_init_stream(ptr noundef %0, ptr noundef %1, ptr noundef %2, ptr noundef %3, ptr noundef %4, ptr noundef %5, ptr noundef %6, ptr noundef %7, ptr noundef %8, ptr noundef %9) local_unnamed_addr #14 !dbg !13809 {"
+2026-12-14T01:11:27.3684050Z           ]
+2026-12-14T01:11:27.3684210Z         }
+2026-12-14T01:11:27.3684360Z       ],
+2026-12-14T01:11:27.3685140Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3685340Z     },
+2026-12-14T01:11:27.3685480Z     "Ogg": {
+2026-12-14T01:11:27.3685630Z       "objects": [
+2026-12-14T01:11:27.3685810Z         {
+2026-12-14T01:11:27.3686560Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_ogg.c.o",
+2026-12-14T01:11:27.3687500Z           "sha256": "177d22ed19fc3826e1b27e68d93c0ed912021ea41db38db61f595c36c95e0ea5"
+2026-12-14T01:11:27.3687760Z         }
+2026-12-14T01:11:27.3687890Z       ],
+2026-12-14T01:11:27.3688000Z       "results": [
+2026-12-14T01:11:27.3688120Z         {
+2026-12-14T01:11:27.3688230Z           "arch": "arm64",
+2026-12-14T01:11:27.3688370Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3688660Z           "slice_sha256": "c1e922027dda885f2722d2b64b62b663264ecc20b9188c8c3dd15c4d1b796ec6",
+2026-12-14T01:11:27.3689120Z           "ir_exit": 0,
+2026-12-14T01:11:27.3689660Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3690130Z           "matched": true,
+2026-12-14T01:11:27.3690360Z           "matched_definitions": [
+2026-12-14T01:11:27.3690830Z             "define hidden noundef i32 @ogg_sync_init(ptr noundef %0) local_unnamed_addr #9 !dbg !2155 {"
+2026-12-14T01:11:27.3691200Z           ]
+2026-12-14T01:11:27.3691340Z         },
+2026-12-14T01:11:27.3691500Z         {
+2026-12-14T01:11:27.3691680Z           "arch": "x86_64",
+2026-12-14T01:11:27.3691940Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3692300Z           "slice_sha256": "0b6402cdd8a4c08a040db90d24fc7ffc123607d41e9b271f094fe57488696ef1",
+2026-12-14T01:11:27.3692970Z           "ir_exit": 0,
+2026-12-14T01:11:27.3693230Z           "diagnostic": "",
+2026-12-14T01:11:27.3693680Z           "matched": true,
+2026-12-14T01:11:27.3694000Z           "matched_definitions": [
+2026-12-14T01:11:27.3694700Z             "define hidden noundef i32 @ogg_sync_init(ptr noundef %0) local_unnamed_addr #9 !dbg !2155 {"
+2026-12-14T01:11:27.3695430Z           ]
+2026-12-14T01:11:27.3695700Z         }
+2026-12-14T01:11:27.3696020Z       ],
+2026-12-14T01:11:27.3696430Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3696820Z     },
+2026-12-14T01:11:27.3698370Z     "Vorbis": {
+2026-12-14T01:11:27.3698830Z       "objects": [
+2026-12-14T01:11:27.3699200Z         {
+2026-12-14T01:11:27.3701150Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_vorbis.c.o",
+2026-12-14T01:11:27.3702710Z           "sha256": "426a4b41c2bc67c49eda96444e9c1661bbb6649eaabea1d696ac29871bf65089"
+2026-12-14T01:11:27.3704320Z         }
+2026-12-14T01:11:27.3704610Z       ],
+2026-12-14T01:11:27.3705010Z       "results": [
+2026-12-14T01:11:27.3705330Z         {
+2026-12-14T01:11:27.3705650Z           "arch": "arm64",
+2026-12-14T01:11:27.3706010Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3706570Z           "slice_sha256": "b182ccb55874c729e2b7658693e9a7618119e9bd968d632cfddea03cd0e71bbc",
+2026-12-14T01:11:27.3707060Z           "ir_exit": 0,
+2026-12-14T01:11:27.3708060Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3708710Z           "matched": true,
+2026-12-14T01:11:27.3709240Z           "matched_definitions": [
+2026-12-14T01:11:27.3709800Z             "define hidden range(i32 -1, 1) i32 @vorbis_synthesis_restart(ptr noundef captures(none) %0) local_unnamed_addr #18 !dbg !8998 {",
+2026-12-14T01:11:27.3710570Z             "define hidden range(i32 0, 2) i32 @vorbis_synthesis_init(ptr noundef %0, ptr noundef %1) local_unnamed_addr #0 !dbg !9036 {",
+2026-12-14T01:11:27.3711940Z             "define hidden range(i32 -131, 1) i32 @vorbis_synthesis_blockin(ptr noundef captures(none) %0, ptr noundef readonly captures(address_is_null) %1) local_unnamed_addr #19 !dbg !9075 {",
+2026-12-14T01:11:27.3713550Z             "define hidden range(i32 -2147483645, -2147483648) i32 @vorbis_synthesis_pcmout(ptr noundef readonly captures(none) %0, ptr noundef writeonly captures(address_is_null) %1) local_unnamed_addr #19 !dbg !9470 {",
+2026-12-14T01:11:27.3717810Z             "define hidden range(i32 -131, 1) i32 @vorbis_synthesis_read(ptr noundef captures(none) %0, i32 noundef %1) local_unnamed_addr #21 !dbg !9509 {"
+2026-12-14T01:11:27.3719180Z           ]
+2026-12-14T01:11:27.3719580Z         },
+2026-12-14T01:11:27.3720020Z         {
+2026-12-14T01:11:27.3720290Z           "arch": "x86_64",
+2026-12-14T01:11:27.3720770Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3721260Z           "slice_sha256": "c21271fcd1b664fd2c92b5223a07716861aff380c36205c339c1fb9bcfbd005d",
+2026-12-14T01:11:27.3722050Z           "ir_exit": 0,
+2026-12-14T01:11:27.3722420Z           "diagnostic": "",
+2026-12-14T01:11:27.3722840Z           "matched": true,
+2026-12-14T01:11:27.3723220Z           "matched_definitions": [
+2026-12-14T01:11:27.3724930Z             "define hidden range(i32 -1, 1) i32 @vorbis_synthesis_restart(ptr noundef captures(none) %0) local_unnamed_addr #18 !dbg !9041 {",
+2026-12-14T01:11:27.3726020Z             "define hidden range(i32 0, 2) i32 @vorbis_synthesis_init(ptr noundef %0, ptr noundef %1) local_unnamed_addr #0 !dbg !9079 {",
+2026-12-14T01:11:27.3727070Z             "define hidden range(i32 -131, 1) i32 @vorbis_synthesis_blockin(ptr noundef captures(none) %0, ptr noundef readonly captures(address_is_null) %1) local_unnamed_addr #19 !dbg !9118 {",
+2026-12-14T01:11:27.3729110Z             "define hidden range(i32 -2147483645, -2147483648) i32 @vorbis_synthesis_pcmout(ptr noundef readonly captures(none) %0, ptr noundef writeonly captures(address_is_null) %1) local_unnamed_addr #19 !dbg !9518 {",
+2026-12-14T01:11:27.3730420Z             "define hidden range(i32 -131, 1) i32 @vorbis_synthesis_read(ptr noundef captures(none) %0, i32 noundef %1) local_unnamed_addr #21 !dbg !9559 {"
+2026-12-14T01:11:27.3731090Z           ]
+2026-12-14T01:11:27.3731630Z         }
+2026-12-14T01:11:27.3732330Z       ],
+2026-12-14T01:11:27.3732620Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3733020Z     },
+2026-12-14T01:11:27.3733350Z     "JPEG": {
+2026-12-14T01:11:27.3733820Z       "objects": [
+2026-12-14T01:11:27.3734120Z         {
+2026-12-14T01:11:27.3735390Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libjpg_1.c.o",
+2026-12-14T01:11:27.3736610Z           "sha256": "3cc5dbdbbf6745aebdc2113ef100913971f981bfefc74f179855de9309e54c26"
+2026-12-14T01:11:27.3737440Z         }
+2026-12-14T01:11:27.3737900Z       ],
+2026-12-14T01:11:27.3738880Z       "results": [
+2026-12-14T01:11:27.3739500Z         {
+2026-12-14T01:11:27.3739820Z           "arch": "arm64",
+2026-12-14T01:11:27.3740360Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3740900Z           "slice_sha256": "1b5073bfde7d57b4747b1fab375fed57a599e1ac14d8da0fb30a58b2570cc4de",
+2026-12-14T01:11:27.3741530Z           "ir_exit": 0,
+2026-12-14T01:11:27.3742330Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3743050Z           "matched": true,
+2026-12-14T01:11:27.3743590Z           "matched_definitions": [
+2026-12-14T01:11:27.3744510Z             "define hidden void @jcopy_block_row(ptr noundef readonly captures(none) %0, ptr noundef %1, i32 noundef %2) local_unnamed_addr #14 !dbg !9231 {"
+2026-12-14T01:11:27.3745540Z           ]
+2026-12-14T01:11:27.3746060Z         },
+2026-12-14T01:11:27.3746480Z         {
+2026-12-14T01:11:27.3747420Z           "arch": "x86_64",
+2026-12-14T01:11:27.3747970Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3748500Z           "slice_sha256": "1ae8bee2d80a4b095c51e527dd1c8b873ba8f362077bf6ae5389d2309b1f1f98",
+2026-12-14T01:11:27.3749160Z           "ir_exit": 0,
+2026-12-14T01:11:27.3749640Z           "diagnostic": "",
+2026-12-14T01:11:27.3749950Z           "matched": true,
+2026-12-14T01:11:27.3750430Z           "matched_definitions": [
+2026-12-14T01:11:27.3750970Z             "define hidden void @jcopy_block_row(ptr noundef readonly captures(none) %0, ptr noundef %1, i32 noundef %2) local_unnamed_addr #14 !dbg !9316 {"
+2026-12-14T01:11:27.3751710Z           ]
+2026-12-14T01:11:27.3751870Z         }
+2026-12-14T01:11:27.3752190Z       ],
+2026-12-14T01:11:27.3752440Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3752730Z     },
+2026-12-14T01:11:27.3752920Z     "PNG": {
+2026-12-14T01:11:27.3753100Z       "objects": [
+2026-12-14T01:11:27.3753330Z         {
+2026-12-14T01:11:27.3754440Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libpng.c.o",
+2026-12-14T01:11:27.3755750Z           "sha256": "a1bcf669c6f288db878ffd89c77397c9e9e626b7181ffb5cece20c72ef668853"
+2026-12-14T01:11:27.3756210Z         }
+2026-12-14T01:11:27.3756440Z       ],
+2026-12-14T01:11:27.3756780Z       "results": [
+2026-12-14T01:11:27.3757020Z         {
+2026-12-14T01:11:27.3757260Z           "arch": "arm64",
+2026-12-14T01:11:27.3757510Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3757920Z           "slice_sha256": "861ade679fa1477e1f3418bde70bb8626afcf390f6097886449d3e1c25d7dc1f",
+2026-12-14T01:11:27.3758410Z           "ir_exit": 0,
+2026-12-14T01:11:27.3758960Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3759550Z           "matched": true,
+2026-12-14T01:11:27.3759740Z           "matched_definitions": [
+2026-12-14T01:11:27.3760540Z             "define hidden noalias ptr @png_create_read_struct(ptr noundef readonly captures(address_is_null) %0, ptr noundef %1, ptr noundef %2, ptr noundef %3) local_unnamed_addr #0 !dbg !10351 {",
+2026-12-14T01:11:27.3761690Z             "define hidden noalias ptr @png_create_read_struct_2(ptr noundef readonly captures(address_is_null) %0, ptr noundef %1, ptr noundef %2, ptr noundef %3, ptr noundef %4, ptr noundef %5, ptr noundef %6) local_unnamed_addr #0 !dbg !10361 {"
+2026-12-14T01:11:27.3762450Z           ]
+2026-12-14T01:11:27.3762720Z         },
+2026-12-14T01:11:27.3762940Z         {
+2026-12-14T01:11:27.3763100Z           "arch": "x86_64",
+2026-12-14T01:11:27.3763300Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3763580Z           "slice_sha256": "cc41b55361d4c19953c73231717821e982595c2e0999f81e60df0343b1a58e01",
+2026-12-14T01:11:27.3764140Z           "ir_exit": 0,
+2026-12-14T01:11:27.3764410Z           "diagnostic": "",
+2026-12-14T01:11:27.3764640Z           "matched": true,
+2026-12-14T01:11:27.3764850Z           "matched_definitions": [
+2026-12-14T01:11:27.3765390Z             "define hidden noalias ptr @png_create_read_struct(ptr noundef readonly captures(address_is_null) %0, ptr noundef %1, ptr noundef %2, ptr noundef %3) local_unnamed_addr #0 !dbg !10244 {",
+2026-12-14T01:11:27.3766650Z             "define hidden noalias ptr @png_create_read_struct_2(ptr noundef readonly captures(address_is_null) %0, ptr noundef %1, ptr noundef %2, ptr noundef %3, ptr noundef %4, ptr noundef %5, ptr noundef %6) local_unnamed_addr #0 !dbg !10254 {"
+2026-12-14T01:11:27.3767560Z           ]
+2026-12-14T01:11:27.3767690Z         }
+2026-12-14T01:11:27.3767990Z       ],
+2026-12-14T01:11:27.3768370Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3768720Z     },
+2026-12-14T01:11:27.3769010Z     "SheenBidi": {
+2026-12-14T01:11:27.3769180Z       "objects": [
+2026-12-14T01:11:27.3769400Z         {
+2026-12-14T01:11:27.3770770Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_Sheenbidi.c.o",
+2026-12-14T01:11:27.3772070Z           "sha256": "698c1afb50ef57f308df210bc046ebf89d5b4e3e12a15c5de17ba94a21c6a273"
+2026-12-14T01:11:27.3772580Z         }
+2026-12-14T01:11:27.3772780Z       ],
+2026-12-14T01:11:27.3772990Z       "results": [
+2026-12-14T01:11:27.3773170Z         {
+2026-12-14T01:11:27.3773400Z           "arch": "arm64",
+2026-12-14T01:11:27.3773570Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3774050Z           "slice_sha256": "1c117a96b2287f64a8e50fb721adb6d8dda10b9bfa9be5ee63f2e0f86f6b0673",
+2026-12-14T01:11:27.3774440Z           "ir_exit": 0,
+2026-12-14T01:11:27.3775090Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3775700Z           "matched": true,
+2026-12-14T01:11:27.3775900Z           "matched_definitions": [
+2026-12-14T01:11:27.3776340Z             "define hidden noundef ptr @SBAlgorithmCreate(ptr noundef readonly captures(address_is_null) %0) local_unnamed_addr #0 !dbg !404 {",
+2026-12-14T01:11:27.3777150Z             "define hidden noundef ptr @SBAlgorithmCreateParagraph(ptr noundef %0, i64 noundef %1, i64 noundef %2, i8 noundef zeroext %3) local_unnamed_addr #4 !dbg !754 {"
+2026-12-14T01:11:27.3777860Z           ]
+2026-12-14T01:11:27.3778120Z         },
+2026-12-14T01:11:27.3778310Z         {
+2026-12-14T01:11:27.3785290Z           "arch": "x86_64",
+2026-12-14T01:11:27.3785460Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3785780Z           "slice_sha256": "636237c2ab4e8662c30dde61b72ee19ef46fc564256d41c4275cae253bcfb97c",
+2026-12-14T01:11:27.3786170Z           "ir_exit": 0,
+2026-12-14T01:11:27.3786320Z           "diagnostic": "",
+2026-12-14T01:11:27.3786480Z           "matched": true,
+2026-12-14T01:11:27.3786650Z           "matched_definitions": [
+2026-12-14T01:11:27.3787180Z             "define hidden noundef ptr @SBAlgorithmCreate(ptr noundef readonly captures(address_is_null) %0) local_unnamed_addr #0 !dbg !404 {",
+2026-12-14T01:11:27.3788030Z             "define hidden noundef ptr @SBAlgorithmCreateParagraph(ptr noundef %0, i64 noundef %1, i64 noundef %2, i8 noundef zeroext %3) local_unnamed_addr #4 !dbg !754 {"
+2026-12-14T01:11:27.3788610Z           ]
+2026-12-14T01:11:27.3788730Z         }
+2026-12-14T01:11:27.3788870Z       ],
+2026-12-14T01:11:27.3789030Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3789440Z     },
+2026-12-14T01:11:27.3789590Z     "HarfBuzz": {
+2026-12-14T01:11:27.3789750Z       "objects": [
+2026-12-14T01:11:27.3789900Z         {
+2026-12-14T01:11:27.3790920Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o",
+2026-12-14T01:11:27.3792190Z           "sha256": "8ffdc244aec039028dbe536f0501671ca0a98a02120ebf27f718e8699ffaf21f"
+2026-12-14T01:11:27.3792520Z         }
+2026-12-14T01:11:27.3792650Z       ],
+2026-12-14T01:11:27.3792790Z       "results": [
+2026-12-14T01:11:27.3792930Z         {
+2026-12-14T01:11:27.3793040Z           "arch": "arm64",
+2026-12-14T01:11:27.3793180Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3793510Z           "slice_sha256": "55e6082f9a70f5df810591a39aa55708b612a2d8f457e689c766dc0de41f5864",
+2026-12-14T01:11:27.3793880Z           "ir_exit": 0,
+2026-12-14T01:11:27.3794390Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3794830Z           "matched": true,
+2026-12-14T01:11:27.3794980Z           "matched_definitions": [
+2026-12-14T01:11:27.3795620Z             "define hidden nonnull ptr @hb_buffer_create() local_unnamed_addr #1 !dbg !253787 {",
+2026-12-14T01:11:27.3796170Z             "define hidden nonnull ptr @hb_buffer_create_similar(ptr noundef readonly captures(none) %0) local_unnamed_addr #1 !dbg !253791 {"
+2026-12-14T01:11:27.3796580Z           ]
+2026-12-14T01:11:27.3796690Z         },
+2026-12-14T01:11:27.3796800Z         {
+2026-12-14T01:11:27.3796910Z           "arch": "x86_64",
+2026-12-14T01:11:27.3797050Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3797330Z           "slice_sha256": "a9b351be8e3c045bc16b7badb10785b1860c0e8b316e79e2c4a22955151b098b",
+2026-12-14T01:11:27.3797710Z           "ir_exit": 0,
+2026-12-14T01:11:27.3797860Z           "diagnostic": "",
+2026-12-14T01:11:27.3798000Z           "matched": true,
+2026-12-14T01:11:27.3798150Z           "matched_definitions": [
+2026-12-14T01:11:27.3798430Z             "define hidden nonnull ptr @hb_buffer_create() local_unnamed_addr #1 !dbg !253682 {",
+2026-12-14T01:11:27.3799080Z             "define hidden nonnull ptr @hb_buffer_create_similar(ptr noundef readonly captures(none) %0) local_unnamed_addr #1 !dbg !253667 {"
+2026-12-14T01:11:27.3799580Z           ]
+2026-12-14T01:11:27.3799700Z         }
+2026-12-14T01:11:27.3799800Z       ],
+2026-12-14T01:11:27.3799920Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3800090Z     },
+2026-12-14T01:11:27.3800210Z     "LunaSVG": {
+2026-12-14T01:11:27.3800370Z       "objects": [
+2026-12-14T01:11:27.3800530Z         {
+2026-12-14T01:11:27.3801350Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics.mm.o",
+2026-12-14T01:11:27.3802350Z           "sha256": "42bf4b88dfcb8d2a8846889098a87d3d4d51a3c22d1de39d4b934a068ce97b3f"
+2026-12-14T01:11:27.3802700Z         }
+2026-12-14T01:11:27.3802830Z       ],
+2026-12-14T01:11:27.3802980Z       "results": [
+2026-12-14T01:11:27.3803100Z         {
+2026-12-14T01:11:27.3803210Z           "arch": "arm64",
+2026-12-14T01:11:27.3803350Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3803610Z           "slice_sha256": "55b94d25e8cb6d6611c6f3da80b534df4e79f0599b74ed14a1ed77067564dc3d",
+2026-12-14T01:11:27.3803990Z           "ir_exit": 0,
+2026-12-14T01:11:27.3804410Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3804940Z           "matched": true,
+2026-12-14T01:11:27.3805110Z           "matched_definitions": [
+2026-12-14T01:11:27.3810050Z             "@_ZN12_GLOBAL__N_17lunasvg9Transform8IdentityE = internal global %\"class.(anonymous namespace)::lunasvg::Transform\" zeroinitializer, align 4, !dbg !103236",
+2026-12-14T01:11:27.3813000Z             "@_ZTVN12_GLOBAL__N_17lunasvg11SVGTextNodeE = internal unnamed_addr constant { [11 x ptr] } { [11 x ptr] [ptr null, ptr @_ZTIN12_GLOBAL__N_17lunasvg11SVGTextNodeE, ptr @_ZN12_GLOBAL__N_17lunasvg11SVGTextNodeD1Ev, ptr @_ZN12_GLOBAL__N_17lunasvg11SVGTextNodeD0Ev, ptr @_ZNK12_GLOBAL__N_17lunasvg11SVGTextNode10isTextNodeEv, ptr @_ZNK12_GLOBAL__N_17lunasvg7SVGNode9isElementEv, ptr @_ZNK12_GLOBAL__N_17lunasvg7SVGNode14isPaintElementEv, ptr @_ZNK12_GLOBAL__N_17lunasvg7SVGNode17isGraphicsElementEv, ptr @_ZNK12_GLOBAL__N_17lunasvg7SVGNode17isGeometryElementEv, ptr @_ZNK12_GLOBAL__N_17lunasvg7SVGNode24isTextPositioningElementEv, ptr @_ZNK12_GLOBAL__N_17lunasvg11SVGTextNode5cloneEb] }, align 8, !dbg !105618, !type !109557, !type !109559, !type !109561, !type !109562, !type !109563, !type !109564, !type !109565, !type !109566, !type !109568, !type !109570, !type !109572, !type !109573, !type !109574, !type !109575, !type !109576, !type !109577",
+2026-12-14T01:11:27.3816700Z             "@_ZTIN12_GLOBAL__N_17lunasvg11SVGTextNodeE = internal constant { ptr, ptr, ptr } { ptr getelementptr inbounds (ptr, ptr @_ZTVN10__cxxabiv120__si_class_type_infoE, i64 2), ptr @_ZTSN12_GLOBAL__N_17lunasvg11SVGTextNodeE, ptr @_ZTIN12_GLOBAL__N_17lunasvg7SVGNodeE }, align 8",
+2026-12-14T01:11:27.3818130Z             "@_ZTSN12_GLOBAL__N_17lunasvg11SVGTextNodeE = internal constant [38 x i8] c\"N12_GLOBAL__N_17lunasvg11SVGTextNodeE\\00\", align 1",
+2026-12-14T01:11:27.3819100Z             "@_ZTIN12_GLOBAL__N_17lunasvg7SVGNodeE = internal constant { ptr, ptr } { ptr getelementptr inbounds (ptr, ptr @_ZTVN10__cxxabiv117__class_type_infoE, i64 2), ptr @_ZTSN12_GLOBAL__N_17lunasvg7SVGNodeE }, align 8"
+2026-12-14T01:11:27.3819880Z           ]
+2026-12-14T01:11:27.3820010Z         },
+2026-12-14T01:11:27.3820160Z         {
+2026-12-14T01:11:27.3820330Z           "arch": "x86_64",
+2026-12-14T01:11:27.3820530Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3820830Z           "slice_sha256": "49b406fea5eda5effc8b72bc15e6d2866dc7a04d2bff765b208722953dfa0b27",
+2026-12-14T01:11:27.3821200Z           "ir_exit": 0,
+2026-12-14T01:11:27.3821390Z           "diagnostic": "",
+2026-12-14T01:11:27.3821610Z           "matched": true,
+2026-12-14T01:11:27.3821820Z           "matched_definitions": [
+2026-12-14T01:11:27.3822480Z             "@_ZN12_GLOBAL__N_17lunasvg9Transform8IdentityE = internal global %\"class.(anonymous namespace)::lunasvg::Transform\" zeroinitializer, align 4, !dbg !103226",
+2026-12-14T01:11:27.3825990Z             "@_ZTVN12_GLOBAL__N_17lunasvg11SVGTextNodeE = internal unnamed_addr constant { [11 x ptr] } { [11 x ptr] [ptr null, ptr @_ZTIN12_GLOBAL__N_17lunasvg11SVGTextNodeE, ptr @_ZN12_GLOBAL__N_17lunasvg11SVGTextNodeD1Ev, ptr @_ZN12_GLOBAL__N_17lunasvg11SVGTextNodeD0Ev, ptr @_ZNK12_GLOBAL__N_17lunasvg11SVGTextNode10isTextNodeEv, ptr @_ZNK12_GLOBAL__N_17lunasvg7SVGNode9isElementEv, ptr @_ZNK12_GLOBAL__N_17lunasvg7SVGNode14isPaintElementEv, ptr @_ZNK12_GLOBAL__N_17lunasvg7SVGNode17isGraphicsElementEv, ptr @_ZNK12_GLOBAL__N_17lunasvg7SVGNode17isGeometryElementEv, ptr @_ZNK12_GLOBAL__N_17lunasvg7SVGNode24isTextPositioningElementEv, ptr @_ZNK12_GLOBAL__N_17lunasvg11SVGTextNode5cloneEb] }, align 8, !dbg !105608, !type !109550, !type !109552, !type !109554, !type !109555, !type !109556, !type !109557, !type !109558, !type !109559, !type !109561, !type !109563, !type !109565, !type !109566, !type !109567, !type !109568, !type !109569, !type !109570",
+2026-12-14T01:11:27.3833910Z             "@_ZTIN12_GLOBAL__N_17lunasvg11SVGTextNodeE = internal constant { ptr, ptr, ptr } { ptr getelementptr inbounds (ptr, ptr @_ZTVN10__cxxabiv120__si_class_type_infoE, i64 2), ptr @_ZTSN12_GLOBAL__N_17lunasvg11SVGTextNodeE, ptr @_ZTIN12_GLOBAL__N_17lunasvg7SVGNodeE }, align 8",
+2026-12-14T01:11:27.3835200Z             "@_ZTSN12_GLOBAL__N_17lunasvg11SVGTextNodeE = internal constant [38 x i8] c\"N12_GLOBAL__N_17lunasvg11SVGTextNodeE\\00\", align 1",
+2026-12-14T01:11:27.3836120Z             "@_ZTIN12_GLOBAL__N_17lunasvg7SVGNodeE = internal constant { ptr, ptr } { ptr getelementptr inbounds (ptr, ptr @_ZTVN10__cxxabiv117__class_type_infoE, i64 2), ptr @_ZTSN12_GLOBAL__N_17lunasvg7SVGNodeE }, align 8"
+2026-12-14T01:11:27.3836950Z           ]
+2026-12-14T01:11:27.3837060Z         }
+2026-12-14T01:11:27.3837170Z       ],
+2026-12-14T01:11:27.3837290Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3837460Z     },
+2026-12-14T01:11:27.3837570Z     "PlutoVG": {
+2026-12-14T01:11:27.3837690Z       "objects": [
+2026-12-14T01:11:27.3837810Z         {
+2026-12-14T01:11:27.3838540Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_lunasvg.c.o",
+2026-12-14T01:11:27.3839440Z           "sha256": "56a1e696bd917baacf93ff085ee2086466dec43a724f4344df23529e64ac0e55"
+2026-12-14T01:11:27.3839720Z         }
+2026-12-14T01:11:27.3839820Z       ],
+2026-12-14T01:11:27.3839920Z       "results": [
+2026-12-14T01:11:27.3840040Z         {
+2026-12-14T01:11:27.3840140Z           "arch": "arm64",
+2026-12-14T01:11:27.3840290Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3840550Z           "slice_sha256": "58c2dd0638266f63bfaa7bda10c7b4aacbf474a521583948b5cb252d7bf29b50",
+2026-12-14T01:11:27.3840950Z           "ir_exit": 0,
+2026-12-14T01:11:27.3841370Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3841910Z           "matched": true,
+2026-12-14T01:11:27.3842080Z           "matched_definitions": [
+2026-12-14T01:11:27.3842560Z             "define hidden noalias noundef ptr @juce_plutovg_canvas_create(ptr noundef %0) local_unnamed_addr #4 !dbg !3741 {"
+2026-12-14T01:11:27.3843020Z           ]
+2026-12-14T01:11:27.3843140Z         },
+2026-12-14T01:11:27.3843280Z         {
+2026-12-14T01:11:27.3843420Z           "arch": "x86_64",
+2026-12-14T01:11:27.3843610Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3844150Z           "slice_sha256": "6d671b84beb26bc889b161f261706476ef24c4e1369918f4691dad0d90bd9f68",
+2026-12-14T01:11:27.3844590Z           "ir_exit": 0,
+2026-12-14T01:11:27.3844780Z           "diagnostic": "",
+2026-12-14T01:11:27.3844990Z           "matched": true,
+2026-12-14T01:11:27.3845190Z           "matched_definitions": [
+2026-12-14T01:11:27.3845670Z             "define hidden noalias noundef ptr @juce_plutovg_canvas_create(ptr noundef %0) local_unnamed_addr #5 !dbg !3819 {"
+2026-12-14T01:11:27.3846140Z           ]
+2026-12-14T01:11:27.3846280Z         }
+2026-12-14T01:11:27.3846420Z       ],
+2026-12-14T01:11:27.3846590Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3846800Z     },
+2026-12-14T01:11:27.3846960Z     "PlutoVG FreeType": {
+2026-12-14T01:11:27.3847120Z       "objects": [
+2026-12-14T01:11:27.3847260Z         {
+2026-12-14T01:11:27.3848220Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_lunasvg.c.o",
+2026-12-14T01:11:27.3849920Z           "sha256": "56a1e696bd917baacf93ff085ee2086466dec43a724f4344df23529e64ac0e55"
+2026-12-14T01:11:27.3850280Z         }
+2026-12-14T01:11:27.3850400Z       ],
+2026-12-14T01:11:27.3850510Z       "results": [
+2026-12-14T01:11:27.3850640Z         {
+2026-12-14T01:11:27.3850760Z           "arch": "arm64",
+2026-12-14T01:11:27.3850910Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3851190Z           "slice_sha256": "58c2dd0638266f63bfaa7bda10c7b4aacbf474a521583948b5cb252d7bf29b50",
+2026-12-14T01:11:27.3851490Z           "ir_exit": 0,
+2026-12-14T01:11:27.3851900Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3852470Z           "matched": true,
+2026-12-14T01:11:27.3852650Z           "matched_definitions": [
+2026-12-14T01:11:27.3853250Z             "define hidden range(i64 -140737488355327, 140737488355328) i64 @PVG_FT_MulFix(i64 noundef %0, i64 noundef %1) local_unnamed_addr #3 !dbg !12197 {",
+2026-12-14T01:11:27.3854760Z             "define hidden range(i64 -9223372036854775807, -9223372036854775808) i64 @PVG_FT_MulDiv(i64 noundef %0, i64 noundef %1, i64 noundef %2) local_unnamed_addr #3 !dbg !12218 {",
+2026-12-14T01:11:27.3855410Z             "define hidden i64 @PVG_FT_DivFix(i64 noundef %0, i64 noundef %1) local_unnamed_addr #3 !dbg !12246 {",
+2026-12-14T01:11:27.3856090Z             "define hidden range(i64 -36028797018963968, 36028797018963968) i64 @PVG_FT_Cos(i64 noundef %0) local_unnamed_addr #35 !dbg !12268 {",
+2026-12-14T01:11:27.3856720Z             "define hidden range(i64 -36028797018963968, 36028797018963968) i64 @PVG_FT_Sin(i64 noundef %0) local_unnamed_addr #35 !dbg !12335 {"
+2026-12-14T01:11:27.3857100Z           ]
+2026-12-14T01:11:27.3857220Z         },
+2026-12-14T01:11:27.3857360Z         {
+2026-12-14T01:11:27.3857510Z           "arch": "x86_64",
+2026-12-14T01:11:27.3857710Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3858020Z           "slice_sha256": "6d671b84beb26bc889b161f261706476ef24c4e1369918f4691dad0d90bd9f68",
+2026-12-14T01:11:27.3858410Z           "ir_exit": 0,
+2026-12-14T01:11:27.3858820Z           "diagnostic": "",
+2026-12-14T01:11:27.3859120Z           "matched": true,
+2026-12-14T01:11:27.3859290Z           "matched_definitions": [
+2026-12-14T01:11:27.3859830Z             "define hidden range(i64 -140737488355327, 140737488355328) i64 @PVG_FT_MulFix(i64 noundef %0, i64 noundef %1) local_unnamed_addr #4 !dbg !12301 {",
+2026-12-14T01:11:27.3860710Z             "define hidden range(i64 -9223372036854775807, -9223372036854775808) i64 @PVG_FT_MulDiv(i64 noundef %0, i64 noundef %1, i64 noundef %2) local_unnamed_addr #4 !dbg !12322 {",
+2026-12-14T01:11:27.3861420Z             "define hidden i64 @PVG_FT_DivFix(i64 noundef %0, i64 noundef %1) local_unnamed_addr #4 !dbg !12350 {",
+2026-12-14T01:11:27.3862010Z             "define hidden range(i64 -36028797018963968, 36028797018963968) i64 @PVG_FT_Cos(i64 noundef %0) local_unnamed_addr #35 !dbg !12372 {",
+2026-12-14T01:11:27.3862750Z             "define hidden range(i64 -36028797018963968, 36028797018963968) i64 @PVG_FT_Sin(i64 noundef %0) local_unnamed_addr #35 !dbg !12441 {"
+2026-12-14T01:11:27.3863130Z           ]
+2026-12-14T01:11:27.3863240Z         }
+2026-12-14T01:11:27.3863340Z       ],
+2026-12-14T01:11:27.3863460Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3863630Z     },
+2026-12-14T01:11:27.3867940Z     "PlutoVG stb": {
+2026-12-14T01:11:27.3868080Z       "objects": [
+2026-12-14T01:11:27.3868190Z         {
+2026-12-14T01:11:27.3869050Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_lunasvg.c.o",
+2026-12-14T01:11:27.3869970Z           "sha256": "56a1e696bd917baacf93ff085ee2086466dec43a724f4344df23529e64ac0e55"
+2026-12-14T01:11:27.3870240Z         }
+2026-12-14T01:11:27.3870340Z       ],
+2026-12-14T01:11:27.3870460Z       "results": [
+2026-12-14T01:11:27.3870570Z         {
+2026-12-14T01:11:27.3870680Z           "arch": "arm64",
+2026-12-14T01:11:27.3870820Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3871080Z           "slice_sha256": "58c2dd0638266f63bfaa7bda10c7b4aacbf474a521583948b5cb252d7bf29b50",
+2026-12-14T01:11:27.3871370Z           "ir_exit": 0,
+2026-12-14T01:11:27.3871760Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3872180Z           "matched": true,
+2026-12-14T01:11:27.3872330Z           "matched_definitions": [
+2026-12-14T01:11:27.3872640Z             "@stbi__g_failure_reason = internal thread_local unnamed_addr global ptr null, align 8, !dbg !1329",
+2026-12-14T01:11:27.3873310Z             "@stbi__stdio_callbacks = internal unnamed_addr constant %struct.stbi_io_callbacks { ptr @stbi__stdio_read, ptr @stbi__stdio_skip, ptr @stbi__stdio_eof }, align 8, !dbg !1331",
+2026-12-14T01:11:27.3874180Z             "@stbi__depth_scale_table = internal unnamed_addr constant [9 x i8] c\"\\00\\FFU\\00\\11\\00\\00\\00\\01\", align 1, !dbg !1458",
+2026-12-14T01:11:27.3874750Z             "@stbi__parse_png_file.invalid_chunk = internal global [25 x i8] c\"XXXX PNG chunk not known\\00\", align 1, !dbg !1396",
+2026-12-14T01:11:27.3877510Z             "@stbi__zdefault_length = internal constant [288 x i8] c\"\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\08\\08\\08\\08\\08\\08\\08\\08\", align 1, !dbg !1477"
+2026-12-14T01:11:27.3879430Z           ]
+2026-12-14T01:11:27.3879560Z         },
+2026-12-14T01:11:27.3879690Z         {
+2026-12-14T01:11:27.3879800Z           "arch": "x86_64",
+2026-12-14T01:11:27.3879950Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3880210Z           "slice_sha256": "6d671b84beb26bc889b161f261706476ef24c4e1369918f4691dad0d90bd9f68",
+2026-12-14T01:11:27.3880490Z           "ir_exit": 0,
+2026-12-14T01:11:27.3880670Z           "diagnostic": "",
+2026-12-14T01:11:27.3880870Z           "matched": true,
+2026-12-14T01:11:27.3881080Z           "matched_definitions": [
+2026-12-14T01:11:27.3881390Z             "@stbi__g_failure_reason = internal thread_local unnamed_addr global ptr null, align 8, !dbg !1365",
+2026-12-14T01:11:27.3882050Z             "@stbi__stdio_callbacks = internal unnamed_addr constant %struct.stbi_io_callbacks { ptr @stbi__stdio_read, ptr @stbi__stdio_skip, ptr @stbi__stdio_eof }, align 8, !dbg !1367",
+2026-12-14T01:11:27.3882750Z             "@stbi__depth_scale_table = internal unnamed_addr constant [9 x i8] c\"\\00\\FFU\\00\\11\\00\\00\\00\\01\", align 1, !dbg !1494",
+2026-12-14T01:11:27.3883320Z             "@stbi__parse_png_file.invalid_chunk = internal global [25 x i8] c\"XXXX PNG chunk not known\\00\", align 16, !dbg !1432",
+2026-12-14T01:11:27.3885380Z             "@stbi__zdefault_length = internal constant [288 x i8] c\"\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\08\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\09\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\07\\08\\08\\08\\08\\08\\08\\08\\08\", align 16, !dbg !1513"
+2026-12-14T01:11:27.3887880Z           ]
+2026-12-14T01:11:27.3887990Z         }
+2026-12-14T01:11:27.3888090Z       ],
+2026-12-14T01:11:27.3888220Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3888390Z     },
+2026-12-14T01:11:27.3888500Z     "zlib": {
+2026-12-14T01:11:27.3888640Z       "objects": [
+2026-12-14T01:11:27.3888800Z         {
+2026-12-14T01:11:27.3889660Z           "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_core/juce_core_zlib.c.o",
+2026-12-14T01:11:27.3890770Z           "sha256": "2fce821835cdb33b5e2feb6a3823d5656c46bee6932b789b25d42c22f23a21af"
+2026-12-14T01:11:27.3891100Z         }
+2026-12-14T01:11:27.3891200Z       ],
+2026-12-14T01:11:27.3891300Z       "results": [
+2026-12-14T01:11:27.3891420Z         {
+2026-12-14T01:11:27.3891540Z           "arch": "arm64",
+2026-12-14T01:11:27.3891720Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3892210Z           "slice_sha256": "5ad8236f8e6b8be8dc57c95a4f86cfe083b93ccde0fa68642da9adc2e42c176e",
+2026-12-14T01:11:27.3892510Z           "ir_exit": 0,
+2026-12-14T01:11:27.3892930Z           "diagnostic": "warning: overriding the module target triple with arm64-apple-macosx11.0.0 [-Woverride-module]\n1 warning generated.\n",
+2026-12-14T01:11:27.3893390Z           "matched": true,
+2026-12-14T01:11:27.3893590Z           "matched_definitions": [
+2026-12-14T01:11:27.3894270Z             "define hidden range(i32 -6, 1) i32 @deflateInit2_(ptr noundef %0, i32 noundef %1, i32 noundef %2, i32 noundef %3, i32 noundef %4, i32 noundef %5, ptr noundef readonly captures(address_is_null) %6, i32 noundef %7) local_unnamed_addr #3 !dbg !332 {"
+2026-12-14T01:11:27.3894910Z           ]
+2026-12-14T01:11:27.3895020Z         },
+2026-12-14T01:11:27.3895130Z         {
+2026-12-14T01:11:27.3895250Z           "arch": "x86_64",
+2026-12-14T01:11:27.3895400Z           "lipo_exit": 0,
+2026-12-14T01:11:27.3895710Z           "slice_sha256": "b9ea77e3b8b1fa71c3536f5bd34c603a33d942d822dc17c4da3912909624eb65",
+2026-12-14T01:11:27.3896080Z           "ir_exit": 0,
+2026-12-14T01:11:27.3896210Z           "diagnostic": "",
+2026-12-14T01:11:27.3896360Z           "matched": true,
+2026-12-14T01:11:27.3896520Z           "matched_definitions": [
+2026-12-14T01:11:27.3897280Z             "define hidden range(i32 -6, 1) i32 @deflateInit2_(ptr noundef %0, i32 noundef %1, i32 noundef %2, i32 noundef %3, i32 noundef %4, i32 noundef %5, ptr noundef readonly captures(address_is_null) %6, i32 noundef %7) local_unnamed_addr #3 !dbg !332 {"
+2026-12-14T01:11:27.3898060Z           ]
+2026-12-14T01:11:27.3898200Z         }
+2026-12-14T01:11:27.3898340Z       ],
+2026-12-14T01:11:27.3898520Z       "status": "PASS bitcode definition"
+2026-12-14T01:11:27.3898710Z     }
+2026-12-14T01:11:27.3898810Z   },
+2026-12-14T01:11:27.3899060Z   "limitations": [
+2026-12-14T01:11:27.3899420Z     "Bitcode definition checks identify compiled inputs, not complete final-link contents."
+2026-12-14T01:11:27.3899750Z   ],
+2026-12-14T01:11:27.3899910Z   "format_wrapper_objects": [
+2026-12-14T01:11:27.3900100Z     {
+2026-12-14T01:11:27.3904550Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_VST3.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o",
+2026-12-14T01:11:27.3905620Z       "sha256": "5c8a925334cfb0ead7fa34743d4b133a5df3c0545746b9999ec4968011c09b64"
+2026-12-14T01:11:27.3905880Z     },
+2026-12-14T01:11:27.3905990Z     {
+2026-12-14T01:11:27.3906910Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_VST3.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o",
+2026-12-14T01:11:27.3908180Z       "sha256": "df227768e13b1b2ff15114f3da6bafc3032393f4bd147dadbb5b6a5eaf48e0ef"
+2026-12-14T01:11:27.3908550Z     },
+2026-12-14T01:11:27.3908650Z     {
+2026-12-14T01:11:27.3909550Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_VST3.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o",
+2026-12-14T01:11:27.3910500Z       "sha256": "96a6734ef85314b065b2b2243681c2d47e3904a3d6604d9b3f643dffeb16f957"
+2026-12-14T01:11:27.3910770Z     },
+2026-12-14T01:11:27.3910880Z     {
+2026-12-14T01:11:27.3911660Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_VST3.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o",
+2026-12-14T01:11:27.3912730Z       "sha256": "769b31ba5ce378a3575852a5a3ede821154859b21bfb9e5cdc4caa2e9e888c8d"
+2026-12-14T01:11:27.3913010Z     },
+2026-12-14T01:11:27.3913290Z     {
+2026-12-14T01:11:27.3914340Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_Standalone.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o",
+2026-12-14T01:11:27.3915340Z       "sha256": "f4d9a4ff81a452b2eac0a00ad887ca1efe36564a3ec43c30be2df37c4094285d"
+2026-12-14T01:11:27.3915600Z     },
+2026-12-14T01:11:27.3915700Z     {
+2026-12-14T01:11:27.3916490Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_Standalone.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o",
+2026-12-14T01:11:27.3917570Z       "sha256": "df227768e13b1b2ff15114f3da6bafc3032393f4bd147dadbb5b6a5eaf48e0ef"
+2026-12-14T01:11:27.3917840Z     },
+2026-12-14T01:11:27.3917950Z     {
+2026-12-14T01:11:27.3918780Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_Standalone.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o",
+2026-12-14T01:11:27.3919970Z       "sha256": "96a6734ef85314b065b2b2243681c2d47e3904a3d6604d9b3f643dffeb16f957"
+2026-12-14T01:11:27.3920280Z     },
+2026-12-14T01:11:27.3920410Z     {
+2026-12-14T01:11:27.3921370Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_Standalone.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o",
+2026-12-14T01:11:27.3922320Z       "sha256": "769b31ba5ce378a3575852a5a3ede821154859b21bfb9e5cdc4caa2e9e888c8d"
+2026-12-14T01:11:27.3922590Z     },
+2026-12-14T01:11:27.3922700Z     {
+2026-12-14T01:11:27.3923480Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_AU.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o",
+2026-12-14T01:11:27.3924770Z       "sha256": "f4d9a4ff81a452b2eac0a00ad887ca1efe36564a3ec43c30be2df37c4094285d"
+2026-12-14T01:11:27.3925120Z     },
+2026-12-14T01:11:27.3925230Z     {
+2026-12-14T01:11:27.3926170Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_AU.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o",
+2026-12-14T01:11:27.3927350Z       "sha256": "df227768e13b1b2ff15114f3da6bafc3032393f4bd147dadbb5b6a5eaf48e0ef"
+2026-12-14T01:11:27.3927820Z     },
+2026-12-14T01:11:27.3927940Z     {
+2026-12-14T01:11:27.3928920Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_AU.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o",
+2026-12-14T01:11:27.3929980Z       "sha256": "d7d30ad683a093f4052f14e376a65591febd339b3ccd3e660ec2cbef9a42726f"
+2026-12-14T01:11:27.3930240Z     },
+2026-12-14T01:11:27.3930340Z     {
+2026-12-14T01:11:27.3931240Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph_AU.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o",
+2026-12-14T01:11:27.3932170Z       "sha256": "415fd7d01a8f0abb0f08640177742f2679c712e45b64f12b13155413cfd180fa"
+2026-12-14T01:11:27.3932430Z     }
+2026-12-14T01:11:27.3932530Z   ],
+2026-12-14T01:11:27.3932640Z   "product_binaries": [
+2026-12-14T01:11:27.3932770Z     {
+2026-12-14T01:11:27.3933250Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/Anamorph_artefacts/Release/AU/Anamorph.component/Contents/MacOS/Anamorph",
+2026-12-14T01:11:27.3933770Z       "sha256": "8dd37f7b725b8a067f76f31615265cc9304f5b2ede3b539db860a7a669397335"
+2026-12-14T01:11:27.3934040Z     },
+2026-12-14T01:11:27.3934150Z     {
+2026-12-14T01:11:27.3934610Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/Anamorph_artefacts/Release/Standalone/Anamorph.app/Contents/MacOS/Anamorph",
+2026-12-14T01:11:27.3935270Z       "sha256": "e93d77ca957c15fc9a77ebb6e2d02d80813d5194297289ec15db1c4e77a1ea92"
+2026-12-14T01:11:27.3935530Z     },
+2026-12-14T01:11:27.3935630Z     {
+2026-12-14T01:11:27.3935960Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/Anamorph_artefacts/Release/VST3/Anamorph.vst3/Contents/MacOS/Anamorph",
+2026-12-14T01:11:27.3936530Z       "sha256": "483174cf2481a31073288b8dc7aa55673a7be54ba618ecd190553f7fe8102fd6"
+2026-12-14T01:11:27.3936860Z     }
+2026-12-14T01:11:27.3936960Z   ],
+2026-12-14T01:11:27.3937070Z   "disabled_objects": [
+2026-12-14T01:11:27.3937200Z     {
+2026-12-14T01:11:27.3938060Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_enc.c.o",
+2026-12-14T01:11:27.3938950Z       "sha256": "6d2dfff526fbdda072e6c5164c958d21ef92266c536ee2c75677b63c88b8e4bf"
+2026-12-14T01:11:27.3939370Z     },
+2026-12-14T01:11:27.3939510Z     {
+2026-12-14T01:11:27.3940270Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_sse41.c.o",
+2026-12-14T01:11:27.3941180Z       "sha256": "dc47a6d871215acd01807e7c299dfda7351841c3c3eadf46b2044d17398b5d20"
+2026-12-14T01:11:27.3941480Z     },
+2026-12-14T01:11:27.3941620Z     {
+2026-12-14T01:11:27.3942570Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc.c.o",
+2026-12-14T01:11:27.3943730Z       "sha256": "9d3948a257c993b527e8b70ded1493cd2780c111bf2f44128ed25307082fa2bf"
+2026-12-14T01:11:27.3944050Z     },
+2026-12-14T01:11:27.3944180Z     {
+2026-12-14T01:11:27.3945100Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dec.c.o",
+2026-12-14T01:11:27.3946200Z       "sha256": "dd0059e0fcf7d5b90b4fcb11a8adb8d97871295508c7120d8841d8851da80791"
+2026-12-14T01:11:27.3946630Z     },
+2026-12-14T01:11:27.3946760Z     {
+2026-12-14T01:11:27.3947680Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec.c.o",
+2026-12-14T01:11:27.3952900Z       "sha256": "6a7a7d196d11a4a71daedda77f7acf50ad4e7a185ebfd1d501da1a23008f7da6"
+2026-12-14T01:11:27.3953260Z     },
+2026-12-14T01:11:27.3953390Z     {
+2026-12-14T01:11:27.3954380Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_sse41.c.o",
+2026-12-14T01:11:27.3955550Z       "sha256": "497e6a84865ec312b53063ae6885284684a46bda53c4eccf60da97485a7eeb95"
+2026-12-14T01:11:27.3955810Z     },
+2026-12-14T01:11:27.3955910Z     {
+2026-12-14T01:11:27.3957180Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_avx2.c.o",
+2026-12-14T01:11:27.3958110Z       "sha256": "992304c0db4b2d87b86b533e7e227daef560662e71035854858bd42ea8e65aeb"
+2026-12-14T01:11:27.3958360Z     },
+2026-12-14T01:11:27.3958460Z     {
+2026-12-14T01:11:27.3959310Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_utils.c.o",
+2026-12-14T01:11:27.3960430Z       "sha256": "47f8491b070d5d649ba7bf9f298f027c9b4af6141f1c23fa874528a6c22d7421"
+2026-12-14T01:11:27.3960700Z     },
+2026-12-14T01:11:27.3960800Z     {
+2026-12-14T01:11:27.3961680Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_sharpyuv.c.o",
+2026-12-14T01:11:27.3962580Z       "sha256": "0e978e427f03a06224cd806d051507b2a14e13c3dd458dc568050e27f8724637"
+2026-12-14T01:11:27.3962840Z     },
+2026-12-14T01:11:27.3962930Z     {
+2026-12-14T01:11:27.3963680Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_avx2.c.o",
+2026-12-14T01:11:27.3964710Z       "sha256": "a4f7ab46f89903a7ad177ce41b1a5fe62e6246debd6ff1798edf45ecda97b51d"
+2026-12-14T01:11:27.3964970Z     },
+2026-12-14T01:11:27.3965110Z     {
+2026-12-14T01:11:27.3966070Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opus.c.o",
+2026-12-14T01:11:27.3967110Z       "sha256": "b7f99cbc4e818322cad298c6a296dbcaf00956a8bacc4b4bfa194b0e9483b50a"
+2026-12-14T01:11:27.3967420Z     },
+2026-12-14T01:11:27.3967560Z     {
+2026-12-14T01:11:27.3968520Z       "path": "/Users/runner/work/Anamorph/Anamorph/build/CMakeFiles/Anamorph.dir/juce-darwin-ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a-e07e6e2783c3d13dfc132a4dc4cb46fd2eec4943f3f0d7a56322db05633f1015/juce-src/modules/juce_audio_formats/juce_audio_formats_opusfile.c.o",
+2026-12-14T01:11:27.3969600Z       "sha256": "47bb28a2f4a932d2eeee1f31cb431aad47a99ecf716937b58b2b5e3cb738b70c"
+2026-12-14T01:11:27.3969920Z     }
+2026-12-14T01:11:27.3970050Z   ],
+2026-12-14T01:11:27.3970400Z   "disabled_symbol_result": "PARTIAL: disabled compiler flags observed; final-link exclusion not established",
+2026-12-14T01:11:27.3971260Z   "build_definition_lines": {
+2026-12-14T01:11:27.3971430Z     "JUCE_USE_MP3AUDIOFORMAT": {
+2026-12-14T01:11:27.3971600Z       "lines": 172,
+2026-12-14T01:11:27.3971800Z       "matching_zero": 172
+2026-12-14T01:11:27.3972000Z     },
+2026-12-14T01:11:27.3972140Z     "JUCE_USE_OPUS": {
+2026-12-14T01:11:27.3972280Z       "lines": 172,
+2026-12-14T01:11:27.3972430Z       "matching_zero": 172
+2026-12-14T01:11:27.3972560Z     },
+2026-12-14T01:11:27.3972670Z     "JUCE_USE_WEBP": {
+2026-12-14T01:11:27.3972850Z       "lines": 172,
+2026-12-14T01:11:27.3973010Z       "matching_zero": 172
+2026-12-14T01:11:27.3973200Z     }
+2026-12-14T01:11:27.3973330Z   },
+2026-12-14T01:11:27.3973440Z   "status": "PARTIAL"
+2026-12-14T01:11:27.3973570Z }
+2026-12-14T01:11:27.4067500Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-14T01:11:27.4067800Z with:
+2026-12-14T01:11:27.4067950Z   name: Anamorph-JUCE907-attribution-macos
+2026-12-14T01:11:27.4068150Z   if-no-files-found: error
+2026-12-14T01:11:27.4068320Z   path: audit-macos/
+2026-12-14T01:11:27.4068450Z   compression-level: 6
+2026-12-14T01:11:27.4068600Z   overwrite: false
+2026-12-14T01:11:27.4068730Z   include-hidden-files: false
+2026-12-14T01:11:27.4068880Z   archive: true
+2026-12-14T01:11:27.4069010Z ##[endgroup]
+2026-12-14T01:11:27.7723390Z With the provided path, there will be 5 files uploaded
+2026-12-14T01:11:27.7726100Z Artifact name is valid!
+2026-12-14T01:11:27.7726360Z Root directory input is valid!
+2026-12-14T01:11:28.0101980Z Uploading artifact: Anamorph-JUCE907-attribution-macos.zip
+2026-12-14T01:11:28.0124700Z Beginning upload of artifact content to blob storage
+2026-12-14T01:11:28.2315130Z Uploaded bytes 43317
+2026-12-14T01:11:28.2693940Z Finished uploading artifact content to blob storage!
+2026-12-14T01:11:28.2694620Z SHA256 digest of uploaded artifact is 1cf5fc136c5fa5650aeab0c7eaec73cdd1bbfa5201da198802202709dd55b311
+2026-12-14T01:11:28.2695080Z Finalizing artifact upload
+2026-12-14T01:11:28.6601590Z Artifact Anamorph-JUCE907-attribution-macos successfully finalized. Artifact ID 16706964034
+2026-12-14T01:11:28.6602550Z Artifact Anamorph-JUCE907-attribution-macos has been successfully uploaded! Final size is 43317 bytes. Artifact ID is 16706964034
+2026-12-14T01:11:28.6610510Z Artifact download URL: https://github.com/skyRolly/Anamorph/actions/runs/49189512444/artifacts/16706964034
+2026-12-14T01:11:28.6790570Z Post job cleanup.
+2026-12-14T01:11:28.7959140Z [command]/opt/homebrew/bin/git version
+2026-12-14T01:11:28.8034760Z git version 2.56.1
+2026-12-14T01:11:28.8052730Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/68612956-3aac-4ac4-8761-56272cd16c4c/.gitconfig'
+2026-12-14T01:11:28.8060640Z Temporarily overriding HOME='/Users/runner/work/_temp/68612956-3aac-4ac4-8761-56272cd16c4c' before making global git config changes
+2026-12-14T01:11:28.8061540Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T01:11:28.8064260Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/Anamorph/Anamorph
+2026-12-14T01:11:28.8149950Z Removing SSH command configuration
+2026-12-14T01:11:28.8155380Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T01:11:28.8217390Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T01:11:28.9152700Z Removing HTTP extra header
+2026-12-14T01:11:28.9156330Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T01:11:28.9218680Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T01:11:29.0080950Z Removing includeIf entries pointing to credentials config files
+2026-12-14T01:11:29.0085960Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T01:11:29.0138850Z includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path
+2026-12-14T01:11:29.0139440Z includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path
+2026-12-14T01:11:29.0139810Z includeif.gitdir:/github/workspace/.git.path
+2026-12-14T01:11:29.0140190Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T01:11:29.0145260Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path
+2026-12-14T01:11:29.0201690Z /Users/runner/work/_temp/git-credentials-5d1b1b00-de8c-4454-b23b-3f4b4c812dd0.config
+2026-12-14T01:11:29.0210010Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git.path \/Users\/runner\/work\/_temp\/git\-credentials\-5d1b1b00\-de8c\-4454\-b23b\-3f4b4c812dd0\.config
+2026-12-14T01:11:29.0275280Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path
+2026-12-14T01:11:29.0347090Z /Users/runner/work/_temp/git-credentials-5d1b1b00-de8c-4454-b23b-3f4b4c812dd0.config
+2026-12-14T01:11:29.0352900Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/Users/runner/work/Anamorph/Anamorph/.git/worktrees/*.path \/Users\/runner\/work\/_temp\/git\-credentials\-5d1b1b00\-de8c\-4454\-b23b\-3f4b4c812dd0\.config
+2026-12-14T01:11:29.0499100Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-14T01:11:29.0500380Z /github/runner_temp/git-credentials-5d1b1b00-de8c-4454-b23b-3f4b4c812dd0.config
+2026-12-14T01:11:29.0509380Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-5d1b1b00\-de8c\-4454\-b23b\-3f4b4c812dd0\.config
+2026-12-14T01:11:29.0579140Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T01:11:29.0637800Z /github/runner_temp/git-credentials-5d1b1b00-de8c-4454-b23b-3f4b4c812dd0.config
+2026-12-14T01:11:29.0646390Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-5d1b1b00\-de8c\-4454\-b23b\-3f4b4c812dd0\.config
+2026-12-14T01:11:29.0707450Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T01:11:29.1568940Z Removing credentials config '/Users/runner/work/_temp/git-credentials-5d1b1b00-de8c-4454-b23b-3f4b4c812dd0.config'
+2026-12-14T01:11:29.1659990Z Cleaning up orphan processes
