@@ -2,14 +2,17 @@
 // the system event stream. The replay scope supplies the controlled source
 // prerequisite for constructed NSEvents in this nonshipping target only.
 #include "PluginEditor.h"
+#include "appkit_pump_trace.h"
 #import <AppKit/AppKit.h>
 #include <Carbon/Carbon.h>
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <exception>
 #include <functional>
 #include <memory>
+#include <pthread.h>
 #include <stdexcept>
 #include <tuple>
 #include <vector>
@@ -21,6 +24,27 @@ constexpr unsigned short keypadEnter = kVK_ANSI_KeypadEnter;
 static_assert (mainReturn == 0x24 && keypadEnter == 0x4c);
 
 enum class Delivery { key, equivalentThenKey, imeThenFallback };
+
+using appkit_pump_trace::Point;
+using appkit_pump_trace::Trace;
+
+std::uint64_t threadId() noexcept
+{
+    std::uint64_t id = 0;
+    return pthread_threadid_np (nullptr, &id) == 0 ? id : 0;
+}
+
+std::shared_ptr<Trace> openPumpTrace()
+{
+    const auto* path = std::getenv ("ANAMORPH_APPKIT_PUMP_TRACE");
+    if (path == nullptr || *path == 0) return {};
+    try { return std::make_shared<Trace> (path); }
+    catch (const std::exception& error)
+    {
+        std::fprintf (stderr, "AppKit pump observation unavailable: %s\n", error.what());
+        return {};
+    }
+}
 
 template<class T, class Match>
 T* findComponent (juce::Component& root, Match match)
@@ -36,6 +60,7 @@ struct Fixture
 {
     int checks = 0;
     NSTimeInterval lastTimestamp = 0.0;
+    std::shared_ptr<Trace> textTrace;
 
     void require (bool condition, const char* observation)
     {
@@ -44,21 +69,34 @@ struct Fixture
     }
 
     template<class Predicate>
-    void waitFor (Predicate ready, const char* observation)
+    void waitFor (Predicate ready, const char* observation, Trace* trace = nullptr)
     {
         const auto deadline = juce::Time::getMillisecondCounterHiRes() + 3000.0;
+        if (trace != nullptr) trace->mark (Point::waitBegin, threadId());
         while (! ready() && juce::Time::getMillisecondCounterHiRes() < deadline)
         {
             @autoreleasepool
             {
-                CFRunLoopRunInMode (kCFRunLoopDefaultMode, 0.01, true);
-                if (auto* event = [NSApp nextEventMatchingMask: NSEventMaskAny
-                                                     untilDate: NSDate.distantPast
-                                                        inMode: NSDefaultRunLoopMode dequeue: YES])
+                if (trace != nullptr) trace->mark (Point::cfBegin);
+                const auto drained = CFRunLoopRunInMode (kCFRunLoopDefaultMode, 0.01, true);
+                if (trace != nullptr) trace->mark (Point::cfEnd, static_cast<std::uint64_t> (drained));
+
+                if (trace != nullptr) trace->mark (Point::dequeueBegin);
+                auto* event = [NSApp nextEventMatchingMask: NSEventMaskAny
+                                                  untilDate: NSDate.distantPast
+                                                     inMode: NSDefaultRunLoopMode dequeue: YES];
+                if (trace != nullptr) trace->mark (Point::dequeueEnd, event != nil);
+                if (event != nil)
+                {
+                    if (trace != nullptr) trace->mark (Point::sendBegin);
                     [NSApp sendEvent: event];
+                    if (trace != nullptr) trace->mark (Point::sendEnd);
+                }
             }
         }
-        require (ready(), observation);
+        const auto completed = ready();
+        if (trace != nullptr) trace->mark (Point::waitResult, completed);
+        require (completed, observation);
     }
 
     void saveFence()
@@ -658,12 +696,34 @@ void sameWindowEquivalentRouting (Fixture& test)
             receiver.nameField->moveCaretToEnd();
             const juce::Component::SafePointer<juce::TextEditor> field (receiver.nameField);
             auto textDelivered = std::make_shared<bool> (false);
-            test.require (juce::MessageManager::callAsync ([field, b, textDelivered] {
-                if (field != nullptr)
+            const auto trace = test.textTrace;
+            if (trace != nullptr)
+            {
+                trace->beginCase (key);
+                trace->mark (Point::capturedView, b != nil);
+                trace->mark (Point::postBegin, threadId());
+            }
+            const auto posted = juce::MessageManager::callAsync ([field, b, textDelivered, trace] {
+                if (trace != nullptr)
+                {
+                    trace->mark (Point::callbackEntry);
+                    trace->mark (Point::callbackThread, threadId());
+                }
+                const auto hasField = field != nullptr;
+                if (trace != nullptr) trace->mark (Point::receiverGuard, hasField);
+                if (hasField)
+                {
+                    if (trace != nullptr) trace->mark (Point::insertBegin);
                     [(id<NSTextInputClient>) b insertText: @"z" replacementRange: NSMakeRange (NSNotFound, 0)];
+                    if (trace != nullptr) trace->mark (Point::insertEnd);
+                }
+                if (trace != nullptr) trace->mark (Point::publishBegin);
                 *textDelivered = true;
-            }), "queued text for the actual same-window receiver");
-            test.waitFor ([&] { return *textDelivered; }, "same-window text input reached its native receiver");
+                if (trace != nullptr) trace->mark (Point::publishEnd);
+            });
+            if (trace != nullptr) trace->mark (Point::postResult, posted);
+            test.require (posted, "queued text for the actual same-window receiver");
+            test.waitFor ([&] { return *textDelivered; }, "same-window text input reached its native receiver", trace.get());
             test.require (field != nullptr && field->getText() == name,
                           "native text input completed the name before confirmation");
             route (test.keyEvent (b, key, true), true);
@@ -874,6 +934,7 @@ int runEditorDarwinReturnKeyTests (bool comparison)
             return 2;
         }
         Fixture test;
+        if (! comparison) test.textTrace = openPumpTrace();
         [NSApplication sharedApplication];
         if (! [NSApp setActivationPolicy: NSApplicationActivationPolicyRegular])
         {
