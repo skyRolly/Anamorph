@@ -9,6 +9,8 @@ void MonoMaker::prepare (double sampleRate, int maxBlock)
     sr = sampleRate;
     juce::ignoreUnused (maxBlock); // LR4Xover state is flat, not block-sized
     xover.prepare (sampleRate);
+    if (std::isfinite (targetFreq))
+        setFrequency (targetFreq);
     snapToTargets();
     // Per-sample multiplicative slew cap (~8 octaves/sec): a fast Freq drag can no
     // longer sweep the IIR quickly enough to chirp / pitch-shift (feedback #9).

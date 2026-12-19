@@ -117,13 +117,14 @@ Phase-coherent low-frequency mono via a 4th-order Linkwitz-Riley crossover
 (`LR4Xover` — the local flat-state clone with bit-identical arithmetic to the
 `juce::dsp::LinkwitzRileyFilter` it replaced, Wave 2 / H6; LP/HP split, LP+HP = allpass).
 Sums the low bands to mono (`monoLow = (lowL+lowR)/2`), recombines `L = highL + monoLow`
-(`.cpp:39-45`).
+(`src/dsp/lr4_production/MonoMaker.cpp:51-53`).
 Cutoff glided per sample (`glideCoeff = exp2(8/sr)`, ~8 oct/s) to avoid pitch wobble.
 Nyquist-safe clamp `[20, max(1000, 0.45·sr)]` — for finite values: the clamp passes NaN, the
 glide ignores a NaN target, and `snapToTargets()` (every `prepare()`) keeps the current cutoff,
 re-clamped for the new rate, instead of copying it (ADR-0009, Implementation note 2026-09-24;
-Test 64). Applied **post-Mix, in
-place** (0.8.0).
+Test 64). On prepare, both profiles apply the same bounds to a stored finite target before
+snapping. A later rate increase keeps the clamped target until a new request arrives
+(ADR-0009, Mono Maker retained cutoff on re-prepare). Applied **post-Mix, in place** (0.8.0).
 
 ## Dry/Wet Mix endpoint
 

@@ -69,7 +69,7 @@ non-finite target**, the rule `MonoMaker::process()`'s own glide already followe
   API, `snapToTargets()` — run by every `prepare()` — copied a NaN target and the output was muted
   through a finite value, a host reset and a forced swap until a finite re-prepare. It now keeps
   the current cutoff, re-clamped to `[20, max(1000, 0.45·sr)]` for the rate being prepared
-  (`src/dsp/MonoMaker.cpp:21-22`) — kept unclamped across a 96 → 44.1 kHz re-prepare, a 30 kHz
+  (`src/dsp/MonoMaker.cpp:23-24`). Across a 96 to 44.1 kHz re-prepare, a 30 kHz
   cutoff sat above Nyquist and the output went unstable while finite (INC-003's class, measured
   on the first version of the guard). The ±Inf clamp is unchanged.
 
@@ -152,6 +152,25 @@ Evidence [Verified]:
 - History [Partially Verified]: CHANGELOG.md [0.8.2], [0.8.3]
 - Related incidents: `../../POSTMORTEMS.md` INC-003 (crossover explosion), INC-004 (meter NaN-latch)
 
+## Mono Maker retained cutoff on re-prepare - 2026-12-19 UTC
+
+The owner approved the prepare-only correction to the Nyquist-safe cutoff
+contract. After accepting the new sample rate, both Mono Maker profiles
+re-clamp the stored finite cutoff with the existing setter before snapping
+the filter. A retained 30 kHz cutoff becomes 19,845 Hz on a 96 to 44.1 kHz
+re-prepare. A later direct prepare at 96 kHz keeps 19,845 Hz without a
+new cutoff request. The NaN path still keeps the current cutoff bounded for
+the new rate. The live glide and the engine's parameter reapplication
+retain their existing operations.
+
+This is a prepare-time amendment to the original production source copy
+recorded under HD-37. The build still selects the production copies for
+shipping targets and the wider LR4 candidate for opted-in diagnostics.
+
+Evidence [Verified]:
+- Source: src/dsp/lr4_production/MonoMaker.cpp:7-19 and src/dsp/MonoMaker.cpp:7-19 (prepare);
+  src/dsp/AnamorphEngine.cpp:167-169,213,1377 (engine parameter reapplication and snap).
+- Test: tests/mono_maker_reprepare_tests.h (direct owner and engine first-block comparisons in both profiles).
 
 ## T-01 implementation correction — validate raw delay readback
 

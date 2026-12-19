@@ -17481,6 +17481,16 @@ match smoother's exclusion from `snapSmoothers()`.
 **Counts.** DSP **524 / 0** (unchanged), State **4 809 / 0** (4 802 + 7: State test 129 has 12
 checks, was 5). [Verified]
 
+## Mono Maker retained cutoff on re-prepare - 2026-12-19 UTC
+
+ADR-0009 records the owner-approved prepare-only correction in both source
+profiles. DSP Algorithms and the graph reference describe the new-rate clamp
+and the retained cutoff. Testing records the direct-call downshift and return,
+the finite and NaN controls, and the first-block engine comparison. The
+production parameter range remains 20 to 500 Hz. The failing case was
+reproduced through the direct module API, so the user CHANGELOG has no new
+entry. HD-37 continues to govern production selection.
+
 ## 76th pass — 2026-09-24, PR #156 (non-finite parameter state; F13 measured)
 
 **Scope.** The non-finite-parameter failure class (the Mono Maker NaN latch recorded in the 75th
