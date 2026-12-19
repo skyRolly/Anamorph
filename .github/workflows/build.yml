@@ -3240,11 +3240,8 @@ jobs:
       # catches a translated shell on an arm64 runner, which `uname -m` alone
       # would report as x86_64.
       #
-      # This is the one place in this workflow where an ENVIRONMENT property is
-      # a hard failure rather than a `::warning::`. That is deliberate and it is
-      # the opposite call from the Rosetta step in `macos`: there the coverage is
-      # a bonus on top of a job that has other work to do, so a missing Rosetta
-      # degrades to a warning; here the coverage IS the job.
+      # The native Intel prerequisite is mandatory. The universal macos job
+      # separately fails its translated test step if Rosetta or AVX2 is unavailable.
       - name: Assert this really is native Intel (not Apple Silicon, not Rosetta)
         run: |
           set -e
@@ -3370,10 +3367,22 @@ jobs:
       # discovery, no ANAMORPH_TEST_RUNNER prefix -- the binaries are native
       # here, which is the entire point.
       - name: DSP + state self-tests, native Intel
+        id: intel_tests
         run: |
+          python3 scripts/run-darwin-key-probe.py --self-test
           chmod +x scripts/*.sh
           ./scripts/run-tests.sh
-          python3 scripts/run-darwin-key-probe.py build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
+          echo "appkit_attempted=true" >> "$GITHUB_OUTPUT"
+          python3 scripts/run-darwin-key-probe.py build/AnamorphStateTests_artefacts/Release/AnamorphStateTests \
+            --evidence-dir "$RUNNER_TEMP/anamorph-intel-appkit-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+      - name: Retain native Intel AppKit replay evidence
+        if: ${{ !cancelled() && steps.intel_tests.outputs.appkit_attempted == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Anamorph-macOS-Intel-AppKit-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/anamorph-intel-appkit-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
 
       # Same reason as in `macos`: macOS resolves Audio Units through the
       # AudioComponent registry, which only knows about bundles under a

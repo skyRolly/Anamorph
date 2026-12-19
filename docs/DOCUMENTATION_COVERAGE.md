@@ -3500,7 +3500,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3976` and `.github/workflows/build.yml:4061`, this round being
+`.github/workflows/build.yml:3985` and `.github/workflows/build.yml:4070`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -20363,3 +20363,12 @@ retain their original identities.
 The review follow-up marks ADR-0075 feasibility and ADR-0082's binary32 clock as
 historical, cites the integrated ChorusEngine, and registers the 0.11.0 record
 in the repository map, authority guide, README class table and self-coverage.
+
+## Native Intel AppKit replay retention - 2026-12-19 UTC
+
+Testing and CI/CD document the normal Intel replay's retained State executable,
+source and dependency receipt, output, process status and manifest. Portable
+launcher controls cover valid completion, nonzero exit, timeout, incomplete
+output and refusal before launch. The actual AppKit schedule and deferral of
+RISK-022 investigation remain intact. The build matrix prose describes the existing
+mandatory native Intel, Rosetta and AVX2 execution prerequisites.

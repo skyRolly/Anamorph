@@ -855,15 +855,21 @@ the register the shipped Intel slice really sets; the Intel macOS AudioUnit/VST3
 **second AppleClang** on the macOS side (the two images do not carry the same Xcode, and the four
 `-Wimplicit-int-float-conversion` sites below are what a single macOS toolchain cost last time).
 
-Its first step **fails, not warns**, if `uname -m` is not `x86_64` or `sysctl.proc_translated` is
-not `0` — a job whose purpose is "execute on Intel" is worse than absent if it quietly executes
-somewhere else, because the green tick would be read as "Intel is fine". That is the opposite call
-from the Rosetta step above, and deliberately: there the coverage is a bonus on a job with other
-work to do, here the coverage *is* the job. A second assertion checks `lipo -archs` on both built
+Its first step fails if `uname -m` is not `x86_64` or `sysctl.proc_translated` is
+not `0`. The universal job also fails its translated test step if Rosetta or AVX2 is
+unavailable. A second assertion checks `lipo -archs` on both built
 bundles is exactly `x86_64` — asserted, never echoed, for the same reason the packaging step
-asserts rather than prints. The job **packages, signs and uploads nothing**: the artifact users
-receive is still the universal bundle built and gated by `macos`, and a second macOS artifact would
-only raise the question of which is authoritative.
+asserts rather than prints. The native Intel job uploads internal validation evidence. The
+customer macOS artifacts contain the universal bundle built and gated by `macos`.
+
+After both native Intel suites pass, the job invokes the existing AppKit replay with an
+attempt-specific evidence directory. The launcher copies and hashes the exact thin State
+executable before running it and records the checkout, Mach-O UUID, toolchain, selected CMake
+configuration, effective JUCE receipt and runner identity. The artifact includes the raw replay
+output, exit or timeout record and SHA-256 manifest. A failed replay still fails the job and
+retains its evidence when the job is not cancelled. A preceding DSP or State failure leaves
+the replay unattempted. The original Intel and AppKit deadlines and the customer upload
+conditions still apply. [Build & Validate](../../.github/workflows/build.yml)
 
 `macos-15-intel` is the one **pinned** runner label in the workflow, by necessity rather than
 preference: per `actions/runner-images`, `macos-latest` / `macos-26` / `macos-15` are the **arm64**
@@ -1779,6 +1785,7 @@ in the same change set. The 0.9.4 round's six entries are that case, and the blo
 | `Anamorph-macOS` | loose staged files: universal stripped `Anamorph.vst3` + `.component` (AU) + `.app` + `INSTALL.txt` | error |
 | `Anamorph-macOS-installer` | `Anamorph-<version>-macOS.pkg` (VST3 + AU + app components) | error |
 | `Anamorph-macOS-debug` | `Anamorph.vst3.dSYM`, `Anamorph.component.dSYM`, `Anamorph.app.dSYM` — **produced on every run since 2026-08-18**. It used to be absent from every run: Release+LTO left the DWARF in ld64's temporary object, gone before `dsymutil`, so the validated-dSYM condition never held. `-Wl,-object_path_lto` retains that object; zero usable dSYMs is now an **error**, and each dSYM is still individually validated (DWARF payload, UUID match across slices, ≥1 compile unit) before it is kept | error |
+| `Anamorph-macOS-Intel-AppKit-attempt-<attempt>` | Internal replay evidence. Exact thin State executable, build and dependency receipt, raw AppKit output, process result and `SHA256SUMS`. An incomplete attempt can retain a subset. | error |
 
 The `Anamorph-<OS>` artifacts hold **loose files** so a downloaded artifact extracts
 straight to the payload (no nested archive); the artifact transport drops Unix executable

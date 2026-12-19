@@ -7133,6 +7133,18 @@ physical input in named hosts. See the D261-DARWIN amendment to ADR-0083.
 python3 scripts/run-darwin-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
 ```
 
+The normal native Intel CI replay adds `--evidence-dir` for an attempt-specific
+artifact. It stores the pre-launch executable and build receipt, the raw bytes
+written by the process, and a separate exit and timeout record. The launcher
+reaps a timed-out process at the existing 120-second deadline and retains any
+output it wrote. A successful process must leave an intact completion marker and
+manifest. `python3 scripts/run-darwin-key-probe.py --self-test` exercises capture
+with portable fixture processes, including a nonzero exit, a timeout with
+partial output, missing or incomplete output, and refusal of a mismatched binary.
+These controls do not execute AppKit. The retained output can identify the exact
+failing process in a new RISK-022 recurrence. It adds no callback stage observer
+and does not reopen the deferred investigation. [RISK-022](../FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
+
 For an unpatched comparison, configure `ANAMORPH_JUCE_PATH` with a clean
 disposable JUCE checkout at an explicit alternative revision, build
 `AnamorphStateTests`, and pass `--comparison` to the same launcher. It
