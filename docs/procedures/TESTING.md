@@ -8315,6 +8315,11 @@ input. The invalid-input test observes the x86 invalid operation status
 while restoring the original control and status word afterward. The
 cross-alias control checks the settled Dry left write before the right
 input read. The scalar fallback remains active where SIMD is unavailable.
+The Wet split and allpass fixtures also carry independent paired, scalar
+and pinned JUCE histories through deterministic sequences and re-prepare
+at 44.1, 96 and 192 kHz. They compare output and integrator words across
+closely spaced cutoff updates, signed zero and subnormal input words in
+the prevailing floating-point mode and with JUCE's no-denormals guard.
 Owner-rate checks inject a mismatched rate into both bank owners. They
 verify preserved state on metadata repair, first-sample results on an
 exceptional restart, and the coefficient sets before a retired bank is
