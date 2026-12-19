@@ -19,11 +19,13 @@ def fault_header(source, invalid_owner):
     if invalid_owner:
         # Match the complete run() declaration line. Group instances have
         # their own more deeply indented engine member.
-        owner = "\n        std::unique_ptr<anamorph::AnamorphEngine> engine;\n"
+        owner = "        std::unique_ptr<anamorph::AnamorphEngine> engine;\n"
         allocation = "            engine = std::make_unique<anamorph::AnamorphEngine>();"
-        if source.count(owner) != 1 or source.count(allocation) != 1:
+        lines = source.splitlines(keepends=True)
+        if lines.count(owner) != 1 or source.count(allocation) != 1:
             raise ValueError("owner-scope mutation no longer matches; review the control")
-        source = source.replace(owner, "\n").replace(allocation, allocation.replace("engine =", "auto engine ="))
+        lines.remove(owner)
+        source = "".join(lines).replace(allocation, allocation.replace("engine =", "auto engine ="))
     begin = source.index("        worker = std::thread")
     end = source.index("        });", begin) + len("        });")
     worker = """        worker = std::thread ([this, &scope, a = std::move (vectorscope), b = std::move (spectrum)]
