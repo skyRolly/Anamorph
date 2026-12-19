@@ -1,0 +1,53 @@
+name: Phase IV ARM64 diagnostic observations
+
+on:
+  push:
+    branches: [phase4/native-arm64-evidence]
+
+permissions:
+  contents: read
+
+jobs:
+  native-arm64:
+    if: github.repository == 'skyRolly/Anamorph'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      CCACHE_DIR: ${{ runner.temp }}/phase4-ccache
+      CCACHE_MAXSIZE: 600M
+      CCACHE_COMPILERCHECK: content
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check tools and select an available compiler cache
+        run: |
+          mkdir -p phase4-native-evidence
+          test "$(uname -m)" = arm64
+          test "$RUNNER_ARCH" = ARM64
+          ninja --version
+          if command -v ccache >/dev/null || brew install ccache; then
+            ccache --version
+          else
+            echo "::warning::ccache unavailable. The incremental build remains usable."
+          fi
+
+      - name: Restore the diagnostic compiler cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/phase4-ccache
+          key: ccache-phase4-diagnostic-arm64-${{ github.run_id }}
+          restore-keys: ccache-phase4-diagnostic-arm64-
+
+      - name: Compare diagnostic variants on one native runner
+        run: python3 .github/phase4/arm64-experiment.py
+
+      - name: Retain observations and partial failure evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phase4-arm64-diagnostic-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: phase4-native-evidence/
+          if-no-files-found: error
+          retention-days: 14
