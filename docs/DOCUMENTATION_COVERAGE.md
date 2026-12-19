@@ -217,7 +217,10 @@ retired-bank admission for Multiband Width and Solo Monitor. Direct
 re-prepare also preserves splits that are legal at the new rate. ADR-0009
 and Testing record the diagnostic Dry handoff, independent approved-leaf
 reference and output-only fade control. The default profile retains
-the production H4 tests and processing sources.
+the production H4 tests and processing sources. The ordinary-path oracle
+now compares raw sample bits for the diagnostic Wet and Dry call forms as
+well as the default forms. Testing records that coverage separately from
+the exceptional recovery and full-engine comparisons.
 
 ## Held Return at the Save Preset handoff - 2026-12-05 UTC
 
