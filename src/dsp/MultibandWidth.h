@@ -203,6 +203,12 @@ private:
     bool repairBankCutoffs (XoverBank& bankToRepair, int count) noexcept;
     void copyBankState  (XoverBank& to, const XoverBank& from) noexcept;
 
+    template<int crossovers>
+    bool processPreparedBanks (float* left, float* right, int numSamples,
+                               const float* dryInL, const float* dryInR,
+                               float* dryOutL, float* dryOutR,
+                               bool align, bool glideCutoffs) noexcept;
+
     void recoverDryLane (int channel, const float* clean, float* aligned, int count,
                          int firstLiveLoss = std::numeric_limits<int>::max(),
                          int firstRetiredLoss = std::numeric_limits<int>::max(),

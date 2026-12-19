@@ -230,7 +230,11 @@ reference and output-only fade control. The default profile retains
 the production H4 tests and processing sources. The ordinary-path oracle
 now compares raw sample bits for the diagnostic Wet and Dry call forms as
 well as the default forms. Testing records that coverage separately from
-the exceptional recovery and full-engine comparisons.
+the exceptional recovery and full-engine comparisons. It also records
+the settled, moving split and mid-block fade landing glide checks, paired
+output and integrator word comparisons, invalid-input guard, and cross-
+aliased Dry control. The performance budget records the diagnostic HD-15
+measurement scope, and ADR-0005 points to the current diagnostic paths.
 
 ## Held Return at the Save Preset handoff - 2026-12-05 UTC
 
