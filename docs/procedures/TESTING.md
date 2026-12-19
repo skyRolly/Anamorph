@@ -1187,6 +1187,18 @@ removing either guard alone fails it, and so
 does the first version of the Mono Maker guard, which kept the cutoff unclamped across the rate drop
 (`worklogs/NONFINITE_PARAMETERS_AND_F13.md`).
 
+**Mono Maker finite cutoff re-prepare (ADR-0009).** Run
+`AnamorphTests --mono-maker-reprepare` in the production and diagnostic
+builds. The full DSP suites run the same fixture. Direct calls prepare at
+96 kHz, process an initial block, and compare the first 44.1 kHz block bit
+for bit with a fresh owner at the bounded cutoff. The cases include the
+20 and 500 Hz parameter limits, 350 Hz, the 19,845 Hz ceiling, a retained
+30 kHz cutoff, and a NaN target. Returning to 96 kHz checks the stored
+clamp without issuing another cutoff request. A complete engine compares
+its first new-rate block with a fresh engine using the equivalent snapshot.
+The comparison requires finite output, an audible reference and no reported
+direct-call fault. [Fixture](../../tests/mono_maker_reprepare_tests.h)
+
 **A sustained non-finite input burst does not silence the output with Level Match on — Test 65
 (2026-09-24).** The matcher publishes NaN from a non-finite input sample until the self-heal's
 `loudness.reset()` later in the same block, and the engine made that reading its match target —

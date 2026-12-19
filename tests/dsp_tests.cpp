@@ -14892,6 +14892,7 @@ static void testBypassExactEndpoints()
 #include "crossover_reprepare_tests.h"
 #endif
 #include "meter_rms_clip_tests.h"
+#include "mono_maker_reprepare_tests.h"
 
 int main (int argc, char* argv[])
 {
@@ -15039,6 +15040,13 @@ int main (int argc, char* argv[])
     if (argc > 1 && std::strcmp (argv[1], "--os-off-probe") == 0)
         return runOsOffHandoffProbe();
 
+    if (argc > 1 && std::strcmp (argv[1], "--mono-maker-reprepare") == 0)
+    {
+        mono_maker_reprepare_tests::run();
+        std::printf ("%d checks, %d failures\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
+
     std::printf ("=== Anamorph DSP self-tests ===\n");
 
     // A RELAXED RUN MUST SAY SO, in the same run whose result it changes. The
@@ -15159,6 +15167,7 @@ int main (int argc, char* argv[])
     testBypassExactEndpoints();
     testBypassFiniteEndpointOverflow();
     testAbActiveClampOnCorruptState(); // state-restoration robustness (not a DSP test)
+    mono_maker_reprepare_tests::run();
 
     std::printf ("\n%d checks, %d failures\n", checks, failures);
     if (ftzUnavailable)
