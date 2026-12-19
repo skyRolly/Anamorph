@@ -1,0 +1,39 @@
+name: Phase IV ARM64 artifact readback
+
+on:
+  push:
+    branches: [phase4/native-arm64-readback]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  readback:
+    if: github.repository == 'skyRolly/Anamorph'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Bind the original observation run and artifact
+        id: catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/phase4/check-arm64-artifact.py .github/phase4/arm64-artifact.json
+
+      - name: Retrieve the original signed artifact with digest enforcement
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          repository: skyRolly/Anamorph
+          github-token: ${{ github.token }}
+          run-id: '50503933488'
+          artifact-ids: ${{ steps.catalog.outputs.artifact_id }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/original-arm64-evidence
+
+      - name: Verify the artifact manifest and print the original observations
+        run: python3 .github/phase4/read-arm64-evidence.py "$RUNNER_TEMP/original-arm64-evidence"
