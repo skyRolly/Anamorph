@@ -8254,8 +8254,11 @@ history comparisons, and repaired-block return.
 finite-state trigger for split and allpass. It compares committed
 state to an independent extended-precision calculation and distinguishes
 output overflow, state overflow and already invalid state. The peer
-lane and the next finite sample are checked separately. Normal filter
-coverage and twin-dump equivalence remain in force.
+lane and the next finite sample are checked separately. The ordinary-path
+checks compare raw output bits against the pinned JUCE filter in both lanes
+across three cutoffs. They cover default split and allpass calls, the Wet
+split and the Dry split and allpass. All calls must report valid status.
+Twin-dump equivalence remains in force.
 Owner-rate checks inject a mismatched rate into both bank owners. They
 verify preserved state on metadata repair, first-sample results on an
 exceptional restart, and the coefficient sets before a retired bank is

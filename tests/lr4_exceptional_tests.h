@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dsp/CrossoverRecovery.h"
+#include <bit>
 #include <iterator>
 #include <type_traits>
 
@@ -135,13 +136,18 @@ static Reference calculate (const Filter& f, float input, bool split)
     return { { first[2], first[3], second[2], second[3] }, second[0], first[1] - second[0] };
 }
 
-static void checkOrdinaryPath (bool split)
+template<bool retainLastOutput = false, bool retainWetSections = false>
+static void checkOrdinaryPath (bool split, const char* description)
 {
     Filter subject;
     juce::dsp::LinkwitzRileyFilter<float> reference;
     subject.prepare (48000.);
     reference.prepare ({ 48000., 128, 2 });
     reference.setType (juce::dsp::LinkwitzRileyFilterType::allpass);
+    const auto sameBits = [] (float actual, float expected)
+    {
+        return std::bit_cast<std::uint32_t> (actual) == std::bit_cast<std::uint32_t> (expected);
+    };
     bool exact = true;
     for (float cutoff : { 180.f, 2000.f, 21600.f })
     {
@@ -156,18 +162,17 @@ static void checkOrdinaryPath (bool split)
                 if (split)
                 {
                     float low, high, expectedLow, expectedHigh;
-                    subject.processSample (lane, input, low, high, &fault);
+                    subject.processSample<retainLastOutput, retainWetSections> (lane, input, low, high, &fault);
                     reference.processSample (lane, input, expectedLow, expectedHigh);
-                    exact &= juce::exactlyEqual (low, expectedLow) && juce::exactlyEqual (high, expectedHigh);
+                    exact &= sameBits (low, expectedLow) && sameBits (high, expectedHigh);
                 }
                 else
-                    exact &= juce::exactlyEqual (subject.processSampleAllpass (lane, input, &fault),
-                                                reference.processSample (lane, input));
+                    exact &= sameBits (subject.processSampleAllpass<retainLastOutput> (lane, input, &fault),
+                                       reference.processSample (lane, input));
                 exact &= fault == Filter::Fault::valid;
             }
     }
-    check (exact, split ? "N2-08: ordinary split matches JUCE across cutoff changes and both lanes"
-                        : "N2-08: ordinary allpass matches JUCE across cutoff changes and both lanes");
+    check (exact, description);
 }
 
 static void checkCutoffFallbacks()
@@ -1160,10 +1165,14 @@ static void checkOrderedRecovery()
 static void test()
 {
     std::puts ("N2-08: LR4 intermediate arithmetic and affected-lane recovery");
+    checkOrdinaryPath<false, true> (true, "N2-08: ordinary Wet split matches JUCE output bits");
     for (bool split : { false, true })
     {
         checkFaultAggregation (split);
-        checkOrdinaryPath (split);
+        checkOrdinaryPath (split, split ? "N2-08: ordinary split matches JUCE across cutoff changes and both lanes"
+                                        : "N2-08: ordinary allpass matches JUCE across cutoff changes and both lanes");
+        checkOrdinaryPath<true> (split, split ? "N2-08: ordinary Dry split matches JUCE output bits"
+                                             : "N2-08: ordinary Dry allpass matches JUCE output bits");
         auto prepared = [] {
             Filter f;
             f.prepare (48000.);
