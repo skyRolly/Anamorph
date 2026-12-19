@@ -9,6 +9,7 @@
 #include <bit>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 
 namespace anamorph
@@ -226,6 +227,90 @@ public:
         s1[channel] = next1;
         s2[channel] = next2;
         return output;
+    }
+
+    // Keep paired ordinary arithmetic and validation in the same registers.
+    // Other targets retain the scalar leaf's own rounding and recovery path.
+    template<bool split, bool validateInput = false>
+    bool tryProcessStereo (const std::array<float, 2>& input, std::array<float, 2>& low,
+                           std::array<float, 2>& high) noexcept
+    {
+#if JUCE_INTEL && JUCE_USE_SIMD
+        const auto load = [] (const float* lanes) noexcept
+        {
+            auto pair = _mm_setzero_ps();
+            std::memcpy (&pair, lanes, sizeof (float) * 2);
+            return _mm_movelh_ps (pair, pair);
+        };
+        const auto store = [] (float* lanes, __m128 values) noexcept
+        {
+            std::memcpy (lanes, &values, sizeof (float) * 2);
+        };
+        const auto exponent = _mm_set1_epi32 (0x7f800000);
+        const auto exponentFilled = [exponent] (__m128 values) noexcept
+        {
+            const auto found = _mm_and_si128 (_mm_castps_si128 (values), exponent);
+            const auto uncertain = _mm_cmpeq_epi32 (found, exponent);
+            return (_mm_movemask_ps (_mm_castsi128_ps (uncertain)) & 3) != 0;
+        };
+        const auto inputs = load (input.data());
+        if constexpr (validateInput)
+            if (exponentFilled (inputs)) [[unlikely]]
+                return false;
+
+        const auto vG = _mm_set1_ps (g);
+        const auto vR2 = _mm_set1_ps (R2);
+        const auto vH = _mm_set1_ps (h);
+        const auto vR2G = _mm_set1_ps (R2 + g);
+        const auto previous1 = load (s1);
+        const auto previous2 = load (s2);
+        const auto yH = _mm_mul_ps (_mm_sub_ps (_mm_sub_ps (inputs, _mm_mul_ps (vR2G, previous1)), previous2), vH);
+        const auto gYH = _mm_mul_ps (vG, yH);
+        const auto yB = _mm_add_ps (gYH, previous1);
+        const auto next1 = _mm_add_ps (gYH, yB);
+        const auto gYB = _mm_mul_ps (vG, yB);
+        const auto yL = _mm_add_ps (gYB, previous2);
+        const auto next2 = _mm_add_ps (gYB, yL);
+        auto resultHigh = _mm_add_ps (_mm_sub_ps (yL, _mm_mul_ps (vR2, yB)), yH);
+        auto words = _mm_or_ps (next1, next2);
+        auto next3 = _mm_setzero_ps();
+        auto next4 = _mm_setzero_ps();
+        auto resultLow = _mm_setzero_ps();
+        if constexpr (split)
+        {
+            const auto previous3 = load (s3);
+            const auto previous4 = load (s4);
+            const auto yH2 = _mm_mul_ps (_mm_sub_ps (_mm_sub_ps (yL, _mm_mul_ps (vR2G, previous3)), previous4), vH);
+            const auto gYH2 = _mm_mul_ps (vG, yH2);
+            const auto yB2 = _mm_add_ps (gYH2, previous3);
+            next3 = _mm_add_ps (gYH2, yB2);
+            const auto gYB2 = _mm_mul_ps (vG, yB2);
+            resultLow = _mm_add_ps (gYB2, previous4);
+            next4 = _mm_add_ps (gYB2, resultLow);
+            resultHigh = _mm_sub_ps (resultHigh, resultLow);
+            words = _mm_or_ps (words, _mm_or_ps (_mm_or_ps (next3, next4), resultLow));
+        }
+        words = _mm_or_ps (words, resultHigh);
+
+        // Test each group's complete exponent inside its lane. Any invalid
+        // word rejects both tentative histories before they are committed.
+        if (exponentFilled (words)) [[unlikely]]
+            return false;
+
+        store (s1, next1);
+        store (s2, next2);
+        store (high.data(), resultHigh);
+        if constexpr (split)
+        {
+            store (s3, next3);
+            store (s4, next4);
+            store (low.data(), resultLow);
+        }
+        return true;
+#else
+        juce::ignoreUnused (input, low, high);
+        return false;
+#endif
     }
 
     // At the dry-bank boundary only the consumed sections can invalidate a lane.

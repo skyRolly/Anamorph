@@ -2,6 +2,7 @@
 
 #include "dsp/CrossoverRecovery.h"
 #include <bit>
+#include <cstring>
 #include <iterator>
 #include <type_traits>
 
@@ -388,6 +389,122 @@ static void checkDryUpstreamPreservation (int lane, bool loseAllpass)
         : state (dry (*subject, 1, true), lane) == state (dry (*peer, 1, true), lane);
     check (premise && fallback && exactWetAndPeer && earlySplit && independent,
            "H4: a split or allpass loss falls back to clean Dry and preserves both reachable Dry histories, Wet and the peer lane");
+}
+
+static void checkDryCrossAlias()
+{
+    using Owner = anamorph::MultibandWidth;
+    Owner subject, disjoint, ordered;
+    for (auto* owner : { &subject, &disjoint, &ordered })
+    {
+        owner->prepare (48000., 128);
+        owner->setBandCount (4);
+        owner->setCrossovers (250.f, 1000.f, 4500.f);
+        owner->reset();
+        for (int block = 0; block < 4; ++block)
+            processBank (*owner, 128);
+    }
+
+    const auto render = [] (Owner& owner, float rightIn, bool alias) {
+        float wetL = .125f, wetR = -.1875f;
+        const float cleanL = wetL;
+        float leftOut = 0.f, rightOut = 0.f;
+        auto* const leftDestination = alias ? &rightIn : &leftOut;
+        owner.processBlock (&wetL, &wetR, 1, &cleanL, &rightIn, leftDestination, &rightOut);
+        return std::array { std::bit_cast<std::uint32_t> (*leftDestination),
+                            std::bit_cast<std::uint32_t> (rightOut) };
+    };
+    constexpr float rightIn = -.1875f;
+    const auto separate = render (disjoint, rightIn, false);
+    const auto expected = render (ordered, std::bit_cast<float> (separate[0]), false);
+    check (expected[0] == separate[0] && expected[1] != separate[1],
+           "H4 premise: the written left Dry changes the aliased right input and its output bits");
+    check (render (subject, rightIn, true) == expected,
+           "H4: settled cross-alias preserves the left write before reading the right Dry input");
+}
+
+template <bool split>
+static void checkPairedDryValidation()
+{
+    const auto bits = []<std::size_t n> (const std::array<float, n>& values) {
+        return std::bit_cast<std::array<std::uint32_t, n>> (values);
+    };
+    const auto sameState = [&bits] (const Filter& a, const Filter& b) {
+        return bits (state (a, 0)) == bits (state (b, 0)) && bits (state (a, 1)) == bits (state (b, 1));
+    };
+    Filter subject;
+    subject.prepare (48000.);
+    subject.setCutoffFrequency (2700.f);
+    bool exact = true;
+    int accepted = 0;
+    for (int frame = 0; frame < 128; ++frame)
+    {
+        const std::array input { frame == 0 ? -0.f : .125f * std::sin (.063f * static_cast<float> (frame)),
+                                 frame == 0 ? 0.f : -.25f * std::cos (.073f * static_cast<float> (frame)) };
+        const auto before = subject;
+        auto scalar = subject;
+        std::array<float, 2> expectedLow {}, expectedHigh {}, low {}, high {};
+        for (int lane = 0; lane < 2; ++lane)
+        {
+            const auto i = static_cast<std::size_t> (lane);
+            if constexpr (split)
+                scalar.processSample<true> (lane, input[i], expectedLow[i], expectedHigh[i]);
+            else
+                expectedHigh[i] = scalar.processSampleAllpass<true> (lane, input[i]);
+        }
+        if (subject.tryProcessStereo<split> (input, low, high))
+        {
+            ++accepted;
+            exact &= bits (high) == bits (expectedHigh) && (! split || bits (low) == bits (expectedLow))
+                && sameState (subject, scalar);
+        }
+        else
+        {
+            exact &= sameState (subject, before);
+            subject = scalar;
+        }
+    }
+    check (exact, "H4: paired Dry ordinary output and history retain the scalar words, including signed-zero input");
+#if JUCE_INTEL && JUCE_USE_SIMD
+    check (accepted > 0, "H4 premise: paired Dry accepts ordinary exact arithmetic");
+    for (std::size_t lane : { 0u, 1u })
+    {
+        const auto before = subject;
+        const volatile float infinity = std::numeric_limits<float>::infinity();
+        std::array<float, 2> input { .125f, -.25f }, low { 1.f, 2.f }, high { 3.f, 4.f };
+        input[lane] = infinity;
+        const auto control = _mm_getcsr();
+        _mm_setcsr (control & ~static_cast<unsigned> (_MM_EXCEPT_INVALID));
+        const bool consumed = subject.tryProcessStereo<split, true> (input, low, high);
+        const auto observed = _mm_getcsr();
+        _mm_setcsr (control);
+        check (! consumed && sameState (subject, before) && low == std::array { 1.f, 2.f }
+                   && high == std::array { 3.f, 4.f } && (observed & _MM_EXCEPT_INVALID) == 0,
+               "H4: invalid paired Dry input is rejected before arithmetic or any commit");
+    }
+#else
+    check (accepted == 0, "H4 premise: non-SIMD Dry leaves use the scalar path");
+#endif
+
+    for (int lane = 0; lane < 2; ++lane)
+    {
+        subject.setCutoffFrequency (48000.f * .45f / 1.21f);
+        subject.reset();
+        const auto before = subject;
+        auto scalar = subject;
+        auto fault = Filter::Fault::valid;
+        std::array<float, 2> input { .125f, -.25f }, low {}, high {};
+        const auto i = static_cast<std::size_t> (lane);
+        input[i] = .95f * limit;
+        if constexpr (split)
+            scalar.processSample<true> (lane, input[i], low[i], high[i], &fault);
+        else
+            high[i] = scalar.processSampleAllpass<true> (lane, input[i], &fault);
+        check (fault == Filter::Fault::stateLostAfterOutput && std::isfinite (low[i]) && std::isfinite (high[i]),
+               "H4 premise: the scalar leaf retains finite output with an invalid continuation");
+        check (! subject.tryProcessStereo<split> (input, low, high) && sameState (subject, before),
+               "H4: a rejected Dry pair commits neither lane's tentative state");
+    }
 }
 
 template <typename BankOwner>
@@ -842,6 +959,37 @@ static void checkRecoveryTargetAdmission()
         }
 }
 
+static void checkGlideAdmission()
+{
+    auto owner = std::make_unique<anamorph::MultibandWidth>();
+    owner->prepare (48000., 512);
+    owner->setBandCount (4);
+    owner->setCrossovers (250.f, 1000.f, 4500.f);
+    owner->reset();
+    processBank (*owner, 128);
+    check (! Access::fading (*owner) && juce::exactlyEqual (owner->getLiveCutoff (0), 250.f)
+               && juce::exactlyEqual (owner->getLiveCutoff (1), 1000.f)
+               && juce::exactlyEqual (owner->getLiveCutoff (2), 4500.f),
+           "N2-08: a settled bank holds all three cutoffs across a block");
+
+    owner->setCrossovers (250.f, 1000.f, 4700.f);
+    processBank (*owner, 128);
+    const float gliding = owner->getLiveCutoff (2);
+    check (! Access::fading (*owner) && gliding > 4500.f && gliding < 4700.f,
+           "N2-08: a change in only the highest split glides within the current block");
+
+    owner->setCrossovers (250.f, 1000.f, 17000.f);
+    processBank (*owner, 512);
+    check (Access::fading (*owner)
+               && juce::exactlyEqual (Access::selectedBank (*owner, true).f[2], 17000.f),
+           "N2-08 premise: the large cutoff jump leaves an incoming bank after 512 samples");
+    owner->setCrossovers (250.f, 1000.f, 17300.f);
+    processBank (*owner, 128);
+    const float landed = owner->getLiveCutoff (2);
+    check (! Access::fading (*owner) && landed > 17000.f && landed < 17300.f,
+           "N2-08: a retarget resumes gliding within the block where the fade lands");
+}
+
 static void checkCompanionCutoffAuthority()
 {
     for (bool incoming : { false, true })
@@ -1162,9 +1310,193 @@ static void checkOrderedRecovery()
             }
 }
 
+static bool sameWetWords (const auto& a, const auto& b)
+{
+    return std::memcmp (a.data(), b.data(), a.size() * sizeof (float)) == 0;
+}
+
+template<bool split>
+static void runScalarWetPair (Filter& filter, std::array<float, 2>& low,
+                              std::array<float, 2>& high, Filter::Fault& fault)
+{
+    if constexpr (split)
+    {
+        filter.processSample<false, true> (0, high[0], low[0], high[0], &fault);
+        filter.processSample<false, true> (1, high[1], low[1], high[1], &fault);
+    }
+    else
+    {
+        high[0] = filter.processSampleAllpass (0, high[0], &fault);
+        high[1] = filter.processSampleAllpass (1, high[1], &fault);
+    }
+}
+
+template<bool split>
+static void checkPairedWetOrdinary()
+{
+    using Fault = Filter::Fault;
+    const auto word = [] (float value) { return std::bit_cast<std::uint32_t> (value); };
+    Filter paired, scalar;
+    juce::dsp::LinkwitzRileyFilter<float> reference;
+    paired.prepare (48000.);
+    scalar.prepare (48000.);
+    reference.prepare ({ 48000., 128, 2 });
+    reference.setType (juce::dsp::LinkwitzRileyFilterType::allpass);
+    bool ordinaryExact = true, sawMixedFiniteGroup = false, pairedDecisions = true;
+    const auto compare = [&] (float left, float right, Fault prior)
+    {
+        const std::array inputs { left, right };
+        const std::array<float, 2> lowBefore { -0.0f, .265625f };
+        auto low = lowBefore, high = inputs;
+        const auto firstBefore = state (paired, 0), secondBefore = state (paired, 1);
+        auto observed = prior;
+        const auto accepted = paired.tryProcessStereo<split> (high, low, high);
+        if (! accepted)
+        {
+            pairedDecisions &= sameWetWords (low, lowBefore) && sameWetWords (high, inputs)
+                && sameWetWords (state (paired, 0), firstBefore) && sameWetWords (state (paired, 1), secondBefore);
+            runScalarWetPair<split> (paired, low, high, observed);
+        }
+
+        bool fullLaneExponent = false;
+        auto scalarFault = Fault::valid;
+        for (int lane : { 0, 1 })
+        {
+            std::uint32_t combined = 0;
+            const auto index = static_cast<std::size_t> (lane);
+            const float sample = inputs[index];
+            float scalarLow {}, scalarHigh {}, expectedLow {}, expectedHigh {};
+            if constexpr (split)
+            {
+                scalar.processSample<false, true> (lane, sample, scalarLow, scalarHigh, &scalarFault);
+                reference.processSample (lane, sample, expectedLow, expectedHigh);
+                ordinaryExact &= word (low[index]) == word (scalarLow) && word (scalarLow) == word (expectedLow);
+                combined |= word (scalarLow);
+            }
+            else
+            {
+                scalarHigh = scalar.processSampleAllpass (lane, sample, &scalarFault);
+                expectedHigh = reference.processSample (lane, sample);
+            }
+            ordinaryExact &= word (high[index]) == word (scalarHigh) && word (scalarHigh) == word (expectedHigh);
+            const auto expectedState = state (scalar, lane);
+            const auto actualState = state (paired, lane);
+            for (std::size_t i = 0; i < expectedState.size(); ++i)
+            {
+                ordinaryExact &= word (actualState[i]) == word (expectedState[i]);
+                if (split || i < 2)
+                    combined |= word (expectedState[i]);
+            }
+            combined |= word (scalarHigh);
+            fullLaneExponent |= (combined & 0x7f800000u) == 0x7f800000u;
+        }
+        ordinaryExact &= scalarFault == Fault::valid && observed == prior;
+        sawMixedFiniteGroup |= scalarFault == Fault::valid && fullLaneExponent;
+#if JUCE_INTEL && JUCE_USE_SIMD
+        pairedDecisions &= accepted == ! fullLaneExponent;
+#else
+        pairedDecisions &= ! accepted;
+#endif
+        if constexpr (! split)
+            pairedDecisions &= sameWetWords (low, lowBefore);
+    };
+    compare (-0.0f, 0.0f, Fault::valid);
+    for (float cutoff : { 180.f, 2000.f, 21600.f })
+    {
+        paired.setCutoffFrequency (cutoff);
+        scalar.setCutoffFrequency (cutoff);
+        reference.setCutoffFrequency (cutoff);
+        for (int frame = 0; frame < 128; ++frame)
+            compare (.5f * std::sin (.17f * static_cast<float> (frame)),
+                     -.25f * std::cos (.29f * static_cast<float> (frame)), Fault::valid);
+        compare (.75f, 64.f, Fault::invalidInput);
+    }
+    check (sawMixedFiniteGroup, "N2-08 premise: a single finite Wet lane fills its combined exponent mask");
+    check (pairedDecisions, "N2-08: the Wet pair rejects unsure lanes before changing either history or output");
+    check (ordinaryExact, "N2-08: paired Wet preserves ordinary output bits, signed-zero inputs and prior faults");
+}
+
+static void checkPairedWetFallback()
+{
+    using Fault = Filter::Fault;
+    for (bool split : { false, true })
+        for (int affected : { 0, 1 })
+            for (auto expected : { Fault::widerRecovered, Fault::stateLost })
+            {
+                const auto scalar = [split] (Filter& filter, int lane, float sample, Fault& fault)
+                {
+                    std::array<float, 2> output {};
+                    if (split)
+                        filter.processSample<false, true> (lane, sample, output[0], output[1], &fault);
+                    else
+                        output[1] = filter.processSampleAllpass (lane, sample, &fault);
+                    return output;
+                };
+                Filter reference;
+                reference.restoreCoefficients (48000., 17851.238f);
+                const int peer = 1 - affected;
+                auto priming = Fault::valid;
+                scalar (reference, peer, -.31f, priming);
+                scalar (reference, affected, expected == Fault::widerRecovered ? .475f * limit : .17f, priming);
+                if (expected == Fault::stateLost)
+                {
+                    auto broken = state (reference, affected);
+                    broken[0] = std::numeric_limits<float>::infinity();
+                    Access::setState (reference, affected, broken);
+                }
+                if (! split)
+                    for (int lane : { 0, 1 })
+                    {
+                        auto unused = state (reference, lane);
+                        unused[2] = -0.0f;
+                        unused[3] = std::numeric_limits<float>::quiet_NaN();
+                        Access::setState (reference, lane, unused);
+                    }
+                const auto peerBefore = state (reference, peer);
+                auto paired = reference;
+                std::array<float, 2> input { .15f, .15f };
+                input[static_cast<std::size_t> (peer)] = -.021f;
+                std::array faults { Fault::valid, Fault::valid };
+                const auto left = scalar (reference, 0, input[0], faults[0]);
+                const auto right = scalar (reference, 1, input[1], faults[1]);
+                const auto scalarFault = std::max (faults[0], faults[1]);
+                check (priming == Fault::valid
+                           && faults[static_cast<std::size_t> (affected)] == expected
+                           && faults[static_cast<std::size_t> (peer)] == Fault::valid
+                           && ! sameWetWords (peerBefore, state (reference, peer)),
+                       "N2-08 premise: only the targeted Wet lane takes the selected exceptional path");
+                const std::array<float, 2> lowBefore { -0.0f, .265625f };
+                auto low = lowBefore, high = input;
+                const auto firstBefore = state (paired, 0), secondBefore = state (paired, 1);
+                const auto accepted = split ? paired.tryProcessStereo<true> (high, low, high)
+                                            : paired.tryProcessStereo<false> (high, low, high);
+                check (! accepted && sameWetWords (low, lowBefore) && sameWetWords (high, input)
+                           && sameWetWords (state (paired, 0), firstBefore)
+                           && sameWetWords (state (paired, 1), secondBefore),
+                       "N2-08: a lost or wider Wet continuation rejects the tentative stereo histories");
+                auto pairedFault = Fault::valid;
+                if (! accepted)
+                {
+                    if (split)
+                        runScalarWetPair<true> (paired, low, high, pairedFault);
+                    else
+                        runScalarWetPair<false> (paired, low, high, pairedFault);
+                }
+                check (pairedFault == scalarFault
+                           && sameWetWords (high, std::array { left[1], right[1] })
+                           && sameWetWords (low, split ? std::array { left[0], right[0] } : lowBefore)
+                           && sameWetWords (state (paired, 0), state (reference, 0))
+                           && sameWetWords (state (paired, 1), state (reference, 1)),
+                       "N2-08: paired Wet fallback preserves the scalar outputs, status and both lane histories");
+            }
+}
+
 static void test()
 {
     std::puts ("N2-08: LR4 intermediate arithmetic and affected-lane recovery");
+    checkPairedWetFallback();
+    checkPairedWetOrdinary<true>();
+    checkPairedWetOrdinary<false>();
     checkOrdinaryPath<false, true> (true, "N2-08: ordinary Wet split matches JUCE output bits");
     for (bool split : { false, true })
     {
@@ -1370,10 +1702,14 @@ static void test()
     checkBankRestart<anamorph::SoloMonitor>();
     checkRecoveryTargetAdmission<anamorph::MultibandWidth>();
     checkRecoveryTargetAdmission<anamorph::SoloMonitor>();
+    checkGlideAdmission();
     checkCompanionCutoffAuthority();
     checkRestartRetainsHealthySplit<anamorph::MultibandWidth>();
     checkRestartRetainsHealthySplit<anamorph::SoloMonitor>();
     checkParkedDryRestart();
+    checkDryCrossAlias();
+    checkPairedDryValidation<false>();
+    checkPairedDryValidation<true>();
     checkMatchingCutoffOrder();
     checkBankRestartRate<anamorph::MultibandWidth>();
     checkBankRestartRate<anamorph::SoloMonitor>();

@@ -500,6 +500,30 @@ after engine allocation and warmup. The probe measures offline engine calls in o
 thread. Actual host scheduling, plugin wrappers, editor work and supported
 deadline acceptance need separate host measurements.
 
+## Diagnostic LR4 instruction qualification
+
+The diagnostic profile processes the prepared one-, two- or three-crossover
+bank with a fixed loop bound and skips the per-sample cutoff update when all
+used cutoffs already equal an eligible target. The x86 SIMD path validates
+paired ordinary outputs and tentative states before either lane commits.
+Ambiguous pairs use the existing scalar recovery. ADR-0074 still governs
+Dry recovery, and ADR-0009 HD-37 defers production activation.
+
+The Phase III matched whole-engine probe used 48 kHz, 128 frames, 128 warmup
+blocks and 256 measured blocks with oversampling off and settled full Mix.
+The registered driver is `worklogs/h4-dry-state-0102/h4_count.cpp`.
+
+| Bands | Diagnostic baseline | Paired diagnostic candidate | HD-15 ceiling |
+| ---: | ---: | ---: | ---: |
+| 2 | 27,690,704 | 21,024,976 | 23,185,324 |
+| 3 | 41,334,345 | 33,542,729 | 33,693,474 |
+| 4 | 53,764,595 | 43,249,395 | 43,314,639 |
+
+These Callgrind instruction counts use matched x86-64 GCC 14.2 Release
+inputs with floating-point contraction disabled. The four-band margin is
+65,244 instructions in that configuration. Native callback costs and
+deadline qualification require separate measurements.
+
 ## Invariant
 
 > `processBlock` must remain allocation-free, lock-free, and IO-free (see
