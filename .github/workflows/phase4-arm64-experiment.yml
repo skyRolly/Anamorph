@@ -13,7 +13,6 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 90
     env:
-      CCACHE_DIR: ${{ runner.temp }}/phase4-ccache
       CCACHE_MAXSIZE: 600M
       CCACHE_COMPILERCHECK: content
     steps:
@@ -26,6 +25,7 @@ jobs:
           mkdir -p phase4-native-evidence
           test "$(uname -m)" = arm64
           test "$RUNNER_ARCH" = ARM64
+          printf 'CCACHE_DIR=%s/phase4-ccache\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
           ninja --version
           if command -v ccache >/dev/null || brew install ccache; then
             ccache --version
