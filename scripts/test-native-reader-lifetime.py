@@ -17,11 +17,13 @@ import native_validation as n
 
 def fault_header(source, invalid_owner):
     if invalid_owner:
-        owner = "        std::unique_ptr<anamorph::AnamorphEngine> engine;\n"
+        # Match the complete run() declaration line. Group instances have
+        # their own more deeply indented engine member.
+        owner = "\n        std::unique_ptr<anamorph::AnamorphEngine> engine;\n"
         allocation = "            engine = std::make_unique<anamorph::AnamorphEngine>();"
         if source.count(owner) != 1 or source.count(allocation) != 1:
             raise ValueError("owner-scope mutation no longer matches; review the control")
-        source = source.replace(owner, "").replace(allocation, allocation.replace("engine =", "auto engine ="))
+        source = source.replace(owner, "\n").replace(allocation, allocation.replace("engine =", "auto engine ="))
     begin = source.index("        worker = std::thread")
     end = source.index("        });", begin) + len("        });")
     worker = """        worker = std::thread ([this, &scope, a = std::move (vectorscope), b = std::move (spectrum)]
