@@ -392,7 +392,7 @@ bool MultibandWidth::processPreparedBanks (float* left, float* right, int numSam
     DryLoss losses[2][2] { { { numSamples }, { numSamples } }, { { numSamples }, { numSamples } } };
     const int startingBank = active;
     int retiredEnd = 0;
-    auto continueDry = [] (XoverBank& filters, int lane, float clean, int frame, DryLoss& loss,
+    auto continueDry = [] <bool healthyAtEntry = false> (XoverBank& filters, int lane, float clean, int frame, DryLoss& loss,
                            int first, bool skipFirstAllpass, float acc, float current) noexcept
     {
         if (! std::isfinite (clean))
@@ -419,7 +419,7 @@ bool MultibandWidth::processPreparedBanks (float* left, float* right, int numSam
             if (i > 0 && (i != first || ! skipFirstAllpass))
             {
                 Fault fault = Fault::invalidInput;
-                if (accAvailable && (loss.unavailableAllpasses & bit) == 0 && std::isfinite (acc))
+                if (accAvailable && (healthyAtEntry || (loss.unavailableAllpasses & bit) == 0) && std::isfinite (acc))
                 {
                     fault = Fault::valid;
                     acc = filters.dax[i].processSampleAllpass<true> (lane, acc, &fault);
@@ -428,7 +428,7 @@ bool MultibandWidth::processPreparedBanks (float* left, float* right, int numSam
             }
             Fault fault = Fault::invalidInput;
             float low = 0.0f, high = 0.0f;
-            if (highAvailable && (loss.unavailableSplits & bit) == 0)
+            if (highAvailable && (healthyAtEntry || (loss.unavailableSplits & bit) == 0))
             {
                 fault = Fault::valid;
                 filters.dx[i].processSample<true> (lane, current, low, high, &fault);
@@ -446,32 +446,35 @@ bool MultibandWidth::processPreparedBanks (float* left, float* right, int numSam
                                  int frame, DryLoss (&loss)[2]) noexcept
     {
         std::array<float, 2> acc {}, current { cleanL, cleanR };
-        const auto scalar = [&] (int first, bool skipFirstAllpass) noexcept
+        const auto scalar = [&] <bool healthyAtEntry = false> (int first, bool skipFirstAllpass) noexcept
         {
             return std::array {
-                continueDry (filters, 0, cleanL, frame, loss[0], first, skipFirstAllpass, acc[0], current[0]),
-                continueDry (filters, 1, cleanR, frame, loss[1], first, skipFirstAllpass, acc[1], current[1])
+                continueDry.template operator()<healthyAtEntry> (filters, 0, cleanL, frame, loss[0], first, skipFirstAllpass, acc[0], current[0]),
+                continueDry.template operator()<healthyAtEntry> (filters, 1, cleanR, frame, loss[1], first, skipFirstAllpass, acc[1], current[1])
             };
         };
 
         if (loss[0].trajectoryLost || loss[1].trajectoryLost) [[unlikely]]
             return scalar (0, false);
 
+        // No lane has recorded a lost leaf. A rejected pair leaves both
+        // histories untouched, and scalar recovery visits each leaf only
+        // once, so the prior-frame availability masks need no checks.
         // Guard both clean inputs before starting the first split. The
         // current high pair from a successful split is already validated.
         if (! filters.dx[0].tryProcessStereo<true, true> (current, acc, current)) [[unlikely]]
-            return scalar (0, false);
+            return scalar.template operator()<true> (0, false);
 
         for (int i = 1; i < crossovers; ++i)
         {
             std::array<float, 2> low;
             if (! filters.dax[i].tryProcessStereo<false, true> (acc, low, acc)) [[unlikely]]
-                return scalar (i, false);
+                return scalar.template operator()<true> (i, false);
 
             // Keep the validated prefix. A rejected pair has consumed no
             // state, so scalar recovery starts at this split.
             if (! filters.dx[i].tryProcessStereo<true> (current, low, current)) [[unlikely]]
-                return scalar (i, true);
+                return scalar.template operator()<true> (i, true);
             for (std::size_t lane = 0; lane < acc.size(); ++lane)
                 acc[lane] += low[lane];
         }
