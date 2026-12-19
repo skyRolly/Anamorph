@@ -1,0 +1,73 @@
+name: Phase IV x86 diagnostic differential
+
+on:
+  push:
+    branches: [phase4/x86-platform-differential]
+
+permissions:
+  contents: read
+
+jobs:
+  differential:
+    if: github.repository == 'skyRolly/Anamorph'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lane: windows-msvc-x64
+            runner: windows-latest
+            python: python
+          - lane: macos-native-intel
+            runner: macos-15-intel
+            python: python3
+          - lane: macos-rosetta-x86-64
+            runner: macos-latest
+            python: python3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare exact sources on the same diagnostic profile
+        env:
+          PHASE4_LANE: ${{ matrix.lane }}
+        run: ${{ matrix.python }} .github/phase4/x86-differential.py
+
+      - name: Upload diagnostic and partial failure evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phase4-x86-${{ matrix.lane }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: phase4-x86-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  diagnostic-realtime:
+    if: github.repository == 'skyRolly/Anamorph'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9
+          path: candidate
+          persist-credentials: false
+
+      - name: Exercise diagnostic DSP with the existing Clang 22 runtime guard
+        shell: bash
+        run: bash .github/phase4/diagnostic-rtsan.sh
+
+      - name: Upload runtime guard and partial failure evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phase4-diagnostic-rtsan-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: phase4-rtsan-evidence/
+          if-no-files-found: error
+          retention-days: 14
