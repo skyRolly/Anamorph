@@ -98,6 +98,7 @@ def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT
     retained = root / "AnamorphStateTests"
     log = root / "appkit.log"
     receipt = root / "binary-receipt.json"
+    pump_trace = root / "appkit-pump.bin"
     result = {"command": command, "timeout_seconds": timeout, "process_started_utc": None,
               "process_exit": None, "timed_out": False, "evidence_errors": []}
     errors = result["evidence_errors"]
@@ -108,7 +109,8 @@ def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT
             raise ValueError("Retained AppKit replay executable differs from the execution target")
         identity.update(executed_path=str(binary), retained_path=retained.name, sha256=binary_hash)
         receipt.write_text(json.dumps(identity, indent=2) + "\n", encoding="ascii")
-        started, code, timed_out = capture_probe(command, env, log, timeout)
+        probe_env = dict(env, ANAMORPH_APPKIT_PUMP_TRACE=str(pump_trace.resolve()))
+        started, code, timed_out = capture_probe(command, probe_env, log, timeout)
         result.update(process_started_utc=started, process_exit=code, timed_out=timed_out)
         result["process_completed_utc"] = utc()
         if sha256(retained) != binary_hash or sha256(binary) != binary_hash:
@@ -139,6 +141,13 @@ def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT
             errors.append("Retained AppKit replay executable differs from its original SHA-256")
         if "log_sha256" in result and result["log_sha256"] != manifest.get(log.name):
             errors.append("AppKit replay log changed before manifest generation")
+        try:
+            if pump_trace.is_file() and not pump_trace.is_symlink():
+                manifest[pump_trace.name] = sha256(pump_trace)
+        except OSError as error:
+            # Optional instrumentation cannot promote a pass to failure or
+            # override a failed child's exit/timeout.
+            result["pump_observation_error"] = str(error)
         record = root / "result.json"
         record.write_text(json.dumps(result, indent=2) + "\n", encoding="ascii")
         manifest[record.name] = sha256(record)
@@ -173,6 +182,9 @@ def self_test():
         ("no-output", "pass", 2, 0, False, True),
         ("truncated", f"print({success!r}, end='')", 2, 0, False, True),
         ("timeout", "import time; print('partial output', flush=True); time.sleep(20)", 2, -9, True, False),
+        ("trace-timeout", "import os, pathlib, time; "
+         "pathlib.Path(os.environ['ANAMORPH_APPKIT_PUMP_TRACE']).write_bytes(b'partial pump evidence'); "
+         "print('partial output', flush=True); time.sleep(20)", 2, -9, True, False),
     )
     with tempfile.TemporaryDirectory(prefix="anamorph-appkit-evidence-control-") as directory:
         root = Path(directory)
@@ -192,11 +204,35 @@ def self_test():
                     raise AssertionError(f"Incorrect AppKit evidence outcome for {name}")
                 fields = (line.split("  ", 1) for line in (case / "SHA256SUMS").read_text(encoding="ascii").splitlines())
                 rows = {file: digest for digest, file in fields}
-                if rows.keys() != {"AnamorphStateTests", "appkit.log", "binary-receipt.json", "result.json"}:
+                expected_names = {"AnamorphStateTests", "appkit.log", "binary-receipt.json", "result.json"}
+                if name == "trace-timeout":
+                    expected_names.add("appkit-pump.bin")
+                    if (case / "appkit-pump.bin").read_bytes() != b"partial pump evidence":
+                        raise AssertionError("AppKit pump evidence was lost after watchdog timeout")
+                if rows.keys() != expected_names:
                     raise AssertionError(f"Incomplete AppKit evidence manifest for {name}")
                 for file, digest in rows.items():
                     if sha256(case / file) != digest:
                         raise AssertionError(f"Incorrect AppKit evidence manifest for {name}/{file}")
+
+            case = root / "trace-read-failure"
+            command = [str(binary), "-c", "import os, pathlib; "
+                       "pathlib.Path(os.environ['ANAMORPH_APPKIT_PUMP_TRACE']).write_bytes(b'owned trace'); "
+                       f"print({success!r})"]
+            original_sha256 = sha256
+
+            def interrupt_optional_trace_hash(path):
+                if path.name == "appkit-pump.bin":
+                    raise OSError("fixture trace read failure")
+                return original_sha256(path)
+
+            with patch(__name__ + ".sha256", side_effect=interrupt_optional_trace_hash):
+                outcome = run_with_evidence(command, os.environ, case, "fixture", content_hash)
+            result = json.loads((case / "result.json").read_text(encoding="ascii"))
+            if (outcome != 0 or result["process_exit"] != 0 or result["evidence_errors"]
+                    or result.get("pump_observation_error") != "fixture trace read failure"
+                    or "appkit-pump.bin" in (case / "SHA256SUMS").read_text(encoding="ascii")):
+                raise AssertionError("An optional AppKit pump read error changed the replay gate")
 
             case = root / "wrong-binary"
             command = [str(binary), "-c", f"print({success!r})"]

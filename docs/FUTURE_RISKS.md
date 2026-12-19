@@ -2,11 +2,10 @@
 
 ## RISK-022 - Native Intel AppKit callback completion failure
 
-- **Status: OPEN; active investigation deferred by owner on 2026-12-14 UTC;
-  cause and product impact unconfirmed.** The owner accepts the unresolved
-  residual risk for continued 0.11.0 release preparation only if every
-  mandatory validation gate passes. This is not a causal repair, acceptance
-  of a failed gate or a test waiver. On main
+- **Status: OPEN; evidence investigation reopened on 2026-12-19 UTC.
+  Cause and product impact remain unconfirmed.** On 2026-12-14 UTC the owner
+  deferred further investigation for 0.11.0 release preparation, conditional
+  on every existing mandatory gate passing. On main
   `4c585246ba0812ba76e3c0d9692d40d7ab9733db`,
   [Build 49202352620, Intel job 151362620151](https://github.com/skyRolly/Anamorph/actions/runs/49202352620/job/151362620151)
   passed 7,621 DSP and 17,207 State checks, then failed AppKit replay check 23
@@ -21,7 +20,14 @@
   do not establish a shared cause. The executed State test executable was not
   retained in the Intel icon artifact; its logged SHA-256 was
   `7bd9f1d873414c7a0c89ac228d133f33930ba34659ad5a96b2ac14a5d72e5d10`.
-- **Likelihood and impact:** two observed CI failures; recurrence rate and any
+- **Phase IV recurrence:** the native Intel replay on PR #289 head
+  `b44cc32f` failed check 23 after 7,642 DSP and 17,207 State checks passed.
+  The exact executable, manifest, 90-byte log and process receipt verified.
+  The process exited 1 at the completion assertion. The log contained no
+  dispatch or callback stages. Integrated main `fdfad503` passed its separate
+  replay. The earlier failure and its cause remain open.
+  [Failed job](https://github.com/skyRolly/Anamorph/actions/runs/50505049007/job/155836639798) [Original artifact](https://github.com/skyRolly/Anamorph/actions/runs/50505049007/artifacts/17317174390) [Integrated Intel job](https://github.com/skyRolly/Anamorph/actions/runs/50517253295/job/155874441740)
+- **Likelihood and impact:** three observed CI failures; recurrence rate and any
   supported-host or product impact are unknown. A prior Intel replay and the
   ARM64 replay in the first failing workflow passed. Their results do not
   identify the cause of either failure.

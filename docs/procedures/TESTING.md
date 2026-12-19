@@ -7209,8 +7209,19 @@ manifest. `python3 scripts/run-darwin-key-probe.py --self-test` exercises captur
 with portable fixture processes, including a nonzero exit, a timeout with
 partial output, missing or incomplete output, and refusal of a mismatched binary.
 These controls do not execute AppKit. The retained output can identify the exact
-failing process in a new RISK-022 recurrence. It adds no callback stage observer
-and does not reopen the deferred investigation. [RISK-022](../FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
+failing process in a new RISK-022 recurrence. The native Intel evidence run
+also retains bounded observations from the same-window replay. They record
+posting, callback entry, the text field lifetime check, insertion, completion
+publication, and the existing wait and pump stages. Monotonic and thread CPU
+times describe the observed intervals. The optional `appkit-pump.bin` is
+listed in the attempt manifest when readable. The recorder preserves a
+bounded prefix of complete records, including on process timeout. The
+dropped-record count identifies incomplete coverage. Missing or unreadable
+observations are advisory. The launcher retains the original process and
+evidence verdicts. Elapsed time alone leaves blocking, scheduling and
+source handling unresolved. The completion assertion retains its
+three-second wait. [Trace format](../../tests/appkit_pump_trace.h)
+[RISK-022](../FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
 
 For an unpatched comparison, configure `ANAMORPH_JUCE_PATH` with a clean
 disposable JUCE checkout at an explicit alternative revision, build

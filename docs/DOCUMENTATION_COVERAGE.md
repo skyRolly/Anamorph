@@ -20444,6 +20444,14 @@ output and refusal before launch. The actual AppKit schedule and deferral of
 RISK-022 investigation remain intact. The build matrix prose describes the existing
 mandatory native Intel, Rosetta and AVX2 execution prerequisites.
 
+## Native Intel AppKit pump observations - 2026-12-19 UTC
+
+Testing describes the bounded same-window observations retained by the
+existing native Intel replay. The known-issue and risk records identify
+the Phase IV recurrence and the later integrated result. Callback delivery,
+receiver checks, confirmation routing, Save and deadlines retain their
+existing assertions.
+
 ## Serial engine-group band-count selection - 2026-12-19 UTC
 
 The [performance procedure](architecture/PERFORMANCE_BUDGET.md#optional-serial-engine-group-probe)
