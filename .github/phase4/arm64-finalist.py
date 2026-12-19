@@ -274,11 +274,9 @@ def compare_benchmarks(output, binaries):
         name, bands, case, rate, block, instances = cell
         labels = list(binaries)
         for rep in range(1, REPEATS + 1):
-            # Both order and direction vary between repeated comparisons.
+            # Alternate which revision runs first within each stress cell.
             offset = (rep - 1 + cell_index) % len(labels)
             order = labels[offset:] + labels[:offset]
-            if rep % 2 == 0:
-                order.reverse()
             observed = {}
             for label in order:
                 record = output / label / f"bench-{name}-{rep}.json"
