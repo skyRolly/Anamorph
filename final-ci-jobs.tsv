@@ -1,0 +1,121 @@
+run	attempt	scope	event	head	run_status	run_conclusion	job_id	job	job_status	job_conclusion	job_started_utc	job_completed_utc
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813108694	linux	completed	success	2026-12-19T14:13:09Z	2026-12-19T14:22:52Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813108858	sanitizers	completed	success	2026-12-19T14:13:24Z	2026-12-19T14:42:08Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813108891	native-evidence-smoke (windows-latest)	completed	success	2026-12-19T14:13:08Z	2026-12-19T14:23:36Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813108913	sanitizers (LR4 diagnostic)	completed	success	2026-12-19T14:13:13Z	2026-12-19T14:55:12Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813108921	docs	completed	success	2026-12-19T14:13:12Z	2026-12-19T14:13:28Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813108924	macos	completed	success	2026-12-19T14:13:09Z	2026-12-19T14:43:02Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813108972	tsan	completed	success	2026-12-19T14:13:09Z	2026-12-19T14:22:50Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813108974	source-lint	completed	success	2026-12-19T14:13:13Z	2026-12-19T14:18:10Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813108992	fuzz (LR4 diagnostic)	completed	success	2026-12-19T14:13:12Z	2026-12-19T14:16:18Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813108995	macos-intel	completed	success	2026-12-19T14:13:09Z	2026-12-19T14:38:52Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813109003	realtime	completed	success	2026-12-19T14:13:14Z	2026-12-19T14:15:23Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813109008	linux-lto-tests	completed	success	2026-12-19T14:13:28Z	2026-12-19T14:21:15Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813109064	windows	completed	success	2026-12-19T14:13:08Z	2026-12-19T14:42:14Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813109073	native-evidence-smoke (macos-latest)	completed	success	2026-12-19T14:13:42Z	2026-12-19T14:18:48Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813109078	windows-avx2-ab	completed	success	2026-12-19T14:15:24Z	2026-12-19T14:27:33Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813109090	native-evidence-smoke (ubuntu-latest)	completed	success	2026-12-19T14:16:23Z	2026-12-19T14:23:21Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813109099	macos-crossslice	completed	success	2026-12-19T14:13:09Z	2026-12-19T14:19:13Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813109115	macos-juce-preparation	completed	success	2026-12-19T14:13:10Z	2026-12-19T14:21:12Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813109147	fuzz	completed	success	2026-12-19T14:13:33Z	2026-12-19T14:16:52Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813110032	merge-check	completed	skipped	2026-12-19T14:13:07Z	2026-12-19T14:13:06Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813110097	macos-review-selections	completed	skipped	2026-12-19T14:13:07Z	2026-12-19T14:13:06Z
+50497399886	1	Build & Validate	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155813110270	macos-review-coinstallation	completed	skipped	2026-12-19T14:13:07Z	2026-12-19T14:13:06Z
+50497399955	1	CodeQL Advanced	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155812993423	Analyze (actions)	completed	success	2026-12-19T14:12:54Z	2026-12-19T14:13:39Z
+50497399955	1	CodeQL Advanced	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155812993555	Analyze (c-cpp)	completed	success	2026-12-19T14:12:53Z	2026-12-19T14:35:37Z
+50497399869	1	Microsoft C++ Code Analysis	push	1a07921358982a4a945c17932f3fc235de6c9bcf	completed	success	155812993040	Analyze	completed	success	2026-12-19T14:12:48Z	2026-12-19T14:36:19Z
+50503685403	1	.github/workflows/phase4-arm64-experiment.yml	push	78a2e97f6046f9bcf354377ffd178717fd97a2d7	completed	failure	-	-	-	-	-	-
+50503933488	1	Phase IV ARM64 diagnostic observations	push	cb7c24aca8acbaaed65b0245ec39930877eb88a6	completed	success	155833139008	native-arm64	completed	success	2026-12-19T15:18:04Z	2026-12-19T15:39:07Z
+50506301724	1	Phase IV ARM64 artifact readback	push	59de0dd0ce1d9cf177caff80980cb6bc90a497b6	completed	success	155840515617	readback	completed	success	2026-12-19T15:41:24Z	2026-12-19T15:41:29Z
+50506094032	1	Phase IV x86 diagnostic differential	push	e6a42bd1fc00e52adc7b29f00f03edb48e7750f8	completed	success	155839874758	diagnostic-realtime	completed	success	2026-12-19T15:39:33Z	2026-12-19T15:41:58Z
+50506094032	1	Phase IV x86 diagnostic differential	push	e6a42bd1fc00e52adc7b29f00f03edb48e7750f8	completed	success	155839874968	differential (windows-msvc-x64, windows-latest, python)	completed	success	2026-12-19T15:39:21Z	2026-12-19T15:50:08Z
+50506094032	1	Phase IV x86 diagnostic differential	push	e6a42bd1fc00e52adc7b29f00f03edb48e7750f8	completed	success	155839875031	differential (macos-rosetta-x86-64, macos-latest, python3)	completed	success	2026-12-19T15:58:03Z	2026-12-19T16:04:35Z
+50506094032	1	Phase IV x86 diagnostic differential	push	e6a42bd1fc00e52adc7b29f00f03edb48e7750f8	completed	success	155839875032	differential (macos-native-intel, macos-15-intel, python3)	completed	success	2026-12-19T15:42:52Z	2026-12-19T15:53:05Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639624	macos	completed	success	2026-12-19T15:29:11Z	2026-12-19T15:58:02Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639719	source-lint	completed	success	2026-12-19T15:29:15Z	2026-12-19T15:35:31Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639791	sanitizers (LR4 diagnostic)	completed	success	2026-12-19T15:29:14Z	2026-12-19T16:11:14Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639798	macos-intel	completed	failure	2026-12-19T15:38:02Z	2026-12-19T16:14:23Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639806	fuzz (LR4 diagnostic)	completed	success	2026-12-19T15:29:14Z	2026-12-19T15:32:52Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639818	macos-juce-preparation	completed	success	2026-12-19T15:29:10Z	2026-12-19T15:37:59Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639827	windows	completed	success	2026-12-19T15:29:10Z	2026-12-19T15:47:45Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639859	realtime	completed	success	2026-12-19T15:29:13Z	2026-12-19T15:31:05Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639861	macos-crossslice	completed	success	2026-12-19T15:46:20Z	2026-12-19T15:50:33Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639862	tsan	completed	success	2026-12-19T15:29:48Z	2026-12-19T15:37:47Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639882	linux	completed	success	2026-12-19T15:29:37Z	2026-12-19T15:40:16Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639890	native-evidence-smoke (macos-latest)	completed	success	2026-12-19T15:39:10Z	2026-12-19T15:42:49Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639894	linux-lto-tests	completed	success	2026-12-19T15:29:15Z	2026-12-19T15:39:53Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639909	docs	completed	success	2026-12-19T15:29:14Z	2026-12-19T15:29:35Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639925	windows-avx2-ab	completed	success	2026-12-19T15:32:10Z	2026-12-19T15:37:44Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639927	fuzz	completed	success	2026-12-19T15:29:15Z	2026-12-19T15:32:08Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639932	native-evidence-smoke (windows-latest)	completed	success	2026-12-19T15:29:10Z	2026-12-19T15:39:51Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639935	sanitizers	completed	success	2026-12-19T15:29:15Z	2026-12-19T16:04:21Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836639959	native-evidence-smoke (ubuntu-latest)	completed	success	2026-12-19T15:29:15Z	2026-12-19T15:38:40Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836640806	macos-review-selections	completed	skipped	2026-12-19T15:29:08Z	2026-12-19T15:29:08Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836640938	merge-check	completed	skipped	2026-12-19T15:29:08Z	2026-12-19T15:29:08Z
+50505049007	1	Build & Validate	push	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	failure	155836641092	macos-review-coinstallation	completed	skipped	2026-12-19T15:29:08Z	2026-12-19T15:29:08Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836745962	merge-check	completed	success	2026-12-19T15:36:27Z	2026-12-19T15:50:41Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836746932	macos-review-coinstallation	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836746961	macos-review-selections	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836746975	windows	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836746997	matrix.name	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747094	native-evidence-smoke	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747140	matrix.name	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747166	macos-crossslice	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747186	macos	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747189	source-lint	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747224	macos-juce-preparation	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747313	windows-avx2-ab	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747334	linux	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747342	macos-intel	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747348	linux-lto-tests	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747424	docs	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747441	realtime	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082422	1	Build & Validate	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836747670	tsan	completed	skipped	2026-12-19T15:29:29Z	2026-12-19T15:29:29Z
+50505082432	1	CodeQL Advanced	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836745421	Analyze (c-cpp)	completed	success	2026-12-19T15:31:18Z	2026-12-19T15:50:51Z
+50505082432	1	CodeQL Advanced	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836745636	Analyze (actions)	completed	success	2026-12-19T15:35:45Z	2026-12-19T15:36:21Z
+50505082612	1	Microsoft C++ Code Analysis	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836745780	Analyze	completed	success	2026-12-19T15:32:53Z	2026-12-19T16:10:11Z
+50505082632	1	Dependency review	pull_request	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	completed	success	155836746128	dependency-review	completed	success	2026-12-19T15:37:57Z	2026-12-19T15:38:08Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842667935	docs	completed	success	2026-12-19T15:48:16Z	2026-12-19T15:48:29Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668139	sanitizers (LR4 diagnostic)	completed	success	2026-12-19T15:48:29Z	2026-12-19T16:20:21Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668152	linux	completed	success	2026-12-19T15:48:31Z	2026-12-19T15:59:33Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668169	source-lint	completed	success	2026-12-19T15:48:17Z	2026-12-19T15:53:23Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668177	sanitizers	completed	success	2026-12-19T15:48:16Z	2026-12-19T16:10:42Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668178	macos-intel	completed	success	2026-12-19T15:50:43Z	2026-12-19T16:27:36Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668205	native-evidence-smoke (ubuntu-latest)	completed	success	2026-12-19T15:48:17Z	2026-12-19T15:55:45Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668207	native-evidence-smoke (windows-latest)	completed	success	2026-12-19T15:48:13Z	2026-12-19T15:58:35Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668218	windows	completed	success	2026-12-19T15:48:13Z	2026-12-19T16:16:28Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668226	native-evidence-smoke (macos-latest)	completed	success	2026-12-19T15:53:26Z	2026-12-19T15:58:26Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668236	macos-crossslice	completed	success	2026-12-19T15:58:29Z	2026-12-19T16:03:44Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668252	fuzz	completed	success	2026-12-19T15:48:17Z	2026-12-19T15:51:33Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668267	linux-lto-tests	completed	success	2026-12-19T15:48:37Z	2026-12-19T15:57:37Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668352	tsan	completed	success	2026-12-19T15:51:34Z	2026-12-19T15:59:24Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668420	macos-juce-preparation	completed	success	2026-12-19T16:03:47Z	2026-12-19T16:11:14Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668425	macos	completed	success	2026-12-19T16:04:38Z	2026-12-19T16:32:42Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668457	realtime	completed	success	2026-12-19T15:55:50Z	2026-12-19T15:57:38Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668493	windows-avx2-ab	completed	success	2026-12-19T15:50:54Z	2026-12-19T16:01:15Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842668516	fuzz (LR4 diagnostic)	completed	success	2026-12-19T15:52:28Z	2026-12-19T15:56:04Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842669272	merge-check	completed	skipped	2026-12-19T15:48:12Z	2026-12-19T15:48:11Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842669285	macos-review-coinstallation	completed	skipped	2026-12-19T15:48:12Z	2026-12-19T15:48:11Z
+50506997387	1	Build & Validate	push	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842669302	macos-review-selections	completed	skipped	2026-12-19T15:48:12Z	2026-12-19T15:48:11Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842776956	merge-check	completed	success	2026-12-19T15:50:15Z	2026-12-19T16:04:27Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842777940	matrix.name	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842777961	macos-review-selections	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842778128	linux-lto-tests	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842778213	native-evidence-smoke	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842778218	matrix.name	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842778246	windows-avx2-ab	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842778250	docs	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842778281	macos-intel	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842778321	source-lint	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842778363	tsan	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842778376	linux	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842778402	macos-review-coinstallation	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842778739	macos	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842779020	windows	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842779078	macos-juce-preparation	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842779336	realtime	completed	skipped	2026-12-19T15:48:32Z	2026-12-19T15:48:32Z
+50507031534	1	Build & Validate	pull_request	9c58f251708abd49a262b51d95ded3d3328a1cd4	completed	success	155842819151	macos-crossslice	completed	skipped	2026-12-19T15:48:40Z	2026-12-19T15:48:32Z
+50507116984	1	Phase IV finalist native ARM64 qualification	push	3d09ab9d1525ef0ca6825eea8c978482d14597e4	completed	cancelled	155843040814	linux-arm64-gcc	completed	cancelled	2026-12-19T15:49:23Z	2026-12-19T15:50:25Z
+50507116984	1	Phase IV finalist native ARM64 qualification	push	3d09ab9d1525ef0ca6825eea8c978482d14597e4	completed	cancelled	155843041063	macos-arm64	completed	cancelled	2026-12-19T15:49:23Z	2026-12-19T15:50:25Z
+50507264926	1	Phase IV finalist native ARM64 qualification	push	49425051cc080b82623c42adc88e250da8e1b559	completed	success	155843494798	linux-arm64-gcc	completed	success	2026-12-19T15:50:54Z	2026-12-19T15:59:11Z
+50507264926	1	Phase IV finalist native ARM64 qualification	push	49425051cc080b82623c42adc88e250da8e1b559	completed	success	155843495051	macos-arm64	completed	success	2026-12-19T15:53:08Z	2026-12-19T16:07:08Z

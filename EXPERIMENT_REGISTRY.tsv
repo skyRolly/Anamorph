@@ -1,0 +1,12 @@
+id	arch	commit	tree	ir2	ir3	ir4	disposition
+phase3-baseline	x86-64	1a07921358982a4a945c17932f3fc235de6c9bcf	3931025022b5f258700d9fe16d2801000d6bd56f	21024976	33542729	43249395	fresh matched baseline replay
+zero-upper	x86-64	bf747f9d8124e3f88034fd5f56984dca29d058f8	ffd24c98eb5a9c893f5f3e45ce0152ebc1be1e88	20565456	32819529	41447155	retained as component
+paired-higher-stage	x86-64	288590483c966a8d1e6384a86aaf662482742f48	3d3927d895006ad3458c592ac6f030871bab0ec7	20959440	32852297	42266355	rejected since lower-complexity candidate wins all bands
+zero-upper-vector-test	x86-64	1277c48f9f5ba5451bb4b12269eb026b1167eb4a	b2f8e4449f74783724560f7d84fde122d86f750b	20467152	32557385	40988403	selected x86 runtime
+review-x86	x86-64	b44cc32f756e47fdd008c7d2b3e05d0a4d7b8eb9	29a487b843a6fce38d86fd014112cb50fdc58a5f	20467152	32557385	40988403	same count-probe inputs as 1277c48f; exact-head PR 289
+neon-direct	arm64	f635cac1dc619838b157e3ab19ffbcc5f35f0d09	fee869bc0efe97fd7db9f4b55ae3d10eb0d64cd0				native ARM tournament passed and source selected for composed PR 290
+neon-shift-v1	arm64	2ee28a757bfb272383baf96a21abe6e1af81204a	abd183934617ce64720de58bec1b86adddf335ed				native tests passed; not selected because direct performed better overall
+neon-shift-v2	arm64	664bb32856806abd6f15b7706f6504c06fc95957	a96bd63f6b56adb4c2827b44f936d57af204d0ce				NEON opt-out gate added; AArch64 QEMU verified
+scalar-snapshot	arm64,x86-64	bdc25dd52c7b8a4bc566c7e132203feddf3e939e	5716d9e5868d9aeb3ca2bb8be2aa0225d951138e				exact matched traces; native tournament passed, no broad performance gain
+scalar-healthy	arm64,x86-64	c3a5dad31288fb23d603a3e85cdfa029ac51bef0	f83f8760e4d9ad184ccb28dd01704a9f6248bf36				exact matched traces; native tournament passed, no broad performance gain
+review-arm-stack	arm64,x86-64	9c58f251708abd49a262b51d95ded3d3328a1cd4	86501163543510ecb0a8738e420f5b594345fd01	20467152	32557385	40988403	direct NEON retained for diagnostic review; six fresh registered x86 counts and identical x86 allocated code apart from build ID
