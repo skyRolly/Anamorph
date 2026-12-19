@@ -460,6 +460,15 @@ The PR review correction independently checks every raw row's reported publicati
 consumption and liveness controls; synthetic, consistently repacked negative controls
 exercise the verifier path rather than relying on the fixed ZIP digest.
 
+## Serial engine-group benchmark - 2026-12-19 UTC
+
+The optional engine benchmark now records serial block durations for one, two,
+four or eight independent engines with per-engine input, output, latency and
+scope evidence. The [performance procedure](architecture/PERFORMANCE_BUDGET.md#optional-serial-engine-group-probe)
+describes configuration, reproduction and the timing boundary. The
+[testing procedure](procedures/TESTING.md) identifies the separate group
+record and the existing native validation collector schema.
+
 ## 0.10.1 release-preparation audit — 2026-11-06 UTC
 
 Updated the version, release Changelog, project status, acceptance and compatibility records

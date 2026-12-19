@@ -296,6 +296,9 @@ int main (int argc, char* argv[])
     if (argc > 1 && std::string (argv[1]) == "--native-json")
         return native_validation::run (argc, argv, machine);
 
+    if (argc > 1 && std::string (argv[1]) == "--engine-group-json")
+        return native_validation::runEngineGroup (argc, argv, machine);
+
     std::printf ("AnamorphBench -- machine: %s, %d cores, %s %s\n",
                  machine.c_str(), (int) std::thread::hardware_concurrency(),
 #if defined (__clang__)

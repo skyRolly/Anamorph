@@ -566,6 +566,11 @@ Normal collection requires five repetitions/ten seconds, identifiable native
 compiler/configuration and complete raw provenance; manual acceptance and owner
 cost review remain separate. No timing threshold is imposed in CI.
 
+The optional [serial engine-group probe](../architecture/PERFORMANCE_BUDGET.md#optional-serial-engine-group-probe)
+collects a separate raw timing record for one, two, four or eight engines.
+Validate fixed-input hashes and complete scope publication for each engine.
+The native validation collector continues to use schema 2 from `--native-json`.
+
 Run `python3 tests/native_validation_tests.py` for command parsing/output
 rewrites, compiler/platform boundaries, plan and archive controls. Missing/zero
 timings, inert engine work, wrong read normalization, unsafe legacy concurrency,
