@@ -20359,6 +20359,19 @@ receipt, the separate cleanup-blocked result and stop rule, and the
 customer upload prerequisite. The omission workflow runs on every push
 to the topic branch.
 
+## 0.11.0 unpublished Draft reconciliation
+
+The README, Handover, Source of Truth, commercial status, release procedure,
+readiness record, owner checklist and roadmap now distinguish the verified
+0.11.0 Draft from earlier preparation checkpoints. The readiness record cites the exact tag
+and Release run, the eleven verified assets and the PR #277 merge and check
+chronology. RISK-021 and RISK-022 retain their OPEN status, historical failures
+and reopen triggers. Known Issues already describes those dated observations.
+ADR-0009 scopes its crossover-file identity comparison to the #268
+reconciliation, before #265 added the approved production recovery changes.
+Release policy, source selection, existing acceptance criteria and the legal
+and publication decisions are unchanged.
+
 ## 0.11.0 readiness and JUCE attribution audit - 2026-12-14 UTC
 
 The release-readiness record reconciles integrated ADR and known-issue status,

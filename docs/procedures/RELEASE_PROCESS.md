@@ -9,7 +9,13 @@ Final-source packaging, compatibility and manual gates still apply.
 
 ## Pre-release checklist
 
-**0.10.1 draft:** the annotated `0.10.1` tag and unpublished draft were created from
+**Verified 0.11.0 Draft.** The annotated tag points to `0b7ff30d`. The
+tag-triggered workflow created the Draft, and the
+[readiness record](../../worklogs/RELEASE_READINESS_0.11.0.md) records
+source, workflow and asset verification. Public publication awaits
+separate owner authorization.
+
+**Historical 0.10.1 draft:** the annotated `0.10.1` tag and unpublished draft were created from
 `8a0bdbc0`; the [roadmap](../../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md) records
 the release workflow, asset identities and verification. This post-tag record is not
 included in that tagged tree, and does not authorize publication.

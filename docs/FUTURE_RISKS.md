@@ -60,12 +60,12 @@
   evidence-only change for owner review. Also reopen on a supported host's
   reproducible Save-field text-delivery or callback-completion anomaly, or new
   discriminating native evidence. Do not assume the same cause without evidence.
-- **Release boundary:** the successful later main Build & Validate validates
-  its exact source; it is not a causal repair. The failed PR #277 job blocks
-  progression for that head. The owner permits continued preparation under the
-  stated residual-risk disposition, subject to every normal PR, integrated-main
-  and tag-triggered release gate. A failure stops progression. This is separate
-  from RISK-021 and does not close it.
+- **Release boundary:** the AppKit failure remains recorded for the earlier
+  PR #277 head. The later `0b7ff30d` release source passed integrated-main
+  validation and the tag-triggered build before the unpublished Draft was
+  created. Those results qualify that source only. Both this risk and RISK-021
+  remain OPEN. Every mandatory gate and the reopen criteria above still apply.
+  See the [0.11.0 readiness record](../worklogs/RELEASE_READINESS_0.11.0.md).
 
 ## RISK-021 - Recurrent Rosetta Test 61 failure, cause unresolved
 

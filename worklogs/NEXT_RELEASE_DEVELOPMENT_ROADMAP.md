@@ -1,12 +1,24 @@
 # Next release investigation and development roadmap
 
-## 0.11.0 readiness boundary - 2026-12-14 UTC
+## Current 0.11.0 unpublished Draft
+
+The versioned main `0b7ff30d`, annotated tag `0.11.0` and successful
+tag-triggered [Release 49424368397](https://github.com/skyRolly/Anamorph/actions/runs/49424368397/attempts/2)
+identify the eleven verified assets in Draft 482511893. JUCE remains pinned
+to 9.0.7 at `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`. Development main
+advanced to `1a991539` via #278, which updated the CodeQL and MSVC action pins.
+See the [readiness record](RELEASE_READINESS_0.11.0.md) for owner attestation
+scope, check chronology and the distinct tagged-source validation. RISK-021
+and RISK-022 are still OPEN under their recorded owner dispositions. Public
+publication awaits separate owner authorization.
+
+## Historical 0.11.0 readiness boundary - 2026-12-14 UTC
 
 The owner concluded active Rosetta Test 61 diagnosis while keeping the issue
 OPEN. Main `98232689` failed Build 49167681691; four bounded Phase II DSP
 executions did not reproduce it. [RISK-021](../docs/FUTURE_RISKS.md#risk-021---recurrent-rosetta-test-61-failure-cause-unresolved)
-records the evidence and reopen triggers. The current source version remains
-0.10.1; no 0.11.0 tag, draft or release is created by this record.
+records the evidence and reopen triggers. The source version at that
+checkpoint was 0.10.1. The subsequent 0.11.0 Draft is recorded above.
 
 After separately authorized review and integration of preparation changes,
 run one unchanged normal Build & Validate on the actual integrated candidate.
@@ -17,7 +29,7 @@ host, Level-5, attribution and owner release decisions remain separate.
 The existing 0.10.1 unpublished draft and historical approvals below retain
 their own identities and scope.
 
-## Current 0.10.1 unpublished draft — 2026-11-07 UTC
+## Historical 0.10.1 unpublished draft - 2026-11-07 UTC
 
 The owner-merged [PR #229](https://github.com/skyRolly/Anamorph/pull/229) produced
 release commit `8a0bdbc0e1beb48988fe73e0aca193c2d8d1d18c`, with the reviewed tree.

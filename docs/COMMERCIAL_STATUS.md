@@ -7,18 +7,19 @@ owner/legal decisions are still open. It **indexes** the authoritative records r
 restating them; where this file and the record it cites disagree, the cited record wins
 (`SOURCE_OF_TRUTH.md`).
 
-Draft update 2026-11-07 UTC: 0.10.1 is tagged and has an unpublished, verified Draft Release;
-the 0.10.0 draft remains unchanged. The legal decisions below remain open.
+The latest verified unpublished Draft is 0.11.0. Its source, workflow and
+assets are recorded in the [0.11.0 readiness record](../worklogs/RELEASE_READINESS_0.11.0.md).
+The 0.10.1 and 0.10.0 drafts retain their historical identities. The legal
+decisions below remain open.
 
 Last reviewed: **2026-07-26**. One change of substance since: on 2026-09-27 decision 6 (§4) was narrowed to
 the trademark status of the product and company names, when the fourth widening algorithm was renamed
 **Dimensional**. The release then in preparation was
-0.9.0. The annotated **0.10.0** tag now peels to `4c13688`; its GitHub Release is an
-unpublished draft (Release 7). `CMakeLists.txt:14` is 0.10.1 in the tagged source;
-the independent 0.10.1 draft is recorded in the
-[roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md). Nothing in this document — the product model, the
-distribution model, or the open owner/legal decisions — is affected by that renumbering, so the
-review date stands and moves only when the substance does.
+0.9.0. The historical **0.10.0** tag peels to `4c13688` (Release 7). The
+independent 0.10.1 draft is recorded in the
+[roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md). Those version
+changes did not affect the product model, distribution model or open
+owner/legal decisions, so the commercial review date stands.
 
 ---
 
@@ -34,13 +35,13 @@ review date stands and moves only when the substance does.
 
 ## 2. Current phase — internal testing
 
-The current pre-1.0 candidate (**0.10.1** unpublished draft; see `docs/HANDOVER.md`) is being prepared for
-**internal / beta testing**, not for sale.
+The **0.11.0** pre-1.0 Draft is unpublished and remains in the
+**internal / beta testing** phase (see [Handover](HANDOVER.md)).
 
-- Builds reach testers as per-push CI artifacts today; the **GitHub Release** route is implemented
-  with annotated tags 0.9.9, 0.10.0 and 0.10.1 and three unpublished drafts — `docs/procedures/PACKAGING.md`. Publishing a release
-  is a manual maintainer action after the Level-5 audition (`docs/policies/RELEASE_POLICY.md`
-  precondition 7).
+- Builds reach testers as per-push CI artifacts today. The **GitHub Release**
+  route produced the verified 0.11.0 Draft from an annotated tag. Publication
+  is a manual maintainer action after the Level-5 audition
+  (`docs/policies/RELEASE_POLICY.md` precondition 7).
 - **No licence is in force** (`EULA.md` §0, and §1 above). Testers hold builds by the owner's
   direct permission, for evaluation and reporting only; `EULA.md` §2.1 is the **draft** wording
   intended to cover that phase, not its source. The tester-facing statement is
@@ -52,7 +53,7 @@ The current pre-1.0 candidate (**0.10.1** unpublished draft; see `docs/HANDOVER.
 
 | Channel | What ships | Status |
 |---|---|---|
-| **GitHub Releases** (draft → manually published) | flat permission-preserving zips per platform, Windows Inno Setup installer, macOS `.pkg`, user manual, `NOTICE`, `THIRD_PARTY_LICENSES.md`, `SUPPORT.md`, `SHA256SUMS.txt`, `RELEASE_MANIFEST.txt` | implemented; 0.9.9 and 0.10.0 tagged, both releases unpublished drafts at the 2026-10-31 snapshot |
+| **GitHub Releases** (draft → manually published) | flat permission-preserving zips per platform, Windows Inno Setup installer, macOS `.pkg`, user manual, `NOTICE`, `THIRD_PARTY_LICENSES.md`, `SUPPORT.md`, `SHA256SUMS.txt`, `RELEASE_MANIFEST.txt` | implemented. The 0.11.0 unpublished Draft was verified. The 2026-10-31 snapshot recorded unpublished drafts for 0.9.9 and 0.10.0. |
 | **Per-push CI artifacts** | loose-file payloads for testers; the same trees are archived into the release zips | implemented |
 | **Commercial storefront** | — | does not exist; not designed |
 
@@ -106,8 +107,8 @@ So that these are not re-opened as if outstanding:
   records representative Linux, Windows and macOS linked-code evidence and
   explicit LTO and unobserved-component limits. The release workflow attaches
   both files as assets, the sole carrier of the IJG line since `INSTALL.txt`
-  became installation-only. Actual release-run assets still require verification;
-  no legal decision in section 4 is closed by this assessment.
+  became installation-only. Both files were verified in the 0.11.0 Draft.
+  The owner/legal decisions in section 4 remain open.
 - **Build/supply-chain hardening.** `ADR-0021`; JUCE pinned to an immutable commit (`ADR-0022`).
 - **Release pipeline.** Tag-triggered, fail-closed, draft-only (`RH-PR-8`).
 - **Installers** for Windows and macOS, plus Linux install scripts (`RH-PR-5b`/`RH-PR-6`) — built

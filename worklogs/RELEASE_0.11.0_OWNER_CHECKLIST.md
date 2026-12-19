@@ -10,9 +10,10 @@ measurement, observation, execution date or human-tested binary hash was
 supplied; none is inferred. It does not turn the historical prospective rows
 below into individually documented executions or fabricate a GitHub review.
 
-The versioned source, its unchanged automated gates and the tag-triggered
-release artifacts still need their own verification. The owner authorizes the
-version PR, guarded merge, tag and unpublished Draft only after the required
+The [release-readiness record](RELEASE_READINESS_0.11.0.md) records verification
+of the versioned source, its automated gates and the tag-triggered Draft assets.
+The owner authorizes the version PR, guarded merge, tag and unpublished Draft
+only after the required
 gates; public publication and commercial/legal decisions remain separate.
 
 On 2026-12-14 UTC the owner also deferred further active RISK-022 investigation
