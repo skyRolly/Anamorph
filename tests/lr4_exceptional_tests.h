@@ -2,6 +2,7 @@
 
 #include "dsp/CrossoverRecovery.h"
 #include <bit>
+#include <cfenv>
 #include <cstring>
 #include <iterator>
 #include <type_traits>
@@ -465,7 +466,7 @@ static void checkPairedDryValidation()
         }
     }
     check (exact, "H4: paired Dry ordinary output and history retain the scalar words, including signed-zero input");
-#if JUCE_INTEL && JUCE_USE_SIMD
+#if JUCE_USE_SIMD && (JUCE_INTEL || (JUCE_ARM && JUCE_64BIT && JUCE_USE_ARM_NEON && ! JUCE_WINDOWS))
     check (accepted > 0, "H4 premise: paired Dry accepts ordinary exact arithmetic");
     for (std::size_t lane : { 0u, 1u })
     {
@@ -473,13 +474,27 @@ static void checkPairedDryValidation()
         const volatile float infinity = std::numeric_limits<float>::infinity();
         std::array<float, 2> input { .125f, -.25f }, low { 1.f, 2.f }, high { 3.f, 4.f };
         input[lane] = infinity;
+#if JUCE_INTEL
         const auto control = _mm_getcsr();
         _mm_setcsr (control & ~static_cast<unsigned> (_MM_EXCEPT_INVALID));
+#else
+        std::fenv_t environment;
+        if (std::feholdexcept (&environment) != 0)
+        {
+            check (false, "H4 premise: the ARM floating-point environment can be held");
+            continue;
+        }
+#endif
         const bool consumed = subject.tryProcessStereo<split, true> (input, low, high);
-        const auto observed = _mm_getcsr();
+#if JUCE_INTEL
+        const bool raisedInvalid = (_mm_getcsr() & _MM_EXCEPT_INVALID) != 0;
         _mm_setcsr (control);
+#else
+        const bool raisedInvalid = std::fetestexcept (FE_INVALID) != 0;
+        check (std::fesetenv (&environment) == 0, "H4 premise: the ARM floating-point environment is restored");
+#endif
         check (! consumed && sameState (subject, before) && low == std::array { 1.f, 2.f }
-                   && high == std::array { 3.f, 4.f } && (observed & _MM_EXCEPT_INVALID) == 0,
+                   && high == std::array { 3.f, 4.f } && ! raisedInvalid,
                "H4: invalid paired Dry input is rejected before arithmetic or any commit");
     }
 #else
@@ -1392,7 +1407,7 @@ static void checkPairedWetOrdinary()
         }
         ordinaryExact &= scalarFault == Fault::valid && observed == prior;
         sawMixedFiniteGroup |= scalarFault == Fault::valid && fullLaneExponent;
-#if JUCE_INTEL && JUCE_USE_SIMD
+#if JUCE_USE_SIMD && (JUCE_INTEL || (JUCE_ARM && JUCE_64BIT && JUCE_USE_ARM_NEON && ! JUCE_WINDOWS))
         pairedDecisions &= accepted == ! fullLaneExponent;
 #else
         pairedDecisions &= ! accepted;

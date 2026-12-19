@@ -8308,12 +8308,12 @@ split and the Dry split and allpass. All calls must report valid status.
 Twin-dump equivalence remains in force.
 Multiband glide checks hold all settled cutoffs, move a changed highest
 split within its block and resume a retarget in the block where a fade lands.
-The x86 SIMD diagnostic path compares paired split and allpass output and
-integrator words against the scalar calls. It checks rejected pairs with
-a finite exponent collision, a lost continuation and an invalid upstream
-input. The invalid-input test observes the x86 invalid operation status
-while restoring the original control and status word afterward. The
-cross-alias control checks the settled Dry left write before the right
+The x86 SIMD and ARM64 NEON diagnostic paths compare paired split and
+allpass output and integrator words against the scalar calls. They check
+rejected pairs with a finite exponent collision, a lost continuation and
+an invalid upstream input. The invalid-input test checks the architecture's
+invalid-operation flag and restores the saved floating-point environment.
+The cross-alias control checks the settled Dry left write before the right
 input read. The scalar fallback remains active where SIMD is unavailable.
 The Wet split and allpass fixtures also carry independent paired, scalar
 and pinned JUCE histories through deterministic sequences and re-prepare
