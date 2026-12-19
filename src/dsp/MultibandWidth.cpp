@@ -411,6 +411,10 @@ bool MultibandWidth::processPreparedBanks (float* left, float* right, int numSam
             return lastIsValid;
         };
         bool accAvailable = true, highAvailable = true;
+        // Every leaf is consumed at most once per frame. Faults recorded
+        // below can only add a bit for the leaf just visited.
+        const auto unavailableAllpasses = loss.unavailableAllpasses;
+        const auto unavailableSplits = loss.unavailableSplits;
         unsigned bit = 1u << first;
         for (int i = first; i < crossovers; ++i, bit <<= 1)
         {
@@ -419,7 +423,7 @@ bool MultibandWidth::processPreparedBanks (float* left, float* right, int numSam
             if (i > 0 && (i != first || ! skipFirstAllpass))
             {
                 Fault fault = Fault::invalidInput;
-                if (accAvailable && (loss.unavailableAllpasses & bit) == 0 && std::isfinite (acc))
+                if (accAvailable && (unavailableAllpasses & bit) == 0 && std::isfinite (acc))
                 {
                     fault = Fault::valid;
                     acc = filters.dax[i].processSampleAllpass<true> (lane, acc, &fault);
@@ -428,7 +432,7 @@ bool MultibandWidth::processPreparedBanks (float* left, float* right, int numSam
             }
             Fault fault = Fault::invalidInput;
             float low = 0.0f, high = 0.0f;
-            if (highAvailable && (loss.unavailableSplits & bit) == 0)
+            if (highAvailable && (unavailableSplits & bit) == 0)
             {
                 fault = Fault::valid;
                 filters.dx[i].processSample<true> (lane, current, low, high, &fault);
