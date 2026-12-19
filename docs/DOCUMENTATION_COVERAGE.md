@@ -20420,3 +20420,11 @@ launcher controls cover valid completion, nonzero exit, timeout, incomplete
 output and refusal before launch. The actual AppKit schedule and deferral of
 RISK-022 investigation remain intact. The build matrix prose describes the existing
 mandatory native Intel, Rosetta and AVX2 execution prerequisites.
+
+## Serial engine-group band-count selection - 2026-12-19 UTC
+
+The [performance procedure](architecture/PERFORMANCE_BUDGET.md#optional-serial-engine-group-probe)
+documents the active-band override, crossover selection and input limits.
+Testing records the settled and drag comparison using fixed inputs, group
+hashes and complete scope publication. The collector still uses schema 2 from
+`--native-json`. This measurement runs the engine offline.

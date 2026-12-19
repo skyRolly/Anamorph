@@ -569,6 +569,10 @@ cost review remain separate. No timing threshold is imposed in CI.
 The optional [serial engine-group probe](../architecture/PERFORMANCE_BUDGET.md#optional-serial-engine-group-probe)
 collects a separate raw timing record for one, two, four or eight engines.
 Validate fixed-input hashes and complete scope publication for each engine.
+For an explicit band-count sweep, retain `--bands`, the case and the JSON
+record for each cell. Compare the two-band `mb-drag` output with the settled
+two-band output on the same input. An inactive crossover cannot exercise the
+drag.
 The native validation collector continues to use schema 2 from `--native-json`.
 
 Run `python3 tests/native_validation_tests.py` for command parsing/output
