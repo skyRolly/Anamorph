@@ -463,6 +463,35 @@ Until that has an answer, the CPU/memory rows above stay TODO. **Do not populate
 estimates** (constraint C2); a number without the recorded matrix position, machine and
 methodology is worse than an honest TODO.
 
+## Optional serial engine-group probe
+
+Use the existing Release `AnamorphBench` target with
+`-DANAMORPH_BUILD_BENCH=ON`. The group mode supports one, two, four or
+eight independent stereo engines and power-of-two blocks from 32 to 1024
+frames. On Linux, run both an ordinary and an engaged oversampling cell:
+
+```sh
+cmake -S . -B build-bench -DCMAKE_BUILD_TYPE=Release -DANAMORPH_BUILD_BENCH=ON
+cmake --build build-bench --config Release --target AnamorphBench
+bench=./build-bench/AnamorphBench_artefacts/Release/AnamorphBench
+"$bench" --engine-group-json --instances 4 --case working --rate 48000 --block 128 --seconds 10 --rep 1
+"$bench" --engine-group-json --instances 8 --case os8 --rate 192000 --block 64 --seconds 10 --rep 1
+```
+
+Each duration covers one block across the group in serial order. Engine and
+buffer allocation, warmup, deterministic input generation, automation updates,
+hashing and scope checks sit outside the clock. Each engine has its own seed and
+buffer. The output records its input and output hashes, latency and scope
+publication count. Group timings use a separate JSON schema from `--native-json`.
+
+Use five repetitions per cell for comparison. Retain the executable hash,
+configuration, compiler, CPU, OS, raw JSON and machine-load observations.
+Report the median, P95, P99, maximum and the number of groups exceeding one
+block period. RSS snapshots describe the process before engine creation and
+after engine allocation and warmup. The probe measures offline engine calls in one
+thread. Actual host scheduling, plugin wrappers, editor work and supported
+deadline acceptance need separate host measurements.
+
 ## Invariant
 
 > `processBlock` must remain allocation-free, lock-free, and IO-free (see

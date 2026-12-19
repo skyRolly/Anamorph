@@ -26,6 +26,7 @@ namespace native_validation
 {
 using Clock = std::chrono::steady_clock;
 constexpr bool legacy = ANAMORPH_NATIVE_SCOPE_LEGACY != 0;
+constexpr std::uint64_t audioHashSeed = 14695981039346656037ULL;
 inline const void* volatile escaped = nullptr;
 
 // Outside the clock. Keep the engine's writes observable without reading its
@@ -84,10 +85,10 @@ struct Options
     bool smoke = false, paced = false;
 };
 
-inline Options parse (int argc, char* argv[])
+inline Options parse (int argc, char* argv[], int firstOption = 2)
 {
     Options o;
-    for (int i = 2; i < argc; ++i)
+    for (int i = firstOption; i < argc; ++i)
     {
         const std::string arg = argv[i];
         if (arg == "--smoke") { o.smoke = true; continue; }
@@ -276,7 +277,7 @@ inline int run (int argc, char* argv[], const std::string& cpu)
             throw std::runtime_error ("native probe requires callback denormal handling and default nearest rounding");
         const auto c = cellFor (o);
         std::vector<std::int64_t> timings;
-        std::uint64_t hash = 14695981039346656037ULL;
+        std::uint64_t hash = audioHashSeed;
         std::uint64_t inputHash = hash;
         int latencySamples = 0;
         std::uint64_t rssBefore = 0, rssConstructed = 0, rssPrepared = 0;
@@ -438,6 +439,119 @@ inline int run (int argc, char* argv[], const std::string& cpu)
     catch (const std::exception& e)
     {
         std::fprintf (stderr, "native validation probe: %s\n", e.what()); return 2;
+    }
+}
+
+inline int runEngineGroup (int argc, char* argv[], const std::string& cpu)
+{
+    try
+    {
+        if (legacy)
+            throw std::runtime_error ("engine-group measurement requires the current engine");
+        if (argc < 4 || std::string (argv[2]) != "--instances")
+            throw std::runtime_error ("expected --instances followed by 1, 2, 4 or 8");
+        const std::string count = argv[3];
+        if (count != "1" && count != "2" && count != "4" && count != "8")
+            throw std::runtime_error ("instances must be 1, 2, 4 or 8");
+        const int instances = count.front() - '0';
+        const auto o = parse (argc, argv, 4);
+        if (o.kind != "engine" || o.reader != "none" || o.paced)
+            throw std::runtime_error ("engine-group measurement is unpaced with no scope reader");
+        if (o.block < 32 || o.block > 1024 || (o.block & (o.block - 1)) != 0)
+            throw std::runtime_error ("engine-group block must be a power of two from 32 to 1024");
+
+        juce::ScopedNoDenormals noDenormals;
+        if (! juce::FloatVectorOperations::areDenormalsDisabled() || std::fegetround() != FE_TONEAREST)
+            throw std::runtime_error ("engine-group floating-point environment is not ready");
+        const auto cell = cellFor (o);
+        const auto warm = static_cast<int> (std::ceil (o.rate / o.block));
+        const auto blocks = static_cast<int> (std::ceil (o.seconds * o.rate / o.block));
+        const auto measuredFrames = static_cast<std::uint64_t> (blocks) * static_cast<std::uint64_t> (o.block);
+        struct Instance
+        {
+            std::unique_ptr<anamorph::AnamorphEngine> engine;
+            juce::AudioBuffer<float> buffer;
+            std::uint32_t rng;
+            std::uint64_t input = audioHashSeed, output = audioHashSeed;
+            std::uint64_t scopeStart = 0, scopeEnd = 0;
+        };
+        const auto rssBefore = rssBytes();
+        std::vector<Instance> engines;
+        engines.reserve (static_cast<std::size_t> (instances));
+        for (int i = 0; i < instances; ++i)
+        {
+            Instance item { std::make_unique<anamorph::AnamorphEngine>(), juce::AudioBuffer<float> (2, o.block),
+                            0x12345u + static_cast<std::uint32_t> (i) };
+            item.engine->prepare (o.rate, o.block);
+            item.engine->setParameters (cell.p);
+            item.engine->reset();
+            item.engine->setTransportPlaying (o.scenario != "silence");
+            for (int b = 0; b < warm; ++b)
+            {
+                stimulus (item.buffer, item.rng, static_cast<std::int64_t> (b) * o.block, o.rate, o.scenario == "silence");
+                item.engine->process (item.buffer);
+            }
+            item.scopeStart = item.engine->getScopeBuffer().writeCount();
+            engines.push_back (std::move (item));
+        }
+        const auto rssPrepared = rssBytes();
+        std::vector<std::int64_t> timings (static_cast<std::size_t> (blocks));
+        for (int b = 0; b < blocks; ++b)
+        {
+            auto parameters = cell.p;
+            if (cell.dragSplits)
+                parameters.mbFreqMid = 400 + 3000 * static_cast<float> (b % 120) / 120;
+            for (auto& item : engines)
+            {
+                stimulus (item.buffer, item.rng, static_cast<std::int64_t> (warm + b) * o.block, o.rate, o.scenario == "silence");
+                if (cell.dragSplits)
+                    item.engine->setParameters (parameters);
+                item.input = hashAudio (item.buffer, item.input);
+                escape (item.engine.get());
+            }
+            const auto begin = Clock::now();
+            for (auto& item : engines)
+                item.engine->process (item.buffer);
+            const auto end = Clock::now();
+            timings[static_cast<std::size_t> (b)] = std::chrono::duration_cast<std::chrono::nanoseconds> (end - begin).count();
+            for (auto& item : engines)
+                item.output = hashAudio (item.buffer, item.output);
+        }
+        for (auto& item : engines)
+        {
+            item.scopeEnd = item.engine->getScopeBuffer().writeCount();
+            if (item.scopeEnd - item.scopeStart != measuredFrames)
+                throw std::runtime_error ("engine-group scope publication control failed");
+            if ((o.scenario == "working" || cell.p.driveDb > 0.0f) && item.input == item.output)
+                throw std::runtime_error ("engine-group active output equals its input");
+        }
+
+        // Group durations use their own schema. Native readers still consume
+        // schema 2 from --native-json, where each duration is one engine call.
+        std::printf ("{\"schema\":1,\"kind\":\"engine-group\",\"case\":"); quoted (o.scenario);
+        std::printf (",\"cpu\":"); quoted (cpu);
+        std::printf (",\"rate\":%.17g,\"block\":%d,\"seconds\":%.17g,\"rep\":%d,\"smoke\":%s,"
+                     "\"instances\":%d,\"frames_per_instance\":%llu,\"rss_before\":%llu,\"rss_prepared\":%llu,\"outputs\":[",
+                     o.rate, o.block, o.seconds, o.repetition, o.smoke ? "true" : "false", instances,
+                     static_cast<unsigned long long> (measuredFrames), static_cast<unsigned long long> (rssBefore),
+                     static_cast<unsigned long long> (rssPrepared));
+        for (std::size_t i = 0; i < engines.size(); ++i)
+        {
+            const auto& item = engines[i];
+            std::printf ("%s{\"input_hash\":\"%016llx\",\"audio_hash\":\"%016llx\",\"scope_start\":%llu,"
+                         "\"scope_end\":%llu,\"latency_samples\":%d}", i == 0 ? "" : ",",
+                         static_cast<unsigned long long> (item.input), static_cast<unsigned long long> (item.output),
+                         static_cast<unsigned long long> (item.scopeStart), static_cast<unsigned long long> (item.scopeEnd),
+                         item.engine->getLatencySamples());
+        }
+        std::printf ("],");
+        samples (timings);
+        std::printf ("}\n");
+        return 0;
+    }
+    catch (const std::exception& e)
+    {
+        std::fprintf (stderr, "engine-group benchmark: %s\n", e.what()); return 2;
     }
 }
 } // namespace native_validation
