@@ -257,7 +257,11 @@ public:
         {
             const auto found = _mm_and_si128 (_mm_castps_si128 (values), exponent);
             const auto uncertain = _mm_cmpeq_epi32 (found, exponent);
+#if defined (__SSE4_1__) || defined (__AVX2__)
+            return _mm_testz_si128 (uncertain, uncertain) == 0;
+#else
             return _mm_movemask_ps (_mm_castsi128_ps (uncertain)) != 0;
+#endif
         };
         const auto inputs = load (input.data());
         if constexpr (validateInput)
