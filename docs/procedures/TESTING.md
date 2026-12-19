@@ -7109,7 +7109,8 @@ plugin uses JUCE's application-data directory, including its `~/.config`
 fallback. An XDG environment variable, portable host profile or private display
 alone leaves the normal storage path reachable. [Preset manager](../../src/PresetManager.cpp)
 
-Run the preflight on the same Linux machine and account that will run the host:
+Run the preflight on the same Linux machine and account that will run the host.
+The launcher supports Python 3.10 and newer and requires Linux pidfd support.
 
 ```sh
 python3 tests/linux_native_isolation_tests.py --scratch-parent /tmp
@@ -7120,6 +7121,8 @@ home, denied direct and symlinked writes to an outside fixture, unsafe path
 rejection, retained evidence and test-directory cleanup. It also proves that
 namespace denial prevents the command from running. A failed preflight blocks
 the writable host test. Run the preflight with Python assertions enabled.
+It observes namespace exit at the directory removal boundary on command exit
+and on SIGINT or SIGTERM during setup and after startup.
 
 Use `scripts/run-linux-native-isolation.py` with an absolute scratch parent
 outside the account home and absolute, symlink-free `--input` paths. Each input
@@ -7130,8 +7133,11 @@ and process namespaces, a private account home and a generated directory at
 `/test`. Put the authenticated `run-x11-key-probe.py` inside that namespace for
 injected input. Check the loaded binary and preset directory before entering
 a name. Record private Save bytes and the outside directory snapshot after
-exit. SIGINT and SIGTERM stop and reap the sandbox before the launcher cleans
-its directory. Use `--retain` when keeping that directory for evidence.
+exit. The launcher holds the host command until it has opened a pidfd for
+bubblewrap's namespace init. It waits for that descriptor to signal exit
+before removing the directory through its open parent. Early cancellation
+keeps the command blocked and joins the same namespace. Use `--retain` when
+keeping the directory for evidence.
 
 This is a developer procedure. The existing production preset resolver and CI
 gates apply unchanged. A controlled virtual-display observation records the tested

@@ -5,7 +5,10 @@
 Testing distinguishes the production preset path from the State and fuzz
 fixtures. It records the Linux sandbox preflight, the reason a portable host
 profile is insufficient, the read-only input boundary and retained evidence
-procedure. The production resolver and existing release gates are unchanged.
+procedure. The preflight covers Python 3.10-compatible descriptor-relative
+removal and observes namespace exit before removal during startup interruption,
+running interruption and normal command exit. The production resolver and
+existing release gates are unchanged.
 
 ## Native Intel AppKit recurrence - 2026-12-14 UTC
 

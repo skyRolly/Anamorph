@@ -2,11 +2,15 @@
 """Launch a Linux native test in a disposable bubblewrap filesystem."""
 
 import argparse
+from contextlib import suppress
+import json
 import os
 from pathlib import Path
 import pwd
+import select
 import shutil
 import signal
+import socket
 import stat
 import subprocess
 import tempfile
@@ -22,24 +26,83 @@ def overlaps(left, right):
     return left.is_relative_to(right) or right.is_relative_to(left)
 
 
+def namespace_pidfd(report, monitor_pid):
+    pid = json.loads(report)["child-pid"]
+    if type(pid) is not int or pid <= 1:
+        raise RuntimeError("Bubblewrap did not report a valid namespace init PID")
+    try:
+        pidfd = os.pidfd_open(pid)
+    except ProcessLookupError:
+        return None
+    try:
+        fields = dict(line.split(":", 1) for line in Path(f"/proc/{pid}/status").read_text().splitlines())
+        namespace_pids = fields["NSpid"].split()
+        # Setup may have failed and the reported numeric PID may have been reused.
+        if int(fields["PPid"]) != monitor_pid or len(namespace_pids) < 2 or namespace_pids[-1] != "1":
+            raise RuntimeError("Bubblewrap's reported PID does not name its namespace init")
+    except BaseException:
+        os.close(pidfd)
+        raise
+    return pidfd
+
+
+def wait_for_namespace_exit(pidfd):
+    # A monitor can report the command's status before PID 1 and its
+    # descendants are gone. A pidfd becomes readable after namespace teardown.
+    with suppress(ProcessLookupError):
+        signal.pidfd_send_signal(pidfd, signal.SIGKILL)
+    waiter = select.poll()
+    waiter.register(pidfd, select.POLLIN)
+    if not waiter.poll()[0][1] & select.POLLIN:
+        raise RuntimeError("Could not verify that the sandbox namespace exited")
+
+
 def run_isolated(argv, interrupted):
     if interrupted():
         return 0
-    with subprocess.Popen(argv, env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
-                          start_new_session=True) as sandbox:
-        while not interrupted():
-            try:
-                status = sandbox.wait(timeout=0.1)
-                return status if status >= 0 else 128 - status
-            except subprocess.TimeoutExpired:
-                pass
-        sandbox.terminate()
-        try:
-            sandbox.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            sandbox.kill()
-            sandbox.wait()
-    return 0
+    # A datagram socket keeps startup blocked if the controller closes its end.
+    # A pipe would treat EOF as permission to start through --block-fd.
+    start, blocked = socket.socketpair(type=socket.SOCK_DGRAM)
+    with start, blocked:
+        read_fd, write_fd = os.pipe()
+        with os.fdopen(read_fd, encoding="ascii") as info, os.fdopen(write_fd, "wb") as reporter:
+            command = [argv[0], "--info-fd", str(write_fd), "--block-fd", str(blocked.fileno()), *argv[1:]]
+            with subprocess.Popen(command, env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
+                                  pass_fds=(write_fd, blocked.fileno()), start_new_session=True) as monitor:
+                reporter.close()
+                blocked.close()
+                try:
+                    # Bubblewrap reports the clone before releasing it to
+                    # set up mounts. Cancellation still waits for its identity.
+                    report = info.read()
+                    pidfd = namespace_pidfd(report, monitor.pid) if report else None
+                    if pidfd is None:
+                        # Without a report, setup has not reached the mounts.
+                        # A reported PID that vanished also could not start.
+                        status = monitor.wait()
+                        if status == 0:
+                            raise RuntimeError("Bubblewrap exited without a verified namespace")
+                    else:
+                        status = 0
+                        try:
+                            if not interrupted():
+                                start.send(b"1")
+                            while not interrupted():
+                                try:
+                                    status = monitor.wait(timeout=0.1)
+                                    break
+                                except subprocess.TimeoutExpired:
+                                    pass
+                        finally:
+                            try:
+                                wait_for_namespace_exit(pidfd)
+                            finally:
+                                os.close(pidfd)
+                    return status if status >= 0 else 128 - status
+                except BaseException:
+                    # Keep the command blocked if identification failed.
+                    monitor.kill()
+                    raise
 
 
 def main():
@@ -55,6 +118,14 @@ def main():
         parser.error("a test command is required")
 
     try:
+        if not shutil.rmtree.avoids_symlink_attacks:
+            raise ValueError("The native test requires descriptor-safe Python directory removal")
+        # Check kernel pidfd support before allocating a test directory.
+        self_pidfd = os.pidfd_open(os.getpid())
+        try:
+            signal.pidfd_send_signal(self_pidfd, 0)
+        finally:
+            os.close(self_pidfd)
         bubblewrap = canonical_path(Path("/usr/bin/bwrap"))
         if not bubblewrap.is_file() or not os.access(bubblewrap, os.X_OK):
             raise ValueError("The native test requires an executable /usr/bin/bwrap")
@@ -73,7 +144,7 @@ def main():
         inputs = [canonical_path(p) for p in options.input]
         if any(not (p.is_dir() or p.is_file()) or overlaps(p, account_home) for p in inputs):
             raise ValueError("Read-only inputs must be regular files or directories outside the account home")
-    except (KeyError, OSError, ValueError) as error:
+    except (AttributeError, KeyError, OSError, ValueError) as error:
         parser.error(str(error))
 
     interruption = None
@@ -90,6 +161,7 @@ def main():
         try:
             test_root = Path(tempfile.mkdtemp(prefix="anamorph-native-", dir=scratch_parent))
             identity = os.stat(test_root.name, dir_fd=parent_fd, follow_symlinks=False)
+            safe_to_remove = True
             try:
                 test_home = test_root / "home"
                 test_home.mkdir(mode=0o700)
@@ -109,13 +181,17 @@ def main():
                 for index, path in enumerate(inputs):
                     argv += ["--ro-bind", str(path), f"/inputs/{index}/{path.name}"]
                 print(f"ANAMORPH_NATIVE_TEST_ROOT={test_root}", flush=True)
+                safe_to_remove = False
                 status = run_isolated(argv + ["--"] + command, lambda: interruption is not None)
+                safe_to_remove = True
             finally:
-                if not options.retain:
+                if not options.retain and safe_to_remove:
                     current = os.stat(test_root.name, dir_fd=parent_fd, follow_symlinks=False)
                     if not os.path.samestat(identity, current):
                         raise RuntimeError("The test directory identity changed during execution")
-                    shutil.rmtree(test_root.name, dir_fd=parent_fd)
+                    # Python 3.10 lacks rmtree's dir_fd argument. Use the
+                    # already-open parent and rmtree's fd-safe traversal.
+                    shutil.rmtree(f"/proc/self/fd/{parent_fd}/{test_root.name}")
         finally:
             os.close(parent_fd)
     finally:

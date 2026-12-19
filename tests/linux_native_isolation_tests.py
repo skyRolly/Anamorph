@@ -32,6 +32,8 @@ protected = Path('/inputs/0') / Path(sys.argv[1]).name
 assert protected.read_text() == 'outside preset'
 redirect = presets / 'redirect.anamorph'
 redirect.symlink_to(protected)
+# Cleanup must leave this symlink's outside target alone as well.
+(presets / 'outside-directory').symlink_to(Path(sys.argv[1]).parent, target_is_directory=True)
 for target in (protected, redirect):
     try:
         target.write_text('unexpected write')
@@ -40,6 +42,80 @@ for target in (protected, redirect):
     else:
         raise AssertionError('read-only input admitted a direct or symlinked write')
 print('Disposable home writable. Direct and redirected outside writes denied.')
+"""
+
+OBSERVE_CLEANUP = """
+import os
+from pathlib import Path
+import runpy
+import select
+import shutil
+import signal
+import sys
+import time
+
+launcher, phase, signum, marker = sys.argv[1:5]
+sys.argv = [launcher, *sys.argv[5:]]
+owned_init = None
+pidfd_open = os.pidfd_open
+rmtree = shutil.rmtree
+
+def capture_init(pid):
+    global owned_init
+    fd = pidfd_open(pid)
+    if pid != os.getpid():
+        # Use an independent descriptor in the deletion observer.
+        owned_init = pidfd_open(pid)
+        if phase == 'setup':
+            number = int(signum)
+            original_handler = signal.getsignal(number)
+            received = False
+
+            def observe_signal(sig, frame):
+                nonlocal received
+                original_handler(sig, frame)
+                received = True
+
+            signal.signal(number, observe_signal)
+            try:
+                Path(marker).touch()
+                deadline = time.monotonic() + 10
+                while not received:
+                    assert time.monotonic() < deadline, 'setup was never interrupted'
+                    time.sleep(0.01)
+            finally:
+                signal.signal(number, original_handler)
+    return fd
+
+def exit_witness():
+    waiter = select.poll()
+    waiter.register(owned_init, select.POLLIN)
+    return waiter
+
+def observed_rmtree(path, *args, **kwargs):
+    assert owned_init is not None, 'no namespace identity at the cleanup boundary'
+    assert exit_witness().poll(0), 'cleanup started before namespace init exited'
+    started = (Path(path) / 'command-started').exists()
+    assert started == (phase != 'setup'), 'unexpected command execution state at cleanup'
+    print('Namespace init exited before directory removal.')
+    return rmtree(path, *args, **kwargs)
+
+observed_rmtree.avoids_symlink_attacks = rmtree.avoids_symlink_attacks
+os.pidfd_open = capture_init
+shutil.rmtree = observed_rmtree
+try:
+    runpy.run_path(launcher, run_name='__main__')
+finally:
+    if owned_init is not None:
+        # Contain the disposable negative control if an unsafe launcher
+        # reaches cleanup with its namespace still alive.
+        if not exit_witness().poll(0):
+            try:
+                signal.pidfd_send_signal(owned_init, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            assert exit_witness().poll(5000), 'test namespace did not close'
+        os.close(owned_init)
 """
 
 
@@ -52,28 +128,41 @@ def run(scratch, *arguments, caller_path=None):
                           capture_output=True, text=True, timeout=30, check=False)
 
 
-def check_interruption(scratch, sig):
-    # The sleeping descendant inherits the stdout pipe. Requiring EOF also
-    # checks that the interrupted sandbox has no remaining pipe owner.
+def check_cleanup(scratch, phase, sig=None):
+    # A helper detached from stdout exercises namespace lifetime independently
+    # of the command's result and the subprocess output pipes.
     payload = ("import subprocess, time; from pathlib import Path; "
-               "child = subprocess.Popen(['/usr/bin/sleep', '30']); "
-               "Path('/test/interrupt-ready').touch(); time.sleep(30)")
-    command = [sys.executable, str(LAUNCHER), "--scratch-parent", str(scratch),
+               "subprocess.Popen(['/usr/bin/sleep', '30'], "
+               "stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); "
+               "Path('/test/command-started').touch(); ")
+    payload += "raise SystemExit(23)" if sig is None else "time.sleep(30)"
+    setup_marker = scratch.parent / "setup-held"
+    command = [sys.executable, "-c", OBSERVE_CLEANUP, str(LAUNCHER), phase,
+               str(0 if sig is None else int(sig)), str(setup_marker), "--scratch-parent", str(scratch),
                "--", "/usr/bin/python3", "-c", payload]
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as launcher:
         try:
-            deadline = time.monotonic() + 10
-            while not list(scratch.glob("*/interrupt-ready")):
-                assert launcher.poll() is None and time.monotonic() < deadline, 'sandbox never started'
-                time.sleep(0.05)
-            launcher.send_signal(sig)
+            if sig is not None:
+                deadline = time.monotonic() + 10
+                while not (setup_marker.exists() if phase == "setup" else list(scratch.glob("*/command-started"))):
+                    if launcher.poll() is not None:
+                        raise AssertionError(f"Sandbox exited before reaching {phase}: {launcher.communicate(timeout=10)}")
+                    assert time.monotonic() < deadline, f"sandbox did not reach {phase}"
+                    time.sleep(0.01)
+                launcher.send_signal(sig)
             stdout, stderr = launcher.communicate(timeout=10)
-            assert launcher.returncode == 128 + sig, (launcher.returncode, stdout, stderr)
-            assert not list(scratch.glob("*/interrupt-ready")), 'interrupted test root survived'
+            assert launcher.returncode == (23 if sig is None else 128 + sig), (launcher.returncode, stdout, stderr)
+            assert "Namespace init exited before directory removal." in stdout, (stdout, stderr)
         finally:
             if launcher.poll() is None:
-                launcher.kill()
-                launcher.communicate(timeout=10)
+                launcher.terminate()
+                try:
+                    launcher.communicate(timeout=10)
+                except subprocess.TimeoutExpired:
+                    launcher.kill()
+                    launcher.communicate(timeout=10)
+            if setup_marker.exists():
+                setup_marker.unlink()
 
 
 def test(scratch_parent):
@@ -81,7 +170,9 @@ def test(scratch_parent):
         root = Path(directory)
         scratch = root / "scratch"
         scratch.mkdir()
-        protected = root / "outside.anamorph"
+        outside = root / "outside"
+        outside.mkdir()
+        protected = outside / "outside.anamorph"
         protected.write_text("outside preset")
         probe = ["--input", str(protected), "--", "/usr/bin/python3", "-c", PROBE, str(protected)]
 
@@ -144,11 +235,16 @@ def test(scratch_parent):
         assert list(scratch.iterdir()) == [retained]
         print(f"Pass. Kernel namespace denial prevents command execution. {diagnostic}")
 
-        for sig in (signal.SIGINT, signal.SIGTERM):
-            check_interruption(scratch, sig)
-            assert list(scratch.iterdir()) == [retained]
-            assert protected.read_text() == "outside preset"
-        print("Pass. SIGINT and SIGTERM stop the sandbox and reap before cleanup")
+        check_cleanup(scratch, "exit")
+        assert list(scratch.iterdir()) == [retained]
+        print("Pass. Command status preserved and namespace joined before cleanup")
+
+        for phase in ("setup", "running"):
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                check_cleanup(scratch, phase, sig)
+                assert list(scratch.iterdir()) == [retained]
+                assert protected.read_text() == "outside preset"
+        print("Pass. SIGINT and SIGTERM during setup and after startup join before cleanup")
 
 
 if __name__ == "__main__":
