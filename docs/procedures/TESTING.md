@@ -7101,6 +7101,43 @@ exactly when the raw SARIF is most worth keeping.
 | pluginval: `CRASHED …` / `crashed …` | a signal death (exit ≥ 128), or one pluginval trapped itself (macOS: exit 9 + `pluginval received …, exiting immediately`) | on Linux the known X11 host flake, retried 3× and then a failure; elsewhere it fails at once (`scripts/run-pluginval.sh:140-228`, `run_one_pass`, `classify_pass_exit`) |
 | `AnamorphTests`/`AnamorphStateTests` `not found` | not built yet | run `scripts/build.sh` first (`scripts/run-tests.sh:51-73`) |
 
+## Disposable filesystem for Linux production-host tests
+
+Use a fresh filesystem sandbox before a production plugin test can save presets.
+The State and fuzz overrides apply to their test binaries. A production Linux
+plugin uses JUCE's application-data directory, including its `~/.config`
+fallback. An XDG environment variable, portable host profile or private display
+alone leaves the normal storage path reachable. [Preset manager](../../src/PresetManager.cpp)
+
+Run the preflight on the same Linux machine and account that will run the host:
+
+```sh
+python3 tests/linux_native_isolation_tests.py --scratch-parent /tmp
+```
+
+The preflight exercises a real bubblewrap filesystem, a writable disposable
+home, denied direct and symlinked writes to an outside fixture, unsafe path
+rejection, retained evidence and test-directory cleanup. It also proves that
+namespace denial prevents the command from running. A failed preflight blocks
+the writable host test. Run the preflight with Python assertions enabled.
+
+Use `scripts/run-linux-native-isolation.py` with an absolute scratch parent
+outside the account home and absolute, symlink-free `--input` paths. Each input
+is read-only at `/inputs/<zero-based index>/<basename>`. Keep the scratch and
+input paths stable while the test runs. The launcher starts the protected
+system `/usr/bin/bwrap` with a limited environment. It supplies fresh mount
+and process namespaces, a private account home and a generated directory at
+`/test`. Put the authenticated `run-x11-key-probe.py` inside that namespace for
+injected input. Check the loaded binary and preset directory before entering
+a name. Record private Save bytes and the outside directory snapshot after
+exit. SIGINT and SIGTERM stop and reap the sandbox before the launcher cleans
+its directory. Use `--retain` when keeping that directory for evidence.
+
+This is a developer procedure. The existing production preset resolver and CI
+gates apply unchanged. A controlled virtual-display observation records the tested
+DAW and configuration. Physical keyboard and other host acceptance need their
+own executions.
+
 ## Editor Return and keypad Enter
 
 The Linux build runs a separate native X11 test in Xvfb with the existing
