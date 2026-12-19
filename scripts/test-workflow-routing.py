@@ -159,7 +159,7 @@ def selection(source, context, outcomes=None):
             permitted = all(states[n] == 'success' for n in needs)
             enabled = permitted and expression(field(body, 'if', 'true'), ctx)
             outcome = outcomes.get(name, 'success')
-            assert outcome in ('success', 'failure', 'skipped'), outcome
+            assert outcome in ('success', 'failure', 'cancelled', 'skipped'), outcome
             if enabled and outcome != 'skipped':
                 selected.append(name); states[name] = outcome
             else: states[name] = 'skipped'
@@ -361,6 +361,57 @@ def verify(build_path, release_path, root):
             'workflow_digests':{str(p.relative_to(root)) if p.is_relative_to(root) else str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (build_path,release_path)}}
 
 
+def release_dependency_self_test(release):
+    """Prove the Draft waits for metadata validation and the called Build result."""
+    required = {'build': ['validate'], 'draft-release': ['build', 'validate']}
+
+    def verify_dependencies(source):
+        release_jobs = jobs(source)
+        for job, expected in required.items():
+            missing = sorted(set(expected) - set(dependencies(release_jobs[job])))
+            if missing:
+                raise RoutingError(f'Release {job} must depend on {", ".join(missing)}')
+
+    verify_dependencies(release)
+
+    def selected_release_jobs(context, outcomes=None):
+        return [job for job in selection(release, context, outcomes)
+                if job in ('validate', 'build', 'draft-release')]
+
+    context = {'needs.validate.outputs.is-release': 'true'}
+    assert selected_release_jobs(context) == ['validate', 'build', 'draft-release']
+    assert selected_release_jobs({'needs.validate.outputs.is-release': 'false'}) == ['validate', 'build']
+
+    blocked = []
+    for outcome in ('failure', 'cancelled', 'skipped'):
+        for job in ('validate', 'build'):
+            expected = ['validate'] if job == 'validate' else ['validate', 'build']
+            if outcome == 'skipped':
+                expected.remove(job)
+            selected = selected_release_jobs(context, {job: outcome})
+            assert selected == expected, (job, outcome, selected)
+            blocked.append({'job': job, 'outcome': outcome, 'selected_jobs': selected})
+
+    rejected = []
+    for job, omitted in (('build', 'validate'), ('draft-release', 'build')):
+        body = jobs(release)[job]
+        remaining = [need for need in dependencies(body) if need != omitted]
+        new_needs = f'    needs: [{", ".join(remaining)}]\n' if remaining else ''
+        mutant, count = re.subn(r'^    needs:[^\n]*\n', new_needs, body, flags=re.M)
+        assert count == 1 and mutant != body, (job, omitted)
+        broken = release.replace(f'  {job}:\n{body}', f'  {job}:\n{mutant}', 1)
+        assert broken != release, (job, omitted)
+        try:
+            verify_dependencies(broken)
+        except RoutingError as error:
+            assert str(error).startswith(f'Release {job} must depend on '), str(error)
+            rejected.append({'job': job, 'omitted_dependency': omitted})
+        else:
+            raise AssertionError(f'Release {job} missing {omitted} escaped the dependency check')
+    return {'required_dependencies': required, 'blocked_outcomes': blocked,
+            'rejected_omissions': rejected}
+
+
 def release_create_self_test(release):
     """Run the real draft-creation body against a recording gh, never GitHub."""
     block = jobs(release)['draft-release'].split('      - name: Create DRAFT GitHub Release\n', 1)[1]
@@ -521,20 +572,21 @@ def main():
     parser.add_argument('--report',type=Path)
     args = parser.parse_args(); root = Path(__file__).resolve().parent.parent
     build_path=args.build or root/'.github/workflows/build.yml'
-    product='Anabasis' if 'ANABASIS_' in build_path.read_text() else 'Anamorph'
-    liveness=routing_self_test(build_path.read_text(),product)
-    permission_liveness=permission_self_test(build_path.read_text(),
-                                            (args.release or root/'.github/workflows/release.yml').read_text())
-    release_create_liveness = (release_create_self_test((args.release or root/'.github/workflows/release.yml').read_text())
-                               if product == 'Anamorph' else None)
-    memcheck_upload_liveness = memcheck_upload_self_test(build_path.read_text()) if product == 'Anamorph' else None
-    lr4_matrix_liveness = (lr4_matrix_self_test(build_path.read_text(),
-                                              (args.release or root/'.github/workflows/release.yml').read_text())
-                          if product == 'Anamorph' else None)
+    release_path = args.release or root/'.github/workflows/release.yml'
+    build = build_path.read_text()
+    release = release_path.read_text()
+    product = 'Anabasis' if 'ANABASIS_' in build else 'Anamorph'
+    liveness = routing_self_test(build, product)
+    permission_liveness = permission_self_test(build, release)
+    release_dependency_liveness = release_dependency_self_test(release)
+    release_create_liveness = release_create_self_test(release) if product == 'Anamorph' else None
+    memcheck_upload_liveness = memcheck_upload_self_test(build) if product == 'Anamorph' else None
+    lr4_matrix_liveness = lr4_matrix_self_test(build, release) if product == 'Anamorph' else None
     if args.self_test: return
-    result = verify(args.build or root/'.github/workflows/build.yml',args.release or root/'.github/workflows/release.yml',root)
+    result = verify(build_path, release_path, root)
     result['same_run_liveness']=liveness
     result['same_run_permission_liveness']=permission_liveness
+    result['same_run_release_dependency_liveness']=release_dependency_liveness
     result['same_run_draft_creation_liveness']=release_create_liveness
     result['same_run_memcheck_upload_liveness']=memcheck_upload_liveness
     result['lr4_profile_routing_liveness']=lr4_matrix_liveness

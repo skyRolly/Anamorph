@@ -853,6 +853,9 @@ context fixtures and never dispatches a workflow or runs an installer. A Release
 rehearsal on a review branch must select normal Build gates even though its
 inherited event/ref equals direct Build dispatch. Normal checks must complete on
 the actual candidate; retained native results remain bound to their original inputs.
+The Release prerequisite controls check that Draft creation waits for successful
+validation and Build. They reject local fixtures that remove either tested dependency,
+and exercise failure, cancellation, and skip outcomes without dispatching Release.
 The ordinary-user helper recorder, where present, still models root metadata and
 cannot establish real privileged interpretation. Installer artifacts remain gated
 by their actual installed-resource checks. No kernel/security setting changes,

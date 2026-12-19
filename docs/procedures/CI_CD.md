@@ -209,6 +209,11 @@ The draft-release job retains its independent contents-write scope and draft-onl
 missing-grant and disabled-write-request negative controls. See the 0.10.0 readiness worklog
 for the original startup failure and recovery provenance.
 
+The routing checker verifies that the Release Build waits for metadata validation and draft
+creation waits for both validation and the reusable Build. A failed, cancelled, or skipped
+prerequisite must withhold its dependent job. The checker rejects local controls that remove
+the validation-to-Build or Build-to-draft dependency.
+
 Continuous integration / delivery. Source of truth: `.github/workflows/build.yml`
 (build + validate), `.github/workflows/release.yml` (tag-triggered release pipeline
 skeleton, RH-PR-8) and the security-scanning workflows listed in
