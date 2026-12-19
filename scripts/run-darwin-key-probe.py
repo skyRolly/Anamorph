@@ -123,10 +123,20 @@ def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT
         errors.append(str(error))
 
     try:
+        if log.exists():
+            with log.open("rb") as stream:
+                shutil.copyfileobj(stream, sys.stdout.buffer)
+            sys.stdout.buffer.flush()
+    except OSError as error:
+        errors.append(f"Could not read back the AppKit replay output: {error}")
+
+    try:
         payloads = (retained, receipt, log)
         manifest = {path.name: sha256(path) for path in payloads if path.is_file()}
         if result["process_exit"] == 0 and len(manifest) != len(payloads):
             errors.append("AppKit replay evidence payload is missing")
+        if receipt.name in manifest and manifest.get(retained.name) != binary_hash:
+            errors.append("Retained AppKit replay executable differs from its original SHA-256")
         if "log_sha256" in result and result["log_sha256"] != manifest.get(log.name):
             errors.append("AppKit replay log changed before manifest generation")
         record = root / "result.json"
@@ -137,13 +147,6 @@ def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT
     except OSError as error:
         errors.append(f"Could not complete the AppKit replay manifest: {error}")
 
-    try:
-        if log.exists():
-            with log.open("rb") as stream:
-                shutil.copyfileobj(stream, sys.stdout.buffer)
-            sys.stdout.buffer.flush()
-    except OSError as error:
-        errors.append(f"Could not read back the AppKit replay output: {error}")
     if errors:
         print(f"AppKit replay evidence failed: {'; '.join(errors)}", file=sys.stderr, flush=True)
     if result["timed_out"]:
@@ -157,6 +160,7 @@ def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT
 def self_test():
     # Run real fixture children with platform-neutral output; no native replay is launched.
     from contextlib import redirect_stderr, redirect_stdout
+    from types import SimpleNamespace
     from unittest.mock import patch
 
     binary = Path(sys.executable).resolve(strict=True)
@@ -207,6 +211,21 @@ def self_test():
                 pass
             else:
                 raise AssertionError("An existing AppKit evidence directory was overwritten")
+
+            case = root / "readback-failure"
+
+            def fail_readback(_):
+                (case / "AnamorphStateTests").write_bytes(b"changed after execution")
+                raise BrokenPipeError("fixture console failure")
+
+            command = [str(binary), "-c", "print('fixture failure'); raise SystemExit(17)"]
+            with redirect_stdout(SimpleNamespace(buffer=SimpleNamespace(write=fail_readback))):
+                outcome = run_with_evidence(command, os.environ, case, "fixture", content_hash)
+            result = json.loads((case / "result.json").read_text(encoding="ascii"))
+            if (outcome != 17 or result["process_exit"] != 17
+                    or not any("fixture console failure" in error for error in result["evidence_errors"])
+                    or not any("original SHA-256" in error for error in result["evidence_errors"])):
+                raise AssertionError("Final evidence checks lost a readback error or the original process exit")
     print("AppKit evidence controls passed (capture, failure, timeout, missing or truncated output, and unexecuted probe)")
 
 
