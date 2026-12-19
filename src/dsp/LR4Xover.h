@@ -240,7 +240,13 @@ public:
         {
             auto pair = _mm_setzero_ps();
             std::memcpy (&pair, lanes, sizeof (float) * 2);
-            return _mm_movelh_ps (pair, pair);
+            return pair;
+        };
+        const auto broadcast = [] (float value) noexcept
+        {
+            // Keep inactive lanes at zero through every arithmetic operation.
+            const auto scalar = _mm_set_ss (value);
+            return _mm_unpacklo_ps (scalar, scalar);
         };
         const auto store = [] (float* lanes, __m128 values) noexcept
         {
@@ -251,17 +257,17 @@ public:
         {
             const auto found = _mm_and_si128 (_mm_castps_si128 (values), exponent);
             const auto uncertain = _mm_cmpeq_epi32 (found, exponent);
-            return (_mm_movemask_ps (_mm_castsi128_ps (uncertain)) & 3) != 0;
+            return _mm_movemask_ps (_mm_castsi128_ps (uncertain)) != 0;
         };
         const auto inputs = load (input.data());
         if constexpr (validateInput)
             if (exponentFilled (inputs)) [[unlikely]]
                 return false;
 
-        const auto vG = _mm_set1_ps (g);
-        const auto vR2 = _mm_set1_ps (R2);
-        const auto vH = _mm_set1_ps (h);
-        const auto vR2G = _mm_set1_ps (R2 + g);
+        const auto vG = broadcast (g);
+        const auto vR2 = broadcast (R2);
+        const auto vH = broadcast (h);
+        const auto vR2G = broadcast (R2 + g);
         const auto previous1 = load (s1);
         const auto previous2 = load (s2);
         const auto yH = _mm_mul_ps (_mm_sub_ps (_mm_sub_ps (inputs, _mm_mul_ps (vR2G, previous1)), previous2), vH);
