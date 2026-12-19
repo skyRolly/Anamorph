@@ -454,16 +454,36 @@ inline int runEngineGroup (int argc, char* argv[], const std::string& cpu)
         if (count != "1" && count != "2" && count != "4" && count != "8")
             throw std::runtime_error ("instances must be 1, 2, 4 or 8");
         const int instances = count.front() - '0';
-        const auto o = parse (argc, argv, 4);
+        int firstOption = 4;
+        int bands = 0;
+        if (argc > firstOption && std::string (argv[firstOption]) == "--bands")
+        {
+            if (++firstOption == argc)
+                throw std::runtime_error ("expected --bands followed by 1, 2, 3 or 4");
+            const std::string value = argv[firstOption++];
+            if (value.size() != 1 || value.front() < '1' || value.front() > '4')
+                throw std::runtime_error ("bands must be 1, 2, 3 or 4");
+            bands = value.front() - '0';
+        }
+        const auto o = parse (argc, argv, firstOption);
         if (o.kind != "engine" || o.reader != "none" || o.paced)
             throw std::runtime_error ("engine-group measurement is unpaced with no scope reader");
         if (o.block < 32 || o.block > 1024 || (o.block & (o.block - 1)) != 0)
             throw std::runtime_error ("engine-group block must be a power of two from 32 to 1024");
 
+        auto cell = cellFor (o);
+        if (bands != 0)
+        {
+            if (! cell.p.mbEnable || cell.p.bypass)
+                throw std::runtime_error ("bands requires Multiband enabled and bypass off");
+            if (cell.dragSplits && bands == 1)
+                throw std::runtime_error ("crossover drag needs at least two bands");
+            cell.p.mbBands = bands;
+        }
+
         juce::ScopedNoDenormals noDenormals;
         if (! juce::FloatVectorOperations::areDenormalsDisabled() || std::fegetround() != FE_TONEAREST)
             throw std::runtime_error ("engine-group floating-point environment is not ready");
-        const auto cell = cellFor (o);
         const auto warm = static_cast<int> (std::ceil (o.rate / o.block));
         const auto blocks = static_cast<int> (std::ceil (o.seconds * o.rate / o.block));
         const auto measuredFrames = static_cast<std::uint64_t> (blocks) * static_cast<std::uint64_t> (o.block);
@@ -500,7 +520,10 @@ inline int runEngineGroup (int argc, char* argv[], const std::string& cpu)
         {
             auto parameters = cell.p;
             if (cell.dragSplits)
-                parameters.mbFreqMid = 400 + 3000 * static_cast<float> (b % 120) / 120;
+            {
+                auto& cutoff = cell.p.mbBands == 2 ? parameters.mbFreqLow : parameters.mbFreqMid;
+                cutoff = 400 + 3000 * static_cast<float> (b % 120) / 120;
+            }
             for (auto& item : engines)
             {
                 stimulus (item.buffer, item.rng, static_cast<std::int64_t> (warm + b) * o.block, o.rate, o.scenario == "silence");
@@ -530,6 +553,8 @@ inline int runEngineGroup (int argc, char* argv[], const std::string& cpu)
         // schema 2 from --native-json, where each duration is one engine call.
         std::printf ("{\"schema\":1,\"kind\":\"engine-group\",\"case\":"); quoted (o.scenario);
         std::printf (",\"cpu\":"); quoted (cpu);
+        if (bands != 0)
+            std::printf (",\"bands\":%d", bands);
         std::printf (",\"rate\":%.17g,\"block\":%d,\"seconds\":%.17g,\"rep\":%d,\"smoke\":%s,"
                      "\"instances\":%d,\"frames_per_instance\":%llu,\"rss_before\":%llu,\"rss_prepared\":%llu,\"outputs\":[",
                      o.rate, o.block, o.seconds, o.repetition, o.smoke ? "true" : "false", instances,

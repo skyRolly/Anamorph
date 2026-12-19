@@ -476,7 +476,15 @@ cmake --build build-bench --config Release --target AnamorphBench
 bench=./build-bench/AnamorphBench_artefacts/Release/AnamorphBench
 "$bench" --engine-group-json --instances 4 --case working --rate 48000 --block 128 --seconds 10 --rep 1
 "$bench" --engine-group-json --instances 8 --case os8 --rate 192000 --block 64 --seconds 10 --rep 1
+"$bench" --engine-group-json --instances 4 --bands 2 --case mb-drag --rate 48000 --block 128 --seconds 10 --rep 1
 ```
+
+Place `--bands 1`, `--bands 2`, `--bands 3` or `--bands 4` immediately after
+`--instances N` to set the active Multiband count. The group JSON records the
+explicit count. Omitting the option keeps the case's original settings and
+record fields. Overrides require Multiband enabled and bypass off. The
+`mb-drag` case needs at least two bands and moves the first crossover at two
+bands or the second crossover at three or four bands.
 
 Each duration covers one block across the group in serial order. Engine and
 buffer allocation, warmup, deterministic input generation, automation updates,
