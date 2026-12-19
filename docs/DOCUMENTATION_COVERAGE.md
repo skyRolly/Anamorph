@@ -20354,8 +20354,8 @@ to the topic branch.
 ## 0.11.0 unpublished Draft reconciliation
 
 The README, Handover, Source of Truth, commercial status, release procedure,
-readiness record and roadmap now distinguish the verified 0.11.0 Draft from
-earlier preparation checkpoints. The readiness record cites the exact tag
+readiness record, owner checklist and roadmap now distinguish the verified
+0.11.0 Draft from earlier preparation checkpoints. The readiness record cites the exact tag
 and Release run, the eleven verified assets and the PR #277 merge and check
 chronology. RISK-021 and RISK-022 retain their OPEN status, historical failures
 and reopen triggers. Known Issues already describes those dated observations.
