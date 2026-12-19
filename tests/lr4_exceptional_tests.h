@@ -1414,6 +1414,50 @@ static void checkPairedWetOrdinary()
     check (sawMixedFiniteGroup, "N2-08 premise: a single finite Wet lane fills its combined exponent mask");
     check (pairedDecisions, "N2-08: the Wet pair rejects unsure lanes before changing either history or output");
     check (ordinaryExact, "N2-08: paired Wet preserves ordinary output bits, signed-zero inputs and prior faults");
+
+    const auto retune = [&] (float cutoff) {
+        paired.setCutoffFrequency (cutoff);
+        scalar.setCutoffFrequency (cutoff);
+        reference.setCutoffFrequency (cutoff);
+    };
+    std::uint32_t seed = 0x624e738du;
+    const auto noise = [&] {
+        seed = seed * 1664525u + 1013904223u;
+        return static_cast<float> (static_cast<int> (seed >> 8) - 0x800000) * 0x1p-24f;
+    };
+    const auto compareAfterReprepare = [&] {
+        ordinaryExact = pairedDecisions = true;
+        for (double rate : { 44100., 96000., 192000. })
+        {
+            const auto highCutoff = static_cast<float> (rate * .45);
+            retune (180.f); // Valid at both the old and the new sample rate.
+            paired.prepare (rate);
+            scalar.prepare (rate);
+            reference.prepare ({ rate, 512, 2 });
+            retune (highCutoff);
+
+            compare (std::bit_cast<float> (0x00000001u), std::bit_cast<float> (0x807fffffu), Fault::valid);
+            compare (-0.0f, 0.0f, Fault::valid);
+            compare (.5f, -.25f, Fault::valid);
+            for (int frames : { 1, 17, 64, 127, 257, 512 })
+                for (int frame = 0; frame < frames; ++frame)
+                {
+                    if (frame % 17 == 0)
+                        retune (highCutoff - .125f * static_cast<float> (frame));
+                    const auto left = noise();
+                    const auto right = noise();
+                    compare (left, right, Fault::valid);
+                }
+        }
+        return ordinaryExact && pairedDecisions;
+    };
+    check (compareAfterReprepare(),
+           "N2-08: Wet re-prepare matches JUCE outputs and scalar histories with subnormal input");
+    {
+        juce::ScopedNoDenormals noDenormals;
+        check (compareAfterReprepare(),
+               "N2-08: Wet re-prepare matches JUCE outputs and scalar histories with denormals disabled");
+    }
 }
 
 static void checkPairedWetFallback()
