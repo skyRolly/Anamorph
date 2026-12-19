@@ -546,6 +546,32 @@ The measured four-band cost fell by 2,260,992 instructions. Native
 callback deadlines require their own acceptance. HD-37 retains the
 diagnostic-only source selection.
 
+### Phase IV ARM64 diagnostic measurements
+
+The two-lane NEON leaf uses the scalar full expressions with the existing
+compiler contraction settings. It commits both lanes together after the
+grouped exponent check and keeps the scalar continuation on rejection.
+
+[The matched Apple Silicon run](https://github.com/skyRolly/Anamorph/actions/runs/50503933488)
+compared the integrated scalar ARM64 baseline and this NEON leaf in
+offline Release engine calls on an Apple M1 (Virtual) with Apple Clang
+21.0.0. Each table entry is the median of five repetition medians for
+one serial group of the stated instances, in microseconds.
+
+| Case | Scalar | NEON |
+| --- | ---: | ---: |
+| 48 kHz, 128 frames, 1 instance, 2 settled bands | 9.875 | 8.250 |
+| 48 kHz, 128 frames, 1 instance, 3 settled bands | 13.542 | 9.250 |
+| 48 kHz, 128 frames, 1 instance, 4 settled bands | 19.292 | 11.875 |
+| 48 kHz, 128 frames, 4 instances, 4-band glide | 83.875 | 55.834 |
+| 192 kHz, 64 frames, 4 instances, 8x oversampling | 96.625 | 81.959 |
+| 192 kHz, 128 frames, 8 instances, 8x oversampling | 387.209 | 327.458 |
+
+Across the five 192 kHz repetitions, groups exceeding one buffer period
+increased from 1 to 27 of 150,000 at four instances and fell from 182 to
+3 of 75,000 at eight. Physical callback deadlines require measurements
+in the target host. HD-37 retains the diagnostic-only source selection.
+
 ## Invariant
 
 > `processBlock` must remain allocation-free, lock-free, and IO-free (see

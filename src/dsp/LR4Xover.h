@@ -230,7 +230,7 @@ public:
     }
 
     // Keep paired ordinary arithmetic and validation in the same registers.
-    // Other targets retain the scalar leaf's own rounding and recovery path.
+    // The scalar leaf handles rejected pairs and builds without this path.
     template<bool split, bool validateInput = false>
     bool tryProcessStereo (const std::array<float, 2>& input, std::array<float, 2>& low,
                            std::array<float, 2>& high) noexcept
@@ -315,6 +315,62 @@ public:
             store (s3, next3);
             store (s4, next4);
             store (low.data(), resultLow);
+        }
+        return true;
+#elif JUCE_ARM && JUCE_64BIT && JUCE_USE_ARM_NEON && JUCE_USE_SIMD && ! JUCE_WINDOWS
+        const auto exponent = vdup_n_u32 (0x7f800000u);
+        const auto exponentFilled = [exponent] (uint32x2_t words) noexcept
+        {
+            return vmaxv_u32 (vand_u32 (words, exponent)) == 0x7f800000u;
+        };
+        const auto wordsOf = [] (float32x2_t values) noexcept { return vreinterpret_u32_f32 (values); };
+        const auto inputs = vld1_f32 (input.data());
+        if constexpr (validateInput)
+            if (exponentFilled (wordsOf (inputs))) [[unlikely]]
+                return false;
+
+        const auto vG = vdup_n_f32 (g);
+        const auto vR2 = vdup_n_f32 (R2);
+        const auto vH = vdup_n_f32 (h);
+        const auto vR2G = vdup_n_f32 (R2 + g);
+        const auto previous1 = vld1_f32 (s1);
+        const auto previous2 = vld1_f32 (s2);
+
+        // Match each scalar full expression. The compiler's existing Arm
+        // contraction mode applies to both leaf forms.
+        const auto yH = (inputs - vR2G * previous1 - previous2) * vH;
+        const auto yB = vG * yH + previous1;
+        const auto next1 = vG * yH + yB;
+        const auto yL = vG * yB + previous2;
+        const auto next2 = vG * yB + yL;
+        auto resultHigh = yL - vR2 * yB + yH;
+        auto words = vorr_u32 (wordsOf (next1), wordsOf (next2));
+        auto next3 = vdup_n_f32 (0.0f);
+        auto next4 = vdup_n_f32 (0.0f);
+        auto resultLow = vdup_n_f32 (0.0f);
+        if constexpr (split)
+        {
+            const auto previous3 = vld1_f32 (s3);
+            const auto previous4 = vld1_f32 (s4);
+            const auto yH2 = (yL - vR2G * previous3 - previous4) * vH;
+            const auto yB2 = vG * yH2 + previous3;
+            next3 = vG * yH2 + yB2;
+            resultLow = vG * yB2 + previous4;
+            next4 = vG * yB2 + resultLow;
+            resultHigh = resultHigh - resultLow;
+            words = vorr_u32 (words, vorr_u32 (vorr_u32 (wordsOf (next3), wordsOf (next4)), wordsOf (resultLow)));
+        }
+        if (exponentFilled (vorr_u32 (words, wordsOf (resultHigh)))) [[unlikely]]
+            return false;
+
+        vst1_f32 (s1, next1);
+        vst1_f32 (s2, next2);
+        vst1_f32 (high.data(), resultHigh);
+        if constexpr (split)
+        {
+            vst1_f32 (s3, next3);
+            vst1_f32 (s4, next4);
+            vst1_f32 (low.data(), resultLow);
         }
         return true;
 #else

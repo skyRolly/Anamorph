@@ -238,7 +238,9 @@ measurement scope, and ADR-0005 points to the current diagnostic paths.
 Testing also records the independent Wet histories across re-prepare,
 subnormal input words, and the no-denormals processing mode.
 The performance budget records the Phase IV x86 candidate and its
-inactive-lane layout and ISA-specific mask test.
+inactive-lane layout and ISA-specific mask test. Testing also covers the
+ARM64 NEON pair. The performance budget records the matched Apple
+Silicon diagnostic results and their measurement scope.
 
 ## Held Return at the Save Preset handoff - 2026-12-05 UTC
 
