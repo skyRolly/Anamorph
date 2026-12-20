@@ -134,7 +134,7 @@ without test evidence.`
 
 | Dependency | Pin | Status | Evidence |
 |---|---|---|---|
-| JUCE | **9.0.7** — immutable commit `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` (FetchContent + `GIT_SHALLOW`) | **Integrated; remaining compatibility, native/Level-5 and release acceptance pending** | `CMakeLists.txt`; ADR-0084 |
+| JUCE | **9.0.7** — immutable commit `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` (FetchContent + `GIT_SHALLOW`) | **Integrated; applicable 0.11.0 compatibility and Level-5 PASS by owner attestation (2026-12-14 UTC). Individual native-host and binary details remain unrecorded.** | `CMakeLists.txt`; ADR-0084 |
 | C++ standard | C++23 (`CMAKE_CXX_STANDARD 23`; ADR-0027) | **Verified** | CMakeLists.txt:16-18 |
 | pluginval | Exact ordinary release and content hashes shared by both wrappers | **Verified** | `scripts/pluginval-release.json`; `scripts/acquire-pluginval.py` |
 
