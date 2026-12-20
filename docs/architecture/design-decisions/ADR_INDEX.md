@@ -86,7 +86,7 @@ Status values: Proposed · Accepted · Deprecated · Superseded.
 | [ADR-0081](ADR-0081-chorus-depth-default.md) | Unified Chorus Depth default and persisted fallback | **Accepted — owner Architecture Review 2026-12-05** | The owner approved 10% for existing default-resolution paths, retaining all usable stored values. Release verification remains open. |
 | [ADR-0082](ADR-0082-dimensional-lfo-clock.md) | Dimensional carried phase and oscillator timing | **Accepted - HD-05, 2026-12-06 UTC** | Narrow render compatibility exception; candidate and native validation remain open. |
 | [ADR-0083](ADR-0083-x11-confirmation-dispatch.md) | Native Save Preset confirmation | **Accepted engineering scope under HD-12 and D261-DARWIN** | Separate X11, Darwin, and Windows overlays require exact-head and native verification. |
-| [ADR-0084](ADR-0084-juce-9.0.7-upgrade.md) | JUCE 9.0.7 pin and overlay rebase | **Accepted for implementation — integrated on main by PR #271** | Remaining compatibility, native/Level-5 and release acceptance remain open. |
+| [ADR-0084](ADR-0084-juce-9.0.7-upgrade.md) | JUCE 9.0.7 pin and overlay rebase | **Accepted for implementation — integrated on main by PR #271** | The [0.11.0 release record](../../../worklogs/RELEASE_READINESS_0.11.0.md) records the owner's 2026-12-14 UTC PASS for applicable compatibility, Level-5 and human Architecture Review. Individual native-host and tested-binary details remain unrecorded. Publication remains a separate decision. |
 
 ## Owner approval reconciliation — record updated 2026-10-24
 
