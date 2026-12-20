@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## JUCE 9.0.7 acceptance scope - 2026-12-20 UTC
+
+The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md) and
+[release compatibility checklist](procedures/RELEASE_COMPATIBILITY_CHECKLIST.md)
+reflect the 2026-12-14 UTC owner attestation for the applicable 0.11.0
+scope. Dated host evidence keeps its original scope. Later candidates
+retain their own applicable acceptance requirements.
+
 ## Citation checker repeated parsing - 2026-12-20 UTC
 
 CI/CD documents citation reuse after both document reads produce equal

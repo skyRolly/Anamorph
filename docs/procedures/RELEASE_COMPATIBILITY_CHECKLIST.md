@@ -36,7 +36,7 @@ Build & Validate, CodeQL and MSVC analysis. Named-host performance, native PDC,
 session and preset recall, automation playback, GUI, and applicable manual
 platform checks remain open. The audio attestation retains its original scope.
 
-**JUCE 9.0.7 integration:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) is merged on main under [ADR-0084](../architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). Remaining compatibility, native/Level-5 and release acceptance remain separate. Earlier results retain their original version scope.
+**JUCE 9.0.7 integration:** [PR #271](https://github.com/skyRolly/Anamorph/pull/271) is merged on main under [ADR-0084](../architecture/design-decisions/ADR-0084-juce-9.0.7-upgrade.md). The 2026-12-14 UTC owner attestation above covers the applicable 0.11.0 release scope. Individual native-host and tested-binary details remain unrecorded. Earlier results retain their original version scope.
 
 ## Chorus Depth default change (ADR-0081)
 
