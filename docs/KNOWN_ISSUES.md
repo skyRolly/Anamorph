@@ -1312,6 +1312,13 @@ product impact is unconfirmed. The owner deferred further active investigation
 and accepted the unresolved residual risk for continued 0.11.0 preparation
 subject to all mandatory gates. Both failures, diagnostic identities and
 reopening criteria remain OPEN in [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure).
+PR #289 later failed the same completion assertion at `b44cc32f` in
+the normal native Intel replay. The original retained binary and log were
+verified. The integrated `fdfad503` Intel replay passed with its own binary.
+The failed process supplied no callback-stage observation. The recurrence
+reopens evidence collection while supported-host impact remains unknown.
+[Failed job](https://github.com/skyRolly/Anamorph/actions/runs/50505049007/job/155836639798) [Phase IV evidence](https://github.com/skyRolly/Anamorph/blob/619201b0bd72a8959b53e2422d4f3bd07e4cc262/RISK022_RECURRENCE.md)
+
 This is separate from the open Rosetta Test 61 issue above.
 
 ## Nonshipping Rosetta debugger cleanup limit (2026-10-26)
