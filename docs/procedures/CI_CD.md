@@ -1684,6 +1684,12 @@ after a force-push (`before` may no longer exist) it falls back to `HEAD~1` with
 under-checking rather than failing on a question it cannot answer. On a **fork** pull request it uses
 `base.sha` through `git merge-base`.
 
+The checker reads the working document and its Git baseline before reusing
+parsed citations for equal decoded text. The source-line maps, role of the
+unreplaced Git view, and `--check` and `--fix` outcomes retain their existing
+rules. The same source-lint job runs the complete bounded self-test before
+the citation check.
+
 **What it can and cannot do.** It detects that a citation no longer points at the same *text* it
 pointed at in the base — the whole "an edit above shifted it" class. On its own it cannot tell you an
 anchor was aimed at the wrong code to begin with, so anchors outside the set below are *adopted*,

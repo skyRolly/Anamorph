@@ -1,5 +1,11 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Citation checker repeated parsing - 2026-12-20 UTC
+
+CI/CD documents citation reuse after both document reads produce equal
+decoded text. Changed documents still go through their separate parses and
+the existing liveness, drift, repair and reviewed-content checks.
+
 ## Linux native-host test isolation - 2026-12-19 UTC
 
 Testing distinguishes the production preset path from the State and fuzz

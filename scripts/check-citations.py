@@ -4657,7 +4657,11 @@ def main():
         records = [record for record in REVIEWED_CONTENT_TRANSITIONS
                    if record["document"] == doc
                    and (record["citation"], record["source"]) in current_claims]
-        old_cites = citations("\n".join(base_lines)) if base_lines is not None else []
+        old_cites = []
+        if base_lines is not None:
+            base_text = "\n".join(base_lines)
+            # Equal decoded text gives the same read-only citation spans and anchors.
+            old_cites = cur_cites if base_text == text else citations(base_text)
         if records:
             real_lines = git_show(args.base, doc, env=no_replacement_environment())
             real_cites = citations("\n".join(real_lines)) if real_lines is not None else []
