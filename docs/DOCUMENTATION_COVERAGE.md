@@ -2,9 +2,10 @@
 
 ## JUCE 9.0.7 acceptance scope - 2026-12-20 UTC
 
-The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md) and
+The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md),
 [release compatibility checklist](procedures/RELEASE_COMPATIBILITY_CHECKLIST.md)
-reflect the 2026-12-14 UTC owner attestation for the applicable 0.11.0
+and [ADR index](architecture/design-decisions/ADR_INDEX.md) reflect the
+2026-12-14 UTC owner attestation for the applicable 0.11.0
 scope. Dated host evidence keeps its original scope. Later candidates
 retain their own applicable acceptance requirements.
 
