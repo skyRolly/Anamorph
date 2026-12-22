@@ -13,6 +13,7 @@ import datetime as dt
 import hashlib
 import json
 import math
+import ntpath
 import os
 from pathlib import Path, PureWindowsPath
 import platform
@@ -698,6 +699,7 @@ def pack(directory, destination):
     directory, destination = directory.resolve(), destination.resolve()
     if destination.is_relative_to(directory):
         raise ValueError("archive must be outside evidence directory")
+    manifest_name = "SHA256.json"
     manifest = {}
     def walk_error(error):
         raise error
@@ -711,12 +713,20 @@ def pack(directory, destination):
             path = Path(parent) / name
             if path.is_symlink():
                 raise ValueError("evidence symlinks are not archived")
+            member = path.relative_to(directory).as_posix()
+            # Compare the root as Windows ZIP extraction sees it. The bytes
+            # and member spelling of accepted payloads are kept unchanged.
+            _, windows_path = ntpath.splitdrive(member.replace("/", "\\"))
+            components = (part.rstrip(" .") for part in windows_path.split("\\")
+                          if part not in (".", ".."))
+            if next(filter(None, components), "").casefold() == manifest_name.casefold():
+                raise ValueError(f"Root entry {member} is reserved for the archive manifest")
             if path.is_file():
-                manifest[path.relative_to(directory).as_posix()] = digest(path)
+                manifest[member] = digest(path)
     with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for name in sorted(manifest):
             archive.write(directory / name, name)
-        archive.writestr("SHA256.json", json.dumps(manifest, indent=2) + "\n")
+        archive.writestr(manifest_name, json.dumps(manifest, indent=2) + "\n")
     return digest(destination)
 
 
