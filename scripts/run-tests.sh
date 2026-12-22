@@ -49,8 +49,12 @@ run_suite() {
 }
 
 find_one() {
-    local name="$1" matches
-    matches="$(find "$BUILD_DIR" -maxdepth 8 -name "$name" -type f 2>/dev/null || true)"
+    local name="$1" matches=""
+    # A missing build directory uses the not-found diagnostic below.
+    if [ -d "$BUILD_DIR" ] && ! matches="$(find "$BUILD_DIR" -maxdepth 8 -name "$name" -type f)"; then
+        echo "$name search did not complete under $BUILD_DIR." >&2
+        return 1
+    fi
     local count
     count="$(printf '%s' "$matches" | grep -c . || true)"
     if [ "$count" -eq 0 ]; then
