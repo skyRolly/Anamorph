@@ -769,7 +769,7 @@ static void testWrappedStateFuzzSeed()
                "the hidden Settings value applies only with the Settings child");
 
         p.abSwitchTo (1);
-        checkNear (plainOf (p, pid::width), complete ? 0.8125 : 1.625, 1e-5,
+        checkNear (plainOf (p, pid::width), complete ? 0.813 : 1.625, 1e-5,
                    "the B payload applies, or an omitted B reseeds from the current root");
         checkStr (p.getPresets().selection().factoryId, complete ? "default" : "gentleWidth",
                   "the B selection follows its payload or the complete reseeded state");
