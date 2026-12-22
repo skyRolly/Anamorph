@@ -32,6 +32,12 @@ removal and observes namespace exit before removal during startup interruption,
 running interruption and normal command exit. The production resolver and
 existing release gates are unchanged.
 
+## POSIX self-test discovery - 2026-12-22 UTC
+
+[Testing](procedures/TESTING.md#failure-analysis) records the diagnostic for
+incomplete binary discovery and the launcher controls for both suites.
+Partial search output cannot authorize either test launch.
+
 ## Native Intel AppKit recurrence - 2026-12-14 UTC
 
 RISK-022, its investigation record, the readiness matrix and handover now
