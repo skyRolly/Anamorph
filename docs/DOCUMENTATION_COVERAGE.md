@@ -9,6 +9,12 @@ and [ADR index](architecture/design-decisions/ADR_INDEX.md) reflect the
 scope. Dated host evidence keeps its original scope. Later candidates
 retain their own applicable acceptance requirements.
 
+## Native evidence archive manifest - 2026-12-22 UTC
+
+[Testing](procedures/TESTING.md) records the archive's reserved root
+manifest name. Its parser controls check file and directory collisions,
+case variants, and preservation of partial evidence and nested receipts.
+
 ## Citation checker repeated parsing - 2026-12-20 UTC
 
 CI/CD documents citation reuse after both document reads produce equal
