@@ -585,8 +585,9 @@ started-step failure/cancellation. Synthetic runs cannot pass native acceptance.
 Evidence review controls cover the lifetime test's nested `original-overlay/src`
 links: packing prunes excluded build trees before traversal, while retained file,
 directory and broken symlinks still fail. Packing reserves the root `SHA256.json`
-entry. It refuses a file or directory of that name, including a case variant,
-before writing the ZIP. Nested receipts of the same name remain payloads.
+entry. Before writing the ZIP, it refuses a root file or directory of
+that name, including case variants and trailing-dot aliases that Windows
+extractors trim. Nested receipts of the same name remain payloads.
 Complete parser packets also verify that analysis reproduces the saved
 collection summary. Valid timing edits or changed/missing summaries fail without
 replacing prior analysis or collection evidence. Tool CI now runs the documented

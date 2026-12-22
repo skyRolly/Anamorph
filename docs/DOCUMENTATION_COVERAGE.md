@@ -13,7 +13,8 @@ retain their own applicable acceptance requirements.
 
 [Testing](procedures/TESTING.md) records the archive's reserved root
 manifest name. Its parser controls check file and directory collisions,
-case variants, and preservation of partial evidence and nested receipts.
+case variants, Windows trailing-dot aliases, and preservation of partial
+evidence and nested receipts.
 
 ## Citation checker repeated parsing - 2026-12-20 UTC
 
