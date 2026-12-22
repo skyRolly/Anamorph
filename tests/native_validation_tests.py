@@ -445,7 +445,8 @@ class EvidenceTests(unittest.TestCase):
 
     def test_archive_rejects_reserved_manifest_path(self):
         for spelling in ("SHA256.json", "sha256.JSON", "SHA256.json.", "sha256.JSON..",
-                         "SHA256.json ", "sha256.JSON. ", "SHA256.json ."):
+                         "SHA256.json ", "sha256.JSON. ", "SHA256.json .",
+                         r".\SHA256.json", r".\sha256.JSON. "):
             for kind in ("file", "directory"):
                 with self.subTest(spelling=spelling, kind=kind), tempfile.TemporaryDirectory() as temporary:
                     root = Path(temporary)
