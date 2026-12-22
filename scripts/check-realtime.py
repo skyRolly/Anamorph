@@ -35,10 +35,10 @@ containing "malloc" cannot fire -- both are real shapes in this tree.
 
 WHAT IT DOES NOT CLAIM
 ======================
-It is a TEXT scan.  It cannot see an allocation inside a callee, inside JUCE, or
-behind a template, and it is not trying to: that is what the runtime tier is for.
-A clean run here means "no forbidden construct is written literally in an
-audio-path body", which is a narrow claim deliberately.
+It is a TEXT scan. It follows visible same-file helpers by name, including
+attached template arguments such as `recover<true, false>()`. It cannot resolve
+types, name shadowing, ambiguous compact comparisons or cross-file callees.
+The runtime tiers cover operations executed beyond this lexical scope.
 
 SELF-TEST (`--self-test`), per TESTING_POLICY rule 4
 ====================================================
@@ -124,8 +124,8 @@ FORBIDDEN = [
 ]
 
 
-def _blank_template_args(region: str) -> str:
-    """Blank BALANCED `<...>` spans in a declarator tail, keeping its length.
+def _template_argument_spans(region: str):
+    """Yield possible `<...>` spans at their own bracket and statement depth.
 
     `<` and `>` are the one bracket pair C++ overloads with operators, so they
     cannot simply be counted like `(` and `[`: `a < b` would open a span that
@@ -155,7 +155,6 @@ def _blank_template_args(region: str) -> str:
     declarator tail). C++ itself is ambiguous here for the same reason, which is
     why the language has `template` disambiguators.
     """
-    out = list(region)
     stack = []                      # (index of `<`, bracket depth it opened at)
     depth = 0
     for i, ch in enumerate(region):
@@ -166,6 +165,9 @@ def _blank_template_args(region: str) -> str:
             # A span cannot outlive the bracket group it opened in.
             while stack and stack[-1][1] > depth:
                 stack.pop()
+        elif ch == ";":
+            while stack and stack[-1][1] == depth:
+                stack.pop()         # no candidate can span separate statements
         elif ch == "<":
             if region[i + 1:i + 2] in ("<", "="):
                 continue            # `<<` / `<=`, an operator
@@ -175,12 +177,18 @@ def _blank_template_args(region: str) -> str:
             if j >= 0 and (region[j].isalnum() or region[j] == "_"):
                 stack.append((i, depth))
         elif ch == ">":
-            if i > 0 and region[i - 1] == "-":
-                continue            # the `->` of a trailing return type
+            if region[i - 1:i] == "-" or region[i + 1:i + 2] == "=" or region[max(0, i - 2):i] == "<=":
+                continue            # ->, >= and <=> do not close template arguments
             if stack and stack[-1][1] == depth:
                 opened, _ = stack.pop()
-                for k in range(opened, i + 1):
-                    out[k] = " "
+                yield opened, i + 1
+
+
+def _blank_template_args(region: str) -> str:
+    """Blank possible template arguments in a declarator tail, keeping offsets."""
+    out = list(region)
+    for start, end in _template_argument_spans(region):
+        out[start:end] = " " * (end - start)
     return "".join(out)
 
 
@@ -417,6 +425,11 @@ NOT_A_CALL = frozenset("""
 # so a member call (`velvet.updateWeights (...)`) can be told from a bare one.
 CALLEE = re.compile(r"(?:(\.|->|::)\s*)?\b([A-Za-z_]\w*)\s*\(")
 
+# Require the < to attach to the name. In particular `a < b` is ordinary
+# comparison spelling. This is a lexical heuristic, like the ordinary match.
+TEMPLATE_CALLEE = re.compile(r"(?:(\.|->|::)\s*(?:template\s+)?)?\b([A-Za-z_]\w*)(?=<)")
+CALL_TAIL = re.compile(r"\s*\(")
+
 # NEVER FOLLOWED, and this is the mechanism that keeps allocation legal where the
 # Policy says it is legal. `prepare()` is REQUIRED to allocate; following a call
 # into it would report every one of those allocations. If an audio-path function
@@ -597,7 +610,16 @@ def callees(segment: str):
     that resolves to nothing in this file is simply not followed.
     """
     out = set()
-    for m in CALLEE.finditer(segment):
+    matches = list(CALLEE.finditer(segment))
+    explicit = {match.end(): match for match in TEMPLATE_CALLEE.finditer(segment)}
+    if explicit:
+        # Inspect each candidate's own closing >. Outer angles cannot mask a
+        # nested call or attach a later statement's ( to an unrelated name.
+        for start, end in _template_argument_spans(segment):
+            match = explicit.get(start)
+            if match is not None and CALL_TAIL.match(segment, end):
+                matches.append(match)
+    for m in matches:
         qualifier, name = m.group(1), m.group(2)
         if qualifier == "::":
             continue                      # std::/juce:: -- not ours to follow
@@ -781,6 +803,29 @@ MUST_FIRE = [
     ("...including a helper that takes no arguments at all",
      "void Engine::noArgs() { v.reserve (64); }\n"
      "void Engine::process (Buf& b) noexcept { noArgs(); }"),
+    ("explicit template arguments cannot hide the recovery helper or its callee",
+     "void Filter::emit() { puts (\"seed\"); }\n"
+     "template <bool Split, bool Keep> void Filter::recover() { emit(); }\n"
+     "void Filter::processSample() { recover<true, false>(); }"),
+    ("a same-file member call can carry nested template arguments",
+     "template <class Shape> void Banks::recover() { buf.resize (8); }\n"
+     "void Engine::processBlock() { bank.recover<std::pair<float, float>>(); }"),
+    ("balanced comparisons still expose the original plain helper call",
+     "bool ioHelper() { puts (\"seed\"); return true; }\n"
+     "void Engine::process(int a, int b) { if (a < ioHelper() && b > 0) use(a); }"),
+    ("an explicit template call within a comparison keeps its own span",
+     "template<bool E> int recover(int v) { if (E) puts (\"seed\"); return v; }\n"
+     "void Engine::process(int a, int b) { if (a < recover<true>(b) && b > 0) return; }"),
+    ("an explicit template call within a template lambda is still visible",
+     "template<bool E> void recover() { if (E) puts (\"seed\"); }\n"
+     "template<auto F> void outer() { F(); }\n"
+     "void Engine::process() { outer<[] { recover<true>(); }>(); }"),
+    ("comparison operators within template arguments leave the closing angle",
+     "template<bool E> void recover() { if (E) puts (\"seed\"); }\n"
+     "void Engine::process() { recover<1 >= 0>(); }"),
+    ("a three-way comparison does not close a template argument",
+     "template<bool E> void recover() { if (E) puts (\"seed\"); }\n"
+     "void Engine::process() { recover<1 <=> 0 == std::strong_ordering::greater>(); }"),
     # ...and a helper whose RETURN TYPE IS A TEMPLATE, which was excluded from
     # `definition_index` for no reason but the character before its name. The
     # cost is a subtree, not a line: an unindexed name is one `reachable_bodies`
@@ -929,6 +974,23 @@ MUST_STAY_SILENT = [
     ("a helper reached only from prepare is not audio-path code",
      "void Engine::sizeBuffers() { buf.assign (64, 0.0f); }\n"
      "void Engine::prepare (double sr, int n) { sizeBuffers(); }"),
+    ("template helpers reached only from prepare stay outside the audio scan",
+     "template <class T> void sizeBuffers() { buf.resize (8); }\n"
+     "void Engine::prepare() { sizeBuffers<float>(); }\n"
+     "void Engine::process() {}"),
+    ("externally qualified template calls do not resolve to same-named local helpers",
+     "template <class T> void sizeBuffers() { buf.resize (8); }\n"
+     "void Engine::process() { external::sizeBuffers<float>(); }"),
+    ("relational operators do not manufacture a call across statements",
+     "void calculate() { puts (\"non-audio\"); }\n"
+     "void Engine::process(int calculate, int v) { bool less = calculate<v;"
+     " bool more = v> (calculate); if (less && more) return; }"),
+    ("ordinary comparisons do not match attached template-call spelling",
+     "template<class T> void calculate() { puts (\"non-audio\"); }\n"
+     "bool process(int calculate, int a, int b) { return calculate < a && b > (0); }"),
+    ("an external template disambiguator keeps its scope qualifier",
+     "template<class T> void sizeBuffers() { buf.resize (8); }\n"
+     "template<class T> void process() { Other<T>::template sizeBuffers<float>(); }"),
     # THE FALSE-POSITIVE CLASS THE CLOSURE CREATED, and the reason
     # `heads_a_definition` exists. `if (pred (x))` is followed by `{` with no
     # intervening `;`, so on the brace test alone it reads as a definition --

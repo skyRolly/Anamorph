@@ -70,6 +70,10 @@ instead of surviving to a DAW.
   tier is listed alongside the runtime two rather than in place of them — the script's docstring
   carries the measured census of what the gap currently contains (nothing flaggable: every
   cross-file DSP match sits in that module's `prepare()`).
+  The same-file walk recognizes attached template arguments on calls such as
+  diagnostic LR4 recovery from `processSample`. Tests cover nested calls and
+  reject false call edges across statements. This lexical scan leaves C++ type
+  and name resolution to the compiler and runtime checks.
 
 ## Items needing a non-static check
 
