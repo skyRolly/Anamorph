@@ -7099,7 +7099,12 @@ exactly when the raw SARIF is most worth keeping.
 | A state-test `check` fails | serialization / parameter-surface regression | the named test in `tests/state_tests.cpp`; if the change is INTENTIONAL it needs the compatibility-policy process (registry update, an ADR where that policy requires one, `--write-snapshot`) |
 | pluginval: `FAILED … real validation failure` | a genuine validation defect | the pluginval log line; do **not** retry — and note a *timeout* also lands here (exit 1, log line `*** FAILED: Timeout after`) |
 | pluginval: `CRASHED …` / `crashed …` | a signal death (exit ≥ 128), or one pluginval trapped itself (macOS: exit 9 + `pluginval received …, exiting immediately`) | on Linux the known X11 host flake, retried 3× and then a failure; elsewhere it fails at once (`scripts/run-pluginval.sh:140-228`, `run_one_pass`, `classify_pass_exit`) |
-| `AnamorphTests`/`AnamorphStateTests` `not found` | not built yet | run `scripts/build.sh` first (`scripts/run-tests.sh:51-73`) |
+| `AnamorphTests`/`AnamorphStateTests` `not found` | not built yet | run `scripts/build.sh` first (`scripts/run-tests.sh:58-63`) |
+| `AnamorphTests`/`AnamorphStateTests` `search did not complete` | binary discovery could not enumerate the build tree | read the original `find` diagnostic. The launcher rejects partial results before either suite runs (`scripts/run-tests.sh:54-57`). |
+
+Run `python3 tests/run_tests_discovery_tests.py` to exercise the POSIX launcher
+with disposable test executables. The controls cover missing, ambiguous and
+unique results and nonzero discovery exits after a match for either suite.
 
 ## Disposable filesystem for Linux production-host tests
 
