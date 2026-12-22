@@ -712,8 +712,8 @@ def pack(directory, destination):
             path = Path(parent) / name
             if path.is_symlink():
                 raise ValueError("evidence symlinks are not archived")
-            # Windows ZIP extraction trims trailing dots from path components.
-            if path.parent == directory and name.rstrip(".").casefold() == manifest_name.casefold():
+            # Windows extraction trims trailing dots and spaces from path components.
+            if path.parent == directory and name.rstrip(" .").casefold() == manifest_name.casefold():
                 raise ValueError(f"Root entry {name} is reserved for the archive manifest")
             if path.is_file():
                 manifest[path.relative_to(directory).as_posix()] = digest(path)
