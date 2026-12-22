@@ -443,6 +443,31 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "five"):
             native.summarize(rows[:2], 1, False)
 
+    def test_archive_rejects_reserved_manifest_path(self):
+        spellings = ("SHA256.json", "sha256.JSON")
+        if sys.platform != "win32":
+            # These literal aliases are distinct names on POSIX. Win32 can
+            # normalize or reject them during fixture setup.
+            spellings += ("SHA256.json.", "sha256.JSON..", "SHA256.json ", "sha256.JSON. ",
+                          "SHA256.json .", r".\SHA256.json", r".\sha256.JSON. ")
+        for spelling in spellings:
+            for kind in ("file", "directory"):
+                with self.subTest(spelling=spelling, kind=kind), tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary)
+                    evidence = root / "evidence"
+                    evidence.mkdir()
+                    native.save(evidence / "run-status.json", {"state": "interrupted"})
+                    reserved = evidence / spelling
+                    if kind == "file":
+                        reserved.write_text("{}\n", encoding="ascii")
+                    else:
+                        reserved.mkdir()
+                        (reserved / "payload.txt").write_text("fixture\n", encoding="ascii")
+                    archive = root / "packet.zip"
+                    with self.assertRaisesRegex(ValueError, "reserved for the archive manifest"):
+                        native.pack(evidence, archive)
+                    self.assertFalse(archive.exists())
+
     def test_archive_retains_partial_status_and_hashes_without_binaries(self):
         with tempfile.TemporaryDirectory(prefix="native-validation-") as temporary:
             root = Path(temporary)
@@ -451,14 +476,19 @@ class EvidenceTests(unittest.TestCase):
             (evidence / "original-overlay").mkdir(parents=True)
             native.save(evidence / "run-status.json", {"state": "interrupted", "performance_acceptance": None})
             (evidence / "partial.stderr.log").write_text("partial diagnostic\n")
+            retained = evidence / "retained"
+            retained.mkdir()
+            (retained / "SHA256.json").write_text("nested receipt\n", encoding="ascii")
             (evidence / "original-overlay/probe.exe").write_bytes(b"fixture, not an executable")
             archive = root / "packet.zip"
             native.pack(evidence, archive)
             with zipfile.ZipFile(archive) as zipped:
-                self.assertEqual(set(zipped.namelist()), {"run-status.json", "partial.stderr.log", "SHA256.json"})
+                self.assertCountEqual(zipped.namelist(),
+                                      ["run-status.json", "partial.stderr.log", "retained/SHA256.json", "SHA256.json"])
                 self.assertEqual(json.loads(zipped.read("run-status.json"))["state"], "interrupted")
                 manifest = json.loads(zipped.read("SHA256.json"))
                 self.assertEqual(manifest["partial.stderr.log"], native.digest(evidence / "partial.stderr.log"))
+                self.assertEqual(manifest["retained/SHA256.json"], native.digest(retained / "SHA256.json"))
             with self.assertRaises(ValueError):
                 native.pack(evidence, evidence / "recursive.zip")
             with self.assertRaises(FileExistsError):

@@ -584,10 +584,16 @@ linker overlays and short paired measurements; partial logs are retained on
 started-step failure/cancellation. Synthetic runs cannot pass native acceptance.
 Evidence review controls cover the lifetime test's nested `original-overlay/src`
 links: packing prunes excluded build trees before traversal, while retained file,
-directory and broken symlinks still fail. Complete parser packets also verify
-that analysis reproduces the saved collection summary. Valid timing edits or
-changed/missing summaries fail without replacing prior analysis or collection
-evidence. Tool CI now runs the documented pack command after analysis on all
+directory and broken symlinks still fail. Packing reserves the root `SHA256.json`
+entry. Before writing the ZIP, it refuses a file or directory that extracts
+to that root name, including case variants and Windows path aliases.
+Nested receipts of the same name remain payloads. The native Windows test
+uses ordinary reserved names. POSIX fixtures also create literal aliases
+that Windows extraction normalizes.
+Complete parser packets also verify that analysis reproduces the saved
+collection summary. Valid timing edits or changed/missing summaries fail without
+replacing prior analysis or collection evidence. Tool CI now runs the documented
+pack command after analysis on all
 three platforms, including the combined Linux lifetime-control packet.
 
 Primitive controls are independent: skipped timed pushes and read copies both
@@ -6368,6 +6374,13 @@ ASAN_OPTIONS=detect_leaks=0 \
 `exit()` double-frees in `DeletedAtShutdown::deleteAll()` during `__run_exit_handlers`. Leak coverage
 for the same code is the `sanitizers` job's, which runs with `detect_leaks=1`.
 
+The ordinary State corpus checks exercise the retained three legacy seeds and
+the compact wrapped Settings/A/B seed. The wrapped test restores the actual
+corpus bytes, switches to B, and alternates twice with a copy omitting the
+Settings child and B sound payload. The outer width still applies on each
+load. The hidden oversampling value, B width and B preset identity witness
+the additional paths the new seed gives the fuzzer.
+
 **CI now builds all four and gates on three of them.** The fuzz run and the compile-only effects
 check are hard gates on their output. `AnamorphDspDump` joined them on 2026-08-21 and is the third:
 `linux-lto-tests` runs it with `--self-check`, which asserts every scenario is repeatable and that
@@ -7104,7 +7117,12 @@ exactly when the raw SARIF is most worth keeping.
 | A state-test `check` fails | serialization / parameter-surface regression | the named test in `tests/state_tests.cpp`; if the change is INTENTIONAL it needs the compatibility-policy process (registry update, an ADR where that policy requires one, `--write-snapshot`) |
 | pluginval: `FAILED … real validation failure` | a genuine validation defect | the pluginval log line; do **not** retry — and note a *timeout* also lands here (exit 1, log line `*** FAILED: Timeout after`) |
 | pluginval: `CRASHED …` / `crashed …` | a signal death (exit ≥ 128), or one pluginval trapped itself (macOS: exit 9 + `pluginval received …, exiting immediately`) | on Linux the known X11 host flake, retried 3× and then a failure; elsewhere it fails at once (`scripts/run-pluginval.sh:140-228`, `run_one_pass`, `classify_pass_exit`) |
-| `AnamorphTests`/`AnamorphStateTests` `not found` | not built yet | run `scripts/build.sh` first (`scripts/run-tests.sh:51-73`) |
+| `AnamorphTests`/`AnamorphStateTests` `not found` | not built yet | run `scripts/build.sh` first (`scripts/run-tests.sh:58-63`) |
+| `AnamorphTests`/`AnamorphStateTests` `search did not complete` | binary discovery could not enumerate the build tree | read the original `find` diagnostic. The launcher rejects partial results before either suite runs (`scripts/run-tests.sh:54-57`). |
+
+Run `python3 tests/run_tests_discovery_tests.py` to exercise the POSIX launcher
+with disposable test executables. The controls cover missing, ambiguous and
+unique results and nonzero discovery exits after a match for either suite.
 
 ## Disposable filesystem for Linux production-host tests
 
