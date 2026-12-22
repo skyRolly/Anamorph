@@ -587,7 +587,9 @@ links: packing prunes excluded build trees before traversal, while retained file
 directory and broken symlinks still fail. Packing reserves the root `SHA256.json`
 entry. Before writing the ZIP, it refuses a file or directory that extracts
 to that root name, including case variants and Windows path aliases.
-Nested receipts of the same name remain payloads.
+Nested receipts of the same name remain payloads. The native Windows test
+uses ordinary reserved names. POSIX fixtures also create literal aliases
+that Windows extraction normalizes.
 Complete parser packets also verify that analysis reproduces the saved
 collection summary. Valid timing edits or changed/missing summaries fail without
 replacing prior analysis or collection evidence. Tool CI now runs the documented

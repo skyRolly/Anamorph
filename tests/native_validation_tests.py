@@ -444,9 +444,13 @@ class EvidenceTests(unittest.TestCase):
             native.summarize(rows[:2], 1, False)
 
     def test_archive_rejects_reserved_manifest_path(self):
-        for spelling in ("SHA256.json", "sha256.JSON", "SHA256.json.", "sha256.JSON..",
-                         "SHA256.json ", "sha256.JSON. ", "SHA256.json .",
-                         r".\SHA256.json", r".\sha256.JSON. "):
+        spellings = ("SHA256.json", "sha256.JSON")
+        if sys.platform != "win32":
+            # These literal aliases are distinct names on POSIX. Win32 can
+            # normalize or reject them during fixture setup.
+            spellings += ("SHA256.json.", "sha256.JSON..", "SHA256.json ", "sha256.JSON. ",
+                          "SHA256.json .", r".\SHA256.json", r".\sha256.JSON. ")
+        for spelling in spellings:
             for kind in ("file", "directory"):
                 with self.subTest(spelling=spelling, kind=kind), tempfile.TemporaryDirectory() as temporary:
                     root = Path(temporary)
