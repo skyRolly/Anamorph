@@ -6374,6 +6374,13 @@ ASAN_OPTIONS=detect_leaks=0 \
 `exit()` double-frees in `DeletedAtShutdown::deleteAll()` during `__run_exit_handlers`. Leak coverage
 for the same code is the `sanitizers` job's, which runs with `detect_leaks=1`.
 
+The ordinary State corpus checks exercise the retained three legacy seeds and
+the compact wrapped Settings/A/B seed. The wrapped test restores the actual
+corpus bytes, switches to B, and alternates twice with a copy omitting the
+Settings child and B sound payload. The outer width still applies on each
+load. The hidden oversampling value, B width and B preset identity witness
+the additional paths the new seed gives the fuzzer.
+
 **CI now builds all four and gates on three of them.** The fuzz run and the compile-only effects
 check are hard gates on their output. `AnamorphDspDump` joined them on 2026-08-21 and is the third:
 `linux-lto-tests` runs it with `--self-check`, which asserts every scenario is repeatable and that

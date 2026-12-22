@@ -3376,9 +3376,10 @@ and the numbers are taken deliberately, on a named machine, into PERFORMANCE_BUD
 **`setStateInformation` is the one entry point that parses bytes the plug-in did not write**, and
 every existing test of it was written after a human thought of the case. `tests/fuzz_state.cpp`
 drives it under libFuzzer with ASan + UBSan as the oracle: a rejected blob is a **pass**, because
-refusing malformed state is what the path is for. The corpus (`tests/fuzz-corpus/`, three entries) is
-generated from the committed XML fixtures in JUCE's `copyXmlToBinary` framing, so the fuzzer starts
-from inputs that already reach the parser rather than from noise. Two implementation facts are
+refusing malformed state is what the path is for. The corpus (`tests/fuzz-corpus/`) keeps the three
+legacy XML-derived seeds and includes a compact wrapped Settings/A/B seed in JUCE's
+`copyXmlToBinary` framing. Its State control observes the hidden setting and the B slot
+through repeated complete and field-omission restores. Two implementation facts are
 load-bearing and both were found by running it: `-fsanitize=fuzzer` must be **target-scoped**, since
 libFuzzer's `main` collides with CMake's compiler-probe program and configure fails at `project()`;
 and the JUCE initialiser must be **leaked deliberately**, because letting `shutdownJuce_GUI()` run
