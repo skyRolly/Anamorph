@@ -9,6 +9,14 @@ and [ADR index](architecture/design-decisions/ADR_INDEX.md) reflect the
 scope. Dated host evidence keeps its original scope. Later candidates
 retain their own applicable acceptance requirements.
 
+## Realtime lint template calls - 2026-12-22 UTC
+
+The [realtime audit](architecture/REALTIME_SAFETY_AUDIT.md) and
+[testing procedure](procedures/TESTING.md) record the same-file template
+call coverage and liveness controls. A seeded IO call in diagnostic LR4
+recovery failed the corrected checker. The full source scan still reports
+zero violations.
+
 ## Native evidence archive manifest - 2026-12-22 UTC
 
 [Testing](procedures/TESTING.md) records the archive's reserved root

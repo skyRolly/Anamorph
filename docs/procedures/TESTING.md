@@ -6865,6 +6865,11 @@ event — where it is the only job that runs at all.)
 | `linux-lto-tests` | `cmake -B build-lto -G Ninja -DCMAKE_BUILD_TYPE=Release -DANAMORPH_BUILD_STANDALONE=OFF -DCMAKE_C_FLAGS=-flto -DCMAKE_CXX_FLAGS=-flto -DCMAKE_EXE_LINKER_FLAGS=-flto`, build both test targets, run both — the suites against the shipped optimization class (see `CI_CD.md`) |
 | `fuzz` | the `AnamorphFuzzState` recipe under §"Opt-in targets" above, verbatim — the CI step adds only `-seed=20260818 -rss_limit_mb=4096 -print_final_stats=1` and an `-artifact_prefix` for the reproducer it uploads on a finding |
 
+The realtime lint self-test covers same-file calls with attached template arguments,
+including nested calls and calls inside comparisons. Declarations reached only from
+prepare, calls qualified to another scope and separate relational statements stay
+quiet. A seeded IO call in diagnostic LR4 recovery is reported through `processSample`.
+
 **The `docs` job's self-test runs `release.yml`'s validate step.** `check-docs.py --self-test` runs the
 step verbatim in scratch repositories, as each trigger runs it (`GITHUB_EVENT_NAME`, `GITHUB_REF`), and
 evaluates the `draft-release` job's `if:` on what the step writes to `GITHUB_OUTPUT`, reading the workflow
