@@ -46634,6 +46634,7 @@ int main (int argc, char* argv[])
     knob_lifetime_tests::test();
     testProcessorCrossfadedControlsDuringDuck();
     multiband_frequency_tests::test();
+    testWrappedStateFuzzSeed();
 
     std::printf ("\n%d checks, %d failure(s)\n", checks, failures);
     return failures == 0 ? 0 : 1;

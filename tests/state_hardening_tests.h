@@ -735,3 +735,43 @@ static void probeRestoreTailReentry()
         p->removeListener (&host);
     }
 }
+
+// The fuzzer starts with these exact bytes as an input to host restore. Cycle
+// the same processor through the seed and an omission with the same outer
+// sound. Read the hidden setting and B slot as independent witnesses.
+static void testWrappedStateFuzzSeed()
+{
+    std::printf ("State corpus wrapped Settings and A/B seed\n");
+    const auto file = fixtureDir().getParentDirectory().getChildFile ("fuzz-corpus")
+                                  .getChildFile ("wrapped_settings_ab.bin");
+    juce::MemoryBlock seed;
+    auto xml = file.loadFileAsData (seed) ? BlobCodec::unwrap (seed) : nullptr;
+    auto* settings = xml != nullptr ? xml->getChildByName ("ANAMORPH_INTERNAL") : nullptr;
+    auto* ab = xml != nullptr ? xml->getChildByName ("AB") : nullptr;
+    const bool hasWitnesses = settings != nullptr && ab != nullptr && ab->hasAttribute ("slotBParams");
+    check (hasWitnesses, "the wrapped corpus seed has Settings and a B payload in JUCE framing");
+    if (! hasWitnesses) return;
+
+    xml->removeChildElement (settings, true);
+    ab->removeAttribute ("slotBParams");
+    const auto omitted = BlobCodec::wrap (*xml);
+
+    auto [owner, p] = heapProcessorFixture();
+    for (const bool complete : { true, false, true, false })
+    {
+        const auto& input = complete ? seed : omitted;
+        std::printf ("  %s\n", complete ? "complete seed" : "Settings and B payload omitted");
+        p.setStateInformation (input.getData(), (int) input.getSize());
+        checkNear (plainOf (p, pid::width), 1.625, 1e-5, "the outer sound restores in both legs");
+        checkStr (p.getPresets().selection().factoryId, "gentleWidth",
+                  "the outer preset identity survives either leg");
+        check ((int) p.getInternal().oversampleValue().getValue() == (complete ? 3 : 1),
+               "the hidden Settings value applies only with the Settings child");
+
+        p.abSwitchTo (1);
+        checkNear (plainOf (p, pid::width), complete ? 0.8125 : 1.625, 1e-5,
+                   "the B payload applies, or an omitted B reseeds from the current root");
+        checkStr (p.getPresets().selection().factoryId, complete ? "default" : "gentleWidth",
+                  "the B selection follows its payload or the complete reseeded state");
+    }
+}
