@@ -1804,6 +1804,9 @@ jobs:
       - name: Windows VST3 discovery self-test
         run: ./scripts/find-windows-vst3.ps1 -SelfTest
 
+      - name: Windows self-test startup and exit checks
+        run: python tests/windows_self_test_launch_tests.py
+
       - name: Upload Windows icon resource evidence
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1848,7 +1851,9 @@ jobs:
           # test output invites a partial reading.
           $exe = Get-OneTestExe -Name AnamorphTests.exe
           $stateExe = Get-OneTestExe -Name AnamorphStateTests.exe
-          $ErrorActionPreference = 'Continue'
+          # A Windows startup error has no native exit code. Keep Stop
+          # for startup errors and handle completed native exits below.
+          $PSNativeCommandUseErrorActionPreference = $false
           & $exe.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/state_isolation_tests.py --full-suite -- $stateExe.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
