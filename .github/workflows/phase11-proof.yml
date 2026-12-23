@@ -1,0 +1,75 @@
+name: Phase XI isolated diagnostic proof
+
+on:
+  push:
+    branches: [codex/phase11-rtsan-proof]
+
+permissions:
+  contents: read
+
+jobs:
+  rtsan:
+    if: github.repository == 'skyRolly/Anamorph'
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    env:
+      CCACHE_MAXSIZE: 400M
+      CCACHE_COMPILERCHECK: content
+    steps:
+      - name: Check out the integrated source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bd8f727632a395acf7ab17032fc3e0acfd142685
+          persist-credentials: false
+      - name: Check out the experiment
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: phase11-control
+      - name: Install the pinned Linux build dependencies
+        uses: ./.github/actions/setup-linux-build
+        with:
+          clang-version: '22'
+      - name: Execute both DSP profiles under RealtimeSanitizer
+        shell: bash
+        run: bash phase11-control/run-rtsan.sh
+      - name: Seal test logs and executable receipts
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: bash phase11-control/seal-evidence.sh
+      - name: Retain encrypted test evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase11-rtsan-evidence
+          path: ${{ runner.temp }}/phase11-rtsan/evidence.tar.gz.cms*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - name: Retain encrypted test executables
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase11-rtsan-binaries
+          path: ${{ runner.temp }}/phase11-rtsan/binaries.tar.gz.cms*
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 30
+
+  windows-test-launch:
+    if: github.repository == 'skyRolly/Anamorph'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out the integrated source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bd8f727632a395acf7ab17032fc3e0acfd142685
+          persist-credentials: false
+      - name: Check out the experiment
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: phase11-control
+      - name: Observe the ordinary Windows launcher on synthetic fixtures
+        run: python phase11-control/windows-test-launch-control.py --repo .
