@@ -1550,6 +1550,96 @@ static void checkPairedWetFallback()
             }
 }
 
+static void checkDryAllpassBlockBoundary (int lane)
+{
+    using Owner = anamorph::MultibandWidth;
+    using Fault = Filter::Fault;
+    constexpr int frames = 16, recoveryFrames = 576;
+    constexpr double sampleRate = 48000.;
+    constexpr float allpassCutoff = 8000.f;
+    const auto index = static_cast<std::size_t> (lane);
+    const auto peer = 1u - index;
+
+    Owner subject;
+    subject.prepare (sampleRate, frames);
+    subject.setBandCount (3);
+    subject.setCrossovers (4000.f, allpassCutoff, 16000.f);
+    subject.reset();
+
+    std::array<std::array<float, frames>, 2> clean {};
+    for (std::size_t i = 0; i < frames; ++i)
+    {
+        clean[0][i] = .125f + static_cast<float> (i) / 256.f;
+        clean[1][i] = -.25f + static_cast<float> (i) / 128.f;
+    }
+    const auto render = [&clean] (Owner& owner) {
+        auto wet = clean, aligned = clean;
+        owner.processBlock (wet[0].data(), wet[1].data(), frames,
+                            clean[0].data(), clean[1].data(), aligned[0].data(), aligned[1].data());
+        return std::array { wet, aligned };
+    };
+    for (int i = 0; i < 4; ++i)
+        render (subject);
+
+    auto& bank = Access::selectedBank (subject, false);
+    // A finite first split feeds the exceptional allpass. Wet and the
+    // opposite Dry lane take their ordinary paths on moderate input.
+    Access::setState (bank.dx[0], lane, { 0.f, 0.f, 0.f, .875f * limit });
+    auto reference = subject;
+    auto& referenceBank = Access::selectedBank (reference, false);
+    const std::array seeded { .4375f * limit, .875f * limit, -0.f, .125f };
+    const std::array repaired { 0.f, 0.f, seeded[2], seeded[3] };
+    Access::setState (bank.dax[1], lane, seeded);
+
+    auto first = bank.dx[0], second = bank.dx[1];
+    auto splitFault = Fault::valid;
+    float input {}, remainder {}, low {}, high {};
+    first.processSample<true> (lane, clean[index][0], input, remainder, &splitFault);
+    second.processSample<true> (lane, remainder, low, high, &splitFault);
+    anamorph::H4OracleLR4Xover oracle;
+    oracle.prepare (sampleRate);
+    oracle.setCutoffFrequency (allpassCutoff);
+    const auto oracleState = anamorph::WarmDryTestAccess::integrators (oracle, lane);
+    for (std::size_t i = 0; i < seeded.size(); ++i)
+        *oracleState[i] = seeded[i];
+    const float last = (oracle.processSampleAllpass (lane, input) + low) + high;
+    check (splitFault == Fault::valid && std::isfinite (last)
+               && std::abs (last) > 1.f && ! std::isfinite (*oracleState[1]),
+           "H4 premise: a finite frame-zero reconstruction loses only the allpass continuation");
+
+    const auto faultBlock = render (subject);
+    const auto controlBlock = render (reference);
+    const auto& affected = faultBlock[1][index];
+    check (juce::exactlyEqual (affected[0], last),
+           "H4: the allpass loss preserves the block's last valid Dry frame");
+    check (std::equal (affected.begin() + 1, affected.end(), clean[index].begin() + 1, juce::exactlyEqual<float>),
+           "H4: after the last valid allpass frame, the fault block uses same-index clean Dry");
+    check (sameWetWords (faultBlock[0][0], controlBlock[0][0])
+               && sameWetWords (faultBlock[0][1], controlBlock[0][1])
+               && sameWetWords (faultBlock[1][peer], controlBlock[1][peer])
+               && sameWetWords (state (bank.dx[0], lane), state (referenceBank.dx[0], lane))
+               && sameWetWords (state (bank.dx[1], lane), state (referenceBank.dx[1], lane)),
+           "H4: an allpass loss leaves Wet, peer Dry and both reachable Dry splits intact");
+    check (sameWetWords (state (bank.dax[1], lane), repaired)
+               && Access::dryRecovery (subject, lane) == recoveryFrames
+               && Access::dryRecovery (reference, lane) == 0,
+           "H4: only the consumed allpass state is cleared before the repaired block");
+
+    Access::setState (referenceBank.dax[1], lane, repaired);
+    const auto next = render (subject);
+    const auto unblended = render (reference);
+    bool returned = true;
+    for (std::size_t i = 0; i < frames; ++i)
+    {
+        const double weight = static_cast<double> (recoveryFrames - 1 - static_cast<int> (i)) / recoveryFrames;
+        const auto expected = static_cast<float> (weight * clean[index][i] + (1. - weight) * unblended[1][index][i]);
+        returned &= juce::exactlyEqual (next[1][index][i], expected);
+    }
+    check (returned && Access::dryRecovery (subject, lane) == recoveryFrames - frames
+               && sameWetWords (next[1][peer], unblended[1][peer]),
+           "H4: reconstruction returns from the repaired allpass at the next block boundary");
+}
+
 static void test()
 {
     std::puts ("N2-08: LR4 intermediate arithmetic and affected-lane recovery");
@@ -1783,6 +1873,7 @@ static void test()
             checkDryFiniteLastOutput (lane, split);
             checkDryUpstreamPreservation (lane, ! split);
         }
+        checkDryAllpassBlockBoundary (lane);
     }
 }
 }
