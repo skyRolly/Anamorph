@@ -1,0 +1,25 @@
+name: Phase XI Windows launch proof
+'on':
+  push:
+    branches:
+    - codex/phase11-windows-launch-proof
+permissions:
+  contents: read
+jobs:
+  windows-test-launch:
+    if: github.repository == 'skyRolly/Anamorph'
+    runs-on: windows-latest
+    timeout-minutes: '12'
+    steps:
+    - name: Check out the integrated source
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: bd8f727632a395acf7ab17032fc3e0acfd142685
+        persist-credentials: 'false'
+    - name: Check out the experiment
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: 'false'
+        path: phase11-control
+    - name: Observe the ordinary Windows launcher on synthetic fixtures
+      run: python phase11-control/windows-test-launch-control.py --repo .
