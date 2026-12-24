@@ -1,0 +1,72 @@
+name: Phase XII MSVC dump command proof
+
+on:
+  push:
+    branches: [codex/phase12-msvc-command-proof]
+
+permissions:
+  contents: read
+
+jobs:
+  commands:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7d3fcb2da03c250a941b5927f479885795f21c0b
+          path: pinned
+          persist-credentials: false
+      - name: Run exact original parser and native A/B body
+        working-directory: pinned
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          python scripts/check-dsp-dump.py --self-test
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $step = Join-Path $env:RUNNER_TEMP 'original-avx2-ab.ps1'
+          python ../inspect-compiled-dump.py prepare $step
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          pwsh -NoLogo -NoProfile -Command (". '" + $step.Replace("'", "''") + "'")
+          exit $LASTEXITCODE
+      - name: Record target-specific compilation and executable identity
+        if: ${{ !cancelled() }}
+        working-directory: pinned
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path ../receipts | Out-Null
+          python ../inspect-compiled-dump.py report ../receipts/target-command-receipt.json
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $private = Join-Path $env:RUNNER_TEMP 'private-msvc-trace'
+          New-Item -ItemType Directory -Path $private | Out-Null
+          foreach ($kind in 'a','b','c') {
+            $subset = Join-Path $private $kind
+            New-Item -ItemType Directory -Path $subset | Out-Null
+            $target = "build-$kind/AnamorphDspDump.dir/Release"
+            if (Test-Path -LiteralPath $target) {
+              foreach ($log in (Get-ChildItem -LiteralPath $target -Recurse -File -Filter '*.tlog')) {
+                Copy-Item -LiteralPath $log.FullName -Destination $subset
+              }
+            }
+            foreach ($file in "build-$kind/CMakeCache.txt", "build-$kind/AnamorphDspDump.vcxproj") {
+              if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination $subset }
+            }
+          }
+          Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'original-avx2-ab.ps1') -Destination $private
+          $archive = Join-Path $env:RUNNER_TEMP 'msvc-proof.zip'
+          Compress-Archive -Path $private -DestinationPath $archive
+          $openssl = Join-Path $env:ProgramFiles 'Git/usr/bin/openssl.exe'
+          & $openssl cms -encrypt -binary -aes-256-cbc -outform DER -in $archive -out ../receipts/msvc-proof.zip.cms ../recipient.pem
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Retain identities and encrypted command trace
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Anamorph-Phase-XII-MSVC-command-proof
+          path: receipts/
+          if-no-files-found: error
