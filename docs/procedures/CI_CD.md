@@ -371,6 +371,11 @@ duplicate mutant and evidence-output alias regressions; it builds and executes n
 product. Local PowerShell execution is parser/invocation evidence, not native
 Windows evidence.
 
+Both required checker processes must start and finish. Each invocation uses
+fresh paths and checks its report against the suite, the input digests and the
+process result. Missing or inconsistent evidence fails as infrastructure. An
+informational C failure preserves the completed A/B result.
+
 Complete records must cover exactly the current 32 scenario identities, once
 each, with a 16-hex hash and nonnegative C++-int latency. Unknown, missing,
 duplicate and malformed records fail as **INFRASTRUCTURE**, before comparison.

@@ -6506,6 +6506,14 @@ also exercise the new silent controls. Local Clang evidence, negative-control
 method and remaining scope are in
 [NR011_DSP_TRANSITION_COVERAGE.md](../../worklogs/NR011_DSP_TRANSITION_COVERAGE.md).
 
+### Windows comparison process controls
+
+On Windows run `python tests/windows_dump_execution_tests.py`. It exercises
+the workflow body and public parser with disposable dump producers. It checks
+omitted launches, stale output, invalid or inconsistent receipts, numerical
+and latency results, optional C failure and restored success. The normal job
+separately builds and executes the real targets.
+
 ### Legacy 32-scenario contract
 
 The `windows-avx2-ab` gate uses `scripts/check-dsp-dump.py`, with Python's standard
