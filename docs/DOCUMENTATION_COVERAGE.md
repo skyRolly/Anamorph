@@ -9,6 +9,13 @@ and [ADR index](architecture/design-decisions/ADR_INDEX.md) reflect the
 scope. Dated host evidence keeps its original scope. Later candidates
 retain their own applicable acceptance requirements.
 
+## Diagnostic Dry allpass block boundary - 2026-12-23 UTC
+
+The [LR4 cutoff test procedure](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
+records the three-band owner test. It checks the last valid Dry frame,
+same-index clean fallback, and recovery from the repaired allpass on
+the following block while preserving independent histories.
+
 ## Realtime lint template calls - 2026-12-22 UTC
 
 The [realtime audit](architecture/REALTIME_SAFETY_AUDIT.md) and

@@ -8650,6 +8650,14 @@ both lanes and both LR4 leaf forms. A separate fade control establishes
 finite endpoint outputs and healthy recursive state before triggering
 an overflowing blend and checking the same-index clean fallback.
 
+The three-band Dry owner test injects finite history into the paired
+split and compensation allpass. The approved reference identifies a
+finite reconstruction with lost allpass continuation on frame zero.
+For either lane, the test checks the retained frame, matching clean
+Dry for the rest of the block, and the start of the 12 ms return on the
+following block. Wet, the peer Dry lane, and both independently
+reachable splits keep their histories.
+
 The exceptional LR4 tests identify an otherwise representable wide retry,
 an unrepresentable output with representable next state, and an
 unrepresentable next state with representable output. The latter two use
