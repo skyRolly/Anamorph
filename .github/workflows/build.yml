@@ -3053,6 +3053,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Fetch JUCE (configure only)
+        id: crossslice_juce
         run: cmake -B build-juce -G Ninja -DANAMORPH_BUILD_TESTS=OFF -DANAMORPH_BUILD_STANDALONE=OFF >/dev/null
 
       # A7-5E: ARE THE TWO SLICES OF THE SHIPPED UNIVERSAL BINARY NUMERICALLY
@@ -3086,103 +3087,24 @@ jobs:
       # pattern holds against APPLE's libm and Apple Clang is precisely what
       # this step exists to find out.
       #
-      # `--self-check` on every build, per the harness's own argument: a
-      # collapsed scenario set reports 32 confident and meaningless hashes.
+      # Verify the exact built slice and both complete record sets before
+      # reporting. The same-job control runs before either comparison. Missing
+      # or invalid evidence yields NO VERDICT without becoming a release gate.
       - name: A7-5E — cross-slice numeric comparison (reporting only)
+        if: ${{ !cancelled() }}
         continue-on-error: true
         env:
           ROSETTA_ADVERTISE_AVX: 1
+          ANAMORPH_CROSSSLICE_JUCE_OUTCOME: ${{ steps.crossslice_juce.outcome }}
         run: |
-          set +e
-          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
-            echo "::warning::A7-5E: Rosetta 2 unavailable -- the x86_64 slice cannot be EXECUTED here, so the cross-slice comparison is skipped"
+          if [ "$ANAMORPH_CROSSSLICE_JUCE_OUTCOME" != success ]; then
+            reason="NO VERDICT - JUCE preparation did not succeed"
+            printf '%s\n' "::warning::A7-5E def: $reason" "::warning::A7-5E noc: $reason"
+            printf '### A7-5E shipped flags\n- **%s**\n\n### A7-5E -ffp-contract=off on both\n- **%s**\n' \
+              "$reason" "$reason" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          # ADR-0031: the x86_64 slice is now compiled -march=haswell, and Rosetta
-          # 2 does not translate AVX2 unless the process asks for it. Probe before
-          # building two dumps that could only SIGILL. The finding this job
-          # reports is CLOSED and recorded either way (A7_DECISION_PACKET
-          # Decision 3); the job is the standing re-check, not the evidence.
-          printf '#include <immintrin.h>\nint main(void){__m256i a=_mm256_set1_epi32(1);a=_mm256_add_epi32(a,a);return _mm256_extract_epi32(a,0)-2;}\n' > "$RUNNER_TEMP/avx2probe.c"
-          if ! cc -arch x86_64 -march=haswell -O0 "$RUNNER_TEMP/avx2probe.c" -o "$RUNNER_TEMP/avx2probe" 2>/dev/null \
-             || ! arch -x86_64 "$RUNNER_TEMP/avx2probe" 2>/dev/null; then
-            echo "::warning::A7-5E: Rosetta 2 on this image does not execute AVX2 (ADR-0031 compiles the x86_64 slice -march=haswell) -- the cross-slice comparison is skipped"
-            exit 0
-          fi
-          JUCE="${GITHUB_WORKSPACE}/build-juce/_deps/juce-src"
-          build_dump () {   # $1 = arch, $2 = extra flags, $3 = build dir
-            cmake -B "$3" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-              -DANAMORPH_BUILD_DSPDUMP=ON -DANAMORPH_BUILD_TESTS=OFF \
-              -DANAMORPH_BUILD_STANDALONE=OFF \
-              -DCMAKE_OSX_ARCHITECTURES="$1" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 \
-              -DCMAKE_CXX_FLAGS="$2" \
-              -DANAMORPH_JUCE_PATH="$JUCE" >/dev/null 2>&1 \
-            && cmake --build "$3" --target AnamorphDspDump >/dev/null 2>&1
-          }
-          run_dump () {     # $1 = build dir, $2 = runner prefix, $3 = output file
-            local exe; exe="$(find "$1" -name AnamorphDspDump -type f -perm -111 | head -1)"
-            [ -n "$exe" ] || { echo "  (no binary in $1)"; return 1; }
-            $2 "$exe" --self-check >/dev/null 2>&1 || { echo "  (--self-check FAILED for $1 -- hashes not trustworthy)"; return 1; }
-            $2 "$exe" > "$3" 2>&1
-          }
-          # RESULTS GO TO THE STEP SUMMARY AND TO ANNOTATIONS, not only to stdout.
-          # This job's log carries a very large dSYM warning flood, and a result
-          # buried behind it is a result nobody reads -- including the tooling
-          # that fetches logs by tail. `$GITHUB_STEP_SUMMARY` renders on the run
-          # page; `::notice::` is retrievable through the checks API.
-          say () { echo "$1"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; }
-          compare () {      # $1 = label, $2 = flags, $3 = tag
-            say ""; say "### $1"
-            build_dump arm64  "$2" "bd-a-$3" || { say "- arm64 build FAILED"; echo "::notice::A7-5E $3: arm64 build failed"; return 0; }
-            build_dump x86_64 "$2" "bd-x-$3" || { say "- x86_64 build FAILED"; echo "::notice::A7-5E $3: x86_64 build failed"; return 0; }
-            run_dump "bd-a-$3" ""             "d-a-$3.txt" || { say "- arm64 run FAILED"; return 0; }
-            run_dump "bd-x-$3" "arch -x86_64" "d-x-$3.txt" || { say "- x86_64 run FAILED"; return 0; }
-            # SCENARIO RECORDS, NOT TEXT LINES (review 2026-08-30). The dump
-            # prints its self-check verdict, a blank line and two `#` header
-            # lines ahead of the table, and the earlier `grep -c .` counted
-            # every nonblank one of those as an agreeing "line" -- a wording
-            # change in the self-check output would have moved the reported
-            # totals with no DSP change at all. A record is a row whose second
-            # field is a 16-hex FNV hash -- the historical Windows Read-Dump
-            # rule (Windows now validates complete records; its first run counted the
-            # self-check line as a 33rd scenario; same defect class). The
-            # expected count is DERIVED from what parses -- both slices must
-            # yield the same nonzero record count or no verdict is printed --
-            # and the exact comparison is preserved on the full record
-            # (name, hash, latency). Reporting semantics unchanged: every path
-            # still returns 0.
-            parse () {  # $1 = dump output, $2 = sorted records out
-              awk '$1 !~ /^#/ && NF >= 3 && length($2) == 16 && $2 ~ /^[0-9a-f]+$/ \
-                   { print $1, $2, $3 }' "$1" | sort > "$2"
-            }
-            local agree differ na nx
-            parse "d-a-$3.txt" "r-a-$3.txt"
-            parse "d-x-$3.txt" "r-x-$3.txt"
-            na=$(wc -l < "r-a-$3.txt" | tr -d ' ')
-            nx=$(wc -l < "r-x-$3.txt" | tr -d ' ')
-            if [ "$na" -eq 0 ] || [ "$na" -ne "$nx" ]; then
-              say "- **NO VERDICT** — scenario records failed to parse ($na arm64 vs $nx x86_64)"
-              echo "::warning::A7-5E $3: scenario records failed to parse ($na vs $nx) -- no verdict"
-              return 0
-            fi
-            if cmp -s "r-a-$3.txt" "r-x-$3.txt"; then
-              say "- **arm64 == x86_64 — IDENTICAL** (all $na scenarios agree)"
-              echo "::notice::A7-5E $3: arm64 and x86_64 are IDENTICAL ($na scenarios)"
-            else
-              agree=$(join -j1 "r-a-$3.txt" "r-x-$3.txt" 2>/dev/null | awk '$2==$4 && $3==$5' | wc -l | tr -d ' ')
-              differ=$((na - agree))   # a name present on one side only counts as differing
-              say "- **arm64 != x86_64** — $differ of $na scenario(s) differ, $agree agree"
-              echo "::notice::A7-5E $3: $differ of $na scenario(s) differ, $agree agree"
-              say ""; say "  scenarios that AGREE:"
-              join -j1 "r-a-$3.txt" "r-x-$3.txt" 2>/dev/null \
-                | awk '$2==$4 && $3==$5 {print "  - " $1}' | head -40 | tee -a "$GITHUB_STEP_SUMMARY"
-            fi
-          }
-          echo "## A7-5E — cross-slice numeric comparison (reporting only)" >> "$GITHUB_STEP_SUMMARY"
-          compare "A7-5E part 1: shipped flags"            ""                   def
-          compare "A7-5E part 2: -ffp-contract=off on both" "-ffp-contract=off" noc
-          echo "=== end A7-5E (reporting only; this step never fails the job) ==="
-          exit 0
+          python3 scripts/report-macos-crossslice.py
 
 
   macos-intel:

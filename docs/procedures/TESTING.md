@@ -6597,8 +6597,7 @@ executed behavior, not a source-literal assertion. Source-lint, local preflight
 and the Windows A/B job run it; the Windows self-test precedes actual comparison
 in that same job. These fixtures contain synthetic text hashes, no audio or
 committed golden DSP baseline. Local execution, including PowerShell, does not
-establish native Windows behavior. The macOS cross-slice reporting experiment
-keeps its existing parser and non-blocking scope. Evidence-path regressions invoke
+establish native Windows behavior. Evidence-path regressions invoke
 the CLI with each output aliasing each input, for both A/B and C, and assert exact
 raw-byte preservation and that the other evidence output is untouched. They cover
 absolute/relative/parent-directory equivalents and hard links everywhere; symlinks
@@ -6606,6 +6605,16 @@ also run where creation is permitted, otherwise an explicit warning records that
 coverage limit without changing host privileges. Links to independent outputs
 are accepted. The same byte-preservation assertions detect executed report and
 summary clobbers when a seeded mutant bypasses the evidence-path guard.
+
+### macOS cross-slice DSP dump report
+
+`python3 scripts/report-macos-crossslice.py --self-test` checks complete, reordered
+and rejected records, and counts hash and latency changes in the same scenario
+once. The A7-5E job runs these inert controls before either flag pair and
+validates both dumps with the steady-record parser. The report includes the
+executed binary and dump SHA-256 digests. Missing, duplicate, wrong-slice or
+failed evidence receives **NO VERDICT** for that pair. Only complete records
+support an agreement count. This experiment remains reporting-only.
 
 ## pluginval (VST3 + AU conformance)
 
