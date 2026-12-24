@@ -1,5 +1,12 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Complete Windows public staging selection - 2026-12-24 UTC
+
+[CI/CD](procedures/CI_CD.md), [Testing](procedures/TESTING.md),
+[Packaging](procedures/PACKAGING.md) and [Release Process](procedures/RELEASE_PROCESS.md)
+describe complete VST3 and Standalone selection and literal staging checkpoints.
+The Windows control executes the public staging prefix with disposable files.
+
 ## JUCE 9.0.7 acceptance scope - 2026-12-20 UTC
 
 The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md),
@@ -3591,7 +3598,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:3990` and `.github/workflows/build.yml:4075`, this round being
+`.github/workflows/build.yml:3998` and `.github/workflows/build.yml:4083`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare

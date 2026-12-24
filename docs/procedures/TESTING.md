@@ -935,6 +935,10 @@ missing modules and two built configurations must fail. The Windows job also tes
 attribute on the bundle. This fixture checks selection, not native PE validity; the native icon
 resource check and pluginval remain separate gates. The filesystem portion can also run in
 PowerShell on another OS, without claiming Windows resource or shell validation.
+Run `python tests/windows_product_discovery_tests.py` on Windows to exercise the
+public staging checkpoint with disposable files. It checks configure-only and
+duplicate candidates, denied VST3 and Standalone traversal, literal paths and
+restored staging.
 
 ## Headless self-tests (DSP + state)
 

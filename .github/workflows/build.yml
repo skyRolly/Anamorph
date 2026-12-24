@@ -1804,6 +1804,9 @@ jobs:
       - name: Windows VST3 discovery self-test
         run: ./scripts/find-windows-vst3.ps1 -SelfTest
 
+      - name: Windows staging discovery self-test
+        run: python tests/windows_product_discovery_tests.py
+
       - name: Windows self-test startup and exit checks
         run: python tests/windows_self_test_launch_tests.py
 
@@ -2060,15 +2063,20 @@ jobs:
           # two genuinely built bundles still fail instead of guessing Release.
           . ./scripts/find-windows-vst3.ps1
           $vst3 = Get-AnamorphVst3Bundle -BuildRoot 'build'
-          $vst3Bin = @(Get-ChildItem -Recurse -Path $vst3.FullName -File | Where-Object { $_.Extension -eq '.vst3' })
+          $vst3Bin = @(Get-ChildItem -Recurse -LiteralPath $vst3.FullName -File | Where-Object { $_.Extension -eq '.vst3' })
           if ($vst3Bin.Count -ne 1) { Write-Error "expected exactly one .vst3 image inside $($vst3.FullName), found $($vst3Bin.Count)" }
           $vst3Bin = $vst3Bin[0]
-          $exe = @(Get-ChildItem -Recurse -Path build -Filter Anamorph.exe -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq 'Standalone' })
+          try {
+            $exe = @(Get-ChildItem -Force -Recurse -LiteralPath build -Filter Anamorph.exe -File -ErrorAction Stop |
+              Where-Object { $_.Directory.Name -eq 'Standalone' })
+          } catch {
+            throw "Standalone Anamorph.exe search did not complete under build: $($_.Exception.Message)"
+          }
           if ($exe.Count -ne 1) { Write-Error "expected exactly one Standalone Anamorph.exe, found $($exe.Count)" }
           $exe = $exe[0]
           # 2) Copy the public artifact.
-          Copy-Item -Recurse -Force $vst3.FullName $dist
-          Copy-Item -Force $exe.FullName $dist
+          Copy-Item -Recurse -Force -LiteralPath $vst3.FullName $dist
+          Copy-Item -Force -LiteralPath $exe.FullName $dist
           Copy-Item -Force packaging/windows/INSTALL.txt $dist
           # Attribution/support files are NOT staged (packages carry only what
           # a user needs to install; INSTALL.txt is installation-only). They
@@ -2105,7 +2113,7 @@ jobs:
           $leak = Get-ChildItem -Recurse -Path $dist -File |
                   Where-Object { $_.Extension -in '.pdb', '.ilk', '.exp', '.debug' }
           if ($leak) { Write-Error ("customer artifact contains debug files: " + ($leak.FullName -join ', ')) }
-          "public_ok=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "public_ok=true" | Out-File -LiteralPath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
           # 5) Retain each shipped image's linker PDB (abort here is now
           #    leak-safe), identified via its embedded CodeView record rather
@@ -2145,7 +2153,7 @@ jobs:
           # -Encoding utf8 is explicit: the runner uses pwsh 7 (UTF-8 by default),
           # but Windows PowerShell 5.1 would write UTF-16LE and the runner would
           # not parse the output at all.
-          "debug_artifacts=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "debug_artifacts=true" | Out-File -LiteralPath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       # 0.9.0 packaging (additive): a user-installable Inno Setup installer
       # built from the SAME validated (debug-purged) staging directory the zip

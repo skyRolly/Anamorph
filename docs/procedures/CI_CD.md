@@ -279,7 +279,9 @@ Both consumers use its shared selector for an actual `Contents/x86_64-win/Anamor
 module, rather than counting JUCE's configure-time `desktop.ini`-only directories. The
 self-test reproduces four configuration shells, accepts one built bundle (including the
 Windows System attribute), and refuses zero or multiple built modules. Validation strictness,
-pass counts and the existing PE/PDB staging checks remain unchanged.
+pass counts and the existing PE/PDB staging checks remain unchanged. The shared
+VST3 search and Standalone staging search must finish before public copying begins.
+Selection, copying and staging checkpoints use literal paths.
 
 ## Triggers
 
