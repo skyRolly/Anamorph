@@ -3537,7 +3537,7 @@ jobs:
   #
   #  SELF-PROOF THE FLAG IS LIVE: 0/32 would be trivially true if /arch:AVX2
   #  silently failed to apply to B, so the job asserts the flag IS in B's
-  #  generated build files and IS NOT in A's before comparing. The dump target
+  #  Release target command records and IS NOT in A's. The dump target
   #  deliberately excludes LTO; JUCE is fetched once (build A) and reused via
   #  ANAMORPH_JUCE_PATH, the macos-crossslice pattern.
   windows-avx2-ab:
@@ -3555,6 +3555,16 @@ jobs:
           python scripts/check-dsp-dump.py --self-test
           if ($LASTEXITCODE -ne 0) {
             Write-Host '::error::INFRASTRUCTURE: DSP dump parser liveness failed'
+            exit 1
+          }
+
+      - name: MSVC dump flag evidence liveness
+        shell: pwsh
+        run: |
+          $global:LASTEXITCODE = $null
+          python -BO scripts/check-msvc-dump-flags.py --self-test
+          if ($null -eq $LASTEXITCODE -or $LASTEXITCODE -ne 0) {
+            Write-Host '::error::INFRASTRUCTURE: MSVC dump flag verifier self-test failed'
             exit 1
           }
 
@@ -3597,6 +3607,12 @@ jobs:
             try {
               $exe = Join-Path $dir 'AnamorphDspDump_artefacts/Release/AnamorphDspDump.exe'
               if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { return 'missing' }
+              if ($dir -ne 'build-c') {
+                $profile = if ($dir -eq 'build-a') { 'A' } else { 'B' }
+                $receipt = @($targetEvidence.builds | Where-Object { $_.profile -ceq $profile })
+                if ($receipt.Count -ne 1 -or $receipt[0].path -cne "$dir/AnamorphDspDump_artefacts/Release/AnamorphDspDump.exe" -or
+                    $receipt[0].sha256 -ne (Get-FileHash -LiteralPath $exe).Hash) { return 'executable identity' }
+              }
               if (Test-Path -LiteralPath $out) { return 'stale output' }
               [string[]]$dumpArgs = @()
               if ($suite -eq 'transitions') { $dumpArgs = @('--transitions') }
@@ -3608,12 +3624,6 @@ jobs:
               if ($null -eq $LASTEXITCODE -or $LASTEXITCODE -ne 0) { return 'run' }
               return 'ok'
             } catch { Say "- Dump unavailable ($dir/$suite): $($_.Exception.Message)"; return 'launch error' }
-          }
-          function Flag-Count([string]$dir) {
-            # Self-proof the flag is live: /arch:AVX2 must appear in B's
-            # generated VS project files and not in A's, else 0/32 is trivial.
-            return @(Get-ChildItem -Path $dir -Recurse -Filter '*.vcxproj' |
-                     Select-String -Pattern 'AdvancedVectorExtensions2|/arch:AVX2' -List).Count
           }
 
           function Compare-Dump([string]$mode, [string]$suite, [string]$left, [string]$right, [string]$report) {
@@ -3699,12 +3709,23 @@ jobs:
           Say "- MSVC toolset **$version** (14.30+ non-contracting /fp:precise default: YES)"
           Say "- A = ``ANAMORPH_X86_ISA_BASELINE=OFF`` (SSE2 baseline, /fp:precise) | B = shipped configuration (``/arch:AVX2`` via AnamorphHardening, default /fp:precise)"
 
-          $fa = Flag-Count 'build-a'; $fb = Flag-Count 'build-b'
-          if ($fb -eq 0) { Die-Infra '/arch:AVX2 not found in any build-b project file -- the flag did not apply, so an identical A/B would be vacuous' }
-          if ($fa -ne 0) { Die-Infra '/arch:AVX2 found in build-a (the baseline) -- ANAMORPH_X86_ISA_BASELINE=OFF did not take effect, so the A/B compares nothing' }
-          Say "- flag liveness: ``/arch:AVX2`` in $fb build-b project file(s), 0 in build-a -- the comparison is real"
+          if (Test-Path -LiteralPath 'dsp-dump-flags.json') { Die-Infra 'stale target evidence' }
+          $global:LASTEXITCODE = $null
+          try {
+            python -B scripts/check-msvc-dump-flags.py --report dsp-dump-flags.json
+          } catch {
+            Die-Infra "MSVC dump flag verifier could not start ($($_.Exception.Message))"
+          }
+          if ($null -eq $LASTEXITCODE -or $LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath 'dsp-dump-flags.json' -PathType Leaf)) {
+            Die-Infra 'recorded Release x64 A/B compiler and linker evidence is unavailable'
+          }
+          $targetEvidence = Get-Content -LiteralPath 'dsp-dump-flags.json' -Raw | ConvertFrom-Json -AsHashtable
+          if ($targetEvidence.schema_version -ne 1 -or $targetEvidence.builds.Count -ne 2) {
+            Die-Infra 'incomplete Release x64 target evidence'
+          }
+          Say '- flag liveness: Release x64 AnamorphDspDump target commands verified for A and B'
           @{ source_head = $env:GITHUB_SHA; run_id = $env:GITHUB_RUN_ID; job = $env:GITHUB_JOB;
-             toolset = $version; baseline_avx2_projects = $fa; shipped_avx2_projects = $fb } |
+             toolset = $version; flag_evidence = 'dsp-dump-flags.json' } |
             ConvertTo-Json | Set-Content -Encoding utf8 'dsp-dump-context.json'
 
           $ra = Run-Dump 'build-a' 'd-a.txt'; if ($ra -ne 'ok') { Die-Infra "dump A did not execute cleanly ($ra)" }
