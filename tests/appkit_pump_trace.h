@@ -1,7 +1,7 @@
 #pragma once
 
-// Test-only, single-writer recorder. The launcher reads the committed prefix
-// after the child exits, including when its watchdog interrupted an operation.
+// Test-only, single-writer recorder. Live reads guide optional parent samples.
+// Verify them against the committed prefix after exit, including on timeout.
 #include <CoreFoundation/CoreFoundation.h>
 #include <atomic>
 #include <cstddef>

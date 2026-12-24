@@ -39,7 +39,7 @@
   The trace cannot identify the source or distinguish blocking from
   descheduling. Keep this failure open independently of earlier causes.
   The owner authorized [additional observations](procedures/TESTING.md#editor-return-and-keypad-enter)
-  on the existing native Intel replay. No gate or timing change.
+  on the existing native Intel replay. No gate or deadline change.
 - **Likelihood and impact:** four observed CI failures; recurrence rate and any
   supported-host or product impact are unknown. A prior Intel replay and the
   ARM64 replay in the first failing workflow passed. Their results do not
