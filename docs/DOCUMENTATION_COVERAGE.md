@@ -4,7 +4,7 @@
 
 [CI/CD](procedures/CI_CD.md) and [Testing](procedures/TESTING.md#msvc-dump-target-evidence)
 describe per-source MSVC option checks, link and executable identity and the
-separate portable and native controls.
+separate portable and native controls. The context report links to the flag receipt.
 
 ## Windows DSP dump process evidence - 2026-12-24 UTC
 

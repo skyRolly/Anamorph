@@ -404,7 +404,7 @@ parser/contract; this change does not validate that lane's input semantics.
 
 The always-attempted `Anamorph-Windows-dsp-dump-validation` evidence artifact
 retains unmodified `d-*.txt`, `dsp-dump-ab.json`, optional `dsp-dump-c.json`, and
-`dsp-dump-context.json` (source head, run/job, MSVC toolset and flag counts).
+`dsp-dump-context.json` (source head, run/job, MSVC toolset and the target evidence filename).
 Each comparison report records raw file SHA-256, validation status and, only for
 valid inputs, records with hash/latency/source line. See TESTING's
 [record contract and result schema](TESTING.md#validating-windows-ab-dsp-dump-records).
