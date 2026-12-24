@@ -1572,14 +1572,14 @@ static void checkDryAllpassBlockBoundary (int lane)
         clean[0][i] = .125f + static_cast<float> (i) / 256.f;
         clean[1][i] = -.25f + static_cast<float> (i) / 128.f;
     }
-    const auto render = [&clean] (Owner& owner) {
+    const auto render = [&clean] (Owner& owner, int count) {
         auto wet = clean, aligned = clean;
-        owner.processBlock (wet[0].data(), wet[1].data(), frames,
+        owner.processBlock (wet[0].data(), wet[1].data(), count,
                             clean[0].data(), clean[1].data(), aligned[0].data(), aligned[1].data());
         return std::array { wet, aligned };
     };
     for (int i = 0; i < 4; ++i)
-        render (subject);
+        render (subject, frames);
 
     auto& bank = Access::selectedBank (subject, false);
     // A finite first split feeds the exceptional allpass. Wet and the
@@ -1607,8 +1607,8 @@ static void checkDryAllpassBlockBoundary (int lane)
                && std::abs (last) > 1.f && ! std::isfinite (*oracleState[1]),
            "H4 premise: a finite frame-zero reconstruction loses only the allpass continuation");
 
-    const auto faultBlock = render (subject);
-    const auto controlBlock = render (reference);
+    const auto faultBlock = render (subject, frames);
+    const auto controlBlock = render (reference, frames);
     const auto& affected = faultBlock[1][index];
     check (juce::exactlyEqual (affected[0], last),
            "H4: the allpass loss preserves the block's last valid Dry frame");
@@ -1626,8 +1626,8 @@ static void checkDryAllpassBlockBoundary (int lane)
            "H4: only the consumed allpass state is cleared before the repaired block");
 
     Access::setState (referenceBank.dax[1], lane, repaired);
-    const auto next = render (subject);
-    const auto unblended = render (reference);
+    const auto next = render (subject, frames);
+    const auto unblended = render (reference, frames);
     bool returned = true;
     for (std::size_t i = 0; i < frames; ++i)
     {
@@ -1638,6 +1638,65 @@ static void checkDryAllpassBlockBoundary (int lane)
     check (returned && Access::dryRecovery (subject, lane) == recoveryFrames - frames
                && sameWetWords (next[1][peer], unblended[1][peer]),
            "H4: reconstruction returns from the repaired allpass at the next block boundary");
+
+    // A second live loss occurs after 16 return frames. Its finite first
+    // frame still uses the original ramp. Only then can clean Dry take over.
+    constexpr int faultFrames = 7;
+    for (auto* target : { &bank, &referenceBank })
+        Access::setState (target->dx[0], lane, { 0.f, 0.f, 0.f, .875f * limit });
+    Access::setState (bank.dax[1], lane, seeded);
+    first = bank.dx[0];
+    second = bank.dx[1];
+    splitFault = Fault::valid;
+    first.processSample<true> (lane, clean[index][0], input, remainder, &splitFault);
+    second.processSample<true> (lane, remainder, low, high, &splitFault);
+    for (std::size_t i = 0; i < seeded.size(); ++i)
+        *oracleState[i] = seeded[i];
+    const float lastAgain = (oracle.processSampleAllpass (lane, input) + low) + high;
+    const double oldWeight = double (recoveryFrames - frames - 1) / recoveryFrames;
+    const auto held = static_cast<float> (oldWeight * clean[index][0] + (1. - oldWeight) * lastAgain);
+    const auto again = render (subject, faultFrames);
+    const auto paired = render (reference, faultFrames);
+    const auto sameWord = [] (float a, float b) {
+        return std::bit_cast<std::uint32_t> (a) == std::bit_cast<std::uint32_t> (b);
+    };
+    check (splitFault == Fault::valid && std::isfinite (lastAgain) && ! std::isfinite (*oracleState[1])
+               && std::abs (held) > 1.f && sameWord (again[1][index][0], held)
+               && std::equal (again[1][index].begin() + 1, again[1][index].begin() + faultFrames,
+                              clean[index].begin() + 1, sameWord),
+           "H4: a second allpass loss retains the first ramp on its last good sample before clean fallback");
+    check (sameWetWords (state (bank.dax[1], lane), repaired)
+               && sameWetWords (state (bank.dx[0], lane), state (referenceBank.dx[0], lane))
+               && sameWetWords (state (bank.dx[1], lane), state (referenceBank.dx[1], lane))
+               && sameWetWords (again[0][0], paired[0][0]) && sameWetWords (again[0][1], paired[0][1])
+               && sameWetWords (again[1][peer], paired[1][peer])
+               && Access::dryRecovery (subject, lane) == recoveryFrames
+               && Access::dryRecovery (subject, 1 - lane) == 0,
+           "H4: a second loss rearms the full return for the repaired lane alone");
+
+    Access::setState (referenceBank.dax[1], lane, repaired);
+    bool exact = true;
+    // Stop one frame before the return ends. Cross the endpoint and
+    // inspect the following full-strength sample in the same short block.
+    for (int done = 0; done <= recoveryFrames;)
+    {
+        const int count = done == recoveryFrames - 1 ? 2 : std::min (13, recoveryFrames - 1 - done);
+        const auto actual = render (subject, count);
+        const auto expected = render (reference, count);
+        for (int i = 0; i < count; ++i)
+        {
+            const auto j = static_cast<std::size_t> (i);
+            const double weight = double (std::max (0, recoveryFrames - 1 - done - i)) / recoveryFrames;
+            const auto sample = static_cast<float> (weight * clean[index][j] + (1. - weight) * expected[1][index][j]);
+            exact &= std::isfinite (sample) && sameWord (actual[1][index][j], sample);
+        }
+        done += count;
+        exact &= sameWetWords (actual[0][0], expected[0][0]) && sameWetWords (actual[0][1], expected[0][1])
+              && sameWetWords (actual[1][peer], expected[1][peer])
+              && Access::dryRecovery (subject, lane) == std::max (0, recoveryFrames - done)
+              && Access::dryRecovery (subject, 1 - lane) == 0;
+    }
+    check (exact, "H4: the second repaired return lasts 576 frames across short blocks and stays complete");
 }
 
 static void test()

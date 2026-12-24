@@ -1,5 +1,11 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Second allpass loss during a partial return - 2026-12-24 UTC
+
+[Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
+records the second-loss sequence for both diagnostic Dry lanes, including
+the repaired history, countdown and endpoint checks.
+
 ## JUCE 9.0.7 acceptance scope - 2026-12-20 UTC
 
 The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md),

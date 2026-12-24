@@ -8666,6 +8666,11 @@ Dry for the rest of the block, and the start of the 12 ms return on the
 following block. Wet, the peer Dry lane, and both independently
 reachable splits keep their histories.
 
+After 16 return frames the direct test injects a second live allpass loss in
+a seven-frame block. The last good frame still follows the first ramp. The
+remaining samples use clean Dry. A full 576-frame return starts at the next
+block and is checked across unequal blocks through the first frame beyond it.
+
 The exceptional LR4 tests identify an otherwise representable wide retry,
 an unrepresentable output with representable next state, and an
 unrepresentable next state with representable output. The latter two use
