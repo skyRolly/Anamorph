@@ -1,5 +1,14 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Native Intel AppKit wait evidence - 2026-12-24 UTC
+
+[RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
+and [known issues](KNOWN_ISSUES.md#native-intel-appkit-replay-callback-completion-2026-12-14-utc)
+record the failed #305 check. [Testing](procedures/TESTING.md#editor-return-and-keypad-enter)
+and [CI](procedures/CI_CD.md) describe optional observer phases and
+sampled thread states within the existing Intel evidence route.
+The replay assertions, deadlines and release obligations are unchanged.
+
 ## JUCE 9.0.7 acceptance scope - 2026-12-20 UTC
 
 The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md),

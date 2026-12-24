@@ -7254,6 +7254,34 @@ source handling unresolved. The completion assertion retains its
 three-second wait. [Trace format](../../tests/appkit_pump_trace.h)
 [RISK-022](../FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
 
+For the owner-authorized Intel follow-up, inspect the manifest and process
+result before interpreting the observations. Keep older AKTPUMP2 captures
+with their original schema. AKTPUMP3 retains the 32-byte little-endian
+header and event layouts, points 1-19 and existing order. The two clocks
+are Darwin `CLOCK_MONOTONIC_RAW` and thread CPU in ns (all ones if missing).
+Of 32,768 slots, activity records may use at most 16,384. Count and drops
+bound interpretation even if the child was killed. For each traced text
+wait, CF begin value 1 means the default-mode observer was installed.
+Point 20 records activity (low 32 bits) and observed nesting (high 32 bits)
+inside the existing CF call. Entry increments depth before recording and
+exit decrements afterwards. Compare entry, timer/source preparation,
+before/after waiting and exit with callback markers and the CF result.
+A handled source does not identify the source or imply JUCE delivery.
+A wait phase is not a measurement of time asleep.
+
+The existing launcher samples the first text wait at most every 100 ms
+in its parent process. See `first_wait` in `result.json`. Only interpret
+a sample if its nonzero thread ID agrees with the completed post and
+wait records, its prefix belongs to that case, and both raw-clock query
+timestamps lie within the final interval under study. Treat missing,
+dropped, mismatched or incomplete data as inconclusive. Darwin libproc
+is version-sensitive. Its thread states 3 and 4 indicate waiting at
+a sample. State 1 includes both running and runnable. Compare cumulative
+CPU deltas and phase progress across samples. A flat counter alone
+cannot prove descheduling. Sampling can perturb timing and cannot
+recover a stack or exact wakeup history. The original child status,
+three-second assertion and single 120-second watchdog still govern.
+
 For an unpatched comparison, configure `ANAMORPH_JUCE_PATH` with a clean
 disposable JUCE checkout at an explicit alternative revision, build
 `AnamorphStateTests`, and pass `--comparison` to the same launcher. It

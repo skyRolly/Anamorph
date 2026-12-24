@@ -71,15 +71,16 @@ struct Fixture
     template<class Predicate>
     void waitFor (Predicate ready, const char* observation, Trace* trace = nullptr)
     {
+        appkit_pump_trace::PumpObserver observer (trace);
         const auto deadline = juce::Time::getMillisecondCounterHiRes() + 3000.0;
         if (trace != nullptr) trace->mark (Point::waitBegin, threadId());
         while (! ready() && juce::Time::getMillisecondCounterHiRes() < deadline)
         {
             @autoreleasepool
             {
-                if (trace != nullptr) trace->mark (Point::cfBegin);
+                observer.begin();
                 const auto drained = CFRunLoopRunInMode (kCFRunLoopDefaultMode, 0.01, true);
-                if (trace != nullptr) trace->mark (Point::cfEnd, static_cast<std::uint64_t> (drained));
+                observer.end (drained);
 
                 if (trace != nullptr) trace->mark (Point::dequeueBegin);
                 auto* event = [NSApp nextEventMatchingMask: NSEventMaskAny
