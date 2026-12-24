@@ -7127,10 +7127,10 @@ unique results and nonzero discovery exits after a match for either suite.
 On Windows, run `python tests/windows_self_test_launch_tests.py` from the checkout
 with PowerShell and the normal native build tools available. It runs the actual
 Windows CI self-test step in a temporary tree using a small native executable.
-Successful execution reaches all three markers. A completed DSP exit of 23
-fails before State. An execution denial on the test-owned DSP copy also fails
-before State while the file remains visible and readable. This last case
-checks a launch error with no native exit code.
+Temporary fixtures cover missing and ambiguous programs, unreadable subtrees, a
+unique Debug result, literal paths, DSP and State launch and exit handling,
+replay exit 77, and restored success. The ordered trace distinguishes the Python
+dispatcher from its test-owned native child.
 
 ## Disposable filesystem for Linux production-host tests
 
