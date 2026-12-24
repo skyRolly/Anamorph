@@ -27,3 +27,9 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $false
           python -B hosted_probe.py --original pinned/.github/workflows/build.yml --candidate selftest-build.yml --fixture windows_self_test_launch_tests.py --product-fixture windows_product_discovery_tests.py --product-candidate product-build.yml --original-selector pinned/scripts/find-windows-vst3.ps1 --candidate-selector find-windows-vst3.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compare original and guarded Windows dump workflow
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          python -B windows_dump_execution_tests.py --repository pinned --workflow ab-build.yml --original pinned/.github/workflows/build.yml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

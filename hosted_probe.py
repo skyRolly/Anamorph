@@ -129,7 +129,9 @@ def main():
           f"candidate={sha256(args.candidate.read_bytes()).hexdigest()}", flush=True)
     with TemporaryDirectory(prefix="anamorph-windows-comparison-") as directory:
         owned = Path(directory)
-        root = owned / "checkout with [spaces] & punctuation"
+        # Isolate the incomplete-search failure from the separately observed
+        # original Get-FileHash wildcard failure in a bracketed checkout.
+        root = owned / "original checkout with spaces"
         root.mkdir()
         env = module.fixture_environment(os.environ)
         sid = next(csv.reader(module.run(["whoami", "/user", "/fo", "csv", "/nh"], root,

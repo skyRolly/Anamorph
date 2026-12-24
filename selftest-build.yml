@@ -1786,7 +1786,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           @{
             source = $source
-            sha256 = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            sha256 = (Get-FileHash -LiteralPath $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           } | ConvertTo-Json -Compress | Set-Content -Encoding utf8NoBOM build/windows-state-build.json
 
       - name: Verify generated product identities
@@ -1862,7 +1862,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/state_isolation_tests.py --full-suite -- $stateExe.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $head = git rev-parse HEAD
-          $binary = (Get-FileHash $stateExe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $binary = (Get-FileHash -LiteralPath $stateExe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           $os = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
           $cpu = [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture
           $utc = (Get-Date).ToUniversalTime().ToString('o')
