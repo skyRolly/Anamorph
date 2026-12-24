@@ -1168,7 +1168,10 @@ at 60 minutes, and nothing in the lane was weakened or skipped to fit it.
 3. **Build** — `cmake --build build --config Release`.
 4. **DSP + state self-tests** — `scripts/run-tests.sh` runs `AnamorphTests` **and**
    `AnamorphStateTests` fail-closed (Linux/macOS); on Windows the step locates and runs both
-   `AnamorphTests.exe` and `AnamorphStateTests.exe`, propagating the first failing exit code.
+   `AnamorphTests.exe` and `AnamorphStateTests.exe`. Windows treats a failed process launch
+   as a terminating PowerShell error and checks completed native exit codes separately.
+   The [startup control](../../tests/windows_self_test_launch_tests.py) exercises the same
+   step before the suites run.
    Discovery is fail-closed on **ambiguity** as well as absence, on all three platforms: exactly one
    match is required, and both binaries are located before either runs. The previous
    `find … | head -n1` / `Select-Object -First 1` took whichever path enumerated first, so a
