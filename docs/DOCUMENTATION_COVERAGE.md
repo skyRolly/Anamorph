@@ -1,5 +1,11 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Diagnostic engine Dry allpass recovery - 2026-12-24 UTC
+
+[Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
+distinguishes the direct owner test from the engine history and delay checks
+in the diagnostic LR4 exceptional suite.
+
 ## JUCE 9.0.7 acceptance scope - 2026-12-20 UTC
 
 The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md),
