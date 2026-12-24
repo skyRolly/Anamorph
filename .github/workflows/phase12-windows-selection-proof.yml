@@ -1,0 +1,29 @@
+name: Phase XII Windows selection controls
+
+on:
+  push:
+    branches: [codex/phase12-windows-selection-proof]
+
+permissions:
+  contents: read
+
+jobs:
+  selection:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7d3fcb2da03c250a941b5927f479885795f21c0b
+          path: pinned
+          persist-credentials: false
+      - name: Check original and candidate Windows entry points
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          python -B hosted_probe.py --original pinned/.github/workflows/build.yml --candidate selftest-build.yml --fixture windows_self_test_launch_tests.py --product-fixture windows_product_discovery_tests.py --product-candidate product-build.yml --original-selector pinned/scripts/find-windows-vst3.ps1 --candidate-selector find-windows-vst3.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
