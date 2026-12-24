@@ -6608,7 +6608,8 @@ summary clobbers when a seeded mutant bypasses the evidence-path guard.
 
 ### macOS cross-slice DSP dump report
 
-`python3 scripts/report-macos-crossslice.py --self-test` checks complete, reordered
+`python3 scripts/report-macos-crossslice.py --self-test` exercises unique and duplicate
+executable discovery with inert files. It also checks complete, reordered
 and rejected records, and counts hash and latency changes in the same scenario
 once. The A7-5E job runs these inert controls before either flag pair and
 validates both dumps with the steady-record parser. The report includes the

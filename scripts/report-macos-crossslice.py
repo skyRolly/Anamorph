@@ -41,6 +41,16 @@ def check_rosetta(root):
     run([*prefix, binary], "Rosetta AVX2 prerequisite")
 
 
+def select_dump(root, arch):
+    matches = run(["find", root, "-name", DUMP_NAME, "-type", "f", "-print0"], f"{arch} discovery")
+    found = [Path(os.fsdecode(path)) for path in matches.split(b"\0") if path]
+    binary = root / f"{DUMP_NAME}_artefacts/Release/{DUMP_NAME}"
+    if found != [binary] or not os.access(binary, os.X_OK) or binary.resolve(strict=True) != binary:
+        raise ValueError(f"{arch} discovery requires exactly one executable at "
+                         f"{binary.relative_to(root)}, found {len(found)} candidate(s)")
+    return binary
+
+
 def run_dump(root, arch, flags, juce, self_check_header):
     run(["cmake", "-B", root, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
          "-DANAMORPH_BUILD_DSPDUMP=ON", "-DANAMORPH_BUILD_TESTS=OFF",
@@ -48,12 +58,7 @@ def run_dump(root, arch, flags, juce, self_check_header):
          "-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13", f"-DCMAKE_CXX_FLAGS={flags}",
          f"-DANAMORPH_JUCE_PATH={juce}"], f"{arch} configure")
     run(["cmake", "--build", root, "--target", DUMP_NAME], f"{arch} build")
-    matches = run(["find", root, "-name", DUMP_NAME, "-type", "f", "-print0"], f"{arch} discovery")
-    found = [Path(os.fsdecode(path)) for path in matches.split(b"\0") if path]
-    binary = root / f"{DUMP_NAME}_artefacts/Release/{DUMP_NAME}"
-    if found != [binary] or not os.access(binary, os.X_OK) or binary.resolve(strict=True) != binary:
-        raise ValueError(f"{arch} discovery requires exactly one executable at "
-                         f"{binary.relative_to(root)}, found {len(found)} candidate(s)")
+    binary = select_dump(root, arch)
     slices = run(["lipo", "-archs", binary], f"{arch} slice inspection").decode("ascii").split()
     if slices != [arch]:
         raise ValueError(f"{arch} expected a thin {arch} executable, found {slices}")
@@ -105,7 +110,22 @@ def self_test(parse_dump):
             pass
         else:
             raise ValueError("A7-5E self-test accepted invalid or incomplete records")
-    print("A7-5E self-test passed: complete records, combined differences and invalid evidence")
+    with tempfile.TemporaryDirectory(prefix="anamorph-dump-discovery-") as directory:
+        root = Path(directory).resolve(strict=True)
+        binary = root / f"{DUMP_NAME}_artefacts/Release/{DUMP_NAME}"
+        binary.parent.mkdir(parents=True)
+        binary.touch(mode=0o700)  # Inert: the selection check neither inspects nor runs it.
+        if select_dump(root, "arm64") != binary:
+            raise ValueError("A7-5E self-test chose the wrong unique executable")
+        (root / DUMP_NAME).touch(mode=0o700)
+        try:
+            select_dump(root, "arm64")
+        except ValueError as error:
+            if "found 2 candidate(s)" not in str(error):
+                raise
+        else:
+            raise ValueError("A7-5E self-test accepted multiple executables")
+    print("A7-5E self-test passed: executable discovery, complete records, combined differences and invalid evidence")
 
 
 def measure(root, tag, flags, dump_tools):
