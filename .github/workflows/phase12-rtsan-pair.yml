@@ -1,0 +1,36 @@
+name: Phase XII matched clean DSP instrumentation
+on:
+  push:
+    branches: [codex/phase12-rtsan-pair]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cd472429f9075ee92ab275c1a43085ef0483f71c
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: phase12-control
+          persist-credentials: false
+      - name: Install build dependencies
+        uses: ./.github/actions/setup-linux-build
+        with:
+          clang-version: 22
+      - name: Verify clean production and diagnostic DSP, H4 and LR4
+        run: bash phase12-control/run-rtsan.sh
+      - name: Seal private receipts
+        if: ${{ !cancelled() }}
+        run: bash phase12-control/seal-evidence.sh
+      - name: Retain private build and run receipts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: phase12-matched-clean-dsp
+          path: ${{ runner.temp }}/phase12-rtsan/evidence.tar.gz.cms*
+          if-no-files-found: error
+          retention-days: 7
