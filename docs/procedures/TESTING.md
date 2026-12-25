@@ -7265,11 +7265,15 @@ python3 scripts/run-darwin-key-probe.py ./build/AnamorphStateTests_artefacts/Rel
 The normal native Intel CI replay adds `--evidence-dir` for an attempt-specific
 artifact. It stores the pre-launch executable and build receipt, the raw bytes
 written by the process, and a separate exit and timeout record. The launcher
-reaps a timed-out process at the existing 120-second deadline and retains any
-output it wrote. A successful process must leave an intact completion marker and
+uses a single 120-second timed wait. On timeout it kills and reaps the child,
+retains partial output and returns status 2. It reads optional trace data only
+after reaping. A successful process must leave an intact completion marker and
 manifest. `python3 scripts/run-darwin-key-probe.py --self-test` exercises capture
 with portable fixture processes, including a nonzero exit, a timeout with
 partial output, missing or incomplete output, and refusal of a mismatched binary.
+A late-success control stalls any live trace read for four seconds while a
+child would report success after three. The two-second fixture timeout must
+win and preserve the partial output, trace and manifest.
 These controls do not execute AppKit. The retained output can identify the exact
 failing process in a new RISK-022 recurrence. The native Intel evidence run
 also retains bounded observations from the same-window replay. They record
@@ -7284,6 +7288,27 @@ evidence verdicts. Elapsed time alone leaves blocking, scheduling and
 source handling unresolved. The completion assertion retains its
 three-second wait. [Trace format](../../tests/appkit_pump_trace.h)
 [RISK-022](../FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
+
+For the owner-authorized Intel follow-up, inspect the manifest and process
+result before interpreting the observations. Keep older AKTPUMP2 captures
+with their original schema. AKTPUMP3 retains the 32-byte little-endian
+header and event layouts, points 1-19 and existing order. The two clocks
+are Darwin `CLOCK_MONOTONIC_RAW` and thread CPU in ns (all ones if missing).
+Of 32,768 slots, activity records may use at most 16,384. Count and drops
+bound interpretation even if the child was killed. For each traced text
+wait, CF begin value 1 means the default-mode observer was installed.
+Point 20 records activity (low 32 bits) and observed nesting (high 32 bits)
+inside the existing CF call. Entry increments depth before recording and
+exit decrements afterwards. Compare entry, timer/source preparation,
+before/after waiting and exit with callback markers and the CF result.
+A handled source does not identify the source or imply JUCE delivery.
+A wait phase is not a measurement of time asleep.
+
+The [e46af701 Intel capture](https://github.com/skyRolly/Anamorph/actions/runs/51604989341/job/159502811793)
+also included live thread samples in `result.json` under `first_wait`. A
+synchronous query could block across the watchdog deadline and allow a late
+success. The launcher no longer takes those samples. The retained phase and
+CPU records alone cannot distinguish blocking from descheduling.
 
 For an unpatched comparison, configure `ANAMORPH_JUCE_PATH` with a clean
 disposable JUCE checkout at an explicit alternative revision, build

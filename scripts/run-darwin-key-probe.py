@@ -86,6 +86,8 @@ def capture_probe(command, env, log, timeout):
                                                      stderr=subprocess.STDOUT) as process:
         started = utc()
         try:
+            # A live trace read could block past the deadline and let a
+            # late zero exit win. Inspect optional evidence only after reap.
             return started, process.wait(timeout=timeout), False
         except subprocess.TimeoutExpired:
             process.kill()
@@ -168,14 +170,26 @@ def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT
 
 def self_test():
     # Run real fixture children with platform-neutral output; no native replay is launched.
-    from contextlib import redirect_stderr, redirect_stdout
+    from contextlib import nullcontext, redirect_stderr, redirect_stdout
     from types import SimpleNamespace
     from unittest.mock import patch
 
     binary = Path(sys.executable).resolve(strict=True)
     content_hash = sha256(binary)
     success = "123 checks, 0 failure(s) in test-owned AppKit peer replay"
+
+    # A live trace read used to keep the launcher out of wait() until after
+    # a late child had exited zero. Stall that read past both the two-second
+    # budget and the child's success marker. The watchdog must win.
+    def stall_trace_read(*_):
+        import time
+        time.sleep(4)
+        return b""
+
     cases = (
+        ("late-success", "import os, pathlib, time; "
+         "pathlib.Path(os.environ['ANAMORPH_APPKIT_PUMP_TRACE']).write_bytes(b'partial pump evidence'); "
+         f"print('partial output', flush=True); time.sleep(3); print({success!r})", 2, -9, True, False),
         ("pass", f"print({success!r})", 0, 0, False, False),
         ("failure", "print('fixture failure'); raise SystemExit(17)", 17, 17, False, False),
         ("failure-no-output", "raise SystemExit(17)", 17, 17, False, True),
@@ -193,8 +207,10 @@ def self_test():
             for name, code, status, exit_code, timed_out, errors in cases:
                 case = root / name
                 command = [str(binary), "-c", code]
-                outcome = run_with_evidence(command, os.environ, case, "fixture", content_hash,
-                                            timeout=2 if timed_out else TIMEOUT)
+                stall = patch.object(os, "pread", stall_trace_read, create=True)
+                with stall if name == "late-success" else nullcontext():
+                    outcome = run_with_evidence(command, os.environ, case, "fixture", content_hash,
+                                                timeout=2 if timed_out else TIMEOUT)
                 result = json.loads((case / "result.json").read_text(encoding="ascii"))
                 captured = (case / "appkit.log").read_bytes()
                 if (outcome != status or not result["process_started_utc"] or not result["process_completed_utc"]
@@ -205,7 +221,7 @@ def self_test():
                 fields = (line.split("  ", 1) for line in (case / "SHA256SUMS").read_text(encoding="ascii").splitlines())
                 rows = {file: digest for digest, file in fields}
                 expected_names = {"AnamorphStateTests", "appkit.log", "binary-receipt.json", "result.json"}
-                if name == "trace-timeout":
+                if name in ("trace-timeout", "late-success"):
                     expected_names.add("appkit-pump.bin")
                     if (case / "appkit-pump.bin").read_bytes() != b"partial pump evidence":
                         raise AssertionError("AppKit pump evidence was lost after watchdog timeout")
@@ -262,7 +278,7 @@ def self_test():
                     or not any("fixture console failure" in error for error in result["evidence_errors"])
                     or not any("original SHA-256" in error for error in result["evidence_errors"])):
                 raise AssertionError("Final evidence checks lost a readback error or the original process exit")
-    print("AppKit evidence controls passed (capture, failure, timeout, missing or truncated output, and unexecuted probe)")
+    print("AppKit evidence controls passed (capture, failure, timeout, late success, missing or truncated output, and unexecuted probe)")
 
 
 def main():

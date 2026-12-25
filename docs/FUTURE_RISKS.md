@@ -27,10 +27,23 @@
   dispatch or callback stages. Integrated main `fdfad503` passed its separate
   replay. The earlier failure and its cause remain open.
   [Failed job](https://github.com/skyRolly/Anamorph/actions/runs/50505049007/job/155836639798) [Original artifact](https://github.com/skyRolly/Anamorph/actions/runs/50505049007/artifacts/17317174390) [Integrated Intel job](https://github.com/skyRolly/Anamorph/actions/runs/50517253295/job/155874441740)
-- **Likelihood and impact:** three observed CI failures; recurrence rate and any
+- **2026-12-24 UTC recurrence:** [PR #305, attempt 1](https://github.com/skyRolly/Anamorph/actions/runs/51546003693/job/159306205460)
+  at `23165211` passed 7,642 DSP and 17,228 State checks, then failed
+  check 23. The [original evidence](https://github.com/skyRolly/Anamorph/actions/runs/51546003693/artifacts/17752867861)
+  verifies the Intel executable, process exit 1 and 12 committed pump
+  records with zero drops. Posting succeeded. The first default-mode
+  CF call spanned 64,861.209 ms elapsed and 71.178 ms of test-thread
+  CPU and reported a handled source. After one dequeue and send, the
+  fixture observed incomplete delivery. No callback entry was recorded
+  through that check. The deadline is checked between pump iterations.
+  The trace cannot identify the source or distinguish blocking from
+  descheduling. Keep this failure open independently of earlier causes.
+  The owner authorized [additional observations](procedures/TESTING.md#editor-return-and-keypad-enter)
+  on the existing native Intel replay. No gate or deadline change.
+- **Likelihood and impact:** four observed CI failures; recurrence rate and any
   supported-host or product impact are unknown. A prior Intel replay and the
   ARM64 replay in the first failing workflow passed. Their results do not
-  identify the cause of either failure.
+  identify the cause of these failures.
 - **Evidence and disposition:** one separately built, instrumented
   [native Intel replay](https://github.com/skyRolly/Anamorph/actions/runs/49226663363)
   passed 635 checks: inconclusive nonreproduction, not a fix. Its first queued

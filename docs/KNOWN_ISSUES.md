@@ -1319,6 +1319,11 @@ The failed process supplied no callback-stage observation. The recurrence
 reopens evidence collection while supported-host impact remains unknown.
 [Failed job](https://github.com/skyRolly/Anamorph/actions/runs/50505049007/job/155836639798) [Phase IV evidence](https://github.com/skyRolly/Anamorph/blob/619201b0bd72a8959b53e2422d4f3bd07e4cc262/RISK022_RECURRENCE.md)
 
+The [PR #305 recurrence](https://github.com/skyRolly/Anamorph/actions/runs/51546003693/job/159306205460)
+recorded a successful post and no callback entry through the failed check.
+One CF call spanned the three-second wait budget. The handled source and
+reason for the delay are unknown. RISK-022 remains open.
+
 This is separate from the open Rosetta Test 61 issue above.
 
 ## Nonshipping Rosetta debugger cleanup limit (2026-10-26)

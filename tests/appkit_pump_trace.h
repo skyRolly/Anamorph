@@ -2,8 +2,8 @@
 
 // Test-only, single-writer recorder. The launcher reads the committed prefix
 // after the child exits, including when its watchdog interrupted an operation.
+#include <CoreFoundation/CoreFoundation.h>
 #include <atomic>
-#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <ctime>
@@ -16,8 +16,10 @@
 
 namespace appkit_pump_trace
 {
-constexpr std::uint64_t magic = 0x32504d5550544b41ULL; // AKTPUMP2, little endian
-constexpr std::uint32_t capacity = 16384;
+constexpr std::uint64_t magic = 0x33504d5550544b41ULL; // AKTPUMP3, little endian
+// Keep the original 16384 slots available even if phase recording fills up.
+constexpr std::uint32_t phaseLimit = 16384;
+constexpr std::uint32_t capacity = 16384 + phaseLimit;
 constexpr auto missingCpu = std::numeric_limits<std::uint64_t>::max();
 
 enum class Point : std::uint32_t
@@ -25,7 +27,7 @@ enum class Point : std::uint32_t
     capturedView = 1, caseBegin, postBegin, postResult, waitBegin,
     cfBegin, cfEnd, dequeueBegin, dequeueEnd, sendBegin, sendEnd,
     callbackEntry, callbackThread, receiverGuard, insertBegin, insertEnd,
-    publishBegin, publishEnd, waitResult
+    publishBegin, publishEnd, waitResult, cfActivity
 };
 
 struct Event
@@ -37,7 +39,7 @@ struct Event
 struct Buffer
 {
     std::uint64_t identifier = magic;
-    std::uint32_t version = 2, slots = capacity;
+    std::uint32_t version = 3, slots = capacity;
     std::atomic<std::uint32_t> count { 0 }, dropped { 0 };
     std::uint64_t reserved = 0;
     Event events[capacity];
@@ -91,23 +93,24 @@ public:
     void mark (Point point, std::uint64_t value = 0) noexcept
     {
         const auto index = buffer->count.load (std::memory_order_relaxed);
-        if (index >= capacity)
+        if (index >= capacity || (point == Point::cfActivity && phases >= phaseLimit))
         {
             buffer->dropped.fetch_add (1, std::memory_order_relaxed);
             return;
         }
 
+        if (point == Point::cfActivity) ++phases;
         auto cpu = missingCpu;
-        if (point == Point::cfBegin || point == Point::cfEnd)
+        if (point == Point::cfBegin || point == Point::cfEnd || point == Point::cfActivity)
         {
             timespec stamp {};
             if (::clock_gettime (CLOCK_THREAD_CPUTIME_ID, &stamp) == 0)
                 cpu = static_cast<std::uint64_t> (stamp.tv_sec) * 1000000000ULL
                       + static_cast<std::uint64_t> (stamp.tv_nsec);
         }
-        const auto now = std::chrono::steady_clock::now().time_since_epoch();
-        const auto wall = std::chrono::duration_cast<std::chrono::nanoseconds> (now).count();
-        buffer->events[index] = { static_cast<std::uint64_t> (wall), cpu, value,
+        // This clock records elapsed time only. Neither deadline uses it.
+        const auto wall = ::clock_gettime_nsec_np (CLOCK_MONOTONIC_RAW);
+        buffer->events[index] = { wall, cpu, value,
                                   static_cast<std::uint32_t> (point), caseNumber };
         buffer->count.store (index + 1, std::memory_order_release);
     }
@@ -115,5 +118,65 @@ public:
 private:
     Buffer* buffer = nullptr;
     std::uint32_t caseNumber = 0;
+    std::uint32_t phases = 0;
+};
+
+// One current-loop observer for the traced text wait only. No source, event,
+// timer or wakeup. Other modes need not be visible. An activity gives a
+// phase boundary, never the identity of the source which actually fired.
+class PumpObserver
+{
+public:
+    explicit PumpObserver (Trace* destination) noexcept : trace (destination)
+    {
+        if (trace == nullptr) return;
+        CFRunLoopObserverContext context { 0, this, nullptr, nullptr, nullptr };
+        observer = CFRunLoopObserverCreate (nullptr, kCFRunLoopAllActivities, true, 0,
+                                            observe, &context);
+        if (observer == nullptr) return;
+        auto* loop = CFRunLoopGetCurrent();
+        CFRunLoopAddObserver (loop, observer, kCFRunLoopDefaultMode);
+        installed = CFRunLoopContainsObserver (loop, observer, kCFRunLoopDefaultMode);
+    }
+
+    ~PumpObserver()
+    {
+        active = false;
+        if (observer == nullptr) return;
+        CFRunLoopObserverInvalidate (observer);
+        CFRelease (observer);
+    }
+
+    PumpObserver (const PumpObserver&) = delete;
+    PumpObserver& operator= (const PumpObserver&) = delete;
+
+    void begin() noexcept
+    {
+        if (trace == nullptr) return;
+        trace->mark (Point::cfBegin, installed ? 1u : 0u);
+        depth = 0;
+        active = installed;
+    }
+
+    void end (SInt32 status) noexcept
+    {
+        active = false;
+        if (trace != nullptr) trace->mark (Point::cfEnd, static_cast<std::uint64_t> (status));
+    }
+
+private:
+    static void observe (CFRunLoopObserverRef, CFRunLoopActivity activity, void* info) noexcept
+    {
+        auto& self = *static_cast<PumpObserver*> (info);
+        if (! self.active) return;
+        if (activity == kCFRunLoopEntry) ++self.depth;
+        self.trace->mark (Point::cfActivity, (self.depth << 32) | static_cast<std::uint64_t> (activity));
+        if (activity == kCFRunLoopExit && self.depth != 0) --self.depth;
+    }
+
+    Trace* const trace;
+    CFRunLoopObserverRef observer = nullptr;
+    std::uint64_t depth = 0;
+    bool installed = false, active = false;
 };
 }
