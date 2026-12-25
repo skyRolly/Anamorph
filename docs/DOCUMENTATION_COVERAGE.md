@@ -1,10 +1,10 @@
 # DOCUMENTATION_COVERAGE.md
 
-## Windows DSP dump process evidence - 2026-12-24 UTC
+## Diagnostic engine Dry allpass recovery - 2026-12-24 UTC
 
-[CI/CD](procedures/CI_CD.md) and [Testing](procedures/TESTING.md#windows-comparison-process-controls)
-cover required steady and transition checker execution and fresh evidence.
-Optional C remains informational.
+[Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
+distinguishes the direct owner test from the engine history and delay checks
+in the diagnostic LR4 exceptional suite.
 
 ## JUCE 9.0.7 acceptance scope - 2026-12-20 UTC
 
@@ -14,6 +14,13 @@ and [ADR index](architecture/design-decisions/ADR_INDEX.md) reflect the
 2026-12-14 UTC owner attestation for the applicable 0.11.0
 scope. Dated host evidence keeps its original scope. Later candidates
 retain their own applicable acceptance requirements.
+
+## macOS cross-slice DSP dump reporting - 2026-12-24 UTC
+
+[CI/CD](procedures/CI_CD.md) and the [report test procedure](procedures/TESTING.md#macos-cross-slice-dsp-dump-report)
+record A7-5E executable selection, same-job liveness and complete record
+validation. Identical incomplete data previously produced an equality
+verdict. Invalid evidence now withholds that verdict per flag pair.
 
 ## Diagnostic Dry allpass block boundary - 2026-12-23 UTC
 
@@ -65,6 +72,25 @@ Partial search output cannot authorize either test launch.
 record the Windows start failure reproduced on the ordinary step. The same-job
 control checks successful execution, a completed nonzero exit and a native
 startup error that leaves both suites unexecuted.
+
+## Complete Windows self-test discovery - 2026-12-24 UTC
+
+[CI/CD](procedures/CI_CD.md) and [Testing](procedures/TESTING.md#failure-analysis)
+record complete discovery of both configured Release executables, literal State
+hash paths, and ordered native launch, dispatcher, child and replay evidence.
+
+## Complete Windows public staging selection - 2026-12-24 UTC
+
+[CI/CD](procedures/CI_CD.md), [Testing](procedures/TESTING.md),
+[Packaging](procedures/PACKAGING.md) and [Release Process](procedures/RELEASE_PROCESS.md)
+describe complete VST3 and Standalone selection and literal staging checkpoints.
+The Windows control executes the public staging prefix with disposable files.
+
+## Windows DSP dump process evidence - 2026-12-24 UTC
+
+[CI/CD](procedures/CI_CD.md) and [Testing](procedures/TESTING.md#windows-comparison-process-controls)
+cover required steady and transition checker execution and fresh evidence.
+Optional C remains informational.
 
 ## Native Intel AppKit recurrence - 2026-12-14 UTC
 
@@ -3597,7 +3623,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:4070` and `.github/workflows/build.yml:4155`, this round being
+`.github/workflows/build.yml:4004` and `.github/workflows/build.yml:4089`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
