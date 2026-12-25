@@ -295,6 +295,9 @@ remains manual, and this evidence grants no release approval.
 Current default-full receipt validation uses the guarded native smoke on main;
 optional selections/co-installation retain their own package/consumer provenance.
 
+Windows bundle and installer eligibility use the public staging checkpoint
+after complete product selection. See [Packaging](PACKAGING.md).
+
 The Windows installer icon gate (Accepted ADR-0064) verifies the exact checked-in B0 ICO before
 ISCC and the generated Setup MAINICON afterward. Installer artifact upload also requires the
 isolated component/install/reinstall/uninstall tests. No icon download or generic fallback

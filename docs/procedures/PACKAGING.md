@@ -32,6 +32,9 @@ Build-artifact structure, installers, code-signing, and install layout. Source:
 | macOS | `Anamorph-macOS-installer` | `Anamorph-<version>-macOS.pkg` (pkgbuild/productbuild, built from the same staged payload) |
 | macOS | `Anamorph-macOS-debug` | universal dSYM bundles (best-effort under Release+LTO — may be absent, with a CI warning) |
 
+Windows staging requires complete VST3 and Standalone searches before copying
+the public payload. Both staging checkpoints use literal output paths.
+
 Each platform ships **one artifact from one validated staging dir**. The
 `Anamorph-<OS>` artifact uploads the staged **files**, so the zip GitHub serves for it
 contains the payload at its root — extracting shows the packaged files immediately, with
