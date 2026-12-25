@@ -1,11 +1,5 @@
 # DOCUMENTATION_COVERAGE.md
 
-## Diagnostic engine Dry allpass recovery - 2026-12-24 UTC
-
-[Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
-distinguishes the direct owner test from the engine history and delay checks
-in the diagnostic LR4 exceptional suite.
-
 ## JUCE 9.0.7 acceptance scope - 2026-12-20 UTC
 
 The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md),
@@ -28,6 +22,18 @@ The [LR4 cutoff test procedure](procedures/TESTING.md#lr4-cutoff-repair-and-expl
 records the three-band owner test. It checks the last valid Dry frame,
 same-index clean fallback, and recovery from the repaired allpass on
 the following block while preserving independent histories.
+
+### Diagnostic engine Dry allpass recovery - 2026-12-24 UTC
+
+[Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
+distinguishes the direct owner test from the engine history and delay checks
+in the diagnostic LR4 exceptional suite.
+
+### Second allpass loss during a partial return - 2026-12-24 UTC
+
+[Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
+records the second-loss sequence for both diagnostic Dry lanes, including
+the repaired history, countdown and endpoint checks.
 
 ## Realtime lint template calls - 2026-12-22 UTC
 
