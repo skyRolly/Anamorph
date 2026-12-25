@@ -279,9 +279,7 @@ Both consumers use its shared selector for an actual `Contents/x86_64-win/Anamor
 module, rather than counting JUCE's configure-time `desktop.ini`-only directories. The
 self-test reproduces four configuration shells, accepts one built bundle (including the
 Windows System attribute), and refuses zero or multiple built modules. Validation strictness,
-pass counts and the existing PE/PDB staging checks remain unchanged. The shared
-VST3 search and Standalone staging search must finish before public copying begins.
-Selection, copying and staging checkpoints use literal paths.
+pass counts and the existing PE/PDB staging checks remain unchanged.
 
 ## Triggers
 
@@ -1184,10 +1182,7 @@ at 60 minutes, and nothing in the lane was weakened or skipped to fit it.
    `AnamorphTests.exe` and `AnamorphStateTests.exe`. Windows treats a failed process launch
    as a terminating PowerShell error and checks completed native exit codes separately.
    The [startup control](../../tests/windows_self_test_launch_tests.py) exercises the same
-   step before the suites run. Both Windows searches must complete and uniquely
-   resolve the configured Release executables before either suite starts. State
-   build and replay hashes use literal paths. The startup control records the
-   order and multiplicity of DSP, the State dispatcher and child, and replay.
+   step before the suites run.
    Discovery is fail-closed on **ambiguity** as well as absence, on all three platforms: exactly one
    match is required, and both binaries are located before either runs. The previous
    `find … | head -n1` / `Select-Object -First 1` took whichever path enumerated first, so a

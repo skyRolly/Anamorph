@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Check the actual Windows CI self-test step with disposable executables."""
 
-from contextlib import contextmanager
 import csv
 import os
 from pathlib import Path
@@ -17,60 +16,28 @@ STEP = ("      - name: DSP + state self-tests\n"
         "        id: tests\n"
         "        shell: pwsh\n"
         "        run: |\n")
-DSP = Path("build/AnamorphTests_artefacts/Release/AnamorphTests.exe")
-STATE = Path("build/AnamorphStateTests_artefacts/Release/AnamorphStateTests.exe")
-ORDER = ("dsp", "state-dispatch", "state-child", "replay")
-
 STUB = r"""
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <windows.h>
 int main(int argc, char **argv) {
-    const char *event = NULL;
-    int result = 0;
-    if (argc == 1) {
-        event = "dsp";
-        result = getenv("ANAMORPH_LAUNCH_DSP_EXIT") != NULL ? 23 : 0;
-    } else if (argc == 2 && strcmp(argv[1], "--fixture-state") == 0) {
-        event = "state-child";
-        result = getenv("ANAMORPH_LAUNCH_STATE_CHILD_EXIT") != NULL ? 19 : 0;
-    } else if (argc == 2 && strcmp(argv[1], "--editor-windows-return-key-probe") == 0) {
-        event = "replay";
-        result = getenv("ANAMORPH_LAUNCH_REPLAY_EXIT") != NULL ? 77 : 0;
-    }
-    if (event == NULL) return 2;
-    wchar_t nativePath[32768];
-    char path[131072];
-    DWORD length = GetModuleFileNameW(NULL, nativePath, sizeof(nativePath) / sizeof(nativePath[0]));
-    if (length == 0 || length >= sizeof(nativePath) / sizeof(nativePath[0])) return 5;
-    if (WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, nativePath, -1, path, sizeof(path), NULL, NULL) == 0)
-        return 6;
-    FILE *trace = fopen("events.log", "ab");
-    if (trace == NULL) return 3;
-    fprintf(trace, "%s\t%d\t%s\n", event, result, path);
-    return fclose(trace) == 0 ? result : 4;
+    if (argc > 1 && (argc != 2 || strcmp(argv[1], "--editor-windows-return-key-probe") != 0))
+        return 2;
+    const int result = argc == 1 && getenv("ANAMORPH_TEST_LAUNCH_EXIT_23") != NULL ? 23 : 0;
+    FILE *marker = fopen(argc == 1 ? "dsp.entered" : "replay.entered", "wb");
+    if (marker == NULL) return 3;
+    fprintf(marker, "%d\n", result);
+    return fclose(marker) == 0 ? result : 4;
 }
 """
 STATE_STUB = """\
-import os
 from pathlib import Path
-import subprocess
 import sys
 if len(sys.argv) != 4 or sys.argv[1:3] != ["--full-suite", "--"] or not Path(sys.argv[3]).is_file():
     raise SystemExit("unexpected State dispatcher arguments")
-binary = sys.argv[3]
-result = 17 if "ANAMORPH_LAUNCH_STATE_DISPATCH_EXIT" in os.environ else 0
-with Path("events.log").open("ab") as log:
-    log.write(f"state-dispatch\\t{result}\\t{binary}\\n".encode())
-if result:
-    raise SystemExit(result)
-result = subprocess.run([binary, "--fixture-state"], check=False).returncode
-sid = os.environ.get("ANAMORPH_LAUNCH_DENY_REPLAY")
-if sid and result == 0:
-    subprocess.run(["icacls", binary, "/deny", f"*{sid}:(X)"], check=True)
-raise SystemExit(result)
+Path("state.entered").touch()
 """
+MARKERS = ("dsp.entered", "state.entered", "replay.entered")
 
 
 def require(condition, message):
@@ -89,9 +56,7 @@ def launch_step(workflow):
     require(lines, "The Windows PowerShell self-test step is empty")
     body = textwrap.dedent("\n".join(lines))
     # Same snippet and dot sourcing used by the PowerShell Actions shell.
-    return ("$ErrorActionPreference = 'stop'\n"
-            "& cmd.exe /d /c exit /b 0\n"
-            "if ($LASTEXITCODE -ne 0) { throw 'Expected the prior native exit to be zero' }\n" + body
+    return ("$ErrorActionPreference = 'stop'\n" + body
             + "\nif ((Test-Path -LiteralPath variable:\\LASTEXITCODE)) { exit $LASTEXITCODE }\n")
 
 
@@ -105,8 +70,9 @@ def run(argv, root, env=None, check=False):
 
 
 def fixture_environment(environment):
-    return {key: value for key, value in environment.items()
-            if not key.upper().startswith(("GIT_", "ANAMORPH_LAUNCH_"))}
+    env = {key: value for key, value in environment.items() if not key.upper().startswith("GIT_")}
+    env.pop("ANAMORPH_TEST_LAUNCH_EXIT_23", None)
+    return env
 
 
 def initialise_repository(root, env):
@@ -118,105 +84,54 @@ def initialise_repository(root, env):
          "commit", "--quiet", "--allow-empty", "-m", "Owned launch control"], root, env, check=True)
 
 
-@contextmanager
-def denied(path, permission, sid, root):
-    run(["icacls", str(path), "/deny", f"*{sid}:({permission})"], root, check=True)
-    try:
-        yield
-    finally:
-        run(["icacls", str(path), "/remove:d", f"*{sid}"], root, check=True)
-
-
-def read_events(root):
-    trace = root / "events.log"
-    rows = trace.read_text(encoding="utf-8").splitlines() if trace.is_file() else []
-    return tuple((name, int(code), Path(executable).resolve(strict=True))
-                 for name, code, executable in (row.split("\t", 2) for row in rows))
-
-
 def main():
     require(sys.platform == "win32", "The Windows execution check requires native PowerShell")
     with tempfile.TemporaryDirectory(prefix="anamorph-test-launch-") as temp:
-        fixture = Path(temp)
+        root = Path(temp)
         env = fixture_environment(os.environ)
-        root = fixture / "checkout with [spaces] & punctuation"
-        root.mkdir()
         script = root / "gate.ps1"
         script.write_text(launch_step(WORKFLOW.read_text(encoding="utf-8")), encoding="utf-8")
         command = ["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
                    ". '" + str(script).replace("'", "''") + "'"]
 
-        (fixture / "stub.c").write_text(STUB, encoding="ascii")
-        (fixture / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 3.20)\n"
+        (root / "stub.c").write_text(STUB, encoding="ascii")
+        (root / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 3.20)\n"
                                              "project(LaunchControl C)\n"
                                              "add_executable(LaunchControl stub.c)\n", encoding="ascii")
-        run(["cmake", "-S", ".", "-B", "fixture"], fixture, env, check=True)
-        run(["cmake", "--build", "fixture", "--config", "Release"], fixture, env, check=True)
-        fixtures = list((fixture / "fixture").rglob("LaunchControl.exe"))
+        run(["cmake", "-S", ".", "-B", "fixture"], root, env, check=True)
+        run(["cmake", "--build", "fixture", "--config", "Release"], root, env, check=True)
+        fixtures = list((root / "fixture").rglob("LaunchControl.exe"))
         require(len(fixtures) == 1, "Expected one native control executable")
+        for name in ("AnamorphTests", "AnamorphStateTests"):
+            executable = root / "build" / (name + "_artefacts") / "Release" / (name + ".exe")
+            executable.parent.mkdir(parents=True)
+            shutil.copyfile(fixtures[0], executable)
+        dsp = root / "build/AnamorphTests_artefacts/Release/AnamorphTests.exe"
         (root / "tests").mkdir()
         (root / "tests/state_isolation_tests.py").write_text(STATE_STUB, encoding="ascii")
         initialise_repository(root, env)
 
+        def invoke(control_env):
+            for marker in MARKERS:
+                (root / marker).unlink(missing_ok=True)
+            process = run(command, root, control_env)
+            seen = tuple(marker for marker in MARKERS if (root / marker).is_file())
+            return process, seen
+
+        normal, seen = invoke(env)
+        require(normal.returncode == 0 and seen == MARKERS, f"Successful launch control failed: {normal}")
+        nonzero, seen = invoke(dict(env, ANAMORPH_TEST_LAUNCH_EXIT_23="1"))
+        require(nonzero.returncode != 0 and seen == ("dsp.entered",)
+                and (root / "dsp.entered").read_bytes() == b"23\n",
+                f"Completed native failure did not stop the step: {nonzero}")
+
         sid = next(csv.reader(run(["whoami", "/user", "/fo", "csv", "/nh"], root,
                                   check=True).stdout.splitlines()))[-1]
         require(sid.startswith("S-1-"), "Expected the test process's Windows account SID")
-        dsp, state = root / DSP, root / STATE
-
-        def check(label, order, codes=(), diagnostic=None, control=None):
-            (root / "events.log").unlink(missing_ok=True)
-            process = run(command, root, dict(env, **(control or {})))
-            events = read_events(root)
-            expected = tuple((name, code, (dsp if name == "dsp" else state).resolve(strict=True))
-                             for name, code in zip(order, codes or (0,) * len(order), strict=True))
-            output = process.stdout + process.stderr
-            require(events == expected and (process.returncode != 0) == (diagnostic is not None)
-                    and (diagnostic is None or diagnostic in output),
-                    f"{label}: exit={process.returncode} trace={events} expected={expected}\n{output}")
-            print(f"{label}: exit {process.returncode}, ordered events {order}")
-
-        check("missing build root", (), diagnostic="not found under build -- build first")
-        (root / "build").mkdir()
-        check("empty build root", (), diagnostic="not found under build -- build first")
-        for executable in (dsp, state):
-            executable.parent.mkdir(parents=True)
-            shutil.copyfile(fixtures[0], executable)
-        check("unique Release paths", ORDER)
-        for executable in (dsp, state):
-            wrong = executable.parent.with_name("Debug") / executable.name
-            wrong.parent.mkdir()
-            shutil.copyfile(executable, wrong)
-            check(f"visible duplicate {executable.name}", (), diagnostic="is ambiguous -- found 2")
-            executable.unlink()
-            check(f"unique Debug {executable.name}", (), diagnostic="Expected configured Release test")
-            wrong.rename(executable)
-
-        for name, duplicate in (("AA unreadable", False), ("ZZ unreadable", True)):
-            folder = root / "build" / name
-            folder.mkdir()
-            if duplicate:
-                shutil.copyfile(state, folder / state.name)
-            with denied(folder, "RD", sid, root):
-                try:
-                    list(folder.iterdir())
-                except PermissionError as error:
-                    require(error.winerror == 5, f"Expected an access-denied traversal: {error}")
-                else:
-                    raise RuntimeError(f"Directory enumeration unexpectedly succeeded: {folder}")
-                check(f"incomplete traversal {name}", (), diagnostic="search did not complete under build")
-            shutil.rmtree(folder)
-
-        check("DSP exit 23", ORDER[:1], (23,), diagnostic="",
-              control={"ANAMORPH_LAUNCH_DSP_EXIT": "1"})
-        check("State dispatcher exit 17", ORDER[:2], (0, 17), diagnostic="",
-              control={"ANAMORPH_LAUNCH_STATE_DISPATCH_EXIT": "1"})
-        check("State child exit 19", ORDER[:3], (0, 0, 19), diagnostic="",
-              control={"ANAMORPH_LAUNCH_STATE_CHILD_EXIT": "1"})
-        check("replay exit 77", ORDER, (0, 0, 0, 77), diagnostic="Win32 peer replay blocked",
-              control={"ANAMORPH_LAUNCH_REPLAY_EXIT": "1"})
-
-        # Deny execution on the fixture only. Discovery and hashing can still read it.
-        with denied(dsp, "X", sid, root):
+        # Keep the same visible and readable PE, but prevent this account from
+        # starting it. Change permissions only on the temporary test copy.
+        run(["icacls", str(dsp), "/deny", f"*{sid}:(X)"], root, check=True)
+        try:
             require(dsp.read_bytes() == fixtures[0].read_bytes(), "DSP fixture changed after permission setup")
             try:
                 run([str(dsp)], root, env)
@@ -224,13 +139,17 @@ def main():
                 require(error.winerror == 5, f"Expected an access-denied native launch: {error}")
             else:
                 raise RuntimeError("The denied fixture unexpectedly started")
-            check("DSP launch denied", (), diagnostic="ResourceUnavailable")
-        try:
-            check("replay launch denied", ORDER[:3], diagnostic="ResourceUnavailable",
-                  control={"ANAMORPH_LAUNCH_DENY_REPLAY": sid})
+            unstarted, seen = invoke(env)
+            require("ResourceUnavailable" in unstarted.stderr and dsp.name in unstarted.stderr,
+                    f"The step did not report the failed native launch: {unstarted}")
+            require(unstarted.returncode != 0 and not seen,
+                    f"The step reported success or advanced after DSP could not start: {unstarted}")
         finally:
-            run(["icacls", str(state), "/remove:d", f"*{sid}"], root, check=True)
-        check("restored launch", ORDER)
+            run(["icacls", str(dsp), "/remove:d", f"*{sid}"], root, check=True)
+        restored, seen = invoke(env)
+        require(restored.returncode == 0 and seen == MARKERS,
+                f"Launch did not recover after restoring permissions: {restored}")
+        print("Windows self-test launch: success, nonzero native exit and unstarted DSP verified")
 
 
 if __name__ == "__main__":

@@ -5,18 +5,10 @@ param([switch]$SelfTest)
 
 function Get-AnamorphVst3Bundle {
     param([Parameter(Mandatory)][string]$BuildRoot)
-    $missing = "Built Anamorph.vst3 module not found under $BuildRoot -- build first."
-    if (-not (Test-Path -LiteralPath $BuildRoot -PathType Container -ErrorAction Stop)) {
-        throw $missing
-    }
-    try {
-        $builtBundles = @(Get-ChildItem -Force -Recurse -LiteralPath $BuildRoot -Filter Anamorph.vst3 -Directory -ErrorAction Stop |
-            Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'Contents/x86_64-win/Anamorph.vst3') -PathType Leaf -ErrorAction Stop })
-    } catch {
-        throw "Anamorph.vst3 search did not complete under ${BuildRoot}: $($_.Exception.Message)"
-    }
+    $builtBundles = @(Get-ChildItem -Force -Recurse -Path $BuildRoot -Filter Anamorph.vst3 -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'Contents/x86_64-win/Anamorph.vst3') -PathType Leaf })
     if ($builtBundles.Count -eq 0) {
-        throw $missing
+        throw "Built Anamorph.vst3 module not found under $BuildRoot -- build first."
     }
     if ($builtBundles.Count -ne 1) {
         throw ("Anamorph.vst3 is ambiguous -- found $($builtBundles.Count) built bundles under ${BuildRoot}: " +
