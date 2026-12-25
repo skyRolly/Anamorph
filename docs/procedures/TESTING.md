@@ -6510,6 +6510,15 @@ also exercise the new silent controls. Local Clang evidence, negative-control
 method and remaining scope are in
 [NR011_DSP_TRANSITION_COVERAGE.md](../../worklogs/NR011_DSP_TRANSITION_COVERAGE.md).
 
+### MSVC dump target evidence
+
+Run `python -BO scripts/check-msvc-dump-flags.py --self-test` for portable
+Release tracking records, contradictory per-source options, unrelated project
+markers, stale cache, wrong link and machine controls. The Windows process
+fixture uses synthetic target records with its own compiled executable. It
+also checks rejection of an incorrect option and changed executable bytes.
+The hosted comparison uses actual fresh MSVC records and Release executables.
+
 ### Windows comparison process controls
 
 On Windows run `python tests/windows_dump_execution_tests.py`. It exercises

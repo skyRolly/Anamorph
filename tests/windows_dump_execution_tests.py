@@ -62,12 +62,28 @@ function cmake {
     Set-Content -LiteralPath "$dir/fixture.vcxproj" -Value $marker
   } elseif ($operation -eq '--build') {
     $release = "$dir/AnamorphDspDump_artefacts/Release"
-    New-Item -ItemType Directory -Path $release | Out-Null
+    if ($dir -eq 'build-c') {
+      New-Item -ItemType Directory -Path $release | Out-Null
+    } else {
+      # Exercise the actual flag checker with inert build records and the
+      # compiled fixture executable. The real builds run later in this job.
+      & $env:ANAMORPH_DUMP_PYTHON fixture-build.py $dir
+      if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the test-owned target records' }
+      'CMAKE_CXX_COMPILER:FILEPATH=C:/fixture/MSVC/14.52.37032/bin/cl.exe' | Add-Content "$dir/CMakeCache.txt"
+    }
     Copy-Item -LiteralPath $env:ANAMORPH_DUMP_STUB -Destination "$release/AnamorphDspDump.exe"
   } else { throw "Unexpected build fixture arguments: $args" }
   $global:LASTEXITCODE = 0
 }
 function python {
+  if ($args -contains 'scripts/check-msvc-dump-flags.py') {
+    Add-Content -LiteralPath events -Value 'flag check'
+    & $env:ANAMORPH_DUMP_PYTHON @args
+    if ($LASTEXITCODE -eq 0 -and $env:ANAMORPH_DUMP_CASE -eq 'changed executable') {
+      Add-Content -LiteralPath 'build-b/AnamorphDspDump_artefacts/Release/AnamorphDspDump.exe' -Value 'changed'
+    }
+    return
+  }
   $mode = $args[1]
   $suite = 'steady'
   if ($args -contains '--suite') { $suite = $args[[array]::IndexOf($args, '--suite') + 1] }
@@ -149,6 +165,19 @@ def prepare_case(root, repository, case):
     scripts = root / 'scripts'
     scripts.mkdir()
     shutil.copyfile(repository / 'scripts/check-dsp-dump.py', scripts / 'check-dsp-dump.py')
+    shutil.copyfile(repository / 'scripts/check-msvc-dump-flags.py', scripts / 'check-msvc-dump-flags.py')
+    (root / 'fixture-build.py').write_text("""
+import os
+from pathlib import Path
+from runpy import run_path
+import sys
+
+build = Path(sys.argv[1]).resolve()
+profile = build.name[-1].upper()
+data = run_path('scripts/check-msvc-dump-flags.py')['fixture'](build, build.parent, build, profile)
+if os.getenv('ANAMORPH_DUMP_CASE') == 'incorrect flags' and profile == 'B':
+    data['cl'].write_text(''.join(data['rows']).replace('/arch:AVX2', '/arch:SSE2', 1), encoding='utf-16')
+""", encoding='utf-8')
     fixtures = repository / 'scripts/fixtures/dsp-dump'
     steady = (fixtures / 'valid.txt').read_text(encoding='utf-8')
     transitions = (fixtures / 'transitions.txt').read_text(encoding='utf-8')
@@ -209,6 +238,7 @@ def check_fixed(case, process, events, summary, reports):
     good = case in {'valid', 'restored', 'steady latency', 'unstarted c steady', 'c summary unavailable'}
     require((process.returncode == 0) == good, f'{case}: unexpected exit: {process}, {events}')
     if good:
+        require(events.count('flag check') == 1, f'Missing or duplicated target verification: {events}')
         required = [event for event in events if event.startswith('checker ab')]
         require(required == ['checker ab steady attempt', 'checker ab steady completed',
                              'checker ab transitions attempt', 'checker ab transitions completed'],
@@ -237,7 +267,12 @@ def check_fixed(case, process, events, summary, reports):
     else:
         require('INFRASTRUCTURE failure' in summary and 'NUMERICAL:' not in summary and not reports['c'],
                 f'{case}: wrong failure disposition: {summary}')
-        if case.startswith('unstarted ab '):
+        if case in {'incorrect flags', 'changed executable'}:
+            require(events.count('flag check') == 1 and not any(event.startswith('checker ab') for event in events),
+                    f'Unverified target reached the comparison: {events}')
+            expected = 'recorded Release' if case == 'incorrect flags' else 'executable identity'
+            require(expected in summary, f'Unexpected target verification failure: {summary}')
+        elif case.startswith('unstarted ab '):
             suite = case.removeprefix('unstarted ab ')
             slot = 'ab' if suite == 'steady' else 'transitions-ab'
             require(f'checker ab {suite} attempt' in events and
@@ -254,7 +289,7 @@ def check_fixed(case, process, events, summary, reports):
 def main():
     cases = ('valid', 'unstarted ab steady', 'unstarted ab transitions', 'empty success',
              'unexpected exit', 'stale report', 'stale dump', 'wrong suite', 'wrong digest', 'wrong exit',
-             'producer exit', 'truncated dump', 'steady latency', 'steady hash',
+             'incorrect flags', 'changed executable', 'producer exit', 'truncated dump', 'steady latency', 'steady hash',
              'transition latency', 'transition trace', 'unstarted c steady', 'c summary unavailable', 'restored')
     parser = argparse.ArgumentParser(description=__doc__)
     repo = Path(__file__).resolve().parents[1]

@@ -373,6 +373,15 @@ duplicate mutant and evidence-output alias regressions; it builds and executes n
 product. Local PowerShell execution is parser/invocation evidence, not native
 Windows evidence.
 
+For A and B the Windows job checks the recorded Release x64 compiler commands
+for the dump target and matches their objects to its link inputs and output.
+A must have no ISA override. B must use `/arch:AVX2`. Neither may override the
+default floating-point mode. Missing or ambiguous evidence, opaque response
+files or ambient driver overrides stop the comparison. `dsp-dump-flags.json`
+records the selected command evidence and binary hashes. Each required run
+checks its executable against that receipt. This check does not inspect emitted
+instructions.
+
 Both required checker processes must start and finish. Each invocation uses
 fresh paths and checks its report against the suite, the input digests and the
 process result. Missing or inconsistent evidence fails as infrastructure. An
@@ -391,13 +400,13 @@ Windows ISA gate is not general RH-F4 dependency-comparison automation.
 `check-dsp-dump.py c` validates B/C before reporting informational hash and
 latency results. Invalid/missing C data produces warnings, `NOT_COMPARED` and
 no numeric comparison count. C build/run/checker/evidence failures cannot change
-the completed A/B gate. Compiler/flag checks, toolset boundary, routing and
-timeouts are unchanged. The Windows A/B gate is independent of the
+the completed A/B gate. The MSVC 14.30+ toolset requirement, routing and
+timeouts are unchanged. The Windows A/B gate runs independently of the
 [macOS cross-slice report](TESTING.md#macos-cross-slice-dsp-dump-report).
 
 The always-attempted `Anamorph-Windows-dsp-dump-validation` evidence artifact
 retains unmodified `d-*.txt`, `dsp-dump-ab.json`, optional `dsp-dump-c.json`, and
-`dsp-dump-context.json` (source head, run/job, MSVC toolset and flag counts).
+`dsp-dump-context.json` (source head, run/job, MSVC toolset and the target evidence filename).
 Each comparison report records raw file SHA-256, validation status and, only for
 valid inputs, records with hash/latency/source line. See TESTING's
 [record contract and result schema](TESTING.md#validating-windows-ab-dsp-dump-records).
