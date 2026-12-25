@@ -385,8 +385,8 @@ Windows ISA gate is not general RH-F4 dependency-comparison automation.
 latency results. Invalid/missing C data produces warnings, `NOT_COMPARED` and
 no numeric comparison count. C build/run/checker/evidence failures cannot change
 the completed A/B gate. Compiler/flag checks, toolset boundary, routing and
-timeouts are unchanged. `macos-crossslice` retains its existing reporting-only
-parser/contract; this change does not validate that lane's input semantics.
+timeouts are unchanged. The Windows A/B gate is independent of the
+[macOS cross-slice report](TESTING.md#macos-cross-slice-dsp-dump-report).
 
 The always-attempted `Anamorph-Windows-dsp-dump-validation` evidence artifact
 retains unmodified `d-*.txt`, `dsp-dump-ab.json`, optional `dsp-dump-c.json`, and
@@ -503,6 +503,12 @@ is `macos-crossslice`, whose **job-level
 deliberate ADR-0031 Class-B scoping, not a gap. That follows `RELEASE_POLICY.md` §Artifacts ("the existing
 `build.yml` gates are reused unchanged") and is the intended behaviour; the absence of a `needs:`
 edge above must not be read as release non-blocking.
+
+`macos-crossslice` runs its own record controls before comparing the two flag pairs.
+Each pair has a fresh build directory per architecture, a unique thin dump
+executable, and successful self-check and dump commands. The reporter compares
+hash and latency across all 32 unique scenario identities. It labels build,
+execution or record failures **NO VERDICT** for the affected pair.
 
 ### What the non-packaging jobs are for
 
