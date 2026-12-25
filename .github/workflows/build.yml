@@ -3492,6 +3492,9 @@ jobs:
             exit 1
           }
 
+      - name: Windows A/B process and receipt liveness
+        run: python tests/windows_dump_execution_tests.py
+
       - name: Blocking A/B twin dump -- baseline vs the shipped /arch:AVX2 configuration (ADR-0032)
         shell: pwsh
         run: |
@@ -3500,8 +3503,9 @@ jobs:
           # failure is "INFRASTRUCTURE:" -- the gate could not run, which also
           # fails (fail-closed; no other job verifies this property) but must
           # never read as a numerical regression. C is informational only.
-          $ErrorActionPreference = 'Continue'
-          function Say([string]$m) { Write-Host $m; Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $m }
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          function Say([string]$m) { Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $m; Write-Host $m }
           function Die-Infra([string]$m) {
             Write-Host "::error::INFRASTRUCTURE: $m (the ADR-0032 gate could not run -- fail-closed; this is NOT a numerical failure)"
             Say "- **INFRASTRUCTURE failure:** $m"
@@ -3510,30 +3514,104 @@ jobs:
           Say "## windows-avx2-ab -- ADR-0032 blocking Class-A gate (baseline vs shipped /arch:AVX2)"
 
           function Build-Dump([string]$dir, [string[]]$extra, [string]$jucePath) {
-            $args = @('-B', $dir, '-DANAMORPH_BUILD_DSPDUMP=ON', '-DANAMORPH_BUILD_TESTS=OFF',
-                      '-DANAMORPH_BUILD_STANDALONE=OFF') + $extra
-            if ($jucePath -ne '') { $args += "-DANAMORPH_JUCE_PATH=$jucePath" }
-            cmake @args | Out-Null
-            if ($LASTEXITCODE -ne 0) { return $false }
-            cmake --build $dir --config Release --target AnamorphDspDump | Out-Null
-            return ($LASTEXITCODE -eq 0)
+            try {
+              if (Test-Path -LiteralPath $dir) { throw "build directory already exists: $dir" }
+              $args = @('-B', $dir, '-DANAMORPH_BUILD_DSPDUMP=ON', '-DANAMORPH_BUILD_TESTS=OFF',
+                        '-DANAMORPH_BUILD_STANDALONE=OFF') + $extra
+              if ($jucePath -ne '') { $args += "-DANAMORPH_JUCE_PATH=$jucePath" }
+              $global:LASTEXITCODE = $null
+              cmake @args | Out-Null
+              if ($null -eq $LASTEXITCODE -or $LASTEXITCODE -ne 0) { return $false }
+              $global:LASTEXITCODE = $null
+              cmake --build $dir --config Release --target AnamorphDspDump | Out-Null
+              return ($null -ne $LASTEXITCODE -and $LASTEXITCODE -eq 0)
+            } catch { Say "- Build unavailable ($dir): $($_.Exception.Message)"; return $false }
           }
           function Run-Dump([string]$dir, [string]$out, [string]$suite = 'steady') {
-            $exe = Join-Path $dir 'AnamorphDspDump_artefacts/Release/AnamorphDspDump.exe'
-            if (-not (Test-Path $exe)) { return 'missing' }
-            [string[]]$dumpArgs = @()
-            if ($suite -eq 'transitions') { $dumpArgs = @('--transitions') }
-            & $exe @dumpArgs --self-check *> $null
-            if ($LASTEXITCODE -ne 0) { return 'self-check' }
-            & $exe @dumpArgs > $out 2>&1
-            if ($LASTEXITCODE -ne 0) { return 'run' }
-            return 'ok'
+            try {
+              $exe = Join-Path $dir 'AnamorphDspDump_artefacts/Release/AnamorphDspDump.exe'
+              if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { return 'missing' }
+              if (Test-Path -LiteralPath $out) { return 'stale output' }
+              [string[]]$dumpArgs = @()
+              if ($suite -eq 'transitions') { $dumpArgs = @('--transitions') }
+              $global:LASTEXITCODE = $null
+              & $exe @dumpArgs --self-check *> $null
+              if ($null -eq $LASTEXITCODE -or $LASTEXITCODE -ne 0) { return 'self-check' }
+              $global:LASTEXITCODE = $null
+              & $exe @dumpArgs > $out 2>&1
+              if ($null -eq $LASTEXITCODE -or $LASTEXITCODE -ne 0) { return 'run' }
+              return 'ok'
+            } catch { Say "- Dump unavailable ($dir/$suite): $($_.Exception.Message)"; return 'launch error' }
           }
           function Flag-Count([string]$dir) {
             # Self-proof the flag is live: /arch:AVX2 must appear in B's
             # generated VS project files and not in A's, else 0/32 is trivial.
             return @(Get-ChildItem -Path $dir -Recurse -Filter '*.vcxproj' |
                      Select-String -Pattern 'AdvancedVectorExtensions2|/arch:AVX2' -List).Count
+          }
+
+          function Compare-Dump([string]$mode, [string]$suite, [string]$left, [string]$right, [string]$report) {
+            $ErrorActionPreference = 'Stop'
+            $PSNativeCommandUseErrorActionPreference = $false
+            try {
+              if (Test-Path -LiteralPath $report) { throw "comparison report already exists: $report" }
+              $global:LASTEXITCODE = $null
+              $output = @(& python scripts/check-dsp-dump.py $mode --suite $suite --left $left --right $right --report $report 2>&1)
+              $code = $LASTEXITCODE
+              if ($mode -eq 'ab' -and $code -eq 2) {
+                foreach ($line in $output) {
+                  if ([string]$line -like '::error::INFRASTRUCTURE:*') { Say ([string]$line) }
+                }
+                return 2
+              }
+              if ($null -eq $code -or $code -notin @(0, 1)) { throw "unexpected checker exit: $code" }
+              $receipt = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json -AsHashtable
+              $expected = if ($suite -eq 'transitions') { 5 } else { 32 }
+              $schema = if ($suite -eq 'transitions') { 2 } else { 1 }
+              if ($receipt.schema_version -ne $schema -or $receipt.mode -cne $mode -or
+                  ($schema -eq 2 -and $receipt.suite -cne $suite) -or
+                  ($schema -eq 1 -and $receipt.Contains('suite')) -or $receipt.exit_code -ne $code) {
+                throw 'comparison report does not match the invocation or completed exit'
+              }
+              if ($receipt.inputs.Count -ne 2) { throw 'comparison must identify two inputs' }
+              $labels = if ($mode -eq 'ab') { @('A', 'B') } else { @('B', 'C') }
+              $paths = @($left, $right)
+              for ($i = 0; $i -lt 2; ++$i) {
+                $record = $receipt.inputs[$labels[$i]]
+                if ($record.valid -isnot [bool] -or !$record.valid -or
+                    $record.records.Count -ne $expected -or $record.record_count -ne $expected -or
+                    $record.path -cne $paths[$i] -or $record.sha256 -ne (Get-FileHash -LiteralPath $paths[$i]).Hash) {
+                  throw "report does not identify current input $($labels[$i])"
+                }
+              }
+              $fields = @('hashes', 'latency')
+              if ($suite -eq 'transitions') { $fields += 'latency_trace' }
+              foreach ($field in $fields) {
+                $section = $receipt[$field]
+                if ($section.compared_scenarios -ne $expected -or $section.differences -isnot [array] -or
+                    $section.differences.Count -gt $expected) { throw "incomplete $field comparison" }
+              }
+              if ($mode -eq 'c') {
+                if ($receipt.classification -cne 'INFORMATIONAL' -or $code -ne 0) {
+                  throw 'informational comparison is unavailable'
+                }
+              } else {
+                $classification = 'IDENTICAL'
+                if ($receipt.hashes.differences.Count -gt 0) { $classification = 'NUMERICAL' }
+                elseif ($suite -eq 'transitions' -and
+                        ($receipt.latency.differences.Count -gt 0 -or $receipt.latency_trace.differences.Count -gt 0)) {
+                  $classification = 'TRANSITION_LATENCY'
+                }
+                if ($receipt.classification -cne $classification -or (($code -eq 0) -ne ($classification -eq 'IDENTICAL'))) {
+                  throw 'comparison classification disagrees with the evidence or completed exit'
+                }
+              }
+              foreach ($line in $output) { Say ([string]$line) }
+              return $code
+            } catch {
+              Say "- **Comparison unavailable ($mode/$suite):** $($_.Exception.Message)"
+              return 2
+            }
           }
 
           # A = baseline (the option now governs MSVC too -- ADR-0032);
@@ -3569,8 +3647,7 @@ jobs:
           # This same public entry point is exercised by the inert self-test.
           # Invalid A/B input is INFRASTRUCTURE before any hash verdict; a
           # valid hash mismatch remains NUMERICAL. Latency evidence is separate.
-          python scripts/check-dsp-dump.py ab --left d-a.txt --right d-b.txt --report dsp-dump-ab.json --summary $env:GITHUB_STEP_SUMMARY
-          $abExit = $LASTEXITCODE
+          $abExit = Compare-Dump ab steady d-a.txt d-b.txt dsp-dump-ab.json
           if ($abExit -eq 2) { Die-Infra 'A/B dump records or evidence are invalid -- see parser diagnostics and raw dumps' }
           if ($abExit -ne 0) { exit 1 }
 
@@ -3578,26 +3655,29 @@ jobs:
           if ($ta -ne 'ok') { Die-Infra "transition dump A did not execute cleanly ($ta)" }
           $tb = Run-Dump 'build-b' 'd-transitions-b.txt' 'transitions'
           if ($tb -ne 'ok') { Die-Infra "transition dump B did not execute cleanly ($tb)" }
-          python scripts/check-dsp-dump.py ab --suite transitions --left d-transitions-a.txt --right d-transitions-b.txt --report dsp-dump-transitions-ab.json --summary $env:GITHUB_STEP_SUMMARY
-          $transitionExit = $LASTEXITCODE
+          $transitionExit = Compare-Dump ab transitions d-transitions-a.txt d-transitions-b.txt dsp-dump-transitions-ab.json
           if ($transitionExit -eq 2) { Die-Infra 'transition A/B records or evidence are invalid -- see parser diagnostics and raw dumps' }
           if ($transitionExit -ne 0) { exit 1 }
 
           # C (/arch:AVX2 /fp:contract) -- INFORMATIONAL ONLY, never affects
           # the exit code. 32/32 differing is the expected observation about
           # contraction (ADR-0032 option 3); a C-side failure is a warning.
-          if (Build-Dump 'build-c' @('-DCMAKE_CXX_FLAGS=/fp:contract') $juce) {
-            $rc = Run-Dump 'build-c' 'd-c.txt'
-            if ($rc -eq 'ok') {
-              python scripts/check-dsp-dump.py c --left d-b.txt --right d-c.txt --report dsp-dump-c.json --summary $env:GITHUB_STEP_SUMMARY
-              if ($LASTEXITCODE -ne 0) { Write-Host '::warning::informational C checker did not complete -- the blocking A/B gate above is unaffected' }
-              $tc = Run-Dump 'build-c' 'd-transitions-c.txt' 'transitions'
-              if ($tc -eq 'ok') {
-                python scripts/check-dsp-dump.py c --suite transitions --left d-transitions-b.txt --right d-transitions-c.txt --report dsp-dump-transitions-c.json --summary $env:GITHUB_STEP_SUMMARY
-                if ($LASTEXITCODE -ne 0) { Write-Host '::warning::informational transition C checker did not complete -- blocking A/B gates are unaffected' }
-              } else { Write-Host "::warning::informational transition C did not execute cleanly ($tc) -- blocking A/B gates are unaffected" }
-            } else { Write-Host "::warning::informational /fp:contract dump did not execute cleanly ($rc) -- the blocking gate above is unaffected"; Say "- informational /fp:contract run skipped ($rc)" }
-          } else { Write-Host "::warning::informational /fp:contract build failed -- the blocking gate above is unaffected"; Say "- informational /fp:contract build skipped" }
+          try {
+            if (Build-Dump 'build-c' @('-DCMAKE_CXX_FLAGS=/fp:contract') $juce) {
+              $rc = Run-Dump 'build-c' 'd-c.txt'
+              if ($rc -eq 'ok') {
+                $cExit = Compare-Dump c steady d-b.txt d-c.txt dsp-dump-c.json
+                if ($cExit -ne 0) { Write-Host '::warning::informational C checker did not complete -- the blocking A/B gate above is unaffected' }
+                $tc = Run-Dump 'build-c' 'd-transitions-c.txt' 'transitions'
+                if ($tc -eq 'ok') {
+                  $cTransitionExit = Compare-Dump c transitions d-transitions-b.txt d-transitions-c.txt dsp-dump-transitions-c.json
+                  if ($cTransitionExit -ne 0) { Write-Host '::warning::informational transition C checker did not complete -- blocking A/B gates are unaffected' }
+                } else { Write-Host "::warning::informational transition C did not execute cleanly ($tc) -- blocking A/B gates are unaffected" }
+              } else { Write-Host "::warning::informational /fp:contract dump did not execute cleanly ($rc) -- the blocking gate above is unaffected"; Say "- informational /fp:contract run skipped ($rc)" }
+            } else { Write-Host "::warning::informational /fp:contract build failed -- the blocking gate above is unaffected"; Say "- informational /fp:contract build skipped" }
+          } catch {
+            Write-Host "::warning::informational C could not retain evidence -- blocking A/B gates are unaffected"
+          }
           exit 0
 
       - name: Retain raw DSP dumps and validation evidence
