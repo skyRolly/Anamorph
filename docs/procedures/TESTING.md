@@ -8676,6 +8676,13 @@ Dry for the rest of the block, and the start of the 12 ms return on the
 following block. Wet, the peer Dry lane, and both independently
 reachable splits keep their histories.
 
+The diagnostic engine test also drives each lane through `AnamorphEngine::process`
+with oversampling off and at 4x. It checks the three-band cutoffs, the active
+bank, the last finite reconstruction, same-index clean fallback and repaired
+history. It compares the unaffected peer and Wet output with a paired engine,
+checks the delayed Measure reference and follows all 576 return frames at 48 kHz.
+The injected filter state is a controlled test premise.
+
 The exceptional LR4 tests identify an otherwise representable wide retry,
 an unrepresentable output with representable next state, and an
 unrepresentable next state with representable output. The latter two use
