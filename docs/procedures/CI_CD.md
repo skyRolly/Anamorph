@@ -279,7 +279,9 @@ Both consumers use its shared selector for an actual `Contents/x86_64-win/Anamor
 module, rather than counting JUCE's configure-time `desktop.ini`-only directories. The
 self-test reproduces four configuration shells, accepts one built bundle (including the
 Windows System attribute), and refuses zero or multiple built modules. Validation strictness,
-pass counts and the existing PE/PDB staging checks remain unchanged.
+pass counts and the existing PE/PDB staging checks remain unchanged. The shared
+VST3 search and Standalone staging search must finish before public copying begins.
+Selection, copying and staging checkpoints use literal paths.
 
 ## Triggers
 
@@ -398,9 +400,9 @@ Windows ISA gate is not general RH-F4 dependency-comparison automation.
 `check-dsp-dump.py c` validates B/C before reporting informational hash and
 latency results. Invalid/missing C data produces warnings, `NOT_COMPARED` and
 no numeric comparison count. C build/run/checker/evidence failures cannot change
-the completed A/B gate. The MSVC 14.30+ toolset boundary, routing and
-timeouts are unchanged. `macos-crossslice` retains its existing reporting-only
-parser/contract; this change does not validate that lane's input semantics.
+the completed A/B gate. The MSVC 14.30+ toolset requirement, routing and
+timeouts are unchanged. The Windows A/B gate runs independently of the
+[macOS cross-slice report](TESTING.md#macos-cross-slice-dsp-dump-report).
 
 The always-attempted `Anamorph-Windows-dsp-dump-validation` evidence artifact
 retains unmodified `d-*.txt`, `dsp-dump-ab.json`, optional `dsp-dump-c.json`, and
@@ -517,6 +519,12 @@ is `macos-crossslice`, whose **job-level
 deliberate ADR-0031 Class-B scoping, not a gap. That follows `RELEASE_POLICY.md` §Artifacts ("the existing
 `build.yml` gates are reused unchanged") and is the intended behaviour; the absence of a `needs:`
 edge above must not be read as release non-blocking.
+
+`macos-crossslice` runs its own record controls before comparing the two flag pairs.
+Each pair has a fresh build directory per architecture, a unique thin dump
+executable, and successful self-check and dump commands. The reporter compares
+hash and latency across all 32 unique scenario identities. It labels build,
+execution or record failures **NO VERDICT** for the affected pair.
 
 ### What the non-packaging jobs are for
 
@@ -1185,7 +1193,10 @@ at 60 minutes, and nothing in the lane was weakened or skipped to fit it.
    `AnamorphTests.exe` and `AnamorphStateTests.exe`. Windows treats a failed process launch
    as a terminating PowerShell error and checks completed native exit codes separately.
    The [startup control](../../tests/windows_self_test_launch_tests.py) exercises the same
-   step before the suites run.
+   step before the suites run. Both Windows searches must complete and uniquely
+   resolve the configured Release executables before either suite starts. State
+   build and replay hashes use literal paths. The startup control records the
+   order and multiplicity of DSP, the State dispatcher and child, and replay.
    Discovery is fail-closed on **ambiguity** as well as absence, on all three platforms: exactly one
    match is required, and both binaries are located before either runs. The previous
    `find … | head -n1` / `Select-Object -First 1` took whichever path enumerated first, so a
