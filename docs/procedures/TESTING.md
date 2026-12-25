@@ -7234,11 +7234,15 @@ python3 scripts/run-darwin-key-probe.py ./build/AnamorphStateTests_artefacts/Rel
 The normal native Intel CI replay adds `--evidence-dir` for an attempt-specific
 artifact. It stores the pre-launch executable and build receipt, the raw bytes
 written by the process, and a separate exit and timeout record. The launcher
-reaps a timed-out process at the existing 120-second deadline and retains any
-output it wrote. A successful process must leave an intact completion marker and
+uses a single 120-second timed wait. On timeout it kills and reaps the child,
+retains partial output and returns status 2. It reads optional trace data only
+after reaping. A successful process must leave an intact completion marker and
 manifest. `python3 scripts/run-darwin-key-probe.py --self-test` exercises capture
 with portable fixture processes, including a nonzero exit, a timeout with
 partial output, missing or incomplete output, and refusal of a mismatched binary.
+A late-success control stalls any live trace read for four seconds while a
+child would report success after three. The two-second fixture timeout must
+win and preserve the partial output, trace and manifest.
 These controls do not execute AppKit. The retained output can identify the exact
 failing process in a new RISK-022 recurrence. The native Intel evidence run
 also retains bounded observations from the same-window replay. They record
@@ -7269,18 +7273,11 @@ before/after waiting and exit with callback markers and the CF result.
 A handled source does not identify the source or imply JUCE delivery.
 A wait phase is not a measurement of time asleep.
 
-The existing launcher samples the first text wait at most every 100 ms
-in its parent process. See `first_wait` in `result.json`. Only interpret
-a sample if its nonzero thread ID agrees with the completed post and
-wait records, its prefix belongs to that case, and both raw-clock query
-timestamps lie within the final interval under study. Treat missing,
-dropped, mismatched or incomplete data as inconclusive. Darwin libproc
-is version-sensitive. Its thread states 3 and 4 indicate waiting at
-a sample. State 1 includes both running and runnable. Compare cumulative
-CPU deltas and phase progress across samples. A flat counter alone
-cannot prove descheduling. Sampling can perturb timing and cannot
-recover a stack or exact wakeup history. The original child status,
-three-second assertion and single 120-second watchdog still govern.
+The [e46af701 Intel capture](https://github.com/skyRolly/Anamorph/actions/runs/51604989341/job/159502811793)
+also included live thread samples in `result.json` under `first_wait`. A
+synchronous query could block across the watchdog deadline and allow a late
+success. The launcher no longer takes those samples. The retained phase and
+CPU records alone cannot distinguish blocking from descheduling.
 
 For an unpatched comparison, configure `ANAMORPH_JUCE_PATH` with a clean
 disposable JUCE checkout at an explicit alternative revision, build

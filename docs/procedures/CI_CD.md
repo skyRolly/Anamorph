@@ -875,9 +875,9 @@ executable before running it and records the checkout, Mach-O UUID, toolchain, s
 configuration, effective JUCE receipt and runner identity. The artifact includes the raw replay
 output, exit or timeout record and SHA-256 manifest. A failed replay still fails the job and
 retains its evidence when the job is not cancelled. A preceding DSP or State failure leaves
-the replay unattempted. The same internal artifact carries optional
-[run-loop and first-wait observations](TESTING.md#editor-return-and-keypad-enter)
-when available. They confer no acceptance. The original Intel and AppKit deadlines and the customer upload
+the replay unattempted. The launcher collects the optional
+[run-loop trace](TESTING.md#editor-return-and-keypad-enter) only after reaping the child.
+The original Intel and AppKit deadlines and the customer upload
 conditions still apply. [Build & Validate](../../.github/workflows/build.yml)
 
 `macos-15-intel` is the one **pinned** runner label in the workflow, by necessity rather than
@@ -1803,7 +1803,7 @@ in the same change set. The 0.9.4 round's six entries are that case, and the blo
 | `Anamorph-macOS` | loose staged files: universal stripped `Anamorph.vst3` + `.component` (AU) + `.app` + `INSTALL.txt` | error |
 | `Anamorph-macOS-installer` | `Anamorph-<version>-macOS.pkg` (VST3 + AU + app components) | error |
 | `Anamorph-macOS-debug` | `Anamorph.vst3.dSYM`, `Anamorph.component.dSYM`, `Anamorph.app.dSYM` — **produced on every run since 2026-08-18**. It used to be absent from every run: Release+LTO left the DWARF in ld64's temporary object, gone before `dsymutil`, so the validated-dSYM condition never held. `-Wl,-object_path_lto` retains that object; zero usable dSYMs is now an **error**, and each dSYM is still individually validated (DWARF payload, UUID match across slices, ≥1 compile unit) before it is kept | error |
-| `Anamorph-macOS-Intel-AppKit-attempt-<attempt>` | Internal replay evidence. Exact thin State executable, build and dependency receipt, raw AppKit output, process result, optional pump and thread evidence and `SHA256SUMS`. An incomplete attempt can retain a subset. | error |
+| `Anamorph-macOS-Intel-AppKit-attempt-<attempt>` | Internal replay evidence. Exact thin State executable, build and dependency receipt, raw AppKit output, process result, optional pump trace and `SHA256SUMS`. An incomplete attempt can retain a subset. | error |
 
 The `Anamorph-<OS>` artifacts hold **loose files** so a downloaded artifact extracts
 straight to the payload (no nested archive); the artifact transport drops Unix executable

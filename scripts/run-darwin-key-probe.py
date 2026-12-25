@@ -9,12 +9,9 @@ from pathlib import Path
 import platform
 import re
 import shutil
-import stat
-import struct
 import subprocess
 import sys
 import tempfile
-import time
 
 
 TIMEOUT = 120
@@ -83,117 +80,15 @@ def build_receipt(binary, revision):
     }
 
 
-# Native Intel evidence only. Read the existing committed prefix without
-# changing the child's recording protocol. The final trace is authoritative.
-HEADER = struct.Struct("<8sIIIIQ")
-EVENT = struct.Struct("<QQQII")
-THREAD_INFO = struct.Struct("<QQ8i64x")  # XNU proc_threadinfo, no thread name
-SAMPLE_PERIOD = 0.1
-
-
-def first_wait(path, seen=5):
-    try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    except FileNotFoundError:
-        return None
-    with os.fdopen(fd, "rb", buffering=0):
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            raise ValueError("non-regular pump trace")
-        data = os.pread(fd, HEADER.size + 5 * EVENT.size, 0)
-        if len(data) < HEADER.size or not any(data[:HEADER.size]):
-            return None  # the child may still be preparing the mapped file
-        magic, version, capacity, count, dropped, reserved = HEADER.unpack_from(data)
-        if ((magic, version, capacity, reserved) != (b"AKTPUMP3", 3, 32768, 0)
-                or count > capacity or dropped):
-            raise ValueError("unavailable pump prefix")
-        if count < 5:
-            return None
-        start = list(EVENT.iter_unpack(data[HEADER.size:]))
-        if ([r[3] for r in start] != [2, 1, 3, 4, 5] or any(r[4] != 1 for r in start)
-                or not start[2][2] or start[2][2] != start[4][2] or start[3][2] != 1):
-            raise ValueError("unbound first text wait")
-        # Do not restart sampling if a delayed callback appends after waitResult.
-        if count < seen:
-            raise ValueError("pump prefix regressed")
-        length = (count - seen) * EVENT.size
-        tail = os.pread(fd, length, HEADER.size + seen * EVENT.size)
-        if len(tail) != length:
-            raise ValueError("short pump prefix")
-        for _, _, _, point, case in EVENT.iter_unpack(tail):
-            if case != 1 or point == 19:
-                return False
-            if not 6 <= point <= 20:
-                raise ValueError("invalid pump activity")
-        return start[4][2], count
-
-
-def thread_query():
-    # Darwin libproc is version-sensitive. Only query our unreaped child
-    # using the kernel thread ID, never a pthread handle or a guessed PID.
-    import ctypes
-    query = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True).proc_pidinfo
-    query.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_uint64, ctypes.c_void_p, ctypes.c_int]
-    query.restype = ctypes.c_int
-    buffer = ctypes.create_string_buffer(THREAD_INFO.size)
-
-    def sample(pid, tid):
-        ctypes.set_errno(0)
-        before = time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW)
-        size = query(pid, 15, tid, buffer, THREAD_INFO.size)  # PROC_PIDTHREADID64INFO
-        after = time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW)
-        if size != THREAD_INFO.size or after < before:
-            raise ValueError(f"thread query size={size}, errno={ctypes.get_errno()}")
-        user, system, _, _, state, *_ = THREAD_INFO.unpack(buffer.raw)
-        return before, after, state, user + system
-    return sample
-
-
-def wait_observed(process, timeout, path, evidence):
-    deadline = time.monotonic() + timeout
-    samples = evidence["samples"] = []
-    query = None
-    seen = 5
-    # One absolute watchdog budget. Leave the final interval to wait().
-    def room():
-        return deadline - time.monotonic() > 2 * SAMPLE_PERIOD
-
-    while room() and len(samples) < 1200:
-        try:
-            return process.wait(timeout=SAMPLE_PERIOD)
-        except subprocess.TimeoutExpired:
-            pass
-        try:
-            if not room():
-                break
-            current = first_wait(path, seen)
-            if current is False:
-                evidence["stop"] = "past first wait"
-                break
-            if current is None:
-                continue
-            tid, seen = current
-            if query is None:
-                query = thread_query()
-            if not room():
-                break
-            before, after, state, cpu = query(process.pid, tid)
-            samples.append(dict(tid=tid, prefix=seen, before_ns=before, after_ns=after,
-                                run_state=state, cpu_ns=cpu))
-        except Exception as exc:
-            # Failure of optional, read-only evidence cannot mask the process status.
-            evidence["unavailable"] = str(exc)
-            break
-    return process.wait(timeout=max(0.0, deadline - time.monotonic()))
-
-
-def capture_probe(command, env, log, timeout, samples):
+def capture_probe(command, env, log, timeout):
     # Keep raw bytes available as the test writes them, including on timeout.
     with log.open("xb") as output, subprocess.Popen(command, env=env, stdout=output,
                                                      stderr=subprocess.STDOUT) as process:
         started = utc()
         try:
-            status = wait_observed(process, timeout, Path(env["ANAMORPH_APPKIT_PUMP_TRACE"]), samples)
-            return started, status, False
+            # A live trace read could block past the deadline and let a
+            # late zero exit win. Inspect optional evidence only after reap.
+            return started, process.wait(timeout=timeout), False
         except subprocess.TimeoutExpired:
             process.kill()
             return started, process.wait(), True
@@ -217,8 +112,7 @@ def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT
         identity.update(executed_path=str(binary), retained_path=retained.name, sha256=binary_hash)
         receipt.write_text(json.dumps(identity, indent=2) + "\n", encoding="ascii")
         probe_env = dict(env, ANAMORPH_APPKIT_PUMP_TRACE=str(pump_trace.resolve()))
-        result["first_wait"] = {}
-        started, code, timed_out = capture_probe(command, probe_env, log, timeout, result["first_wait"])
+        started, code, timed_out = capture_probe(command, probe_env, log, timeout)
         result.update(process_started_utc=started, process_exit=code, timed_out=timed_out)
         result["process_completed_utc"] = utc()
         if sha256(retained) != binary_hash or sha256(binary) != binary_hash:
@@ -274,84 +168,28 @@ def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT
     return 2 if errors or result["process_exit"] is None else 0
 
 
-def observation_controls(root):
-    # No AppKit or scheduler privileges required. This fixture exercises
-    # binding, a split query, unavailable observations and the single deadline.
-    from types import SimpleNamespace
-    from unittest.mock import Mock, patch
-    import ctypes
-
-    path = root / "prefix"
-    prefix = HEADER.pack(b"AKTPUMP3", 3, 32768, 6, 0, 0)
-    for point, value in [(2, 36), (1, 1), (3, 711), (4, 1), (5, 711), (6, 1)]:
-        prefix += EVENT.pack(10, 0, value, point, 1)
-    path.write_bytes(prefix)
-    if first_wait(path) != (711, 6):
-        raise AssertionError("first text wait was not identified")
-    path.write_bytes(prefix[:-32] + EVENT.pack(20, 0, 0, 19, 1))
-    if first_wait(path) is not False:
-        raise AssertionError("sampled beyond waitResult")
-    path.write_bytes(HEADER.pack(b"AKTPUMP3", 3, 32768, 8, 0, 0) + prefix[HEADER.size:]
-                     + EVENT.pack(20, 0, 0, 19, 1) + EVENT.pack(25, 0, 0, 12, 1))
-    if first_wait(path, 6) is not False:
-        raise AssertionError("late callback reopened sampling")
-    path.write_bytes(prefix.replace(struct.pack("<Q", 711), struct.pack("<Q", 712), 1))
-    try:
-        first_wait(path)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("sampled an unrelated thread")
-    path.write_bytes(prefix)
-
-    def query(pid, flavor, tid, buffer, size):
-        if (pid, flavor, tid, size) != (123, 15, 711, 112):
-            raise AssertionError("wrong native observation target")
-        struct.pack_into("<QQ8xi", buffer, 0, 2000, 3000, 3)
-        return size
-
-    api = SimpleNamespace(proc_pidinfo=Mock(side_effect=query))
-    expired = subprocess.TimeoutExpired(["fixture"], SAMPLE_PERIOD)
-    process = SimpleNamespace(pid=123, wait=Mock(side_effect=[expired, expired, 17]))
-    with patch.object(ctypes, "CDLL", return_value=api), \
-            patch.object(time, "CLOCK_MONOTONIC_RAW", 4, create=True), \
-            patch.object(time, "clock_gettime_ns", side_effect=[100, 105, 115, 120]), \
-            patch.object(time, "monotonic", side_effect=[10, 10, 10.1, 10.1, 10.25, 10.35, 10.35, 10.875, 10.875]):
-        evidence = {}
-        status = wait_observed(process, 1, path, evidence)
-    if (status != 17 or process.wait.call_args.kwargs["timeout"] != 0.125
-            or evidence["samples"] != [dict(tid=711, prefix=6, before_ns=a, after_ns=b,
-                                            run_state=3, cpu_ns=5000) for a, b in [(100, 105), (115, 120)]]):
-        raise AssertionError("original exit, watchdog or sample changed")
-
-    process.wait = Mock(side_effect=[expired, 23])
-    with patch.object(time, "monotonic", side_effect=[10, 10, 11.1, 11.1]):
-        evidence = {}
-        status = wait_observed(process, 1, path, evidence)
-    if status != 23 or process.wait.call_args.kwargs["timeout"] != 0 or evidence != {"samples": []}:
-        raise AssertionError("observation after budget or renewed deadline")
-
-    process.wait = Mock(side_effect=[expired, 23])
-    api.proc_pidinfo = Mock(return_value=111)
-    with patch.object(ctypes, "CDLL", return_value=api), \
-            patch.object(time, "CLOCK_MONOTONIC_RAW", 4, create=True), \
-            patch.object(time, "clock_gettime_ns", side_effect=[100, 105]):
-        evidence = {}
-        status = wait_observed(process, 1, path, evidence)
-    if status != 23 or evidence["samples"] or "size=111" not in evidence.get("unavailable", ""):
-        raise AssertionError("short query produced evidence or masked a failure")
-
-
 def self_test():
     # Run real fixture children with platform-neutral output; no native replay is launched.
-    from contextlib import redirect_stderr, redirect_stdout
+    from contextlib import nullcontext, redirect_stderr, redirect_stdout
     from types import SimpleNamespace
     from unittest.mock import patch
 
     binary = Path(sys.executable).resolve(strict=True)
     content_hash = sha256(binary)
     success = "123 checks, 0 failure(s) in test-owned AppKit peer replay"
+
+    # A live trace read used to keep the launcher out of wait() until after
+    # a late child had exited zero. Stall that read past both the two-second
+    # budget and the child's success marker. The watchdog must win.
+    def stall_trace_read(*_):
+        import time
+        time.sleep(4)
+        return b""
+
     cases = (
+        ("late-success", "import os, pathlib, time; "
+         "pathlib.Path(os.environ['ANAMORPH_APPKIT_PUMP_TRACE']).write_bytes(b'partial pump evidence'); "
+         f"print('partial output', flush=True); time.sleep(3); print({success!r})", 2, -9, True, False),
         ("pass", f"print({success!r})", 0, 0, False, False),
         ("failure", "print('fixture failure'); raise SystemExit(17)", 17, 17, False, False),
         ("failure-no-output", "raise SystemExit(17)", 17, 17, False, True),
@@ -364,14 +202,15 @@ def self_test():
     )
     with tempfile.TemporaryDirectory(prefix="anamorph-appkit-evidence-control-") as directory:
         root = Path(directory)
-        observation_controls(root)
         with open(os.devnull, "w") as quiet, redirect_stdout(quiet), redirect_stderr(quiet), \
                 patch(__name__ + ".build_receipt", return_value={"source_commit": "fixture"}):
             for name, code, status, exit_code, timed_out, errors in cases:
                 case = root / name
                 command = [str(binary), "-c", code]
-                outcome = run_with_evidence(command, os.environ, case, "fixture", content_hash,
-                                            timeout=2 if timed_out else TIMEOUT)
+                stall = patch.object(os, "pread", stall_trace_read, create=True)
+                with stall if name == "late-success" else nullcontext():
+                    outcome = run_with_evidence(command, os.environ, case, "fixture", content_hash,
+                                                timeout=2 if timed_out else TIMEOUT)
                 result = json.loads((case / "result.json").read_text(encoding="ascii"))
                 captured = (case / "appkit.log").read_bytes()
                 if (outcome != status or not result["process_started_utc"] or not result["process_completed_utc"]
@@ -382,7 +221,7 @@ def self_test():
                 fields = (line.split("  ", 1) for line in (case / "SHA256SUMS").read_text(encoding="ascii").splitlines())
                 rows = {file: digest for digest, file in fields}
                 expected_names = {"AnamorphStateTests", "appkit.log", "binary-receipt.json", "result.json"}
-                if name == "trace-timeout":
+                if name in ("trace-timeout", "late-success"):
                     expected_names.add("appkit-pump.bin")
                     if (case / "appkit-pump.bin").read_bytes() != b"partial pump evidence":
                         raise AssertionError("AppKit pump evidence was lost after watchdog timeout")
@@ -439,7 +278,7 @@ def self_test():
                     or not any("fixture console failure" in error for error in result["evidence_errors"])
                     or not any("original SHA-256" in error for error in result["evidence_errors"])):
                 raise AssertionError("Final evidence checks lost a readback error or the original process exit")
-    print("AppKit evidence controls passed (capture, failure, timeout, missing or truncated output, and unexecuted probe)")
+    print("AppKit evidence controls passed (capture, failure, timeout, late success, missing or truncated output, and unexecuted probe)")
 
 
 def main():

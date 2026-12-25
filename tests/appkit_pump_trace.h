@@ -1,7 +1,7 @@
 #pragma once
 
-// Test-only, single-writer recorder. Live reads guide optional parent samples.
-// Verify them against the committed prefix after exit, including on timeout.
+// Test-only, single-writer recorder. The launcher reads the committed prefix
+// after the child exits, including when its watchdog interrupted an operation.
 #include <CoreFoundation/CoreFoundation.h>
 #include <atomic>
 #include <cstddef>
@@ -108,8 +108,7 @@ public:
                 cpu = static_cast<std::uint64_t> (stamp.tv_sec) * 1000000000ULL
                       + static_cast<std::uint64_t> (stamp.tv_nsec);
         }
-        // Use the same explicit Darwin clock as the parent. This is observation
-        // only. Neither the replay deadline nor the launcher watchdog uses it.
+        // This clock records elapsed time only. Neither deadline uses it.
         const auto wall = ::clock_gettime_nsec_np (CLOCK_MONOTONIC_RAW);
         buffer->events[index] = { wall, cpu, value,
                                   static_cast<std::uint32_t> (point), caseNumber };
