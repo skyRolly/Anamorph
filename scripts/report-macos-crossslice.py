@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Build and compare the two A7-5E flag pairs without gating a release."""
 
+from contextlib import contextmanager, redirect_stdout
 from hashlib import sha256
+from io import StringIO
 import argparse
 import os
 from pathlib import Path
@@ -125,7 +127,10 @@ def self_test(parse_dump):
                 raise
         else:
             raise ValueError("A7-5E self-test accepted multiple executables")
-    print("A7-5E self-test passed: executable discovery, complete records, combined differences and invalid evidence")
+        check_pair_reporting(root / "summary.md", compare_dumps(data, data, parse_dump),
+                             compare_dumps(data, changed_hash, parse_dump))
+    print("A7-5E self-test passed: executable discovery, complete records, combined differences, "
+          "invalid evidence and immediate pair reports")
 
 
 def measure(root, tag, flags, dump_tools):
@@ -160,7 +165,7 @@ def report(summary, tag, label, result=None, error=None):
                 output.write("\n" + "\n".join(lines) + "\n")
         except OSError as exc:
             print(annotation("warning", f"A7-5E {tag}: summary unavailable ({exc})"))
-    print(annotation(level, f"A7-5E {tag}: {line}"))
+    print(annotation(level, f"A7-5E {tag}: {line}"), flush=True)
 
 
 def annotation(level, text):
@@ -168,34 +173,82 @@ def annotation(level, text):
     return f"::{level}::{escaped}"
 
 
+@contextmanager
+def measurement_session(dump_tools):
+    with tempfile.TemporaryDirectory(prefix="anamorph-crossslice-", dir=os.environ.get("RUNNER_TEMP")) as tmp:
+        root = Path(tmp).resolve(strict=True)
+        check_rosetta(root)
+        yield lambda tag, flags: measure(root, tag, flags, dump_tools)
+
+
+def report_pairs(summary, session):
+    completed = 0
+    try:
+        with session as compare:
+            for tag, label, flags in PARTS:
+                try:
+                    result = compare(tag, flags)
+                except (OSError, ValueError) as error:
+                    report(summary, tag, label, error=error)
+                else:
+                    report(summary, tag, label, result)
+                completed += 1
+    except (OSError, ValueError, KeyError, SyntaxError) as error:
+        # A later setup or teardown error cannot invalidate a completed comparison.
+        if completed == len(PARTS):
+            print(annotation("warning", f"A7-5E cleanup failed: {error}"), flush=True)
+        for tag, label, _ in PARTS[completed:]:
+            report(summary, tag, label, error=error)
+
+
+def check_pair_reporting(summary, identical, different):
+    class Log(StringIO):
+        flushed = ""
+
+        def flush(self):
+            self.flushed = self.getvalue()
+
+    log = Log()
+
+    def compare(tag, flags):
+        if tag == "def":
+            return identical
+        if ("::notice::A7-5E def:" not in log.flushed
+                or "**IDENTICAL**" not in summary.read_text(encoding="utf-8")):
+            raise ValueError("first verdict missing when the second measurement started")
+        return different
+
+    @contextmanager
+    def session():
+        yield compare
+        raise OSError("fixture cleanup error")
+
+    with redirect_stdout(log):
+        report_pairs(summary, session())
+    text = summary.read_text(encoding="utf-8")
+    if (text.count("**IDENTICAL**") != 1 or text.count("**DIFFERENT**") != 1
+            or "NO VERDICT" in text or log.flushed.count("::notice::") != 2
+            or "cleanup failed: fixture cleanup error" not in log.flushed):
+        raise ValueError("A7-5E self-test lost or replaced a completed verdict")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    outcomes = []
     try:
         dump_tools = runpy.run_path(str(SCRIPTS / "check-dsp-dump.py"))
         self_test(dump_tools["parse_dump"])
-        if args.self_test:
-            return 0
-        with tempfile.TemporaryDirectory(prefix="anamorph-crossslice-", dir=os.environ.get("RUNNER_TEMP")) as tmp:
-            root = Path(tmp).resolve(strict=True)
-            check_rosetta(root)
-            for tag, label, flags in PARTS:
-                try:
-                    result = measure(root, tag, flags, dump_tools)
-                except (OSError, ValueError) as error:
-                    outcomes.append((tag, label, None, error))
-                else:
-                    outcomes.append((tag, label, result, None))
     except (OSError, ValueError, KeyError, SyntaxError) as error:
         if args.self_test:
             print(annotation("error", f"A7-5E self-test failed: {error}"))
             return 1
-        outcomes = [(tag, label, None, error) for tag, label, _ in PARTS]
-    for tag, label, result, error in outcomes:
-        report(summary, tag, label, result, error)
+        for tag, label, _ in PARTS:
+            report(summary, tag, label, error=error)
+    else:
+        if not args.self_test:
+            report_pairs(summary, measurement_session(dump_tools))
     return 0
 
 

@@ -525,6 +525,9 @@ Each pair has a fresh build directory per architecture, a unique thin dump
 executable, and successful self-check and dump commands. The reporter compares
 hash and latency across all 32 unique scenario identities. It labels build,
 execution or record failures **NO VERDICT** for the affected pair.
+It writes each pair's summary and flushes the annotation before starting
+the next pair. A cleanup error produces a separate warning and leaves
+completed verdicts intact.
 
 ### What the non-packaging jobs are for
 
