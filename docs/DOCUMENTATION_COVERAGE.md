@@ -18,6 +18,13 @@ child exit and the late-success control. Live thread samples belong to the
 earlier Intel capture at `e46af701`.
 The replay assertions, deadlines and release obligations are unchanged.
 
+## Apple Silicon AU evidence - 2026-12-26 UTC
+
+[Known issues](KNOWN_ISSUES.md#apple-silicon-au-validation-and-symbol-coverage-2026-12-26-utc)
+records the #322 AU validator abort and the separate arm64 symbol gap.
+[CI/CD](procedures/CI_CD.md) distinguishes the aggregate compile-unit
+check from per-slice evidence for crash diagnosis.
+
 ## JUCE 9.0.7 acceptance scope - 2026-12-20 UTC
 
 The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md),

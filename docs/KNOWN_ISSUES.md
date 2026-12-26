@@ -1278,6 +1278,26 @@ Native Intel/arm64 and AU/pluginval results do not substitute for the failed
 Rosetta check. Keep it separate from run 40036154695's AU teardown observation.
 No retry or product/test behavior change was made by this documentation audit.
 
+## Apple Silicon AU validation and symbol coverage (2026-12-26 UTC)
+
+On PR #322 at `b8092641`, the [macOS job](https://github.com/skyRolly/Anamorph/actions/runs/52010356754/job/160811032723)
+passed the AppKit replay, then failed AU pluginval at strictness 10,
+randomise pass 3/3 (seed `0x3a09c67`). After `SUCCESS`, an uncaught
+`std::__1::bad_function_call` led to Abort trap 6 and exit 9. The gate
+failed on the first crash. The log lacks a first-throw stack, so the
+similarity to the earlier [Intel AU abort](../worklogs/CI_1957_NATIVE_INTEL_AU_TEARDOWN.md)
+does not establish the same throw site or ownership.
+
+The [staged images](https://github.com/skyRolly/Anamorph/actions/runs/52010356754/artifacts/17940771315)
+and [developer symbols](https://github.com/skyRolly/Anamorph/actions/runs/52010356754/artifacts/17940841075)
+matched by UUID on both slices of VST3, AU and Standalone. Each dSYM
+had 48 x86_64 compile units. That count does not establish complete
+source coverage for the corresponding format. All three arm64 slices lacked
+`__debug_info` and `__debug_line`. The AU arm64 UUID was
+`B59EDDB8-EB68-330F-84D0-A08C79576AB8`. The aggregate check passed
+despite the missing arm64 source information. This limits diagnosis and
+does not explain the abort. The Intel AppKit check 23 issue is separate.
+
 ## Rosetta Test 61 recurrence (2026-12-13 UTC)
 
 Main `98232689b7dd689b61ff3c56a1842a3d79ed9d25`, Build 49167681691/macOS

@@ -1836,6 +1836,14 @@ in the same change set. The 0.9.4 round's six entries are that case, and the blo
 | `Anamorph-macOS-debug` | `Anamorph.vst3.dSYM`, `Anamorph.component.dSYM`, `Anamorph.app.dSYM` — **produced on every run since 2026-08-18**. It used to be absent from every run: Release+LTO left the DWARF in ld64's temporary object, gone before `dsymutil`, so the validated-dSYM condition never held. `-Wl,-object_path_lto` retains that object; zero usable dSYMs is now an **error**, and each dSYM is still individually validated (DWARF payload, UUID match across slices, ≥1 compile unit) before it is kept | error |
 | `Anamorph-macOS-Intel-AppKit-attempt-<attempt>` | Internal replay evidence. Exact thin State executable, build and dependency receipt, raw AppKit output, process result, optional pump trace and `SHA256SUMS`. An incomplete attempt can retain a subset. | error |
 
+The [macOS debug check](https://github.com/skyRolly/Anamorph/blob/b8092641a7e39b8a8244f25688576f3a4d23c038/.github/workflows/build.yml#L2643-L2655)
+counts compile units across the whole dSYM. For a crash investigation,
+match the affected architecture's UUID and check that slice's debug
+information and line tables before relying on source locations. In the
+[#322 job](../KNOWN_ISSUES.md#apple-silicon-au-validation-and-symbol-coverage-2026-12-26-utc),
+`dsymutil` warned about the arm64 object and all reported compile units
+were in the x86_64 slice.
+
 The `Anamorph-<OS>` artifacts hold **loose files** so a downloaded artifact extracts
 straight to the payload (no nested archive); the artifact transport drops Unix executable
 bits on that route (`INSTALL.txt` documents the fallbacks). `release.yml` archives the
