@@ -383,8 +383,9 @@ checks its executable against that receipt. This check does not inspect emitted
 instructions.
 
 Both required checker processes must start and finish. Each invocation uses
-fresh paths and checks its report against the suite, the input digests and the
-process result. Missing or inconsistent evidence fails as infrastructure. An
+fresh paths. Before emitting a verdict, the Windows step reparses both raw
+dumps and verifies the schema, typed records, source lines, statuses,
+differences and classification against the input bytes and completed exit. Missing or inconsistent evidence fails as infrastructure. An
 informational C failure preserves the completed A/B result.
 
 Complete records must cover exactly the current 32 scenario identities, once

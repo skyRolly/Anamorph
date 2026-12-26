@@ -131,7 +131,8 @@ separate portable and native controls. The context report links to the flag rece
 
 [CI/CD](procedures/CI_CD.md) and [Testing](procedures/TESTING.md#windows-comparison-process-controls)
 cover required steady and transition checker execution and fresh evidence.
-Optional C remains informational.
+Optional C remains informational. The 2026-12-26 UTC follow-up covers
+raw input, report and process agreement in both suites.
 
 ## Offline Intel AppKit trace analysis - 2026-12-26 UTC
 
