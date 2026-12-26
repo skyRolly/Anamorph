@@ -6553,7 +6553,9 @@ and latency results, optional C failure and restored success. Inert variants
 corrupt a successful receipt or conceal a genuine raw hash difference in
 either suite. The verifier checks the raw records and completed process exit
 before publishing a verdict. The normal job separately builds and executes
-the real targets.
+the real targets. The routing regression also exercises the citation check's
+first topic-branch merge base, incremental base and missing-ref fallback
+with disposable Git history. Default-branch and tag fallbacks are covered.
 
 ### Legacy 32-scenario contract
 

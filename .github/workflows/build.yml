@@ -718,17 +718,22 @@ jobs:
       #     push is checked -- which is why this job has no `needs:` and cannot be
       #     skipped by a failing build.
       #
-      # Two ways `event.before` is unusable, both tested for below: on the first
-      # push of a branch it is all-zeros, and after a FORCE-PUSH it names a commit
-      # the repository may no longer have at all -- `git show` then fails every
-      # file and the script reports "nothing to check against" and exits 2, a red
-      # gate that says nothing about the documents. Both fall back to `HEAD~1`
-      # with a notice, which under-checks rather than failing on a question it
-      # cannot answer.
+      # A first topic-branch push uses the merge base with the default branch
+      # when that ref is available. HEAD~1 can split citation updates from the
+      # source edit they describe. An unavailable base still falls back to
+      # HEAD~1 with a notice, including unavailable force-push predecessors.
       - name: Check documentation evidence anchors
+        env:
+          ANAMORPH_CITATION_BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          ANAMORPH_CITATION_DEFAULT: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          BASE="$ANAMORPH_CITATION_BEFORE"
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_TYPE" = branch ] &&
+             [ "$BASE" = 0000000000000000000000000000000000000000 ] &&
+             [ -n "$ANAMORPH_CITATION_DEFAULT" ] && [ "$GITHUB_REF_NAME" != "$ANAMORPH_CITATION_DEFAULT" ]; then
+            BASE="$(git merge-base "refs/remotes/origin/$ANAMORPH_CITATION_DEFAULT" HEAD 2>/dev/null || true)"
+          fi
           if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             # A merge base exists only when the two share history; a force-push
             # that rewrote the fork point can leave them disjoint.
