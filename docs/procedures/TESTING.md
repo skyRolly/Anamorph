@@ -8013,7 +8013,9 @@ could not read the suppression file at the host workspace path. Resolve the
 suppression file from the checked-out container working directory and export the
 same sanitizer flags before the unchanged canary/probes. The production environment
 body is exercised in an inert private directory containing spaces with an invalid
-host workspace path. It executes no sanitizer, compiler, installer or privileged
+host workspace path. The fixture checks the exact option order and the full
+physical checkout path from `pwd -P`, also via a directory symlink where
+available. It executes no sanitizer, compiler, installer or privileged
 operation. Keep the real canary mandatory and retain its output/options; this
 fixture does not establish sanitizer liveness. No suppression rule, compiler pin,
 container security profile or kernel setting changes.

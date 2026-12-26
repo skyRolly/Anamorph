@@ -6,6 +6,7 @@ Actions emulator. It runs Release metadata and TSan environment bodies in privat
 no installer, compiler, workflow dispatch, tag or release is executed/created.
 """
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -320,14 +321,29 @@ def verify_tsan_workspace(build):
         fixture = Path(directory)/'checkout with spaces'; (fixture/'tests').mkdir(parents=True)
         suppression = fixture/'tests/tsan-suppressions.txt'
         suppression.write_text('deadlock:inert_fixture\n')
+        # The container uses pwd -P, even if TMPDIR or the checkout is a link.
+        alias = Path(directory)/'checkout alias'
+        paths = [fixture]
+        try:
+            alias.symlink_to(fixture.name, target_is_directory=True)
+        except OSError as error:
+            if (error.errno not in (errno.EPERM, errno.EACCES, errno.ENOSYS, errno.EOPNOTSUPP)
+                    and getattr(error, 'winerror', None) != 1314):
+                raise
+        else:
+            paths.append(alias)
         output = fixture/'environment'
         env = dict(os.environ, GITHUB_ENV=str(output), GITHUB_WORKSPACE='/unavailable/host/checkout',
                    TSAN_OPTIONS='suppressions=/unavailable/host/checkout/tests/tsan-suppressions.txt')
-        run = subprocess.run(['bash','-e','-o','pipefail','-c',command], cwd=fixture, env=env, capture_output=True, text=True)
-        assert run.returncode == 0, run.stdout+run.stderr
-        expected = 'halt_on_error=1:exitcode=66:report_bugs=1:suppressions='+str(suppression)+':print_suppressions=1'
-        assert output.read_text() == 'TSAN_OPTIONS='+expected+'\n'
+        for checkout in paths:
+            output.unlink(missing_ok=True)
+            run = subprocess.run(['bash','-e','-o','pipefail','-c',command], cwd=checkout, env=env, capture_output=True, text=True)
+            assert run.returncode == 0, run.stdout+run.stderr
+            physical = checkout.resolve(strict=True)/suppression.relative_to(fixture)
+            expected = 'halt_on_error=1:exitcode=66:report_bugs=1:suppressions='+str(physical)+':print_suppressions=1'
+            assert output.read_text() == 'TSAN_OPTIONS='+expected+'\n'
         return {'production_environment_body_executed': True, 'checkout_path_contains_spaces': True,
+                'linked_checkout_exercised': alias in paths,
                 'unavailable_host_path_rejected': True, 'sanitizer_or_compiler_executed': False,
                 'sanitizer_flags_and_suppression_rules_changed': False}
 

@@ -74,6 +74,12 @@ and uninterrupted engine sequences remain separate controls.
 offline checks for effective configure selectors and separate cache and
 evidence destinations. Executed profile coverage is recorded by the jobs.
 
+## Container TSan workspace fixture - 2026-12-26 UTC
+
+[Testing](procedures/TESTING.md) records the full physical suppression path
+check under both direct and symlinked checkouts. The container command,
+TSan options and suppression rules are unchanged.
+
 ## Realtime lint template calls - 2026-12-22 UTC
 
 The [realtime audit](architecture/REALTIME_SAFETY_AUDIT.md) and
