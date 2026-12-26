@@ -6638,6 +6638,14 @@ extended paths on supported Windows drives. Where distinct resolved
 spellings alias, omitting the fresh-name check must expose the corrupted
 report.
 
+If a raw dump denies a file status lookup, a fresh output in a provably
+different directory can still record the read failure. Each requested
+output must pass this check. An existing output could be a hard link,
+so an unknown input identity blocks that write. A shared or unverified
+parent also blocks the write. The self-test models denied status and
+read operations separately and checks the labelled JSON and summary,
+the null digest and the refusal of ambiguous writes in both modes.
+
 **C is optional.** Mode `c` returns 0 for valid differences and input/evidence
 failures. Valid data has classification `INFORMATIONAL`; invalid/missing data
 has `INFORMATIONAL_UNAVAILABLE`, warnings and no numeric comparison count.

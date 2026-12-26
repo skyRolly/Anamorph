@@ -192,10 +192,18 @@ def messages(result: dict) -> list[str]:
     return lines
 
 
+def stat_if_present(path: Path) -> os.stat_result | None:
+    # Path.exists() can hide permission errors as absence.
+    try:
+        return path.stat()
+    except FileNotFoundError:
+        return None
+
+
 def missing_leaf_alias(output: Path, other: Path) -> bool:
     # Both leaves must be absent. Use the destination directory's actual
     # lookup rules, including per-directory case sensitivity on Windows.
-    if output.exists() or other.exists() or not output.parent.is_dir():
+    if not output.parent.is_dir():
         return False
 
     # Different parent spellings can reach the same directory. Reserve the
@@ -214,17 +222,7 @@ def missing_leaf_alias(output: Path, other: Path) -> bool:
             output.unlink()
 
 
-def paths_alias(first: Path, second: Path) -> bool:
-    resolved_first, resolved_second = first.resolve(), second.resolve()
-    # WindowsPath equality folds case even in a case-sensitive directory.
-    if str(resolved_first) == str(resolved_second):
-        return True
-    try:
-        if first.samefile(second):  # Includes existing hard links.
-            return True
-    except FileNotFoundError:
-        return missing_leaf_alias(resolved_first, resolved_second)
-
+def case_alias(resolved_first: Path, resolved_second: Path) -> bool:
     # Some FUSE filesystems assign a different ID to each spelling. For
     # case variants, look for two actual entries at a differing component.
     if str(resolved_first).casefold() != str(resolved_second).casefold():
@@ -237,13 +235,36 @@ def paths_alias(first: Path, second: Path) -> bool:
     return True
 
 
+def paths_alias(first: Path, second: Path, *, second_is_input: bool = False) -> bool:
+    resolved_first, resolved_second = first.resolve(), second.resolve()
+    # WindowsPath equality folds case even in a case-sensitive directory.
+    if str(resolved_first) == str(resolved_second):
+        return True
+    output = stat_if_present(first)
+    try:
+        other = stat_if_present(second)
+    except PermissionError:
+        # Only a fresh output in a provably distinct directory can defer
+        # this input error to read_dump. An existing file could be a hard link.
+        if (second_is_input and output is None
+                and not resolved_first.parent.samefile(resolved_second.parent)
+                and not case_alias(resolved_first.parent, resolved_second.parent)):
+            return False
+        raise
+    if output is None and other is None:
+        return missing_leaf_alias(resolved_first, resolved_second)
+    if output is None or other is None:
+        return False
+    return os.path.samestat(output, other) or case_alias(resolved_first, resolved_second)
+
+
 def check_evidence_paths(left: Path, right: Path, report: Path, summary: Path | None) -> None:
     """Refuse output aliases to inputs or each other before writing evidence."""
     for option, output in (("--report", report), ("--summary", summary)):
         if output is None:
             continue
         for source_option, source in (("--left", left), ("--right", right)):
-            if paths_alias(output, source):
+            if paths_alias(output, source, second_is_input=True):
                 raise ValueError(f"{option} {str(output)!r} refers to {source_option} raw dump "
                                  f"{str(source)!r}; refusing all evidence writes")
     if summary is not None and paths_alias(report, summary):
@@ -311,8 +332,11 @@ def self_test() -> int:
               "Run without -O and unset PYTHONOPTIMIZE.", file=sys.stderr)
         return 2
 
+    from contextlib import redirect_stdout
+    from io import StringIO
     import subprocess
     import tempfile
+    from unittest.mock import patch
 
     helper = Path(__file__).resolve()
     # A seeded omission of the entry guard must never recurse into this probe.
@@ -438,6 +462,48 @@ def self_test() -> int:
         refuses(overwrite, changed, "duplicate identity")  # invalid A precedes any hash verdict
         both = refuses("", "", "missing scenarios")
         assert len(both["errors"]) == 2, both
+
+        # Model a non-searchable input directory even on privileged runners.
+        # Distinct messages prove that the reason came from read_dump.
+        private = root / "private"
+        private.mkdir()
+        denied = private / "dump.txt"
+        denied.write_bytes(valid.encode("utf-8"))
+
+        def deny_input(operation):
+            def checked(path, *args, **kwargs):
+                if path == denied:
+                    raise PermissionError(f"denied {operation.__name__}")
+                return operation(path, *args, **kwargs)
+            return checked
+
+        for mode, label, code in (("ab", "B", 2), ("c", "C", 0)):
+            for kind in ("fresh", "existing", "same-parent"):
+                cases += 1
+                report = (private if kind == "same-parent" else root) / f"{mode}-{kind}.json"
+                summary = root / f"{mode}-{kind}.txt"
+                if kind == "existing":
+                    report.write_bytes(b"prior report")
+                stdout = StringIO()
+                with patch.object(Path, "stat", deny_input(Path.stat)), \
+                        patch.object(Path, "read_bytes", deny_input(Path.read_bytes)), redirect_stdout(stdout):
+                    status = main([mode, "--left", str(fixture), "--right", str(denied),
+                                   "--report", str(report), "--summary", str(summary)])
+                assert status == code and "scenario hashes differ" not in stdout.getvalue()
+                assert denied.read_bytes() == valid.encode("utf-8")
+                if kind != "fresh":
+                    assert "unsafe evidence paths" in stdout.getvalue() and not summary.exists()
+                    assert report.read_bytes() == b"prior report" if kind == "existing" else not report.exists()
+                    continue
+                assert report.is_file(), stdout.getvalue()
+                result = json.loads(report.read_bytes())
+                assert result["exit_code"] == code and result["inputs"][label]["sha256"] is None
+                assert result["inputs"]["A" if mode == "ab" else "B"]["valid"]
+                assert result["hashes"]["status"] == result["latency"]["status"] == "NOT_COMPARED"
+                assert result["classification"] == ("INFRASTRUCTURE" if mode == "ab" else "INFORMATIONAL_UNAVAILABLE")
+                assert result["errors" if mode == "ab" else "warnings"] == [f"{label} ({denied}): denied read_bytes"]
+                assert summary.read_text(encoding="utf-8") == "\n" + stdout.getvalue()
+
         for text in (valid, changed, latency_only):
             process, result = run(valid, text, "c")
             assert process.returncode == 0 and result["classification"] == "INFORMATIONAL", result

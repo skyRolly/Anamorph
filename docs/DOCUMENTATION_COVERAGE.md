@@ -19606,6 +19606,9 @@ dangling-link and extended-path fixtures. The #317 review follow-up covers
 the exclusive empty-file check in `scripts/check-dsp-dump.py` and the
 case-sensitive and case-insensitive outcomes for fresh and existing
 outputs, including the directory entry check for inconsistent file IDs.
+The input-access follow-up documents when a denied dump lookup still
+permits a structured failure report and how the self-test checks that
+ambiguous output paths remain protected.
 
 ### PR #182 review - raw dump aliases in evidence paths (2026-10-28)
 
