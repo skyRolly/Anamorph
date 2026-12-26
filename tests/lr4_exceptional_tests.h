@@ -1700,7 +1700,7 @@ static void checkDryAllpassBlockBoundary (int lane)
     check (exact, "H4: the second repaired return lasts 576 frames across short blocks and stays complete");
 }
 
-static void checkEngineDryAllpassBlockBoundary (int lane, anamorph::OversampleFactor factor)
+static void checkEngineDryAllpassBlockBoundary (int lane, anamorph::OversampleFactor factor, bool interrupt)
 {
     using Engine = anamorph::AnamorphEngine;
     using History = anamorph::WarmDryTestAccess;
@@ -1727,7 +1727,7 @@ static void checkEngineDryAllpassBlockBoundary (int lane, anamorph::OversampleFa
     };
     const auto render = [&input] (Engine& engine, juce::AudioBuffer<float>& audio) {
         for (int ch = 0; ch < 2; ++ch)
-            for (int i = 0; i < frames; ++i)
+            for (int i = 0; i < audio.getNumSamples(); ++i)
                 audio.setSample (ch, i, input (ch, i));
         engine.process (audio);
     };
@@ -1825,6 +1825,91 @@ static void checkEngineDryAllpassBlockBoundary (int lane, anamorph::OversampleFa
            "H4 engine allpass: the same live bank repairs the lost continuation for the next block");
 
     Access::setState (control.dax[1], lane, repaired);
+    if (interrupt)
+    {
+        // The only sample in the second fault block is still usable.
+        // No clean fallback frame can rearm a missed end-of-block restart.
+        bool intact = true;
+        const auto pairedBlock = [&] (int count) {
+            const int next = History::writeIndex (*subject);
+            juce::AudioBuffer<float> a (wet.getArrayOfWritePointers(), 2, count);
+            juce::AudioBuffer<float> b (controlWet.getArrayOfWritePointers(), 2, count);
+            render (*subject, a);
+            render (*reference, b);
+            for (int i = 0; i < count; ++i)
+            {
+                const int pos = (next + i) % ringSize;
+                const int read = (pos + ringSize - latency) % ringSize;
+                intact &= word (aligned.getSample (peer, pos)) == word (controlAligned.getSample (peer, pos));
+                for (int ch = 0; ch < 2; ++ch)
+                    intact &= word (a.getSample (ch, i)) == word (b.getSample (ch, i))
+                           && word (raw.getSample (ch, pos)) == word (input (ch, i))
+                           && word (clean.getSample (ch, pos)) == word (input (ch, i))
+                           && word (measure.getSample (ch, i)) == word (clean.getSample (ch, read))
+                           && word (measure.getSample (ch, i)) == word (controlMeasure.getSample (ch, i));
+            }
+            intact &= History::writeIndex (*subject) == (next + count) % ringSize
+                   && History::writeIndex (*reference) == History::writeIndex (*subject)
+                   && subject->getLatencySamples() == latency && History::activeBank (owner) == active
+                   && ! Access::fading (owner) && Access::dryRecovery (owner, peer) == 0
+                   && Access::dryRecovery (controlOwner, lane) == 0
+                   && sameWetWords (state (bank.dx[0], lane), state (control.dx[0], lane))
+                   && sameWetWords (state (bank.dx[1], lane), state (control.dx[1], lane))
+                   && word (subject->getMatchGainDb()) == word (reference->getMatchGainDb());
+            return next;
+        };
+        constexpr int prefix = 13;
+        pairedBlock (prefix);
+        check (Access::dryRecovery (owner, lane) == recoveryFrames - prefix,
+               "H4 engine restart: the first return is in progress");
+        Access::setState (bank.dx[0], lane, splitSeed);
+        Access::setState (control.dx[0], lane, splitSeed);
+        Access::setState (bank.dax[1], lane, seeded);
+        first = bank.dx[0];
+        second = bank.dx[1];
+        allpass = bank.dax[1];
+        splitFault = allpassFault = Fault::valid;
+        first.processSample<true> (lane, input (lane, 0), allpassInput, remainder, &splitFault);
+        second.processSample<true> (lane, remainder, low, high, &splitFault);
+        const float repeated = allpass.processSampleAllpass<true> (lane, allpassInput, &allpassFault);
+        for (std::size_t i = 0; i < seeded.size(); ++i)
+            *oracleState[i] = seeded[i];
+        const float expected = oracle.processSampleAllpass (lane, allpassInput);
+        const double weight = double (recoveryFrames - 1 - prefix) / recoveryFrames;
+        const float held = static_cast<float> (weight * input (lane, 0) + (1. - weight) * ((expected + low) + high));
+        check (splitFault == Fault::valid && allpassFault == Fault::stateLostAfterOutput
+                   && word (repeated) == word (expected) && ! std::isfinite (*oracleState[1])
+                   && std::isfinite (held) && std::abs (held) > 1.f,
+               "H4 engine restart: only the allpass continuation is lost again");
+        const int lastPos = pairedBlock (1);
+        check (word (aligned.getSample (lane, lastPos)) == word (held)
+                   && sameWetWords (state (bank.dax[1], lane), repaired),
+               "H4 engine restart: the final valid sample keeps the first ramp and repairs the allpass");
+        check (Access::dryRecovery (owner, lane) == recoveryFrames,
+               "H4 engine restart: a final-frame loss during recovery rearms all 576 frames");
+        Access::setState (control.dax[1], lane, repaired);
+        bool exact = true;
+        for (int done = 0; done <= recoveryFrames;)
+        {
+            const int count = done == recoveryFrames - 1 ? 2 : std::min (13, recoveryFrames - 1 - done);
+            const int next = pairedBlock (count);
+            for (int i = 0; i < count; ++i)
+            {
+                const int pos = (next + i) % ringSize;
+                const double w = double (std::max (0, recoveryFrames - 1 - done - i)) / recoveryFrames;
+                const float sample = static_cast<float> (w * input (lane, i)
+                                   + (1. - w) * controlAligned.getSample (lane, pos));
+                exact &= std::isfinite (sample) && word (aligned.getSample (lane, pos)) == word (sample);
+            }
+            done += count;
+            exact &= Access::dryRecovery (owner, lane) == std::max (0, recoveryFrames - done);
+        }
+        check (exact, "H4 engine restart: the full return and first frame beyond it are exact across short blocks");
+        check (intact, "H4 engine restart: Wet, peer Dry, valid splits, latency and delayed Measure remain intact");
+        std::printf ("  H4 engine restart lane %d, latency %d: held %.9g, recovery %d\n",
+                     lane, latency, double (held), Access::dryRecovery (owner, lane));
+        return;
+    }
     bool returned = true;
     for (int recovered = 0; recovered < recoveryFrames; recovered += frames)
     {
@@ -2083,7 +2168,10 @@ static void test()
         }
         checkDryAllpassBlockBoundary (lane);
         for (auto factor : { anamorph::OversampleFactor::Off, anamorph::OversampleFactor::x4 })
-            checkEngineDryAllpassBlockBoundary (lane, factor);
+        {
+            checkEngineDryAllpassBlockBoundary (lane, factor, false);
+            checkEngineDryAllpassBlockBoundary (lane, factor, true);
+        }
     }
 }
 }

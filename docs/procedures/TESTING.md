@@ -8736,6 +8736,14 @@ peer and Wet output with a paired engine, checks the delayed Measure
 reference and follows all 576 return frames at 48 kHz. The injected filter
 state is a controlled test premise.
 
+A second engine sequence interrupts the first return after 13 frames.
+The next block contains only the last valid reconstruction. There is no
+fallback frame to hide a missing restart at the block boundary. The test
+checks the old ramp on that frame, the repaired state and a fresh 576-frame
+return. Short blocks straddle the endpoint. The first frame beyond it,
+both split histories, peer Dry, Wet, the ring position and the delayed
+Measure reference must agree with the paired control or independent oracle.
+
 The exceptional LR4 tests identify an otherwise representable wide retry,
 an unrepresentable output with representable next state, and an
 unrepresentable next state with representable output. The latter two use

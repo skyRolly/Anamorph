@@ -45,6 +45,13 @@ in the diagnostic LR4 exceptional suite.
 records the second-loss sequence for both diagnostic Dry lanes, including
 the repaired history, countdown and endpoint checks.
 
+### Final-frame allpass loss during engine recovery - 2026-12-26 UTC
+
+[Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
+records the one-frame interruption, delayed reads and complete second
+return for each lane with oversampling off and at 4x. The direct owner
+and uninterrupted engine sequences remain separate controls.
+
 ## Realtime lint template calls - 2026-12-22 UTC
 
 The [realtime audit](architecture/REALTIME_SAFETY_AUDIT.md) and
