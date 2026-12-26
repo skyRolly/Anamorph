@@ -26,6 +26,10 @@ record A7-5E executable selection, same-job liveness and complete record
 validation. Identical incomplete data previously produced an equality
 verdict. Invalid evidence now withholds that verdict per flag pair.
 
+The 2026-12-26 UTC follow-up records immediate per-pair reporting in both
+procedures. The self-test checks that a cleanup error preserves completed
+verdicts.
+
 ## Diagnostic Dry allpass block boundary - 2026-12-23 UTC
 
 The [LR4 cutoff test procedure](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
