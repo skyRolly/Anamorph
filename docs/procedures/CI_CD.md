@@ -850,6 +850,7 @@ invokes the same DSP-to-State suite for each slice:
 
 ```sh
 EVIDENCE_ROOT="$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+python3 scripts/run-macos-test69-evidence.py self-test
 python3 scripts/run-macos-test69-evidence.py prepare --root "$EVIDENCE_ROOT"
 python3 scripts/run-macos-test69-evidence.py arm64 --root "$EVIDENCE_ROOT"
 python3 scripts/run-macos-test69-evidence.py x86_64 --root "$EVIDENCE_ROOT"

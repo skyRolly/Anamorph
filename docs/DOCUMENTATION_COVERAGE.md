@@ -1767,6 +1767,13 @@ assertions. TESTING records when the FP control and mismatch observations
 are taken and how to hash the raw output, published Match and input captures.
 The original premises and bit-for-bit checks remain the acceptance oracle.
 
+## macOS Test 69 suite completion - 2026-12-26 UTC
+
+[Testing](procedures/TESTING.md) records the DSP, State and isolation
+results required by `scripts/run-macos-test69-evidence.py` for a zero exit
+and the separate verification of failure archives. [CI](procedures/CI_CD.md)
+shows the same-job self-test before evidence preparation.
+
 ## Product-only installer names (2026-10-28)
 
 Windows explicitly sets `AppVerName=Anamorph` and
