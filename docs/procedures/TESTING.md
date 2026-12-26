@@ -6699,8 +6699,11 @@ summary clobbers when a seeded mutant bypasses the evidence-path guard.
 `python3 scripts/report-macos-crossslice.py --self-test` exercises unique and duplicate
 executable discovery with inert files. It also checks complete, reordered
 and rejected records, and counts hash and latency changes in the same scenario
-once. A simulated second measurement checks that the first summary and
-flushed annotation are already visible. A simulated cleanup error must leave
+once. Complete pairs separate hash-only, latency-only and combined
+differences. Each latency change shows the arm64 and x86_64 values. The
+three counts reconcile to the original scenario total. A simulated second
+measurement checks that the first summary and flushed annotation are
+already visible. A simulated cleanup error must leave
 both completed verdicts intact and produce a separate warning. The A7-5E job
 runs these inert controls before either flag pair and validates both dumps
 with the steady-record parser. The report includes the
