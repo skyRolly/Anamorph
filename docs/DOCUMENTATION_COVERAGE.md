@@ -19595,6 +19595,13 @@ Windows self-test step to run locally, without claiming native Windows execution
 Local preflight has no build tree and explicitly skips native output inspection
 and the product test suites; it is source/parser evidence only.
 
+### DSP dump output separation and self-test assertions - 2026-12-26 UTC
+
+[Testing](procedures/TESTING.md#legacy-32-scenario-contract) records the
+additional check for report and summary aliases and the ordinary Python
+requirement for the CLI self-test. A/B infrastructure and optional C
+warning behavior remain distinct.
+
 ### PR #182 review - raw dump aliases in evidence paths (2026-10-28)
 
 At `ec2932da02b84ae21fab6977dfd7d074b8f479aa`, the public CLI could overwrite

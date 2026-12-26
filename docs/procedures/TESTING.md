@@ -6555,7 +6555,9 @@ separately builds and executes the real targets.
 ### Legacy 32-scenario contract
 
 The `windows-avx2-ab` gate uses `scripts/check-dsp-dump.py`, with Python's standard
-library. Before use, run its inert production-entry regression suite:
+library. Run its inert production-entry regression suite with assertions
+enabled. Optimized Python is refused for the self-test before fixtures run.
+The ordinary comparison entry points still support optimized Python.
 
 ```bash
 python3 scripts/check-dsp-dump.py --self-test
@@ -6618,8 +6620,11 @@ and existing file identity. Direct, relative, parent-directory, symlink and hard
 aliases of a raw dump are refused. If either output aliases an input, neither
 output is opened or retried: diagnostics go only to stdout, with INFRASTRUCTURE
 exit 2 for A/B and a warning with exit 0 for C, without a comparison verdict.
-Independent output files, including links to files other than the inputs, remain
-supported.
+The report and summary must also resolve to separate destinations. A shared
+path or shared existing file identity preserves both outputs' previous bytes
+or absence, with the same A/B and C exit conventions. The self-test covers
+direct and relative aliases, parent traversal, hard links and available
+symlinks for both suites. Independent output files remain supported.
 
 **C is optional.** Mode `c` returns 0 for valid differences and input/evidence
 failures. Valid data has classification `INFORMATIONAL`; invalid/missing data
