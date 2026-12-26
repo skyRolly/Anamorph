@@ -313,6 +313,10 @@ def verify_preflight(build):
 
 
 def verify_tsan_workspace(build):
+    def matches(text, path):
+        expected = 'halt_on_error=1:exitcode=66:report_bugs=1:suppressions='+str(path)+':print_suppressions=1'
+        return text == 'TSAN_OPTIONS='+expected+'\n'
+
     body = jobs(build)['tsan']
     match = re.search(r'      - name: Resolve TSan suppressions inside the container checkout\n        run: \|\n((?:          [^\n]*\n)+)', body)
     assert match, 'container TSan must resolve its suppression file from the real checkout'
@@ -336,12 +340,17 @@ def verify_tsan_workspace(build):
         env = dict(os.environ, GITHUB_ENV=str(output), GITHUB_WORKSPACE='/unavailable/host/checkout',
                    TSAN_OPTIONS='suppressions=/unavailable/host/checkout/tests/tsan-suppressions.txt')
         for checkout in paths:
+            physical = checkout.resolve(strict=True)/suppression.relative_to(fixture)
+            good = f'TSAN_OPTIONS=halt_on_error=1:exitcode=66:report_bugs=1:suppressions={physical}:print_suppressions=1\n'
+            if (not matches(good, physical)
+                    or matches(good, physical.parent/'sibling'/physical.name)
+                    or matches(good.replace('halt_on_error=1:exitcode=66', 'exitcode=66:halt_on_error=1'), physical)):
+                raise AssertionError('TSAN_OPTIONS comparison controls failed')
             output.unlink(missing_ok=True)
             run = subprocess.run(['bash','-e','-o','pipefail','-c',command], cwd=checkout, env=env, capture_output=True, text=True)
             assert run.returncode == 0, run.stdout+run.stderr
-            physical = checkout.resolve(strict=True)/suppression.relative_to(fixture)
-            expected = 'halt_on_error=1:exitcode=66:report_bugs=1:suppressions='+str(physical)+':print_suppressions=1'
-            assert output.read_text() == 'TSAN_OPTIONS='+expected+'\n'
+            if not matches(output.read_text(), physical):
+                raise RoutingError('TSAN_OPTIONS must use the physical checkout path and exact option order')
         return {'production_environment_body_executed': True, 'checkout_path_contains_spaces': True,
                 'linked_checkout_exercised': alias in paths,
                 'unavailable_host_path_rejected': True, 'sanitizer_or_compiler_executed': False,

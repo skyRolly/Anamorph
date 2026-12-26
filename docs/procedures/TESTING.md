@@ -8015,7 +8015,8 @@ same sanitizer flags before the unchanged canary/probes. The production environm
 body is exercised in an inert private directory containing spaces with an invalid
 host workspace path. The fixture checks the exact option order and the full
 physical checkout path from `pwd -P`, also via a directory symlink where
-available. It executes no sanitizer, compiler, installer or privileged
+available. Positive, same-name wrong-directory and reordered-option controls
+run before the command. The fixture runs no sanitizer, compiler, installer or privileged
 operation. Keep the real canary mandatory and retain its output/options; this
 fixture does not establish sanitizer liveness. No suppression rule, compiler pin,
 container security profile or kernel setting changes.
