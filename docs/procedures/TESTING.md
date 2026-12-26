@@ -7357,11 +7357,12 @@ committed prefix. Drops, unknown records and partial spans limit conclusions
 about missing stages. V2 used a steady clock and had no phase observer.
 V3 distinguishes an installed observer with no recorded activities from
 an unavailable observer. For paired events, `elapsed_ns` uses the trace
-clock and `thread_cpu_ns` requires two available CF timestamps. A backwards
-CPU sample in a V3 CF bracket identifies the previous known sample with
-`cpu_clock_backwards_from`. Raw CPU samples and elapsed intervals stay
-visible. The reader omits the derived CPU duration for the affected call.
-The pump checks its deadline between iterations. `observed_excess_ns` measures
+clock and `thread_cpu_ns` requires two available CF timestamps. In an
+otherwise readable V3 bracket, a backwards CPU sample identifies the
+previous known sample with `cpu_clock_backwards_from`. The reader omits the
+affected CPU duration and retains the raw samples and elapsed intervals.
+Incompatible CF endpoints still reject the trace. The pump checks its
+deadline between iterations. `observed_excess_ns` measures
 elapsed wait time above three seconds without rejudging completion.
 
 For an unpatched comparison, configure `ANAMORPH_JUCE_PATH` with a clean
