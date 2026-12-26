@@ -1322,7 +1322,10 @@ reopens evidence collection while supported-host impact remains unknown.
 The [PR #305 recurrence](https://github.com/skyRolly/Anamorph/actions/runs/51546003693/job/159306205460)
 recorded a successful post and no callback entry through the failed check.
 One CF call spanned the three-second wait budget. The handled source and
-reason for the delay are unknown. RISK-022 remains open.
+reason for the delay are unknown. The [later PR #302 failure](https://github.com/skyRolly/Anamorph/actions/runs/51820697850/job/160206719182)
+also recorded no callback entry through check 23, before Return routing.
+Neither trace establishes that the native text receiver rejected input.
+RISK-022 remains open.
 
 This is separate from the open Rosetta Test 61 issue above.
 

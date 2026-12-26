@@ -40,8 +40,21 @@
   descheduling. Keep this failure open independently of earlier causes.
   The owner authorized [additional observations](procedures/TESTING.md#editor-return-and-keypad-enter)
   on the existing native Intel replay. No gate or deadline change.
-- **Likelihood and impact:** four observed CI failures; recurrence rate and any
-  supported-host or product impact are unknown. A prior Intel replay and the
+- **2026-12-25 UTC recurrence:** [PR #302, attempt 1](https://github.com/skyRolly/Anamorph/actions/runs/51820697850/job/160206719182)
+  at `68d402ce` passed 7,642 DSP and 17,228 State checks before the native
+  Intel replay failed check 23. The [verified archive](https://github.com/skyRolly/Anamorph/actions/runs/51820697850/artifacts/17863052536)
+  records exit 1 without a parent timeout. Its 12 committed AKTPUMP2
+  records (zero drops) show a successful post. The first CF call returned
+  a handled-source result after 3,130.331 ms elapsed and 99.526 ms of
+  test-thread CPU. After one dequeue and send, the fixture observed
+  incomplete delivery 3,134.582 ms into the wait. No callback entry was
+  recorded through that observation. The trace predates the phase observer
+  and cannot identify the source or separate blocking from descheduling.
+  The [integrated Intel replay](https://github.com/skyRolly/Anamorph/actions/runs/51842775132/job/160277160297)
+  passed at `9b5e095e`. It used a different binary and leaves the failure open.
+- **Likelihood and impact:** five documented required-CI check 23 failures
+  through 2026-12-25 UTC. Their causes may differ. The recurrence rate and
+  any supported-host or product impact are unknown. A prior Intel replay and the
   ARM64 replay in the first failing workflow passed. Their results do not
   identify the cause of these failures.
 - **Evidence and disposition:** one separately built, instrumented
