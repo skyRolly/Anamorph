@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## DSP dump repeatability - 2026-12-26 UTC
+
+[Testing](procedures/TESTING.md#proving-a-dependency-bump-is-bit-identical)
+records the per-scenario audio and latency checks in [the dump
+instrument](../tests/dsp_dump.cpp), its synthetic controls and the use of
+verified rows for both output tables. It distinguishes the Linux self-check,
+the Windows A/B evidence and the advisory macOS comparison.
+
 ## Native Intel check 23 recurrence - 2026-12-26 UTC
 
 [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
