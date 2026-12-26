@@ -269,10 +269,22 @@ def main(argv: list[str] | None = None) -> int:
 
 def self_test() -> int:
     """Inert fixtures through the same CLI Windows calls; no binaries/builds/network."""
+    if not __debug__:
+        print("DSP dump parser self-test requires Python assertions. "
+              "Run without -O and unset PYTHONOPTIMIZE.", file=sys.stderr)
+        return 2
+
     import subprocess
     import tempfile
 
     helper = Path(__file__).resolve()
+    # A seeded omission of the entry guard must never recurse into this probe.
+    if __debug__:
+        optimized = subprocess.run([sys.executable, "-O", str(helper), "--self-test"],
+                                   capture_output=True, text=True, timeout=15)
+        assert (optimized.returncode == 2 and not optimized.stdout
+                and "requires Python assertions" in optimized.stderr), optimized
+
     fixture = helper.parent / "fixtures" / "dsp-dump" / "valid.txt"
     valid = fixture.read_text(encoding="utf-8")
     transient = fixture.with_name("transitions.txt").read_text(encoding="utf-8")
