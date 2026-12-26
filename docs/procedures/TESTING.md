@@ -6618,20 +6618,25 @@ the labelled reasons. Raw files are never rewritten.
 checks both `--report` and `--summary` against both input paths by resolved path
 and existing file identity. Direct, relative, parent-directory, symlink and hard-link
 aliases of a raw dump are refused. If either output aliases an input, neither
-output is opened or retried: diagnostics go only to stdout, with INFRASTRUCTURE
+output is written or retried: diagnostics go only to stdout, with INFRASTRUCTURE
 exit 2 for A/B and a warning with exit 0 for C, without a comparison verdict.
 The report and summary must also resolve to separate destinations. A shared
 path or shared existing file identity preserves both outputs' previous bytes
 or absence, with the same A/B and C exit conventions. The self-test covers
 direct and relative aliases, parent traversal, hard links and available
 symlinks for both suites. Independent output files remain supported.
-On Windows, an absent target can have different resolved spellings.
-Matching ordinary leaf names under the same existing parent also identify
-an alias when file identity is unavailable because the target is missing.
-The self-test retains dangling-link cases and checks distinct parents.
-On supported Windows drives, an explicit extended spelling exercises the
-absent-leaf check. The omission control must change the report bytes when
-the two resolved spellings differ.
+When both names are absent, the checker exclusively reserves an empty
+file at the resolved output and checks whether the other name becomes
+visible. It verifies the reservation's identity and size before removing
+it. Some filesystems give one existing file different IDs per spelling.
+For existing paths differing only by case, the checker also requires
+distinct directory entries at a differing component. The self-test checks
+that case variants stay absent or untouched on a case-insensitive
+filesystem and produce separate JSON and text on a case-sensitive one.
+It covers filename and parent case, dangling links, distinct parents and
+extended paths on supported Windows drives. Where distinct resolved
+spellings alias, omitting the fresh-name check must expose the corrupted
+report.
 
 **C is optional.** Mode `c` returns 0 for valid differences and input/evidence
 failures. Valid data has classification `INFORMATIONAL`; invalid/missing data

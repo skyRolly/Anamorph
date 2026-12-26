@@ -19602,7 +19602,10 @@ additional check for report and summary aliases and the ordinary Python
 requirement for the CLI self-test. A/B infrastructure and optional C
 warning behavior remain distinct. The Windows follow-up covers absent
 leaves with alternate parent spellings, distinct parents and the retained
-dangling-link and extended-path fixtures.
+dangling-link and extended-path fixtures. The #317 review follow-up covers
+the exclusive empty-file check in `scripts/check-dsp-dump.py` and the
+case-sensitive and case-insensitive outcomes for fresh and existing
+outputs, including the directory entry check for inconsistent file IDs.
 
 ### PR #182 review - raw dump aliases in evidence paths (2026-10-28)
 

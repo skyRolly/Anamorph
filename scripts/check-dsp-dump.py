@@ -13,7 +13,7 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 import re
 import sys
 
@@ -192,36 +192,53 @@ def messages(result: dict) -> list[str]:
     return lines
 
 
-def windows_missing_leaf_alias(first: Path, second: Path) -> bool:
-    # An absent leaf can retain an extended or otherwise alternate parent
-    # spelling after Windows resolves a dangling link. Only infer identity
-    # for a literal ordinary child name under the same existing directory.
-    name = first.name
-    if (not name or name != second.name or name.endswith((".", " "))
-            or any(char in '<>:"/\\|?*' or ord(char) < 32 for char in name)):
+def missing_leaf_alias(output: Path, other: Path) -> bool:
+    # Both leaves must be absent. Use the destination directory's actual
+    # lookup rules, including per-directory case sensitivity on Windows.
+    if output.exists() or other.exists() or not output.parent.is_dir():
         return False
-    reserved = getattr(os.path, "isreserved", None)
-    is_reserved = reserved(name) if reserved is not None else PureWindowsPath(name).is_reserved()
-    if is_reserved:
-        return False
-    try:
-        return first.parent.samefile(second.parent)
-    except FileNotFoundError:
-        return False
+
+    # Different parent spellings can reach the same directory. Reserve the
+    # resolved output exclusively, then see whether the other name appears.
+    with output.open("xb") as probe:
+        try:
+            other.stat()
+            return True
+        except FileNotFoundError:
+            return False
+        finally:
+            current = output.lstat()
+            if not os.path.samestat(os.fstat(probe.fileno()), current) or current.st_size:
+                raise ValueError(f"evidence reservation changed at {output!s}")
+            probe.close()  # Windows requires a closed handle before unlink.
+            output.unlink()
 
 
 def paths_alias(first: Path, second: Path) -> bool:
     resolved_first, resolved_second = first.resolve(), second.resolve()
-    if resolved_first == resolved_second:
+    # WindowsPath equality folds case even in a case-sensitive directory.
+    if str(resolved_first) == str(resolved_second):
         return True
     try:
-        return first.samefile(second)  # Includes existing hard links.
+        if first.samefile(second):  # Includes existing hard links.
+            return True
     except FileNotFoundError:
-        return os.name == "nt" and windows_missing_leaf_alias(resolved_first, resolved_second)
+        return missing_leaf_alias(resolved_first, resolved_second)
+
+    # Some FUSE filesystems assign a different ID to each spelling. For
+    # case variants, look for two actual entries at a differing component.
+    if str(resolved_first).casefold() != str(resolved_second).casefold():
+        return False
+    parent = Path(resolved_first.anchor)
+    for a, b in zip(resolved_first.parts[1:], resolved_second.parts[1:]):
+        if a != b and {a, b}.issubset(os.listdir(parent)):
+            return False
+        parent /= a
+    return True
 
 
 def check_evidence_paths(left: Path, right: Path, report: Path, summary: Path | None) -> None:
-    """Refuse output aliases to inputs or each other before opening either output."""
+    """Refuse output aliases to inputs or each other before writing evidence."""
     for option, output in (("--report", report), ("--summary", summary)):
         if output is None:
             continue
@@ -253,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         check_evidence_paths(args.left, args.right, args.report, args.summary)
     except (OSError, RuntimeError, ValueError) as error:
-        # Neither output is safe to open until BOTH have been checked. In
+        # Neither output is safe to write until BOTH have been checked. In
         # particular, do not enter the evidence writer's report-retry path.
         level = "error" if args.mode == "ab" else "warning"
         prefix = "INFRASTRUCTURE" if args.mode == "ab" else "informational C"
@@ -522,6 +539,11 @@ def self_test() -> int:
         else:
             probe.unlink()
             link_kinds.append("symlink")
+        # Determine the expected behavior independently on this volume.
+        case_probe = root / "CaseProbe"
+        case_probe.touch(exist_ok=False)
+        case_insensitive = (root / "caseprobe").exists()
+        case_probe.unlink()
         extended_paths = False
         extended_fallback_witness = False
         if os.name == "nt" and re.fullmatch(r"[A-Za-z]:", root.drive):
@@ -587,10 +609,25 @@ def self_test() -> int:
                 report = directory / "report.json"
                 left.write_bytes(raw_dump)
                 right.write_bytes(raw_dump)
+                case_variant = alias_kind in ("case", "case-parent", "parent-only", "extended-case")
+                if case_variant:
+                    summary = directory / "Report.json"
+                    if alias_kind == "extended-case":
+                        summary = alias_path(directory, summary, "extended")
+                    elif alias_kind in ("case-parent", "parent-only"):
+                        report = directory / "results" / report.name
+                        name = report.name if alias_kind == "parent-only" else summary.name
+                        summary = directory / "Results" / name
+                        report.parent.mkdir()
+                        summary.parent.mkdir(exist_ok=True)
+                    assert not report.exists() and not summary.exists()
+                    if populated and not case_insensitive:
+                        summary.write_bytes(b"prior summary\n")
                 if populated:
                     report.write_bytes(original_report)
-                summary = (directory / "summary.txt" if alias_kind is None else
-                           alias_path(directory, report, alias_kind))
+                if not case_variant:
+                    summary = (directory / "summary.txt" if alias_kind is None else
+                               alias_path(directory, report, alias_kind))
                 if separate_parent:
                     summary = directory / "other" / report.name
                     summary.parent.mkdir()
@@ -605,12 +642,15 @@ def self_test() -> int:
                                           "--report", str(report), "--summary", str(summary)],
                                          cwd=directory, capture_output=True, text=True, timeout=15)
                 assert left.read_bytes() == right.read_bytes() == raw_dump, "raw dump bytes changed"
-                if alias_kind is None:
+                if alias_kind is None or (case_variant and not case_insensitive):
                     assert process.returncode == 0, process
                     data = json.loads(report.read_bytes())
                     assert data["classification"] == ("IDENTICAL" if mode == "ab" else "INFORMATIONAL"), data
                     count = 5 if suite == "transitions" else 32
-                    assert f"0/{count} scenario hashes differ" in summary.read_text(encoding="utf-8"), process
+                    summary_text = summary.read_text(encoding="utf-8")
+                    assert f"0/{count} scenario hashes differ" in summary_text, process
+                    if populated:
+                        assert summary_text.startswith("prior summary\n"), process
                     return
 
                 # Check the evidence first so the seeded omission fails at the clobber.
@@ -654,17 +694,25 @@ def self_test() -> int:
                 for kind in ("same", "relative", "dotdot", *link_kinds):
                     for populated in ((True,) if kind == "hardlink" else (False, True)):
                         output_pair(mode, suite, raw_dump, original_report, kind, populated)
+                for kind in ("case", "case-parent", "parent-only"):
+                    for populated in (False, True):
+                        output_pair(mode, suite, raw_dump, original_report, kind, populated)
                 if extended_paths:
                     output_pair(mode, suite, raw_dump, original_report, "extended", populated=False)
+                    output_pair(mode, suite, raw_dump, original_report, "extended-case", populated=False)
                 check_output_pair_mutant(mode, suite, raw_dump, original_report, "same", True, pair_mutant)
-        if extended_fallback_witness:
-            fallback_call = "return os.name == \"nt\" and windows_missing_leaf_alias(resolved_first, resolved_second)"
-            seeded = source.replace(fallback_call, "return False  # seeded Windows fallback bypass", 1)
-            assert seeded != source, "Windows missing-leaf alias mutant was not seeded"
-            fallback_mutant = root / "windows-missing-leaf-bypass.py"
+        if extended_fallback_witness or case_insensitive:
+            fallback_call = "return missing_leaf_alias(resolved_first, resolved_second)"
+            seeded = source.replace(fallback_call, "return False  # seeded missing-leaf bypass", 1)
+            assert seeded != source, "missing-leaf alias mutant was not seeded"
+            fallback_mutant = root / "missing-leaf-bypass.py"
             fallback_mutant.write_text(seeded, encoding="utf-8")
-            check_output_pair_mutant("ab", "steady", valid.encode("utf-8"), b"", "extended", False,
-                                     fallback_mutant)
+            if extended_fallback_witness:
+                check_output_pair_mutant("ab", "steady", valid.encode("utf-8"), b"", "extended", False,
+                                         fallback_mutant)
+            if case_insensitive:
+                check_output_pair_mutant("ab", "steady", valid.encode("utf-8"), b"", "case", False,
+                                         fallback_mutant)
 
         # Optional C evidence I/O failure must be warning-only as well.
         for mode, code, level in (("ab", 2, "error"), ("c", 0, "warning")):
