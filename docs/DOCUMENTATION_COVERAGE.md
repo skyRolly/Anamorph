@@ -19610,7 +19610,9 @@ The input-access follow-up documents when a denied dump lookup still
 permits a structured failure report and how the self-test checks that
 ambiguous output paths remain protected. The missing-directory regression
 covers the resolved-path checks before reservation and preservation of
-the original dump lookup error in JSON.
+the original dump lookup error in JSON. The regular-file traversal cases
+check the original labelled failure in both JSON and summary when a file
+or a temporary output reservation blocks a child lookup.
 
 ### PR #182 review - raw dump aliases in evidence paths (2026-10-28)
 

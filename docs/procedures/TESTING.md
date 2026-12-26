@@ -6633,6 +6633,13 @@ that resolves to an existing dump. If the original lookup fails, the JSON
 retains that input error. The checker verifies the reservation's identity
 and size before removal.
 
+A dump path below a regular file cannot name that file. The self-test
+checks both a file already on disk and a temporary report or summary
+reservation above a missing dump. The JSON and summary must preserve the
+labelled read error after cleanup, including the original missing-file
+error when only the reservation blocked traversal. This exception applies
+only to dump lookups, never to evidence destinations or permission errors.
+
 Some filesystems give one existing file different IDs per spelling.
 For existing paths differing only by case, the checker also requires
 distinct directory entries at a differing component. The self-test checks

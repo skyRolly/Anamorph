@@ -200,21 +200,27 @@ def stat_if_present(path: Path) -> os.stat_result | None:
         return None
 
 
-def missing_leaf_alias(output: Path, other: Path) -> bool:
+def missing_leaf_alias(output: Path, other: Path, *, other_is_input: bool = False) -> bool:
+    def other_visible() -> bool:
+        try:
+            return stat_if_present(other) is not None
+        except NotADirectoryError:
+            # The reservation itself can be an ancestor of a missing dump.
+            # A child of that regular file cannot name the file itself.
+            if other_is_input:
+                return False
+            raise
+
     # Non-strict resolution can collapse a missing directory followed by
     # "..". Only a name that was absent before reservation can appear via it.
-    if (stat_if_present(output) is not None or stat_if_present(other) is not None
-            or not output.parent.is_dir()):
+    if stat_if_present(output) is not None or other_visible() or not output.parent.is_dir():
         return False
 
     # Different parent spellings can reach the same directory. Reserve the
     # resolved output exclusively, then see whether the other name appears.
     with output.open("xb") as probe:
         try:
-            other.stat()
-            return True
-        except FileNotFoundError:
-            return False
+            return other_visible()
         finally:
             current = output.lstat()
             if not os.path.samestat(os.fstat(probe.fileno()), current) or current.st_size:
@@ -244,6 +250,12 @@ def paths_alias(first: Path, second: Path, *, second_is_input: bool = False) -> 
     output = stat_if_present(first)
     try:
         other = stat_if_present(second)
+    except NotADirectoryError:
+        # An invalid dump traversal cannot name an output. Let read_dump
+        # record the original lookup failure. Invalid outputs still refuse.
+        if second_is_input:
+            return False
+        raise
     except PermissionError:
         # Only a fresh output in a provably distinct directory can defer
         # this input error to read_dump. An existing file could be a hard link.
@@ -253,7 +265,7 @@ def paths_alias(first: Path, second: Path, *, second_is_input: bool = False) -> 
             return False
         raise
     if output is None and other is None:
-        return missing_leaf_alias(resolved_first, resolved_second)
+        return missing_leaf_alias(resolved_first, resolved_second, other_is_input=second_is_input)
     if output is None or other is None:
         return False
     return os.path.samestat(output, other) or case_alias(resolved_first, resolved_second)
@@ -486,6 +498,32 @@ def self_test() -> int:
                 assert result["inputs"][label]["sha256"] is None and result["hashes"]["status"] == "NOT_COMPARED"
                 assert result["errors" if mode == "ab" else "warnings"][0].startswith(f"{label} ({indirect}): ")
         assert existing.read_bytes() == valid.encode("utf-8") and not (root / "staging").exists()
+
+        # A regular file can block traversal from the start or only while
+        # the report or summary is reserved. Preserve the pre-probe error.
+        for mode, label in (("ab", "B"), ("c", "C")):
+            for kind in ("file", "report", "summary"):
+                cases += 1
+                report = root / f"child-{mode}-{kind}.json"
+                summary = root / f"child-{mode}-{kind}.txt"
+                parent = {"file": existing, "report": report, "summary": summary}[kind]
+                child = parent / "dump.txt"
+                try:
+                    child.read_bytes()
+                except OSError as error:
+                    reason = f"{label} ({child}): {error}"
+                else:
+                    raise AssertionError(f"unexpected readable child: {child}")
+                process = subprocess.run([sys.executable, str(helper), mode, "--left", str(fixture),
+                                          "--right", str(child), "--report", str(report),
+                                          "--summary", str(summary)], capture_output=True, text=True, timeout=15)
+                assert report.is_file() and summary.is_file() and not process.stderr, process
+                result = json.loads(report.read_bytes())
+                assert process.returncode == result["exit_code"] == (2 if mode == "ab" else 0), process
+                assert result["errors" if mode == "ab" else "warnings"] == [reason], result
+                assert result["inputs"][label]["sha256"] is None and result["hashes"]["status"] == "NOT_COMPARED"
+                assert summary.read_text(encoding="utf-8") == "\n" + process.stdout
+                assert existing.read_bytes() == valid.encode("utf-8")
 
         # Model a non-searchable input directory even on privileged runners.
         # Distinct messages prove that the reason came from read_dump.
@@ -792,7 +830,7 @@ def self_test() -> int:
                     output_pair(mode, suite, raw_dump, original_report, "extended-case", populated=False)
                 check_output_pair_mutant(mode, suite, raw_dump, original_report, "same", True, pair_mutant)
         if extended_fallback_witness or case_insensitive:
-            fallback_call = "return missing_leaf_alias(resolved_first, resolved_second)"
+            fallback_call = "return missing_leaf_alias(resolved_first, resolved_second, other_is_input=second_is_input)"
             seeded = source.replace(fallback_call, "return False  # seeded missing-leaf bypass", 1)
             assert seeded != source, "missing-leaf alias mutant was not seeded"
             fallback_mutant = root / "missing-leaf-bypass.py"
