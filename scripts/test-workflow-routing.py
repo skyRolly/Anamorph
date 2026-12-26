@@ -769,10 +769,12 @@ def lr4_configure_step(step, directory):
             continue
         if args[:5] == prefix + ['&&']:
             args = args[5:]
-        if not args or args[:3] == ['cmake', '--build', directory]:
+        if not args:
             continue
         if args[0] != 'cmake' or any(re.fullmatch(r'[;&|<>]+', token) for token in args):
             raise RoutingError(directory + ': expected a direct LR4 configure command')
+        if args[:3] == ['cmake', '--build', directory]:
+            continue
         lookups.append(args[1:])
     if len(lookups) != 1:
         raise RoutingError(directory + ': expected exactly one active LR4 configure command')
@@ -900,6 +902,12 @@ def lr4_binding_controls():
             'expected exactly one active LR4 configure command')
         bad['disabled configure'] = (good.replace('        run: >- # folded configure\n',
             '        if: false\n        run: >- # folded configure\n', 1), 'must run for both profiles')
+        if job == 'sanitizers':
+            build = '          cmake --build build-vg --target AnamorphTests\n'
+            chained = (build.rstrip() + f' && cmake -B build-vg -D{LR4_SELECTOR}=OFF'
+                       ' && cmake --build build-vg --target AnamorphTests\n')
+            bad['build followed by configure override'] = (
+                good.replace(build, chained, 1), 'expected a direct LR4 configure command')
         for label, (fixture, reason) in bad.items():
             if fixture == good:
                 raise AssertionError(job + ': unchanged LR4 fixture ' + label)
