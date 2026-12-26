@@ -3575,46 +3575,12 @@ jobs:
                 return 2
               }
               if ($null -eq $code -or $code -notin @(0, 1)) { throw "unexpected checker exit: $code" }
-              $receipt = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json -AsHashtable
-              $expected = if ($suite -eq 'transitions') { 5 } else { 32 }
-              $schema = if ($suite -eq 'transitions') { 2 } else { 1 }
-              if ($receipt.schema_version -ne $schema -or $receipt.mode -cne $mode -or
-                  ($schema -eq 2 -and $receipt.suite -cne $suite) -or
-                  ($schema -eq 1 -and $receipt.Contains('suite')) -or $receipt.exit_code -ne $code) {
-                throw 'comparison report does not match the invocation or completed exit'
-              }
-              if ($receipt.inputs.Count -ne 2) { throw 'comparison must identify two inputs' }
-              $labels = if ($mode -eq 'ab') { @('A', 'B') } else { @('B', 'C') }
-              $paths = @($left, $right)
-              for ($i = 0; $i -lt 2; ++$i) {
-                $record = $receipt.inputs[$labels[$i]]
-                if ($record.valid -isnot [bool] -or !$record.valid -or
-                    $record.records.Count -ne $expected -or $record.record_count -ne $expected -or
-                    $record.path -cne $paths[$i] -or $record.sha256 -ne (Get-FileHash -LiteralPath $paths[$i]).Hash) {
-                  throw "report does not identify current input $($labels[$i])"
-                }
-              }
-              $fields = @('hashes', 'latency')
-              if ($suite -eq 'transitions') { $fields += 'latency_trace' }
-              foreach ($field in $fields) {
-                $section = $receipt[$field]
-                if ($section.compared_scenarios -ne $expected -or $section.differences -isnot [array] -or
-                    $section.differences.Count -gt $expected) { throw "incomplete $field comparison" }
-              }
-              if ($mode -eq 'c') {
-                if ($receipt.classification -cne 'INFORMATIONAL' -or $code -ne 0) {
-                  throw 'informational comparison is unavailable'
-                }
-              } else {
-                $classification = 'IDENTICAL'
-                if ($receipt.hashes.differences.Count -gt 0) { $classification = 'NUMERICAL' }
-                elseif ($suite -eq 'transitions' -and
-                        ($receipt.latency.differences.Count -gt 0 -or $receipt.latency_trace.differences.Count -gt 0)) {
-                  $classification = 'TRANSITION_LATENCY'
-                }
-                if ($receipt.classification -cne $classification -or (($code -eq 0) -ne ($classification -eq 'IDENTICAL'))) {
-                  throw 'comparison classification disagrees with the evidence or completed exit'
-                }
+              # Bind all receipt data to a fresh parse of the actual dump
+              # bytes and the completed checker exit before emitting a verdict.
+              $global:LASTEXITCODE = $null
+              $verification = @(& python -B scripts/verify-dsp-dump-report.py $mode --suite $suite --left $left --right $right --report $report --exit-code $code 2>&1)
+              if ($null -eq $LASTEXITCODE -or $LASTEXITCODE -ne 0) {
+                throw ("comparison evidence unavailable: " + ($verification -join ' '))
               }
               foreach ($line in $output) { Say ([string]$line) }
               return $code
