@@ -2492,14 +2492,14 @@ jobs:
         run: |
           chmod +x scripts/*.sh
           python3 scripts/run-macos-test69-evidence.py arm64 --root "$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 scripts/run-darwin-key-probe.py --self-test
           python3 scripts/run-darwin-key-probe.py build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
 
       # ...AND THE OTHER SLICE. The runner is Apple Silicon and the product is a
       # UNIVERSAL binary, so the step above executes arm64 only: until this step
       # existed the x86_64 slice was compiled on every push and run by nothing, on
       # any platform. Half the macOS user base was validated by compilation alone
-      # -- and the deployment target (10.13) exists precisely to claim Intel
-      # support.
+      # -- the 10.13 deployment target exists to claim Intel support.
       #
       # Both slices must run their full DSP and State suites. A missing
       # Rosetta or AVX2 prerequisite is an evidence failure and prevents both
