@@ -131,6 +131,13 @@ hash paths, and ordered native launch, dispatcher, child and replay evidence.
 describe complete VST3 and Standalone selection and literal staging checkpoints.
 The Windows control executes the public staging prefix with disposable files.
 
+## Local citation bases - 2026-12-26 UTC
+
+The [repository map](REPOSITORY_MAP.md), [testing guide](procedures/TESTING.md)
+and [CI procedure](procedures/CI_CD.md) distinguish the latest local edit
+from the hosted push range. Preflight labels its extra comparison and
+keeps the same checker invocations.
+
 ## Windows dump target compilation evidence - 2026-12-24 UTC
 
 [CI/CD](procedures/CI_CD.md) and [Testing](procedures/TESTING.md#msvc-dump-target-evidence)

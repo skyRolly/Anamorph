@@ -2271,12 +2271,21 @@ local mirror or proxy whose path ends in this one -- is not this repository, so 
 fetch the repository as a remote; a remote that is this repository but whose `main` was never fetched
 leaves the line unknown, with the remedy.
 
-`check-citations.py` compares against **a** base, and which one matters: CI uses the previous push,
-so a local run against `origin/main` can reach a different verdict — and on a branch with more than
-one commit it routinely does, because an anchor that drifted from an *earlier commit on the branch*
-has already been re-anchored relative to `main` (a differing citation *count* for
-a document makes the tool fall back to ordinal pairing, which only judges base spellings still
-present verbatim). Check **both** before concluding the gate is green.
+The citation base depends on the event. A first topic push can use the
+merge base with the fetched default branch. An incremental push can span
+several commits. With the previous remote tip available locally in
+`BEFORE`, check the committed candidate on a clean tree in addition to
+preflight. For shared history the hosted step uses
+`git merge-base "$BEFORE" HEAD`, normally the previous tip itself.
+
+```sh
+BASE=$(git merge-base "$BEFORE" HEAD) &&
+    python3 scripts/check-citations.py --check --base "$BASE"
+```
+
+If the predecessor is unavailable, check the base reported by the hosted
+step. A local comparison with `origin/main` can miss an anchor that
+drifted relative to an earlier commit on the topic branch.
 
 **`scripts/preflight.sh`** (added 2026-08-18) first validates the icon source contract and self-tests unconditionally,
 then checks existing native Release outputs or reports exact skipped checks and build commands.
@@ -2285,11 +2294,13 @@ documentation structure, current-version release-note content, portability, real
 dispatch, state coverage, citations, warning-classifier and ABI checkers with their self-tests,
 the two shell self-tests beside them
 (`setup-llvm-apt.sh` and, since 2026-09-06, `run-pluginval.sh`, whose crash-vs-failure verdict a
-green local pluginval run would not exercise), the citation gate against **all three** bases that
-can disagree — `origin/main`, the branch merge base, and `HEAD~1`, the **push predecessor** CI actually
-compares (added 2026-08-18 after it cost a red run: three anchors drifted from an earlier commit on
+green local pluginval run would not exercise), the citation gate against
+`origin/main`, its merge base with HEAD when distinct, and an extra local
+base when distinct from the merge base. The extra base is `HEAD~1` on a
+clean tracked tree or `HEAD` with tracked edits. This check was added
+2026-08-18 after three anchors drifted from an earlier commit on
 the same branch, both `origin/main` bases already carried the re-aimed spelling, and preflight went
-green while `source-lint` did not) — the ABI floor for real when a local Release build is present
+green while `source-lint` did not. It checks the ABI floor for real when a local Release build is present
 (the one of the three build-dependent gates whose input an ordinary local build produces),
 then `scripts/run-tests.sh` when a built tree exists at `./build` (skipped WITH A NOTE when
 none does — never silently). Measured ~5 s on a built tree. It says out loud the one thing it

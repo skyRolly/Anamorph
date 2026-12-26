@@ -6995,11 +6995,12 @@ suite prints a `::warning::` naming the un-asserted half at start-up and repeats
 verdict, so an inherited or stale setting cannot produce a `ALL TESTS PASSED` line that looks like a
 full gate.
 
-**`check-citations.py` needs a base revision, and which one you pick changes the answer.** CI compares
-against the *previous push*; a local run against `origin/main` can differ, because a document whose
+**`check-citations.py` needs a base revision, and which one you pick changes the answer.**
+Use the [CI procedure](CI_CD.md) to check the event base alongside local
+preflight. The first topic push and a multi-commit push can both use a
+base earlier than `HEAD~1`. A local run against `origin/main` can differ, because a document whose
 citation *count* differs from the base falls back to matching base spellings still present verbatim
-and reports re-spelled or removed anchors as unchecked. Run **both** before
-concluding the gate is green. If you re-anchor a citation deliberately, declare the pair in
+and reports re-spelled or removed anchors as unchecked. If you re-anchor a citation deliberately, declare the pair in
 `DELIBERATE_REAIMS` in the **same change set**: the tool cannot tell a repair from a drift, so a fix
 landed on its own turns the gate red on the commit that fixed it.
 
