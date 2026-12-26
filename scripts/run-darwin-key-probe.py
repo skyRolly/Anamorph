@@ -15,7 +15,9 @@ import tempfile
 
 
 TIMEOUT = 120
+RESULT_LINE = re.compile(rb"\b[0-9]+[ \t]+checks\b|failure\(s\) in test-owned AppKit peer replay")
 SUCCESS = re.compile(rb"[1-9][0-9]* checks, 0 failure\(s\) in test-owned AppKit peer replay\n")
+REPLAY_FAILURE = re.compile(rb"AppKit Save replay (?:failed|could not|requires)|Darwin Save replay selected the wrong")
 
 
 def sha256(path):
@@ -94,6 +96,47 @@ def capture_probe(command, env, log, timeout):
             return started, process.wait(), True
 
 
+def check_output(output, code, timed_out, errors):
+    if not output:
+        errors.append("AppKit replay output is empty")
+    if code or timed_out:
+        return
+    # A stale selector can run the ordinary State suite successfully. Count
+    # all summaries, including a second, incomplete or different result.
+    summaries = [line for line in output.splitlines(keepends=True) if RESULT_LINE.search(line)]
+    if len(summaries) != 1 or not SUCCESS.fullmatch(summaries[0]):
+        errors.append("AppKit replay success marker is missing or ambiguous")
+    if REPLAY_FAILURE.search(output):
+        errors.append("AppKit replay reported a failure despite exiting successfully")
+
+
+def replay_status(code, timed_out, timeout, errors):
+    if errors:
+        print(f"AppKit replay evidence failed: {'; '.join(errors)}", file=sys.stderr, flush=True)
+    if timed_out:
+        print(f"AppKit replay unavailable or failed: timed out after {timeout} seconds", file=sys.stderr, flush=True)
+        return 2
+    if code:
+        return code
+    return 2 if errors or code is None else 0
+
+
+def run_plain(command, env):
+    # Use the same single timed wait. This log lives only in the private
+    # replay directory and is read back after reap, including on timeout.
+    log = Path(env["TMPDIR"]) / "appkit.log"
+    _, code, timed_out = capture_probe(command, env, log, TIMEOUT)
+    errors = []
+    try:
+        output = log.read_bytes()
+        check_output(output, code, timed_out, errors)
+        sys.stdout.buffer.write(output)
+        sys.stdout.buffer.flush()
+    except OSError as error:
+        errors.append(f"Could not read back the AppKit replay output: {error}")
+    return replay_status(code, timed_out, TIMEOUT, errors)
+
+
 def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT):
     root.mkdir(parents=True, mode=0o700, exist_ok=False)
     binary = Path(command[0])
@@ -119,10 +162,7 @@ def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT
             errors.append("AppKit replay executable changed during execution")
         output = log.read_bytes()
         result["log_sha256"] = hashlib.sha256(output).hexdigest()
-        if not output:
-            errors.append("AppKit replay output is empty")
-        if code == 0 and not timed_out and sum(bool(SUCCESS.fullmatch(line)) for line in output.splitlines(keepends=True)) != 1:
-            errors.append("AppKit replay success marker is missing or ambiguous")
+        check_output(output, code, timed_out, errors)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         errors.append(str(error))
 
@@ -158,19 +198,13 @@ def run_with_evidence(command, env, root, revision, binary_hash, timeout=TIMEOUT
     except OSError as error:
         errors.append(f"Could not complete the AppKit replay manifest: {error}")
 
-    if errors:
-        print(f"AppKit replay evidence failed: {'; '.join(errors)}", file=sys.stderr, flush=True)
-    if result["timed_out"]:
-        print(f"AppKit replay unavailable or failed: timed out after {timeout} seconds", file=sys.stderr, flush=True)
-        return 2  # Same timeout status as the original launcher.
-    if result["process_exit"]:
-        return result["process_exit"]
-    return 2 if errors or result["process_exit"] is None else 0
+    return replay_status(result["process_exit"], result["timed_out"], timeout, errors)
 
 
 def self_test():
     # Run real fixture children with platform-neutral output; no native replay is launched.
     from contextlib import nullcontext, redirect_stderr, redirect_stdout
+    from io import StringIO
     from types import SimpleNamespace
     from unittest.mock import patch
 
@@ -204,6 +238,50 @@ def self_test():
         root = Path(directory)
         with open(os.devnull, "w") as quiet, redirect_stdout(quiet), redirect_stderr(quiet), \
                 patch(__name__ + ".build_receipt", return_value={"source_commit": "fixture"}):
+            # Exercise the public selector and both launch paths. A helper-only
+            # test would miss the plain launcher returning child status directly.
+            fixture = root / "State fixture"
+            fixture.write_text('#!/bin/sh\n[ "$#" = 1 ] && [ "$1" = "$SELECTOR" ] || exit 91\n'
+                               'printf "%s" "$DIAGNOSTIC" >&2\nprintf "%s" "$OUTPUT"\nexit "$STATUS"\n',
+                               encoding="ascii")
+            fixture.chmod(0o700)
+            marker = success + "\n"
+            state = "42 checks, 0 failure(s)\n"
+            failure = "AppKit Save replay failed at check 23: fixture\n"
+            for name, diagnostic, output, child, expected in (
+                    ("empty", "", "", 0, 2),
+                    ("valid", "AppKit pump observation unavailable: fixture\n", marker, 0, 0),
+                    ("small", "", marker.replace("123", "7"), 0, 0),
+                    ("incomplete", "", success, 0, 2),
+                    ("trailing-partial", "", marker + success, 0, 2),
+                    ("prefixed", "", "quoted " + marker, 0, 2),
+                    ("duplicate", "", marker * 2, 0, 2),
+                    ("partial-count", "", marker + marker.removeprefix("123 checks, "), 0, 2),
+                    ("conflicting-count", "", marker + marker.replace(" checks, 0", "  checks, 1"), 0, 2),
+                    ("state", "", state, 0, 2),
+                    ("mixed", "", state + marker, 0, 2),
+                    ("zero", "", marker.replace("123", "0"), 0, 2),
+                    ("failed-count", "", marker.replace("0 failure", "1 failure"), 0, 2),
+                    ("contradiction", failure, marker, 0, 2),
+                    ("child-failure", failure, marker, 17, 17)):
+                for route in ("plain", "evidence", "comparison"):
+                    argv = [sys.argv[0], str(fixture)]
+                    if route == "evidence":
+                        argv.extend(["--evidence-dir", str(root / ("cli-" + name))])
+                    if route == "comparison":
+                        argv.append("--comparison")
+                    selector = "--editor-darwin-return-key-" + ("comparison" if route == "comparison" else "probe")
+                    env = dict(SELECTOR=selector, DIAGNOSTIC=diagnostic, OUTPUT=output, STATUS=str(child))
+                    with patch.object(sys, "argv", argv), patch.object(sys, "platform", "darwin"), \
+                            patch(__name__ + ".query", return_value="fixture"), patch.dict(os.environ, env), \
+                            redirect_stderr(StringIO()) as errors, tempfile.TemporaryFile("w+") as console, \
+                            redirect_stdout(console):
+                        status = main()
+                        console.seek(0)
+                        if (status != expected or not console.read().endswith(diagnostic + output)
+                                or ("AppKit replay evidence failed:" in errors.getvalue()) != (expected == 2)):
+                            raise AssertionError(f"Incorrect AppKit launcher outcome for {route}/{name}: {status}")
+
             for name, code, status, exit_code, timed_out, errors in cases:
                 case = root / name
                 command = [str(binary), "-c", code]
@@ -278,7 +356,7 @@ def self_test():
                     or not any("fixture console failure" in error for error in result["evidence_errors"])
                     or not any("original SHA-256" in error for error in result["evidence_errors"])):
                 raise AssertionError("Final evidence checks lost a readback error or the original process exit")
-    print("AppKit evidence controls passed (capture, failure, timeout, late success, missing or truncated output, and unexecuted probe)")
+    print("AppKit launcher controls passed (plain, comparison, Intel evidence, completion, failure and watchdog)")
 
 
 def main():
@@ -286,7 +364,7 @@ def main():
     parser.add_argument("executable", nargs="?", type=Path)
     parser.add_argument("--comparison", action="store_true", help="verify an unpatched Darwin build")
     parser.add_argument("--evidence-dir", type=Path, help="retain native Intel CI replay identity, output and result")
-    parser.add_argument("--self-test", action="store_true", help="exercise evidence capture with portable fixture processes")
+    parser.add_argument("--self-test", action="store_true", help="exercise replay completion and evidence capture with portable fixtures")
     args = parser.parse_args()
     if args.self_test:
         if args.executable or args.comparison or args.evidence_dir:
@@ -313,7 +391,7 @@ def main():
             command = [str(binary), option]
             if args.evidence_dir:
                 return run_with_evidence(command, env, args.evidence_dir, revision, digest)
-            return subprocess.run(command, env=env, timeout=TIMEOUT, check=False).returncode
+            return run_plain(command, env)
     except (OSError, subprocess.SubprocessError) as error:
         print(f"AppKit replay unavailable or failed: {error}", file=sys.stderr)
         return 2

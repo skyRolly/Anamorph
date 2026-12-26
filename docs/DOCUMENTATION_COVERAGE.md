@@ -20616,6 +20616,14 @@ output and refusal before launch. The actual AppKit schedule and deferral of
 RISK-022 investigation remain intact. The build matrix prose describes the existing
 mandatory native Intel, Rosetta and AVX2 execution prerequisites.
 
+## AppKit replay completion - 2026-12-26 UTC
+
+[Testing](procedures/TESTING.md#editor-return-and-keypad-enter) and
+[CI/CD](procedures/CI_CD.md#native-editor-key-probes) document the shared
+completion check and same-job portable launcher controls on Apple Silicon
+and native Intel. Only Intel retains an AppKit artifact. Synthetic invalid
+output exercises the launcher and leaves RISK-022 open.
+
 ## Native Intel AppKit pump observations - 2026-12-19 UTC
 
 Testing describes the bounded same-window observations retained by the

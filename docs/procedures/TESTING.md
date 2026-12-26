@@ -7335,15 +7335,25 @@ physical input in named hosts. See the D261-DARWIN amendment to ADR-0083.
 python3 scripts/run-darwin-key-probe.py ./build/AnamorphStateTests_artefacts/Release/AnamorphStateTests
 ```
 
+Both launch paths require a zero child exit and exactly one newline-terminated
+`N checks, 0 failure(s) in test-owned AppKit peer replay` line with a positive
+count. The unpatched `--comparison` runs the narrower `mouseAndEscape` fixture and
+can report a different count. Diagnostics are allowed. An explicit replay
+failure or another suite summary invalidates a zero exit. Missing, truncated
+or contradictory completion evidence returns status 2. A failed child's
+nonzero status takes precedence. The launcher uses one 120-second timed
+wait, kills and reaps the child on timeout and returns 2. It echoes combined
+output after reap, including partial output. The plain launch removes its
+temporary log with the isolated replay directory.
+
 The normal native Intel CI replay adds `--evidence-dir` for an attempt-specific
 artifact. It stores the pre-launch executable and build receipt, the raw bytes
-written by the process, and a separate exit and timeout record. The launcher
-uses a single 120-second timed wait. On timeout it kills and reaps the child,
-retains partial output and returns status 2. It reads optional trace data only
-after reaping. A successful process must leave an intact completion marker and
-manifest. `python3 scripts/run-darwin-key-probe.py --self-test` exercises capture
-with portable fixture processes, including a nonzero exit, a timeout with
-partial output, missing or incomplete output, and refusal of a mismatched binary.
+written by the process, and a separate exit and timeout record. It reads
+optional trace data only after reaping. A successful process also requires
+an intact manifest. `python3 scripts/run-darwin-key-probe.py --self-test`
+exercises the plain, comparison and Intel evidence paths with portable fixture
+processes, including State-only output, duplicate or conflicting results,
+a nonzero exit, a timeout with partial output and refusal of a mismatched binary.
 A late-success control stalls any live trace read for four seconds while a
 child would report success after three. The two-second fixture timeout must
 win and preserve the partial output, trace and manifest.

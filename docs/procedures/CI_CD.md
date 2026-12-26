@@ -91,7 +91,11 @@ and test preset roots.
 The macOS Apple Silicon and native Intel State test steps run the
 Darwin Save Preset probe on test-owned AppKit peers. The probe checks the
 native callback path and the edited preset's bytes in isolated storage.
-Its controlled replay results are reported separately from physical key
+In each job the same step runs `python3 scripts/run-darwin-key-probe.py --self-test`
+before launching the replay. A zero exit requires [one complete AppKit result](TESTING.md#editor-return-and-keypad-enter).
+The Apple Silicon step reads the temporary log back to the console. Only
+native Intel requests an AppKit trace and retains the replay artifact.
+Both jobs report controlled replay results separately from physical key
 input in a named AU or VST3 host.
 
 The Windows Release build writes `build/windows-state-build.json`
