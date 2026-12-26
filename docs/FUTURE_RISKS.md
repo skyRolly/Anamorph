@@ -52,11 +52,25 @@
   and cannot identify the source or separate blocking from descheduling.
   The [integrated Intel replay](https://github.com/skyRolly/Anamorph/actions/runs/51842775132/job/160277160297)
   passed at `9b5e095e`. It used a different binary and leaves the failure open.
-- **Likelihood and impact:** five documented required-CI check 23 failures
-  through 2026-12-25 UTC. Their causes may differ. The recurrence rate and
-  any supported-host or product impact are unknown. A prior Intel replay and the
-  ARM64 replay in the first failing workflow passed. Their results do not
-  identify the cause of these failures.
+- **2026-12-26 UTC recurrence:** [PR #309, attempt 1](https://github.com/skyRolly/Anamorph/actions/runs/51914047568/job/160505714076)
+  at `cee27dda` passed 7,642 DSP and 17,228 State checks, then failed
+  check 23. The [verified original archive](https://github.com/skyRolly/Anamorph/actions/runs/51914047568/artifacts/17901765058)
+  records exit 1 without a parent timeout. Its 16 committed AKTPUMP3
+  records (zero drops) show a successful post. The first CF call took
+  3,518.481 ms elapsed and 644.651 ms of test-thread CPU. The installed
+  observer recorded 3,451.003 ms elapsed and 610.641 ms of thread CPU
+  between entry and `beforeTimers` at depth one. That raw elapsed interval
+  exceeded the nominal three-second wait budget. The call returned a
+  handled-source result. After one AppKit dequeue and send, the wait
+  ended after 3,583.641 ms. The prefix contains no waiting notification
+  or callback entry through the failed wait. The handled source remains
+  unidentified. These measurements cannot separate blocking from
+  descheduling.
+- **Likelihood and impact:** six documented required-CI check 23 failures
+  through the `cee27dda` attempt. Their causes may differ. The recurrence
+  rate and any supported-host or product impact are unknown. A prior Intel
+  replay and the ARM64 replay in the first failing workflow passed. The
+  cause of the failures remains open.
 - **Evidence and disposition:** one separately built, instrumented
   [native Intel replay](https://github.com/skyRolly/Anamorph/actions/runs/49226663363)
   passed 635 checks: inconclusive nonreproduction, not a fix. Its first queued
