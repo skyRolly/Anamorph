@@ -7310,6 +7310,29 @@ synchronous query could block across the watchdog deadline and allow a late
 success. The launcher no longer takes those samples. The retained phase and
 CPU records alone cannot distinguish blocking from descheduling.
 
+For offline analysis of a verified, extracted Intel attempt, run the portable
+controls before reading its committed prefix. The reader opens only
+`result.json` and `appkit-pump.bin`. Verify the ZIP digest against GitHub
+and the payloads against the attempt's `SHA256SUMS` separately.
+
+```sh
+python3 tests/appkit_pump_reader_tests.py
+python3 scripts/read-appkit-pump.py /path/to/verified-attempt
+```
+
+The JSON keeps the launcher result separate from the trace. The reader's
+exit status describes decoding only. A missing or invalid trace gives
+`trace_error` and exit 2 without changing the recorded result. Compare each
+case's post and wait values, last callback marker and open spans with the
+ordered events. Null means unavailable. A nonzero tail is outside the
+committed prefix. Drops, unknown records and partial spans limit conclusions
+about missing stages. V2 used a steady clock and had no phase observer.
+V3 distinguishes an installed observer with no recorded activities from
+an unavailable observer. For paired events, `elapsed_ns` uses the trace
+clock and `thread_cpu_ns` requires two available CF timestamps. The pump
+checks its deadline between iterations. `observed_excess_ns` measures
+elapsed wait time above three seconds without rejudging completion.
+
 For an unpatched comparison, configure `ANAMORPH_JUCE_PATH` with a clean
 disposable JUCE checkout at an explicit alternative revision, build
 `AnamorphStateTests`, and pass `--comparison` to the same launcher. It
