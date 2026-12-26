@@ -6625,6 +6625,13 @@ path or shared existing file identity preserves both outputs' previous bytes
 or absence, with the same A/B and C exit conventions. The self-test covers
 direct and relative aliases, parent traversal, hard links and available
 symlinks for both suites. Independent output files remain supported.
+On Windows, an absent target can have different resolved spellings.
+Matching ordinary leaf names under the same existing parent also identify
+an alias when file identity is unavailable because the target is missing.
+The self-test retains dangling-link cases and checks distinct parents.
+On supported Windows drives, an explicit extended spelling exercises the
+absent-leaf check. The omission control must change the report bytes when
+the two resolved spellings differ.
 
 **C is optional.** Mode `c` returns 0 for valid differences and input/evidence
 failures. Valid data has classification `INFORMATIONAL`; invalid/missing data

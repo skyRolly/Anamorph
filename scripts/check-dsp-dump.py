@@ -12,7 +12,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from pathlib import Path
+import os
+from pathlib import Path, PureWindowsPath
 import re
 import sys
 
@@ -191,13 +192,32 @@ def messages(result: dict) -> list[str]:
     return lines
 
 
+def windows_missing_leaf_alias(first: Path, second: Path) -> bool:
+    # An absent leaf can retain an extended or otherwise alternate parent
+    # spelling after Windows resolves a dangling link. Only infer identity
+    # for a literal ordinary child name under the same existing directory.
+    name = first.name
+    if (not name or name != second.name or name.endswith((".", " "))
+            or any(char in '<>:"/\\|?*' or ord(char) < 32 for char in name)):
+        return False
+    reserved = getattr(os.path, "isreserved", None)
+    is_reserved = reserved(name) if reserved is not None else PureWindowsPath(name).is_reserved()
+    if is_reserved:
+        return False
+    try:
+        return first.parent.samefile(second.parent)
+    except FileNotFoundError:
+        return False
+
+
 def paths_alias(first: Path, second: Path) -> bool:
-    if first.resolve() == second.resolve():
+    resolved_first, resolved_second = first.resolve(), second.resolve()
+    if resolved_first == resolved_second:
         return True
     try:
         return first.samefile(second)  # Includes existing hard links.
     except FileNotFoundError:
-        return False  # A new evidence path is allowed.
+        return os.name == "nt" and windows_missing_leaf_alias(resolved_first, resolved_second)
 
 
 def check_evidence_paths(left: Path, right: Path, report: Path, summary: Path | None) -> None:
@@ -440,6 +460,8 @@ def self_test() -> int:
                 nested = directory / "alias-directory"
                 nested.mkdir(exist_ok=True)
                 return nested / ".." / target.name
+            if kind == "extended":
+                return Path("\\\\?\\" + str(target))
             alias = directory / "evidence-alias"
             if kind == "symlink":
                 alias.symlink_to(target)
@@ -500,6 +522,21 @@ def self_test() -> int:
         else:
             probe.unlink()
             link_kinds.append("symlink")
+        extended_paths = False
+        extended_fallback_witness = False
+        if os.name == "nt" and re.fullmatch(r"[A-Za-z]:", root.drive):
+            try:
+                extended_paths = root.samefile(alias_path(root, root, "extended"))
+                missing = root / "absent-extended-leaf.json"
+                ordinary = missing.resolve()
+                extended = alias_path(root, missing, "extended").resolve()
+                extended_fallback_witness = extended_paths and ordinary != extended
+            except OSError as error:
+                print(annotation("warning", f"DSP dump extended-path fixtures unavailable: {error}"))
+            else:
+                if extended_paths and not extended_fallback_witness:
+                    print(annotation("warning", "DSP dump extended paths resolve identically on this runner. "
+                                                "The fallback omission needs different resolved spellings."))
         for mode in ("ab", "c"):
             for option in ("--report", "--summary"):
                 for source_option in ("--left", "--right"):
@@ -521,9 +558,27 @@ def self_test() -> int:
             else:
                 raise AssertionError(f"evidence guard bypass survived the {option} raw-byte assertion")
 
+        def observe_absent_windows_symlink(report: Path, summary: Path) -> None:
+            def probe(operation):
+                try:
+                    return repr(operation())
+                except (OSError, RuntimeError) as error:
+                    return (f"{type(error).__name__} winerror={getattr(error, 'winerror', None)} "
+                            f"errno={getattr(error, 'errno', None)}")
+
+            print(f"DSP dump Windows absent symlink ab/steady, Python {sys.version.split()[0]}",
+                  flush=True)
+            native_resolve = getattr(os.path, "_getfinalpathname", None)
+            for option, path in (("--report", report), ("--summary", summary)):
+                native = probe(lambda: native_resolve(os.fspath(path))) if native_resolve is not None else "unavailable"
+                print(f"  {option} resolved={probe(path.resolve)} stat={probe(path.stat)} "
+                      f"GetFinalPathName={native}", flush=True)
+            print("  existing parent identity "
+                  + probe(lambda: report.resolve().parent.samefile(summary.resolve().parent)), flush=True)
+
         def output_pair(mode: str, suite: str, raw_dump: bytes, original_report: bytes,
                         alias_kind: str | None, populated: bool,
-                        script: Path = helper) -> None:
+                        script: Path = helper, *, separate_parent: bool = False) -> None:
             nonlocal cases
             cases += 1
             with tempfile.TemporaryDirectory(dir=root, prefix="evidence-pair-") as case:
@@ -536,7 +591,15 @@ def self_test() -> int:
                     report.write_bytes(original_report)
                 summary = (directory / "summary.txt" if alias_kind is None else
                            alias_path(directory, report, alias_kind))
+                if separate_parent:
+                    summary = directory / "other" / report.name
+                    summary.parent.mkdir()
+                    if extended_paths:
+                        summary = alias_path(directory, summary, "extended")
                 link_target = summary.readlink() if alias_kind == "symlink" else None
+                if (os.name == "nt" and alias_kind == "symlink" and not populated
+                        and mode == "ab" and suite == "steady"):
+                    observe_absent_windows_symlink(report, summary)
                 process = subprocess.run([sys.executable, str(script), mode, "--suite", suite,
                                           "--left", str(left), "--right", str(right),
                                           "--report", str(report), "--summary", str(summary)],
@@ -552,9 +615,10 @@ def self_test() -> int:
 
                 # Check the evidence first so the seeded omission fails at the clobber.
                 wanted = original_report if populated else None
+                case = f"{mode}/{suite}/{alias_kind}, populated={populated}, exit={process.returncode}"
                 for path in (report, directory / summary):
                     assert (path.read_bytes() if path.exists() else None) == wanted, \
-                        "colliding evidence output was written"
+                        f"colliding evidence output was written ({case})"
                 if link_target is not None:
                     assert summary.is_symlink() and summary.readlink() == link_target
                 if alias_kind == "hardlink":
@@ -564,6 +628,15 @@ def self_test() -> int:
                 assert "--report" in process.stdout and "--summary" in process.stdout, process
                 assert "refusing all evidence writes" in process.stdout, process
                 assert "scenario hashes differ" not in process.stdout and not process.stderr, process
+
+        def check_output_pair_mutant(mode, suite, raw_dump, original_report, kind, populated, script):
+            try:
+                output_pair(mode, suite, raw_dump, original_report, kind, populated, script)
+            except AssertionError as error:
+                case = f"{mode}/{suite}/{kind}, populated={populated}, exit=0"
+                assert str(error) == f"colliding evidence output was written ({case})", str(error)
+            else:
+                raise AssertionError("evidence pair bypass survived the evidence-byte assertion")
 
         pair_guard = "    if summary is not None and paths_alias(report, summary):"
         pair_mutant = root / "evidence-pair-bypass.py"
@@ -576,16 +649,22 @@ def self_test() -> int:
             for mode in ("ab", "c"):
                 raw_dump = text.encode("utf-8")
                 output_pair(mode, suite, raw_dump, original_report, None, populated=False)
+                output_pair(mode, suite, raw_dump, original_report, None, populated=False,
+                            separate_parent=True)
                 for kind in ("same", "relative", "dotdot", *link_kinds):
                     for populated in ((True,) if kind == "hardlink" else (False, True)):
                         output_pair(mode, suite, raw_dump, original_report, kind, populated)
-                try:
-                    output_pair(mode, suite, raw_dump, original_report, "same", populated=True,
-                                script=pair_mutant)
-                except AssertionError as error:
-                    assert str(error) == "colliding evidence output was written", str(error)
-                else:
-                    raise AssertionError("evidence pair bypass survived the evidence-byte assertion")
+                if extended_paths:
+                    output_pair(mode, suite, raw_dump, original_report, "extended", populated=False)
+                check_output_pair_mutant(mode, suite, raw_dump, original_report, "same", True, pair_mutant)
+        if extended_fallback_witness:
+            fallback_call = "return os.name == \"nt\" and windows_missing_leaf_alias(resolved_first, resolved_second)"
+            seeded = source.replace(fallback_call, "return False  # seeded Windows fallback bypass", 1)
+            assert seeded != source, "Windows missing-leaf alias mutant was not seeded"
+            fallback_mutant = root / "windows-missing-leaf-bypass.py"
+            fallback_mutant.write_text(seeded, encoding="utf-8")
+            check_output_pair_mutant("ab", "steady", valid.encode("utf-8"), b"", "extended", False,
+                                     fallback_mutant)
 
         # Optional C evidence I/O failure must be warning-only as well.
         for mode, code, level in (("ab", 2, "error"), ("c", 0, "warning")):

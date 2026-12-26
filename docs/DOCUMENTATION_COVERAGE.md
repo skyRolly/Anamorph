@@ -19600,7 +19600,9 @@ and the product test suites; it is source/parser evidence only.
 [Testing](procedures/TESTING.md#legacy-32-scenario-contract) records the
 additional check for report and summary aliases and the ordinary Python
 requirement for the CLI self-test. A/B infrastructure and optional C
-warning behavior remain distinct.
+warning behavior remain distinct. The Windows follow-up covers absent
+leaves with alternate parent spellings, distinct parents and the retained
+dangling-link and extended-path fixtures.
 
 ### PR #182 review - raw dump aliases in evidence paths (2026-10-28)
 
