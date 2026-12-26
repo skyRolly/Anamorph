@@ -742,6 +742,55 @@ def lr4_matrix_self_test(build, release):
     return checked
 
 
+def citation_base_controls(build):
+    step = jobs(build)['source-lint'].partition('      - name: Check documentation evidence anchors\n')[2]
+    run = re.search(r'^        run: \|\n((?: {10}[^\n]*\n)+)', step, re.M)
+    if not run:
+        raise RoutingError('missing citation base command')
+    shell = re.sub(r'^ {10}', '', run[1], flags=re.M)
+    # Reproduce a two-commit first push from an older default-branch point.
+    # The stub only records the arguments. The live gate still runs the checker.
+    with tempfile.TemporaryDirectory(prefix='citation-base-') as path:
+        env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+        env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull)
+
+        def git(*args, stdin=None):
+            return subprocess.run(['git', '-c', 'user.name=Fixture',
+                                   '-c', 'user.email=fixture@example.invalid', *args],
+                                  input=stdin, text=True, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, cwd=path, env=env,
+                                  timeout=15, check=True).stdout.strip()
+
+        git('init', '-q')
+        tree = git('mktree', stdin='')
+        older = git('commit-tree', tree, '-m', 'common base')
+        default = git('commit-tree', tree, '-p', older, '-m', 'default advance')
+        prev = git('commit-tree', tree, '-p', older, '-m', 'source edit')
+        head = git('commit-tree', tree, '-p', prev, '-m', 'citation update')
+        git('update-ref', 'HEAD', head)
+        git('update-ref', 'refs/remotes/origin/main', default)
+        Path(path, 'scripts').mkdir()
+        Path(path, 'scripts', 'check-citations.py').write_text(
+            'import sys\nprint("CHECK-BASE", *sys.argv[1:])\n', encoding='ascii')
+        zero = '0' * 40
+        cases = (
+            ('first topic push', 'push', 'branch', 'topic', zero, 'main', older),
+            ('incremental push', 'push', 'branch', 'topic', prev, 'main', prev),
+            ('missing default ref', 'push', 'branch', 'topic', zero, 'missing', prev),
+            ('lost predecessor', 'push', 'branch', 'topic', 'f' * 40, 'main', prev),
+            ('default branch push', 'push', 'branch', 'main', zero, 'main', prev),
+            ('tag push', 'push', 'tag', '1.2.3', zero, 'main', prev),
+        )
+        for label, event, kind, name, before, branch, expected in cases:
+            result = subprocess.run(
+                ['bash', '-c', shell], cwd=path, text=True, capture_output=True, timeout=15,
+                env=dict(env, GITHUB_EVENT_NAME=event, GITHUB_REF_TYPE=kind, GITHUB_REF_NAME=name,
+                         ANAMORPH_CITATION_BEFORE=before, ANAMORPH_CITATION_DEFAULT=branch))
+            if result.returncode or f'CHECK-BASE --check --base {expected}' not in result.stdout.splitlines():
+                raise RoutingError('citation base control failed for ' + label)
+    return [case[0] for case in cases]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--self-test',action='store_true')
@@ -761,6 +810,7 @@ def main():
     memcheck_upload_liveness = memcheck_upload_self_test(build) if product == 'Anamorph' else None
     customer_liveness = customer_upload_self_test(build) if product == 'Anamorph' else None
     lr4_matrix_liveness = lr4_matrix_self_test(build, release) if product == 'Anamorph' else None
+    citation_base_liveness = citation_base_controls(build) if product == 'Anamorph' else None
     if args.self_test: return
     result = verify(build_path, release_path, root)
     result['same_run_liveness']=liveness
@@ -770,6 +820,7 @@ def main():
     result['same_run_memcheck_upload_liveness']=memcheck_upload_liveness
     result['customer_upload_liveness']=customer_liveness
     result['lr4_profile_routing_liveness']=lr4_matrix_liveness
+    result['citation_base_liveness'] = citation_base_liveness
     if args.report:
         args.report.parent.mkdir(parents=True,exist_ok=True)
         args.report.write_text(json.dumps(result,indent=2)+'\n')

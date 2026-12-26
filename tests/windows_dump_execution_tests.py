@@ -84,6 +84,15 @@ function python {
     }
     return
   }
+  if ($args -contains 'scripts/verify-dsp-dump-report.py') {
+    $mode = $args[[array]::IndexOf($args, 'scripts/verify-dsp-dump-report.py') + 1]
+    $suite = $args[[array]::IndexOf($args, '--suite') + 1]
+    & $env:ANAMORPH_DUMP_PYTHON @args
+    $verified = $LASTEXITCODE
+    Add-Content -LiteralPath events -Value "verifier $mode $suite exit $verified"
+    $global:LASTEXITCODE = $verified
+    return
+  }
   $mode = $args[1]
   $suite = 'steady'
   if ($args -contains '--suite') { $suite = $args[[array]::IndexOf($args, '--suite') + 1] }
@@ -108,12 +117,114 @@ function python {
       $value | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $path
     }
   }
+  if ($case -like "receipt $mode $suite *") {
+    $path = $args[[array]::IndexOf($args, '--report') + 1]
+    $before = $LASTEXITCODE
+    $after = & $env:ANAMORPH_DUMP_PYTHON change-receipt.py $path $before
+    if ($LASTEXITCODE -ne 0) { throw 'Could not exercise the selected receipt fault' }
+    Add-Content -LiteralPath events -Value "receipt $mode $suite exit $before to $after"
+    $global:LASTEXITCODE = [int]$after
+  }
   Add-Content -LiteralPath events -Value "checker $mode $suite completed"
 }
 & $env:ANAMORPH_DUMP_PYTHON -c 'pass'
 if ($LASTEXITCODE -ne 0) { throw 'Prior completed native success was not established' }
 . ./step.ps1
 if (Test-Path -LiteralPath variable:\LASTEXITCODE) { exit $LASTEXITCODE }
+'''
+
+
+# Each mutation interposes only after the real producer exits. No raw
+# input is changed at this boundary. The recorded exit makes the compound
+# false-success cases distinct from simple receipt corruption.
+RECEIPT_MUTATIONS = tuple(
+    f"receipt ab {suite} {fault}"
+    for suite in ("steady", "transitions")
+    for fault in ("status", "record hash", "scenario key", "errors", "concealed mismatch")
+) + (
+    "receipt ab steady duplicate difference",
+    "receipt ab steady missing difference",
+    "receipt ab steady wrong label",
+    "receipt ab steady swapped values",
+    "receipt ab steady both records",
+    "receipt ab steady source line",
+    "receipt ab steady value type",
+    "receipt ab steady duplicate object member",
+    "receipt ab steady latency evidence",
+    "receipt ab transitions missing mixed trace",
+    "receipt ab transitions wrong digest",
+    "receipt c steady status",
+)
+
+CASES = ('valid', 'unstarted ab steady', 'unstarted ab transitions', 'empty success',
+             'unexpected exit', 'stale report', 'stale dump', 'wrong suite', 'wrong digest', 'wrong exit',
+             'incorrect flags', 'changed executable', 'producer exit', 'truncated dump', 'steady latency', 'steady hash',
+             'transition latency', 'transition trace', 'transition hash', 'mixed transitions',
+             'unstarted c steady', 'c summary unavailable', 'reordered input',
+             'receipt ab steady reverse rows', *RECEIPT_MUTATIONS, 'restored')
+
+CHANGE_RECEIPT = r'''
+import json
+import os
+from pathlib import Path
+import sys
+
+path, code = Path(sys.argv[1]), int(sys.argv[2])
+fault = os.environ["ANAMORPH_DUMP_CASE"].split(" ", 3)[3]
+raw = path.read_bytes()
+value = json.loads(raw)
+if value["exit_code"] != code:
+    raise RuntimeError("fixture did not observe the completed producer exit")
+a, b = ("A", "B") if value["mode"] == "ab" else ("B", "C")
+records_a, records_b = (value["inputs"][label]["records"] for label in (a, b))
+row = next(iter(records_b))
+diff = value["hashes"]["differences"]
+
+if fault == "status":
+    value["hashes"]["status"] = "NOT_COMPARED"
+elif fault == "record hash":
+    records_b[row]["hash"] = "ff00112233445566"
+elif fault == "scenario key":
+    records_b["unknown-scenario"] = records_b.pop(row)
+elif fault == "errors":
+    value["errors"].append("invented error")
+elif fault == "wrong digest":
+    value["inputs"][b]["sha256"] = "0" * 64
+elif fault == "concealed mismatch" and code == 1 and diff:
+    diff.clear()
+    value["hashes"]["status"] = value["classification"] = "IDENTICAL"
+    value["exit_code"] = code = 0
+elif fault == "duplicate difference" and len(diff) == 2:
+    diff[1] = diff[0]
+elif fault == "missing difference" and len(diff) == 2:
+    diff.pop()
+elif fault == "wrong label" and diff:
+    diff[0]["C"] = diff[0].pop(b)
+elif fault == "swapped values" and diff:
+    diff[0][a], diff[0][b] = diff[0][b], diff[0][a]
+elif fault == "both records":
+    records_a[row]["hash"] = records_b[row]["hash"] = "ff00112233445566"
+elif fault == "source line":
+    records_b[row]["line"] += 1
+elif fault == "value type":
+    records_b[row]["latency"] = float(records_b[row]["latency"])
+elif fault == "latency evidence" and value["latency"]["differences"]:
+    value["latency"]["differences"][0][b] += 1
+elif fault == "missing mixed trace" and diff and value["latency_trace"]["differences"]:
+    value["latency_trace"]["differences"].clear()
+elif fault == "reverse rows" and len(value["latency"]["differences"]) == 2:
+    value["latency"]["differences"].reverse()
+elif fault != "duplicate object member":
+    raise RuntimeError(f"unreached receipt fixture: {fault}")
+
+encoded = json.dumps(value, indent=2) + chr(10)
+if fault == "duplicate object member":
+    encoded = '{"mode": "ab",' + encoded[1:]
+if encoded.strip() == raw.decode("utf-8").strip():
+    raise RuntimeError("receipt fixture did not change the producer evidence")
+path.with_suffix(".before").write_bytes(raw)
+path.write_text(encoded, encoding="utf-8")
+print(code)
 '''
 
 
@@ -166,6 +277,10 @@ def prepare_case(root, repository, case):
     scripts.mkdir()
     shutil.copyfile(repository / 'scripts/check-dsp-dump.py', scripts / 'check-dsp-dump.py')
     shutil.copyfile(repository / 'scripts/check-msvc-dump-flags.py', scripts / 'check-msvc-dump-flags.py')
+    verifier = repository / 'scripts/verify-dsp-dump-report.py'
+    if verifier.is_file():
+        shutil.copyfile(verifier, scripts / verifier.name)
+    (root / 'change-receipt.py').write_text(CHANGE_RECEIPT, encoding='utf-8')
     (root / 'fixture-build.py').write_text("""
 import os
 from pathlib import Path
@@ -183,20 +298,62 @@ if os.getenv('ANAMORPH_DUMP_CASE') == 'incorrect flags' and profile == 'B':
     transitions = (fixtures / 'transitions.txt').read_text(encoding='utf-8')
     other = steady
     other_transitions = transitions
-    if case == 'truncated dump':
+    stimulus = case
+    if case.startswith('receipt '):
+        _, _, suite, fault = case.split(' ', 3)
+        if fault in {'concealed mismatch', 'wrong label', 'swapped values'}:
+            stimulus = f'{suite} hash'
+        elif fault in {'duplicate difference', 'missing difference'}:
+            stimulus = 'two steady hashes'
+        elif fault == 'latency evidence':
+            stimulus = 'steady latency'
+        elif fault == 'missing mixed trace':
+            stimulus = 'mixed transitions'
+        elif fault == 'reverse rows':
+            stimulus = 'two steady latencies'
+    if stimulus == 'truncated dump':
         other = '\n'.join(steady.splitlines()[:-1]) + '\n'
-    elif case == 'steady latency':
+    elif stimulus in {'steady latency', 'two steady latencies'}:
         other = edit_first_row(steady, 'haas-', 2, '987')
-    elif case == 'steady hash':
+        if stimulus == 'two steady latencies':
+            other = edit_first_row(other, 'velvet-', 2, '988')
+    elif stimulus in {'steady hash', 'two steady hashes'}:
         other = edit_first_row(steady, 'haas-', 1, 'abcdef0123456789')
-    elif case == 'transition latency':
+        if stimulus == 'two steady hashes':
+            other = edit_first_row(other, 'velvet-', 1, 'abcdef1123456789')
+    elif stimulus == 'transition latency':
         other_transitions = edit_first_row(transitions, 'transition-', 2, '987')
-    elif case == 'transition trace':
+    elif stimulus == 'transition trace':
         other_transitions = edit_first_row(transitions, 'transition-', 3, 'abcdef0123456789')
+    elif stimulus in {'transitions hash', 'transition hash'}:
+        other_transitions = edit_first_row(transitions, 'transition-', 1, 'abcdef0123456789')
+    elif stimulus == 'mixed transitions':
+        other_transitions = edit_first_row(transitions, 'transition-', 1, 'abcdef0123456789')
+        other_transitions = edit_first_row(other_transitions, 'transition-', 2, '987')
+        other_transitions = edit_first_row(other_transitions, 'transition-', 3, 'abcdef0123456789')
+
+    def reformatted(source, prefix, hash_fields):
+        headers = []
+        rows = []
+        for line in source.splitlines():
+            if line.startswith(prefix):
+                fields = line.split()
+                for index in hash_fields:
+                    fields[index] = fields[index].upper()
+                rows.append(' '.join(fields))
+            else:
+                headers.append(line)
+        return ('\r\n'.join(headers + rows[::-1]) + '\r\n').encode('utf-8-sig')
+
     for build, records, traces in (('a', steady, transitions), ('b', other, other_transitions),
                                     ('c', steady, transitions)):
-        (root / f'{build}-steady.txt').write_text(records, encoding='ascii')
-        (root / f'{build}-transitions.txt').write_text(traces, encoding='ascii')
+        paths = root / f'{build}-steady.txt', root / f'{build}-transitions.txt'
+        if case == 'reordered input' and build == 'b':
+            paths[0].write_bytes(reformatted(records, ('haas-', 'velvet-', 'chorus-', 'dimensional-'), (1,)))
+            paths[1].write_bytes(reformatted(traces, 'transition-', (1, 3)))
+        else:
+            paths[0].write_text(records, encoding='ascii')
+            paths[1].write_text(traces, encoding='ascii')
     if case == 'stale report':
         stale = run([sys.executable, 'scripts/check-dsp-dump.py', 'ab', '--left', 'a-steady.txt',
                      '--right', 'b-steady.txt', '--report', 'dsp-dump-ab.json'], root)
@@ -235,7 +392,8 @@ def check_old(case, process, events, summary, reports):
 
 
 def check_fixed(case, process, events, summary, reports):
-    good = case in {'valid', 'restored', 'steady latency', 'unstarted c steady', 'c summary unavailable'}
+    good = case in {'valid', 'restored', 'steady latency', 'unstarted c steady', 'c summary unavailable',
+                    'reordered input', 'receipt ab steady reverse rows', 'receipt c steady status'}
     require((process.returncode == 0) == good, f'{case}: unexpected exit: {process}, {events}')
     if good:
         require(events.count('flag check') == 1, f'Missing or duplicated target verification: {events}')
@@ -246,9 +404,23 @@ def check_fixed(case, process, events, summary, reports):
         require(reports['ab']['hashes']['compared_scenarios'] == 32 and
                 reports['transitions-ab']['hashes']['compared_scenarios'] == 5,
                 f'{case}: incorrect suite report counts')
-        if case == 'steady latency':
+        for suite in ('steady', 'transitions'):
+            require(events.count(f'verifier ab {suite} exit 0') == 1,
+                    f'{case}: missing verified comparison for {suite}')
+        if case in {'steady latency', 'receipt ab steady reverse rows'}:
             require(reports['ab']['latency']['status'] == 'DIFFERENT' and 'METADATA:' in summary,
                     'A steady latency difference must remain a recorded warning')
+        if case == 'receipt ab steady reverse rows':
+            require('receipt ab steady exit 0 to 0' in events and
+                    len(reports['ab']['latency']['differences']) == 2,
+                    'Reordered complete evidence did not reach the verifier')
+        if case == 'receipt c steady status':
+            require('verifier c steady exit 2' in events and 'receipt c steady exit 0 to 0' in events and
+                    'informational C checker did not complete' in process.stdout and
+                    'INFRASTRUCTURE failure' not in summary and not any(
+                        line.startswith('informational C: B/C hashes') and '/32 scenario hashes differ' in line
+                        for line in summary.splitlines()),
+                    'Invalid C evidence must not affect or misstate the completed A/B gate')
         if case == 'unstarted c steady':
             require('checker c steady attempt' in events and 'checker c steady completed' not in events and
                     'informational C checker did not complete' in process.stdout and reports['c'] is None,
@@ -258,15 +430,33 @@ def check_fixed(case, process, events, summary, reports):
                     'informational C could not retain evidence' in process.stdout and
                     'informational C: B/C hashes' not in process.stdout,
                     'A failed C evidence sink must leave the completed A/B verdict intact')
-    elif case in {'steady hash', 'transition latency', 'transition trace'}:
-        classification = 'NUMERICAL' if case == 'steady hash' else 'TRANSITION_LATENCY'
+    elif case in {'steady hash', 'transition latency', 'transition trace', 'transition hash', 'mixed transitions'}:
+        classification = 'NUMERICAL' if case in {'steady hash', 'transition hash', 'mixed transitions'} else 'TRANSITION_LATENCY'
         slot = 'ab' if case == 'steady hash' else 'transitions-ab'
         require(reports[slot]['classification'] == classification and classification + ':' in summary and
                 'INFRASTRUCTURE failure' not in summary and not reports['c'],
                 f'{case}: wrong numerical disposition')
+        suite = 'steady' if case == 'steady hash' else 'transitions'
+        require(f'verifier ab {suite} exit 0' in events, f'{case}: genuine difference was not verified')
+        if case == 'mixed transitions':
+            require('TRANSITION_LATENCY:' in summary and reports[slot]['exit_code'] == 1,
+                    'The hash verdict must take precedence while retaining transition metadata')
     else:
         require('INFRASTRUCTURE failure' in summary and 'NUMERICAL:' not in summary and not reports['c'],
                 f'{case}: wrong failure disposition: {summary}')
+        if case in RECEIPT_MUTATIONS:
+            _, mode, suite, fault = case.split(' ', 3)
+            changed_exit = 1 if fault in {'duplicate difference', 'missing difference', 'wrong label',
+                                          'swapped values', 'missing mixed trace'} else 0
+            original_exit = 1 if fault == 'concealed mismatch' else changed_exit
+            require(f'receipt {mode} {suite} exit {original_exit} to {changed_exit}' in events and
+                    f'checker {mode} {suite} completed' in events and
+                    f'verifier {mode} {suite} exit 2' in events and
+                    'DSP dump report verification failed:' in summary and
+                    'TRANSITION_LATENCY:' not in summary and
+                    f'/{"32" if suite == "steady" else "5"} scenario hashes differ' not in summary and
+                    not any(event.startswith('checker c ') for event in events),
+                    f'{case}: selected receipt fault was not refused before a verdict: {events}, {summary}')
         if case in {'incorrect flags', 'changed executable'}:
             require(events.count('flag check') == 1 and not any(event.startswith('checker ab') for event in events),
                     f'Unverified target reached the comparison: {events}')
@@ -287,16 +477,12 @@ def check_fixed(case, process, events, summary, reports):
 
 
 def main():
-    cases = ('valid', 'unstarted ab steady', 'unstarted ab transitions', 'empty success',
-             'unexpected exit', 'stale report', 'stale dump', 'wrong suite', 'wrong digest', 'wrong exit',
-             'incorrect flags', 'changed executable', 'producer exit', 'truncated dump', 'steady latency', 'steady hash',
-             'transition latency', 'transition trace', 'unstarted c steady', 'c summary unavailable', 'restored')
     parser = argparse.ArgumentParser(description=__doc__)
     repo = Path(__file__).resolve().parents[1]
     parser.add_argument('--repository', type=Path, default=repo)
     parser.add_argument('--workflow', type=Path)
     parser.add_argument('--original', type=Path)
-    parser.add_argument('--case', action='append', choices=cases)
+    parser.add_argument('--case', action='append', choices=CASES)
     args = parser.parse_args()
     require(sys.platform == 'win32', 'The control requires native Windows and PowerShell')
     repository = args.repository.resolve()
@@ -308,11 +494,11 @@ def main():
         executable = build_stub(root)
         if args.original:
             original = extract(args.original.read_text(encoding='utf-8'))
-            for index, case in enumerate(cases[1:3]):
+            for index, case in enumerate(CASES[1:3]):
                 result = observe(root / f'original-{index}', executable, case, original, repository)
                 check_old(case, *result)
                 print(f'ORIGINAL {case}: outer exit {result[0].returncode}, missing selected report')
-        for index, case in enumerate(args.case or cases):
+        for index, case in enumerate(args.case or CASES):
             result = observe(root / f'fixed-{index}', executable, case, candidate, repository)
             check_fixed(case, *result)
             print(f'CANDIDATE {case}: outer exit {result[0].returncode}, observed expected route')

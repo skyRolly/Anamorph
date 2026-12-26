@@ -383,8 +383,9 @@ checks its executable against that receipt. This check does not inspect emitted
 instructions.
 
 Both required checker processes must start and finish. Each invocation uses
-fresh paths and checks its report against the suite, the input digests and the
-process result. Missing or inconsistent evidence fails as infrastructure. An
+fresh paths. Before emitting a verdict, the Windows step reparses both raw
+dumps and verifies the schema, typed records, source lines, statuses,
+differences and classification against the input bytes and completed exit. Missing or inconsistent evidence fails as infrastructure. An
 informational C failure preserves the completed A/B result.
 
 Complete records must cover exactly the current 32 scenario identities, once
@@ -1713,9 +1714,11 @@ synthetic input, so the run needs no base revision and cannot be satisfied by a 
 
 **What it compares against.** On `push` (the normal path) the base is `github.event.before`, the
 branch's previous tip: **one push of drift at a time**, which is sufficient only because every push
-is checked — hence no `needs:` on the job. On the first push of a branch (`before` is all-zeros) and
-after a force-push (`before` may no longer exist) it falls back to `HEAD~1` with a `::notice::`,
-under-checking rather than failing on a question it cannot answer. On a **fork** pull request it uses
+is checked — hence no `needs:` on the job. A first topic-branch push uses its
+merge base with the fetched default branch when available. That keeps
+citations and source edits together across multiple commits. With no usable
+base, the job retains the `HEAD~1` fallback and notice. This includes an
+unavailable force-push predecessor. On a **fork** pull request it uses
 `base.sha` through `git merge-base`.
 
 The checker reads the working document and its Git baseline before reusing
