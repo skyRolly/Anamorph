@@ -19608,7 +19608,9 @@ case-sensitive and case-insensitive outcomes for fresh and existing
 outputs, including the directory entry check for inconsistent file IDs.
 The input-access follow-up documents when a denied dump lookup still
 permits a structured failure report and how the self-test checks that
-ambiguous output paths remain protected.
+ambiguous output paths remain protected. The missing-directory regression
+covers the resolved-path checks before reservation and preservation of
+the original dump lookup error in JSON.
 
 ### PR #182 review - raw dump aliases in evidence paths (2026-10-28)
 

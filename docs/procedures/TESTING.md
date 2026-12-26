@@ -6625,10 +6625,15 @@ path or shared existing file identity preserves both outputs' previous bytes
 or absence, with the same A/B and C exit conventions. The self-test covers
 direct and relative aliases, parent traversal, hard links and available
 symlinks for both suites. Independent output files remain supported.
-When both names are absent, the checker exclusively reserves an empty
-file at the resolved output and checks whether the other name becomes
-visible. It verifies the reservation's identity and size before removing
-it. Some filesystems give one existing file different IDs per spelling.
+When both original lookups fail with missing files, the checker verifies
+that both resolved paths are also absent before exclusively reserving an
+empty output. Only a name that becomes visible during the reservation
+indicates an alias. The self-test covers a missing directory before `..`
+that resolves to an existing dump. If the original lookup fails, the JSON
+retains that input error. The checker verifies the reservation's identity
+and size before removal.
+
+Some filesystems give one existing file different IDs per spelling.
 For existing paths differing only by case, the checker also requires
 distinct directory entries at a differing component. The self-test checks
 that case variants stay absent or untouched on a case-insensitive

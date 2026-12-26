@@ -201,9 +201,10 @@ def stat_if_present(path: Path) -> os.stat_result | None:
 
 
 def missing_leaf_alias(output: Path, other: Path) -> bool:
-    # Both leaves must be absent. Use the destination directory's actual
-    # lookup rules, including per-directory case sensitivity on Windows.
-    if not output.parent.is_dir():
+    # Non-strict resolution can collapse a missing directory followed by
+    # "..". Only a name that was absent before reservation can appear via it.
+    if (stat_if_present(output) is not None or stat_if_present(other) is not None
+            or not output.parent.is_dir()):
         return False
 
     # Different parent spellings can reach the same directory. Reserve the
@@ -462,6 +463,29 @@ def self_test() -> int:
         refuses(overwrite, changed, "duplicate identity")  # invalid A precedes any hash verdict
         both = refuses("", "", "missing scenarios")
         assert len(both["errors"]) == 2, both
+
+        # A missing component before ".." fails lookup on POSIX even when
+        # the resolved file exists. Windows can normalize it before lookup.
+        existing = root / "B.txt"
+        existing.write_bytes(valid.encode("utf-8"))
+        indirect = root / "staging" / ".." / existing.name
+        assert not (root / "staging").exists() and indirect.resolve().samefile(existing)
+        for mode, label in (("ab", "B"), ("c", "C")):
+            cases += 1
+            report = root / f"staging-{mode}.json"
+            process = subprocess.run([sys.executable, str(helper), mode, "--left", str(fixture),
+                                      "--right", str(indirect), "--report", str(report)],
+                                     capture_output=True, text=True, timeout=15)
+            assert report.is_file() and "unsafe evidence paths" not in process.stdout, process
+            result = json.loads(report.read_bytes())
+            assert process.returncode == result["exit_code"] and not process.stderr, process
+            if indirect.exists():
+                assert result["classification"] == ("IDENTICAL" if mode == "ab" else "INFORMATIONAL"), result
+            else:
+                assert process.returncode == (2 if mode == "ab" else 0), process
+                assert result["inputs"][label]["sha256"] is None and result["hashes"]["status"] == "NOT_COMPARED"
+                assert result["errors" if mode == "ab" else "warnings"][0].startswith(f"{label} ({indirect}): ")
+        assert existing.read_bytes() == valid.encode("utf-8") and not (root / "staging").exists()
 
         # Model a non-searchable input directory even on privileged runners.
         # Distinct messages prove that the reason came from read_dump.
