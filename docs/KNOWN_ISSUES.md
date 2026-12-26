@@ -1338,6 +1338,13 @@ no callback entry through check 23. This precedes Return routing. The
 [integrated replay](https://github.com/skyRolly/Anamorph/actions/runs/51995773741/job/160764166693)
 passed with a different binary. The cause and any host impact remain unknown.
 
+In the [PR #324 failure](https://github.com/skyRolly/Anamorph/actions/runs/52010643472/job/160811943964),
+the first and last Core Foundation calls accounted for most of the wait.
+The final call crossed the nominal three-second point. Posting succeeded
+but the trace recorded no callback entry before check 23 failed. The
+record does not identify the source of the delay or establish a shared
+cause with #318.
+
 This is separate from the open Rosetta Test 61 issue above.
 
 ## Nonshipping Rosetta debugger cleanup limit (2026-10-26)

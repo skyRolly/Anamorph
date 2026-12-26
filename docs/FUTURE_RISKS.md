@@ -81,8 +81,20 @@
   at `a42270f2` passed 635 replay checks. Its [separate executable and trace](https://github.com/skyRolly/Anamorph/actions/runs/51995773741/artifacts/17932362458)
   show four deliveries and a first wait of 1,588.396 ms. This leaves the
   failure open. No causal link to the cross-slice report change is established.
-- **Likelihood and impact:** seven documented required-CI check 23 failures
-  through the `a42270f2` integration. Their causes may differ. The recurrence
+- **2026-12-26 UTC, PR #324:** [attempt 1](https://github.com/skyRolly/Anamorph/actions/runs/52010643472/job/160811943964)
+  at `b4bf9208` passed 7,642 DSP and 17,228 State checks before the same
+  assertion failed. The [original Intel archive](https://github.com/skyRolly/Anamorph/actions/runs/52010643472/artifacts/17938815443)
+  verifies exit 1 without a parent timeout. The 122 committed AKTPUMP3
+  records (56 phases, zero drops) show a successful post but no callback
+  entry through the 4,056.470 ms wait. The first CF call took 2,936.488 ms,
+  including 2,927.284 ms from entry to `beforeTimers`. The fourteenth
+  call took 1,095.381 ms. Its `beforeSources` to exit interval spanned
+  the nominal three-second point on the trace clock (1,095.349 ms elapsed,
+  0.151 ms of test-thread CPU). The final dequeue took only 10.139 ms.
+  The trace cannot identify the source or distinguish blocking from
+  descheduling. No change to the replay or product was present on #324.
+- **Likelihood and impact:** eight documented required-CI check 23 failures
+  through the `b4bf9208` attempt. Their causes may differ. The recurrence
   rate and any supported-host or product impact are unknown. A prior Intel
   replay and the ARM64 replay in the first failing workflow passed. The
   cause of the failures remains open.
