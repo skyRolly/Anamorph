@@ -876,6 +876,31 @@ cannot establish real privileged interpretation. Installer artifacts remain gate
 by their actual installed-resource checks. No kernel/security setting changes,
 exploits or unrelated fuzz campaigns are part of these checks.
 
+### Windows and macOS customer upload conditions
+
+The routing regression reads the four bundle and installer conditions from
+the packaging jobs in `build.yml`. Run
+`python3 scripts/test-workflow-routing.py --self-test` or inspect
+`customer_upload_liveness` in the report above. Inert fixtures vary each
+required step outcome and output independently, including missing values
+and failed outcomes with successful conclusions. The controls
+remove each predicate and substitute wrong steps, status calls and output tests.
+The evaluator accepts the current single-line conjunctions of status calls and
+string comparisons, with explicit equality to `'true'` for outputs. The CMake
+project declaration selects the product. Unsupported syntax requires review.
+
+Both Windows artifacts require the suites, Save custody and icon checks. The
+loose bundle uses the `public_ok` checkpoint. The installer requires package and
+behavior checks. Both macOS uploads require the native arm64 and translated
+x86_64 suites, icon checks and Test 69 manifest and evidence steps. Each uses
+its own packaging outcome. Only the PKG requires receipt liveness and installed
+receipts. Native Intel validation remains a separate job.
+
+Job cancellation suppresses customer uploads. A pluginval-only failure allows
+beta artifacts while still blocking the build. Debug symbols, Windows custody
+and Test 69 evidence retain their independent conditions after a failed check.
+The fixtures exercise selection only and perform no upload.
+
 ## Build-time icon resource checks
 
 Run `python3 scripts/check-icons.py --self-test` before `python3 scripts/check-icons.py`.
