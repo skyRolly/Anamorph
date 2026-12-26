@@ -1325,7 +1325,11 @@ One CF call spanned the three-second wait budget. The handled source and
 reason for the delay are unknown. The [later PR #302 failure](https://github.com/skyRolly/Anamorph/actions/runs/51820697850/job/160206719182)
 also recorded no callback entry through check 23, before Return routing.
 Neither trace establishes that the native text receiver rejected input.
-RISK-022 remains open.
+The [PR #309 failure](https://github.com/skyRolly/Anamorph/actions/runs/51914047568/job/160505714076)
+records more than three seconds between the first run-loop entry and
+`beforeTimers` observations. The failed wait ended before any recorded
+callback entry or Return routing. The source of the delay remains
+unknown. RISK-022 stays open.
 
 This is separate from the open Rosetta Test 61 issue above.
 
