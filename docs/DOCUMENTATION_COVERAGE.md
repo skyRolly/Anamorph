@@ -114,6 +114,12 @@ separate portable and native controls. The context report links to the flag rece
 cover required steady and transition checker execution and fresh evidence.
 Optional C remains informational.
 
+## Offline Intel AppKit trace analysis - 2026-12-26 UTC
+
+[Testing](procedures/TESTING.md#editor-return-and-keypad-enter) documents
+the AKTPUMP2 and AKTPUMP3 reader, portable controls and limits of partial
+observations. Replay and launcher outcomes remain independent of readback.
+
 ## Native Intel AppKit recurrence - 2026-12-14 UTC
 
 RISK-022, its investigation record, the readiness matrix and handover now
