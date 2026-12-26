@@ -8500,8 +8500,14 @@ history comparisons, and repaired-block return.
 The offline Build and Release routing check verifies the active configure
 commands for `build-san`, `build-vg` and `build-fuzz`. It checks the profile
 suffix in each cache key, restore prefix and evidence name. Inert controls
-exercise selector omissions, overrides and inactive decoys. Hosted configure
-and run logs establish which profile executed.
+exercise selector omissions, overrides and inactive decoys. For each selected
+profile the checker requires both sanitizer targets and launches, the
+unsanitized build of both suites, the Memcheck self-test before execution,
+and fuzz lifecycle controls before the fixed-seed, time-bounded run.
+It checks ordered direct commands under the default fail-fast shell. A
+profile filter, ignored failure, commented command or echo must fail the
+fixture. Review new shell or workflow syntax outside that subset before
+relying on it. Hosted configure and run logs establish actual execution.
 
 `lr4_exceptional_tests::test` replays the 48 kHz, 17,851.238 Hz
 finite-state trigger for split and allpass. It compares committed
