@@ -150,7 +150,9 @@ with source and anchor edits in separate commits.
 
 [Testing](procedures/TESTING.md#editor-return-and-keypad-enter) documents
 the AKTPUMP2 and AKTPUMP3 reader, portable controls and limits of partial
-observations. Replay and launcher outcomes remain independent of readback.
+observations. V3 controls cover backwards CPU phase samples and missing
+readings while preserving elapsed intervals. Replay and launcher outcomes
+remain independent of readback.
 
 ## Native Intel AppKit recurrence - 2026-12-14 UTC
 

@@ -108,6 +108,31 @@ class Readback(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "phase limit"):
             decode(fixture(rows + [(20, 2**32 + 128)]))
 
+    def test_v3_cpu_phase_order(self):
+        phases = [(20, (1 << 32) | activity) for activity in (1, 2, 4, 128)]
+        rows = POST + [(6, 1)] + phases + [(7, 4), (6, 0), (7, 4), (19, 0)]
+        for cpus, backwards in [
+            ((30, 35, 33, 45, 50, 55), (8, 7)),
+            ((30, 35, 2**64 - 1, 33, 50, 55), (9, 7)),
+            ((30, 35, 40, 45, 60, 55), (11, 10)),
+            ((30, 35, 35, 2**64 - 1, 50, 55), None),
+        ]:
+            with self.subTest(cpus=cpus):
+                data = fixture(rows)
+                for index, value in enumerate(cpus, 6):
+                    struct.pack_into("<Q", data, index * 32 + 8, value)
+                case, = decode(data)["cases"]
+                events = case["events"]
+                marked = [(e["index"], e["cpu_clock_backwards_from"])
+                          for e in events if "cpu_clock_backwards_from" in e]
+                self.assertEqual(marked, [] if backwards is None else [backwards])
+                self.assertEqual([e["cpu_ns"] for e in events[5:11]],
+                                 [None if v == 2**64 - 1 else v for v in cpus])
+                self.assertEqual(events[10]["elapsed_ns"], 500)
+                self.assertEqual(events[10].get("thread_cpu_ns"), 25 if backwards is None else None)
+                self.assertEqual(events[12]["thread_cpu_ns"], 5)
+                self.assertEqual((case["post_result"], case["wait_result"], case["wait_ns"]), (1, 0, 900))
+
     def test_incompatible_endpoints(self):
         with self.assertRaisesRegex(ValueError, "CPU clock"):
             data = fixture(FAILURE)

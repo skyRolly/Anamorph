@@ -26,6 +26,8 @@ def summarize(events, version, dropped):
     issues = []
     depth = 0
     observer = None
+    last_cf_cpu = None
+    cf_cpu_ordered = True
     last_callback = None
     post = None
     callback_delay = wait = post_result = wait_result = None
@@ -68,6 +70,16 @@ def summarize(events, version, dropped):
                 raise ValueError("unbalanced CF depth")
             observer = None
 
+        if version == 3 and not dropped and point in ("cfBegin", "cfActivity", "cfEnd"):
+            if point == "cfBegin":
+                last_cf_cpu = None
+                cf_cpu_ordered = True
+            if event["cpu_ns"] is not None:
+                if last_cf_cpu is not None and event["cpu_ns"] < last_cf_cpu["cpu_ns"]:
+                    event["cpu_clock_backwards_from"] = last_cf_cpu["index"]
+                    cf_cpu_ordered = False
+                last_cf_cpu = event
+
         if point in START.values():
             spans.append(event)
         elif point in START:
@@ -85,7 +97,8 @@ def summarize(events, version, dropped):
                 if before is not None and after is not None:
                     if after < before:
                         raise ValueError("CF thread CPU clock went backwards")
-                    event["thread_cpu_ns"] = after - before
+                    if cf_cpu_ordered:
+                        event["thread_cpu_ns"] = after - before
 
     return dict(case=events[0]["case"], last=events[-1]["point"],
                 post_result=post_result, wait_result=wait_result,
