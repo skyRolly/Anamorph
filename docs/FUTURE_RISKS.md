@@ -66,8 +66,23 @@
   or callback entry through the failed wait. The handled source remains
   unidentified. These measurements cannot separate blocking from
   descheduling.
-- **Likelihood and impact:** six documented required-CI check 23 failures
-  through the `cee27dda` attempt. Their causes may differ. The recurrence
+- **2026-12-26 UTC, PR #318:** [attempt 1](https://github.com/skyRolly/Anamorph/actions/runs/51938341700/job/160582930615)
+  at `2bbaa1e5` passed 7,642 DSP and 17,228 State checks before check 23
+  failed. The [verified Intel archive](https://github.com/skyRolly/Anamorph/actions/runs/51938341700/artifacts/17911485493)
+  records exit 1 without a parent timeout. The 122 committed AKTPUMP3
+  records include 56 run-loop phases and zero drops. Posting succeeded,
+  but no callback entry was recorded during the 3,025.425 ms wait.
+  The first of 14 pump iterations spent 1,958.038 ms in Core Foundation
+  (188.277 ms of test-thread CPU), including 1,943.284 ms from entry to
+  `beforeTimers`. The final iteration spent 1,048.996 ms dequeuing an
+  AppKit event. Neither operation alone spanned the three-second budget.
+  The trace cannot identify the handled source or separate blocking
+  from descheduling. The [integrated Intel job](https://github.com/skyRolly/Anamorph/actions/runs/51995773741/job/160764166693)
+  at `a42270f2` passed 635 replay checks. Its [separate executable and trace](https://github.com/skyRolly/Anamorph/actions/runs/51995773741/artifacts/17932362458)
+  show four deliveries and a first wait of 1,588.396 ms. This leaves the
+  failure open. No causal link to the cross-slice report change is established.
+- **Likelihood and impact:** seven documented required-CI check 23 failures
+  through the `a42270f2` integration. Their causes may differ. The recurrence
   rate and any supported-host or product impact are unknown. A prior Intel
   replay and the ARM64 replay in the first failing workflow passed. The
   cause of the failures remains open.

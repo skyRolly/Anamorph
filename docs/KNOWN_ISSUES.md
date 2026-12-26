@@ -1331,6 +1331,13 @@ records more than three seconds between the first run-loop entry and
 callback entry or Return routing. The source of the delay remains
 unknown. RISK-022 stays open.
 
+In the [PR #318 failure](https://github.com/skyRolly/Anamorph/actions/runs/51938341700/job/160582930615),
+the first run-loop call and the final dequeue consumed most of the wait
+in different iterations. The trace again recorded a successful post but
+no callback entry through check 23. This precedes Return routing. The
+[integrated replay](https://github.com/skyRolly/Anamorph/actions/runs/51995773741/job/160764166693)
+passed with a different binary. The cause and any host impact remain unknown.
+
 This is separate from the open Rosetta Test 61 issue above.
 
 ## Nonshipping Rosetta debugger cleanup limit (2026-10-26)

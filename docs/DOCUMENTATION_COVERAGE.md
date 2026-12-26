@@ -4,9 +4,10 @@
 
 [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
 and [known issues](KNOWN_ISSUES.md#native-intel-appkit-replay-callback-completion-2026-12-14-utc)
-distinguish the #302 and #305 failures, the separate integrated replay
-and the first failing #309 phase trace. The cause and product impact
-remain open.
+distinguish the #302 and #305 failures, the first failing #309 phase
+trace and the #318 wait spanning two long operations in different
+iterations. The separate integrated replays leave the cause and
+product impact open.
 
 ## Native Intel AppKit wait evidence - 2026-12-25 UTC
 
