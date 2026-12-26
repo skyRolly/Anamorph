@@ -38,6 +38,10 @@ The 2026-12-26 UTC follow-up records immediate per-pair reporting in both
 procedures. The self-test checks that a cleanup error preserves completed
 verdicts.
 
+The difference-kind controls check disjoint hash-only, latency-only and
+combined counts and preserve completed details across interruption and
+cleanup errors. The comparison remains advisory.
+
 ## Diagnostic Dry allpass block boundary - 2026-12-23 UTC
 
 The [LR4 cutoff test procedure](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
