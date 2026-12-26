@@ -43,6 +43,7 @@ struct LR4ExceptionalTestAccess
     }
 
     static bool fading (const MultibandWidth& filter) { return filter.fading; }
+    static int fadePosition (const MultibandWidth& filter) { return filter.fadePos; }
     static int bands (const MultibandWidth& filter) { return filter.bands; }
     static int& dryRecovery (MultibandWidth& filter, int lane) { return filter.dryRecoveryRemaining[lane]; }
 
@@ -1933,6 +1934,221 @@ static void checkEngineDryAllpassBlockBoundary (int lane, anamorph::OversampleFa
                  lane, latency, double (last), Access::dryRecovery (owner, lane));
 }
 
+// A separate three-band ladder starts at sample zero. It never calls the
+// diagnostic bank's fade, recovery or history code.
+struct DryRetirementOracle
+{
+    anamorph::H4OracleLR4Xover first, second, allpass;
+
+    struct Frame { float aligned, allpassInput, compensation; };
+
+    Frame advance (int lane, float clean)
+    {
+        float input {}, remainder {}, low {}, high {};
+        first.processSample (lane, clean, input, remainder);
+        second.processSample (lane, remainder, low, high);
+        const float compensation = allpass.processSampleAllpass (lane, input);
+        return { (compensation + low) + high, input, compensation };
+    }
+
+    bool matches (const auto& bank, int lane)
+    {
+        const auto exact = [lane] (auto& expected, const Filter& actual) {
+            const auto s = anamorph::WarmDryTestAccess::integrators (expected, lane);
+            return std::all_of (s.begin(), s.end(), [] (const float* v) { return std::isfinite (*v); })
+                && sameWetWords (state (actual, lane), std::array { *s[0], *s[1], *s[2], *s[3] });
+        };
+        return exact (first, bank.dx[0]) && exact (second, bank.dx[1]) && exact (allpass, bank.dax[1]);
+    }
+};
+
+static void checkEngineDryRetirement (int lane, anamorph::OversampleFactor factor, bool incomingLoss)
+{
+    using Engine = anamorph::AnamorphEngine;
+    using History = anamorph::WarmDryTestAccess;
+    constexpr int frames = 16, length = 576;
+    const int peer = 1 - lane;
+    const auto word = [] (float value) { return std::bit_cast<std::uint32_t> (value); };
+    const auto input = [] (int ch, int t) {
+        const float phase = static_cast<float> (t % 31);
+        return ch == 0 ? .125f + phase / 256.f : -.25f + phase / 512.f;
+    };
+
+    anamorph::EngineParameters p;
+    p.mbEnable = true;
+    p.mbBands = 3;
+    p.mbFreqLow = 1000.f;
+    p.mbFreqMid = 8000.f;
+    p.mbFreqHigh = 16000.f;
+    p.oversample = factor;
+    p.driveDb = factor == anamorph::OversampleFactor::Off ? 0.f : 12.f;
+    auto subject = std::make_unique<Engine>();
+    auto reference = std::make_unique<Engine>();
+    for (auto* engine : { subject.get(), reference.get() })
+    {
+        engine->primeParameters (p);
+        engine->prepare (48000., frames);
+    }
+
+    auto& owner = History::dryBank (*subject);
+    auto& control = History::dryBank (*reference);
+    const auto& aligned = History::aligned (*subject);
+    const int size = aligned.getNumSamples();
+    const int latency = subject->getLatencySamples();
+    const int initial = History::activeBank (owner);
+    juce::AudioBuffer<float> audio (2, frames), controlAudio (2, frames);
+    int elapsed = 0;
+    bool independent = true;
+    const auto render = [&] (int count) {
+        const int start = History::writeIndex (*subject);
+        juce::AudioBuffer<float> wet (audio.getArrayOfWritePointers(), 2, count);
+        juce::AudioBuffer<float> twin (controlAudio.getArrayOfWritePointers(), 2, count);
+        for (int ch = 0; ch < 2; ++ch)
+            for (int i = 0; i < count; ++i)
+                for (auto* buffer : { &wet, &twin })
+                    buffer->setSample (ch, i, input (ch, elapsed + i));
+        subject->process (wet);
+        reference->process (twin);
+        for (int i = 0; i < count; ++i)
+        {
+            const int pos = (start + i) % size;
+            independent &= word (aligned.getSample (peer, pos)) == word (History::aligned (*reference).getSample (peer, pos));
+            for (int ch = 0; ch < 2; ++ch)
+            {
+                const auto clean = word (input (ch, elapsed + i));
+                independent &= word (History::raw (*subject).getSample (ch, pos)) == clean
+                            && word (History::clean (*subject).getSample (ch, pos)) == clean
+                            && std::isfinite (wet.getSample (ch, i))
+                            && word (wet.getSample (ch, i)) == word (twin.getSample (ch, i));
+                if (elapsed + i >= latency)
+                    independent &= word (History::match (*subject).getSample (ch, i)) == word (input (ch, elapsed + i - latency));
+            }
+        }
+        const auto& live = Access::selectedBank (owner, false);
+        const auto& healthy = Access::selectedBank (control, false);
+        for (int ch = 0; ch < 2; ++ch)
+            independent &= sameWetWords (state (live.x[0], ch), state (healthy.x[0], ch))
+                        && sameWetWords (state (live.x[1], ch), state (healthy.x[1], ch))
+                        && sameWetWords (state (live.ax[1], ch), state (healthy.ax[1], ch));
+        independent &= sameWetWords (state (live.dx[0], peer), state (healthy.dx[0], peer))
+                    && sameWetWords (state (live.dx[1], peer), state (healthy.dx[1], peer))
+                    && sameWetWords (state (live.dax[1], peer), state (healthy.dax[1], peer))
+                    && History::writeIndex (*subject) == (start + count) % size
+                    && History::writeIndex (*reference) == History::writeIndex (*subject)
+                    && subject->getLatencySamples() == latency && reference->getLatencySamples() == latency
+                    && word (subject->getMatchGainDb()) == word (reference->getMatchGainDb())
+                    && Access::dryRecovery (owner, peer) == 0 && Access::dryRecovery (control, lane) == 0;
+        elapsed += count;
+        return start;
+    };
+
+    DryRetirementOracle from;
+    for (auto* leaf : { &from.first, &from.second, &from.allpass })
+        leaf->prepare (48000.);
+    from.first.setCutoffFrequency (p.mbFreqLow);
+    from.second.setCutoffFrequency (p.mbFreqMid);
+    from.allpass.setCutoffFrequency (p.mbFreqMid);
+    for (int i = 0; i < 4 * frames; ++i)
+        from.advance (lane, input (lane, i));
+    for (int i = 0; i < 4; ++i) render (frames);
+
+    auto to = from;
+    p.mbFreqLow = 4000.f;
+    to.first.setCutoffFrequency (p.mbFreqLow);
+    subject->setParameters (p);
+    reference->setParameters (p);
+    for (int done = 0; done < length - 1;)
+    {
+        const int count = std::min (frames, length - 1 - done);
+        for (int i = 0; i < count; ++i)
+        {
+            from.advance (lane, input (lane, elapsed + i));
+            to.advance (lane, input (lane, elapsed + i));
+        }
+        render (count);
+        done += count;
+    }
+    auto& outgoing = Access::selectedBank (owner, false);
+    auto& incoming = Access::selectedBank (owner, true);
+    check (Access::bands (owner) == 3 && Access::fading (owner) && Access::fadePosition (owner) == length - 1
+               && History::activeBank (owner) == initial && Access::dryRecovery (owner, lane) == 0
+               && word (History::cutoff (outgoing.dx[0])) == word (1000.f)
+               && word (History::cutoff (incoming.dx[0])) == word (p.mbFreqLow)
+               && from.matches (outgoing, lane) && to.matches (incoming, lane) && independent
+               && (factor == anamorph::OversampleFactor::Off ? latency == 0 : latency > 0 && latency < frames),
+           "H4 retirement premise: both Dry ladders match one frame before the cutoff fade ends");
+
+    auto& affected = incomingLoss ? incoming : outgoing;
+    auto& expected = incomingLoss ? to : from;
+    const auto seed = [lane] (Filter& filter, auto& oracle, const std::array<float, 4>& values) {
+        Access::setState (filter, lane, values);
+        const auto slots = History::integrators (oracle, lane);
+        for (std::size_t i = 0; i < values.size(); ++i) *slots[i] = values[i];
+    };
+    seed (affected.dx[0], expected.first, { 0.f, 0.f, 0.f, .875f * limit });
+    seed (affected.dax[1], expected.allpass, { .4375f * limit, .875f * limit, -0.f, .125f });
+    const float clean = input (lane, elapsed);
+    const auto a = from.advance (lane, clean), b = to.advance (lane, clean);
+    const auto faultFrame = incomingLoss ? b : a;
+    auto copy = affected.dax[1];
+    auto fault = Filter::Fault::valid;
+    const float compensation = copy.processSampleAllpass<true> (lane, faultFrame.allpassInput, &fault);
+    // At unit weight a large outgoing endpoint can cancel the small incoming
+    // sample. Substituting b.aligned would lose this rounding witness.
+    const float last = a.aligned + 1.f * (b.aligned - a.aligned);
+    const bool lost = ! std::isfinite (*History::integrators (expected.allpass, lane)[1]);
+    const bool repaired = expected.allpass.resetInvalidDryState (lane, false);
+    check (lost && repaired && fault == Filter::Fault::stateLostAfterOutput
+               && word (compensation) == word (faultFrame.compensation)
+               && std::isfinite (last) && word (last) != word (clean)
+               && (incomingLoss || word (last) != word (b.aligned)),
+           "H4 retirement premise: a consumed compensation allpass loses only its continuation");
+
+    const int terminal = render (1);
+    const int boundary = Access::dryRecovery (owner, lane);
+    check (! Access::fading (owner) && History::activeBank (owner) == 1 - initial
+               && word (aligned.getSample (lane, terminal)) == word (last)
+               && from.matches (outgoing, lane) && to.matches (incoming, lane),
+           "H4 retirement: the terminal blend remains valid and both split histories survive");
+    check (boundary == (incomingLoss ? length : 0),
+           incomingLoss ? "H4 retirement: the repaired promoted lane owns a full return"
+                        : "H4 retirement: the outgoing loss cannot restart the healthy survivor");
+
+    float next = 0.f;
+    bool exact = true;
+    for (int done = 0; done <= length;)
+    {
+        // Isolate the first, last and first unblended samples.
+        const int count = done == 0 || done >= length - 1 ? 1
+                                                          : std::min (done % 2 == 0 ? 13 : 15, length - 1 - done);
+        const int begin = elapsed;
+        const int start = render (count);
+        for (int i = 0; i < count; ++i)
+        {
+            const float sample = input (lane, begin + i);
+            const float dry = to.advance (lane, sample).aligned;
+            const double weight = double (std::max (0, length - 1 - done - i)) / length;
+            const float ramp = static_cast<float> (weight * sample + (1. - weight) * dry);
+            const float actual = aligned.getSample (lane, (start + i) % size);
+            exact &= std::isfinite (dry) && word (actual) == word (incomingLoss ? ramp : dry);
+            if (done == 0)
+            {
+                next = actual;
+                check (word (ramp) != word (dry) && exact
+                           && Access::dryRecovery (owner, lane) == (incomingLoss ? length - 1 : 0),
+                       "H4 retirement: the first following frame distinguishes repair from uninterrupted history");
+            }
+        }
+        done += count;
+        exact &= to.matches (incoming, lane) && ! Access::fading (owner) && History::activeBank (owner) == 1 - initial
+              && Access::dryRecovery (owner, lane) == (incomingLoss ? std::max (0, length - done) : 0);
+    }
+    check (exact, "H4 retirement: the promoted Dry history and recovery stay exact through frame 577");
+    check (independent, "H4 retirement: peer Dry, Wet, input history, delayed Measure and latency stay intact");
+    std::printf ("  H4 retirement %s lane %d, latency %d: last %.9g, boundary %d, next %.9g\n",
+                 incomingLoss ? "incoming" : "outgoing", lane, latency, double (last), boundary, double (next));
+}
+
 static void test()
 {
     std::puts ("N2-08: LR4 intermediate arithmetic and affected-lane recovery");
@@ -2171,6 +2387,8 @@ static void test()
         {
             checkEngineDryAllpassBlockBoundary (lane, factor, false);
             checkEngineDryAllpassBlockBoundary (lane, factor, true);
+            checkEngineDryRetirement (lane, factor, false);
+            checkEngineDryRetirement (lane, factor, true);
         }
     }
 }

@@ -8850,6 +8850,21 @@ return. Short blocks straddle the endpoint. The first frame beyond it,
 both split histories, peer Dry, Wet, the ring position and the delayed
 Measure reference must agree with the paired control or independent oracle.
 
+The bank retirement test isolates the final frame of a three-band cutoff
+fade in a one-frame block. At 48 kHz it checks both lanes, oversampling off
+and 4x, with the fault in either the outgoing or incoming bank. Two
+independent reference ladders follow the fade. The consumed compensation
+allpass (`dax[1]`) must produce a finite current sample and lose its next
+state. Even at unit weight the expected sample uses `from + (to - from)`
+in that order. The outgoing fault makes the rounding difference observable.
+
+An outgoing loss must leave the promoted bank continuously aligned.
+An incoming loss must start a full 576-frame return on the next block.
+Check the ownership decision at retirement, the following frame and the
+entire trajectory through frame 577, including filter history, peer Dry,
+Wet, delayed Measure and latency. A restart for either fault and a
+restart for neither fault each fail four of the eight cases.
+
 The exceptional LR4 tests identify an otherwise representable wide retry,
 an unrepresentable output with representable next state, and an
 unrepresentable next state with representable output. The latter two use

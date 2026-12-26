@@ -68,6 +68,13 @@ records the one-frame interruption, delayed reads and complete second
 return for each lane with oversampling off and at 4x. The direct owner
 and uninterrupted engine sequences remain separate controls.
 
+### Dry ownership at cutoff bank retirement - 2026-12-26 UTC
+
+[Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
+records the diagnostic three-band fade endpoint and the different returns
+after an outgoing or incoming allpass loses its continuation. The settled
+bank and earlier H4 fault sequences remain separate controls.
+
 ## LR4 profile routing controls - 2026-12-26 UTC
 
 [Testing](procedures/TESTING.md#lr4-exceptional-arithmetic-n2-08) records the
