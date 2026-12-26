@@ -64,6 +64,12 @@ records the one-frame interruption, delayed reads and complete second
 return for each lane with oversampling off and at 4x. The direct owner
 and uninterrupted engine sequences remain separate controls.
 
+## LR4 profile routing controls - 2026-12-26 UTC
+
+[Testing](procedures/TESTING.md#lr4-exceptional-arithmetic-n2-08) records the
+offline checks for effective configure selectors and separate cache and
+evidence destinations. Executed profile coverage is recorded by the jobs.
+
 ## Realtime lint template calls - 2026-12-22 UTC
 
 The [realtime audit](architecture/REALTIME_SAFETY_AUDIT.md) and

@@ -8446,6 +8446,12 @@ reference. Reversing the four reference class names restores the approved
 source byte for byte. The fixture retains its original stimuli, tolerances,
 history comparisons, and repaired-block return.
 
+The offline Build and Release routing check verifies the active configure
+commands for `build-san`, `build-vg` and `build-fuzz`. It checks the profile
+suffix in each cache key, restore prefix and evidence name. Inert controls
+exercise selector omissions, overrides and inactive decoys. Hosted configure
+and run logs establish which profile executed.
+
 `lr4_exceptional_tests::test` replays the 48 kHz, 17,851.238 Hz
 finite-state trigger for split and allpass. It compares committed
 state to an independent extended-precision calculation and distinguishes
