@@ -382,6 +382,15 @@ records the selected command evidence and binary hashes. Each required run
 checks its executable against that receipt. This check does not inspect emitted
 instructions.
 
+Before each dump, `Run-Dump` in `windows-avx2-ab` runs that executable's
+`--self-check` for the selected suite. It requires exit zero, empty stderr
+and exactly one complete stdout line matching the steady (32 scenarios)
+or transition (5 scenarios) success message. PowerShell logs both streams
+separately from the function's status. Missing or invalid completion stops
+the affected dump before comparison. It blocks A/B as infrastructure and
+only warns for C. The process controls exercise this check in the same
+job before the real builds.
+
 Both required checker processes must start and finish. Each invocation uses
 fresh paths. Before emitting a verdict, the Windows step reparses both raw
 dumps and verifies the schema, typed records, source lines, statuses,
