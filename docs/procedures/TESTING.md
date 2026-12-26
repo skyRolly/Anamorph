@@ -6557,6 +6557,15 @@ the real targets. The routing regression also exercises the citation check's
 first topic-branch merge base, incremental base and missing-ref fallback
 with disposable Git history. Default-branch and tag fallbacks are covered.
 
+The process fixture checks the order of the self-check and dump launches
+for A, B and C. For both suites it supplies valid later records but
+withholds or corrupts the separate self-check result. Empty, failed,
+duplicate, contradictory, wrong-suite, wrong-count, truncated and
+unterminated output must stop that measurement. The controls also cover
+stale success, launch failure, exit 3 and stderr diagnostics. PowerShell
+7.4 or newer preserves native stdout bytes for the exact LF or CRLF
+check. Optional headers in the standalone parser remain independent.
+
 ### Legacy 32-scenario contract
 
 The `windows-avx2-ab` gate uses `scripts/check-dsp-dump.py`, with Python's standard

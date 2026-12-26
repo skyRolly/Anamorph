@@ -146,6 +146,11 @@ raw input, report and process agreement in both suites. The CI documentation
 also records the citation comparison base for the first push of a topic
 with source and anchor edits in separate commits.
 
+Both procedures distinguish the required suite-specific self-check
+completion from the subsequent dump records. The Windows process
+fixture checks rejection before the affected dump starts, including
+the informational C path.
+
 ## Offline Intel AppKit trace analysis - 2026-12-26 UTC
 
 [Testing](procedures/TESTING.md#editor-return-and-keypad-enter) documents
