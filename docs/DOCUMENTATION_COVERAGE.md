@@ -1738,6 +1738,14 @@ versioned output filenames are preserved. Linux install/uninstall and desktop
 presentation and all packaging INSTALL.txt files were inspected; compliant text
 is unchanged. Verification is static; no installer or product GUI was exercised.
 
+## Customer artifact routing checks (2026-12-26 UTC)
+
+TESTING documents the offline Windows and macOS upload cases in
+`scripts/test-workflow-routing.py`. Independent fixtures check the bundle and
+installer prerequisites in `.github/workflows/build.yml`, cancellation, beta
+artifact selection and separate diagnostic retention. No workflow, installer,
+product or release behavior changed.
+
 ## Normal validation restoration — 2026-10-25
 
 CI_CD and TESTING describe removal of the temporary branch-specific routing and

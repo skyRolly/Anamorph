@@ -330,11 +330,18 @@ def verify_tsan_workspace(build):
                 'sanitizer_flags_and_suppression_rules_changed': False}
 
 
+def project_name(root):
+    # Workflow comments must not switch off product-specific routing checks.
+    names = re.findall(r'^project\((Anamorph|Anabasis) VERSION ', (root/'CMakeLists.txt').read_text(), re.M)
+    if len(names) != 1:
+        raise RoutingError("expected one supported CMake project declaration")
+    return names[0]
+
+
 def verify(build_path, release_path, root):
     build = build_path.read_text(); release = release_path.read_text()
     permission_contract = verify_reusable_permissions(build, release)
-    product = 'Anabasis' if re.search(r'^name:.*Anabasis', (root/'CMakeLists.txt').read_text(), re.M) else None
-    product = product or ('Anabasis' if 'ANABASIS_' in build else 'Anamorph')
+    product = project_name(root)
     records, branches, check = verify_selection(build, product)
     # Use the repository's actual release trigger and CMake version. Anamorph
     # uses bare version tags (ADR-0059); the sibling uses a v prefix.
@@ -525,6 +532,131 @@ def release_create_self_test(release):
             'source_target': 'GITHUB_SHA', 'draft': True, 'asset_count': 11}
 
 
+def step_selected(source, context, status):
+    # Actions adds implicit success() only if no status function occurs.
+    functions = {'always()': True, 'success()': status == 'success',
+                 'failure()': status == 'failure', 'cancelled()': status == 'cancelled'}
+    explicit_status = any(name in source for name in functions)
+    for name, value in functions.items():
+        source = source.replace(name, 'true' if value else 'false')
+    return bool(expression(source, context) and (explicit_status or status == 'success'))
+
+
+def upload_condition(body, artifact):
+    """Read one upload by artifact identity within the actual packaging job."""
+    uploads = [step for step in re.finditer(r'^      - .*?(?=^      - |\Z)', body, re.M | re.S)
+               if f'\n        with:\n          name: {artifact}\n' in step[0]]
+    if len(uploads) != 1 or not re.search(r'^        uses: actions/upload-artifact@', uploads[0][0], re.M):
+        raise RoutingError(f'{artifact}: expected one upload action')
+    conditions = re.findall(r'^        if: ([^\n]*(?:\n {9,}[^\n]*)*)$', uploads[0][0], re.M)
+    if len(conditions) != 1 or not re.fullmatch(r'\$\{\{.*\}\}', conditions[0]):
+        raise RoutingError(f'{artifact}: expected a single-line upload condition')
+    # Only conjunctions of status calls and string comparisons are supported.
+    # Check the syntax before evaluation, including terms a prior false might mask.
+    condition = conditions[0][3:-2].strip()
+    ids = re.findall(r'^        id: ([\w-]+)$', body[:uploads[0].start()], re.M)
+    for term in re.split(r'\s*&&\s*', condition):
+        if re.fullmatch(r'!?(always|success|failure|cancelled)\(\)', term):
+            continue
+        step = re.fullmatch(r"steps\.([\w-]+)\.(?:(?:outcome|conclusion)\s*(?:==|!=)\s*'[a-z_]*'"
+                            r"|outputs\.[\w-]+\s*==\s*'true')", term)
+        if not step or ids.count(step[1]) != 1:
+            raise RoutingError(f'{artifact}: unsupported term or undeclared step: {term}')
+    return condition
+
+
+def customer_upload_self_test(build):
+    """Test step conditions independently of upstream steps that might also block."""
+    data = jobs(build)
+    common = ('tests', 'icon_resources', 'icon_staged')
+    windows = common + ('windows_custody',)
+    mac = common + ('tests_x86_64', 'test69_manifest', 'test69_evidence')
+    # This inventory comes from the artifact contracts, never from if: text.
+    required = {
+        'Anamorph-Windows': ('windows', windows),
+        'Anamorph-Windows-installer': ('windows', windows + ('package_windows', 'installer_behavior')),
+        'Anamorph-macOS': ('macos', mac + ('package',)),
+        'Anamorph-macOS-installer': ('macos', mac + ('package_macos_pkg', 'receipt_liveness',
+                                                    'installed_receipts')),
+    }
+
+    def verify(artifact, source, cases):
+        for label, context, status, expected in cases:
+            if step_selected(source, context, status) != expected:
+                raise RoutingError(f'{artifact}: incorrect upload selection for {label}')
+
+    def failed_inputs(ready, keys, prior_status='success'):
+        for key in keys:
+            values = ('failure', 'skipped', 'cancelled') if key.endswith('.outcome') else ('false', '0', '', '1', 'yes')
+            for value in (*values, None):
+                context = ready.copy()
+                if value is None:
+                    del context[key]
+                else:
+                    context[key] = value
+                status = 'failure' if value == 'failure' else prior_status
+                yield f'{key}={value!r}', context, status, False
+
+    report = {}
+    for artifact, (job, ids) in required.items():
+        prerequisites = {f'steps.{name}.outcome': 'success' for name in ids}
+        if artifact == 'Anamorph-Windows':
+            prerequisites['steps.stage_windows.outputs.public_ok'] = 'true'
+        good = dict(prerequisites)
+        # Even a green conclusion after continue-on-error must not mask a failed outcome.
+        good.update({f'steps.{name}.conclusion': 'success' for name in ids})
+        cases = [('valid', good, 'success', True),
+                 ('pluginval-only failure', good, 'failure', True),
+                 ('cancelled job', good, 'cancelled', False)]
+        cases.extend(failed_inputs(good, prerequisites))
+        if artifact == 'Anamorph-Windows':
+            late_failure = {**good, 'steps.stage_windows.outcome': 'failure'}
+            cases.append(('PDB failure after public checkpoint', late_failure, 'failure', True))
+        elif artifact == 'Anamorph-macOS':
+            failed_receipt = {**good, 'steps.installed_receipts.outcome': 'failure'}
+            cases.append(('installer-only failure', failed_receipt, 'failure', True))
+
+        # Same-run liveness: omit each prerequisite independently. Removing
+        # !cancelled() restores implicit success() and loses the beta artifact.
+        terms = ['!cancelled()', *(f"{k} == '{v}'" for k, v in prerequisites.items())]
+        reference = ' && '.join(terms)
+        verify(artifact, reference, cases)
+        mutants = {term: ' && '.join(terms[:i] + terms[i+1:]) for i, term in enumerate(terms)}
+        mutants['wrong step'] = reference.replace('steps.tests.', 'steps.icon_staged.')
+        mutants['conclusion'] = reference.replace('steps.tests.outcome', 'steps.tests.conclusion')
+        mutants['cancelled job'] = reference.replace('!cancelled()', 'always()')
+        if artifact == 'Anamorph-Windows':
+            mutants['nonempty output'] = reference.replace("== 'true'", "!= ''")
+        for label, changed in mutants.items():
+            try:
+                verify(artifact, changed, cases)
+            except RoutingError:
+                continue
+            raise RoutingError(f'{artifact}: survived mutation of {label}')
+        verify(artifact, upload_condition(data[job], artifact), cases)
+        report[artifact] = {'fixtures': len(cases), 'rejected_mutations': list(mutants)}
+
+    # Diagnostic artifacts must still be selectable after failed validation,
+    # subject to their own checkpoints. No installer or upload is executed.
+    for artifact, job, checkpoint, value in (
+            ('Anamorph-Windows-debug', 'windows', 'steps.stage_windows.outputs.debug_artifacts', 'true'),
+            ('Anamorph-macOS-debug', 'macos', 'steps.package.outputs.debug_artifacts', 'true'),
+            ('Anamorph-Windows-Save-custody', 'windows', 'steps.build.outcome', 'success'),
+            ('Anamorph-macOS-Test69-attempt-${{ github.run_attempt }}', 'macos', 'steps.build.outcome', 'success')):
+        failed = {'steps.tests.outcome': 'failure', 'steps.windows_custody.outcome': 'failure',
+                  'steps.test69_manifest.outcome': 'failure', 'steps.package.outcome': 'failure'}
+        ready = {**failed, checkpoint: value}
+        cases = [('failed validation', ready, 'failure', True),
+                 ('cancelled job', ready, 'cancelled', False)]
+        cases.extend(failed_inputs(ready, (checkpoint,), 'failure'))
+        if artifact == 'Anamorph-macOS-debug':
+            skipped = {**ready, 'steps.package.outcome': 'skipped'}
+            cases.append(('skipped package', skipped, 'failure', False))
+        verify(artifact, upload_condition(data[job], artifact), cases)
+        report[artifact] = {'fixtures': len(cases)}
+    return report
+
+
 def memcheck_upload_self_test(build):
     """Check the real upload predicate under ordinary/failure/cancellation states."""
     body = jobs(build)['sanitizers'].split('      - name: Retain individual memcheck logs and exit statuses\n', 1)[1]
@@ -532,21 +664,11 @@ def memcheck_upload_self_test(build):
     match = re.search(r'^        if: ([^\n]*)\n((?:          [^\n]*\n)*)', body, re.M)
     condition = match[2].strip() if match[1].strip() == '>-' else match[1].strip()
 
-    def selected(source, outcome, status):
-        # Actions implicitly adds success() only if no status function occurs.
-        functions = {'always()': True, 'success()': status == 'success',
-                     'failure()': status == 'failure', 'cancelled()': status == 'cancelled'}
-        explicit_status = any(name in source for name in functions)
-        for name, value in functions.items():
-            source = source.replace(name, 'true' if value else 'false')
-        return bool(expression(source, {'steps.memcheck.outcome': outcome})
-                    and (explicit_status or status == 'success'))
-
     def verify_condition(source):
         records = []
         for status in ('success', 'failure', 'cancelled'):
             for outcome in ('success', 'failure', 'cancelled', 'skipped', ''):
-                actual = selected(source, outcome, status)
+                actual = step_selected(source, {'steps.memcheck.outcome': outcome}, status)
                 assert actual == (outcome in ('success', 'failure', 'cancelled')), (status, outcome, source)
                 records.append({'job_status': status, 'memcheck_outcome': outcome, 'upload': actual})
         return records
@@ -631,12 +753,13 @@ def main():
     release_path = args.release or root/'.github/workflows/release.yml'
     build = build_path.read_text()
     release = release_path.read_text()
-    product = 'Anabasis' if 'ANABASIS_' in build else 'Anamorph'
+    product = project_name(root)
     liveness = routing_self_test(build, product)
     permission_liveness = permission_self_test(build, release)
     release_dependency_liveness = release_dependency_self_test(release)
     release_create_liveness = release_create_self_test(release) if product == 'Anamorph' else None
     memcheck_upload_liveness = memcheck_upload_self_test(build) if product == 'Anamorph' else None
+    customer_liveness = customer_upload_self_test(build) if product == 'Anamorph' else None
     lr4_matrix_liveness = lr4_matrix_self_test(build, release) if product == 'Anamorph' else None
     if args.self_test: return
     result = verify(build_path, release_path, root)
@@ -645,6 +768,7 @@ def main():
     result['same_run_release_dependency_liveness']=release_dependency_liveness
     result['same_run_draft_creation_liveness']=release_create_liveness
     result['same_run_memcheck_upload_liveness']=memcheck_upload_liveness
+    result['customer_upload_liveness']=customer_liveness
     result['lr4_profile_routing_liveness']=lr4_matrix_liveness
     if args.report:
         args.report.parent.mkdir(parents=True,exist_ok=True)
