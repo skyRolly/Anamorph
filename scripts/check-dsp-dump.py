@@ -191,21 +191,27 @@ def messages(result: dict) -> list[str]:
     return lines
 
 
+def paths_alias(first: Path, second: Path) -> bool:
+    if first.resolve() == second.resolve():
+        return True
+    try:
+        return first.samefile(second)  # Includes existing hard links.
+    except FileNotFoundError:
+        return False  # A new evidence path is allowed.
+
+
 def check_evidence_paths(left: Path, right: Path, report: Path, summary: Path | None) -> None:
-    """Refuse input aliases before either evidence output can be opened."""
+    """Refuse output aliases to inputs or each other before opening either output."""
     for option, output in (("--report", report), ("--summary", summary)):
         if output is None:
             continue
         for source_option, source in (("--left", left), ("--right", right)):
-            same = output.resolve() == source.resolve()
-            if not same:
-                try:
-                    same = output.samefile(source)  # Includes existing hard links.
-                except FileNotFoundError:
-                    pass  # A new evidence path is allowed; input parsing handles missing dumps.
-            if same:
+            if paths_alias(output, source):
                 raise ValueError(f"{option} {str(output)!r} refers to {source_option} raw dump "
                                  f"{str(source)!r}; refusing all evidence writes")
+    if summary is not None and paths_alias(report, summary):
+        raise ValueError(f"--report {str(report)!r} refers to --summary {str(summary)!r}; "
+                         "refusing all evidence writes")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -269,6 +275,7 @@ def self_test() -> int:
     helper = Path(__file__).resolve()
     fixture = helper.parent / "fixtures" / "dsp-dump" / "valid.txt"
     valid = fixture.read_text(encoding="utf-8")
+    transient = fixture.with_name("transitions.txt").read_text(encoding="utf-8")
     rows = [line for line in valid.splitlines() if line.startswith(
         ("haas-", "velvet-", "chorus-", "dimensional-"))]
     first = rows[0]
@@ -412,6 +419,24 @@ def self_test() -> int:
         else:
             raise AssertionError("duplicate-overwrite mutant survived the production-entry regression")
 
+        def alias_path(directory: Path, target: Path, kind: str) -> Path:
+            if kind == "same":
+                return target
+            if kind == "relative":
+                return Path(target.name)  # Caller uses directory as the subprocess cwd.
+            if kind == "dotdot":
+                nested = directory / "alias-directory"
+                nested.mkdir(exist_ok=True)
+                return nested / ".." / target.name
+            alias = directory / "evidence-alias"
+            if kind == "symlink":
+                alias.symlink_to(target)
+            elif kind == "hardlink":
+                alias.hardlink_to(target)
+            else:
+                raise AssertionError(kind)
+            return alias
+
         def output_collision(option: str, input_option: str, alias_kind: str, mode: str = "ab",
                              script: Path = helper, collides: bool = True) -> None:
             nonlocal cases
@@ -429,21 +454,7 @@ def self_test() -> int:
             target = a if input_option == "--left" else b
             if not collides:
                 target = unrelated
-            if alias_kind == "same":
-                destination = target
-            elif alias_kind == "relative":
-                destination = Path(target.name)  # Inputs are absolute; subprocess cwd is root.
-            elif alias_kind == "dotdot":
-                (root / "alias-directory").mkdir(exist_ok=True)
-                destination = root / "alias-directory" / ".." / target.name
-            elif alias_kind == "symlink":
-                alias.symlink_to(target)
-                destination = alias
-            elif alias_kind == "hardlink":
-                alias.hardlink_to(target)
-                destination = alias
-            else:
-                raise AssertionError(alias_kind)
+            destination = alias_path(root, target, alias_kind)
             command = [sys.executable, str(script), mode, "--left", str(a), "--right", str(b),
                        "--report", str(destination if option == "--report" else report),
                        "--summary", str(destination if option == "--summary" else summary)]
@@ -498,6 +509,72 @@ def self_test() -> int:
             else:
                 raise AssertionError(f"evidence guard bypass survived the {option} raw-byte assertion")
 
+        def output_pair(mode: str, suite: str, raw_dump: bytes, original_report: bytes,
+                        alias_kind: str | None, populated: bool,
+                        script: Path = helper) -> None:
+            nonlocal cases
+            cases += 1
+            with tempfile.TemporaryDirectory(dir=root, prefix="evidence-pair-") as case:
+                directory = Path(case)
+                left, right = directory / "left.txt", directory / "right.txt"
+                report = directory / "report.json"
+                left.write_bytes(raw_dump)
+                right.write_bytes(raw_dump)
+                if populated:
+                    report.write_bytes(original_report)
+                summary = (directory / "summary.txt" if alias_kind is None else
+                           alias_path(directory, report, alias_kind))
+                link_target = summary.readlink() if alias_kind == "symlink" else None
+                process = subprocess.run([sys.executable, str(script), mode, "--suite", suite,
+                                          "--left", str(left), "--right", str(right),
+                                          "--report", str(report), "--summary", str(summary)],
+                                         cwd=directory, capture_output=True, text=True, timeout=15)
+                assert left.read_bytes() == right.read_bytes() == raw_dump, "raw dump bytes changed"
+                if alias_kind is None:
+                    assert process.returncode == 0, process
+                    data = json.loads(report.read_bytes())
+                    assert data["classification"] == ("IDENTICAL" if mode == "ab" else "INFORMATIONAL"), data
+                    count = 5 if suite == "transitions" else 32
+                    assert f"0/{count} scenario hashes differ" in summary.read_text(encoding="utf-8"), process
+                    return
+
+                # Check the evidence first so the seeded omission fails at the clobber.
+                wanted = original_report if populated else None
+                for path in (report, directory / summary):
+                    assert (path.read_bytes() if path.exists() else None) == wanted, \
+                        "colliding evidence output was written"
+                if link_target is not None:
+                    assert summary.is_symlink() and summary.readlink() == link_target
+                if alias_kind == "hardlink":
+                    assert summary.samefile(report)
+                level = "::error::INFRASTRUCTURE:" if mode == "ab" else "::warning::informational C:"
+                assert process.returncode == (2 if mode == "ab" else 0) and level in process.stdout, process
+                assert "--report" in process.stdout and "--summary" in process.stdout, process
+                assert "refusing all evidence writes" in process.stdout, process
+                assert "scenario hashes differ" not in process.stdout and not process.stderr, process
+
+        pair_guard = "    if summary is not None and paths_alias(report, summary):"
+        pair_mutant = root / "evidence-pair-bypass.py"
+        seeded = source.replace(pair_guard, pair_guard.replace("if ", "if False and ", 1), 1)
+        assert seeded != source, "evidence pair mutant was not seeded"
+        pair_mutant.write_text(seeded, encoding="utf-8")
+        for suite, text in (("steady", valid), ("transitions", transient)):
+            _, accepted = run(text, text, suite=suite)
+            original_report = json.dumps(accepted).encode("utf-8")
+            for mode in ("ab", "c"):
+                raw_dump = text.encode("utf-8")
+                output_pair(mode, suite, raw_dump, original_report, None, populated=False)
+                for kind in ("same", "relative", "dotdot", *link_kinds):
+                    for populated in ((True,) if kind == "hardlink" else (False, True)):
+                        output_pair(mode, suite, raw_dump, original_report, kind, populated)
+                try:
+                    output_pair(mode, suite, raw_dump, original_report, "same", populated=True,
+                                script=pair_mutant)
+                except AssertionError as error:
+                    assert str(error) == "colliding evidence output was written", str(error)
+                else:
+                    raise AssertionError("evidence pair bypass survived the evidence-byte assertion")
+
         # Optional C evidence I/O failure must be warning-only as well.
         for mode, code, level in (("ab", 2, "error"), ("c", 0, "warning")):
             process = subprocess.run([sys.executable, str(helper), mode, "--left", str(root / "left.txt"),
@@ -512,7 +589,6 @@ def self_test() -> int:
             assert process.returncode == result["exit_code"] == code and f"::{level}::" in process.stdout, process
             assert result["classification"] == ("INFRASTRUCTURE" if mode == "ab" else "INFORMATIONAL_UNAVAILABLE"), result
         # NR-011's independent text fixture is not generated by the DSP tool.
-        transient = (helper.parent / "fixtures" / "dsp-dump" / "transitions.txt").read_text(encoding="utf-8")
         transient_rows = [line for line in transient.splitlines() if line.startswith("transition-")]
         assert len(transient_rows) == 5
         first_transient = transient_rows[0]
@@ -574,7 +650,8 @@ def self_test() -> int:
                 raise AssertionError("transition metadata bypass survived its production-entry regression")
 
     print(f"DSP dump parser self-test: {cases} production-entry fixtures; "
-          "duplicate-overwrite, evidence-guard-bypass and transition-metadata mutants rejected.")
+          "duplicate-overwrite, evidence-guard-bypass, evidence-pair-bypass and "
+          "transition-metadata mutants rejected.")
     return 0
 
 
