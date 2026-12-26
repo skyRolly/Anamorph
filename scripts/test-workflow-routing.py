@@ -9,10 +9,12 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
+import shlex
 import subprocess
 import tempfile
+import textwrap
 
 TOKEN = re.compile(r"\s*(\|\||&&|==|!=|!|\(|\)|'[^']*'|\d+|[A-Za-z_][A-Za-z0-9_.-]*)")
 
@@ -687,12 +689,238 @@ def memcheck_upload_self_test(build):
     return {'cases': records, 'rejected_controls': mutants}
 
 
+LR4_SELECTOR = 'ANAMORPH_LR4_DIAGNOSTIC_TESTS'
+LR4_MATRIX_VALUE = '${{matrix.lr4-diagnostic}}'
+LR4_SUFFIX = '${{matrix.artifact-suffix}}'
+LR4_CONFIGURES = {
+    'sanitizers': (('Configure (Clang, ASan + UBSan + vptr)', 'build-san'),
+                   ('Configure + build both suites (unsanitized, for valgrind)', 'build-vg')),
+    'fuzz': (('Configure (Clang, libFuzzer + ASan + UBSan)', 'build-fuzz'),),
+}
+LR4_UPLOADS = {
+    'sanitizers': ('Retain individual memcheck logs and exit statuses', 'Anamorph-memcheck-results'),
+    'fuzz': ('Upload fuzz findings', 'Anamorph-fuzz-findings'),
+}
+
+
+def lr4_fields(text, indent):
+    """Read fields at a single level of the repository's workflow indentation."""
+    fields = {}
+    matches = list(re.finditer(r'^' + ' ' * indent + r'([a-z][a-z0-9-]*): *([^\n]*)\n?', text, re.M))
+    for index, match in enumerate(matches):
+        name = match[1]
+        if name in fields:
+            raise RoutingError('LR4 workflow field appears more than once: ' + name)
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        lines = []
+        for line in text[match.end():end].splitlines():
+            if line.strip() and len(line) - len(line.lstrip(' ')) <= indent:
+                break
+            lines.append(line)
+        fields[name] = (match[2], '\n'.join(lines))
+    return fields
+
+
+def lr4_scalar(field):
+    """Read a scalar in the checked workflow subset, without executing it."""
+    if field is None:
+        return ''
+    value, block = field
+    value = value.strip()
+    if value.startswith(("'", '"')):
+        quoted = re.fullmatch(r"""("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')(?:\s+#.*)?""", value)
+        if not quoted:
+            raise RoutingError('LR4 workflow scalar uses unsupported quoting')
+        token = quoted[1]
+        return json.loads(token) if token[0] == '"' else token[1:-1].replace("''", "'")
+    value = re.split(r'^#|\s+#', value, maxsplit=1)[0].strip()
+    if not re.fullmatch(r'[|>][-+]?', value):
+        return value
+    lines = textwrap.dedent(block).splitlines()
+    if value.startswith('|'):
+        return '\n'.join(lines)
+    # YAML folding preserves blank and more-indented lines. In command
+    # position any retained newline is significant to the shell.
+    return ''.join(line + (' ' if line and next_line
+                           and not line[0].isspace() and not next_line[0].isspace()
+                           else '\n')
+                   for line, next_line in zip(lines, lines[1:] + ['']))
+
+
+def lr4_expression_spacing(text):
+    """Normalize only interpolation spacing, preserving surrounding literals."""
+    return re.sub(r'\$\{\{\s*([\w.-]+)\s*\}\}', lambda m: '${{' + m[1] + '}}', text)
+
+
+def lr4_configure_step(step, directory):
+    if lr4_expression_spacing(lr4_scalar(step.get('if'))) not in ('', 'true', '${{true}}'):
+        raise RoutingError(directory + ': LR4 configure step must run for both profiles')
+    command = lr4_expression_spacing(lr4_scalar(step.get('run'))).replace('\\\n', '')
+    lookups = []
+    for line in command.splitlines():
+        tokens = shlex.shlex(line, posix=True, punctuation_chars=True)
+        tokens.whitespace_split = True
+        try:
+            args = list(tokens)
+        except ValueError as exc:
+            raise RoutingError(directory + ': unsupported quoting in LR4 configure command') from exc
+        prefix = ['ccache', '--zero-stats', '||', 'true']
+        if args == prefix:
+            continue
+        if args[:5] == prefix + ['&&']:
+            args = args[5:]
+        if not args or args[:3] == ['cmake', '--build', directory]:
+            continue
+        if args[0] != 'cmake' or any(re.fullmatch(r'[;&|<>]+', token) for token in args):
+            raise RoutingError(directory + ': expected a direct LR4 configure command')
+        lookups.append(args[1:])
+    if len(lookups) != 1:
+        raise RoutingError(directory + ': expected exactly one active LR4 configure command')
+
+    selectors = []
+    build_dirs = []
+    arguments = iter(lookups[0])
+    for arg in arguments:
+        if arg.startswith(('-C', '-U', '--preset')) or arg in ('--', '-P'):
+            raise RoutingError(directory + ': unsupported LR4 configure override ' + arg)
+        if arg.startswith('-B'):
+            build_dirs.append(arg[2:] or next(arguments, ''))
+        if arg.startswith('-D'):
+            key, sep, value = (arg[2:] or next(arguments, '')).partition('=')
+            if key.split(':', 1)[0] == LR4_SELECTOR:
+                selectors.append(value if sep else None)
+    if len(build_dirs) != 1 or str(PurePosixPath(build_dirs[0])) != directory:
+        raise RoutingError(directory + ': LR4 configure targets the wrong build directory')
+    if selectors != [LR4_MATRIX_VALUE]:
+        raise RoutingError(directory + ': expected one active LR4 selector from matrix.lr4-diagnostic')
+
+
+def verify_lr4_bindings(job, body):
+    steps_field = lr4_fields(body, 4).get('steps')
+    if not steps_field or lr4_scalar(steps_field):
+        raise RoutingError(job + ': expected an active steps list')
+    parts = re.split(r'^      - +', steps_field[1], flags=re.M)[1:]
+    steps = [lr4_fields('        ' + part, 8) for part in parts]
+
+    def step_named(name):
+        matches = [step for step in steps if lr4_scalar(step.get('name')) == name]
+        if len(matches) != 1:
+            raise RoutingError(job + ': missing or ambiguous active LR4 step ' + name)
+        return matches[0]
+
+    for name, directory in LR4_CONFIGURES[job]:
+        lr4_configure_step(step_named(name), directory)
+
+    upload_step, upload_name = LR4_UPLOADS[job]
+    cache = step_named('Restore the compiler cache')
+    upload = step_named(upload_step)
+    clang_key = 'ccache-ubuntu-' + job + LR4_SUFFIX + '-clang${{env.ANAMORPH_CLANG_VERSION}}-'
+    rules = ((cache, 'actions/cache@', 'key', clang_key + '${{github.run_id}}'),
+             (cache, 'actions/cache@', 'restore-keys', clang_key),
+             (upload, 'actions/upload-artifact@', 'name', upload_name + LR4_SUFFIX))
+    for step, action, field, expected in rules:
+        with_fields = lr4_fields(step.get('with', ('', ''))[1], 10)
+        value = lr4_expression_spacing(lr4_scalar(with_fields.get(field)).strip())
+        if not lr4_scalar(step.get('uses')).startswith(action) or value != expected:
+            raise RoutingError(job + ': LR4 ' + action.split('@')[0] + ' ' + field + ' must preserve the profile suffix')
+    return {'configure_builds': [directory for _, directory in LR4_CONFIGURES[job]],
+            'separate_cache_key_restore_prefix_and_evidence_name': True}
+
+
+def lr4_binding_controls():
+    """Run good and bad inert workflow fragments through the same binding checker."""
+    results = {}
+    for job in LR4_CONFIGURES:
+        upload_step, upload_name = LR4_UPLOADS[job]
+        # Folded and literal bodies, escaping, quoting and an unrelated
+        # option are valid variations of the active command.
+        configure = [
+            f'      - name: {name}\n'
+            + ('        run: >- # folded configure\n'
+               '          ccache --zero-stats || true &&\n'
+               f'          cmake -B "{directory}"\n'
+               f'          -D "{LR4_SELECTOR}:BOOL=${{{{ matrix.lr4-diagnostic }}}}"\n'
+               '          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON\n'
+               if directory != 'build-vg'
+               else '        run: |\n'
+                    f'          cmake -B ./{directory} \\\n'
+                    f'            -D{LR4_SELECTOR}=${{{{ matrix.lr4-diagnostic }}}}\n'
+                    f'          cmake --build {directory} --target AnamorphTests\n')
+            for name, directory in LR4_CONFIGURES[job]
+        ]
+        clang = f'ccache-ubuntu-{job}${{{{ matrix.artifact-suffix }}}}-clang${{{{ env.ANAMORPH_CLANG_VERSION }}}}-'
+        other = ('      - name: Restore the compiler cache\n'
+                 '        uses: actions/cache@fixture\n'
+                 '        with:\n'
+                 f'          key: {clang}${{{{ github.run_id }}}}\n'
+                 '          restore-keys: |-\n'
+                 f'            {clang}\n'
+                 f'      - name: {upload_step}\n'
+                 '        uses: actions/upload-artifact@fixture\n'
+                 '        with:\n'
+                 f'          name: {upload_name}${{{{ matrix.artifact-suffix }}}}\n')
+        good = '    steps:\n' + ''.join(configure) + other
+        verify_lr4_bindings(job, good)
+        bad = {}
+        selector_error = 'expected one active LR4 selector'
+        for index, (_, directory) in enumerate(LR4_CONFIGURES[job]):
+            start = len('    steps:\n') + sum(map(len, configure[:index]))
+            section = configure[index]
+            # Preserve a valid configure invocation when removing the flag.
+            omitted = section.replace(' \\\n', '\n') if directory == 'build-vg' else section
+            omitted = re.sub(r'^ +-D(?: "|ANAMORPH_LR4_DIAGNOSTIC_TESTS)[^\n]*\n', '',
+                             omitted, count=1, flags=re.M)
+            for label, broken in (
+                    ('omitted', omitted),
+                    ('forced OFF', section.replace('${{ matrix.lr4-diagnostic }}', 'OFF')),
+                    ('forced ON', section.replace('${{ matrix.lr4-diagnostic }}', 'ON'))):
+                bad[directory + ' ' + label] = (good[:start] + broken + good[start + len(section):],
+                                                selector_error)
+        for field, line in [('cache key', f'key: {clang}'), ('restore key', f'            {clang}\n'),
+                            ('evidence name', f'name: {upload_name}${{{{ matrix.artifact-suffix }}}}')]:
+            bad[field] = (good.replace(line, line.replace('${{ matrix.artifact-suffix }}', ''), 1),
+                          'must preserve the profile suffix')
+        argv = '-D "' + LR4_SELECTOR + ':BOOL='
+        bad['override after valid option'] = (good.replace(
+            '          -DCMAKE_EXPORT_COMPILE_COMMANDS', f'          -D{LR4_SELECTOR}=OFF\n'
+            '          -DCMAKE_EXPORT_COMPILE_COMMANDS', 1), selector_error)
+        target = LR4_CONFIGURES[job][0][1]
+        bad_run = (f'      - name: {LR4_CONFIGURES[job][0][0]}\n'
+                   '        run: |\n'
+                   f'          cmake -B "{target}" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON\n'
+                   f'          # cmake -B "{target}" -D{LR4_SELECTOR}=${{{{ matrix.lr4-diagnostic }}}}\n')
+        bad['commented decoy in literal body'] = (good.replace(configure[0], bad_run, 1), selector_error)
+        bad['environment decoy'] = (good.replace(argv, '-D "OTHER_VAR:BOOL=', 1).replace(
+            '        run: >- # folded configure\n',
+            f'        env:\n          {LR4_SELECTOR}: ${{{{ matrix.lr4-diagnostic }}}}\n'
+            '        run: >- # folded configure\n', 1), selector_error)
+        bad['duplicate configure'] = (good.replace('          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON\n',
+            '          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON\n\n'
+            f'          cmake -B {target} -D{LR4_SELECTOR}=OFF\n', 1),
+            'expected exactly one active LR4 configure command')
+        bad['disabled configure'] = (good.replace('        run: >- # folded configure\n',
+            '        if: false\n        run: >- # folded configure\n', 1), 'must run for both profiles')
+        for label, (fixture, reason) in bad.items():
+            if fixture == good:
+                raise AssertionError(job + ': unchanged LR4 fixture ' + label)
+            try:
+                verify_lr4_bindings(job, fixture)
+            except RoutingError as exc:
+                if reason in str(exc):
+                    continue
+                raise AssertionError(job + ': LR4 control failed for the wrong reason: ' + label) from exc
+            raise AssertionError(job + ': LR4 binding liveness accepted ' + label)
+        results[job] = list(bad)
+    return results
+
+
 def lr4_matrix_self_test(build, release):
     """Retain diagnostic checks on development runs and production gates on reused builds."""
     selectors = jobs(build)
     direct_caller = re.search(r'^name: (.+)$', build, re.M)[1]
     release_caller = re.search(r'^name: (.+)$', release, re.M)[1]
     checked = {}
+    binding_controls = lr4_binding_controls()
 
     def matrix_include(body):
         return re.search(
@@ -738,7 +966,9 @@ def lr4_matrix_self_test(build, release):
                 continue
             raise AssertionError(name + ': ' + label + ' escaped the profile check')
         checked[name] = {'direct': json.loads(direct), 'reusable_release': json.loads(reused),
-                         'rejected_controls': ['selector outside the active matrix', *(m[0] for m in mutants)]}
+                         'rejected_controls': ['selector outside the active matrix', *(m[0] for m in mutants)],
+                         'bindings': verify_lr4_bindings(name, body),
+                         'rejected_binding_controls': binding_controls[name]}
     return checked
 
 
