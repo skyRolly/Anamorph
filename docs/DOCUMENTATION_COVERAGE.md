@@ -71,8 +71,17 @@ and uninterrupted engine sequences remain separate controls.
 ## LR4 profile routing controls - 2026-12-26 UTC
 
 [Testing](procedures/TESTING.md#lr4-exceptional-arithmetic-n2-08) records the
-offline checks for effective configure selectors and separate cache and
-evidence destinations. Executed profile coverage is recorded by the jobs.
+offline checks for effective configure selectors, separate cache and
+evidence destinations, and the required build and test commands in order.
+Controls cover profile filters, suppressed failures and inactive commands.
+Executed profile coverage is recorded by the jobs.
+
+## Container TSan workspace fixture - 2026-12-26 UTC
+
+[Testing](procedures/TESTING.md) records the full physical suppression path
+check under direct and symlinked checkouts, including wrong-directory
+and option-order controls. The container command,
+TSan options and suppression rules are unchanged.
 
 ## Realtime lint template calls - 2026-12-22 UTC
 

@@ -8013,7 +8013,10 @@ could not read the suppression file at the host workspace path. Resolve the
 suppression file from the checked-out container working directory and export the
 same sanitizer flags before the unchanged canary/probes. The production environment
 body is exercised in an inert private directory containing spaces with an invalid
-host workspace path. It executes no sanitizer, compiler, installer or privileged
+host workspace path. The fixture checks the exact option order and the full
+physical checkout path from `pwd -P`, also via a directory symlink where
+available. Positive, same-name wrong-directory and reordered-option controls
+run before the command. The fixture runs no sanitizer, compiler, installer or privileged
 operation. Keep the real canary mandatory and retain its output/options; this
 fixture does not establish sanitizer liveness. No suppression rule, compiler pin,
 container security profile or kernel setting changes.
@@ -8498,8 +8501,14 @@ history comparisons, and repaired-block return.
 The offline Build and Release routing check verifies the active configure
 commands for `build-san`, `build-vg` and `build-fuzz`. It checks the profile
 suffix in each cache key, restore prefix and evidence name. Inert controls
-exercise selector omissions, overrides and inactive decoys. Hosted configure
-and run logs establish which profile executed.
+exercise selector omissions, overrides and inactive decoys. For each selected
+profile the checker requires both sanitizer targets and launches, the
+unsanitized build of both suites, the Memcheck self-test before execution,
+and fuzz lifecycle controls before the fixed-seed, time-bounded run.
+It checks ordered direct commands under the default fail-fast shell. A
+profile filter, ignored failure, commented command or echo must fail the
+fixture. Review new shell or workflow syntax outside that subset before
+relying on it. Hosted configure and run logs establish actual execution.
 
 `lr4_exceptional_tests::test` replays the 48 kHz, 17,851.238 Hz
 finite-state trigger for split and allpass. It compares committed
