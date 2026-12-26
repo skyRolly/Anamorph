@@ -6560,7 +6560,9 @@ with disposable Git history. Default-branch and tag fallbacks are covered.
 ### Legacy 32-scenario contract
 
 The `windows-avx2-ab` gate uses `scripts/check-dsp-dump.py`, with Python's standard
-library. Before use, run its inert production-entry regression suite:
+library. Run its inert production-entry regression suite with assertions
+enabled. Optimized Python is refused for the self-test before fixtures run.
+The ordinary comparison entry points still support optimized Python.
 
 ```bash
 python3 scripts/check-dsp-dump.py --self-test
@@ -6621,10 +6623,45 @@ the labelled reasons. Raw files are never rewritten.
 checks both `--report` and `--summary` against both input paths by resolved path
 and existing file identity. Direct, relative, parent-directory, symlink and hard-link
 aliases of a raw dump are refused. If either output aliases an input, neither
-output is opened or retried: diagnostics go only to stdout, with INFRASTRUCTURE
+output is written or retried: diagnostics go only to stdout, with INFRASTRUCTURE
 exit 2 for A/B and a warning with exit 0 for C, without a comparison verdict.
-Independent output files, including links to files other than the inputs, remain
-supported.
+The report and summary must also resolve to separate destinations. A shared
+path or shared existing file identity preserves both outputs' previous bytes
+or absence, with the same A/B and C exit conventions. The self-test covers
+direct and relative aliases, parent traversal, hard links and available
+symlinks for both suites. Independent output files remain supported.
+When both original lookups fail with missing files, the checker verifies
+that both resolved paths are also absent before exclusively reserving an
+empty output. Only a name that becomes visible during the reservation
+indicates an alias. The self-test covers a missing directory before `..`
+that resolves to an existing dump. If the original lookup fails, the JSON
+retains that input error. The checker verifies the reservation's identity
+and size before removal.
+
+A dump path below a regular file cannot name that file. The self-test
+checks both a file already on disk and a temporary report or summary
+reservation above a missing dump. The JSON and summary must preserve the
+labelled read error after cleanup, including the original missing-file
+error when only the reservation blocked traversal. This exception applies
+only to dump lookups, never to evidence destinations or permission errors.
+
+Some filesystems give one existing file different IDs per spelling.
+For existing paths differing only by case, the checker also requires
+distinct directory entries at a differing component. The self-test checks
+that case variants stay absent or untouched on a case-insensitive
+filesystem and produce separate JSON and text on a case-sensitive one.
+It covers filename and parent case, dangling links, distinct parents and
+extended paths on supported Windows drives. Where distinct resolved
+spellings alias, omitting the fresh-name check must expose the corrupted
+report.
+
+If a raw dump denies a file status lookup, a fresh output in a provably
+different directory can still record the read failure. Each requested
+output must pass this check. An existing output could be a hard link,
+so an unknown input identity blocks that write. A shared or unverified
+parent also blocks the write. The self-test models denied status and
+read operations separately and checks the labelled JSON and summary,
+the null digest and the refusal of ambiguous writes in both modes.
 
 **C is optional.** Mode `c` returns 0 for valid differences and input/evidence
 failures. Valid data has classification `INFORMATIONAL`; invalid/missing data

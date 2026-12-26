@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -191,21 +192,97 @@ def messages(result: dict) -> list[str]:
     return lines
 
 
+def stat_if_present(path: Path) -> os.stat_result | None:
+    # Path.exists() can hide permission errors as absence.
+    try:
+        return path.stat()
+    except FileNotFoundError:
+        return None
+
+
+def missing_leaf_alias(output: Path, other: Path, *, other_is_input: bool = False) -> bool:
+    def other_visible() -> bool:
+        try:
+            return stat_if_present(other) is not None
+        except NotADirectoryError:
+            # The reservation itself can be an ancestor of a missing dump.
+            # A child of that regular file cannot name the file itself.
+            if other_is_input:
+                return False
+            raise
+
+    # Non-strict resolution can collapse a missing directory followed by
+    # "..". Only a name that was absent before reservation can appear via it.
+    if stat_if_present(output) is not None or other_visible() or not output.parent.is_dir():
+        return False
+
+    # Different parent spellings can reach the same directory. Reserve the
+    # resolved output exclusively, then see whether the other name appears.
+    with output.open("xb") as probe:
+        try:
+            return other_visible()
+        finally:
+            current = output.lstat()
+            if not os.path.samestat(os.fstat(probe.fileno()), current) or current.st_size:
+                raise ValueError(f"evidence reservation changed at {output!s}")
+            probe.close()  # Windows requires a closed handle before unlink.
+            output.unlink()
+
+
+def case_alias(resolved_first: Path, resolved_second: Path) -> bool:
+    # Some FUSE filesystems assign a different ID to each spelling. For
+    # case variants, look for two actual entries at a differing component.
+    if str(resolved_first).casefold() != str(resolved_second).casefold():
+        return False
+    parent = Path(resolved_first.anchor)
+    for a, b in zip(resolved_first.parts[1:], resolved_second.parts[1:]):
+        if a != b and {a, b}.issubset(os.listdir(parent)):
+            return False
+        parent /= a
+    return True
+
+
+def paths_alias(first: Path, second: Path, *, second_is_input: bool = False) -> bool:
+    resolved_first, resolved_second = first.resolve(), second.resolve()
+    # WindowsPath equality folds case even in a case-sensitive directory.
+    if str(resolved_first) == str(resolved_second):
+        return True
+    output = stat_if_present(first)
+    try:
+        other = stat_if_present(second)
+    except NotADirectoryError:
+        # An invalid dump traversal cannot name an output. Let read_dump
+        # record the original lookup failure. Invalid outputs still refuse.
+        if second_is_input:
+            return False
+        raise
+    except PermissionError:
+        # Only a fresh output in a provably distinct directory can defer
+        # this input error to read_dump. An existing file could be a hard link.
+        if (second_is_input and output is None
+                and not resolved_first.parent.samefile(resolved_second.parent)
+                and not case_alias(resolved_first.parent, resolved_second.parent)):
+            return False
+        raise
+    if output is None and other is None:
+        return missing_leaf_alias(resolved_first, resolved_second, other_is_input=second_is_input)
+    if output is None or other is None:
+        return False
+    return os.path.samestat(output, other) or case_alias(resolved_first, resolved_second)
+
+
 def check_evidence_paths(left: Path, right: Path, report: Path, summary: Path | None) -> None:
-    """Refuse input aliases before either evidence output can be opened."""
+    """Refuse output aliases to inputs or each other before writing evidence."""
     for option, output in (("--report", report), ("--summary", summary)):
         if output is None:
             continue
         for source_option, source in (("--left", left), ("--right", right)):
-            same = output.resolve() == source.resolve()
-            if not same:
-                try:
-                    same = output.samefile(source)  # Includes existing hard links.
-                except FileNotFoundError:
-                    pass  # A new evidence path is allowed; input parsing handles missing dumps.
-            if same:
+            if paths_alias(output, source, second_is_input=True):
                 raise ValueError(f"{option} {str(output)!r} refers to {source_option} raw dump "
                                  f"{str(source)!r}; refusing all evidence writes")
+    if summary is not None and paths_alias(report, summary):
+        raise ValueError(f"--report {str(report)!r} refers to --summary {str(summary)!r}; "
+                         "refusing all evidence writes")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -227,7 +304,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         check_evidence_paths(args.left, args.right, args.report, args.summary)
     except (OSError, RuntimeError, ValueError) as error:
-        # Neither output is safe to open until BOTH have been checked. In
+        # Neither output is safe to write until BOTH have been checked. In
         # particular, do not enter the evidence writer's report-retry path.
         level = "error" if args.mode == "ab" else "warning"
         prefix = "INFRASTRUCTURE" if args.mode == "ab" else "informational C"
@@ -263,12 +340,28 @@ def main(argv: list[str] | None = None) -> int:
 
 def self_test() -> int:
     """Inert fixtures through the same CLI Windows calls; no binaries/builds/network."""
+    if not __debug__:
+        print("DSP dump parser self-test requires Python assertions. "
+              "Run without -O and unset PYTHONOPTIMIZE.", file=sys.stderr)
+        return 2
+
+    from contextlib import redirect_stdout
+    from io import StringIO
     import subprocess
     import tempfile
+    from unittest.mock import patch
 
     helper = Path(__file__).resolve()
+    # A seeded omission of the entry guard must never recurse into this probe.
+    if __debug__:
+        optimized = subprocess.run([sys.executable, "-O", str(helper), "--self-test"],
+                                   capture_output=True, text=True, timeout=15)
+        assert (optimized.returncode == 2 and not optimized.stdout
+                and "requires Python assertions" in optimized.stderr), optimized
+
     fixture = helper.parent / "fixtures" / "dsp-dump" / "valid.txt"
     valid = fixture.read_text(encoding="utf-8")
+    transient = fixture.with_name("transitions.txt").read_text(encoding="utf-8")
     rows = [line for line in valid.splitlines() if line.startswith(
         ("haas-", "velvet-", "chorus-", "dimensional-"))]
     first = rows[0]
@@ -382,6 +475,97 @@ def self_test() -> int:
         refuses(overwrite, changed, "duplicate identity")  # invalid A precedes any hash verdict
         both = refuses("", "", "missing scenarios")
         assert len(both["errors"]) == 2, both
+
+        # A missing component before ".." fails lookup on POSIX even when
+        # the resolved file exists. Windows can normalize it before lookup.
+        existing = root / "B.txt"
+        existing.write_bytes(valid.encode("utf-8"))
+        indirect = root / "staging" / ".." / existing.name
+        assert not (root / "staging").exists() and indirect.resolve().samefile(existing)
+        for mode, label in (("ab", "B"), ("c", "C")):
+            cases += 1
+            report = root / f"staging-{mode}.json"
+            process = subprocess.run([sys.executable, str(helper), mode, "--left", str(fixture),
+                                      "--right", str(indirect), "--report", str(report)],
+                                     capture_output=True, text=True, timeout=15)
+            assert report.is_file() and "unsafe evidence paths" not in process.stdout, process
+            result = json.loads(report.read_bytes())
+            assert process.returncode == result["exit_code"] and not process.stderr, process
+            if indirect.exists():
+                assert result["classification"] == ("IDENTICAL" if mode == "ab" else "INFORMATIONAL"), result
+            else:
+                assert process.returncode == (2 if mode == "ab" else 0), process
+                assert result["inputs"][label]["sha256"] is None and result["hashes"]["status"] == "NOT_COMPARED"
+                assert result["errors" if mode == "ab" else "warnings"][0].startswith(f"{label} ({indirect}): ")
+        assert existing.read_bytes() == valid.encode("utf-8") and not (root / "staging").exists()
+
+        # A regular file can block traversal from the start or only while
+        # the report or summary is reserved. Preserve the pre-probe error.
+        for mode, label in (("ab", "B"), ("c", "C")):
+            for kind in ("file", "report", "summary"):
+                cases += 1
+                report = root / f"child-{mode}-{kind}.json"
+                summary = root / f"child-{mode}-{kind}.txt"
+                parent = {"file": existing, "report": report, "summary": summary}[kind]
+                child = parent / "dump.txt"
+                try:
+                    child.read_bytes()
+                except OSError as error:
+                    reason = f"{label} ({child}): {error}"
+                else:
+                    raise AssertionError(f"unexpected readable child: {child}")
+                process = subprocess.run([sys.executable, str(helper), mode, "--left", str(fixture),
+                                          "--right", str(child), "--report", str(report),
+                                          "--summary", str(summary)], capture_output=True, text=True, timeout=15)
+                assert report.is_file() and summary.is_file() and not process.stderr, process
+                result = json.loads(report.read_bytes())
+                assert process.returncode == result["exit_code"] == (2 if mode == "ab" else 0), process
+                assert result["errors" if mode == "ab" else "warnings"] == [reason], result
+                assert result["inputs"][label]["sha256"] is None and result["hashes"]["status"] == "NOT_COMPARED"
+                assert summary.read_text(encoding="utf-8") == "\n" + process.stdout
+                assert existing.read_bytes() == valid.encode("utf-8")
+
+        # Model a non-searchable input directory even on privileged runners.
+        # Distinct messages prove that the reason came from read_dump.
+        private = root / "private"
+        private.mkdir()
+        denied = private / "dump.txt"
+        denied.write_bytes(valid.encode("utf-8"))
+
+        def deny_input(operation):
+            def checked(path, *args, **kwargs):
+                if path == denied:
+                    raise PermissionError(f"denied {operation.__name__}")
+                return operation(path, *args, **kwargs)
+            return checked
+
+        for mode, label, code in (("ab", "B", 2), ("c", "C", 0)):
+            for kind in ("fresh", "existing", "same-parent"):
+                cases += 1
+                report = (private if kind == "same-parent" else root) / f"{mode}-{kind}.json"
+                summary = root / f"{mode}-{kind}.txt"
+                if kind == "existing":
+                    report.write_bytes(b"prior report")
+                stdout = StringIO()
+                with patch.object(Path, "stat", deny_input(Path.stat)), \
+                        patch.object(Path, "read_bytes", deny_input(Path.read_bytes)), redirect_stdout(stdout):
+                    status = main([mode, "--left", str(fixture), "--right", str(denied),
+                                   "--report", str(report), "--summary", str(summary)])
+                assert status == code and "scenario hashes differ" not in stdout.getvalue()
+                assert denied.read_bytes() == valid.encode("utf-8")
+                if kind != "fresh":
+                    assert "unsafe evidence paths" in stdout.getvalue() and not summary.exists()
+                    assert report.read_bytes() == b"prior report" if kind == "existing" else not report.exists()
+                    continue
+                assert report.is_file(), stdout.getvalue()
+                result = json.loads(report.read_bytes())
+                assert result["exit_code"] == code and result["inputs"][label]["sha256"] is None
+                assert result["inputs"]["A" if mode == "ab" else "B"]["valid"]
+                assert result["hashes"]["status"] == result["latency"]["status"] == "NOT_COMPARED"
+                assert result["classification"] == ("INFRASTRUCTURE" if mode == "ab" else "INFORMATIONAL_UNAVAILABLE")
+                assert result["errors" if mode == "ab" else "warnings"] == [f"{label} ({denied}): denied read_bytes"]
+                assert summary.read_text(encoding="utf-8") == "\n" + stdout.getvalue()
+
         for text in (valid, changed, latency_only):
             process, result = run(valid, text, "c")
             assert process.returncode == 0 and result["classification"] == "INFORMATIONAL", result
@@ -412,6 +596,26 @@ def self_test() -> int:
         else:
             raise AssertionError("duplicate-overwrite mutant survived the production-entry regression")
 
+        def alias_path(directory: Path, target: Path, kind: str) -> Path:
+            if kind == "same":
+                return target
+            if kind == "relative":
+                return Path(target.name)  # Caller uses directory as the subprocess cwd.
+            if kind == "dotdot":
+                nested = directory / "alias-directory"
+                nested.mkdir(exist_ok=True)
+                return nested / ".." / target.name
+            if kind == "extended":
+                return Path("\\\\?\\" + str(target))
+            alias = directory / "evidence-alias"
+            if kind == "symlink":
+                alias.symlink_to(target)
+            elif kind == "hardlink":
+                alias.hardlink_to(target)
+            else:
+                raise AssertionError(kind)
+            return alias
+
         def output_collision(option: str, input_option: str, alias_kind: str, mode: str = "ab",
                              script: Path = helper, collides: bool = True) -> None:
             nonlocal cases
@@ -429,21 +633,7 @@ def self_test() -> int:
             target = a if input_option == "--left" else b
             if not collides:
                 target = unrelated
-            if alias_kind == "same":
-                destination = target
-            elif alias_kind == "relative":
-                destination = Path(target.name)  # Inputs are absolute; subprocess cwd is root.
-            elif alias_kind == "dotdot":
-                (root / "alias-directory").mkdir(exist_ok=True)
-                destination = root / "alias-directory" / ".." / target.name
-            elif alias_kind == "symlink":
-                alias.symlink_to(target)
-                destination = alias
-            elif alias_kind == "hardlink":
-                alias.hardlink_to(target)
-                destination = alias
-            else:
-                raise AssertionError(alias_kind)
+            destination = alias_path(root, target, alias_kind)
             command = [sys.executable, str(script), mode, "--left", str(a), "--right", str(b),
                        "--report", str(destination if option == "--report" else report),
                        "--summary", str(destination if option == "--summary" else summary)]
@@ -477,6 +667,26 @@ def self_test() -> int:
         else:
             probe.unlink()
             link_kinds.append("symlink")
+        # Determine the expected behavior independently on this volume.
+        case_probe = root / "CaseProbe"
+        case_probe.touch(exist_ok=False)
+        case_insensitive = (root / "caseprobe").exists()
+        case_probe.unlink()
+        extended_paths = False
+        extended_fallback_witness = False
+        if os.name == "nt" and re.fullmatch(r"[A-Za-z]:", root.drive):
+            try:
+                extended_paths = root.samefile(alias_path(root, root, "extended"))
+                missing = root / "absent-extended-leaf.json"
+                ordinary = missing.resolve()
+                extended = alias_path(root, missing, "extended").resolve()
+                extended_fallback_witness = extended_paths and ordinary != extended
+            except OSError as error:
+                print(annotation("warning", f"DSP dump extended-path fixtures unavailable: {error}"))
+            else:
+                if extended_paths and not extended_fallback_witness:
+                    print(annotation("warning", "DSP dump extended paths resolve identically on this runner. "
+                                                "The fallback omission needs different resolved spellings."))
         for mode in ("ab", "c"):
             for option in ("--report", "--summary"):
                 for source_option in ("--left", "--right"):
@@ -498,6 +708,140 @@ def self_test() -> int:
             else:
                 raise AssertionError(f"evidence guard bypass survived the {option} raw-byte assertion")
 
+        def observe_absent_windows_symlink(report: Path, summary: Path) -> None:
+            def probe(operation):
+                try:
+                    return repr(operation())
+                except (OSError, RuntimeError) as error:
+                    return (f"{type(error).__name__} winerror={getattr(error, 'winerror', None)} "
+                            f"errno={getattr(error, 'errno', None)}")
+
+            print(f"DSP dump Windows absent symlink ab/steady, Python {sys.version.split()[0]}",
+                  flush=True)
+            native_resolve = getattr(os.path, "_getfinalpathname", None)
+            for option, path in (("--report", report), ("--summary", summary)):
+                native = probe(lambda: native_resolve(os.fspath(path))) if native_resolve is not None else "unavailable"
+                print(f"  {option} resolved={probe(path.resolve)} stat={probe(path.stat)} "
+                      f"GetFinalPathName={native}", flush=True)
+            print("  existing parent identity "
+                  + probe(lambda: report.resolve().parent.samefile(summary.resolve().parent)), flush=True)
+
+        def output_pair(mode: str, suite: str, raw_dump: bytes, original_report: bytes,
+                        alias_kind: str | None, populated: bool,
+                        script: Path = helper, *, separate_parent: bool = False) -> None:
+            nonlocal cases
+            cases += 1
+            with tempfile.TemporaryDirectory(dir=root, prefix="evidence-pair-") as case:
+                directory = Path(case)
+                left, right = directory / "left.txt", directory / "right.txt"
+                report = directory / "report.json"
+                left.write_bytes(raw_dump)
+                right.write_bytes(raw_dump)
+                case_variant = alias_kind in ("case", "case-parent", "parent-only", "extended-case")
+                if case_variant:
+                    summary = directory / "Report.json"
+                    if alias_kind == "extended-case":
+                        summary = alias_path(directory, summary, "extended")
+                    elif alias_kind in ("case-parent", "parent-only"):
+                        report = directory / "results" / report.name
+                        name = report.name if alias_kind == "parent-only" else summary.name
+                        summary = directory / "Results" / name
+                        report.parent.mkdir()
+                        summary.parent.mkdir(exist_ok=True)
+                    assert not report.exists() and not summary.exists()
+                    if populated and not case_insensitive:
+                        summary.write_bytes(b"prior summary\n")
+                if populated:
+                    report.write_bytes(original_report)
+                if not case_variant:
+                    summary = (directory / "summary.txt" if alias_kind is None else
+                               alias_path(directory, report, alias_kind))
+                if separate_parent:
+                    summary = directory / "other" / report.name
+                    summary.parent.mkdir()
+                    if extended_paths:
+                        summary = alias_path(directory, summary, "extended")
+                link_target = summary.readlink() if alias_kind == "symlink" else None
+                if (os.name == "nt" and alias_kind == "symlink" and not populated
+                        and mode == "ab" and suite == "steady"):
+                    observe_absent_windows_symlink(report, summary)
+                process = subprocess.run([sys.executable, str(script), mode, "--suite", suite,
+                                          "--left", str(left), "--right", str(right),
+                                          "--report", str(report), "--summary", str(summary)],
+                                         cwd=directory, capture_output=True, text=True, timeout=15)
+                assert left.read_bytes() == right.read_bytes() == raw_dump, "raw dump bytes changed"
+                if alias_kind is None or (case_variant and not case_insensitive):
+                    assert process.returncode == 0, process
+                    data = json.loads(report.read_bytes())
+                    assert data["classification"] == ("IDENTICAL" if mode == "ab" else "INFORMATIONAL"), data
+                    count = 5 if suite == "transitions" else 32
+                    summary_text = summary.read_text(encoding="utf-8")
+                    assert f"0/{count} scenario hashes differ" in summary_text, process
+                    if populated:
+                        assert summary_text.startswith("prior summary\n"), process
+                    return
+
+                # Check the evidence first so the seeded omission fails at the clobber.
+                wanted = original_report if populated else None
+                case = f"{mode}/{suite}/{alias_kind}, populated={populated}, exit={process.returncode}"
+                for path in (report, directory / summary):
+                    assert (path.read_bytes() if path.exists() else None) == wanted, \
+                        f"colliding evidence output was written ({case})"
+                if link_target is not None:
+                    assert summary.is_symlink() and summary.readlink() == link_target
+                if alias_kind == "hardlink":
+                    assert summary.samefile(report)
+                level = "::error::INFRASTRUCTURE:" if mode == "ab" else "::warning::informational C:"
+                assert process.returncode == (2 if mode == "ab" else 0) and level in process.stdout, process
+                assert "--report" in process.stdout and "--summary" in process.stdout, process
+                assert "refusing all evidence writes" in process.stdout, process
+                assert "scenario hashes differ" not in process.stdout and not process.stderr, process
+
+        def check_output_pair_mutant(mode, suite, raw_dump, original_report, kind, populated, script):
+            try:
+                output_pair(mode, suite, raw_dump, original_report, kind, populated, script)
+            except AssertionError as error:
+                case = f"{mode}/{suite}/{kind}, populated={populated}, exit=0"
+                assert str(error) == f"colliding evidence output was written ({case})", str(error)
+            else:
+                raise AssertionError("evidence pair bypass survived the evidence-byte assertion")
+
+        pair_guard = "    if summary is not None and paths_alias(report, summary):"
+        pair_mutant = root / "evidence-pair-bypass.py"
+        seeded = source.replace(pair_guard, pair_guard.replace("if ", "if False and ", 1), 1)
+        assert seeded != source, "evidence pair mutant was not seeded"
+        pair_mutant.write_text(seeded, encoding="utf-8")
+        for suite, text in (("steady", valid), ("transitions", transient)):
+            _, accepted = run(text, text, suite=suite)
+            original_report = json.dumps(accepted).encode("utf-8")
+            for mode in ("ab", "c"):
+                raw_dump = text.encode("utf-8")
+                output_pair(mode, suite, raw_dump, original_report, None, populated=False)
+                output_pair(mode, suite, raw_dump, original_report, None, populated=False,
+                            separate_parent=True)
+                for kind in ("same", "relative", "dotdot", *link_kinds):
+                    for populated in ((True,) if kind == "hardlink" else (False, True)):
+                        output_pair(mode, suite, raw_dump, original_report, kind, populated)
+                for kind in ("case", "case-parent", "parent-only"):
+                    for populated in (False, True):
+                        output_pair(mode, suite, raw_dump, original_report, kind, populated)
+                if extended_paths:
+                    output_pair(mode, suite, raw_dump, original_report, "extended", populated=False)
+                    output_pair(mode, suite, raw_dump, original_report, "extended-case", populated=False)
+                check_output_pair_mutant(mode, suite, raw_dump, original_report, "same", True, pair_mutant)
+        if extended_fallback_witness or case_insensitive:
+            fallback_call = "return missing_leaf_alias(resolved_first, resolved_second, other_is_input=second_is_input)"
+            seeded = source.replace(fallback_call, "return False  # seeded missing-leaf bypass", 1)
+            assert seeded != source, "missing-leaf alias mutant was not seeded"
+            fallback_mutant = root / "missing-leaf-bypass.py"
+            fallback_mutant.write_text(seeded, encoding="utf-8")
+            if extended_fallback_witness:
+                check_output_pair_mutant("ab", "steady", valid.encode("utf-8"), b"", "extended", False,
+                                         fallback_mutant)
+            if case_insensitive:
+                check_output_pair_mutant("ab", "steady", valid.encode("utf-8"), b"", "case", False,
+                                         fallback_mutant)
+
         # Optional C evidence I/O failure must be warning-only as well.
         for mode, code, level in (("ab", 2, "error"), ("c", 0, "warning")):
             process = subprocess.run([sys.executable, str(helper), mode, "--left", str(root / "left.txt"),
@@ -512,7 +856,6 @@ def self_test() -> int:
             assert process.returncode == result["exit_code"] == code and f"::{level}::" in process.stdout, process
             assert result["classification"] == ("INFRASTRUCTURE" if mode == "ab" else "INFORMATIONAL_UNAVAILABLE"), result
         # NR-011's independent text fixture is not generated by the DSP tool.
-        transient = (helper.parent / "fixtures" / "dsp-dump" / "transitions.txt").read_text(encoding="utf-8")
         transient_rows = [line for line in transient.splitlines() if line.startswith("transition-")]
         assert len(transient_rows) == 5
         first_transient = transient_rows[0]
@@ -574,7 +917,8 @@ def self_test() -> int:
                 raise AssertionError("transition metadata bypass survived its production-entry regression")
 
     print(f"DSP dump parser self-test: {cases} production-entry fixtures; "
-          "duplicate-overwrite, evidence-guard-bypass and transition-metadata mutants rejected.")
+          "duplicate-overwrite, evidence-guard-bypass, evidence-pair-bypass and "
+          "transition-metadata mutants rejected.")
     return 0
 
 

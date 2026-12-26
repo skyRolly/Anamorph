@@ -19604,6 +19604,25 @@ Windows self-test step to run locally, without claiming native Windows execution
 Local preflight has no build tree and explicitly skips native output inspection
 and the product test suites; it is source/parser evidence only.
 
+### DSP dump output separation and self-test assertions - 2026-12-26 UTC
+
+[Testing](procedures/TESTING.md#legacy-32-scenario-contract) records the
+additional check for report and summary aliases and the ordinary Python
+requirement for the CLI self-test. A/B infrastructure and optional C
+warning behavior remain distinct. The Windows follow-up covers absent
+leaves with alternate parent spellings, distinct parents and the retained
+dangling-link and extended-path fixtures. The #317 review follow-up covers
+the exclusive empty-file check in `scripts/check-dsp-dump.py` and the
+case-sensitive and case-insensitive outcomes for fresh and existing
+outputs, including the directory entry check for inconsistent file IDs.
+The input-access follow-up documents when a denied dump lookup still
+permits a structured failure report and how the self-test checks that
+ambiguous output paths remain protected. The missing-directory regression
+covers the resolved-path checks before reservation and preservation of
+the original dump lookup error in JSON. The regular-file traversal cases
+check the original labelled failure in both JSON and summary when a file
+or a temporary output reservation blocks a child lookup.
+
 ### PR #182 review - raw dump aliases in evidence paths (2026-10-28)
 
 At `ec2932da02b84ae21fab6977dfd7d074b8f479aa`, the public CLI could overwrite
