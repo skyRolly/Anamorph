@@ -7281,6 +7281,10 @@ with disposable test executables. The controls cover missing, ambiguous and
 unique results and nonzero discovery exits after a match for either suite.
 They also exercise the runner prefix, CRLF, launch errors and incomplete
 or conflicting DSP output. Rejection must prevent State from starting.
+For a missing runner path, compare the launcher with a direct invocation
+under the same Bash options. With `set -e`, Bash 3.2 can return 1 where
+newer Bash returns 127. Separately, the DSP stub exits 23 or 127 with
+empty or complete output. The launcher must preserve each exact status.
 
 On Windows, run `python tests/windows_self_test_launch_tests.py` from the checkout
 with PowerShell and the normal native build tools available. It runs the actual

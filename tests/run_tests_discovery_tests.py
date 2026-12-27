@@ -49,7 +49,7 @@ exit "$fixture_exit"
         environment.pop("ANAMORPH_TEST_RUNNER", None)
         environment.update(fixture_exit="0", fixture_stderr="fixture diagnostic")
         environment.update(changes)
-        return subprocess.run(["bash", str(self.launcher)], env=environment, text=True,
+        return subprocess.run(["bash", str(self.launcher)], cwd=self.root, env=environment, text=True,
                               capture_output=True, check=False, timeout=15)
 
     def assert_stopped(self, result, diagnostic):
@@ -97,14 +97,30 @@ exit "$fixture_exit"
         self.assertNotIn("started AnamorphStateTests", result.stdout)
 
     def test_native_exit_takes_precedence(self):
-        for payload in (b"", DSP):
-            with self.subTest(payload=payload):
-                self.payload.write_bytes(payload)
-                result = self.run_gate(fixture_exit="23")
-                self.assertEqual(result.returncode, 23, result)
-                self.assertNotIn("started AnamorphStateTests", result.stdout)
-        failed = self.run_gate(ANAMORPH_TEST_RUNNER=str(self.root / "missing-runner"))
-        self.assertEqual(failed.returncode, 127, failed)
+        for status in (23, 127):
+            for payload in (b"", DSP):
+                with self.subTest(status=status, payload=payload):
+                    self.payload.write_bytes(payload)
+                    result = self.run_gate(fixture_exit=str(status))
+                    self.assertEqual(result.returncode, status, result)
+                    self.assertIn("started AnamorphTests", result.stdout)
+                    self.assertNotIn("started AnamorphStateTests", result.stdout)
+
+    def test_missing_runner_preserves_shell_status(self):
+        # Under errexit a missing path can return 1 in Bash 3.2 and 127 in
+        # newer Bash. Measure this shell directly, without the output checker.
+        missing = "./missing-runner"
+        reference = subprocess.run(
+            ["bash", "-c", 'set -euo pipefail; "$1" "$2"', "direct",
+             missing, str(self.build / "AnamorphTests")],
+            cwd=self.root, text=True, capture_output=True, check=False, timeout=15)
+        self.assertGreater(reference.returncode, 0, reference)
+        self.assertIn(missing, reference.stderr)
+
+        failed = self.run_gate(ANAMORPH_TEST_RUNNER=missing)
+        self.assertEqual(failed.returncode, reference.returncode, failed)
+        self.assertIn(missing, failed.stdout.partition("\n")[2])
+        self.assertIn("dsp completion:", failed.stderr)
         self.assertNotIn("started Anamorph", failed.stdout)
 
     def test_missing_build_stops_before_launch(self):
