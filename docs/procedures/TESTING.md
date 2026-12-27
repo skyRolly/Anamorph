@@ -8543,6 +8543,16 @@ exercise selector omissions, overrides and inactive decoys. For each selected
 profile the checker requires both sanitizer targets and launches, the
 unsanitized build of both suites, the Memcheck self-test before execution,
 and fuzz lifecycle controls before the fixed-seed, time-bounded run.
+The controls check each active compiler, C and C++ flag list, executable
+link flags, frame pointers and the suite ignorelist (including its ccache
+input). The suite adds vptr to C++ and the link. Fuzzing keeps the
+libFuzzer flags on the target. The separate Memcheck build uses no
+sanitizer flags. The suite requires leak detection. Both fuzz launches
+deliberately set `detect_leaks=0`. Each sanitized launch must retain its
+ASan settings and `halt_on_error=1` for UBSan. Duplicate flags, conflicting
+overrides and success-exit substitutions must fail the offline controls.
+Run with Python assertions enabled.
+
 It checks ordered direct commands under the default fail-fast shell. A
 profile filter, ignored failure, commented command or echo must fail the
 fixture. Review new shell or workflow syntax outside that subset before

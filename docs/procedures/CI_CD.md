@@ -507,7 +507,7 @@ jobs that guard classes the build matrix cannot see:
 | **windows-avx2-ab** | `windows-latest` (MSVC) | two twin-dump builds — baseline vs `/arch:AVX2` — validated then compared hash-for-hash; **no packaging**; raw dump/JSON evidence artifact; **BLOCKING** on invalid A/B or differing scenario hashes, with NUMERICAL vs INFRASTRUCTURE labelled; latency is separate warning-only metadata, C stays informational | — |
 | **linux-lto-tests** | `ubuntu-latest` + **floating `gcc:16`** (major pinned, patch not) | GCC `-flto`: both test targets only (Standalone off); **no packaging, no artifacts** | — (the suites against LTO codegen, the GCC warning gate, and the two instruments' liveness builds) |
 | **realtime** | `ubuntu-latest` | Clang `-fsanitize=realtime`: the DSP suite only (Standalone off); **no packaging, no artifacts** | — (the audio path under RealtimeSanitizer, plus the leaf-layer `-Wfunction-effects` check) |
-| **fuzz** | `ubuntu-latest` | Clang libFuzzer + ASan/UBSan: `AnamorphFuzzState` only (tests and Standalone off); **no packaging, no artifacts** | — (`setStateInformation` under libFuzzer) |
+| **fuzz** | `ubuntu-latest` | Clang libFuzzer + ASan/UBSan: `AnamorphFuzzState` only (tests and Standalone off); **no packaging, findings uploaded on failure** | — (`setStateInformation` under libFuzzer) |
 
 The default DSP, State and fuzz test builds use the same approved crossover
 sources as the plugin, including the integrated H4 Dry recovery owner. The
@@ -640,8 +640,9 @@ completed verdicts intact.
   links `juce_recommended_lto_flags` — a defect the optimiser acts on only at `-flto` is invisible to
   every non-LTO artefact in this pipeline, and LTO is what users install. Linux+Clang uses **lld**
   (`AnamorphHardening`, probed with `check_linker_flag`): GNU ld scans a static archive once, while
-  Clang's LTO codegen runs after that scan and then needs members it passed over. GCC — the shipped
-  Linux build — never reaches that branch, so the released binary's link is unchanged.
+  Clang's LTO codegen runs after that scan and then needs members it passed over. The shipped
+  Linux build uses Clang and lld (ADR-0073). The separate GCC compatibility
+  job does not exercise that link.
 - **sanitizers** — ASan + UBSan over both suites, then **valgrind memcheck** over both suites from a
   separate *unsanitized* Release build. The point is to catch **on Linux** defects that only
   *manifest* elsewhere: Linux hands back zero-filled pages and macOS does not, so an uninitialised
