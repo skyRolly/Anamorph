@@ -234,6 +234,18 @@ sys.exit(int(binary.with_suffix('.status').read_text()))
              b"12 checks, 0 failure(s)\n")
     footer = b"==42== ERROR SUMMARY: 0 errors from 0 contexts\n"
 
+    # Ordinary launchers can use the same parser as a filter or on a
+    # captured native stream. It must forward the child's exact bytes.
+    checker = Path(__file__).with_name("suite_completion.py")
+    for label, raw, expected in (("dsp", dsp, 0), ("state", state, 0),
+                                 ("dsp", state, 1), ("dsp", dsp[:-1], 1)):
+        recorded = root / "native.log"
+        recorded.write_bytes(raw)
+        for path in ("-", str(recorded)):
+            result = subprocess.run([sys.executable, checker, label, path],
+                                    input=raw if path == "-" else b"", capture_output=True, timeout=10)
+            assert (result.returncode, result.stdout) == (expected, raw), result
+
     def check(left, right, invalid=None, exit_code=0):
         for path, raw, code in zip(binaries, (left, right), (exit_code, 0)):
             path.write_bytes(raw)
@@ -255,11 +267,13 @@ sys.exit(int(binary.with_suffix('.status').read_text()))
     check(dsp, state, exit_code=17)
     for bad in (footer, state, dsp[:-1], dsp.replace(b"15 checks", b"0 checks"),
                 dsp + b"15 checks, 0 failures\n", dsp + b"  [FAIL] fixture\n",
-                b"ALL TESTS PASSED\n" + dsp, dsp + b"TESTS FAILED\n"):
+                b"ALL TESTS PASSED\n" + dsp, dsp + b"TESTS FAILED\n",
+                dsp + b"ALL TESTS PASS", dsp + b"TESTS FAILE"):
         check(bad, state, "dsp")
     for bad in (footer, dsp, state[:-1], state.replace(b"0 failure", b"1 failure"),
                 state.replace(b"test 8:", b"test 80:"), state + b"12 checks, 0 failure(s)\n",
-                state + b"  [FAIL] fixture\n", b"12 checks, 1 failure(s)\n" + state):
+                state + b"27 checks", state + b"  [FAIL] fixture\n",
+                b"12 checks, 1 failure(s)\n" + state):
         check(dsp, bad, "state")
 
 

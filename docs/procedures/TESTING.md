@@ -705,6 +705,11 @@ manifest test's seeded failures and the Memcheck FTZ warning remain expected.
 `python3 scripts/run-memcheck.py --self-test` exercises both streams through
 the CLI, including empty, swapped, truncated and conflicting results. Run
 with assertions enabled. The runner keeps the raw logs and native exit codes.
+For a single recorded child, the same parser can be exercised independently
+with `python3 scripts/suite_completion.py dsp child.log` (or `state`). It copies
+the original bytes, accepts `-` for stdin and has no access to the child
+status. The launcher must enforce that status too.
+
 A completed child also records `completion_error` in `results.json` (null on
 valid evidence). A nonzero exit always fails. Valgrind retains responsibility
 for reporting memory errors through its exit status.
