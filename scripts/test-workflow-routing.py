@@ -899,6 +899,13 @@ def lr4_environment(field, indent):
 
 
 def lr4_check_environment(name, env):
+    # Clang can append driver options even after CMake's recorded flags.
+    if 'CCC_OVERRIDE_OPTIONS' in env:
+        raise RoutingError(name + ': unexpected CCC_OVERRIDE_OPTIONS')
+    # Only the Valgrind process may opt out of the DSP denormal assertion.
+    ftz = '1' if name == 'valgrind memcheck (both suites)' else None
+    if env.get('ANAMORPH_TESTS_NO_FTZ') != ftz:
+        raise RoutingError(name + ': ANAMORPH_TESTS_NO_FTZ must be confined to Memcheck')
     if name == 'Build test targets (sanitized)' and env.get('CCACHE_EXTRAFILES') != LR4_IGNORELIST:
         raise RoutingError(name + ': CCACHE_EXTRAFILES must hash the sanitizer ignorelist')
     if name not in LR4_ASAN:
@@ -1103,6 +1110,8 @@ def lr4_binding_controls():
                        + configure[1]
                        + '      - name: valgrind memcheck (both suites)\n'
                          '        id: memcheck\n'
+                         '        env:\n'
+                         '          ANAMORPH_TESTS_NO_FTZ: 1\n'
                          '        run: |\n'
                          '          python3 scripts/run-memcheck.py --self-test\n'
                          '          exec python3 scripts/run-memcheck.py --build-dir build-vg \\\n'
@@ -1208,6 +1217,9 @@ def lr4_binding_controls():
             line = f'          -D{key}:STRING="{options[key]}"\n'
             bad['missing ' + key] = (good.replace(line, ''), 'missing or incorrect ' + key)
             bad['duplicate ' + key] = (good.replace(line, line + line), 'duplicate or malformed ' + key)
+        build_step = '      - name: ' + LR4_EXECUTION[job][1][0] + '\n'
+        override = '        env:\n          CCC_OVERRIDE_OPTIONS: "+-fno-sanitize=all"\n'
+        bad['driver override'] = (good.replace(build_step, build_step + override), 'CCC_OVERRIDE_OPTIONS')
         bad['late override'] = (good.replace(flags, flags + '          -D CMAKE_CXX_FLAGS=-O2\n'),
                                 'duplicate or malformed CMAKE_CXX_FLAGS')
         bad['per-config override'] = (good.replace(flags, flags +
@@ -1236,6 +1248,10 @@ def lr4_binding_controls():
                     ('commented option', runtime.replace('ASAN_OPTIONS:', '# ASAN_OPTIONS:'), 'ASAN_OPTIONS')):
                 bad[name + ' ' + label] = (good.replace(header + runtime, header + changed), reason)
         if job == 'sanitizers':
+            ftz = '          ANAMORPH_TESTS_NO_FTZ: 1\n'
+            bad['job-wide FTZ exemption'] = (good.replace(cache_env, cache_env + ftz[4:]),
+                                              'ANAMORPH_TESTS_NO_FTZ')
+            bad['missing Memcheck FTZ setting'] = (good.replace(ftz, ''), 'ANAMORPH_TESTS_NO_FTZ')
             bad['vptr on C'] = (good.replace('undefined,', 'undefined,vptr,', 1), 'incorrect CMAKE_C_FLAGS')
             bad['no C++ vptr'] = (good.replace(',vptr,', ',', 1), 'incorrect CMAKE_CXX_FLAGS')
             bad['no ignorelist'] = (good.replace(' -fsanitize-ignorelist=' + LR4_IGNORELIST, '', 1),

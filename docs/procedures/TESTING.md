@@ -8551,6 +8551,8 @@ sanitizer flags. The suite requires leak detection. Both fuzz launches
 deliberately set `detect_leaks=0`. Each sanitized launch must retain its
 ASan settings and `halt_on_error=1` for UBSan. Duplicate flags, conflicting
 overrides and success-exit substitutions must fail the offline controls.
+The checker also rejects Clang driver overrides and confines
+`ANAMORPH_TESTS_NO_FTZ=1` to the Memcheck step.
 Run with Python assertions enabled.
 
 It checks ordered direct commands under the default fail-fast shell. A

@@ -96,7 +96,8 @@ bank and earlier H4 fault sequences remain separate controls.
 The [routing checker](../scripts/test-workflow-routing.py) tests active
 compile, link and runtime options for both LR4 profiles. Six isolated
 changes to a workflow copy (lost instrumentation, disabled halting or leak
-checks and a zero exit override) exposed missing checks. The new
+checks and a zero exit override) exposed missing checks. Review also
+identified a compiler driver override and a misplaced FTZ exemption. The new
 [offline controls](procedures/TESTING.md) validate command text. Actual
 execution needs hosted logs. The [map](REPOSITORY_MAP.md) names both
 ignorelist entries. [CI](procedures/CI_CD.md) distinguishes shipping Clang
