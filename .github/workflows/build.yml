@@ -408,7 +408,7 @@ jobs:
       - name: DSP + state self-tests
         env:
           MALLOC_PERTURB_: 1        # fresh heap = 0xFE; see the `linux` job's self-test step
-        run: ./scripts/run-tests.sh
+        run: python3 tests/run_tests_discovery_tests.py && ./scripts/run-tests.sh
 
   # -------------------------------------------------------------------------
   # Documentation structure lint (scripts/check-docs.py).
@@ -955,7 +955,7 @@ jobs:
         id: tests
         env:
           MALLOC_PERTURB_: 1
-        run: ./scripts/run-tests.sh
+        run: python3 tests/run_tests_discovery_tests.py && ./scripts/run-tests.sh
 
       # The headless suite covers both teardown paths and the live timer.
       # Opening the real popup needs a display; this positive control rejects
@@ -2484,7 +2484,7 @@ jobs:
           ANAMORPH_CCACHE_HIT: ${{ steps.macos_ccache.outputs.cache-hit }}
         run: |
           python3 scripts/run-macos-test69-evidence.py self-test
-          python3 scripts/run-macos-test69-evidence.py prepare --root "$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 scripts/run-macos-test69-evidence.py prepare --root "$RUNNER_TEMP/anamorph-test69-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" && python3 tests/run_tests_discovery_tests.py
 
       - name: DSP + state self-tests
         id: tests
@@ -3307,12 +3307,12 @@ jobs:
             fi
           done
 
-      # The behavioural gate, on Intel silicon. Same script, same fail-closed
-      # discovery, no ANAMORPH_TEST_RUNNER prefix -- the binaries are native
-      # here, which is the entire point.
+      # Prove fail-closed discovery before the native Intel suites.
+      # Run the binaries directly, without an ANAMORPH_TEST_RUNNER prefix.
       - name: DSP + state self-tests, native Intel
         id: intel_tests
         run: |
+          python3 tests/run_tests_discovery_tests.py
           python3 scripts/run-darwin-key-probe.py --self-test
           chmod +x scripts/*.sh
           ./scripts/run-tests.sh

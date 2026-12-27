@@ -1224,7 +1224,10 @@ at 60 minutes, and nothing in the lane was weakened or skipped to fit it.
    `find … | head -n1` / `Select-Object -First 1` took whichever path enumerated first, so a
    multi-config tree (which is what Windows always has) or a stale second build tree could gate on a
    *Debug* binary while the uploaded artifacts came from Release — a green report about the wrong
-   build. macOS then repeats the step for the **x86_64 slice under Rosetta** (see above), and
+   build. Each POSIX job that uses the launcher runs
+   [its controls](../../tests/run_tests_discovery_tests.py) first. A missing,
+   out-of-order or contradictory DSP result stops the ordinary run before
+   State. macOS then repeats the step for the **x86_64 slice under Rosetta** (see above), and
    `macos-intel` runs the same script a third time — unprefixed, because there the binaries are
    native.
 5. **Symbol handling (RH-PR-2, ADR-0021)** — Linux extracts split debug info (`objcopy

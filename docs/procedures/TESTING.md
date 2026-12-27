@@ -7266,12 +7266,21 @@ exactly when the raw SARIF is most worth keeping.
 | A state-test `check` fails | serialization / parameter-surface regression | the named test in `tests/state_tests.cpp`; if the change is INTENTIONAL it needs the compatibility-policy process (registry update, an ADR where that policy requires one, `--write-snapshot`) |
 | pluginval: `FAILED … real validation failure` | a genuine validation defect | the pluginval log line; do **not** retry — and note a *timeout* also lands here (exit 1, log line `*** FAILED: Timeout after`) |
 | pluginval: `CRASHED …` / `crashed …` | a signal death (exit ≥ 128), or one pluginval trapped itself (macOS: exit 9 + `pluginval received …, exiting immediately`) | on Linux the known X11 host flake, retried 3× and then a failure; elsewhere it fails at once (`scripts/run-pluginval.sh:140-228`, `run_one_pass`, `classify_pass_exit`) |
-| `AnamorphTests`/`AnamorphStateTests` `not found` | not built yet | run `scripts/build.sh` first (`scripts/run-tests.sh:58-63`) |
-| `AnamorphTests`/`AnamorphStateTests` `search did not complete` | binary discovery could not enumerate the build tree | read the original `find` diagnostic. The launcher rejects partial results before either suite runs (`scripts/run-tests.sh:54-57`). |
+| `AnamorphTests`/`AnamorphStateTests` `not found` | not built yet | run `scripts/build.sh` first (`scripts/run-tests.sh:67-72`) |
+| `AnamorphTests`/`AnamorphStateTests` `search did not complete` | binary discovery could not enumerate the build tree | read the original `find` diagnostic. The launcher rejects partial results before either suite runs (`scripts/run-tests.sh:63-66`). |
+
+The ordinary POSIX run checks the DSP child's combined output before State.
+It requires the full DSP banner, exactly one positive check count with zero
+failures and the final pass line in order. A failed launch or nonzero DSP
+status takes precedence over a missing result. A focused selector with only
+a count cannot stand in for the full suite. The filter passes through the
+original bytes, including stderr diagnostics and any trailing failures.
 
 Run `python3 tests/run_tests_discovery_tests.py` to exercise the POSIX launcher
 with disposable test executables. The controls cover missing, ambiguous and
 unique results and nonzero discovery exits after a match for either suite.
+They also exercise the runner prefix, CRLF, launch errors and incomplete
+or conflicting DSP output. Rejection must prevent State from starting.
 
 On Windows, run `python tests/windows_self_test_launch_tests.py` from the checkout
 with PowerShell and the normal native build tools available. It runs the actual

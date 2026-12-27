@@ -37,15 +37,24 @@ read -r -a TEST_RUNNER <<< "${ANAMORPH_TEST_RUNNER:-}"
 # `${arr[@]+"${arr[@]}"}` is the portable guard: the `+` alternate form is not
 # evaluated at all when the array is unset/empty, so nothing is expanded and
 # nothing is flagged; when it IS set the inner quoted expansion produces one word
-# per element, unchanged. Kept as a named helper so the two call sites below
-# cannot drift apart.
+# per element, unchanged. Both the DSP process and the State dispatcher
+# use the same form.
 #
 # scripts/run-pluginval.sh's `"${MODE_ARGS[@]}"` does not need this because that
 # array is populated on every path. Any future array here must use this form.
-run_suite() {
-    local binary="$1"
+run_dsp() {
+    local binary="$1" statuses
     echo "Running ${TEST_RUNNER[*]:+${TEST_RUNNER[*]} }$binary"
-    ${TEST_RUNNER[@]+"${TEST_RUNNER[@]}"} "$binary"
+    if ${TEST_RUNNER[@]+"${TEST_RUNNER[@]}"} "$binary" 2>&1 |
+            python3 "$ROOT/scripts/suite_completion.py" dsp -; then
+        return 0
+    else
+        # Both processes can fail. Prefer the actual test status, including
+        # a failed launch, to the missing output that can result from it.
+        statuses=("${PIPESTATUS[@]}")
+        if [ "${statuses[0]}" -ne 0 ]; then return "${statuses[0]}"; fi
+        return "${statuses[1]}"
+    fi
 }
 
 find_one() {
@@ -81,7 +90,7 @@ find_one() {
 TESTS="$(find_one AnamorphTests)"
 STATE_TESTS="$(find_one AnamorphStateTests)"
 
-run_suite "$TESTS"
+run_dsp "$TESTS"
 
 echo
 # Run the full State suite against disposable caller sentinels, then exercise
