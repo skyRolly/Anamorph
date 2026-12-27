@@ -239,6 +239,15 @@ termination and unchanged caller-home/shared-temp sentinels. `run-tests.sh` and
 the Windows CI State step use that full-suite mode; the shell path preserves any
 `ANAMORPH_TEST_RUNNER` prefix. CI execution on each platform
 is required evidence; source inspection of a platform is not an executed result.
+The controller requires one full State banner, the exact State test 8
+preset round-trip witness and one positive zero-failure summary in order.
+A failed check, malformed or repeated verdict, missing final newline or
+nonzero child exit blocks success. The manifest negative test's internal
+`2 checks, 1 failed` message remains expected. Run
+`python3 tests/state_isolation_tests.py --self-test` for the snapshot and
+stream controls. They run before full-suite use too. Only completion
+of all isolation operations permits the outer pass line.
+
 The save/load probe uses one processor for **A→B→C→B** (normalized Width 0.13→0.73→0.41→0.73),
 verifying each leg; both B applications use the real `loadFile`. Readiness is
 emitted only after the repeat succeeds. `omit-return-load` skips only the last

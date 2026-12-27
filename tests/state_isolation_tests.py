@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import queue
-import re
+import io
 import signal
 import stat
 import subprocess
@@ -15,6 +15,53 @@ import threading
 
 if not __debug__:
     raise SystemExit("State isolation controls require Python assertions")
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from suite_completion import SuiteCompletion
+
+
+def require_full_suite(stream, wait, *, echo):
+    # Parse before decoding. Text-mode universal newlines can complete a
+    # truncated CRLF. Drain even a bad stream before judging the native exit.
+    completion = SuiteCompletion("state")
+    for line in stream:
+        if echo:
+            text = line.decode("utf-8", errors="replace")
+            print(text.replace("\r\n", "\n"), end="", flush=True)
+        completion.observe(line)
+    status = wait()
+    if status:
+        raise AssertionError(f"full State suite exited with status {status}")
+    error = completion.problem()
+    if error:
+        raise AssertionError(f"State completion: {error}")
+
+
+def completion_controls():
+    banner = b"Anamorph state-compatibility self-tests\n"
+    preset = b"State test 8: preset save -> reload round-trip + exclusions\n"
+    summary = b"17 checks, 0 failure(s)\n"
+    valid = banner + preset + b"  gate (b) manifest edited: 2 checks, 1 failed\n" + summary
+    for good in (valid, valid.replace(b"\n", b"\r\n")):
+        require_full_suite(io.BytesIO(good), lambda: 0, echo=False)
+
+    def reject(data, code, reason):
+        try:
+            require_full_suite(io.BytesIO(data), lambda: code, echo=False)
+        except AssertionError as error:
+            assert reason in str(error), error
+        else:
+            raise AssertionError(f"false State success for {data!r} with status {code}")
+
+    reject(valid, 23, "status 23")
+    reject(b"", 23, "status 23")
+    for bad in (b"", preset + summary, banner + summary + preset, valid + summary,
+                banner + preset + preset + summary, banner + b"State test 8: different\n" + summary,
+                valid[:-1], valid[:-1] + b"\r", valid + b"  [FAIL] late check\n",
+                valid.replace(b"17 checks", b"0 checks"),
+                banner + preset + b"4 checks, 1 failure(s)\n" + summary):
+        reject(bad, 0, "State completion:")
 
 
 def protected_snapshot(path):
@@ -182,6 +229,7 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     protected_snapshot_controls()
+    completion_controls()
     command = sys.argv[1:]
     if command == ["--self-test"]:
         return
@@ -267,16 +315,10 @@ def main():
                 print("Linux symlinked preset/temp overlap rejected before test execution")
 
             if full_suite:
-                suite = subprocess.Popen(command, stdout=subprocess.PIPE, text=True,
-                                         encoding="utf-8", errors="replace", env=env)
+                suite = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
                 processes.append(suite)
-                saw_preset_test = saw_summary = False
-                for line in suite.stdout:
-                    print(line, end="", flush=True)
-                    saw_preset_test |= "State test 8:" in line
-                    match = re.fullmatch(r"\s*(\d+) checks, 0 failure\(s\)\s*", line)
-                    saw_summary |= match is not None and int(match.group(1)) > 0
-                assert suite.wait() == 0 and saw_preset_test and saw_summary, "full State suite failed or did not run"
+                with suite.stdout:
+                    require_full_suite(suite.stdout, suite.wait, echo=True)
                 assert all(p.read_text(encoding="utf-8") == "caller preset sentinel" for p in sentinels)
                 assert sentinel.read_text(encoding="utf-8") == "shared temp sentinel"
                 assert mac_sentinel.read_text(encoding="utf-8") == "mac temp sentinel"

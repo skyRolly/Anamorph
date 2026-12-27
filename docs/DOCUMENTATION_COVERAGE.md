@@ -19790,6 +19790,13 @@ Register `acceptance-reconciliation.json` and `metadata-review.json`; source-loc
 before/after/partial-fix controls cover the corrected literal entry detection. Named-host rows,
 individual observations, product behavior/versions, fixtures and release objects are unchanged.
 
+## State child completion - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md) records the exact preset witness and the
+ordered child result required by the [controller](../tests/state_isolation_tests.py).
+The disposable profile, read-only path protections and the outer isolation
+verdict retain their own checks.
+
 ## State-suite filesystem isolation follow-up
 
 The separate fuzz follow-up inventories per-input profile setup/cleanup in
