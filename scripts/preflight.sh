@@ -22,11 +22,11 @@
 #  an ordinary local Release build already produces. A green preflight is
 #  therefore "the checkers and suites pass", not "CI will be green".
 #
-#  THE CITATION GATE RUNS THREE TIMES, against every base that can disagree:
-#  `origin/main` (the local default and the PR merge-base case), the branch's
-#  merge base with it, and `HEAD~1` -- the PUSH PREDECESSOR, which is what CI
-#  actually compares and which the other two do NOT approximate once a branch
-#  has more than one commit. The third was added after it cost a red run: three
+#  THE CITATION GATE checks up to three local bases: `origin/main`, the
+#  merge base with it when distinct, and the latest edit's base (`HEAD~1`
+#  on a clean tracked tree or `HEAD` for pending tracked edits) when that
+#  differs from the merge base. Only the push event gives CI the previous
+#  remote tip. The extra check was added after it cost a red run: three
 #  anchors drifted from a commit earlier in the same branch, both `origin/main`
 #  bases already carried the re-aimed spelling, and preflight went green while
 #  `source-lint` did not. Several escape hatches open at once is how a stale
@@ -185,7 +185,7 @@ else
     echo "      build does not produce anyway."
 fi
 
-echo "== preflight: citation gate (all three bases) =="
+echo "== preflight: citation gate (local bases) =="
 python3 scripts/check-citations.py --self-test
 python3 scripts/check-citations.py --check --base origin/main
 MERGE_BASE="$(git merge-base origin/main HEAD 2>/dev/null || true)"
@@ -193,35 +193,30 @@ if [ -n "$MERGE_BASE" ] && [ "$MERGE_BASE" != "$(git rev-parse origin/main 2>/de
     python3 scripts/check-citations.py --check --base "$MERGE_BASE"
 fi
 
-# THE PUSH PREDECESSOR, which is the base CI ACTUALLY uses and which neither of
-# the two above approximates on a branch with more than one commit. `HEAD~1` is
-# what `github.event.before` will be for the next push -- and on a branch whose
-# merge base IS `origin/main`, both checks above compare against the same commit
-# and this is the only one that reads the change since the last push.
+# Extra local comparison for the most recent edit. CI derives its base from
+# the event. A first topic push can use the default-branch merge base, and a
+# push of several commits can start earlier than HEAD~1. See CI_CD.md for
+# checking a known previous remote tip in addition to these local checks.
 #
 # Added because it cost a red run: three anchors into `CMakeLists.txt` drifted
 # from a commit earlier in the same branch, and both `origin/main` bases already
 # carried the re-aimed spelling, so preflight was green and `source-lint` was
 # not. That is a false green in the one script whose purpose is to prevent one.
-# WHICH COMMIT IS THE PUSH PREDECESSOR DEPENDS ON WHETHER THE CHANGE SET IS
-# COMMITTED YET, and getting that wrong is the same false green from the other
-# side. Run after committing, CI will compare the new HEAD against HEAD~1. Run on
-# a DIRTY tree -- which is when preflight is most useful, before the commit -- the
-# work in hand becomes the next commit and CI will compare it against HEAD. Using
-# HEAD~1 there checks one commit too far back: it reports drift the last commit
-# already re-anchored, and can pass a tree whose anchors drifted only within it.
+# With tracked edits, compare against HEAD to isolate that work. Using
+# HEAD~1 there can report drift the last commit already re-anchored and
+# miss drift introduced only by the pending edits.
 # Measured 2026-09-09: on the dirty tree of the ADR-0048 round, HEAD~1 reported 9
 # stale anchors that HEAD reported as clean, and CI (comparing against HEAD) was
 # the one that was right.
 if git diff --quiet HEAD 2>/dev/null; then
     PREV="$(git rev-parse HEAD~1 2>/dev/null || true)"
-    PREV_WHY="the push predecessor"
+    PREV_WHY="the first parent of HEAD"
 else
     PREV="$(git rev-parse HEAD 2>/dev/null || true)"
-    PREV_WHY="the push predecessor of this UNCOMMITTED change set"
+    PREV_WHY="HEAD for the pending tracked edits"
 fi
 if [ -n "$PREV" ] && [ "$PREV" != "$MERGE_BASE" ]; then
-    echo "-- against $PREV_WHY ($PREV), which is what CI compares"
+    echo "-- local comparison against $PREV_WHY ($PREV)"
     python3 scripts/check-citations.py --check --base "$PREV"
 fi
 
