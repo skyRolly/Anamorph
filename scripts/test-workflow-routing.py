@@ -13,6 +13,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shlex
+import shutil
 import subprocess
 import tempfile
 import textwrap
@@ -524,25 +525,34 @@ def release_create_self_test(release):
         assert args[-11:] == expected_assets
 
     with tempfile.TemporaryDirectory(prefix='release-create-') as directory:
-        fixture = Path(directory); capture = fixture/'arguments.json'
-        shim = fixture/'gh'
-        shim.write_text('#!/usr/bin/env python3\nimport json, os, sys\n'
-                        'assert sys.argv[1:3] == ["release", "create"]\n'
-                        'with open(os.environ["CAPTURE_PATH"], "w") as out: json.dump(sys.argv[1:], out)\n')
-        shim.chmod(0o700)
-        env = dict(os.environ, PATH=str(fixture)+os.pathsep+os.environ['PATH'],
-                   CAPTURE_PATH=str(capture), GITHUB_SHA=source_sha, GH_TOKEN='inert-fixture')
+        # An executable in a noexec temporary directory can be skipped by
+        # PATH lookup. Keep the recorder in Bash itself. The fixture needs
+        # only builtins, no external commands or inherited shell startup.
+        fixture = Path(directory)
+        capture = fixture / 'arguments'
+        bash = shutil.which('bash')
+        if not bash:
+            raise RuntimeError('Bash is required for the offline routing fixture')
+        env = {'PATH': str(fixture), 'CAPTURE_PATH': str(capture), 'GITHUB_SHA': source_sha}
+        recorder = r"""gh() {
+    printf '%s\0' "$@" >> "$CAPTURE_PATH"
+}
+readonly -f gh
+"""
 
         def recorded(script):
             capture.unlink(missing_ok=True)
-            run = subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', script], cwd=fixture,
+            run = subprocess.run([bash, '-e', '-o', 'pipefail', '-c', recorder + script], cwd=fixture,
                                  env=env, capture_output=True, text=True)
             assert run.returncode == 0, run.stderr
-            return json.loads(capture.read_text())
+            args = capture.read_bytes().split(b'\0')
+            assert args[-1] == b'' and args.count(b'create') == 1
+            return [arg.decode('utf-8') for arg in args[:-1]]
 
         verify_arguments(recorded(body))
         controls = []
         for name, before, after in (
+                ('repeated invocation', 'gh release create', 'gh release create ignored; gh release create'),
                 ('missing target', '--target "${GITHUB_SHA}"', ''),
                 ('mutable target', '--target "${GITHUB_SHA}"', '--target main'),
                 ('missing draft', '--draft', ''),

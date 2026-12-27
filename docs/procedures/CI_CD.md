@@ -199,8 +199,10 @@ gate for both new drafts and the authorized recreated 0.10.0 candidate. Release 
 extractor, required native jobs, caller permissions and manual-publication boundary are unchanged.
 Draft creation now explicitly sets `--target "${GITHUB_SHA}"`, matching its manifest source
 instead of retaining mutable `main`. The routing check executes the actual creation body with
-a recording `gh` stub; missing/wrong targets, missing `--draft` and missing `--verify-tag` must
-fail. The stub verifies the title, notes path and all 11 asset arguments; it never contacts GitHub.
+a Bash function that records `gh` arguments. The fixture uses only builtins and an
+isolated `PATH` so an unexecutable temporary file cannot redirect the test to
+an installed CLI. It verifies one invocation, the immutable target, `--draft`,
+`--verify-tag`, title, notes path and all 11 asset arguments.
 
 ## Release reusable-workflow permission contract (2026-10-30)
 

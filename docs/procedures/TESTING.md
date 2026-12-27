@@ -8095,6 +8095,11 @@ named-review-branch Release dispatch collision. Expression and needs controls
 cover enabled/disabled jobs and failed/skipped prerequisites. A disabled verifier
 cannot satisfy the negative control. No Release dispatch or tag is created.
 
+The draft-argument fixture runs the creation body with a Bash function that
+records arguments, a fixture-only `PATH` and no inherited startup settings.
+The recorder works on a `noexec` temporary filesystem. Missing or repeated
+invocations must fail. Keep this offline control separate from release jobs.
+
 Native partial diagnostics now use actual unittest result callbacks and stopTest,
 after cleanup callbacks, instead of a tearDown checkpoint. Ordinary in-process
 fixtures cover body failure, setup error, cleanup error and incomplete execution.
