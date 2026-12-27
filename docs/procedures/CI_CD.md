@@ -1212,12 +1212,12 @@ at 60 minutes, and nothing in the lane was weakened or skipped to fit it.
 3. **Build** — `cmake --build build --config Release`.
 4. **DSP + state self-tests** — `scripts/run-tests.sh` runs `AnamorphTests` **and**
    `AnamorphStateTests` fail-closed (Linux/macOS); on Windows the step locates and runs both
-   `AnamorphTests.exe` and `AnamorphStateTests.exe`. Windows treats a failed process launch
-   as a terminating PowerShell error and checks completed native exit codes separately.
-   PowerShell 7.4 or later redirects DSP stdout to a fresh byte file and keeps
-   stderr live. The parser forwards that file and checks the ordered full-suite
-   result before State. A nonzero DSP exit takes precedence. The temporary log
-   is removed even on startup failure.
+   `AnamorphTests.exe` and `AnamorphStateTests.exe`. PowerShell stops on launch errors
+   and checks each process exit. The [DSP checker](../../scripts/suite_completion.py)
+   starts the selected executable, forwards its binary stdout through EOF and
+   leaves stderr live. It reports a failed start with the original OS error.
+   This avoids a temporary file that can stay open on denied startup. A nonzero
+   DSP exit takes precedence over incomplete output. Either failure stops State.
    The [startup control](../../tests/windows_self_test_launch_tests.py) exercises the same
    step before the suites run. Both Windows searches must complete and uniquely
    resolve the configured Release executables before either suite starts. State

@@ -1,6 +1,8 @@
 """Check one full DSP or State process's output, independently of its exit code."""
 import argparse
+from pathlib import Path
 import re
+import subprocess
 import sys
 
 
@@ -69,14 +71,37 @@ def check_stream(suite, stream):
     return int(error is not None)
 
 
+def run_checked(suite, command):
+    """Own the child and its binary stdout together. Leave stderr live."""
+    try:
+        child = subprocess.Popen(command, stdout=subprocess.PIPE)
+    except OSError as error:
+        print(f"{suite} launch failed: {error} ({command[0]})", file=sys.stderr)
+        return 1
+
+    with child:
+        completion = check_stream(suite, child.stdout)
+    # Windows reports a DWORD. Return the same bits as a signed process exit.
+    code = child.returncode
+    if code > 0x7fffffff:
+        code -= 1 << 32
+    return code or completion
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suite", choices=EXPECTED)
-    parser.add_argument("log", help="One child log, or - for standard input")
+    parser.add_argument("path", help="One child log, - for stdin, or the executable with --run")
+    parser.add_argument("--run", action="store_true", help="Launch the Windows DSP suite")
     args = parser.parse_args()
-    if args.log == "-":
+    if args.run:
+        path = Path(args.path)
+        if args.suite != "dsp" or not path.is_absolute() or path.name.lower() != "anamorphtests.exe":
+            parser.error("--run requires the full path of the Windows DSP test executable")
+        return run_checked(args.suite, [args.path])
+    if args.path == "-":
         return check_stream(args.suite, sys.stdin.buffer)
-    with open(args.log, "rb") as stream:
+    with open(args.path, "rb") as stream:
         return check_stream(args.suite, stream)
 
 

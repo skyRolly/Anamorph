@@ -267,7 +267,7 @@ def main():
                 require(error.winerror == 5, f"Expected an access-denied native launch: {error}")
             else:
                 raise RuntimeError("The denied fixture unexpectedly started")
-            check("DSP launch denied", (), diagnostic="ResourceUnavailable")
+            check("DSP launch denied", (), diagnostic="dsp launch failed: [WinError 5]")
         try:
             check("replay launch denied", ORDER[:3], diagnostic="ResourceUnavailable",
                   control={"ANAMORPH_LAUNCH_DENY_REPLAY": sid})

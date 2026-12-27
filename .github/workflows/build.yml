@@ -1866,19 +1866,8 @@ jobs:
           # A Windows startup error has no native exit code. Keep Stop
           # for startup errors and handle completed native exits below.
           $PSNativeCommandUseErrorActionPreference = $false
-          # PowerShell 7.4+ redirects native stdout as bytes. Leave stderr live
-          # and keep an unterminated last line visible to the completion check.
-          $dspLog = [IO.Path]::GetTempFileName()
-          try {
-            & $exe.FullName > $dspLog
-            $dspExit = $LASTEXITCODE
-            python scripts/suite_completion.py dsp $dspLog
-            $completion = $LASTEXITCODE
-          } finally {
-            Remove-Item -LiteralPath $dspLog -Force
-          }
-          if ($dspExit -ne 0) { exit $dspExit }
-          if ($completion -ne 0) { exit $completion }
+          python scripts/suite_completion.py dsp --run $exe.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/state_isolation_tests.py --full-suite -- $stateExe.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $head = git rev-parse HEAD
           $binary = (Get-FileHash -LiteralPath $stateExe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()

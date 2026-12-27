@@ -148,10 +148,9 @@ Partial search output cannot authorize either test launch.
 [Testing](procedures/TESTING.md#failure-analysis) and [CI](procedures/CI_CD.md)
 describe byte capture, ordered full DSP completion and native exit
 precedence in the extracted Windows step. Testing also records the shared
-staging helper's text contract. The temporary file is per invocation. The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md),
-[known issues](KNOWN_ISSUES.md) and [release policy](policies/RELEASE_POLICY.md)
-track the same macOS jobs, signing and build number operations at their
-new workflow positions.
+staging helper's text contract and access denial through the binary pipe.
+The launch step retains its original line count, so the downstream workflow
+references return to their original positions.
 
 ## Windows self-test launch failures - 2026-12-23 UTC
 
@@ -3762,7 +3761,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:4025` and `.github/workflows/build.yml:4110`, this round being
+`.github/workflows/build.yml:4014` and `.github/workflows/build.yml:4099`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
