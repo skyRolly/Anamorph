@@ -38,14 +38,13 @@
 //  changes, and a baseline that must be regenerated on every intentional edit
 //  trains people to regenerate it without looking. The question here is never
 //  "does this match a stored value" -- it is "does build A match build B", and
-//  only a diff between two runs answers that. Nothing is stored.
+//  only a diff between two runs answers that. There are no golden hashes.
 //
 //  DETERMINISM IS THE WHOLE PRODUCT. Fixed-seed LCG noise, then digital
 //  silence (which catches denormal and tail differences the noise phase hides),
 //  fixed block size, fixed sample rate, no wall clock, no threads, no
-//  environment reads. Two runs of the same binary must be byte-identical or
-//  this tool cannot be used for its purpose -- and `--self-check` asserts
-//  exactly that before anything else.
+//  environment reads. Every scenario runs twice. Only the checked records
+//  reach stdout, and only after all the applicable controls have passed.
 // ============================================================================
 
 #include "dsp/AnamorphEngine.h"
@@ -90,10 +89,17 @@ namespace
         }
     };
 
+    struct SteadyResult
+    {
+        std::uint64_t audio;
+        int latency;
+    };
+
     struct Scenario
     {
         std::string name;
         anamorph::EngineParameters p;
+        SteadyResult measured {};
     };
 
     // The stimulus. A fixed-seed LCG rather than <random>: the standard
@@ -110,13 +116,13 @@ namespace
         }
     };
 
-    std::uint64_t runScenario (const anamorph::EngineParameters& params, int& latencyOut)
+    SteadyResult runScenario (const anamorph::EngineParameters& params)
     {
         anamorph::AnamorphEngine engine;
         engine.prepare (kSampleRate, kBlock);
         engine.setParameters (params);
         engine.reset();
-        latencyOut = engine.getLatencySamples();
+        const int latency = engine.getLatencySamples();
 
         juce::AudioBuffer<float> buf (2, kBlock);
         Fnv hash;
@@ -137,7 +143,7 @@ namespace
             for (int ch = 0; ch < 2; ++ch)
                 hash.feed (buf.getReadPointer (ch), sizeof (float) * (std::size_t) kBlock);
         }
-        return hash.h;
+        return { hash.h, latency };
     }
 
     // The scenario matrix: 4 algorithms x 4 oversampling factors x M/S off/on.
@@ -183,47 +189,44 @@ namespace
 
     // ---- the instrument checks itself before it reports ------------------
     //
-    // Two independent properties, because they fail independently:
-    //   1. REPEATABLE -- the same scenario run twice must hash the same. If it
-    //      does not, every diff this tool produces is noise.
-    //   2. DISCRIMINATING -- distinct scenarios must hash differently. If they
-    //      do not, every diff this tool produces is empty for the wrong reason,
-    //      which is the failure that actually happened in 2026.
-    int selfCheck()
+    // Both measurements must repeat within one binary. Across scenarios,
+    // audio alone must discriminate, even if the latencies happen to differ.
+    enum class SteadyCheck { Passed, Audio, Latency, Collision };
+
+    SteadyCheck checkSteady (std::vector<Scenario>& cases, auto render, bool report)
     {
-        const auto cases = scenarios();
-        int lat = 0;
-
-        // 1. Repeatability, on one representative scenario.
-        const auto first  = runScenario (cases.front().p, lat);
-        const auto second = runScenario (cases.front().p, lat);
-        if (first != second)
-        {
-            std::fprintf (stderr,
-                "dsp-dump self-check FAILED: '%s' is not repeatable (%016llx vs %016llx).\n"
-                "This tool compares two BUILDS; a scenario that differs from itself makes\n"
-                "every such comparison meaningless. Something in the engine or the harness\n"
-                "is reading state this program does not control.\n",
-                cases.front().name.c_str(),
-                (unsigned long long) first, (unsigned long long) second);
-            return 3;
-        }
-
-        // 2. Discrimination, across the whole matrix.
         std::map<std::uint64_t, std::string> seen;
         std::vector<std::pair<std::string, std::string>> collisions;
-        for (const auto& c : cases)
+        for (std::size_t i = 0; i < cases.size(); ++i)
         {
-            const auto h = runScenario (c.p, lat);
-            const auto it = seen.find (h);
-            if (it != seen.end())
+            auto& c = cases[i];
+            const auto first = render (i);
+            const auto repeat = render (i);
+            if (first.audio != repeat.audio)
+            {
+                if (report)
+                    std::fprintf (stderr, "dsp-dump self-check FAILED: '%s' audio hash changed "
+                        "(%016llx vs %016llx).\n", c.name.c_str(),
+                        static_cast<unsigned long long> (first.audio),
+                        static_cast<unsigned long long> (repeat.audio));
+                return SteadyCheck::Audio;
+            }
+            if (first.latency != repeat.latency || first.latency < 0)
+            {
+                if (report)
+                    std::fprintf (stderr, "dsp-dump self-check FAILED: '%s' latency changed or "
+                        "invalid (%d vs %d).\n", c.name.c_str(), first.latency, repeat.latency);
+                return SteadyCheck::Latency;
+            }
+            c.measured = first;
+            const auto [it, inserted] = seen.emplace (first.audio, c.name);
+            if (! inserted)
                 collisions.push_back ({ it->second, c.name });
-            else
-                seen.emplace (h, c.name);
         }
 
         if (! collisions.empty())
         {
+            if (! report) return SteadyCheck::Collision;
             std::fprintf (stderr,
                 "dsp-dump self-check FAILED: %zu scenario pair(s) produce IDENTICAL output,\n"
                 "so those rows cannot detect a difference between two builds:\n",
@@ -234,13 +237,40 @@ namespace
                 "\nThis is the 2026 defect, not a new one: a matrix that leaves the wet path\n"
                 "at identity hashes the same everywhere and reports a confident nothing.\n"
                 "Fix the scenario set -- do NOT relax this check.\n");
-            return 3;
+            return SteadyCheck::Collision;
         }
-
-        std::printf ("dsp-dump self-check passed: %zu scenarios, all repeatable and all distinct.\n",
-                     cases.size());
-        return 0;
+        return SteadyCheck::Passed;
     }
+
+    // Exercise the same loop without running DSP. A first-row-only check
+    // would miss both the middle hash change and the final latency change.
+    bool steadyCheckerLive()
+    {
+        const auto probe = [] (SteadyCheck expected)
+        {
+            auto cases = scenarios();
+            std::array<int, 32> calls {};
+            if (cases.size() != calls.size()) return false;
+            const auto render = [&] (std::size_t i)
+            {
+                SteadyResult r { i + 1, static_cast<int> (i) };
+                const bool repeat = ++calls[i] == 2;
+                if (expected == SteadyCheck::Audio && i == 17 && repeat) r.audio ^= 1u;
+                if (expected == SteadyCheck::Latency && i + 1 == cases.size() && repeat) ++r.latency;
+                if (expected == SteadyCheck::Collision && i + 1 == cases.size()) r.audio = 1;
+                return r;
+            };
+            if (checkSteady (cases, render, false) != expected) return false;
+            if (expected == SteadyCheck::Passed)
+                for (std::size_t i = 0; i < cases.size(); ++i)
+                    if (calls[i] != 2 || cases[i].measured.audio != i + 1
+                        || cases[i].measured.latency != static_cast<int> (i)) return false;
+            return true;
+        };
+        return probe (SteadyCheck::Passed) && probe (SteadyCheck::Audio)
+            && probe (SteadyCheck::Latency) && probe (SteadyCheck::Collision);
+    }
+
     // NR-011 is additive: legacy stdout remains the same 32 three-field rows.
     // --transitions emits five separate four-field rows. Both modes always run
     // these same transition controls; default mode keeps their success silent.
@@ -451,7 +481,9 @@ namespace
         return result;
     }
 
-    int transitionSelfCheck (bool quiet)
+    using TransitionRows = std::array<TransitionResult, transitions.size()>;
+
+    int transitionSelfCheck (TransitionRows& rows)
     {
         std::map<std::uint64_t, const char*> distinct;
         for (std::size_t i = 0; i < transitions.size(); ++i)
@@ -461,18 +493,25 @@ namespace
             const auto inert = runTransition (transitions[i], Control::Inert);
             const auto sample = runTransition (transitions[i], Control::ChangedSample);
             const auto metadata = runTransition (transitions[i], Control::ChangedLatency);
-            if (! a.valid || ! repeat.valid || ! inert.valid || ! sample.valid || ! metadata.valid
-                || a.audio != repeat.audio || a.latencyTrace != repeat.latencyTrace
-                || a.finalLatency != repeat.finalLatency || a.audio == inert.audio
-                || a.adoptedParameters != repeat.adoptedParameters
-                || a.audio == sample.audio || a.latencyTrace != sample.latencyTrace
-                || a.audio != metadata.audio || a.latencyTrace == metadata.latencyTrace
-                || ! distinct.emplace (a.audio, transitionNames[i]).second)
+            const auto fail = [i] (const char* reason)
             {
-                std::fprintf (stderr, "dsp-dump transition self-check FAILED: %s is invalid, inert, "
-                    "not repeatable or its sample/latency controls are dead.\n", transitionNames[i]);
+                std::fprintf (stderr, "dsp-dump transition self-check FAILED: %s %s.\n",
+                              transitionNames[i], reason);
                 return 3;
-            }
+            };
+            if (! a.valid || ! repeat.valid || ! inert.valid || ! sample.valid || ! metadata.valid)
+                return fail ("invalid samples or latency");
+            if (a.audio != repeat.audio) return fail ("audio hash changed");
+            if (a.latencyTrace != repeat.latencyTrace) return fail ("latency trace changed");
+            if (a.finalLatency != repeat.finalLatency) return fail ("final latency changed");
+            if (a.adoptedParameters != repeat.adoptedParameters) return fail ("adoption trace changed");
+            if (a.audio == inert.audio) return fail ("inert actions left audio unchanged");
+            if (a.audio == sample.audio || a.latencyTrace != sample.latencyTrace)
+                return fail ("sample control failed to change only audio");
+            if (a.audio != metadata.audio || a.latencyTrace == metadata.latencyTrace)
+                return fail ("latency control failed to change only the latency trace");
+            if (! distinct.emplace (a.audio, transitionNames[i]).second)
+                return fail ("duplicate audio hash");
             for (const auto& action : actionCases (transitions[i]))
             {
                 const auto without = runTransition (transitions[i], Control::Normal, action.omit);
@@ -487,13 +526,9 @@ namespace
                 }
             }
             if (transitions[i] == Transition::AlgorithmOs && a.latencyTrace == inert.latencyTrace)
-            {
-                std::fprintf (stderr, "dsp-dump transition self-check FAILED: selected OS latency never changed.\n");
-                return 3;
-            }
+                return fail ("selected OS latency never changed");
+            rows[i] = a;
         }
-        if (! quiet)
-            std::printf ("dsp-dump transition self-check passed: 5 scenarios, all repeatable and discriminating.\n");
         return 0;
     }
 }
@@ -501,42 +536,51 @@ namespace
 int main (int argc, char** argv)
 {
     const bool transitionMode = argc > 1 && std::strcmp (argv[1], "--transitions") == 0;
+    const int checkArg = transitionMode ? 2 : 1;
+    const bool selfCheckOnly = argc > checkArg && std::strcmp (argv[checkArg], "--self-check") == 0;
+    std::vector<Scenario> cases;
+    if (! transitionMode)
+    {
+        if (! steadyCheckerLive())
+        {
+            std::fprintf (stderr, "dsp-dump self-check FAILED: synthetic steady controls failed.\n");
+            return 3;
+        }
+        cases = scenarios();
+        const auto render = [&] (std::size_t i) { return runScenario (cases[i].p); };
+        if (checkSteady (cases, render, true) != SteadyCheck::Passed) return 3;
+    }
+
+    // Even a steady self-check includes the silent transition controls.
+    // Neither the completion line nor the table may precede their success.
+    TransitionRows rows;
+    if (transitionSelfCheck (rows) != 0) return 3;
+
     if (transitionMode)
     {
-        const int checked = transitionSelfCheck (false);
-        if (checked != 0 || (argc > 2 && std::strcmp (argv[2], "--self-check") == 0)) return checked;
+        std::printf ("dsp-dump transition self-check passed: 5 scenarios, all repeatable and discriminating.\n");
+        if (selfCheckOnly) return 0;
         std::printf ("# AnamorphDspDump transitions -- 48000 Hz, 128-sample blocks, 256 blocks\n");
         std::printf ("# scenario fnv1a-64 latency latency-trace-fnv1a-64\n");
         for (std::size_t i = 0; i < transitions.size(); ++i)
         {
-            const auto r = runTransition (transitions[i]);
-            if (! r.valid) return 3;
+            const auto& r = rows[i];
             std::printf ("%s %016llx %d %016llx\n", transitionNames[i],
                 static_cast<unsigned long long> (r.audio), r.finalLatency,
                 static_cast<unsigned long long> (r.latencyTrace));
         }
         return 0;
     }
-    const bool selfCheckOnly = (argc > 1 && std::strcmp (argv[1], "--self-check") == 0);
 
-    // ALWAYS, not only on request: a dump whose instrument has not been checked
-    // is the failure mode this file exists to prevent, and the check costs one
-    // extra pass over a matrix that already runs in seconds.
-    const int rc = selfCheck();
-    if (rc != 0) return rc;
-    const int transientRc = transitionSelfCheck (true);
-    if (transientRc != 0 || selfCheckOnly) return transientRc;
-
+    std::printf ("dsp-dump self-check passed: %zu scenarios, all repeatable and all distinct.\n",
+                 cases.size());
+    if (selfCheckOnly) return 0;
     std::printf ("\n# AnamorphDspDump -- %.0f Hz, %d-sample blocks, %d noise + %d silence blocks\n",
                  kSampleRate, kBlock, kNoiseBlocks, kSilenceBlocks);
     std::printf ("# scenario                 fnv1a-64            latency\n");
 
-    for (const auto& c : scenarios())
-    {
-        int latency = 0;
-        const auto h = runScenario (c.p, latency);
-        std::printf ("%-24s  %016llx  %7d\n",
-                     c.name.c_str(), (unsigned long long) h, latency);
-    }
+    for (const auto& c : cases)
+        std::printf ("%-24s  %016llx  %7d\n", c.name.c_str(),
+                     static_cast<unsigned long long> (c.measured.audio), c.measured.latency);
     return 0;
 }

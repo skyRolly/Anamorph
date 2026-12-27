@@ -6414,8 +6414,10 @@ the additional paths the new seed gives the fuzzer.
 check are hard gates on their output. `AnamorphDspDump` joined them on 2026-08-21 and is the third:
 `linux-lto-tests` runs it with `--self-check`, which asserts every scenario is repeatable and that
 they are distinct from each other, and exits 3 if not — so the gate is on the instrument's ability to
-discriminate, not on its hashes. Nothing in CI diffs those hashes and nothing stores them; that is
-still a human's step at bump time (§Proving a dependency bump is bit-identical). Until that date no
+discriminate. That job checks no stored baseline. The Windows A/B job compares builds
+and retains raw dumps and JSON reports. The advisory macOS job compares the two
+slices and reports differences. The dependency comparison remains a separate step
+at bump time (§Proving a dependency bump is bit-identical). Until that date no
 job built this target at all, which made it the one committed harness with no protection against the
 rot its neighbour's CI step exists to prevent. The benchmark is built and smoke-run but its
 *numbers* are not gated — measured run-to-run spread on an idle machine is 7.2% (median ns/sample)
@@ -6461,13 +6463,19 @@ source tree at `756a5c2` against both checkouts): 32 of 32 identical, latency co
 as shipped — and all four tables match the 9.0.2 one. A bump that adds or changes a `JUCE_*` flag
 runs the harness under the shipped flag set, not only the default one.
 
-**The tool checks itself before it reports, every run, not on request.** Two properties, because
-they fail independently: every scenario must be **repeatable** (the same scenario run twice hashes
-the same — otherwise every diff is noise) and all 32 must be **distinct from each other**
-(otherwise a diff is empty for the wrong reason). It exits **3** rather than printing a table it has
-not shown to be discriminating.
+**The tool checks itself before it reports.** In both steady modes, each of the 32
+scenarios runs twice with a fresh engine and stimulus. Its audio hash and reported
+latency must match exactly within that binary. All 32 audio hashes must also be
+distinct. Synthetic records exercise the same checker with a valid matrix, a
+changed hash on a middle repeat, changed latency on the last repeat and a collision.
 
-That second check is not hypothetical. The first run of the original scratchpad tool left
+In both suites the tool retains the verified records for output. It prints the
+success line only after all applicable checks, including the silent transition
+checks in steady mode. A failed check exits **3** without that line or a table.
+`--self-check` skips the table. The separate Windows steady A/B comparison
+still treats a latency difference **between builds** as a metadata warning.
+
+The distinctness check has caught a real defect. The first run of the original scratchpad tool left
 `algoAmount` at its `0` default, which is identity for the wet path, so the algorithms hashed the
 same as one another and the tool reported 32 matching hashes while never reaching the code under
 test. It was caught by a human noticing two rows that should differ did not. Setting `algoAmount`
@@ -6477,7 +6485,7 @@ named, exit 3. **Fix the scenario set; never relax the check.**
 Two build choices are deliberate. It does **not** link `juce_recommended_lto_flags`, unlike
 `AnamorphBench` beside it: the bench must measure the shipped binary so it carries the shipped
 flags, while this tool must isolate one variable and LTO is a second one — link-time inlining can
-differ between two runs for reasons unrelated to the dependency under test. And nothing is stored:
+differ between two runs for reasons unrelated to the dependency under test. There are
 no committed golden hashes, because that would be the golden-master DSP baseline this repository
 deliberately rejects. The question is never "does this match a stored value" but "does build A match
 build B", and only a diff between two runs answers it.
