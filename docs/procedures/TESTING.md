@@ -886,6 +886,36 @@ cannot establish real privileged interpretation. Installer artifacts remain gate
 by their actual installed-resource checks. No kernel/security setting changes,
 exploits or unrelated fuzz campaigns are part of these checks.
 
+### Offline macOS source locations
+
+Use matching loose Anamorph-macOS and Anamorph-macOS-debug ZIPs.
+Verify both artifact IDs against the same source revision, job and
+attempt in the job log. Take the two expected SHA-256 values from
+the Actions artifact records. Keep output private.
+
+```sh
+python3 scripts/audit_juce_binary_debug.py --self-test
+python3 scripts/audit_macos_symbols.py --self-test \
+    --tools "$LLVM_BIN" --mac "$MAC_ZIP" --mac-sha256 "$MAC_SHA256" \
+    --mac-debug "$DEBUG_ZIP" --mac-debug-sha256 "$DEBUG_SHA256" \
+    --output "$NEW_PRIVATE_JSON"
+```
+
+Repeat the self-tests with `python3 -O`. The historical Linux/macOS
+name inventory requires one well-formed, distinct UUID per Mac slice.
+The separate location audit uses Python and LLVM's `llvm-nm` and
+`llvm-dwarfdump` (tested with LLVM 19.1.7). It inspects the staged
+universal files as data, one format at a time. It records both hashes,
+slice identities, sections, compile-unit root names, line rows, stderr
+and per-address outcomes. Each image supplies its AU factories, VST3
+exports or Standalone LC_MAIN, plus a control at index floor(3N/4)
+among N ordered function starts. A line number of zero has no usable
+location. Optimization and inlining can remove individual names or
+locations. Treat a successful audit as a measurement. Read each cell,
+including absent or partial data. Invalid identity or tool errors
+return nonzero. No output certifies full coverage or changes release
+eligibility.
+
 ### Windows and macOS customer upload conditions
 
 The routing regression reads the four bundle and installer conditions from

@@ -95,10 +95,28 @@ def invoke(archive: Path, member: str, command: list[str], target: Path | None =
     return (output or b'').decode('utf-8', errors='replace')
 
 
+def uuid_records(text: str) -> dict[str, str]:
+    # Parse every record. Searching only for well-formed substrings can hide
+    # a malformed third slice behind two otherwise valid UUIDs.
+    result = {}
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        match = re.fullmatch(r'UUID:\s*([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})'
+                             r'\s*\((arm64|x86_64)\)(?:\s+.*)?', line.strip())
+        if not match or line.count('UUID:') != 1:
+            raise ValueError('malformed Mach-O UUID record')
+        value, arch = match.groups()
+        value = value.upper()
+        if arch in result or value in result.values() or value == '00000000-0000-0000-0000-000000000000':
+            raise ValueError('ambiguous or empty Mach-O slice identity')
+        result[arch] = value
+    return result
+
+
 def uuid_set(text: str) -> dict[str, str]:
-    matches = re.findall(r'UUID:\s*([0-9A-Fa-f-]{36})\s*\(([^)]+)\)', text)
-    result = {arch: value.upper() for value, arch in matches}
-    if len(matches) != 2 or set(result) != {'arm64', 'x86_64'}:
+    result = uuid_records(text)
+    if set(result) != {'arm64', 'x86_64'}:
         raise ValueError('missing or unexpected Mach-O slice UUIDs')
     return result
 
@@ -135,8 +153,20 @@ def self_test() -> None:
     a = 'AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA'
     b = 'BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB'
     valid = f'UUID: {a} (arm64) file\nUUID: {b} (x86_64) file\n'
-    if uuid_set(valid) != {'arm64': a, 'x86_64': b}:
-        raise AssertionError('valid UUID set rejected')
+    for good in (valid, f'  UUID: {b.lower()} (x86_64) -\r\nUUID:\t{a} (arm64) file with spaces\r\n'):
+        if uuid_set(good) != {'arm64': a, 'x86_64': b}:
+            raise AssertionError('valid UUID set rejected')
+    for bad in (valid.replace(a, '-' * 36), valid + 'UUID: malformed (arm64) file\n',
+                valid.rstrip() + ' UUID: malformed', valid.replace(a, a.replace('-', 'A')),
+                valid.replace(a, b.lower()), valid.replace(a, a.replace('A', '0')),
+                valid + valid, valid.splitlines()[0], valid.replace('arm64', 'x86_64'),
+                valid.replace('x86_64', 'i386'), valid.replace(' (arm64)', '\n(arm64)')):
+        try:
+            uuid_set(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f'invalid Mach-O identity accepted: {bad!r}')
     for left, right in (({'arm64': 'A'}, {'arm64': 'B'}), ('abc', 'def')):
         try:
             require_equal(left, right)

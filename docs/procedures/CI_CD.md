@@ -1847,7 +1847,7 @@ in the same change set. The 0.9.4 round's six entries are that case, and the blo
 | `Anamorph-Windows-debug` | `Anamorph.vst3.pdb`, `Anamorph.standalone.pdb` | error |
 | `Anamorph-macOS` | loose staged files: universal stripped `Anamorph.vst3` + `.component` (AU) + `.app` + `INSTALL.txt` | error |
 | `Anamorph-macOS-installer` | `Anamorph-<version>-macOS.pkg` (VST3 + AU + app components) | error |
-| `Anamorph-macOS-debug` | `Anamorph.vst3.dSYM`, `Anamorph.component.dSYM`, `Anamorph.app.dSYM` — **produced on every run since 2026-08-18**. It used to be absent from every run: Release+LTO left the DWARF in ld64's temporary object, gone before `dsymutil`, so the validated-dSYM condition never held. `-Wl,-object_path_lto` retains that object; zero usable dSYMs is now an **error**, and each dSYM is still individually validated (DWARF payload, UUID match across slices, ≥1 compile unit) before it is kept | error |
+| `Anamorph-macOS-debug` | Developer dSYMs for the VST3, AU and Standalone bundles that pass the per-bundle check (nonempty payload, matching UUID list and at least one compile unit across the slices). The artifact can be incomplete. | error if none qualify after packaging |
 | `Anamorph-macOS-Intel-AppKit-attempt-<attempt>` | Internal replay evidence. Exact thin State executable, build and dependency receipt, raw AppKit output, process result, optional pump trace and `SHA256SUMS`. An incomplete attempt can retain a subset. | error |
 
 The [macOS debug check](https://github.com/skyRolly/Anamorph/blob/b8092641a7e39b8a8244f25688576f3a4d23c038/.github/workflows/build.yml#L2643-L2655)
@@ -1857,6 +1857,24 @@ information and line tables before relying on source locations. In the
 [#322 job](../KNOWN_ISSUES.md#apple-silicon-au-validation-and-symbol-coverage-2026-12-26-utc),
 `dsymutil` warned about the arm64 object and all reported compile units
 were in the x86_64 slice.
+
+Individual discards warn. After successful packaging, a non-cancelled job fails
+at its last assertion if none passed the aggregate check. Staged
+customer and installer uploads have separate predicates.
+CMakeLists.txt:311-316 assumes unique LTO paths under one directory.
+The workflow's listing requires only a nonempty directory. It sorts
+UUID values without architecture labels and counts compile units
+across each dSYM. The [#328 job](https://github.com/skyRolly/Anamorph/actions/runs/52022426603/job/160849634446)
+listed a single lto.o, timestamp mismatches and arm64 object warnings,
+yet accepted 48 units per bundle. The [staged images](https://github.com/skyRolly/Anamorph/actions/runs/52022426603/artifacts/17944112560)
+and [developer symbols](https://github.com/skyRolly/Anamorph/actions/runs/52022426603/artifacts/17944231285)
+matched by slice UUID. All arm64 slices lacked debug information and
+line tables. Only the Standalone wrapper appeared among the x86_64
+plugin-client roots. The five AU and VST3 entry points on each
+architecture yielded no locations. All three x86_64 control addresses
+and the Standalone x86_64 entry did resolve. See the [offline location
+audit](TESTING.md#offline-macos-source-locations). The observation limits diagnosis of #322 and
+does not establish how objects were retained or explain its abort.
 
 The `Anamorph-<OS>` artifacts hold **loose files** so a downloaded artifact extracts
 straight to the payload (no nested archive); the artifact transport drops Unix executable
