@@ -1214,6 +1214,10 @@ at 60 minutes, and nothing in the lane was weakened or skipped to fit it.
    `AnamorphStateTests` fail-closed (Linux/macOS); on Windows the step locates and runs both
    `AnamorphTests.exe` and `AnamorphStateTests.exe`. Windows treats a failed process launch
    as a terminating PowerShell error and checks completed native exit codes separately.
+   PowerShell 7.4 or later redirects DSP stdout to a fresh byte file and keeps
+   stderr live. The parser forwards that file and checks the ordered full-suite
+   result before State. A nonzero DSP exit takes precedence. The temporary log
+   is removed even on startup failure.
    The [startup control](../../tests/windows_self_test_launch_tests.py) exercises the same
    step before the suites run. Both Windows searches must complete and uniquely
    resolve the configured Release executables before either suite starts. State

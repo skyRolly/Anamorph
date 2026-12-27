@@ -7278,7 +7278,11 @@ with PowerShell and the normal native build tools available. It runs the actual
 Windows CI self-test step in a temporary tree using a small native executable.
 Temporary fixtures cover missing and ambiguous programs, unreadable subtrees, a
 unique Debug result, literal paths, DSP and State launch and exit handling,
-replay exit 77, and restored success. The ordered trace distinguishes the Python
+replay exit 77, and restored success. The DSP child writes actual LF and
+CRLF bytes. Its banner, one positive zero-failure count and final pass must
+appear in order in its own stdout. An incomplete or contradictory result
+must stop the step before State, including when the DSP process exits zero.
+The fixture checks stderr and raw stdout independently. The ordered trace distinguishes the Python
 dispatcher from its test-owned native child.
 
 ## Disposable filesystem for Linux production-host tests
