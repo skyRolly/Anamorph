@@ -855,6 +855,16 @@ The wrapper preserves the full-suite process exit and independently fails on
 missing, truncated or inconsistent evidence. Raw files and full logs are
 uploaded even after an assertion failure when the job is not cancelled.
 
+Run `python3 scripts/run-macos-test69-evidence.py self-test` before preparing
+the evidence root. Inert children exercise both architecture labels. On a zero
+exit, the runner and manifest verifier each require exactly one DSP summary
+(`N checks, 0 failures`), one State summary (`N checks, 0 failure(s)`) and the
+complete State filesystem isolation success line, in that order. Each count
+must be positive. A conflicting summary, `[FAIL]`, `TESTS FAILED` or a
+failed full State suite assertion invalidates the result.
+The State integrity controls can still report their expected failures.
+A complete archive can verify even when the test process failed or was killed.
+
 How to run and interpret the validation suite. Acceptance levels and the hard gate are defined in
 `docs/policies/TESTING_POLICY.md`.
 

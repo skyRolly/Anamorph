@@ -20,6 +20,11 @@ INPUT_BYTES = 2314240
 OUTPUT_WORDS = 48128
 PUBLICATION_WORDS = 94
 CAPTURE_BYTES = (OUTPUT_WORDS + PUBLICATION_WORDS) * 8
+ISOLATION = ("State filesystem isolation: path witnesses, protected snapshot, A-B-C-B/omitted return, "
+             "override bypass, overlap, concurrent roots, fail-closed setup, disconnected release, "
+             "replacement and interruption controls passed\n")
+RESULT_LINE = re.compile(r"^\s*[+-]?\d+\s+checks\s*,|checks\s*,\s*\d+\s+failure|State filesystem isolation:")
+COMPLETION_ERROR = "Expected a single passing DSP summary, State summary and isolation result in order"
 
 
 def digest(path):
@@ -167,6 +172,23 @@ def scan_capture(path, input_path, text):
     }
 
 
+def success_errors(text, capture):
+    errors = []
+    if capture is not None and (capture["audio_mismatch_count"] or capture["publication_mismatch_count"]):
+        errors.append("Successful suite reported a Test 69 bit mismatch")
+
+    # run-tests.sh runs DSP first. The State driver prints its own success
+    # only after checking the full suite and all filesystem controls. Ignore
+    # diagnostics such as the State integrity controls' "N checks, M failed".
+    results = [line for line in text.splitlines(keepends=True) if RESULT_LINE.search(line)]
+    failure = "[FAIL]" in text or "TESTS FAILED" in text or "full State suite failed or did not run" in text
+    if (failure or len(results) != 3
+            or not re.fullmatch(r"[1-9][0-9]* checks, 0 failures\n", results[0])
+            or not re.fullmatch(r"[1-9][0-9]* checks, 0 failure\(s\)\n", results[1])
+            or results[2] != ISOLATION):
+        errors.append(COMPLETION_ERROR)
+    return errors
+
 
 def finalize(root):
     errors = []
@@ -184,10 +206,12 @@ def finalize(root):
                 continue
             if digest(run / "full-suite.log") != result["full_suite_log_sha256"]:
                 errors.append(f"{architecture} log differs from its receipt")
-            capture = scan_capture(run / "test69.bin", run / "test69.bin.input",
-                                   (run / "full-suite.log").read_text(encoding="utf-8", errors="replace"))
+            text = (run / "full-suite.log").read_text(encoding="utf-8", errors="replace")
+            capture = scan_capture(run / "test69.bin", run / "test69.bin.input", text)
             if capture != result["capture"]:
                 errors.append(f"{architecture} capture differs from its receipt")
+            if result["process_exit"] == 0:
+                errors.extend(f"{architecture} {error}" for error in success_errors(text, capture))
     except (OSError, KeyError, ValueError, TypeError) as exc:
         errors.append(f"Incomplete execution evidence: {exc}")
     write_json(root / "evidence-status.json", {"utc": utc(), "errors": errors})
@@ -207,6 +231,82 @@ def suite_status(returncode, timed_out, errors):
     if returncode:
         return returncode if returncode > 0 else 128 - returncode
     return 1 if errors else 0
+
+
+def test_suite_completion(root, binary, markers):
+    from contextlib import redirect_stdout
+    from io import StringIO
+
+    dsp = "47 checks, 0 failures\n"
+    state = "83 checks, 0 failure(s)\n"
+    noise = ("ALL TESTS PASSED\nState test 8: preset save\n12 checks still pending\n"
+             "  gate (b) manifest edited: 2 checks, 1 failed, dependent checks did not run\n")
+    good = dsp + noise + state + ISOLATION
+    cases = (
+        ("valid", good, 0, 0),
+        ("zero DSP", good.replace("47 checks", "0 checks"), 0, 1),
+        ("duplicate DSP", dsp + good, 0, 1),
+        ("conflicting DSP", "47 checks, 1 failures\n" + good, 0, 1),
+        ("partial DSP", good + "partial47 checks, 1 failures\n", 0, 1),
+        ("failed check", "  [FAIL] fixture\n" + good, 0, 1),
+        ("prefixed failure", good + "suite: [FAIL] fixture\n", 0, 1),
+        ("failed DSP banner", good.replace("ALL TESTS PASSED", "TESTS FAILED"), 0, 1),
+        ("missing DSP", good.replace(dsp, ""), 0, 1),
+        ("zero State", good.replace("83 checks", "0 checks"), 0, 1),
+        ("missing State", good.replace(state, ""), 0, 1),
+        ("duplicate State", good.replace(state, state * 2), 0, 1),
+        ("conflicting State", good.replace(state, "83 checks, 1 failure(s)\n" + state), 0, 1),
+        ("failed State driver", good + "AssertionError: full State suite failed or did not run\n", 0, 1),
+        ("wrong order", state + dsp + ISOLATION, 0, 1),
+        ("missing isolation", dsp + state, 0, 1),
+        ("bad isolation", dsp + state + "State filesystem isolation: failed\n", 0, 1),
+        ("truncated isolation", good[:-1], 0, 1),
+        ("duplicate isolation", good + ISOLATION, 0, 1),
+        ("failed suite", "  [FAIL] fixture\n47 checks, 1 failures\nTESTS FAILED\n", 1, 1),
+        ("killed suite", "partial log", -9, 137),
+    )
+    previous = Path.cwd()
+    try:
+        os.chdir(root)
+        for name, suffix, child, expected in cases:
+            # Reuse the validated (1k) captures on both labels. This inert
+            # script stands in for the native suites.
+            invalid = child == 0 and expected != 0
+            expected_errors = [COMPLETION_ERROR] if invalid else []
+            (root / "suite.log").write_text(markers + suffix, encoding="ascii")
+            (root / "scripts/run-tests.sh").write_text(
+                'set -e\nln output.bin "$ANAMORPH_MATCH_REPREPARE_DUMP"\n'
+                'ln input.bin "$ANAMORPH_MATCH_REPREPARE_DUMP.input"\ncat suite.log\n'
+                + ("kill -KILL $$\n" if child == -9 else f"exit {child}\n"), encoding="ascii")
+            with tempfile.TemporaryDirectory(dir=root) as directory, redirect_stdout(StringIO()):
+                evidence = Path(directory)
+                for retained in ("AnamorphTests-universal", "AnamorphTests-x86_64"):
+                    shutil.copyfile(binary, evidence / retained)
+                write_json(evidence / "binary-receipt.json", {
+                    "executed_path": str(binary), "universal_sha256": digest(binary), "x86_64_sha256": digest(binary),
+                })
+                for architecture in ("arm64", "x86_64"):
+                    status = run_suite(evidence, architecture)
+                    path = evidence / architecture / "result.json"
+                    result = json.loads(path.read_text(encoding="ascii"))
+                    if (status != expected or result["process_exit"] != child or result["timed_out"]
+                            or result["capture"] is None or result["evidence_errors"] != expected_errors):
+                        raise AssertionError(f"Incorrect {architecture} result for {name}: {status}, {result}")
+                    if invalid:
+                        # A prior launcher might have accepted this exact log.
+                        # Require finalization to check the bytes independently.
+                        result["evidence_errors"] = []
+                        write_json(path, result)
+                try:
+                    finalize(evidence)
+                except ValueError as error:
+                    if not invalid or any(f"{arch} {COMPLETION_ERROR}" not in str(error) for arch in ("arm64", "x86_64")):
+                        raise
+                else:
+                    if invalid:
+                        raise AssertionError(f"Finalization accepted {name}")
+    finally:
+        os.chdir(previous)
 
 
 def self_test():
@@ -305,6 +405,7 @@ def self_test():
                    "  Test 69 output: 0/48128 differing words\n"
                    "  Test 69 published: 0/94 differing words\n  Test 69 capture:\n")
         require(scan_capture(output, stimulus, markers)["audio_mismatch_count"] == 0, "equal capture")
+        test_suite_completion(root, binary, markers)
         payload = bytearray(output.read_bytes())
         struct.pack_into("<I", payload, 0, 0x3f800001)
         output.write_bytes(payload)
@@ -332,7 +433,7 @@ def self_test():
             pass
         else:
             raise AssertionError("Truncated capture was accepted")
-    print("Test 69 evidence self-test passed (identity, status, capture, mismatch and truncation)")
+    print("Test 69 evidence self-test passed (identity, status, completion, capture, mismatch and truncation)")
 
 
 def run_suite(root, architecture):
@@ -385,13 +486,8 @@ def run_suite(root, architecture):
             errors.append("Executable changed during the full suite")
     except OSError as exc:
         errors.append(f"Executable is unavailable after the full suite: {exc}")
-    if (process.returncode == 0 and capture_receipt is not None
-            and (capture_receipt["audio_mismatch_count"] or capture_receipt["publication_mismatch_count"])):
-        errors.append("Successful suite reported a Test 69 bit mismatch")
-    if process.returncode == 0 and (not re.search(r"(?m)^\d+ checks, 0 failures\s*$", text)
-                                    or not re.search(r"(?m)^\d+ checks, 0 failure\(s\)\s*$", text)
-                                    or "State filesystem isolation:" not in text):
-        errors.append("Successful full-suite completion markers are missing")
+    if process.returncode == 0:
+        errors.extend(success_errors(text, capture_receipt))
     result = {
         "architecture": architecture, "started_utc": started, "completed_utc": utc(),
         "command": ["bash", "scripts/run-tests.sh"], "executed_dsp_path": str(binary),
