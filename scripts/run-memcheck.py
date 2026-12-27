@@ -14,6 +14,8 @@ import tempfile
 import threading
 import time
 
+from suite_completion import SuiteCompletion
+
 OPTIONS = ["--tool=memcheck", "--track-origins=yes", "--leak-check=no",
            "--error-exitcode=1", "--error-limit=no", "--num-callers=25"]
 
@@ -48,6 +50,7 @@ def run_suites(prefix, binaries, directory):
 
     def run_one(result):
         label, command = result["suite"], result["command"]
+        completion = SuiteCompletion(label)
         log_path = directory / result["log"]
         try:
             with log_path.open("wb") as log:
@@ -66,6 +69,7 @@ def run_suites(prefix, binaries, directory):
                     for line in child.stdout:
                         log.write(line)
                         log.flush()
+                        completion.observe(line)
                         text = line.decode("utf-8", errors="replace").rstrip("\r\n")
                         # Runner v2 commands must begin the line after whitespace.
                         # Prefixing coverage warnings would hide their annotations.
@@ -75,7 +79,8 @@ def run_suites(prefix, binaries, directory):
                             emit(f"[{label}] {text}")
                     code = child.wait()
             with state_lock:
-                result.update(exit_code=code, state="interrupted" if "interrupted_by" in result else "completed")
+                result.update(exit_code=code, completion_error=completion.problem(),
+                              state="interrupted" if "interrupted_by" in result else "completed")
                 checkpoint()
         except OSError as error:
             emit(f"::error::memcheck {label} could not run: {error}")
@@ -84,7 +89,8 @@ def run_suites(prefix, binaries, directory):
                 checkpoint()
 
     # Joining both futures is mandatory even if the first suite fails. The
-    # commands/options are unchanged; no result is inferred from log text.
+    # Valgrind status is authoritative. A separate completion check catches
+    # a successful process which did not actually run the requested suite.
     try:
         with ThreadPoolExecutor(max_workers=2) as pool:
             futures = [pool.submit(run_one, result) for result in results]
@@ -129,7 +135,7 @@ def run_suites(prefix, binaries, directory):
         for sig, handler in previous_handlers.items():
             signal.signal(sig, handler)
     failed = bool(interrupted) or any(result["state"] != "completed" or result["exit_code"] != 0
-                                     for result in results)
+                                     or result["completion_error"] is not None for result in results)
     if failed:
         print("::error::memcheck suite results: " + json.dumps(results), flush=True)
     return int(failed)
@@ -156,6 +162,14 @@ while not (root/(other+'.started')).exists():
 print('::warning::seeded-'+label+'-annotation')
 print('child '+label+' stderr', file=sys.stderr)
 print('child '+label+' finished')
+if label == 'dsp':
+ print('=== Anamorph DSP self-tests ===')
+ print('15 checks, 0 failures')
+ print('ALL TESTS PASSED')
+else:
+ print('Anamorph state-compatibility self-tests')
+ print('State test 8: preset save -> reload round-trip + exclusions')
+ print('12 checks, 0 failure(s)')
 (root/(label+'.finished')).touch()
 sys.exit(int(right if label=='state' else left))
 '''.replace("EXPECTED_OPTIONS", repr(json.dumps(legacy_options)))
@@ -173,7 +187,7 @@ sys.exit(int(right if label=='state' else left))
             assert code == int(left != 0 or right != 0), (left, right, code)
             report = json.loads((case / "results.json").read_text())
             assert [r["exit_code"] for r in report] == [left, right], report
-            assert all(r["state"] == "completed" for r in report), report
+            assert all(r["state"] == "completed" and not r["completion_error"] for r in report), report
             for label, _ in binaries:
                 assert (case / (label + ".finished")).exists(), label
                 raw = (case / (label + ".log")).read_text()
@@ -189,8 +203,64 @@ sys.exit(int(right if label=='state' else left))
                                  capture_output=True, text=True)
         assert missing.returncode == 2 and "required suite binaries missing" in missing.stderr
         if os.name == "posix":
+            completion_self_test(root)
             cancellation_self_test(root)
-    print("memcheck runner: overlap/status, missing inputs and interruption/checkpoint controls passed")
+    print("memcheck runner: overlap/status, suite completion, missing inputs and interruption/checkpoint controls passed")
+
+
+def completion_self_test(root):
+    # Drive the CLI with independent suite streams, including an exit-zero
+    # forwarder and Valgrind chatter. No installed Valgrind or build required.
+    validator = root / "forwarder"
+    validator.write_text("""#!/usr/bin/env python3
+from pathlib import Path
+import sys
+binary = Path(sys.argv[-1])
+sys.stdout.buffer.write(binary.read_bytes())
+sys.exit(int(binary.with_suffix('.status').read_text()))
+""")
+    validator.chmod(0o700)
+    binaries = [root / f"{name}_artefacts/Release/{name}"
+                for name in ("AnamorphTests", "AnamorphStateTests")]
+    for path in binaries:
+        path.parent.mkdir(parents=True)
+
+    dsp = (b"=== Anamorph DSP self-tests ===\n15 checks, 0 failures\n"
+           b"(ANAMORPH_TESTS_NO_FTZ=1 was set: the denormal invariant was NOT asserted)\n"
+           b"ALL TESTS PASSED\n")
+    state = (b"Anamorph state-compatibility self-tests\n"
+             b"State test 8: preset save -> reload round-trip + exclusions\n"
+             b"  gate (b) manifest edited: 2 checks, 1 failed, dependent checks did not run\n"
+             b"12 checks, 0 failure(s)\n")
+    footer = b"==42== ERROR SUMMARY: 0 errors from 0 contexts\n"
+
+    def check(left, right, invalid=None, exit_code=0):
+        for path, raw, code in zip(binaries, (left, right), (exit_code, 0)):
+            path.write_bytes(raw)
+            path.with_suffix(".status").write_text(str(code))
+        with tempfile.TemporaryDirectory(dir=root) as tmp:
+            process = subprocess.run([sys.executable, __file__, "--build-dir", str(root),
+                                      "--log-dir", tmp, "--valgrind", str(validator)],
+                                     capture_output=True, timeout=10)
+            assert process.returncode == int(bool(exit_code or invalid)), process
+            report = json.loads((Path(tmp) / "results.json").read_text())
+            assert [row["exit_code"] for row in report] == [exit_code, 0], report
+            for row, raw in zip(report, (left, right)):
+                assert row["state"] == "completed", report
+                assert bool(row["completion_error"]) == (row["suite"] == invalid), report
+                assert (Path(tmp) / row["log"]).read_bytes() == raw, report
+
+    check(b"==42== Memcheck\n" + dsp + footer, state + footer)
+    check(dsp.replace(b"\n", b"\r\n"), state.replace(b"\n", b"\r\n"))
+    check(dsp, state, exit_code=17)
+    for bad in (footer, state, dsp[:-1], dsp.replace(b"15 checks", b"0 checks"),
+                dsp + b"15 checks, 0 failures\n", dsp + b"  [FAIL] fixture\n",
+                b"ALL TESTS PASSED\n" + dsp, dsp + b"TESTS FAILED\n"):
+        check(bad, state, "dsp")
+    for bad in (footer, dsp, state[:-1], state.replace(b"0 failure", b"1 failure"),
+                state.replace(b"test 8:", b"test 80:"), state + b"12 checks, 0 failure(s)\n",
+                state + b"  [FAIL] fixture\n", b"12 checks, 1 failure(s)\n" + state):
+        check(dsp, bad, "state")
 
 
 def cancellation_self_test(root):
@@ -207,12 +277,17 @@ if label=='state':
  signal.signal(signal.SIGINT, signal.SIG_IGN)
 print('partial '+label, flush=True)
 (root/(label+'.started')).write_text(str(os.getpid()))
-if label=='dsp': sys.exit(0)
+if label=='dsp':
+ print('=== Anamorph DSP self-tests ===')
+ print('15 checks, 0 failures')
+ print('ALL TESTS PASSED')
+ sys.exit(0)
 while True: time.sleep(.05)
 ''')
     driver = '''import runpy,sys
 from pathlib import Path
 runner,stub,root=sys.argv[1:]
+sys.path.insert(0, str(Path(runner).parent))
 root=Path(root)
 binaries=[('dsp',root/'AnamorphTests'),('state',root/'AnamorphStateTests')]
 sys.exit(runpy.run_path(runner)['run_suites']([sys.executable,stub,str(root)],binaries,root))
@@ -234,12 +309,14 @@ sys.exit(runpy.run_path(runner)['run_suites']([sys.executable,stub,str(root)],bi
                     assert parent.poll() is None and time.monotonic() < deadline, report
                     time.sleep(.01)
                 assert report[0]["exit_code"] == 0 and report[1]["exit_code"] is None, report
+                assert report[0]["completion_error"] is None, report
                 assert "partial state" in (case / "state.log").read_text()
                 parent.send_signal(sig)
                 _, error = parent.communicate(timeout=4)
                 assert parent.returncode != 0, error
                 report = json.loads(path.read_text())
                 assert report[0]["state"] == "completed" and report[0]["exit_code"] == 0, report
+                assert report[0]["completion_error"] is None, report
                 assert (report[1]["state"] == "interrupted" and report[1]["exit_code"] == -signal.SIGKILL
                         and report[1]["interrupted_by"] == sig.name), report
                 for result in report:
@@ -276,6 +353,8 @@ def main():
     parser.add_argument("--valgrind", default="valgrind")
     args = parser.parse_args()
     if args.self_test:
+        if not __debug__:
+            parser.error("Memcheck self-test requires Python assertions")
         self_test()
         return 0
     binaries = [(label, args.build_dir / f"{name}_artefacts/Release/{name}")

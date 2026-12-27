@@ -1128,8 +1128,10 @@ overlaps those independent processes, streams labelled diagnostics and retains
 raw per-suite logs/argv/exit statuses in `Anamorph-memcheck-results`. Workflow
 commands remain unprefixed so existing coverage warnings retain their GitHub
 annotations; whole output lines are serialized. Both statuses
-are joined; either failure or an unstartable validator fails the step. The source
-lint and sanitizer step exercise overlap and failure-propagation controls first.
+are joined. Either failure, an unstartable validator or missing or contradictory
+suite completion fails the step. A finished process records any completion
+error separately from its native exit. The source lint and sanitizer step
+exercise overlap, completion and failure propagation first.
 The 60-minute cap, suite commands/options, build flags and detector/assertion
 semantics are unchanged. Final-head real-suite timing is required; see
 `worklogs/CI_MEMCHECK_BUDGET_FOLLOWUP.md` for failed-run evidence and limitations.
