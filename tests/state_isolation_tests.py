@@ -32,10 +32,10 @@ def require_full_suite(stream, wait, *, echo):
         completion.observe(line)
     status = wait()
     if status:
-        raise AssertionError(f"full State suite exited with status {status}")
+        raise AssertionError(f"full State suite failed or did not run: child exited with status {status}")
     error = completion.problem()
     if error:
-        raise AssertionError(f"State completion: {error}")
+        raise AssertionError(f"full State suite failed or did not run: State completion: {error}")
 
 
 def completion_controls():
@@ -50,6 +50,8 @@ def completion_controls():
         try:
             require_full_suite(io.BytesIO(data), lambda: code, echo=False)
         except AssertionError as error:
+            # Preserve the failure marker consumed by the Test 69 evidence collector.
+            assert str(error).startswith("full State suite failed or did not run:"), error
             assert reason in str(error), error
         else:
             raise AssertionError(f"false State success for {data!r} with status {code}")
