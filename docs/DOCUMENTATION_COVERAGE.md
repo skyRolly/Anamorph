@@ -1764,6 +1764,14 @@ Source: `CMakeLists.txt` (`cmake/MacIcon.cmake`), `scripts/check-icons.py`,
 `scripts/render-macos-icon.swift`, `scripts/test-macos-icons.py`, `.github/workflows/build.yml`.
 
 
+## POSIX pluginval discovery - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md) and the [map](REPOSITORY_MAP.md) cover
+complete enumeration before acquisition and explicit bundle selection.
+[Build](procedures/BUILD.md) records the Python download path.
+[Troubleshooting](procedures/TROUBLESHOOTING.md) explains the search error
+reproduced by the [inert wrapper tests](../scripts/test-pluginval-acquisition.py).
+
 ## pluginval concurrent first-acquisition review correction (2026-10-28)
 
 `cached_tool` in `scripts/acquire-pluginval.py` now owns the same archive/inventory/full-tree

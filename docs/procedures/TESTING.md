@@ -6775,10 +6775,13 @@ which only knows about bundles under a `Components` directory, so a freshly buil
 point the script at it with `ANAMORPH_PLUGINVAL_BUNDLE`. That variable is fail-closed: set but
 missing is an error, never a silent fall back to discovery.
 
-Discovery of the bundle is fail-closed on **ambiguity** too: exactly one match under `build/` is
-required. The previous `find … | head -n1` validated whichever bundle enumerated first, so a stale or
-multi-config tree could pass the release gate on a bundle that was not the one just built — a
-local-only hazard, which is exactly where it would go unnoticed.
+Without an explicit path, the POSIX wrapper requires a successful depth-eight
+search with exactly one match. A failed search returns the original exit status
+and diagnostic before acquisition, even if it already printed a valid path.
+Both modes in the macOS jobs use explicit VST3 and installed AU paths.
+The acquisition tests run the real wrapper with inert tools, counting preparation
+and launches for complete, ambiguous, failed and overridden searches. They also
+check the three passes and their arguments in each mode.
 
 Both wrappers prepare pluginval through `scripts/acquire-pluginval.py`, using the single
 `scripts/pluginval-release.json` authority and Python's standard library (`python3` on POSIX,
