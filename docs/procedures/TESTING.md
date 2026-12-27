@@ -7282,8 +7282,11 @@ replay exit 77, and restored success. The DSP child writes actual LF and
 CRLF bytes. Its banner, one positive zero-failure count and final pass must
 appear in order in its own stdout. An incomplete or contradictory result
 must stop the step before State, including when the DSP process exits zero.
-The fixture checks stderr and raw stdout independently. The ordered trace distinguishes the Python
-dispatcher from its test-owned native child.
+Only the launch probe captures raw stdout and stderr, checking each
+independently. The shared runner defaults to text for the CSV and
+diagnostic checks in `tests/windows_product_discovery_tests.py`. Run that
+staging test too when changing the helper. The ordered trace distinguishes
+the Python dispatcher from its test-owned native child.
 
 ## Disposable filesystem for Linux production-host tests
 

@@ -147,8 +147,8 @@ Partial search output cannot authorize either test launch.
 
 [Testing](procedures/TESTING.md#failure-analysis) and [CI](procedures/CI_CD.md)
 describe byte capture, ordered full DSP completion and native exit
-precedence in the extracted Windows step. The temporary file is per
-invocation. The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md),
+precedence in the extracted Windows step. Testing also records the shared
+staging helper's text contract. The temporary file is per invocation. The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md),
 [known issues](KNOWN_ISSUES.md) and [release policy](policies/RELEASE_POLICY.md)
 track the same macOS jobs, signing and build number operations at their
 new workflow positions.

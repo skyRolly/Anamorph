@@ -109,9 +109,11 @@ def launch_step(workflow):
             + "\nif ((Test-Path -LiteralPath variable:\\LASTEXITCODE)) { exit $LASTEXITCODE }\n")
 
 
-def run(argv, root, env=None, check=False):
+def run(argv, root, env=None, check=False, *, text=True):
+    # The staging fixture imports this helper for diagnostic strings and CSV.
     process = subprocess.run(argv, cwd=root, env=env, stdin=subprocess.DEVNULL,
-                             capture_output=True, timeout=120)
+                             capture_output=True, text=text, encoding="utf-8" if text else None,
+                             errors="replace" if text else None, timeout=120)
     if check:
         require(process.returncode == 0, f"Fixture command failed: {process}")
     return process
@@ -176,7 +178,7 @@ def main():
         initialise_repository(root, env)
 
         sid = next(csv.reader(run(["whoami", "/user", "/fo", "csv", "/nh"], root,
-                                  check=True).stdout.decode("utf-8", errors="replace").splitlines()))[-1]
+                                  check=True).stdout.splitlines()))[-1]
         require(sid.startswith("S-1-"), "Expected the test process's Windows account SID")
         dsp, state = root / DSP, root / STATE
 
@@ -185,7 +187,7 @@ def main():
             case_env = dict(env, **(control or {}))
             if dsp_output:
                 case_env["ANAMORPH_LAUNCH_DSP_OUTPUT"] = dsp_output
-            process = run(command, root, case_env)
+            process = run(command, root, case_env, text=False)
             events = read_events(root)
             expected = tuple((name, code, (dsp if name == "dsp" else state).resolve(strict=True))
                              for name, code in zip(order, codes or (0,) * len(order), strict=True))
