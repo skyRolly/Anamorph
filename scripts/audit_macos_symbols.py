@@ -13,9 +13,23 @@ import subprocess
 import tempfile
 import uuid
 import zipfile
+from contextlib import suppress
 from pathlib import Path
 
 from audit_juce_binary_debug import MAC, file_hash, unique_member, uuid_records
+
+# zipfile raises RuntimeError for unavailable codecs and encrypted members.
+# Corrupt streams can also surface errors from the optional codecs themselves.
+MEMBER_READ_ERRORS = (RuntimeError, OSError, EOFError)
+with suppress(ImportError):
+    import zlib
+    MEMBER_READ_ERRORS += (zlib.error,)
+with suppress(ImportError):
+    import lzma
+    MEMBER_READ_ERRORS += (lzma.LZMAError,)
+with suppress(ImportError):
+    from compression import zstd
+    MEMBER_READ_ERRORS += (zstd.ZstdError,)
 
 CPU = {'arm64': 0x0100000C, 'x86_64': 0x01000007}
 MH_EXECUTE, MH_BUNDLE, MH_DSYM = 2, 8, 10
@@ -231,6 +245,8 @@ def probe(tools: Path, root: Path, cell: dict) -> None:
     image, debug = root / 'image', root / 'symbols'
     for path in (image, debug):
         part = cell[path.name]
+        if 'unavailable' in part:
+            raise RuntimeError(f"{path.name}: {part['unavailable']}")
         if 'error' in part:
             raise ValueError(f"{path.name}: {part['error']}")
         ids = uuid_records(invoke(tools, cell, path, '--uuid').decode())
@@ -320,6 +336,9 @@ def audit(images: Path, symbols: Path, tools: Path, image_digest: str, symbol_di
                 for key, archive, name, filetype in [('image', z, image, kind), ('symbols', d, debug, MH_DSYM)]:
                     try:
                         members[key] = prepare(archive, name, root / key, filetype)
+                    except MEMBER_READ_ERRORS as exc:
+                        reason = f'{type(exc).__name__}: {exc}'
+                        members[key] = {arch: {'member': name, 'unavailable': reason} for arch in CPU}
                     except (ValueError, struct.error, zipfile.BadZipFile) as exc:
                         members[key] = {arch: {'member': name, 'error': str(exc)} for arch in CPU}
                 for arch in CPU:

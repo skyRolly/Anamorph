@@ -913,7 +913,8 @@ among N ordered function starts. A line number of zero has no usable
 location. Optimization and inlining can remove individual names or
 locations. Treat a successful audit as a measurement. Read each cell,
 including absent or partial data. Invalid identity or tool errors
-return nonzero. No output certifies full coverage or changes release
+return nonzero. An unreadable member leaves the other formats measurable.
+No output certifies full coverage or changes release
 eligibility.
 
 ### Windows and macOS customer upload conditions

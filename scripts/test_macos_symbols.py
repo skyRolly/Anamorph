@@ -160,6 +160,16 @@ class AuditTests(unittest.TestCase):
                             with warnings.catch_warnings():
                                 warnings.simplefilter('ignore', UserWarning)
                                 z.writestr(member, data)
+                if fault == 'unsupported' and index:
+                    # Set an unsupported method in both ZIP headers for just the AU dSYM.
+                    data = bytearray(path.read_bytes())
+                    name = audit.MAC['au'][index].encode()
+                    local, central = data.index(name) - 30, data.rindex(name) - 46
+                    self.assertEqual(data[local:local + 4], b'PK\x03\x04')
+                    self.assertEqual(data[central:central + 4], b'PK\x01\x02')
+                    for offset in (local + 8, central + 10):
+                        struct.pack_into('<H', data, offset, 98)
+                    path.write_bytes(data)
                 digest = '0' * 64 if fault == 'digest' else audit.file_hash(path)
                 argv += [option, str(path), option + '-sha256', digest]
             with patch.object(sys, 'argv', argv), patch.object(subprocess, 'run', self.llvm), \
@@ -224,6 +234,19 @@ class AuditTests(unittest.TestCase):
                         self.assertEqual(target['lookups']['_JuceAUFactory']['result'], 'wrong-wrapper')
                     if case == 'inlined':
                         self.assertEqual(target['lookups']['_JuceAUFactory']['result'], 'mapped')
+
+    def test_unreadable_member(self):
+        result, cells = self.run_case('unsupported')
+        self.assertEqual(result, 1)
+        for (fmt, _), cell in cells.items():
+            if fmt == 'au':
+                self.assertEqual(cell['status'], 'indeterminate')
+                self.assertEqual(cell['identity'], 'unverified')
+                self.assertIn('symbols:', cell['error'])
+                self.assertNotIn('lookups', cell)
+            else:
+                self.assertEqual(cell['status'], 'demonstrated-locations')
+                self.assertEqual(cell['lookups']['control']['result'], 'mapped')
 
     def test_digest(self):
         self.run_case('digest')
