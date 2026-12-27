@@ -535,7 +535,7 @@ def release_create_self_test(release):
             raise RuntimeError('Bash is required for the offline routing fixture')
         env = {'PATH': str(fixture), 'CAPTURE_PATH': str(capture), 'GITHUB_SHA': source_sha}
         recorder = r"""gh() {
-    printf '%s\0' "$@" >> "$CAPTURE_PATH"
+    printf '%s\0' "$#" "$@" >> "$CAPTURE_PATH"
 }
 readonly -f gh
 """
@@ -546,12 +546,16 @@ readonly -f gh
                                  env=env, capture_output=True, text=True)
             assert run.returncode == 0, run.stderr
             args = capture.read_bytes().split(b'\0')
-            assert args[-1] == b'' and args.count(b'create') == 1
-            return [arg.decode('utf-8') for arg in args[:-1]]
+            # Boundaries matter: a second call with just the assets could
+            # look like a single valid command after concatenation.
+            assert args[-1] == b'' and args[0] == str(len(args) - 2).encode('ascii')
+            return [arg.decode('utf-8') for arg in args[1:-1]]
 
         verify_arguments(recorded(body))
         controls = []
         for name, before, after in (
+                ('separate asset invocation', 'dist/Anamorph-"${VERSION}"-Linux.zip',
+                 '; gh dist/Anamorph-"${VERSION}"-Linux.zip'),
                 ('repeated invocation', 'gh release create', 'gh release create ignored; gh release create'),
                 ('missing target', '--target "${GITHUB_SHA}"', ''),
                 ('mutable target', '--target "${GITHUB_SHA}"', '--target main'),
