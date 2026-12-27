@@ -1875,7 +1875,7 @@ jobs:
           $cpu = [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture
           $utc = (Get-Date).ToUniversalTime().ToString('o')
           Write-Host "Win32 peer replay $utc head=$head binary=$binary os=$os cpu=$cpu Release State executable"
-          & $stateExe.FullName --editor-windows-return-key-probe
+          python scripts/suite_completion.py replay --run $stateExe.FullName
           $replay = $LASTEXITCODE
           if ($replay -eq 77) {
             Write-Host '::error::Win32 peer replay blocked because the test-owned window could not obtain native focus.'

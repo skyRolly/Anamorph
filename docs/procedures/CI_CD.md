@@ -112,6 +112,14 @@ customer bundle and installer uploads both require a successful native
 custody step. Partial evidence remains eligible for upload after a
 failed case, and debug-symbol retention keeps its own conditions.
 
+The separate constructed-message replay verifies its own stdout in the
+Windows self-test step. The checker starts the selected State executable
+with the fixed replay selector only. The ordinary State suite still runs
+through filesystem isolation. The native exit, including a focus failure (77),
+takes precedence. The same-job launch fixture requires the exact replay
+result and rejects a successful custody line in its place. This check does
+not consume or replace the native custody evidence.
+
 The Windows custody omission workflow runs on every push to
 `fix/save-preset-held-return`, without a changed-path filter. Each
 comparison still requires its reached native premise and intended
