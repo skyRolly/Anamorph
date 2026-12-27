@@ -6,6 +6,7 @@ Actions emulator. It runs Release metadata and TSan environment bodies in privat
 no installer, compiler, workflow dispatch, tag or release is executed/created.
 """
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -312,6 +313,10 @@ def verify_preflight(build):
 
 
 def verify_tsan_workspace(build):
+    def matches(text, path):
+        expected = 'halt_on_error=1:exitcode=66:report_bugs=1:suppressions='+str(path)+':print_suppressions=1'
+        return text == 'TSAN_OPTIONS='+expected+'\n'
+
     body = jobs(build)['tsan']
     match = re.search(r'      - name: Resolve TSan suppressions inside the container checkout\n        run: \|\n((?:          [^\n]*\n)+)', body)
     assert match, 'container TSan must resolve its suppression file from the real checkout'
@@ -320,14 +325,34 @@ def verify_tsan_workspace(build):
         fixture = Path(directory)/'checkout with spaces'; (fixture/'tests').mkdir(parents=True)
         suppression = fixture/'tests/tsan-suppressions.txt'
         suppression.write_text('deadlock:inert_fixture\n')
+        # The container uses pwd -P, even if TMPDIR or the checkout is a link.
+        alias = Path(directory)/'checkout alias'
+        paths = [fixture]
+        try:
+            alias.symlink_to(fixture.name, target_is_directory=True)
+        except OSError as error:
+            if (error.errno not in (errno.EPERM, errno.EACCES, errno.ENOSYS, errno.EOPNOTSUPP)
+                    and getattr(error, 'winerror', None) != 1314):
+                raise
+        else:
+            paths.append(alias)
         output = fixture/'environment'
         env = dict(os.environ, GITHUB_ENV=str(output), GITHUB_WORKSPACE='/unavailable/host/checkout',
                    TSAN_OPTIONS='suppressions=/unavailable/host/checkout/tests/tsan-suppressions.txt')
-        run = subprocess.run(['bash','-e','-o','pipefail','-c',command], cwd=fixture, env=env, capture_output=True, text=True)
-        assert run.returncode == 0, run.stdout+run.stderr
-        expected = 'halt_on_error=1:exitcode=66:report_bugs=1:suppressions='+str(suppression)+':print_suppressions=1'
-        assert output.read_text() == 'TSAN_OPTIONS='+expected+'\n'
+        for checkout in paths:
+            physical = checkout.resolve(strict=True)/suppression.relative_to(fixture)
+            good = f'TSAN_OPTIONS=halt_on_error=1:exitcode=66:report_bugs=1:suppressions={physical}:print_suppressions=1\n'
+            if (not matches(good, physical)
+                    or matches(good, physical.parent/'sibling'/physical.name)
+                    or matches(good.replace('halt_on_error=1:exitcode=66', 'exitcode=66:halt_on_error=1'), physical)):
+                raise AssertionError('TSAN_OPTIONS comparison controls failed')
+            output.unlink(missing_ok=True)
+            run = subprocess.run(['bash','-e','-o','pipefail','-c',command], cwd=checkout, env=env, capture_output=True, text=True)
+            assert run.returncode == 0, run.stdout+run.stderr
+            if not matches(output.read_text(), physical):
+                raise RoutingError('TSAN_OPTIONS must use the physical checkout path and exact option order')
         return {'production_environment_body_executed': True, 'checkout_path_contains_spaces': True,
+                'linked_checkout_exercised': alias in paths,
                 'unavailable_host_path_rejected': True, 'sanitizer_or_compiler_executed': False,
                 'sanitizer_flags_and_suppression_rules_changed': False}
 
@@ -701,6 +726,30 @@ LR4_UPLOADS = {
     'sanitizers': ('Retain individual memcheck logs and exit statuses', 'Anamorph-memcheck-results'),
     'fuzz': ('Upload fuzz findings', 'Anamorph-fuzz-findings'),
 }
+# Ordered step names and exact argv after any configure command. These
+# commands run under the runner's default fail-fast shell in both profiles.
+LR4_EXECUTION = {
+    'sanitizers': (
+        (LR4_CONFIGURES['sanitizers'][0][0], ()),
+        ('Build test targets (sanitized)', ('cmake --build build-san --target AnamorphTests AnamorphStateTests',)),
+        ('Self-tests under ASan + UBSan', (
+            './build-san/AnamorphTests_artefacts/RelWithDebInfo/AnamorphTests',
+            './build-san/AnamorphStateTests_artefacts/RelWithDebInfo/AnamorphStateTests')),
+        (LR4_CONFIGURES['sanitizers'][1][0], ('cmake --build build-vg --target AnamorphTests AnamorphStateTests',)),
+        ('valgrind memcheck (both suites)', (
+            'python3 scripts/run-memcheck.py --self-test',
+            'exec python3 scripts/run-memcheck.py --build-dir build-vg --log-dir build/valgrind-logs')),
+    ),
+    'fuzz': (
+        (LR4_CONFIGURES['fuzz'][0][0], ()),
+        ('Build the fuzz target', ('cmake --build build-fuzz --target AnamorphFuzzState',)),
+        ('Fuzz filesystem lifecycle controls', ('python3 tests/fuzz_isolation_tests.py ./build-fuzz/AnamorphFuzzState',)),
+        ('Fuzz setStateInformation (bounded, fixed seed)', (
+            'mkdir -p fuzz-findings',
+            './build-fuzz/AnamorphFuzzState tests/fuzz-corpus -seed=20260818 -max_total_time=90 '
+            '-rss_limit_mb=4096 -print_final_stats=1 -artifact_prefix=fuzz-findings/')),
+    ),
+}
 
 
 def lr4_fields(text, indent):
@@ -752,28 +801,59 @@ def lr4_expression_spacing(text):
     return re.sub(r'\$\{\{\s*([\w.-]+)\s*\}\}', lambda m: '${{' + m[1] + '}}', text)
 
 
-def lr4_configure_step(step, directory):
-    if lr4_expression_spacing(lr4_scalar(step.get('if'))) not in ('', 'true', '${{true}}'):
-        raise RoutingError(directory + ': LR4 configure step must run for both profiles')
-    command = lr4_expression_spacing(lr4_scalar(step.get('run'))).replace('\\\n', '')
-    lookups = []
-    for line in command.splitlines():
+def lr4_commands(step, name):
+    """Only direct commands, one per logical line. Never execute workflow text."""
+    for key in ('if', 'continue-on-error', 'run'):
+        value, block = step.get(key, ('', ''))
+        if block.strip() and not re.fullmatch(r'\s*[|>][-+]?(?:\s+#.*)?\s*', value):
+            raise RoutingError(name + ': unsupported multiline ' + key)
+    if 'if' in step and lr4_expression_spacing(lr4_scalar(step['if'])) not in ('true', '${{true}}'):
+        raise RoutingError(name + ': step must run for both profiles')
+    if ('continue-on-error' in step
+            and lr4_expression_spacing(lr4_scalar(step['continue-on-error'])) not in ('false', '${{false}}')):
+        raise RoutingError(name + ': step must propagate failure')
+    if step.keys() - {'name', 'run', 'env', 'id', 'if', 'continue-on-error'} or 'run' not in step:
+        raise RoutingError(name + ': unsupported LR4 run step')
+    commands, args = [], []
+    for line in lr4_expression_spacing(lr4_scalar(step['run'])).splitlines():
+        # Strip only unambiguous comments. A backslash in a comment cannot
+        # continue a command. Quoting must balance on each physical line.
+        code = re.split(r'^#|\s+#', line, maxsplit=1)[0]
+        if code != line and code.endswith('\\'):
+            raise RoutingError(name + ': comment after LR4 line continuation')
+        line = code
+        continued = line.endswith((' \\', '\t\\'))
+        if continued:
+            line = line[:-1]
+        if '\\' in line or '#' in line:
+            raise RoutingError(name + ': unsupported LR4 shell syntax')
+        # Only the literal cache reset can precede a configure invocation.
+        # Quoted control operators are arguments, not shell control flow.
+        if not commands and not args and name.startswith('Configure '):
+            line = re.sub(r'^\s*ccache\s+--zero-stats\s*\|\|\s*true\s*(?:&&\s*|$)', '', line)
         tokens = shlex.shlex(line, posix=True, punctuation_chars=True)
         tokens.whitespace_split = True
         try:
-            args = list(tokens)
+            args.extend(tokens)
         except ValueError as exc:
-            raise RoutingError(directory + ': unsupported quoting in LR4 configure command') from exc
-        prefix = ['ccache', '--zero-stats', '||', 'true']
-        if args == prefix:
-            continue
-        if args[:5] == prefix + ['&&']:
-            args = args[5:]
-        if not args:
-            continue
+            raise RoutingError(name + ': unsupported quoting in LR4 command') from exc
+        if not continued and args:
+            commands.append(args)
+            args = []
+    if args:
+        raise RoutingError(name + ': incomplete LR4 command')
+    return commands
+
+
+def lr4_configure_step(commands, directory):
+    lookups, builds = [], []
+    for args in commands:
         if args[0] != 'cmake' or any(re.fullmatch(r'[;&|<>]+', token) for token in args):
             raise RoutingError(directory + ': expected a direct LR4 configure command')
         if args[:3] == ['cmake', '--build', directory]:
+            if not lookups:
+                raise RoutingError(directory + ': build before configure')
+            builds.append(args)
             continue
         lookups.append(args[1:])
     if len(lookups) != 1:
@@ -783,26 +863,40 @@ def lr4_configure_step(step, directory):
     build_dirs = []
     arguments = iter(lookups[0])
     for arg in arguments:
-        if arg.startswith(('-C', '-U', '--preset')) or arg in ('--', '-P'):
-            raise RoutingError(directory + ': unsupported LR4 configure override ' + arg)
         if arg.startswith('-B'):
             build_dirs.append(arg[2:] or next(arguments, ''))
-        if arg.startswith('-D'):
+        elif arg.startswith('-D'):
             key, sep, value = (arg[2:] or next(arguments, '')).partition('=')
             if key.split(':', 1)[0] == LR4_SELECTOR:
                 selectors.append(value if sep else None)
+        elif not (arg.startswith('-G') and (arg[2:] or next(arguments, '')) == 'Ninja'):
+            raise RoutingError(directory + ': unsupported LR4 configure option ' + arg)
     if len(build_dirs) != 1 or str(PurePosixPath(build_dirs[0])) != directory:
         raise RoutingError(directory + ': LR4 configure targets the wrong build directory')
     if selectors != [LR4_MATRIX_VALUE]:
         raise RoutingError(directory + ': expected one active LR4 selector from matrix.lr4-diagnostic')
+    return builds
 
 
 def verify_lr4_bindings(job, body):
-    steps_field = lr4_fields(body, 4).get('steps')
+    fields = lr4_fields(body, 4)
+    if ('defaults' in fields or 'continue-on-error' in fields
+            or re.search(r'^    (?![a-z][a-z0-9-]*:)[^ #\n]', body, re.M)):
+        raise RoutingError(job + ': unexpected LR4 job execution override')
+    steps_field = fields.get('steps')
     if not steps_field or lr4_scalar(steps_field):
         raise RoutingError(job + ': expected an active steps list')
-    parts = re.split(r'^      - +', steps_field[1], flags=re.M)[1:]
-    steps = [lr4_fields('        ' + part, 8) for part in parts]
+    # A bare dash can introduce a command on a later line. Do not misread
+    # it as the unused tail of the preceding step.
+    if re.search(r'^      (?!- [a-z][a-z0-9-]*:)[^ #\n]', steps_field[1], re.M):
+        raise RoutingError(job + ': unsupported LR4 step header')
+    parts = re.split(r'^      - ', steps_field[1], flags=re.M)[1:]
+    steps = []
+    for part in parts:
+        text = '        ' + part
+        if re.search(r'^        (?![a-z][a-z0-9-]*:)[^ #\n]', text, re.M):
+            raise RoutingError(job + ': unsupported LR4 step field')
+        steps.append(lr4_fields(text, 8))
 
     def step_named(name):
         matches = [step for step in steps if lr4_scalar(step.get('name')) == name]
@@ -810,8 +904,30 @@ def verify_lr4_bindings(job, body):
             raise RoutingError(job + ': missing or ambiguous active LR4 step ' + name)
         return matches[0]
 
-    for name, directory in LR4_CONFIGURES[job]:
-        lr4_configure_step(step_named(name), directory)
+    configure = dict(LR4_CONFIGURES[job])
+    # An extra run step could reconfigure the same directory between the
+    # inspected configure and build. The only other shell step reports stats.
+    required = {name for name, _ in LR4_EXECUTION[job]}
+    for step in steps:
+        name = lr4_scalar(step.get('name'))
+        if 'run' in step and name not in required:
+            if (name != 'Compiler cache statistics'
+                    or lr4_scalar(step['run']).split() != 'ccache --show-stats --verbose || true'.split()):
+                raise RoutingError(job + ': unexpected LR4 run step ' + name)
+    previous = -1
+    for name, expected in LR4_EXECUTION[job]:
+        step = step_named(name)
+        current = steps.index(step)
+        if current <= previous:
+            raise RoutingError(name + ': incorrect LR4 step order')
+        previous = current
+        commands = lr4_commands(step, name)
+        if name in configure:
+            commands = lr4_configure_step(commands, configure[name])
+        if commands != [command.split() for command in expected]:
+            raise RoutingError(name + ': expected direct LR4 commands in order')
+        if name == 'valgrind memcheck (both suites)' and lr4_scalar(step.get('id')) != 'memcheck':
+            raise RoutingError(name + ': missing memcheck evidence id')
 
     upload_step, upload_name = LR4_UPLOADS[job]
     cache = step_named('Restore the compiler cache')
@@ -826,6 +942,7 @@ def verify_lr4_bindings(job, body):
         if not lr4_scalar(step.get('uses')).startswith(action) or value != expected:
             raise RoutingError(job + ': LR4 ' + action.split('@')[0] + ' ' + field + ' must preserve the profile suffix')
     return {'configure_builds': [directory for _, directory in LR4_CONFIGURES[job]],
+            'required_steps_in_order': [name for name, _ in LR4_EXECUTION[job]],
             'separate_cache_key_restore_prefix_and_evidence_name': True}
 
 
@@ -847,7 +964,7 @@ def lr4_binding_controls():
                else '        run: |\n'
                     f'          cmake -B ./{directory} \\\n'
                     f'            -D{LR4_SELECTOR}=${{{{ matrix.lr4-diagnostic }}}}\n'
-                    f'          cmake --build {directory} --target AnamorphTests\n')
+                    f'          cmake --build {directory} --target AnamorphTests AnamorphStateTests\n')
             for name, directory in LR4_CONFIGURES[job]
         ]
         clang = f'ccache-ubuntu-{job}${{{{ matrix.artifact-suffix }}}}-clang${{{{ env.ANAMORPH_CLANG_VERSION }}}}-'
@@ -861,13 +978,42 @@ def lr4_binding_controls():
                  '        uses: actions/upload-artifact@fixture\n'
                  '        with:\n'
                  f'          name: {upload_name}${{{{ matrix.artifact-suffix }}}}\n')
-        good = '    steps:\n' + ''.join(configure) + other
+        if job == 'sanitizers':
+            actions = (configure[0]
+                       + '      - name: Build test targets (sanitized)\n'
+                         '        run: cmake  --build "build-san" --target AnamorphTests AnamorphStateTests\n'
+                         '      - name: Self-tests under ASan + UBSan\n'
+                         '        run: |\n'
+                         '          "./build-san/AnamorphTests_artefacts/RelWithDebInfo/AnamorphTests"\n'
+                         '          ./build-san/AnamorphStateTests_artefacts/RelWithDebInfo/AnamorphStateTests\n'
+                       + configure[1]
+                       + '      - name: valgrind memcheck (both suites)\n'
+                         '        id: memcheck\n'
+                         '        run: |\n'
+                         '          python3 scripts/run-memcheck.py --self-test\n'
+                         '          exec python3 scripts/run-memcheck.py --build-dir build-vg \\\n'
+                         '            --log-dir build/valgrind-logs\n')
+            launches = ('"./build-san/AnamorphTests_', './build-san/AnamorphStateTests_', 'exec python3')
+        else:
+            actions = (configure[0]
+                       + '      - name: Build the fuzz target\n'
+                         '        run: cmake --build build-fuzz --target AnamorphFuzzState\n'
+                         '      - name: Fuzz filesystem lifecycle controls\n'
+                         '        run: python3 tests/fuzz_isolation_tests.py ./build-fuzz/AnamorphFuzzState\n'
+                         '      - name: Fuzz setStateInformation (bounded, fixed seed)\n'
+                         '        run: |\n'
+                         '          mkdir -p fuzz-findings\n'
+                         "          './build-fuzz/AnamorphFuzzState' tests/fuzz-corpus \\\n"
+                         '            -seed=20260818 -max_total_time=90 -rss_limit_mb=4096 \\\n'
+                         '            -print_final_stats=1 -artifact_prefix=fuzz-findings/\n')
+            launches = ("'./build-fuzz/AnamorphFuzzState'",)
+        good = '    steps:\n' + actions + other
         verify_lr4_bindings(job, good)
         bad = {}
         selector_error = 'expected one active LR4 selector'
         for index, (_, directory) in enumerate(LR4_CONFIGURES[job]):
-            start = len('    steps:\n') + sum(map(len, configure[:index]))
             section = configure[index]
+            start = good.index(section)
             # Preserve a valid configure invocation when removing the flag.
             omitted = section.replace(' \\\n', '\n') if directory == 'build-vg' else section
             omitted = re.sub(r'^ +-D(?: "|ANAMORPH_LR4_DIAGNOSTIC_TESTS)[^\n]*\n', '',
@@ -902,12 +1048,44 @@ def lr4_binding_controls():
             'expected exactly one active LR4 configure command')
         bad['disabled configure'] = (good.replace('        run: >- # folded configure\n',
             '        if: false\n        run: >- # folded configure\n', 1), 'must run for both profiles')
+        direct = 'expected direct LR4 commands'
+        bad['late reconfigure'] = (good + '      - run: cmake -B ' + target + ' -D' + LR4_SELECTOR + '=OFF\n',
+                                   'unexpected LR4 run step')
+        bad['nested reconfigure'] = (good + '      - # configure\n'
+                                     '          run: cmake -B ' + target + ' -D' + LR4_SELECTOR + '=OFF\n',
+                                     'unsupported LR4 step header')
+        bad['view only'] = (good.replace('cmake -B', 'cmake -N -B', 1), 'unsupported LR4 configure option')
+        for name, _ in LR4_EXECUTION[job]:
+            header = '      - name: ' + name + '\n'
+            bad[name + ' OFF only'] = (good.replace(header, header + "        if: matrix.lr4-diagnostic == 'OFF'\n"),
+                                       'must run for both profiles')
+            bad[name + ' nonblocking'] = (good.replace(header, header + '        continue-on-error: true\n'),
+                                          'must propagate failure')
+        for launch in launches:
+            for prefix in ('echo ', '# '):
+                bad[prefix + launch] = (good.replace(launch, prefix + launch), direct)
         if job == 'sanitizers':
-            build = '          cmake --build build-vg --target AnamorphTests\n'
+            build = '          cmake --build build-vg --target AnamorphTests AnamorphStateTests\n'
             chained = (build.rstrip() + f' && cmake -B build-vg -D{LR4_SELECTOR}=OFF'
                        ' && cmake --build build-vg --target AnamorphTests\n')
             bad['build followed by configure override'] = (
                 good.replace(build, chained, 1), 'expected a direct LR4 configure command')
+            bad['ignored State failure'] = (good.replace('/AnamorphStateTests\n', '/AnamorphStateTests || true\n'), direct)
+            bad['no Memcheck liveness'] = (good.replace('          python3 scripts/run-memcheck.py --self-test\n', ''), direct)
+            bad['only DSP for Memcheck'] = (good.replace(build, build.replace(' AnamorphStateTests', '')), direct)
+            bad['wrong Memcheck directory'] = (good.replace('--build-dir build-vg', '--build-dir build-san'), direct)
+            bad['continued comment'] = (good.replace('--build-dir build-vg ', '--build-dir build-vg \\ # '),
+                                        'comment after LR4 line continuation')
+            bad['different shell'] = (good.replace('        id: memcheck', '        shell: bash {0}\n        id: memcheck'),
+                                      'unsupported LR4 run step')
+        else:
+            bad['wrong target'] = (good.replace('--target AnamorphFuzzState', '--target AnamorphTests'), direct)
+            bad['no time limit'] = (good.replace(' -max_total_time=90', ''), direct)
+            bad['inert lifecycle'] = (good.replace('run: python3', 'run: echo python3'), direct)
+            start = actions.index('      - name: Fuzz filesystem')
+            split = actions.index('      - name: Fuzz setStateInformation')
+            reversed_steps = actions[:start] + actions[split:] + actions[start:split]
+            bad['lifecycle too late'] = (good.replace(actions, reversed_steps), 'incorrect LR4 step order')
         for label, (fixture, reason) in bad.items():
             if fixture == good:
                 raise AssertionError(job + ': unchanged LR4 fixture ' + label)
@@ -924,6 +1102,13 @@ def lr4_binding_controls():
 
 def lr4_matrix_self_test(build, release):
     """Retain diagnostic checks on development runs and production gates on reused builds."""
+    # The same run bodies can ignore exit statuses under a custom shell.
+    # These jobs rely on the runner default and have no working-dir override.
+    defaults = re.compile(r"""^['"]?defaults['"]?\s*:""", re.M)
+    if not defaults.search('jobs:\n  example: {}\ndefaults:\n  run:\n    shell: bash {0}\n'):
+        raise AssertionError('LR4 missed a workflow shell override')
+    if defaults.search(build):
+        raise RoutingError('review workflow defaults before relying on LR4 run steps')
     selectors = jobs(build)
     direct_caller = re.search(r'^name: (.+)$', build, re.M)[1]
     release_caller = re.search(r'^name: (.+)$', release, re.M)[1]
