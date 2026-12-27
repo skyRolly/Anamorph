@@ -3554,10 +3554,28 @@ jobs:
               }
               if (Test-Path -LiteralPath $out) { return 'stale output' }
               [string[]]$dumpArgs = @()
-              if ($suite -eq 'transitions') { $dumpArgs = @('--transitions') }
+              if ($suite -eq 'transitions') {
+                $dumpArgs = @('--transitions')
+                $expected = 'dsp-dump transition self-check passed: 5 scenarios, all repeatable and discriminating.'
+              } else {
+                $expected = 'dsp-dump self-check passed: 32 scenarios, all repeatable and all distinct.'
+              }
+              # Separate native redirection preserves stdout bytes, including the final newline.
+              $check = "$out.self-check"
+              $err = "$check.stderr"
+              if ((Test-Path -LiteralPath $check) -or (Test-Path -LiteralPath $err)) { return 'stale self-check' }
               $global:LASTEXITCODE = $null
-              & $exe @dumpArgs --self-check *> $null
-              if ($null -eq $LASTEXITCODE -or $LASTEXITCODE -ne 0) { return 'self-check' }
+              & $exe @dumpArgs --self-check > $check 2> $err
+              $code = $LASTEXITCODE
+              $diagnostics = @(Get-Content -LiteralPath $err)
+              foreach ($line in $diagnostics) { Write-Host "[$dir/$suite stderr] $line" }
+              foreach ($line in (Get-Content -LiteralPath $check)) { Write-Host "[$dir/$suite] $line" }
+              if ($null -eq $code -or $code -ne 0) { return "self-check exit $code" }
+              $text = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Convert-Path -LiteralPath $check)))
+              if ($diagnostics.Count -ne 0 -or
+                  (-not $text.Equals("$expected`r`n") -and -not $text.Equals("$expected`n"))) {
+                return 'invalid self-check output'
+              }
               $global:LASTEXITCODE = $null
               & $exe @dumpArgs > $out 2>&1
               if ($null -eq $LASTEXITCODE -or $LASTEXITCODE -ne 0) { return 'run' }

@@ -33,22 +33,40 @@ int main(int argc, char **argv) {
     if (!log) return 65;
     fprintf(log, "dump %c %s %s\n", kind, suite, self ? "self-check" : "run");
     if (fclose(log) != 0) return 66;
-    if (self) return 0;
     const char *mode = getenv("ANAMORPH_DUMP_CASE");
-    if (kind == 'b' && mode && strcmp(mode, "producer exit") == 0) return 17;
+    if (!self && kind == 'b' && mode && strcmp(mode, "producer exit") == 0) return 17;
+    FILE *output = stdout;
+    int status = 0;
+    if (self && kind == 'b' && !transitions && mode) {
+        if (strcmp(mode, "self-check b steady stderr only") == 0) output = stderr;
+        if (strcmp(mode, "self-check b steady exit 3") == 0) status = 3;
+        if (status || strcmp(mode, "self-check b steady stderr") == 0)
+            fputs("dsp-dump self-check FAILED: fixture diagnostic\n", stderr);
+    }
     char path[64];
-    snprintf(path, sizeof(path), "%c-%s.txt", kind, suite);
+    snprintf(path, sizeof(path), "%c-%s%s.txt", kind, suite, self ? "-check" : "");
     FILE *input = fopen(path, "r");
     if (!input) return 67;
     char row[256];
     while (fgets(row, sizeof(row), input)) {
-        if (fputs(row, stdout) == EOF) return 68;
+        if (fputs(row, output) == EOF) return 68;
     }
-    return fclose(input) == 0 && fflush(stdout) == 0 ? 0 : 69;
+    return fclose(input) == 0 && fflush(output) == 0 ? status : 69;
 }
 '''
 WRAPPER = r'''
 $ErrorActionPreference = 'stop'
+if ($env:ANAMORPH_DUMP_CASE -eq 'self-check b steady launch error') {
+  # Withdraw the test-owned executable after the real identity check.
+  function Get-FileHash([string]$LiteralPath) {
+    $hash = Microsoft.PowerShell.Utility\Get-FileHash -LiteralPath $LiteralPath
+    if ($LiteralPath -like 'build-b*') {
+      Rename-Item -LiteralPath $LiteralPath -NewName 'unavailable.exe'
+      Add-Content -LiteralPath events -Value 'withdrew B'
+    }
+    return $hash
+  }
+}
 function cmake {
   $operation, $dir = $args[0], $args[1]
   if ($operation -eq '-B') {
@@ -156,12 +174,24 @@ RECEIPT_MUTATIONS = tuple(
     "receipt c steady status",
 )
 
+SELF_CHECK_CASES = tuple(
+    f'self-check b {suite} {fault}'
+    for suite in ('steady', 'transitions')
+    for fault in ('empty', 'failed', 'duplicate', 'wrong suite', 'both', 'wrong count',
+                  'truncated', 'unterminated')
+) + (
+    'self-check a steady empty', 'self-check a transitions empty',
+    'self-check b steady stale', 'self-check b steady launch error', 'self-check b steady exit 3',
+    'self-check b steady stderr', 'self-check b steady stderr only',
+    'self-check c steady failed', 'self-check c transitions empty',
+)
+
 CASES = ('valid', 'unstarted ab steady', 'unstarted ab transitions', 'empty success',
              'unexpected exit', 'stale report', 'stale dump', 'wrong suite', 'wrong digest', 'wrong exit',
              'incorrect flags', 'changed executable', 'producer exit', 'truncated dump', 'steady latency', 'steady hash',
              'transition latency', 'transition trace', 'transition hash', 'mixed transitions',
              'unstarted c steady', 'c summary unavailable', 'reordered input',
-             'receipt ab steady reverse rows', *RECEIPT_MUTATIONS, 'restored')
+             'receipt ab steady reverse rows', *RECEIPT_MUTATIONS, *SELF_CHECK_CASES, 'restored')
 
 CHANGE_RECEIPT = r'''
 import json
@@ -347,6 +377,18 @@ if os.getenv('ANAMORPH_DUMP_CASE') == 'incorrect flags' and profile == 'B':
 
     for build, records, traces in (('a', steady, transitions), ('b', other, other_transitions),
                                     ('c', steady, transitions)):
+        # The later rows remain valid even when the separate self-check is defective.
+        for suite, source, wrong in (('steady', steady, transitions), ('transitions', transitions, steady)):
+            marker = source.splitlines()[0] + '\n'
+            failed = marker.replace('passed:', 'FAILED:')
+            fault = case.partition(f'self-check {build} {suite} ')[2]
+            output = {
+                'empty': '', 'failed': failed, 'duplicate': marker * 2,
+                'wrong suite': wrong.splitlines()[0] + '\n', 'both': failed + marker,
+                'wrong count': marker.replace('32 scenarios', '31 scenarios').replace('5 scenarios', '4 scenarios'),
+                'truncated': marker[:-2] + '\n', 'unterminated': marker[:-1],
+            }.get(fault, marker)
+            (root / f'{build}-{suite}-check.txt').write_text(output, encoding='ascii')
         paths = root / f'{build}-steady.txt', root / f'{build}-transitions.txt'
         if case == 'reordered input' and build == 'b':
             paths[0].write_bytes(reformatted(records, ('haas-', 'velvet-', 'chorus-', 'dimensional-'), (1,)))
@@ -360,6 +402,8 @@ if os.getenv('ANAMORPH_DUMP_CASE') == 'incorrect flags' and profile == 'B':
         require(stale.returncode == 0, 'The stale report premise must be a valid earlier result')
     if case == 'stale dump':
         (root / 'd-a.txt').write_text(steady, encoding='ascii')
+    if case == 'self-check b steady stale':
+        shutil.copyfile(root / 'b-steady-check.txt', root / 'd-b.txt.self-check')
 
 
 def observe(root, executable, case, step, repository):
@@ -372,6 +416,9 @@ def observe(root, executable, case, step, repository):
                ANAMORPH_DUMP_STUB=str(executable), ANAMORPH_DUMP_PYTHON=sys.executable,
                ANAMORPH_DUMP_CASE=case)
     process = run(['pwsh', '-NoProfile', '-NonInteractive', '-Command', '. ./wrapper.ps1'], root, env)
+    if case == 'self-check b steady stale':
+        require((root / 'd-b.txt.self-check').read_bytes() == (root / 'b-steady-check.txt').read_bytes(),
+                'A previous self-check was overwritten')
     events = (root / 'events').read_text(encoding='utf-8').splitlines() if (root / 'events').is_file() else []
     summary_path = root / ('summary-required' if case == 'c summary unavailable' else 'summary')
     summary = summary_path.read_text(encoding='utf-8-sig') if summary_path.is_file() else ''
@@ -392,9 +439,35 @@ def check_old(case, process, events, summary, reports):
 
 
 def check_fixed(case, process, events, summary, reports):
-    good = case in {'valid', 'restored', 'steady latency', 'unstarted c steady', 'c summary unavailable',
-                    'reordered input', 'receipt ab steady reverse rows', 'receipt c steady status'}
+    good = case.startswith('self-check c ') or case in {
+        'valid', 'restored', 'steady latency', 'unstarted c steady', 'c summary unavailable',
+        'reordered input', 'receipt ab steady reverse rows', 'receipt c steady status',
+    }
     require((process.returncode == 0) == good, f'{case}: unexpected exit: {process}, {events}')
+    if case in {'valid', 'restored'}:
+        expected = [f'dump {build} {suite} {action}'
+                    for builds in ('ab', 'c') for suite in ('steady', 'transitions') for build in builds
+                    for action in ('self-check', 'run')]
+        require([event for event in events if event.startswith('dump ')] == expected,
+                f'{case}: missing or out-of-order self-check or run: {events}')
+    if case.startswith('self-check '):
+        _, build, suite, fault = case.split(' ', 3)
+        mode = 'c' if build == 'c' else 'ab'
+        slot = mode if suite == 'steady' else 'transitions-' + mode
+        reason = {'stale': 'stale self-check', 'launch error': 'launch error',
+                  'exit 3': 'self-check exit 3'}.get(fault, 'invalid self-check output')
+        launches = 0 if fault in {'stale', 'launch error'} else 1
+        require(events.count(f'dump {build} {suite} self-check') == launches and
+                f'dump {build} {suite} run' not in events and f'checker {mode} {suite} attempt' not in events and
+                reports[slot] is None and f'({reason})' in process.stdout,
+                f'{case}: wrong failure or trusted a later dump: {events}, {process}')
+        if fault in {'stderr', 'exit 3'}:
+            require('FAILED: fixture diagnostic' in process.stdout, f'{case}: lost stderr diagnostic')
+        if fault == 'launch error':
+            require('withdrew B' in events, f'{case}: did not exercise the real launch failure')
+        if mode == 'c':
+            require('::warning::informational' in process.stdout and 'INFRASTRUCTURE failure' not in summary,
+                    f'{case}: optional C must warn and preserve both A/B verdicts')
     if good:
         require(events.count('flag check') == 1, f'Missing or duplicated target verification: {events}')
         required = [event for event in events if event.startswith('checker ab')]
