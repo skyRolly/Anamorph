@@ -1178,6 +1178,14 @@ portability/performance, production regressions and visual acceptance remain pen
 synthetic results are not a machine budget. NR-003 stays Deferred; later PR merges
 and release operations remain unauthorized.
 
+## Per-process Memcheck results - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md#concurrent-memcheck-execution-controls)
+and [CI](procedures/CI_CD.md) distinguish process status from the
+[suite evidence](../scripts/suite_completion.py) in each raw stream.
+The [runner](../scripts/run-memcheck.py) checks both results while
+retaining the cancellation checkpoints and the independent Valgrind verdict.
+
 ## Memcheck cancellation evidence review — 2026-11-01
 
 Accepted #203's timeout-artifact finding. Replaced the cancellation-excluding

@@ -696,8 +696,25 @@ alias suppression remain different evidence. No frozen waveform is introduced.
 
 The sanitizer job runs the independent DSP/state Valgrind processes through
 `python3 scripts/run-memcheck.py --build-dir build-vg`. Both must finish with zero
-status. Raw stdout/stderr per suite and command/exit-code JSON are retained;
-labelled output remains live even when the 60-minute job cap cancels execution.
+status and prove completion in their own output. After the DSP banner, require
+one positive check count with zero failures, then `ALL TESTS PASSED`. After the
+State banner, require the State test 8 preset round trip and one positive
+zero-failure State summary. This direct run has no isolation wrapper. The
+manifest test's seeded failures and the Memcheck FTZ warning remain expected.
+
+`python3 scripts/run-memcheck.py --self-test` exercises both streams through
+the CLI, including empty, swapped, truncated and conflicting results. Run
+with assertions enabled. The runner keeps the raw logs and native exit codes.
+For a single recorded child, the same parser can be exercised independently
+with `python3 scripts/suite_completion.py dsp child.log` (or `state`). It copies
+the original bytes, accepts `-` for stdin and has no access to the child
+status. The launcher must enforce that status too.
+
+A completed child also records `completion_error` in `results.json` (null on
+valid evidence). A nonzero exit always fails. Valgrind retains responsibility
+for reporting memory errors through its exit status.
+
+Labelled output remains live even when the 60-minute job cap cancels execution.
 The upload also runs after cancellation while the runner remains available;
 skipped/unstarted suites do not upload. Atomic status checkpoints retain completed
 peer results and explicitly incomplete statuses before both processes finish.
