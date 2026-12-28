@@ -96,11 +96,9 @@ FreeType/Fontconfig, X11 (`libx11/xcomposite/xcursor/xext/xinerama/xrandr/xrende
 **`libegl-dev` is required since JUCE 9** (it creates Linux OpenGL contexts via EGL instead of
 GLX; ADR-0022). If `libwebkit2gtk-4.1-dev` is unavailable, try `libwebkit2gtk-4.0-dev`.
 
-Three of these serve **pluginval**, not the build: `xvfb` (the editor tests need a display) and
-`curl` + `unzip` (`run-pluginval.sh` downloads and extracts the pluginval release). The `curl`
-CLI is *not* implied by `libcurl4-openssl-dev`, which is only the development headers —
-GitHub-hosted runners preinstall both tools, so a missing one surfaces on a fresh machine or a
-minimal container rather than in CI.
+The pluginval editor tests use `xvfb` for a display. The full profile also
+installs `curl` and `unzip` as general utilities. Both pluginval wrappers use
+Python's standard library to download, verify and unpack the locked release.
 Evidence [Verified]: scripts/setup-linux.sh:66-74 (the core package list), :83-88 (what the
 `full` profile adds), :18-20 (the EGL note),
 :13-17 (the curl/unzip note).
@@ -216,7 +214,9 @@ Evidence [Verified]: CMakeLists.txt (the `AnamorphHardening` x86-64 baseline blo
 
 - Ubuntu apt mirrors (`archive.ubuntu.com` / `ports.ubuntu.com`) — `setup-linux.sh`.
 - `github.com` — JUCE source (pinned commit SHA via FetchContent).
-- `github.com` — pluginval release (only for `scripts/run-pluginval.sh`).
+- `github.com` for pluginval, including HTTPS redirects to
+  `release-assets.githubusercontent.com` or `objects.githubusercontent.com`
+  (scripts/acquire-pluginval.py:174-192).
 
 Evidence [Verified]: scripts/setup-linux.sh:8-12.
 

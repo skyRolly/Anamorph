@@ -379,6 +379,7 @@ class AcquisitionTests(unittest.TestCase):
             platform, host = ("macOS", "darwin") if sys.platform == "darwin" else ("Linux", "linux")
             (root / "build" / (PRODUCT + ".vst3")).mkdir(parents=True)
             env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"])
+            env.pop("ANAMORPH_PLUGINVAL_BUNDLE", None)
         lock, blob = fixture(platform)
         lock_path = scripts / "fixture-lock.json"
         lock_path.write_text(json.dumps(lock))
@@ -415,6 +416,76 @@ class AcquisitionTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0, result.stdout)
             self.assertIn("pluginval setup failure", result.stdout)
             self.assertEqual(len(marker.read_text().splitlines()), 6)
+
+    @unittest.skipIf(os.name == "nt", "POSIX bundle discovery")
+    def test_shell_bundle_discovery(self):
+        scripts = self.root / "scripts"
+        scripts.mkdir()
+        wrapper = scripts / "run-pluginval.sh"
+        shutil.copyfile(SCRIPTS / wrapper.name, wrapper)
+        # Keep the wrapper (including run_one_pass) intact. Only the tools
+        # it calls are fixtures. Record preparation separately from launches.
+        (scripts / "acquire-pluginval.py").write_text(
+            "from pathlib import Path\n"
+            "with open('events', 'a') as log: print('acquire', file=log)\n"
+            "print(Path(__file__).with_name('validator'))\n")
+        real_find = shutil.which("find")
+        self.assertIsNotNone(real_find)
+        for name, body in {
+            "find": """echo find >> events
+if [ "$FAULT" != before ]; then
+    "$REAL_FIND" "$@" || exit $?
+fi
+if [ -n "$FAULT" ]; then
+    echo 'fixture: incomplete enumeration' >&2
+    exit 23
+fi
+""",
+            "xvfb-run": 'test "$1" = -a || exit 2\nshift\nexec "$@"\n',
+            "validator": 'printf "%s\\n" validate "$@" >> events\n',
+        }.items():
+            tool = scripts / name
+            tool.write_text("#!/bin/sh\n" + body)
+            tool.chmod(0o700)
+
+        events = self.root / "events"
+        build = self.root / "build"
+        bundle = build / "Release build" / (PRODUCT + ".vst3")
+
+        def check(status, diagnostic, *, fault="", override=None):
+            env = dict(os.environ, PATH=str(scripts) + os.pathsep + os.environ["PATH"],
+                       REAL_FIND=real_find, FAULT=fault)
+            env.pop("ANAMORPH_PLUGINVAL_BUNDLE", None)
+            if override is not None:
+                env["ANAMORPH_PLUGINVAL_BUNDLE"] = str(override)
+            for mode, flags in (("deterministic", ["--random-seed", "1"]), ("randomise", ["--randomise"])):
+                with self.subTest(mode=mode, diagnostic=diagnostic, fault=fault, override=override):
+                    events.write_text("")
+                    result = subprocess.run(["bash", str(wrapper), "10", mode, "vst3"], env=env,
+                                            cwd=self.root, text=True, capture_output=True, timeout=15)
+                    expected = ["find"] if override is None else []
+                    if status == 0:
+                        expected += ["acquire"] + ["validate", "--strictness-level", "10", *flags,
+                                                   "--validate", str(override or bundle), "--timeout-ms", "600000"] * 3
+                    self.assertEqual(events.read_text().splitlines(), expected, result)
+                    self.assertEqual(result.returncode, status, result)
+                    self.assertIn(diagnostic, result.stdout + result.stderr)
+                    if fault:
+                        self.assertIn("fixture: incomplete enumeration", result.stderr)
+
+        build.mkdir()
+        check(1, "not found")
+        bundle.mkdir(parents=True)
+        check(0, "ALL 3")
+        check(23, "search did not complete", fault="before")
+        check(23, "search did not complete", fault="after")
+        staged = self.root / "Staged copy" / bundle.name
+        check(1, "nothing is there", override=staged)
+        staged.mkdir(parents=True)
+        check(0, "ALL 3", override=staged)
+        (build / bundle.name).mkdir()
+        check(1, "is ambiguous")
+        check(23, "search did not complete", fault="after-two")
 
     def test_shell_wrapper_setup_propagation(self):
         self.wrapper(False)
