@@ -171,6 +171,15 @@ removal and observes namespace exit before removal during startup interruption,
 running interruption and normal command exit. The production resolver and
 existing release gates are unchanged.
 
+## POSIX DSP completion - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md#failure-analysis) explains the separate
+DSP exit and completion checks in the [launcher](../scripts/run-tests.sh).
+[CI](procedures/CI_CD.md) runs the disposable discovery and output controls
+before using it. The controls distinguish the shell's missing-runner status
+from an actual DSP child exit. They do not exercise the separately launched
+sanitizer or realtime suites.
+
 ## POSIX self-test discovery - 2026-12-22 UTC
 
 [Testing](procedures/TESTING.md#failure-analysis) records the diagnostic for
