@@ -425,15 +425,10 @@ case "$FORMAT" in
     *) echo "Unknown format '$FORMAT' (expected vst3|au)"; exit 2 ;;
 esac
 
-# An explicit bundle path overrides discovery. This exists for ONE case and is
-# fail-closed for it: macOS Audio Units are resolved by the system through
-# `AudioComponentFindNext`, which only ever finds components the AudioComponent
-# registry knows about -- i.e. bundles under a Components directory. A freshly
-# built, never-installed .component in the build tree may therefore report ZERO
-# plugin types no matter how correct it is, so the macOS job installs it first and
-# points here. Set-but-missing is an ERROR rather than a fall back to discovery:
-# silently validating a DIFFERENT bundle than the caller named is the failure the
-# ambiguity check below exists to prevent.
+# macOS CI supplies explicit paths for both the VST3 and the installed AU.
+# AudioComponentFindNext only sees registered components, so a build-tree
+# .component can report zero plugin types. If a named path is missing, never
+# silently validate a different bundle from the build tree.
 if [ -n "${ANAMORPH_PLUGINVAL_BUNDLE:-}" ]; then
     if [ ! -e "$ANAMORPH_PLUGINVAL_BUNDLE" ]; then
         echo "ANAMORPH_PLUGINVAL_BUNDLE is set to '$ANAMORPH_PLUGINVAL_BUNDLE' but nothing is there."
@@ -441,13 +436,18 @@ if [ -n "${ANAMORPH_PLUGINVAL_BUNDLE:-}" ]; then
     fi
     BUNDLE_MATCHES="$ANAMORPH_PLUGINVAL_BUNDLE"
 else
-    # Fail closed on ABSENCE and on AMBIGUITY, matching scripts/run-tests.sh. The
-    # previous `find ... | head -n1` validated whichever bundle find happened to
-    # emit first: with a multi-config layout or a leftover build tree the release
-    # gate could pass on a different .vst3 than the one just built. CI always has
-    # a single fresh tree, so this only bites locally -- which is exactly where it
-    # would go unnoticed.
-    BUNDLE_MATCHES="$(find "$BUILD_DIR" -maxdepth 8 -name "$BUNDLE_NAME" 2>/dev/null || true)"
+    # As in scripts/run-tests.sh, require a complete search before counting.
+    # A traversal can print one match and then fail before finding a second.
+    # Keep the build-first diagnostic below for a missing build directory.
+    BUNDLE_MATCHES=""
+    if [ -d "$BUILD_DIR" ]; then
+        BUNDLE_MATCHES="$(find "$BUILD_DIR" -maxdepth 8 -name "$BUNDLE_NAME")" || {
+            status=$?
+            echo "$BUNDLE_NAME search did not complete under $BUILD_DIR (find exit $status)." >&2
+            exit "$status"
+        }
+    fi
+
     BUNDLE_COUNT="$(printf '%s' "$BUNDLE_MATCHES" | grep -c . || true)"
     if [ "$BUNDLE_COUNT" -eq 0 ]; then
         echo "$BUNDLE_NAME not found under $BUILD_DIR -- build first (scripts/build.sh)."

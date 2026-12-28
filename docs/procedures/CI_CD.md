@@ -199,8 +199,10 @@ gate for both new drafts and the authorized recreated 0.10.0 candidate. Release 
 extractor, required native jobs, caller permissions and manual-publication boundary are unchanged.
 Draft creation now explicitly sets `--target "${GITHUB_SHA}"`, matching its manifest source
 instead of retaining mutable `main`. The routing check executes the actual creation body with
-a recording `gh` stub; missing/wrong targets, missing `--draft` and missing `--verify-tag` must
-fail. The stub verifies the title, notes path and all 11 asset arguments; it never contacts GitHub.
+a Bash function that records `gh` arguments. The fixture uses only builtins and an
+isolated `PATH` so an unexecutable temporary file cannot redirect the test to
+an installed CLI. It verifies one invocation, the immutable target, `--draft`,
+`--verify-tag`, title, notes path and all 11 asset arguments.
 
 ## Release reusable-workflow permission contract (2026-10-30)
 
@@ -507,7 +509,7 @@ jobs that guard classes the build matrix cannot see:
 | **windows-avx2-ab** | `windows-latest` (MSVC) | two twin-dump builds — baseline vs `/arch:AVX2` — validated then compared hash-for-hash; **no packaging**; raw dump/JSON evidence artifact; **BLOCKING** on invalid A/B or differing scenario hashes, with NUMERICAL vs INFRASTRUCTURE labelled; latency is separate warning-only metadata, C stays informational | — |
 | **linux-lto-tests** | `ubuntu-latest` + **floating `gcc:16`** (major pinned, patch not) | GCC `-flto`: both test targets only (Standalone off); **no packaging, no artifacts** | — (the suites against LTO codegen, the GCC warning gate, and the two instruments' liveness builds) |
 | **realtime** | `ubuntu-latest` | Clang `-fsanitize=realtime`: the DSP suite only (Standalone off); **no packaging, no artifacts** | — (the audio path under RealtimeSanitizer, plus the leaf-layer `-Wfunction-effects` check) |
-| **fuzz** | `ubuntu-latest` | Clang libFuzzer + ASan/UBSan: `AnamorphFuzzState` only (tests and Standalone off); **no packaging, no artifacts** | — (`setStateInformation` under libFuzzer) |
+| **fuzz** | `ubuntu-latest` | Clang libFuzzer + ASan/UBSan: `AnamorphFuzzState` only (tests and Standalone off); **no packaging, findings uploaded on failure** | — (`setStateInformation` under libFuzzer) |
 
 The default DSP, State and fuzz test builds use the same approved crossover
 sources as the plugin, including the integrated H4 Dry recovery owner. The
@@ -640,8 +642,9 @@ completed verdicts intact.
   links `juce_recommended_lto_flags` — a defect the optimiser acts on only at `-flto` is invisible to
   every non-LTO artefact in this pipeline, and LTO is what users install. Linux+Clang uses **lld**
   (`AnamorphHardening`, probed with `check_linker_flag`): GNU ld scans a static archive once, while
-  Clang's LTO codegen runs after that scan and then needs members it passed over. GCC — the shipped
-  Linux build — never reaches that branch, so the released binary's link is unchanged.
+  Clang's LTO codegen runs after that scan and then needs members it passed over. The shipped
+  Linux build uses Clang and lld (ADR-0073). The separate GCC compatibility
+  job does not exercise that link.
 - **sanitizers** — ASan + UBSan over both suites, then **valgrind memcheck** over both suites from a
   separate *unsanitized* Release build. The point is to catch **on Linux** defects that only
   *manifest* elsewhere: Linux hands back zero-filled pages and macOS does not, so an uninitialised
@@ -1849,7 +1852,7 @@ in the same change set. The 0.9.4 round's six entries are that case, and the blo
 | `Anamorph-Windows-debug` | `Anamorph.vst3.pdb`, `Anamorph.standalone.pdb` | error |
 | `Anamorph-macOS` | loose staged files: universal stripped `Anamorph.vst3` + `.component` (AU) + `.app` + `INSTALL.txt` | error |
 | `Anamorph-macOS-installer` | `Anamorph-<version>-macOS.pkg` (VST3 + AU + app components) | error |
-| `Anamorph-macOS-debug` | `Anamorph.vst3.dSYM`, `Anamorph.component.dSYM`, `Anamorph.app.dSYM` — **produced on every run since 2026-08-18**. It used to be absent from every run: Release+LTO left the DWARF in ld64's temporary object, gone before `dsymutil`, so the validated-dSYM condition never held. `-Wl,-object_path_lto` retains that object; zero usable dSYMs is now an **error**, and each dSYM is still individually validated (DWARF payload, UUID match across slices, ≥1 compile unit) before it is kept | error |
+| `Anamorph-macOS-debug` | Developer dSYMs for the VST3, AU and Standalone bundles that pass the per-bundle check (nonempty payload, matching UUID list and at least one compile unit across the slices). The artifact can be incomplete. | error if none qualify after packaging |
 | `Anamorph-macOS-Intel-AppKit-attempt-<attempt>` | Internal replay evidence. Exact thin State executable, build and dependency receipt, raw AppKit output, process result, optional pump trace and `SHA256SUMS`. An incomplete attempt can retain a subset. | error |
 
 The [macOS debug check](https://github.com/skyRolly/Anamorph/blob/b8092641a7e39b8a8244f25688576f3a4d23c038/.github/workflows/build.yml#L2643-L2655)
@@ -1859,6 +1862,24 @@ information and line tables before relying on source locations. In the
 [#322 job](../KNOWN_ISSUES.md#apple-silicon-au-validation-and-symbol-coverage-2026-12-26-utc),
 `dsymutil` warned about the arm64 object and all reported compile units
 were in the x86_64 slice.
+
+Individual discards warn. After successful packaging, a non-cancelled job fails
+at its last assertion if none passed the aggregate check. Staged
+customer and installer uploads have separate predicates.
+CMakeLists.txt:311-316 assumes unique LTO paths under one directory.
+The workflow's listing requires only a nonempty directory. It sorts
+UUID values without architecture labels and counts compile units
+across each dSYM. The [#328 job](https://github.com/skyRolly/Anamorph/actions/runs/52022426603/job/160849634446)
+listed a single lto.o, timestamp mismatches and arm64 object warnings,
+yet accepted 48 units per bundle. The [staged images](https://github.com/skyRolly/Anamorph/actions/runs/52022426603/artifacts/17944112560)
+and [developer symbols](https://github.com/skyRolly/Anamorph/actions/runs/52022426603/artifacts/17944231285)
+matched by slice UUID. All arm64 slices lacked debug information and
+line tables. Only the Standalone wrapper appeared among the x86_64
+plugin-client roots. The five AU and VST3 entry points on each
+architecture yielded no locations. All three x86_64 control addresses
+and the Standalone x86_64 entry did resolve. See the [offline location
+audit](TESTING.md#offline-macos-source-locations). The observation limits diagnosis of #322 and
+does not establish how objects were retained or explain its abort.
 
 The `Anamorph-<OS>` artifacts hold **loose files** so a downloaded artifact extracts
 straight to the payload (no nested archive); the artifact transport drops Unix executable

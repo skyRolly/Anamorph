@@ -736,6 +736,94 @@ static void probeRestoreTailReentry()
     }
 }
 
+// State 116 F2. Couple each actual fuzz input to its migration, independently
+// of the XML fixtures in tests 4-6. The parameter values below are plain units.
+static void checkLegacySeed (const char* name, LegacyLayout layout,
+                             const juce::MemoryBlock& blob, AnamorphAudioProcessor& p)
+{
+    const bool bare = layout == LegacyLayout::bare;
+    const bool oldSlots = layout == LegacyLayout::oldSlots;
+    const bool view = layout == LegacyLayout::view;
+    const int active = oldSlots ? 1 : 0;
+    const int oversample = bare ? 1 : (oldSlots ? 2 : 3);
+    const double width = bare ? 1.5 : (oldSlots ? 1.2 : 0.8);
+    const double other = oldSlots ? 1.8 : 1.5;
+    const auto label = juce::String ("leg F2: ") + name;
+
+    // Equivalent modern keys would apply the same sound but bypass the old read.
+    const auto xml = BlobCodec::unwrap (blob);
+    const auto* slots = xml != nullptr ? xml->getChildByName ("AB") : nullptr;
+    const bool slotKeys = slots != nullptr
+                       && slots->hasAttribute ("slotA") == oldSlots && slots->hasAttribute ("slotB") == oldSlots
+                       && slots->hasAttribute ("slotAParams") == view && slots->hasAttribute ("slotBParams") == view;
+    const bool shape = xml != nullptr && xml->hasTagName (bare ? "ANAMORPH" : "AnamorphRoot")
+                       && xml->getChildByName ("ANAMORPH_INTERNAL") == nullptr
+                       && (bare ? slots == nullptr : slotKeys);
+    check (shape, (label + " root, Settings source and slot keys").toRawUTF8());
+
+    for (const bool reused : { false, true })
+    {
+        if (reused)
+        {
+            // Dirty both slots, the live sound and Settings on the same processor.
+            p.abSwitchTo (0);
+            p.getPresets().load (1);
+            setPlain (p, "width", 0.4f);
+            p.abSwitchTo (1);
+            p.getPresets().load (1);
+            setPlain (p, "width", 1.7f);
+            p.abSwitchTo (0);
+            p.abSwitchTo (1 - active);
+            setPlain (p, "drive", 9.0f);
+            p.getInternal().oversampleValue().setValue (4);
+            checkNear (plainOf (p, "width"), active == 0 ? 1.7 : 0.4, 1.0e-5,
+                       (label + "preloaded width").toRawUTF8());
+            checkNear (plainOf (p, "drive"), 9.0, 1.0e-5, (label + "preloaded drive").toRawUTF8());
+            const auto previous = stateTreeOf (p).getChildWithName ("AB");
+            check (p.abActiveSlot() == 1 - active && (int) p.getInternal().oversampleValue().getValue() == 4
+                       && previous["slotAName"].toString().isNotEmpty()
+                       && previous["slotBName"].toString() != "Slot B Preset",
+                   (label + " distinguishable previous project").toRawUTF8());
+            p.setStateInformation (blob.getData(), (int) blob.getSize());
+        }
+
+        const auto leg = label + (reused ? " reused: " : " fresh: ");
+        checkNear (plainOf (p, "width"), width, 1.0e-5, (leg + "live width").toRawUTF8());
+        if (bare)
+            checkNear (plainOf (p, "drive"), 6.0, 1.0e-5, (leg + "legacy drive").toRawUTF8());
+        check (p.abActiveSlot() == active, (leg + "active slot").toRawUTF8());
+        check ((int) p.getInternal().oversampleValue().getValue() == oversample,
+               (leg + "oversample combo ID").toRawUTF8());
+
+        // Save before switching away: the active slot is overwritten on departure.
+        const auto saved = stateTreeOf (p);
+        const auto ab = saved.getChildWithName ("AB");
+        const auto sound = saved.getChildWithName ("ANAMORPH");
+        checkNear ((double) sound.getChildWithProperty ("id", "width")["value"], width, 1.0e-5,
+                   (leg + "saved width").toRawUTF8());
+        check ((int) saved.getChildWithName ("ANAMORPH_INTERNAL")["int_oversample"] == oversample,
+               (leg + "saved oversample").toRawUTF8());
+        check (ab.hasProperty ("active") && (int) ab["active"] == active
+                   && ab.hasProperty ("slotAParams") && ab.hasProperty ("slotBParams")
+                   && ! ab.hasProperty ("slotA") && ! ab.hasProperty ("slotB"),
+               (leg + "saved active slot and modern slot keys").toRawUTF8());
+        if (view)
+            checkStr (ab["slotBName"].toString(), "Slot B Preset", (leg + "saved B name").toRawUTF8());
+        if (oldSlots)
+            check (ab["slotAName"].toString().isEmpty() && ab["slotABase"].toString().isNotEmpty(),
+                   (leg + "legacy A has no name and a derived baseline").toRawUTF8());
+
+        p.abSwitchTo (1 - active);
+        check (p.abActiveSlot() == 1 - active, (leg + "switched to the other slot").toRawUTF8());
+        checkNear (plainOf (p, "width"), other, 1.0e-5, (leg + "other slot width").toRawUTF8());
+        if (view)
+            checkStr (p.getPresets().currentName(), "Slot B Preset", (leg + "recalled B name").toRawUTF8());
+        p.abSwitchTo (active);
+        check (p.abActiveSlot() == active, (leg + "returned to the live slot").toRawUTF8());
+        checkNear (plainOf (p, "width"), width, 1.0e-5, (leg + "return width").toRawUTF8());
+    }
+}
+
 // The fuzzer starts with these exact bytes as an input to host restore. Cycle
 // the same processor through the seed and an omission with the same outer
 // sound. Read the hidden setting and B slot as independent witnesses.

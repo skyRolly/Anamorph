@@ -13945,6 +13945,9 @@ namespace
     }
 }
 
+enum class LegacyLayout { bare, oldSlots, view };
+static void checkLegacySeed (const char*, LegacyLayout, const juce::MemoryBlock&, AnamorphAudioProcessor&);
+
 static void testHostStateIsBoundedBeforeTheParser()
 {
     std::printf ("State test 116: the host chunk and each A/B payload are bounded before the parser (ADR-0056)\n");
@@ -14346,17 +14349,14 @@ static void testHostStateIsBoundedBeforeTheParser()
         // and no A/B decode -- while `REPOSITORY_MAP.md` said they existed so the fuzzer would
         // "start from inputs that already reach the parser rather than from noise".
         //
-        // NOTHING IN THE PIPELINE COULD SEE THAT. The `fuzz` job's pass condition is "no
-        // sanitizer fired", which a corpus that reaches nothing satisfies perfectly. So the
-        // liveness condition lives HERE, where it is asserted on every platform on every push:
-        // each seed must still be a restore that MOVES A PARAMETER. Re-compressing a seed, or
-        // truncating one, or regenerating one through a future JUCE that changes the container,
-        // fails this leg loudly instead of quietly emptying the fuzz budget.
+        // A sanitizer pass cannot prove reachability. Require the parameter movement AND
+        // the intended migration: exchanging two valid seeds also moves the width.
         const auto corpusDir = fixtureDir().getParentDirectory().getChildFile ("fuzz-corpus");
         int live = 0;
-        for (const char* name : { "legacy_0_2_bare_apvts.bin",
-                                  "legacy_pre_0_6_4_ab_slots.bin",
-                                  "legacy_pre_0_8_4_view_params.bin" })
+        struct Seed { const char* name; LegacyLayout layout; };
+        for (const auto& [name, layout] : { Seed { "legacy_0_2_bare_apvts.bin", LegacyLayout::bare },
+                                           Seed { "legacy_pre_0_6_4_ab_slots.bin", LegacyLayout::oldSlots },
+                                           Seed { "legacy_pre_0_8_4_view_params.bin", LegacyLayout::view } })
         {
             const auto file = corpusDir.getChildFile (name);
             juce::MemoryBlock blob;
@@ -14366,14 +14366,10 @@ static void testHostStateIsBoundedBeforeTheParser()
                 continue;
             }
 
-            // The seed carries the framing the wrapper reads...
             const bool framed = blob.getSize() > 8
                              && juce::ByteOrder::littleEndianInt (blob.getData()) == 0x21324356;
             check (framed, (juce::String ("leg F2: ") + name + " carries the host-chunk framing").toRawUTF8());
 
-            // ...and, fed to the real entry point, it APPLIES. `width` is the observable: every
-            // one of the three fixtures carries a non-default one, so a seed that decodes to
-            // nothing leaves the default standing and fails here.
             auto [pHeapOwner, p] = heapProcessorFixture();
             const float before = plainOf (p, "width");
             p.setStateInformation (blob.getData(), (int) blob.getSize());
@@ -14381,7 +14377,11 @@ static void testHostStateIsBoundedBeforeTheParser()
             const bool applied = ! juce::exactlyEqual (before, after);
             check (applied, (juce::String ("leg F2: ") + name
                              + " reaches the parser and applies (the fuzzer starts from a real restore)").toRawUTF8());
-            if (applied) ++live;
+            if (applied)
+            {
+                ++live;
+                checkLegacySeed (name, layout, blob, p);
+            }
             std::printf ("  [leg F2] %-34s %5d B, width %.4f -> %.4f\n",
                          name, (int) blob.getSize(), (double) before, (double) after);
         }
