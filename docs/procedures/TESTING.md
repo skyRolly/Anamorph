@@ -6461,8 +6461,16 @@ ASAN_OPTIONS=detect_leaks=0 \
 `exit()` double-frees in `DeletedAtShutdown::deleteAll()` during `__run_exit_handlers`. Leak coverage
 for the same code is the `sanitizers` job's, which runs with `detect_leaks=1`.
 
-The ordinary State corpus checks exercise the retained three legacy seeds and
-the compact wrapped Settings/A/B seed. The wrapped test restores the actual
+State test 116 leg F2 feeds the three unchanged legacy binaries through
+`setStateInformation`. In addition to framing and parameter movement, it checks
+each layout, the live and re-saved width, the oversampling combo ID and both
+directions of a slot switch on fresh and preloaded processors. The bare 0.2
+seed restores drive 6 and width 1.5 with default Settings. The pre-0.6.4
+slot keys restore B at 1.2, A at 1.8 and combo 2. The pre-0.8.4 seed uses
+modern slot keys but legacy view settings, with A at 0.8, B at 1.5 named
+`Slot B Preset` and combo 3. Tests 4-6 exercise the XML fixtures independently.
+
+The separate wrapped Settings/A/B test restores the actual
 corpus bytes, switches to B, and alternates twice with a copy omitting the
 Settings child and B sound payload. The outer width still applies on each
 load. The hidden oversampling value, B width and B preset identity witness
