@@ -93,8 +93,21 @@
   0.151 ms of test-thread CPU). The final dequeue took only 10.139 ms.
   The trace cannot identify the source or distinguish blocking from
   descheduling. No change to the replay or product was present on #324.
-- **Likelihood and impact:** eight documented required-CI check 23 failures
-  through the `b4bf9208` attempt. Their causes may differ. The recurrence
+- **2026-12-27 UTC, PR #337:** [attempt 1](https://github.com/skyRolly/Anamorph/actions/runs/52117053360/job/161152998547)
+  at `8c697699` passed 7,642 DSP and 17,228 State checks on native Intel.
+  The separate AppKit replay failed check 23. The [original Intel archive](https://github.com/skyRolly/Anamorph/actions/runs/52117053360/artifacts/17979622984)
+  records exit 1 without a launcher timeout. Its 120 committed AKTPUMP3
+  records (56 phases, zero drops) show successful posting and no callback
+  entry during the 3,370.638 ms wait. The first CF call took 2,259.515 ms
+  elapsed and 216.037 ms of test-thread CPU. From entry to `beforeTimers`,
+  the trace shows 2,232.131 ms elapsed and 190.680 ms of CPU. This time
+  the fourteenth AppKit dequeue spanned the nominal three-second point
+  on the trace clock. It returned no event after 1,071.565 ms. No thread
+  CPU samples bracket that dequeue. The trace cannot identify a source
+  or distinguish blocking from descheduling. It does not establish that
+  the text receiver rejected input.
+- **Likelihood and impact:** nine documented required-CI check 23 failures
+  through the `8c697699` attempt. Their causes may differ. The recurrence
   rate and any supported-host or product impact are unknown. A prior Intel
   replay and the ARM64 replay in the first failing workflow passed. The
   cause of the failures remains open.
