@@ -203,6 +203,13 @@ staging helper's text contract and access denial through the binary pipe.
 The launch step retains its original line count, so the downstream workflow
 references return to their original positions.
 
+## Windows replay completion - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md) and [CI](procedures/CI_CD.md) separate
+the constructed-message replay signature from native custody traces.
+The checker uses the selected Release executable and fixed replay selector.
+The startup controls cover access denial and keep the original event order.
+
 ## Windows self-test launch failures - 2026-12-23 UTC
 
 [CI/CD](procedures/CI_CD.md) and [Testing](procedures/TESTING.md#failure-analysis)

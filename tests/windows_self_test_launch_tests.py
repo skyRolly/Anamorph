@@ -25,6 +25,9 @@ BANNER = "=== Anamorph DSP self-tests ===\n"
 SUMMARY = "23 checks, 0 failures\n"
 PASSED = "ALL TESTS PASSED\n"
 DSP_OK = BANNER + SUMMARY + PASSED
+REPLAY_OK = ("7 checks, 0 failures in test-owned Win32 replay; "
+             "constructed messages, 48 kHz/128, no audio device\n")
+CUSTODY = "173 checks, 0 failures in the owned Windows custody regression\n"
 
 STUB = r"""
 #include <fcntl.h>
@@ -46,7 +49,9 @@ int main(int argc, char **argv) {
         result = getenv("ANAMORPH_LAUNCH_STATE_CHILD_EXIT") != NULL ? 19 : 0;
     } else if (argc == 2 && strcmp(argv[1], "--editor-windows-return-key-probe") == 0) {
         event = "replay";
-        result = getenv("ANAMORPH_LAUNCH_REPLAY_EXIT") != NULL ? 77 : 0;
+        output = getenv("ANAMORPH_LAUNCH_REPLAY_OUTPUT");
+        const char *code = getenv("ANAMORPH_LAUNCH_REPLAY_EXIT");
+        if (code != NULL) result = atoi(code);
     }
     if (event == NULL) return 2;
     if (output != NULL) {
@@ -182,19 +187,24 @@ def main():
         require(sid.startswith("S-1-"), "Expected the test process's Windows account SID")
         dsp, state = root / DSP, root / STATE
 
-        def check(label, order, codes=(), diagnostic=None, control=None, dsp_output=DSP_OK):
+        def check(label, order, codes=(), diagnostic=None, control=None, dsp_output=DSP_OK,
+                  replay_output=REPLAY_OK):
             (root / "events.log").unlink(missing_ok=True)
             case_env = dict(env, **(control or {}))
             if dsp_output:
                 case_env["ANAMORPH_LAUNCH_DSP_OUTPUT"] = dsp_output
+            if replay_output:
+                case_env["ANAMORPH_LAUNCH_REPLAY_OUTPUT"] = replay_output
             process = run(command, root, case_env, text=False)
             events = read_events(root)
             expected = tuple((name, code, (dsp if name == "dsp" else state).resolve(strict=True))
                              for name, code in zip(order, codes or (0,) * len(order), strict=True))
             output = (process.stdout + process.stderr).decode("utf-8", errors="replace")
-            if "dsp" in order and dsp_output:
-                require(dsp_output.encode("ascii") in process.stdout and b"dsp fixture stderr" in process.stderr,
-                        f"{label}: lost native output\n{output}")
+            for event, data in (("dsp", dsp_output), ("replay", replay_output)):
+                if event in order and data:
+                    require(data.encode("ascii") in process.stdout
+                            and f"{event} fixture stderr".encode("ascii") in process.stderr,
+                            f"{label}: lost native {event} output\n{output}")
             require(events == expected and (process.returncode != 0) == (diagnostic is not None)
                     and (not codes or process.returncode == codes[-1])
                     and (diagnostic is None or diagnostic in output),
@@ -255,8 +265,23 @@ def main():
               control={"ANAMORPH_LAUNCH_STATE_DISPATCH_EXIT": "1"})
         check("State child exit 19", ORDER[:3], (0, 0, 19), diagnostic="",
               control={"ANAMORPH_LAUNCH_STATE_CHILD_EXIT": "1"})
+        check("replay CRLF", ORDER, replay_output=REPLAY_OK.replace("\n", "\r\n"))
+        for label, output in (
+                ("silent", ""),
+                ("custody only", CUSTODY),
+                ("DSP only", DSP_OK),
+                ("zero checks", REPLAY_OK.replace("7 ", "0 ", 1)),
+                ("failed checks", REPLAY_OK.replace("0 failures", "1 failures")),
+                ("wrong configuration", REPLAY_OK.replace("/128", "/64")),
+                ("truncated", REPLAY_OK[:-1]),
+                ("duplicate", REPLAY_OK + REPLAY_OK),
+                ("conflicting", CUSTODY + REPLAY_OK),
+                ("late failure", REPLAY_OK + "Win32 Save replay failed at check 12: control\n")):
+            check("replay " + label, ORDER, diagnostic="replay completion:", replay_output=output)
         check("replay exit 77", ORDER, (0, 0, 0, 77), diagnostic="Win32 peer replay blocked",
-              control={"ANAMORPH_LAUNCH_REPLAY_EXIT": "1"})
+              control={"ANAMORPH_LAUNCH_REPLAY_EXIT": "77"}, replay_output="")
+        check("replay exit 27 with completion", ORDER, (0, 0, 0, 27), diagnostic="",
+              control={"ANAMORPH_LAUNCH_REPLAY_EXIT": "27"})
 
         # Deny execution on the fixture only. Discovery and hashing can still read it.
         with denied(dsp, "X", sid, root):
@@ -269,7 +294,7 @@ def main():
                 raise RuntimeError("The denied fixture unexpectedly started")
             check("DSP launch denied", (), diagnostic="dsp launch failed: [WinError 5]")
         try:
-            check("replay launch denied", ORDER[:3], diagnostic="ResourceUnavailable",
+            check("replay launch denied", ORDER[:3], diagnostic="replay launch failed: [WinError 5]",
                   control={"ANAMORPH_LAUNCH_DENY_REPLAY": sid})
         finally:
             run(["icacls", str(state), "/remove:d", f"*{sid}"], root, check=True)

@@ -7557,6 +7557,14 @@ queued release and distinct press, and the host-offer path with a
 pending character. The observer crosses both posted Save boundaries and
 checks the written preset and metadata.
 
+On the regular Windows CI step the probe must exit zero and write exactly
+one complete Win32 replay result to stdout with a positive check count and
+zero failures. The [launcher controls](../../tests/windows_self_test_launch_tests.py)
+preserve its native status and test empty, truncated, repeated and unrelated
+results. In particular, successful custody regressions cannot stand in for
+the replay. Exit 77 remains a failed prerequisite. If the replay cannot
+start, the fixture requires the original WinError 5 and no replay event.
+
 The separate Windows custody step runs
 `--editor-windows-custody-probe <route> <key>` with the overlay's test-only
 trace enabled. `scripts/run-windows-custody-tests.py` runs each route in
