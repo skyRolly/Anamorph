@@ -2149,6 +2149,253 @@ static void checkEngineDryRetirement (int lane, anamorph::OversampleFactor facto
                  incomingLoss ? "incoming" : "outgoing", lane, latency, double (last), boundary, double (next));
 }
 
+// The final split and allpass can have a representable wide retry while
+// the large injected history decays. Use the approved float ladder first,
+// then the independent extended-precision calculation only on that path.
+struct FourBandDryOracle
+{
+    using Leaf = anamorph::H4OracleLR4Xover;
+    using History = anamorph::WarmDryTestAccess;
+    Leaf dx[3], dax[3];
+    bool valid = true;
+
+    static auto read (Leaf& leaf, int lane)
+    {
+        const auto s = History::integrators (leaf, lane);
+        return std::array { *s[0], *s[1], *s[2], *s[3] };
+    }
+
+    static void write (Leaf& leaf, int lane, const std::array<float, 4>& values)
+    {
+        const auto s = History::integrators (leaf, lane);
+        for (std::size_t i = 0; i < values.size(); ++i)
+            *s[i] = values[i];
+    }
+
+    std::array<float, 2> upper (int lane, float input, bool split)
+    {
+        auto& leaf = split ? dx[2] : dax[2];
+        const auto prior = read (leaf, lane);
+        float low {}, high {};
+        if (split)
+            leaf.processSample (lane, input, low, high);
+        else
+            high = leaf.processSampleAllpass (lane, input);
+        const auto next = read (leaf, lane);
+        if (std::isfinite (low) && std::isfinite (high)
+            && std::all_of (next.begin(), next.end(), [] (float x) { return std::isfinite (x); }))
+            return { low, high };
+
+        Filter snapshot;
+        snapshot.restoreCoefficients (48000., 16000.f);
+        Access::setState (snapshot, 0, prior); // calculate reads lane zero.
+        const auto wide = calculate (snapshot, input, split);
+        if (! fits (wide.low) || ! fits (wide.high) || ! std::all_of (wide.state.begin(), wide.state.end(), fits))
+        {
+            valid = false;
+            return {};
+        }
+        std::array<float, 4> repaired {};
+        std::transform (wide.state.begin(), wide.state.end(), repaired.begin(),
+                        [] (long double x) { return static_cast<float> (x); });
+        write (leaf, lane, repaired);
+        return { static_cast<float> (wide.low), static_cast<float> (wide.high) };
+    }
+
+    struct Frame { float aligned, input, compensation; };
+
+    Frame advance (int lane, float clean, bool reconstruct = true)
+    {
+        float first {}, rest {}, second {}, high {};
+        dx[0].processSample (lane, clean, first, rest);
+        dx[1].processSample (lane, rest, second, high);
+        const auto top = upper (lane, high, true);
+        if (! reconstruct)
+            return { clean, 0.f, 0.f }; // All three splits still receive their high-path inputs.
+        const float compensation = dax[1].processSampleAllpass (lane, first);
+        const float sum = upper (lane, compensation + second, false)[1];
+        return { (sum + top[0]) + top[1], first, compensation };
+    }
+
+    bool matches (const auto& bank, int lane)
+    {
+        const auto exact = [lane] (Leaf& leaf, const Filter& actual) {
+            const auto expected = read (leaf, lane);
+            return std::all_of (expected.begin(), expected.end(), [] (float x) { return std::isfinite (x); })
+                && sameWetWords (expected, state (actual, lane));
+        };
+        for (int i = 0; i < 3; ++i)
+            if (! exact (dx[i], bank.dx[i]) || ! exact (dax[i], bank.dax[i]))
+                return false;
+        return valid;
+    }
+};
+
+static void checkDryDependentAllpass (int lane, int faultFrames)
+{
+    using History = anamorph::WarmDryTestAccess;
+    using Oracle = FourBandDryOracle;
+    constexpr int frames = 16, length = 576;
+    constexpr float cutoffs[] { 4000.f, 8000.f, 16000.f };
+    const int peer = 1 - lane;
+    const auto index = static_cast<std::size_t> (lane);
+    const auto word = [] (float value) { return std::bit_cast<std::uint32_t> (value); };
+    const auto input = [] (int ch, int t) {
+        const float phase = static_cast<float> (t % 31);
+        return ch == 0 ? .125f + phase / 256.f : -.25f + phase / 512.f;
+    };
+
+    anamorph::MultibandWidth subject;
+    subject.prepare (48000., frames);
+    subject.setBandCount (4);
+    subject.setCrossovers (cutoffs[0], cutoffs[1], cutoffs[2]);
+    subject.reset();
+    auto control = subject;
+    auto& bank = Access::selectedBank (subject, false);
+    const auto& twin = Access::selectedBank (control, false);
+    Oracle oracle;
+    for (int i = 0; i < 3; ++i)
+        for (auto* leaf : { &oracle.dx[i], &oracle.dax[i] })
+        {
+            leaf->prepare (48000.);
+            leaf->setCutoffFrequency (cutoffs[i]);
+        }
+
+    int elapsed = 0;
+    bool independent = true;
+    const auto render = [&] (int count) {
+        std::array<std::array<float, frames>, 2> clean {}, wet {}, aligned {}, expected {};
+        for (std::size_t ch = 0; ch < clean.size(); ++ch)
+            for (int i = 0; i < count; ++i)
+            {
+                const auto j = static_cast<std::size_t> (i);
+                clean[ch][j] = input (static_cast<int> (ch), elapsed + i);
+                wet[ch][j] = -.5f * clean[ch][j];
+            }
+        auto healthy = wet;
+        independent &= ! subject.processBlock (wet[0].data(), wet[1].data(), count,
+                                               clean[0].data(), clean[1].data(), aligned[0].data(), aligned[1].data());
+        independent &= ! control.processBlock (healthy[0].data(), healthy[1].data(), count,
+                                               clean[0].data(), clean[1].data(), expected[0].data(), expected[1].data());
+        independent &= sameWetWords (wet[0], healthy[0]) && sameWetWords (wet[1], healthy[1])
+                    && sameWetWords (aligned[1u - index], expected[1u - index])
+                    && Access::dryRecovery (subject, peer) == 0 && Access::dryRecovery (control, lane) == 0
+                    && History::activeBank (subject) == 0 && ! Access::fading (subject);
+        for (int i = 0; i < 3; ++i)
+        {
+            independent &= sameWetWords (state (bank.dx[i], peer), state (twin.dx[i], peer))
+                        && sameWetWords (state (bank.dax[i], peer), state (twin.dax[i], peer));
+            for (int ch : { 0, 1 })
+                independent &= sameWetWords (state (bank.x[i], ch), state (twin.x[i], ch))
+                            && sameWetWords (state (bank.ax[i], ch), state (twin.ax[i], ch));
+        }
+        elapsed += count;
+        return aligned[index];
+    };
+
+    for (int i = 0; i < 4 * frames; ++i)
+        oracle.advance (lane, input (lane, i));
+    for (int block = 0; block < 4; ++block)
+        render (frames);
+    bool settled = Access::bands (subject) == 4 && Access::dryRecovery (subject, lane) == 0;
+    for (int i = 0; i < 3; ++i)
+    {
+        const auto atCutoff = [&] (const Filter& leaf) {
+            return word (leaf.getCutoffFrequency()) == word (cutoffs[i])
+                && leaf.hasCoefficientsFor (48000., cutoffs[i]);
+        };
+        settled &= word (subject.getLiveCutoff (i)) == word (cutoffs[i])
+                && atCutoff (bank.dx[i]) && (i == 0 || atCutoff (bank.dax[i]));
+    }
+    check (settled && independent && oracle.matches (bank, lane),
+           "H4 dependent premise: the four-band bank matches the warm 4/8/16 kHz ladder");
+
+    const auto seed = [lane] (Filter& filter, Oracle::Leaf& leaf, const std::array<float, 4>& values) {
+        Access::setState (filter, lane, values);
+        Oracle::write (leaf, lane, values);
+    };
+    seed (bank.dx[0], oracle.dx[0], { 0.f, 0.f, 0.f, .875f * limit });
+    seed (bank.dax[1], oracle.dax[1], { .4375f * limit, .875f * limit, -0.f, .125f });
+    // Distinguish clearing the consumed section from resetting a whole filter.
+    seed (bank.dax[0], oracle.dax[0], { .125f, -.25f, -.5f, -0.f });
+    const auto slots = History::integrators (bank.dax[2], lane);
+    const auto expectedSlots = History::integrators (oracle.dax[2], lane);
+    *slots[2] = *expectedSlots[2] = -.25f;
+    *slots[3] = *expectedSlots[3] = -0.f;
+
+    const float initial = input (lane, elapsed);
+    const auto last = oracle.advance (lane, initial);
+    const auto retained = Oracle::read (oracle.dax[2], lane);
+    auto split = bank.dx[0], upstream = bank.dax[1];
+    auto fault = Filter::Fault::valid;
+    float low {}, high {};
+    split.processSample<true> (lane, initial, low, high, &fault);
+    check (fault == Filter::Fault::valid && std::isfinite (low) && std::isfinite (high)
+               && word (low) == word (last.input),
+           "H4 dependent premise: the seeded split supplies the expected finite allpass input");
+    const float observed = upstream.processSampleAllpass<true> (lane, low, &fault);
+    check (std::isfinite (last.compensation) && word (observed) == word (last.compensation)
+               && fault == Filter::Fault::stateLostAfterOutput && ! std::isfinite (Oracle::read (oracle.dax[1], lane)[1])
+               && std::isfinite (last.aligned) && std::abs (last.aligned) > 1.f
+               && std::abs (retained[0]) > 1.f && std::abs (retained[1]) > 1.f && oracle.valid,
+           "H4 dependent premise: the upstream allpass loses its continuation after a finite output");
+
+    // The last valid sample feeds dax[2]. Only another frame in this block
+    // deprives it of an input. Either way dax[1] needs a repaired continuation.
+    Oracle::write (oracle.dax[1], lane, { 0.f, 0.f, -0.f, .125f });
+    const int start = elapsed;
+    const auto affected = render (faultFrames);
+    bool fallback = true;
+    for (int i = 1; i < faultFrames; ++i)
+    {
+        const float clean = input (lane, start + i);
+        oracle.advance (lane, clean, false);
+        fallback &= word (affected[static_cast<std::size_t> (i)]) == word (clean);
+    }
+    auto opposite = oracle;
+    auto& missed = faultFrames == 1 ? opposite : oracle;
+    Oracle::write (missed.dax[2], lane, { 0.f, 0.f, retained[2], retained[3] });
+    const int boundary = Access::dryRecovery (subject, lane);
+    check (word (affected[0]) == word (last.aligned) && fallback && boundary == length,
+           "H4 dependent: keep frame zero, substitute same-index clean Dry thereafter and arm the full return");
+    check (oracle.matches (bank, lane),
+           faultFrames == 1 ? "H4 dependent: keep the downstream history when no input was missed"
+                            : "H4 dependent: clear only the consumed downstream section after a missed input");
+
+    float next {};
+    bool exact = true;
+    for (int done = 0; done <= length;)
+    {
+        const int count = done == 0 || done >= length - 1 ? 1 : std::min (13, length - 1 - done);
+        const int begin = elapsed;
+        const auto actual = render (count);
+        for (int i = 0; i < count; ++i)
+        {
+            const float clean = input (lane, begin + i);
+            const auto ramp = [clean, weight = double (std::max (0, length - 1 - done - i)) / length] (float dry) {
+                return static_cast<float> (weight * clean + (1. - weight) * dry);
+            };
+            const float dry = oracle.advance (lane, clean).aligned;
+            const float sample = actual[static_cast<std::size_t> (i)];
+            exact &= std::isfinite (dry) && word (sample) == word (ramp (dry));
+            if (done == 0)
+            {
+                next = sample;
+                const float alternate = ramp (opposite.advance (lane, clean).aligned);
+                check (opposite.valid && std::isfinite (alternate) && word (alternate) != word (ramp (dry))
+                           && word (sample) != word (dry) && word (sample) != word (clean) && exact,
+                       "H4 dependent: the first return sample distinguishes retained and cleared history");
+            }
+        }
+        done += count;
+        exact &= oracle.matches (bank, lane) && Access::dryRecovery (subject, lane) == std::max (0, length - done);
+    }
+    check (exact, "H4 dependent: Dry ladder and countdown agree through return frame 576 and the next frame");
+    check (independent, "H4 dependent: Wet and peer Dry keep their output and state throughout recovery");
+    std::printf ("  H4 dependent allpass lane %d, fault frames %d: last %.9g, boundary %d, next %.9g\n",
+                 lane, faultFrames, double (affected[0]), boundary, double (next));
+}
+
 static void test()
 {
     std::puts ("N2-08: LR4 intermediate arithmetic and affected-lane recovery");
@@ -2383,6 +2630,8 @@ static void test()
             checkDryUpstreamPreservation (lane, ! split);
         }
         checkDryAllpassBlockBoundary (lane);
+        for (int count : { 1, 2, 7, 16 })
+            checkDryDependentAllpass (lane, count);
         for (auto factor : { anamorph::OversampleFactor::Off, anamorph::OversampleFactor::x4 })
         {
             checkEngineDryAllpassBlockBoundary (lane, factor, false);

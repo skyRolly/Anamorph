@@ -903,6 +903,37 @@ cannot establish real privileged interpretation. Installer artifacts remain gate
 by their actual installed-resource checks. No kernel/security setting changes,
 exploits or unrelated fuzz campaigns are part of these checks.
 
+### Offline macOS source locations
+
+Use matching loose Anamorph-macOS and Anamorph-macOS-debug ZIPs.
+Verify both artifact IDs against the same source revision, job and
+attempt in the job log. Take the two expected SHA-256 values from
+the Actions artifact records. Keep output private.
+
+```sh
+python3 scripts/audit_juce_binary_debug.py --self-test
+python3 scripts/audit_macos_symbols.py --self-test \
+    --tools "$LLVM_BIN" --mac "$MAC_ZIP" --mac-sha256 "$MAC_SHA256" \
+    --mac-debug "$DEBUG_ZIP" --mac-debug-sha256 "$DEBUG_SHA256" \
+    --output "$NEW_PRIVATE_JSON"
+```
+
+Repeat the self-tests with `python3 -O`. The historical Linux/macOS
+name inventory requires one well-formed, distinct UUID per Mac slice.
+The separate location audit uses Python and LLVM's `llvm-nm` and
+`llvm-dwarfdump` (tested with LLVM 19.1.7). It inspects the staged
+universal files as data, one format at a time. It records both hashes,
+slice identities, sections, compile-unit root names, line rows, stderr
+and per-address outcomes. Each image supplies its AU factories, VST3
+exports or Standalone LC_MAIN, plus a control at index floor(3N/4)
+among N ordered function starts. A line number of zero has no usable
+location. Optimization and inlining can remove individual names or
+locations. Treat a successful audit as a measurement. Read each cell,
+including absent or partial data. Invalid identity or tool errors
+return nonzero. An unreadable member leaves the other formats measurable.
+No output certifies full coverage or changes release
+eligibility.
+
 ### Windows and macOS customer upload conditions
 
 The routing regression reads the four bundle and installer conditions from
@@ -6430,8 +6461,16 @@ ASAN_OPTIONS=detect_leaks=0 \
 `exit()` double-frees in `DeletedAtShutdown::deleteAll()` during `__run_exit_handlers`. Leak coverage
 for the same code is the `sanitizers` job's, which runs with `detect_leaks=1`.
 
-The ordinary State corpus checks exercise the retained three legacy seeds and
-the compact wrapped Settings/A/B seed. The wrapped test restores the actual
+State test 116 leg F2 feeds the three unchanged legacy binaries through
+`setStateInformation`. In addition to framing and parameter movement, it checks
+each layout, the live and re-saved width, the oversampling combo ID and both
+directions of a slot switch on fresh and preloaded processors. The bare 0.2
+seed restores drive 6 and width 1.5 with default Settings. The pre-0.6.4
+slot keys restore B at 1.2, A at 1.8 and combo 2. The pre-0.8.4 seed uses
+modern slot keys but legacy view settings, with A at 0.8, B at 1.5 named
+`Slot B Preset` and combo 3. Tests 4-6 exercise the XML fixtures independently.
+
+The separate wrapped Settings/A/B test restores the actual
 corpus bytes, switches to B, and alternates twice with a copy omitting the
 Settings child and B sound payload. The outer width still applies on each
 load. The hidden oversampling value, B width and B preset identity witness
@@ -6792,10 +6831,13 @@ which only knows about bundles under a `Components` directory, so a freshly buil
 point the script at it with `ANAMORPH_PLUGINVAL_BUNDLE`. That variable is fail-closed: set but
 missing is an error, never a silent fall back to discovery.
 
-Discovery of the bundle is fail-closed on **ambiguity** too: exactly one match under `build/` is
-required. The previous `find … | head -n1` validated whichever bundle enumerated first, so a stale or
-multi-config tree could pass the release gate on a bundle that was not the one just built — a
-local-only hazard, which is exactly where it would go unnoticed.
+Without an explicit path, the POSIX wrapper requires a successful depth-eight
+search with exactly one match. A failed search returns the original exit status
+and diagnostic before acquisition, even if it already printed a valid path.
+Both modes in the macOS jobs use explicit VST3 and installed AU paths.
+The acquisition tests run the real wrapper with inert tools, counting preparation
+and launches for complete, ambiguous, failed and overridden searches. They also
+check the three passes and their arguments in each mode.
 
 Both wrappers prepare pluginval through `scripts/acquire-pluginval.py`, using the single
 `scripts/pluginval-release.json` authority and Python's standard library (`python3` on POSIX,
@@ -8125,6 +8167,11 @@ named-review-branch Release dispatch collision. Expression and needs controls
 cover enabled/disabled jobs and failed/skipped prerequisites. A disabled verifier
 cannot satisfy the negative control. No Release dispatch or tag is created.
 
+The draft-argument fixture runs the creation body with a Bash function that
+records arguments, a fixture-only `PATH` and no inherited startup settings.
+The recorder works on a `noexec` temporary filesystem. Missing or repeated
+invocations must fail. Keep this offline control separate from release jobs.
+
 Native partial diagnostics now use actual unittest result callbacks and stopTest,
 after cleanup callbacks, instead of a tearDown checkpoint. Ordinary in-process
 fixtures cover body failure, setup error, cleanup error and incomplete execution.
@@ -8573,6 +8620,18 @@ exercise selector omissions, overrides and inactive decoys. For each selected
 profile the checker requires both sanitizer targets and launches, the
 unsanitized build of both suites, the Memcheck self-test before execution,
 and fuzz lifecycle controls before the fixed-seed, time-bounded run.
+The controls check each active compiler, C and C++ flag list, executable
+link flags, frame pointers and the suite ignorelist (including its ccache
+input). The suite adds vptr to C++ and the link. Fuzzing keeps the
+libFuzzer flags on the target. The separate Memcheck build uses no
+sanitizer flags. The suite requires leak detection. Both fuzz launches
+deliberately set `detect_leaks=0`. Each sanitized launch must retain its
+ASan settings and `halt_on_error=1` for UBSan. Duplicate flags, conflicting
+overrides and success-exit substitutions must fail the offline controls.
+The checker also rejects Clang driver overrides and confines
+`ANAMORPH_TESTS_NO_FTZ=1` to the Memcheck step.
+Run with Python assertions enabled.
+
 It checks ordered direct commands under the default fail-fast shell. A
 profile filter, ignored failure, commented command or echo must fail the
 fixture. Review new shell or workflow syntax outside that subset before
@@ -8926,6 +8985,23 @@ checks the old ramp on that frame, the repaired state and a fresh 576-frame
 return. Short blocks straddle the endpoint. The first frame beyond it,
 both split histories, peer Dry, Wet, the ring position and the delayed
 Measure reference must agree with the paired control or independent oracle.
+
+The four-band owner test warms a settled 4/8/16 kHz bank at 48 kHz for
+four blocks of 16 frames. On each lane separately, finite injected
+history makes `dax[1]` report `stateLostAfterOutput`. Its last valid
+sample still feeds `dax[2]`. With a one-frame block the downstream
+allpass receives every input and must retain its updated history. In
+blocks of 2, 7 or 16 frames, that allpass misses an input starting at
+frame one. The affected output then uses same-index clean Dry. Clear
+only the consumed section of each allpass that lost its continuation.
+
+An independent ladder follows the three splits from sample zero. It
+uses the approved float reference and checks representable wide retries
+at the highest crossover. Compare the boundary histories and first
+following sample, then the full 576-frame return and the frame beyond
+it. The unused slots, Wet and peer Dry must remain intact. Clearing the
+downstream history too soon fails the two one-frame cases. Keeping stale
+history fails the other six.
 
 The bank retirement test isolates the final frame of a three-band cutoff
 fade in a one-frame block. At 48 kHz it checks both lanes, oversampling off
