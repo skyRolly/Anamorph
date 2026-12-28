@@ -1,5 +1,12 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Binary seed migration coverage - 2026-12-27 UTC
+
+The [repository map](REPOSITORY_MAP.md) and [testing procedure](procedures/TESTING.md)
+describe the per-layout witnesses in State test 116 leg F2. They distinguish
+three valid restores even if the filenames or slot-key layouts are swapped.
+The host decoder, corpus and fuzz budget are unchanged.
+
 ## DSP dump repeatability - 2026-12-26 UTC
 
 [Testing](procedures/TESTING.md#proving-a-dependency-bump-is-bit-identical)
@@ -34,6 +41,14 @@ and [CI](procedures/CI_CD.md) cover run-loop phases, trace collection after
 child exit and the late-success control. Live thread samples belong to the
 earlier Intel capture at `e46af701`.
 The replay assertions, deadlines and release obligations are unchanged.
+
+## macOS per-slice source evidence - 2026-12-27 UTC
+
+[CI](procedures/CI_CD.md) and [Packaging](procedures/PACKAGING.md)
+distinguish the aggregate retention check from source-level debugging.
+[Testing](procedures/TESTING.md#offline-macos-source-locations) covers
+the stricter UUID parser and offline location probes on all six slices.
+These observations do not explain the AU abort or alter release gates.
 
 ## Apple Silicon AU evidence - 2026-12-26 UTC
 
@@ -92,12 +107,31 @@ records the one-frame interruption, delayed reads and complete second
 return for each lane with oversampling off and at 4x. The direct owner
 and uninterrupted engine sequences remain separate controls.
 
+### Four-band Dry allpass recovery - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
+records the diagnostic boundary where the downstream allpass either
+receives its last input or misses a later one. The direct bank test
+checks both lanes through the first sample beyond recovery.
+
 ### Dry ownership at cutoff bank retirement - 2026-12-26 UTC
 
 [Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
 records the diagnostic three-band fade endpoint and the different returns
 after an outgoing or incoming allpass loses its continuation. The settled
 bank and earlier H4 fault sequences remain separate controls.
+
+## Sanitizer execution checks - 2026-12-27 UTC
+
+The [routing checker](../scripts/test-workflow-routing.py) tests active
+compile, link and runtime options for both LR4 profiles. Six isolated
+changes to a workflow copy (lost instrumentation, disabled halting or leak
+checks and a zero exit override) exposed missing checks. Review also
+identified a compiler driver override and a misplaced FTZ exemption. The new
+[offline controls](procedures/TESTING.md) validate command text. Actual
+execution needs hosted logs. The [map](REPOSITORY_MAP.md) names both
+ignorelist entries. [CI](procedures/CI_CD.md) distinguishes shipping Clang
+from GCC tests and describes failure-only fuzz evidence.
 
 ## LR4 profile routing controls - 2026-12-26 UTC
 
@@ -1186,6 +1220,14 @@ portability/performance, production regressions and visual acceptance remain pen
 synthetic results are not a machine budget. NR-003 stays Deferred; later PR merges
 and release operations remain unauthorized.
 
+## Per-process Memcheck results - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md#concurrent-memcheck-execution-controls)
+and [CI](procedures/CI_CD.md) distinguish process status from the
+[suite evidence](../scripts/suite_completion.py) in each raw stream.
+The [runner](../scripts/run-memcheck.py) checks both results while
+retaining the cancellation checkpoints and the independent Valgrind verdict.
+
 ## Memcheck cancellation evidence review — 2026-11-01
 
 Accepted #203's timeout-artifact finding. Replaced the cancellation-excluding
@@ -1772,6 +1814,14 @@ Source: `CMakeLists.txt` (`cmake/MacIcon.cmake`), `scripts/check-icons.py`,
 `scripts/render-macos-icon.swift`, `scripts/test-macos-icons.py`, `.github/workflows/build.yml`.
 
 
+## POSIX pluginval discovery - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md) and the [map](REPOSITORY_MAP.md) cover
+complete enumeration before acquisition and explicit bundle selection.
+[Build](procedures/BUILD.md) records the Python download path.
+[Troubleshooting](procedures/TROUBLESHOOTING.md) explains the search error
+reproduced by the [inert wrapper tests](../scripts/test-pluginval-acquisition.py).
+
 ## pluginval concurrent first-acquisition review correction (2026-10-28)
 
 `cached_tool` in `scripts/acquire-pluginval.py` now owns the same archive/inventory/full-tree
@@ -1836,6 +1886,13 @@ change. Source: `packaging/windows/Anamorph.iss`, `packaging/macos/build-pkg.sh`
 versioned output filenames are preserved. Linux install/uninstall and desktop
 presentation and all packaging INSTALL.txt files were inspected; compliant text
 is unchanged. Verification is static; no installer or product GUI was exercised.
+
+## Offline argument recorder - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md#review-regression-closure-2026-10-25)
+and [CI](procedures/CI_CD.md) record how the routing fixture prevents
+fallback to a host CLI on non-executable temporary storage. The workflow,
+permissions and customer artifact selection are unchanged.
 
 ## Customer artifact routing checks (2026-12-26 UTC)
 
