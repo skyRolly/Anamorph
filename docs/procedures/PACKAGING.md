@@ -30,7 +30,7 @@ Build-artifact structure, installers, code-signing, and install layout. Source:
 | Windows | `Anamorph-Windows-debug` | linker PDBs for both shipped images |
 | macOS | `Anamorph-macOS` | the staged files themselves: universal stripped `Anamorph.vst3`, `Anamorph.component` (AU), `Anamorph.app`, `INSTALL.txt` — extract once, payload directly |
 | macOS | `Anamorph-macOS-installer` | `Anamorph-<version>-macOS.pkg` (pkgbuild/productbuild, built from the same staged payload) |
-| macOS | `Anamorph-macOS-debug` | universal dSYM bundles (best-effort under Release+LTO — may be absent, with a CI warning) |
+| macOS | `Anamorph-macOS-debug` | Developer dSYMs. Individual discards warn. After successful packaging, an uncancelled job requires at least one qualifying bundle. Check [per-slice locations](TESTING.md#offline-macos-source-locations) before relying on source lines. |
 
 Windows staging requires complete VST3 and Standalone searches before copying
 the public payload. Both staging checkpoints use literal output paths.
