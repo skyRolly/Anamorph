@@ -1865,6 +1865,13 @@ versioned output filenames are preserved. Linux install/uninstall and desktop
 presentation and all packaging INSTALL.txt files were inspected; compliant text
 is unchanged. Verification is static; no installer or product GUI was exercised.
 
+## Offline argument recorder - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md#review-regression-closure-2026-10-25)
+and [CI](procedures/CI_CD.md) record how the routing fixture prevents
+fallback to a host CLI on non-executable temporary storage. The workflow,
+permissions and customer artifact selection are unchanged.
+
 ## Customer artifact routing checks (2026-12-26 UTC)
 
 TESTING documents the offline Windows and macOS upload cases in
