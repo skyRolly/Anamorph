@@ -15,6 +15,14 @@ instrument](../tests/dsp_dump.cpp), its synthetic controls and the use of
 verified rows for both output tables. It distinguishes the Linux self-check,
 the Windows A/B evidence and the advisory macOS comparison.
 
+## Native Intel replay on PR #337 - 2026-12-27 UTC
+
+[RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
+records the ninth check 23 failure and links the original trace.
+[Known issues](KNOWN_ISSUES.md#native-intel-appkit-replay-callback-completion-2026-12-14-utc)
+distinguishes the final dequeue from the CF call observed on #324.
+The replay, deadlines and required checks are unchanged.
+
 ## Native Intel check 23 recurrence - 2026-12-26 UTC
 
 [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)

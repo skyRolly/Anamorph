@@ -1365,6 +1365,12 @@ but the trace recorded no callback entry before check 23 failed. The
 record does not identify the source of the delay or establish a shared
 cause with #318.
 
+In the [PR #337 failure](https://github.com/skyRolly/Anamorph/actions/runs/52117053360/job/161152998547),
+the replay again accepted the post but recorded no callback entry before
+check 23 failed. Unlike #324, the last AppKit dequeue crossed the nominal
+three-second point and returned no event. The trace has no thread CPU
+measurement for that interval. The cause remains open.
+
 This is separate from the open Rosetta Test 61 issue above.
 
 ## Nonshipping Rosetta debugger cleanup limit (2026-10-26)
