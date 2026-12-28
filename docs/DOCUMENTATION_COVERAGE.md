@@ -27,6 +27,14 @@ child exit and the late-success control. Live thread samples belong to the
 earlier Intel capture at `e46af701`.
 The replay assertions, deadlines and release obligations are unchanged.
 
+## macOS per-slice source evidence - 2026-12-27 UTC
+
+[CI](procedures/CI_CD.md) and [Packaging](procedures/PACKAGING.md)
+distinguish the aggregate retention check from source-level debugging.
+[Testing](procedures/TESTING.md#offline-macos-source-locations) covers
+the stricter UUID parser and offline location probes on all six slices.
+These observations do not explain the AU abort or alter release gates.
+
 ## Apple Silicon AU evidence - 2026-12-26 UTC
 
 [Known issues](KNOWN_ISSUES.md#apple-silicon-au-validation-and-symbol-coverage-2026-12-26-utc)
