@@ -84,6 +84,13 @@ records the one-frame interruption, delayed reads and complete second
 return for each lane with oversampling off and at 4x. The direct owner
 and uninterrupted engine sequences remain separate controls.
 
+### Four-band Dry allpass recovery - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)
+records the diagnostic boundary where the downstream allpass either
+receives its last input or misses a later one. The direct bank test
+checks both lanes through the first sample beyond recovery.
+
 ### Dry ownership at cutoff bank retirement - 2026-12-26 UTC
 
 [Testing](procedures/TESTING.md#lr4-cutoff-repair-and-explicit-exceptional-outcomes)

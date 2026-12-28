@@ -8897,6 +8897,23 @@ return. Short blocks straddle the endpoint. The first frame beyond it,
 both split histories, peer Dry, Wet, the ring position and the delayed
 Measure reference must agree with the paired control or independent oracle.
 
+The four-band owner test warms a settled 4/8/16 kHz bank at 48 kHz for
+four blocks of 16 frames. On each lane separately, finite injected
+history makes `dax[1]` report `stateLostAfterOutput`. Its last valid
+sample still feeds `dax[2]`. With a one-frame block the downstream
+allpass receives every input and must retain its updated history. In
+blocks of 2, 7 or 16 frames, that allpass misses an input starting at
+frame one. The affected output then uses same-index clean Dry. Clear
+only the consumed section of each allpass that lost its continuation.
+
+An independent ladder follows the three splits from sample zero. It
+uses the approved float reference and checks representable wide retries
+at the highest crossover. Compare the boundary histories and first
+following sample, then the full 576-frame return and the frame beyond
+it. The unused slots, Wet and peer Dry must remain intact. Clearing the
+downstream history too soon fails the two one-frame cases. Keeping stale
+history fails the other six.
+
 The bank retirement test isolates the final frame of a three-band cutoff
 fade in a one-frame block. At 48 kHz it checks both lanes, oversampling off
 and 4x, with the fault in either the outgoing or incoming bank. Two
