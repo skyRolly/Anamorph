@@ -764,6 +764,8 @@ def lr4_fields(text, indent):
         lines = []
         for line in text[match.end():end].splitlines():
             if line.strip() and len(line) - len(line.lstrip(' ')) <= indent:
+                if line.lstrip().startswith('#'):
+                    continue
                 break
             lines.append(line)
         fields[name] = (match[2], '\n'.join(lines))
@@ -845,6 +847,79 @@ def lr4_commands(step, name):
     return commands
 
 
+LR4_IGNORELIST = '${{github.workspace}}/scripts/ubsan-ignorelist.txt'
+LR4_ASAN = {
+    'Self-tests under ASan + UBSan': ('detect_leaks=1:check_initialization_order=1:'
+                                      'strict_init_order=1:strict_string_checks=1'),
+    'Fuzz filesystem lifecycle controls': 'detect_leaks=0',
+    'Fuzz setStateInformation (bounded, fixed seed)': 'detect_leaks=0',
+}
+
+
+def lr4_detector_options(directory):
+    if directory == 'build-vg':
+        return {'CMAKE_BUILD_TYPE': 'Release', 'CMAKE_CXX_FLAGS': '-DANAMORPH_NO_ALLOC_GUARD'}
+    options = {'CMAKE_BUILD_TYPE': 'RelWithDebInfo',
+               'CMAKE_C_COMPILER': 'clang-${{env.ANAMORPH_CLANG_VERSION}}',
+               'CMAKE_CXX_COMPILER': 'clang++-${{env.ANAMORPH_CLANG_VERSION}}'}
+    c = cxx = '-fsanitize=address,undefined'
+    compile_only = ' -fno-omit-frame-pointer'
+    # Clang 21 removed vptr from undefined. Keep it on C++ and the
+    # executable link. The fuzzer driver itself remains target-scoped.
+    if directory == 'build-san':
+        extra = ',float-divide-by-zero,implicit-conversion,unsigned-shift-base,local-bounds,nullability'
+        c += extra
+        cxx += ',vptr' + extra
+        compile_only = ' -fsanitize-ignorelist=' + LR4_IGNORELIST + compile_only
+    else:
+        options.update(ANAMORPH_BUILD_FUZZ='ON', ANAMORPH_BUILD_TESTS='OFF')
+    return {**options, 'CMAKE_C_FLAGS': c + compile_only, 'CMAKE_CXX_FLAGS': cxx + compile_only,
+            'CMAKE_EXE_LINKER_FLAGS': cxx}
+
+
+def lr4_environment(field, indent):
+    """Only the flat env maps used in the workflow. A nested decoy cannot set an option."""
+    if field is None:
+        return {}
+    header, block = field
+    if header.strip() and not header.lstrip().startswith('#'):
+        raise RoutingError('expected a block LR4 environment')
+    env = {}
+    for line in block.splitlines():
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        match = re.fullmatch(' ' * indent + r'([A-Za-z_][A-Za-z_0-9]*):[ \t]+(.+)', line)
+        if not match:
+            raise RoutingError('unsupported LR4 environment entry')
+        key, value = match.groups()
+        if key in env:
+            raise RoutingError('duplicate LR4 environment variable ' + key)
+        env[key] = lr4_expression_spacing(lr4_scalar((value, '')))
+    return env
+
+
+def lr4_check_environment(name, env):
+    # Clang can append driver options even after CMake's recorded flags.
+    if 'CCC_OVERRIDE_OPTIONS' in env:
+        raise RoutingError(name + ': unexpected CCC_OVERRIDE_OPTIONS')
+    # Only the Valgrind process may opt out of the DSP denormal assertion.
+    ftz = '1' if name == 'valgrind memcheck (both suites)' else None
+    if env.get('ANAMORPH_TESTS_NO_FTZ') != ftz:
+        raise RoutingError(name + ': ANAMORPH_TESTS_NO_FTZ must be confined to Memcheck')
+    if name == 'Build test targets (sanitized)' and env.get('CCACHE_EXTRAFILES') != LR4_IGNORELIST:
+        raise RoutingError(name + ': CCACHE_EXTRAFILES must hash the sanitizer ignorelist')
+    if name not in LR4_ASAN:
+        return {}
+    required = {'ASAN_OPTIONS': LR4_ASAN[name], 'UBSAN_OPTIONS': 'print_stacktrace=1:halt_on_error=1'}
+    for key, value in required.items():
+        # Compare all entries, including repeats and an appended exitcode=0.
+        if sorted(env.get(key, '').split(':')) != sorted(value.split(':')):
+            raise RoutingError(name + ': incorrect effective ' + key)
+    if 'LSAN_OPTIONS' in env:
+        raise RoutingError(name + ': unexpected LSAN_OPTIONS override')
+    return {key: env[key] for key in required}
+
+
 def lr4_configure_step(commands, directory):
     lookups, builds = [], []
     for args in commands:
@@ -860,6 +935,7 @@ def lr4_configure_step(commands, directory):
         raise RoutingError(directory + ': expected exactly one active LR4 configure command')
 
     selectors = []
+    options = {}
     build_dirs = []
     arguments = iter(lookups[0])
     for arg in arguments:
@@ -867,18 +943,38 @@ def lr4_configure_step(commands, directory):
             build_dirs.append(arg[2:] or next(arguments, ''))
         elif arg.startswith('-D'):
             key, sep, value = (arg[2:] or next(arguments, '')).partition('=')
-            if key.split(':', 1)[0] == LR4_SELECTOR:
+            key = key.split(':', 1)[0]
+            if key == LR4_SELECTOR:
                 selectors.append(value if sep else None)
+            elif key in options or not sep or not key.isidentifier():
+                raise RoutingError(f'{directory}: duplicate or malformed {key}')
+            else:
+                options[key] = value
         elif not (arg.startswith('-G') and (arg[2:] or next(arguments, '')) == 'Ninja'):
             raise RoutingError(directory + ': unsupported LR4 configure option ' + arg)
     if len(build_dirs) != 1 or str(PurePosixPath(build_dirs[0])) != directory:
         raise RoutingError(directory + ': LR4 configure targets the wrong build directory')
     if selectors != [LR4_MATRIX_VALUE]:
         raise RoutingError(directory + ': expected one active LR4 selector from matrix.lr4-diagnostic')
+    required = lr4_detector_options(directory)
+    for key, value in required.items():
+        actual = options.get(key, '')
+        if key.endswith('_FLAGS'):
+            actual, value = sorted(actual.split()), sorted(value.split())
+        if actual != value:
+            raise RoutingError(f'{directory}: missing or incorrect {key}')
+    # A later configuration-specific variable can undo a correct global
+    # flag, e.g. CMAKE_CXX_FLAGS_RELWITHDEBINFO=-fno-sanitize=all.
+    for key, value in options.items():
+        if key in ('CMAKE_C_COMPILER_LAUNCHER', 'CMAKE_CXX_COMPILER_LAUNCHER'):
+            if value != '${{env.ANAMORPH_COMPILER_LAUNCHER}}':
+                raise RoutingError(f'{directory}: unexpected {key}')
+        elif key.startswith('CMAKE_') and key not in required and key != 'CMAKE_EXPORT_COMPILE_COMMANDS':
+            raise RoutingError(f'{directory}: unexpected {key}')
     return builds
 
 
-def verify_lr4_bindings(job, body):
+def verify_lr4_bindings(job, body, workflow_env=None):
     fields = lr4_fields(body, 4)
     if ('defaults' in fields or 'continue-on-error' in fields
             or re.search(r'^    (?![a-z][a-z0-9-]*:)[^ #\n]', body, re.M)):
@@ -905,6 +1001,7 @@ def verify_lr4_bindings(job, body):
         return matches[0]
 
     configure = dict(LR4_CONFIGURES[job])
+    job_env = lr4_environment(fields.get('env'), 6)
     # An extra run step could reconfigure the same directory between the
     # inspected configure and build. The only other shell step reports stats.
     required = {name for name, _ in LR4_EXECUTION[job]}
@@ -915,6 +1012,7 @@ def verify_lr4_bindings(job, body):
                     or lr4_scalar(step['run']).split() != 'ccache --show-stats --verbose || true'.split()):
                 raise RoutingError(job + ': unexpected LR4 run step ' + name)
     previous = -1
+    environments = {}
     for name, expected in LR4_EXECUTION[job]:
         step = step_named(name)
         current = steps.index(step)
@@ -922,8 +1020,18 @@ def verify_lr4_bindings(job, body):
             raise RoutingError(name + ': incorrect LR4 step order')
         previous = current
         commands = lr4_commands(step, name)
+        local = {**job_env, **lr4_environment(step.get('env'), 10)}
+        env = {**(workflow_env or {}), **local}
         if name in configure:
             commands = lr4_configure_step(commands, configure[name])
+            if 'ANAMORPH_CLANG_VERSION' in local:
+                raise RoutingError(name + ': must use the workflow Clang pin')
+            for key in ('CFLAGS', 'CXXFLAGS', 'LDFLAGS', 'ANAMORPH_COMPILER_LAUNCHER'):
+                if key in env:
+                    raise RoutingError(name + ': unexpected environment override ' + key)
+        checked = lr4_check_environment(name, env)
+        if checked:
+            environments[name] = checked
         if commands != [command.split() for command in expected]:
             raise RoutingError(name + ': expected direct LR4 commands in order')
         if name == 'valgrind memcheck (both suites)' and lr4_scalar(step.get('id')) != 'memcheck':
@@ -943,6 +1051,7 @@ def verify_lr4_bindings(job, body):
             raise RoutingError(job + ': LR4 ' + action.split('@')[0] + ' ' + field + ' must preserve the profile suffix')
     return {'configure_builds': [directory for _, directory in LR4_CONFIGURES[job]],
             'required_steps_in_order': [name for name, _ in LR4_EXECUTION[job]],
+            'sanitizer_environments': environments,
             'separate_cache_key_restore_prefix_and_evidence_name': True}
 
 
@@ -951,6 +1060,16 @@ def lr4_binding_controls():
     results = {}
     for job in LR4_CONFIGURES:
         upload_step, upload_name = LR4_UPLOADS[job]
+        # Include the three distinct flag assignments in the folded bodies.
+        # The controls below remove and alter each independently.
+        target = LR4_CONFIGURES[job][0][1]
+        options = lr4_detector_options(target)
+        flags = ''.join(f'          -D{key}:STRING="{value}"\n' for key, value in options.items())
+        asan = ('detect_leaks=1:check_initialization_order=1:strict_init_order=1:strict_string_checks=1'
+                if job == 'sanitizers' else 'detect_leaks=0')
+        runtime = ('        env:\n'
+                   f'          ASAN_OPTIONS: "{asan}" # local\n'
+                   "          UBSAN_OPTIONS: 'print_stacktrace=1:halt_on_error=1'\n")
         # Folded and literal bodies, escaping, quoting and an unrelated
         # option are valid variations of the active command.
         configure = [
@@ -959,10 +1078,11 @@ def lr4_binding_controls():
                '          ccache --zero-stats || true &&\n'
                f'          cmake -B "{directory}"\n'
                f'          -D "{LR4_SELECTOR}:BOOL=${{{{ matrix.lr4-diagnostic }}}}"\n'
-               '          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON\n'
+               + flags + '          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON\n'
                if directory != 'build-vg'
                else '        run: |\n'
-                    f'          cmake -B ./{directory} \\\n'
+                    f'          cmake -B ./{directory} -DCMAKE_BUILD_TYPE=Release '
+                    '-DCMAKE_CXX_FLAGS="-DANAMORPH_NO_ALLOC_GUARD" \\\n'
                     f'            -D{LR4_SELECTOR}=${{{{ matrix.lr4-diagnostic }}}}\n'
                     f'          cmake --build {directory} --target AnamorphTests AnamorphStateTests\n')
             for name, directory in LR4_CONFIGURES[job]
@@ -983,12 +1103,15 @@ def lr4_binding_controls():
                        + '      - name: Build test targets (sanitized)\n'
                          '        run: cmake  --build "build-san" --target AnamorphTests AnamorphStateTests\n'
                          '      - name: Self-tests under ASan + UBSan\n'
-                         '        run: |\n'
+                       + runtime
+                       + '        run: |\n'
                          '          "./build-san/AnamorphTests_artefacts/RelWithDebInfo/AnamorphTests"\n'
                          '          ./build-san/AnamorphStateTests_artefacts/RelWithDebInfo/AnamorphStateTests\n'
                        + configure[1]
                        + '      - name: valgrind memcheck (both suites)\n'
                          '        id: memcheck\n'
+                         '        env:\n'
+                         '          ANAMORPH_TESTS_NO_FTZ: 1\n'
                          '        run: |\n'
                          '          python3 scripts/run-memcheck.py --self-test\n'
                          '          exec python3 scripts/run-memcheck.py --build-dir build-vg \\\n'
@@ -999,15 +1122,19 @@ def lr4_binding_controls():
                        + '      - name: Build the fuzz target\n'
                          '        run: cmake --build build-fuzz --target AnamorphFuzzState\n'
                          '      - name: Fuzz filesystem lifecycle controls\n'
-                         '        run: python3 tests/fuzz_isolation_tests.py ./build-fuzz/AnamorphFuzzState\n'
+                       + runtime
+                       + '        run: python3 tests/fuzz_isolation_tests.py ./build-fuzz/AnamorphFuzzState\n'
                          '      - name: Fuzz setStateInformation (bounded, fixed seed)\n'
-                         '        run: |\n'
+                       + runtime
+                       + '        run: |\n'
                          '          mkdir -p fuzz-findings\n'
                          "          './build-fuzz/AnamorphFuzzState' tests/fuzz-corpus \\\n"
                          '            -seed=20260818 -max_total_time=90 -rss_limit_mb=4096 \\\n'
                          '            -print_final_stats=1 -artifact_prefix=fuzz-findings/\n')
             launches = ("'./build-fuzz/AnamorphFuzzState'",)
-        good = '    steps:\n' + actions + other
+        cache_env = ('    env:\n      CCACHE_EXTRAFILES: ${{ github.workspace }}/scripts/ubsan-ignorelist.txt\n'
+                     if job == 'sanitizers' else '')
+        good = cache_env + '    steps:\n' + actions + other
         verify_lr4_bindings(job, good)
         bad = {}
         selector_error = 'expected one active LR4 selector'
@@ -1032,7 +1159,6 @@ def lr4_binding_controls():
         bad['override after valid option'] = (good.replace(
             '          -DCMAKE_EXPORT_COMPILE_COMMANDS', f'          -D{LR4_SELECTOR}=OFF\n'
             '          -DCMAKE_EXPORT_COMPILE_COMMANDS', 1), selector_error)
-        target = LR4_CONFIGURES[job][0][1]
         bad_run = (f'      - name: {LR4_CONFIGURES[job][0][0]}\n'
                    '        run: |\n'
                    f'          cmake -B "{target}" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON\n'
@@ -1086,6 +1212,59 @@ def lr4_binding_controls():
             split = actions.index('      - name: Fuzz setStateInformation')
             reversed_steps = actions[:start] + actions[split:] + actions[start:split]
             bad['lifecycle too late'] = (good.replace(actions, reversed_steps), 'incorrect LR4 step order')
+        for key in ('CMAKE_C_COMPILER', 'CMAKE_CXX_COMPILER', 'CMAKE_C_FLAGS', 'CMAKE_CXX_FLAGS',
+                    'CMAKE_EXE_LINKER_FLAGS'):
+            line = f'          -D{key}:STRING="{options[key]}"\n'
+            bad['missing ' + key] = (good.replace(line, ''), 'missing or incorrect ' + key)
+            bad['duplicate ' + key] = (good.replace(line, line + line), 'duplicate or malformed ' + key)
+        build_step = '      - name: ' + LR4_EXECUTION[job][1][0] + '\n'
+        override = '        env:\n          CCC_OVERRIDE_OPTIONS: "+-fno-sanitize=all"\n'
+        bad['driver override'] = (good.replace(build_step, build_step + override), 'CCC_OVERRIDE_OPTIONS')
+        bad['late override'] = (good.replace(flags, flags + '          -D CMAKE_CXX_FLAGS=-O2\n'),
+                                'duplicate or malformed CMAKE_CXX_FLAGS')
+        bad['per-config override'] = (good.replace(flags, flags +
+            '          -DCMAKE_C_FLAGS_RELWITHDEBINFO=-fno-sanitize=all\n'), 'unexpected CMAKE_C_FLAGS_RELWITHDEBINFO')
+        bad['omit frame pointer'] = (good.replace(' -fno-omit-frame-pointer', '', 1), 'incorrect CMAKE_C_FLAGS')
+        bad['wrong compiler'] = (good.replace('clang++-', 'clang-', 1), 'incorrect CMAKE_CXX_COMPILER')
+        bad['pin override'] = (good.replace('        run: >-', '        env:\n          ANAMORPH_CLANG_VERSION: 19\n'
+                                             '        run: >-', 1), 'must use the workflow Clang pin')
+        bad['linker decoy'] = (good.replace('-DCMAKE_EXE_LINKER_FLAGS:', '-DUNRELATED:', 1)
+                               + '      # ' + flags.splitlines()[-1] + '\n', 'incorrect CMAKE_EXE_LINKER_FLAGS')
+        leaks = 'detect_leaks=0' if job == 'sanitizers' else 'detect_leaks=1'
+        for name in (('Self-tests under ASan + UBSan',) if job == 'sanitizers' else
+                     ('Fuzz filesystem lifecycle controls', 'Fuzz setStateInformation (bounded, fixed seed)')):
+            header = '      - name: ' + name + '\n'
+            misplaced = good.replace(header + runtime, header).replace(other, other.replace(
+                '        uses: actions/cache', runtime + '        uses: actions/cache'))
+            bad[name + ' unrelated step'] = (misplaced, name + ': incorrect effective ASAN_OPTIONS')
+            for label, changed, reason in (
+                    ('leak policy', runtime.replace(asan.split(':')[0], leaks), 'ASAN_OPTIONS'),
+                    ('continued UBSan', runtime.replace('halt_on_error=1', 'halt_on_error=0'), 'UBSAN_OPTIONS'),
+                    ('zero exit', runtime.replace(asan, asan + ':exitcode=0'), 'ASAN_OPTIONS'),
+                    ('later override', runtime.replace('halt_on_error=1', 'halt_on_error=1:halt_on_error=0'),
+                     'UBSAN_OPTIONS'),
+                    ('duplicate key', runtime + '          ASAN_OPTIONS: detect_leaks=0\n', 'duplicate LR4 environment'),
+                    ('leak exit override', runtime + '          LSAN_OPTIONS: exitcode=0\n', 'LSAN_OPTIONS'),
+                    ('commented option', runtime.replace('ASAN_OPTIONS:', '# ASAN_OPTIONS:'), 'ASAN_OPTIONS')):
+                bad[name + ' ' + label] = (good.replace(header + runtime, header + changed), reason)
+        if job == 'sanitizers':
+            ftz = '          ANAMORPH_TESTS_NO_FTZ: 1\n'
+            bad['job-wide FTZ exemption'] = (good.replace(cache_env, cache_env + ftz[4:]),
+                                              'ANAMORPH_TESTS_NO_FTZ')
+            bad['missing Memcheck FTZ setting'] = (good.replace(ftz, ''), 'ANAMORPH_TESTS_NO_FTZ')
+            bad['vptr on C'] = (good.replace('undefined,', 'undefined,vptr,', 1), 'incorrect CMAKE_C_FLAGS')
+            bad['no C++ vptr'] = (good.replace(',vptr,', ',', 1), 'incorrect CMAKE_CXX_FLAGS')
+            bad['no ignorelist'] = (good.replace(' -fsanitize-ignorelist=' + LR4_IGNORELIST, '', 1),
+                                    'incorrect CMAKE_C_FLAGS')
+            bad['stale cached objects'] = (good.replace('CCACHE_EXTRAFILES:', '# CCACHE_EXTRAFILES:'),
+                                           'CCACHE_EXTRAFILES must hash')
+            bad['sanitized Memcheck'] = (good.replace('-DANAMORPH_NO_ALLOC_GUARD', '-fsanitize=address'),
+                                         'build-vg: missing or incorrect CMAKE_CXX_FLAGS')
+        else:
+            bad['global libFuzzer'] = (good.replace('address,undefined', 'address,undefined,fuzzer', 1),
+                                       'incorrect CMAKE_C_FLAGS')
+            bad['disabled fuzzer'] = (good.replace('ANAMORPH_BUILD_FUZZ:STRING="ON"', 'ANAMORPH_BUILD_FUZZ=OFF'),
+                                      'incorrect ANAMORPH_BUILD_FUZZ')
         for label, (fixture, reason) in bad.items():
             if fixture == good:
                 raise AssertionError(job + ': unchanged LR4 fixture ' + label)
@@ -1114,6 +1293,9 @@ def lr4_matrix_self_test(build, release):
     release_caller = re.search(r'^name: (.+)$', release, re.M)[1]
     checked = {}
     binding_controls = lr4_binding_controls()
+    workflow_env = lr4_environment(lr4_fields(build.split('\njobs:\n', 1)[0], 0).get('env'), 2)
+    if not workflow_env.get('ANAMORPH_CLANG_VERSION', '').isdigit():
+        raise RoutingError('expected a single workflow Clang major')
 
     def matrix_include(body):
         return re.search(
@@ -1160,7 +1342,7 @@ def lr4_matrix_self_test(build, release):
             raise AssertionError(name + ': ' + label + ' escaped the profile check')
         checked[name] = {'direct': json.loads(direct), 'reusable_release': json.loads(reused),
                          'rejected_controls': ['selector outside the active matrix', *(m[0] for m in mutants)],
-                         'bindings': verify_lr4_bindings(name, body),
+                         'bindings': verify_lr4_bindings(name, body, workflow_env),
                          'rejected_binding_controls': binding_controls[name]}
     return checked
 
@@ -1221,6 +1403,8 @@ def main():
     parser.add_argument('--release',type=Path)
     parser.add_argument('--report',type=Path)
     args = parser.parse_args(); root = Path(__file__).resolve().parent.parent
+    if not __debug__:
+        parser.error('workflow routing requires Python assertions (disable -O and PYTHONOPTIMIZE)')
     build_path=args.build or root/'.github/workflows/build.yml'
     release_path = args.release or root/'.github/workflows/release.yml'
     build = build_path.read_text()
