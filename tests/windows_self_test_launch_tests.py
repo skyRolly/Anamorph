@@ -12,7 +12,8 @@ import tempfile
 import textwrap
 
 
-WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/build.yml"
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW = ROOT / ".github/workflows/build.yml"
 STEP = ("      - name: DSP + state self-tests\n"
         "        id: tests\n"
         "        shell: pwsh\n"
@@ -20,17 +21,25 @@ STEP = ("      - name: DSP + state self-tests\n"
 DSP = Path("build/AnamorphTests_artefacts/Release/AnamorphTests.exe")
 STATE = Path("build/AnamorphStateTests_artefacts/Release/AnamorphStateTests.exe")
 ORDER = ("dsp", "state-dispatch", "state-child", "replay")
+BANNER = "=== Anamorph DSP self-tests ===\n"
+SUMMARY = "23 checks, 0 failures\n"
+PASSED = "ALL TESTS PASSED\n"
+DSP_OK = BANNER + SUMMARY + PASSED
 
 STUB = r"""
+#include <fcntl.h>
+#include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
 int main(int argc, char **argv) {
     const char *event = NULL;
+    const char *output = NULL;
     int result = 0;
     if (argc == 1) {
         event = "dsp";
+        output = getenv("ANAMORPH_LAUNCH_DSP_OUTPUT");
         result = getenv("ANAMORPH_LAUNCH_DSP_EXIT") != NULL ? 23 : 0;
     } else if (argc == 2 && strcmp(argv[1], "--fixture-state") == 0) {
         event = "state-child";
@@ -40,6 +49,11 @@ int main(int argc, char **argv) {
         result = getenv("ANAMORPH_LAUNCH_REPLAY_EXIT") != NULL ? 77 : 0;
     }
     if (event == NULL) return 2;
+    if (output != NULL) {
+        /* Preserve the fixture's LF, CRLF or missing final newline exactly. */
+        if (_setmode(_fileno(stdout), _O_BINARY) == -1 || fputs(output, stdout) == EOF) return 7;
+        fprintf(stderr, "%s fixture stderr\n", event);
+    }
     wchar_t nativePath[32768];
     char path[131072];
     DWORD length = GetModuleFileNameW(NULL, nativePath, sizeof(nativePath) / sizeof(nativePath[0]));
@@ -95,10 +109,11 @@ def launch_step(workflow):
             + "\nif ((Test-Path -LiteralPath variable:\\LASTEXITCODE)) { exit $LASTEXITCODE }\n")
 
 
-def run(argv, root, env=None, check=False):
+def run(argv, root, env=None, check=False, *, text=True):
+    # The staging fixture imports this helper for diagnostic strings and CSV.
     process = subprocess.run(argv, cwd=root, env=env, stdin=subprocess.DEVNULL,
-                             capture_output=True, text=True, encoding="utf-8",
-                             errors="replace", timeout=120)
+                             capture_output=True, text=text, encoding="utf-8" if text else None,
+                             errors="replace" if text else None, timeout=120)
     if check:
         require(process.returncode == 0, f"Fixture command failed: {process}")
     return process
@@ -143,8 +158,10 @@ def main():
         root.mkdir()
         script = root / "gate.ps1"
         script.write_text(launch_step(WORKFLOW.read_text(encoding="utf-8")), encoding="utf-8")
+        # Expose the script's exit code. Without the final exit, -Command maps
+        # every native failure to 1, concealing a lost child status.
         command = ["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
-                   ". '" + str(script).replace("'", "''") + "'"]
+                   ". '" + str(script).replace("'", "''") + "'; exit $LASTEXITCODE"]
 
         (fixture / "stub.c").write_text(STUB, encoding="ascii")
         (fixture / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 3.20)\n"
@@ -154,6 +171,8 @@ def main():
         run(["cmake", "--build", "fixture", "--config", "Release"], fixture, env, check=True)
         fixtures = list((fixture / "fixture").rglob("LaunchControl.exe"))
         require(len(fixtures) == 1, "Expected one native control executable")
+        (root / "scripts").mkdir()
+        shutil.copyfile(ROOT / "scripts/suite_completion.py", root / "scripts/suite_completion.py")
         (root / "tests").mkdir()
         (root / "tests/state_isolation_tests.py").write_text(STATE_STUB, encoding="ascii")
         initialise_repository(root, env)
@@ -163,14 +182,21 @@ def main():
         require(sid.startswith("S-1-"), "Expected the test process's Windows account SID")
         dsp, state = root / DSP, root / STATE
 
-        def check(label, order, codes=(), diagnostic=None, control=None):
+        def check(label, order, codes=(), diagnostic=None, control=None, dsp_output=DSP_OK):
             (root / "events.log").unlink(missing_ok=True)
-            process = run(command, root, dict(env, **(control or {})))
+            case_env = dict(env, **(control or {}))
+            if dsp_output:
+                case_env["ANAMORPH_LAUNCH_DSP_OUTPUT"] = dsp_output
+            process = run(command, root, case_env, text=False)
             events = read_events(root)
             expected = tuple((name, code, (dsp if name == "dsp" else state).resolve(strict=True))
                              for name, code in zip(order, codes or (0,) * len(order), strict=True))
-            output = process.stdout + process.stderr
+            output = (process.stdout + process.stderr).decode("utf-8", errors="replace")
+            if "dsp" in order and dsp_output:
+                require(dsp_output.encode("ascii") in process.stdout and b"dsp fixture stderr" in process.stderr,
+                        f"{label}: lost native output\n{output}")
             require(events == expected and (process.returncode != 0) == (diagnostic is not None)
+                    and (not codes or process.returncode == codes[-1])
                     and (diagnostic is None or diagnostic in output),
                     f"{label}: exit={process.returncode} trace={events} expected={expected}\n{output}")
             print(f"{label}: exit {process.returncode}, ordered events {order}")
@@ -206,6 +232,23 @@ def main():
                 check(f"incomplete traversal {name}", (), diagnostic="search did not complete under build")
             shutil.rmtree(folder)
 
+        check("DSP CRLF", ORDER, dsp_output=DSP_OK.replace("\n", "\r\n"))
+        for label, output in (
+                ("silent", ""),
+                ("State only", "Anamorph state-compatibility self-tests\n23 checks, 0 failure(s)\n"),
+                ("focused summary", SUMMARY),
+                ("zero checks", DSP_OK.replace("23", "0")),
+                ("reordered", BANNER + PASSED + SUMMARY),
+                ("missing pass", BANNER + SUMMARY),
+                ("truncated pass", DSP_OK[:-1]),
+                ("duplicate summary", BANNER + SUMMARY + SUMMARY + PASSED),
+                ("stale result", DSP_OK + BANNER),
+                ("conflicting result", DSP_OK + "23 checks, 1 failures\n"),
+                ("explicit failure", BANNER + "[FAIL] check\n" + SUMMARY + PASSED),
+                ("late failure", DSP_OK + "TESTS FAILED\n")):
+            check("DSP " + label, ORDER[:1], diagnostic="dsp completion:", dsp_output=output)
+        check("DSP exit 23 without completion", ORDER[:1], (23,), diagnostic="dsp completion:",
+              control={"ANAMORPH_LAUNCH_DSP_EXIT": "1"}, dsp_output="")
         check("DSP exit 23", ORDER[:1], (23,), diagnostic="",
               control={"ANAMORPH_LAUNCH_DSP_EXIT": "1"})
         check("State dispatcher exit 17", ORDER[:2], (0, 17), diagnostic="",
@@ -224,7 +267,7 @@ def main():
                 require(error.winerror == 5, f"Expected an access-denied native launch: {error}")
             else:
                 raise RuntimeError("The denied fixture unexpectedly started")
-            check("DSP launch denied", (), diagnostic="ResourceUnavailable")
+            check("DSP launch denied", (), diagnostic="dsp launch failed: [WinError 5]")
         try:
             check("replay launch denied", ORDER[:3], diagnostic="ResourceUnavailable",
                   control={"ANAMORPH_LAUNCH_DENY_REPLAY": sid})

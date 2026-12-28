@@ -177,6 +177,15 @@ existing release gates are unchanged.
 incomplete binary discovery and the launcher controls for both suites.
 Partial search output cannot authorize either test launch.
 
+## Windows DSP results - 2026-12-27 UTC
+
+[Testing](procedures/TESTING.md#failure-analysis) and [CI](procedures/CI_CD.md)
+describe byte capture, ordered full DSP completion and native exit
+precedence in the extracted Windows step. Testing also records the shared
+staging helper's text contract and access denial through the binary pipe.
+The launch step retains its original line count, so the downstream workflow
+references return to their original positions.
+
 ## Windows self-test launch failures - 2026-12-23 UTC
 
 [CI/CD](procedures/CI_CD.md) and [Testing](procedures/TESTING.md#failure-analysis)

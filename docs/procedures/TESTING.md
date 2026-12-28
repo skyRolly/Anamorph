@@ -7320,8 +7320,18 @@ with PowerShell and the normal native build tools available. It runs the actual
 Windows CI self-test step in a temporary tree using a small native executable.
 Temporary fixtures cover missing and ambiguous programs, unreadable subtrees, a
 unique Debug result, literal paths, DSP and State launch and exit handling,
-replay exit 77, and restored success. The ordered trace distinguishes the Python
-dispatcher from its test-owned native child.
+replay exit 77, and restored success. The DSP child writes actual LF and
+CRLF bytes. Its banner, one positive zero-failure count and final pass must
+appear in order in its own stdout. An incomplete or contradictory result
+must stop the step before State, including when the DSP process exits zero.
+The checker reads a binary pipe, so a denied launch cannot be masked
+by temporary file cleanup. The fixture checks the original access denial
+(WinError 5), no DSP startup and successful launch after restoring access.
+The launch probe checks raw stdout and stderr independently. The shared
+runner defaults to text for the CSV and diagnostic checks in
+`tests/windows_product_discovery_tests.py`. Run that
+staging test too when changing the helper. The ordered trace distinguishes
+the Python dispatcher from its test-owned native child.
 
 ## Disposable filesystem for Linux production-host tests
 
