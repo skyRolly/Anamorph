@@ -1,5 +1,12 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Binary seed migration coverage - 2026-12-27 UTC
+
+The [repository map](REPOSITORY_MAP.md) and [testing procedure](procedures/TESTING.md)
+describe the per-layout witnesses in State test 116 leg F2. They distinguish
+three valid restores even if the filenames or slot-key layouts are swapped.
+The host decoder, corpus and fuzz budget are unchanged.
+
 ## DSP dump repeatability - 2026-12-26 UTC
 
 [Testing](procedures/TESTING.md#proving-a-dependency-bump-is-bit-identical)
