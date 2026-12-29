@@ -21,6 +21,21 @@ Display-name renames are recorded as **Changed**, never as parameter removals (t
 The fourth widening algorithm is called by its current name, **Dimensional**, throughout this file —
 including in entries written before 0.9.9 gave it that name.
 
+## [Unreleased]
+
+### Fixed
+
+- **Keep the selected preset when the list changes.** Picking a preset now
+  follows its file through a rescan. If it disappears, the current sound
+  stays put instead of loading another preset in the same row.
+  Evidence: commit `d968f2bd80e2c2d98405f79bb508dcf4008877a5`, State test 102 leg J, ADR-0024 and ADR-0055. [Verified]
+
+- **Prevent accidental preset overwrites.** If saving would strip characters
+  from a name or truncate it, the dialog shows SAVE FAILED and keeps the text
+  for correction. Surrounding whitespace is still trimmed. Saving under the
+  same name still replaces that preset.
+  Evidence: commit `bd2dec3f841bc34e86f1ee5203dd05c619af6bc2`, State test 102 leg K and ADR-0008. [Verified]
+
 ## [0.11.0] — 2026-12-14
 
 ### Changed
@@ -3160,6 +3175,7 @@ encode→decode, transparent-on-load, level meters, oversampling) is described i
 `98e2886` … 0.6.19 `9da01ad`), but the repository has **no tags** to attribute exact per-version
 feature sets to a released artifact. See `README.md` history for the narrative.
 
+[Unreleased]: https://github.com/skyRolly/Anamorph/compare/0.11.0...HEAD
 [0.11.0]: https://github.com/skyRolly/Anamorph/compare/0.10.1...0.11.0
 [0.10.1]: https://github.com/skyRolly/Anamorph/compare/0.10.0...0.10.1
 [0.10.0]: https://github.com/skyRolly/Anamorph/compare/0.9.9...0.10.0
