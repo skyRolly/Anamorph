@@ -43,6 +43,10 @@ including in entries written before 0.9.9 gave it that name.
   follows the visible warning if a preset cannot load.
   Evidence: commit `0129f8d761bd59536492bfa5608b629f681c3025`, State test 160 (component metadata). [Verified]
 
+- **Show the preset name as the editor opens.** The first frame can now
+  display the name without waiting for a refresh.
+  Evidence: commit `ae5c6cd13d26f3416a8bfac07d8e667b371c4d35`, State test 160 (initial layout). [Verified]
+
 ## [0.11.0] — 2026-12-14
 
 ### Changed
