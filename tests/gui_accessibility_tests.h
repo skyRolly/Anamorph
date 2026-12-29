@@ -198,6 +198,10 @@ static void testEditorControlTitles()
     if (ed != nullptr && slot != nullptr)
     {
         auto& pm = proc.getPresets();
+        // The first frame is observable before the first 24 Hz refresh.
+        check (slot->getWidth() > 0 && pm.currentName().isNotEmpty()
+               && slot->getButtonText() == pm.currentName() && slot->getTitle() == pm.currentName(),
+               "GUI titles: initial preset is visible before any timer tick");
         check (pm.load (0) == anamorph::PresetManager::OpResult::completed, "GUI titles: load a factory preset");
         slot->setSize (1, slot->getHeight());
         ed->presetLoadFinished (true);

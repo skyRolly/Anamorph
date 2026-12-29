@@ -10,7 +10,8 @@ The host decoder, corpus and fuzz budget are unchanged.
 ## Accessible names in the editor - 2026-12-29 UTC
 
 [State test 160](../tests/gui_accessibility_tests.h) covers the component
-titles for choices, actions and the preset name, including clipping and errors.
+titles for choices, actions and the preset name. It checks the preset caption
+before the first timer tick as well as clipping and errors.
 [Testing](procedures/TESTING.md#accessible-names-for-editor-controls) separates
 these checks from screen-reader and host acceptance. Existing captions, hints
 and host names are reused. Focus and keyboard routing are unchanged.

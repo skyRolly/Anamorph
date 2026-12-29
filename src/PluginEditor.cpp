@@ -822,9 +822,9 @@ AnamorphAudioProcessorEditor::AnamorphAudioProcessorEditor (AnamorphAudioProcess
     updateMsLabels();
     updateModeVisibility();
     uiAnimOn = animToggle.getToggleState();
-    refreshPresetDisplay();
     setResizable (false, false);
     applyUiScale();               // sets the base size (mode-dependent height) + XS..XL scale
+    refreshPresetDisplay();       // measure the laid-out slot before the first paint
     startTimerHz (24);
     // One vblank drives every per-frame animation: the meter reveal (#6) and the
     // micro-animations (F3); both early-out to a few compares when idle.

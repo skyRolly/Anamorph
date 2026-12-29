@@ -642,10 +642,11 @@ negative logs and unavailable Xvfb peer probe are in the
 State test 160 in [the GUI suite](../../tests/gui_accessibility_tests.h)
 runs in the full State suite. It identifies five parameter choices from their
 item lists and two Settings choices independently of the titles being tested.
-It checks the Save name field, persistence slider and eight actions. It also
-forces a clipped preset name, a failed load and a successful load to check
-which text is exposed. The focused rotary probe above keeps its original set
-of assertions.
+It checks the Save name field, persistence slider and eight actions. The
+initial preset must be visible before any timer tick. The test then forces
+a clipped preset name, a failed load and a successful load to check which
+text is exposed. The focused rotary probe above keeps its original set of
+assertions.
 
 For a screen-reader pass, try Simple and Advanced at XS, M and XL with
 tooltips disabled. Check
