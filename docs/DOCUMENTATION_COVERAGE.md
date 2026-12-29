@@ -1,5 +1,23 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Installation and upgrade guidance - 2026-12-29 UTC
+
+The [user manual](user/USER_MANUAL.md) and [installer guide](user/INSTALLATION.md)
+follow the VST3-only Linux install in ADR-0069 and the shipped binary requirements
+([0.11.0 build](https://github.com/skyRolly/Anamorph/actions/runs/49424368397),
+ADR-0073). The manual uses online cross-document links for the standalone download.
+The guides separate operating system warnings from host scan failures.
+The installer guide checks the requested file against its own checksum
+and identifies the two [attribution files](policies/RELEASE_POLICY.md)
+required for authorized distribution outside the release page.
+The [signal flow](architecture/SIGNAL_FLOW.md) separates the conditioned Mix source
+from bypass. The manual distinguishes the input Mono toggle from downstream
+mono monitoring (DSP test 35), the Amount setting from global Width, and
+Velvet Side cancellation from any guarantee of a bit-identical downmix.
+The Chorus description follows the complementary modulation in ADR-0080.
+Upgrade notes distinguish stored values from the sound of Chorus
+and Dimensional (ADR-0080 to ADR-0082) and the earlier identity break (KI-016).
+
 ## Binary seed migration coverage - 2026-12-27 UTC
 
 The [repository map](REPOSITORY_MAP.md) and [testing procedure](procedures/TESTING.md)

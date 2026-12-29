@@ -17,14 +17,10 @@
 8. [Workflow examples](#8-workflow-examples)
 9. [FAQ & troubleshooting](#9-faq--troubleshooting)
 
-Installation is covered separately in the
-**[Installation guide](INSTALLATION.md)** (online:
-<https://github.com/skyRolly/Anamorph/blob/main/docs/user/INSTALLATION.md>). If something is
-wrong and this manual doesn't answer it, see
-the internal testing guide **[SUPPORT.md](../../SUPPORT.md)** (online:
-<https://github.com/skyRolly/Anamorph/blob/main/SUPPORT.md> — also published on each release
-page as `Anamorph-<version>-SUPPORT.md`) and **[KNOWN_ISSUES.md](../KNOWN_ISSUES.md)** (online:
-<https://github.com/skyRolly/Anamorph/blob/main/docs/KNOWN_ISSUES.md>).
+See the **[Installation guide](https://github.com/skyRolly/Anamorph/blob/main/docs/user/INSTALLATION.md)** for setup
+and **[Known issues](https://github.com/skyRolly/Anamorph/blob/main/docs/KNOWN_ISSUES.md)** for
+current limitations. For internal testing, see **[Support](https://github.com/skyRolly/Anamorph/blob/main/SUPPORT.md)**
+or the accompanying `Anamorph-<version>-SUPPORT.md` file.
 
 ---
 
@@ -63,37 +59,32 @@ Five minutes from download to first widened sound.
 
 ### 2.1 Install
 
-Download the release for your platform from the project's **GitHub Releases** page. Each
-platform offers an **installer** (the easy route) and a plain **zip** (copy the files
-yourself). Both install to the standard locations your DAW already scans; on Windows and
-macOS that is system-wide and needs an administrator step, while the Linux installer asks
-and defaults to a per-user install that needs no root at all.
+Choose the package for your platform. The ZIP also supports manual installation.
+Windows and macOS installers need administrator approval. On Linux, both the
+installer script and the portable app are in the ZIP.
 
 | Platform | Easy route | What it installs |
 |---|---|---|
 | Windows | run the `…-Windows-Installer.exe` | VST3 into `Common Files\VST3`, Standalone into Program Files |
 | macOS | open the `…-macOS.pkg` | VST3, AU and the Standalone app into the standard `/Library` and `/Applications` locations |
-| Linux | `./install.sh` from inside the extracted zip | asks: **current user** (default, no root) — VST3 into `~/.vst3`, Standalone into `~/.local/bin` — or system-wide, into `/usr/lib/vst3` and `/usr/local/bin` |
+| Linux | run `sh ./install.sh` in the extracted ZIP | VST3 only, in `~/.vst3` by default or `/usr/lib/vst3` system-wide. Run `./Anamorph` directly for Standalone. |
 
-The installers are not code-signed or notarized yet, so Windows SmartScreen and macOS
-Gatekeeper will each warn you once — that is expected, and
-[the installation guide](INSTALLATION.md) (online:
-<https://github.com/skyRolly/Anamorph/blob/main/docs/user/INSTALLATION.md>) shows exactly
-which button to click. Full step-by-step instructions, manual-copy paths and uninstall live
-there too.
+Windows SmartScreen and macOS Gatekeeper may warn about unsigned or
+unnotarized packages. Verify the download before installation. The
+[installation guide](https://github.com/skyRolly/Anamorph/blob/main/docs/user/INSTALLATION.md)
+covers checksums, manual installation and removal.
 
-**What you need.** A 64-bit machine — Windows x86-64, macOS (Apple Silicon or Intel; the
-build targets macOS 10.13 and later), or x86-64 Linux — and a VST3 or (on macOS) AU host.
-There is no 32-bit build.
+**What you need.** A 64-bit system and, for the plug-in, a VST3 host or an AU
+host on macOS. Check these requirements before scanning in your DAW.
 
-> **Intel and AMD processors: 2013 or newer.** The **Windows** build, the **Linux** build and the
-> **Intel half of the macOS build** need an Intel **Haswell** (2013) or AMD **Excavator** (2015)
-> processor or newer, which is what lets them use the AVX2 instructions the plug-in is compiled
-> for. On an older processor the plug-in will not load, and it will look like a crash in your DAW
-> rather than a message — the plug-in cannot report a problem with instructions it never gets to
-> run. **Only Apple Silicon Macs are unaffected** and have no such requirement. On a Mac this in
-> practice only reaches machines old enough to be running macOS 10.13–10.15; on Windows it reaches
-> any PC with a processor from before 2013 (Intel) / 2015 (AMD), however new its Windows.
+- **Windows, Linux and Intel Macs:** use a Haswell-class Intel or Excavator-class
+  AMD processor or compatible successor with AVX2. Check the CPU features, as
+  model year alone does not guarantee support. An incompatible build can crash
+  during the host scan.
+- **macOS:** the universal build targets macOS 10.13 on Intel and 11.0 on Apple
+  Silicon. Use the native arm64 slice on Apple Silicon to avoid x86 translation.
+- **Linux:** the 0.11.0 x86-64 binaries require GLIBC 2.38 and GLIBCXX 3.4.31.
+  The stock Ubuntu 22.04 libraries are too old.
 
 Anamorph adapts to whatever sample rate and buffer size your host uses; the standard 44.1–192 kHz range is what the DSP suite exercises. The plug-in makes no
 network connections and needs no account or activation.
@@ -128,25 +119,25 @@ and the **WIDEN** panel. That is the whole core of the plug-in.
 ### 2.4 Your first sound
 
 1. Play the track and watch the vectorscope — a mono source draws a **vertical line**.
-2. In WIDEN, pick an **Algorithm**. Start with **Velvet Noise**: it creates stereo width
-   while leaving the mono sum bit-identical, which makes it the safe default.
+2. In WIDEN, start with **Velvet Noise**. It adds width by creating a
+   Side signal while keeping the original Mid signal in the algorithm.
 3. Raise **Amount** to around 40–60 %. The vectorscope opens out horizontally; the
    correlation meter underneath should stay positive.
 4. Press **Bypass** in the top bar to A/B against no processing at all. Bypass is always
    available and crossfades cleanly, so it is your reference point in Simple view.
 5. Want a partial blend rather than in/out? **Mix** lives in the OUTPUT panel, which is
-   **Advanced-only** — press **Adv** in the top bar to reveal it. At **Mix = 0 %** the
-   output is bit-exactly the input.
+   **Advanced-only**. Press **Adv** to reveal it. At **Mix = 0 %** you hear the dry
+   side of the blend, with any input and output processing still in place.
 
-Then check mono compatibility, which is the whole point of the vectorscope: collapse to
-mono (your console's mono button, or the **Mono** toggle in the Advanced INPUT panel) and
-listen for anything that disappears.
+To check mono compatibility, sum the **output** to mono using a monitor
+control or a utility placed **after** Anamorph. Listen for sounds that
+drop in level or disappear. The **Mono** toggle in INPUT sums the signal
+**before** widening, so the result can still be stereo.
 
 ### 2.5 The Standalone application
 
-Anamorph also installs as a **standalone app** (`Anamorph.exe` on Windows, `Anamorph.app` on
-macOS, `Anamorph` on Linux) — the same plug-in with its own audio device, useful for checking
-a file or a live input without opening a DAW.
+Run `Anamorph.exe` on Windows, `Anamorph.app` on macOS or `./Anamorph` from the
+extracted Linux ZIP to process a live input without opening a DAW.
 
 The first thing to do on launch is pick your audio hardware, in the standalone's **audio
 settings** dialog: the device, the sample rate, the buffer size and which input to process.
@@ -242,7 +233,7 @@ The creative heart of the plug-in.
 |---|---|---|
 | **Drive** | 0 … 24 dB | Gentle saturation/density ahead of the modulated algorithms. 0 dB is bit-clean (the stage is a true identity). Peak-preserving makeup gain is built in. |
 | **Algorithm** | Haas / Velvet Noise / Chorus / Dimensional | Selects the widening engine (§4). |
-| **Amount** | 0 … 100 % | How much widening the algorithm applies. **0 % is fully transparent** for every algorithm. Default is 0 — Anamorph does nothing until you raise it. |
+| **Amount** | 0 to 100 % | How much widening the algorithm adds. At the default 0 %, the algorithm adds none. Drive, Width and the other stages still work. Use Bypass for the original input. |
 | **Width** | 0 … 200 % | Global Mid/Side width applied after the algorithm: 0 % collapses to mono, 100 % leaves the image unchanged, 200 % doubles the Side level. |
 
 One knob slot changes with the algorithm:
@@ -263,7 +254,7 @@ Conditions the signal *before* any widening:
 | Control | What it does |
 |---|---|
 | **Input Channel** | Stereo / Left Only / Right Only — audition or feed a single channel. |
-| **Mono** | Sums L+R to mono (useful to test mono compatibility, or to start a widening chain from a guaranteed-mono source). |
+| **Mono** | Averages Left and Right before widening. Use it to start from a mono source. Check the finished mix in mono downstream. |
 | **M/S** | Treats the incoming stereo pair as already Mid/Side-encoded and decodes it to L/R. The labels of the other input controls switch between L/R and M/S wording to match. |
 | **Swap** | Swaps Left/Right (or Mid/Side when M/S is on). |
 | **ø L/M, ø R/S** | Polarity (phase) invert per channel. |
@@ -274,11 +265,11 @@ Conditions the signal *before* any widening:
 
 | Control | What it does |
 |---|---|
-| **Mix** | Dry/wet balance. The dry path is **delay- and phase-compensated** through the same crossovers, so intermediate Mix settings don't comb-filter, and **Mix 0 % is a bit-exact null** with the input. |
+| **Mix** | Blends dry and wet. At a settled 0 %, Mix takes the delay-aligned signal after input conditioning and M/S Solo. As you raise Mix with Multiband active, the dry path blends in crossover phase compensation. Mono Maker, output processing and band monitoring follow the blend. |
 | **Mono Maker** | Collapses everything **below** the set frequency (20 … 500 Hz, default 120 Hz) to mono — the classic way to keep the low end solid and vinyl/club-safe. Applied after Mix. |
 | **Output** (host: *Output Gain*) | ±24 dB final trim. |
 | **Balance** (host: *Output Balance*) | Final L/R balance. |
-| **Level Match** | Loudness-matches output to input (BS.1770) so widening doesn't fool you with a level change. The readout shows the correction being applied; **Apply Gain** writes that value permanently into Output Gain and switches Match off. |
+| **Level Match** | Matches loudness (BS.1770). **Apply Gain** sets Output Gain to the current correction and turns Level Match off in one undoable edit. After switching sounds, allow audio to run first. If the new sound is still pending or Match needs to recover, the click does nothing. Click again once ready. |
 
 ### 3.6 Settings overlay (gear icon)
 
@@ -297,19 +288,21 @@ presets, and are invisible to host automation:
 
 ## 4. The four algorithms
 
-All four are **transparent at Amount 0 %**.
+At **Amount 0 %** all four stop adding their widening effect. The other processing stages stay active.
 
 1. **Haas** — *precedence-effect widening.* Delays one channel by 1–35 ms; the undelayed
    side arrives first, so the image leans toward the **Focus** side while getting wider.
    Strong and simple, but delay-based width **comb-filters when summed to mono** — always
    check the correlation meter / a mono check when using Haas on important material.
-2. **Velvet Noise** — *decorrelation widening (mono-safe by construction).* Synthesises a
-   decorrelated Side signal from the Mid using a sparse "velvet noise" filter; the Mid
-   itself passes untouched, so **mono playback hears exactly the unprocessed center**.
-   Density sets how dense the diffusion is. The default algorithm.
-3. **Chorus** — *classic modulated widening.* One modulated delay tap per channel, the
-   left and right LFOs a quarter cycle apart, so even a mono source becomes wide, lush and slightly in motion.
-   Rate and Depth are yours; audible pitch movement is part of the charm.
+2. **Velvet Noise** uses a sparse filter to generate a decorrelated Side
+   signal from Mid. The algorithm adds that signal to one channel and
+   subtracts it from the other, so the added width cancels in mono apart
+   from rounding. Other stages can still change the center. **Density**
+   controls the diffusion. This is the default algorithm.
+3. **Chorus** uses a pair of modulated delays. A smoothed triangular
+   modulation makes one delay grow as the other shrinks. **Rate** sets
+   the speed of the movement and **Depth** controls how far the delays
+   travel. Start with a low Depth for subtle pitch movement.
 4. **Dimensional** — *anti-phase dual-tap widening.* Two anti-phase-modulated taps per
    channel cancel each other's pitch wobble to first order: spaciousness and width with
    **no seasick vibrato**. Four voicings from Subtle to Lush.
@@ -325,7 +318,7 @@ input → input conditioning (channel/Mono/Swap/Balance/ø/M-S decode)
                           Haas/Velvet are linear and run at base rate]
       → global Width (Mid/Side)
       → MULTIBAND per-band Width (phase-coherent crossovers)
-      → Mix (dry path delay- AND phase-matched; 0 % = bit-exact input)
+     -> Mix (0 % = delay-aligned conditioned input)
       → Mono Maker
       → output stage (Level Match → Output Gain → Output Balance)
       → band-solo monitoring → bypass crossfade → output
@@ -360,7 +353,7 @@ INPUT, OUTPUT and the MULTIBAND editor.
 While Advanced is **off**, the Advanced-only modules process at **neutral defaults**
 (no input conditioning, no multiband, Mix 100 %, no mono maker, no extra gain) — but
 their settings are remembered and come back when you re-enter Advanced. The Adv state
-itself travels with the session and with A/B, and is never stored in presets.
+itself travels with the session and with A/B. Loading a preset leaves it alone.
 
 ### The Multiband editor
 
@@ -461,26 +454,30 @@ separate: the checkmark follows whichever one you actually loaded, and ‹ › s
 Both rows show the same label, so tell them apart by the FACTORY / USER section they sit
 in. Reopening the project puts the checkmark back where it was, for each A/B slot
 independently. If the preset it was on is no longer there — you deleted, renamed or moved
-the file — the sound still loads exactly as saved and the menu simply shows no checkmark,
+the file — the saved settings still load and the menu simply shows no checkmark,
 rather than picking a different preset that happens to share the name. (Projects saved
 before 0.9.2 have only the name to go on, so a clashing one lands on the factory row.)
 
 ### 7.3 What a preset contains — and compatibility
 
-Loading a preset changes **sound parameters only**. Deliberately left alone: Bypass, band
-solo (always off after a load), Simple/Advanced state, and everything in Settings
-(oversampling, UI scale, etc. stay as they are in your session).
+Loading a preset keeps **Bypass**, the **Adv** view and Settings (including
+oversampling and UI scale) as you had them. It always clears band solo. A
+`.anamorph` file can contain the saved Bypass, Adv and band-solo values, but
+the loader ignores them. Settings are separate from the preset.
 
-*(The saved `.anamorph` file itself is a dump of the whole parameter tree, so it does
-contain whatever Bypass / band-solo / Advanced state you had at save time — those values
-are simply ignored on load. Nothing to worry about when sharing presets; it just means the
-file is slightly larger than the list above implies. Settings items are genuinely absent:
-they are not host parameters at all.)*
+**Updating an existing project.** Keep a copy of the project and render a
+reference before upgrading if you need to reproduce a mix. Anamorph reads
+older presets and sessions using stable parameter IDs. Listen for these
+differences when comparing with a version before 0.11.0.
 
-Presets are **forward-compatible**: a preset saved by an older Anamorph loads fine in a
-newer one — any parameter the old file doesn't mention simply keeps its factory default.
-Parameter identities are frozen and regression-tested in CI, so `.anamorph` files and DAW
-sessions from older versions load unchanged in newer ones.
+- **Chorus** uses a new sound even with the same stored settings. Valid Depth
+  values carry over. A missing or unusable Depth now defaults to 10 %.
+- **Dimensional** has more consistent modulation timing across sample rates
+  and block sizes. A saved setting can sound different.
+
+**Projects from before 0.9.1** may report a missing plug-in because its
+manufacturer code changed. In a copy of the project, insert the current
+plug-in and reload a saved preset if available. Check automation separately.
 
 ### 7.4 A/B compare
 
@@ -498,8 +495,8 @@ session.
 
 1. Insert Anamorph on the (mono→stereo) track. Start from the *Mono To Stereo* preset,
    or: Algorithm **Velvet Noise**, raise **Amount** to ~40–60 %.
-2. Watch the vectorscope open up horizontally; the correlation meter should stay
-   comfortably positive — Velvet keeps the mono sum identical by construction.
+2. Watch the vectorscope open up horizontally. Use the correlation meter
+   as a guide, then listen to the output in mono to check the center.
 3. Want more character instead? Try **Dimensional / Classic** (clean spaciousness) or
    **Chorus** (audible motion). For hard left-right placement, **Haas** with 10–20 ms —
    then *check mono*: use the INPUT panel's **Mono** toggle or your console's mono
@@ -543,8 +540,7 @@ Work through these in order:
    everything else uses the **VST3**. Anamorph is 64-bit only and will not appear in a
    32-bit host.
 3. **Right place?** Check the install location for your platform in the
-   [Installation guide](INSTALLATION.md) (online:
-   <https://github.com/skyRolly/Anamorph/blob/main/docs/user/INSTALLATION.md>). If you copied
+   [installation guide](https://github.com/skyRolly/Anamorph/blob/main/docs/user/INSTALLATION.md). If you copied
    by hand, make sure you moved the *whole* `Anamorph.vst3` **folder** — not a single file
    from inside it.
 4. **Right kind of track?** It is an audio effect, not an instrument, and the output is
@@ -564,19 +560,15 @@ and its component page lets you install only one of the two. Uninstall from
 *Settings → Apps → Installed apps → Anamorph*.
 
 **macOS says it "cannot be opened", or the plug-in won't load after a zip install.**
-That is Gatekeeper, because the binaries are not notarized yet.
-
-- Opening the **`.pkg`**: macOS refuses the first double-click. Open
-  *System Settings → Privacy & Security*, scroll down, click **Open Anyway** next to the
-  blocked-package message, then confirm. (On macOS 14 and earlier you can instead
-  right-click the `.pkg` → *Open* → *Open*.)
-- After a **zip** install: the extracted bundles carry a quarantine flag and the DAW will
-  refuse them. Either use the `.pkg` (its installed files are never quarantined) or run
-  the `xattr -dr com.apple.quarantine …` commands from the zip's `INSTALL.txt`, then
-  rescan.
+Check the download source and the checksum for that exact package. A
+Gatekeeper warning can occur with these unnotarized builds. Check the
+actual warning and your system policy. For a missing plug-in, check the
+bundle location, CPU, host format and scan log as described above. Record
+the exact error before contacting support.
 
 **Windows SmartScreen blocks the installer or the app.**
-*More info → Run anyway*. Expected until the binaries are code-signed.
+The 0.11.0 Windows build is unsigned. Verify the source and file hash.
+If the warning persists, check with your administrator or the supplier.
 
 ### Sound and performance
 
@@ -611,11 +603,10 @@ A brief dip to the dry signal is deliberate — it masks the parameter jump. If 
 at noticeably different levels, engage **Level Match** while comparing.
 
 **Something in the sound seems wrong.**
-Press **Bypass** in the top bar — it crossfades to the untouched signal while keeping the
-analyzers running, so you can watch the meters both ways, and it is available in Simple
-view. For a bit-exact reference instead of a crossfade, switch to **Advanced** (the **Adv**
-button) and set the OUTPUT panel's **Mix** to 0 %: the output is then bit-exactly the
-input. Raise it again and A/B.
+Press **Bypass** in the top bar and let the short crossfade finish. This gives
+you the original input aligned to the plug-in latency, with the analyzers still
+running. To blend in the widening effect, use **Mix**. At 0 % you still
+hear input conditioning, Mono Maker and the output controls.
 
 ### Automation and sessions
 
@@ -629,10 +620,9 @@ and are saved with your project. Bypass is a host parameter, but it is excluded 
 and presets.
 
 **Will my old sessions still work after I update?**
-Yes. Parameter identities are frozen and regression-tested in CI, so DAW sessions and
-`.anamorph` presets saved by an older Anamorph load unchanged in a newer one — any
-parameter an older file doesn't mention simply keeps its default. See
-[§7.3](#73-what-a-preset-contains--and-compatibility).
+Check [the upgrade notes](#73-what-a-preset-contains--and-compatibility) before
+saving over an old project. Chorus and Dimensional can sound different in
+0.11.0, and projects from before 0.9.1 can require reinserting the plug-in.
 
 ### Presets
 
@@ -671,12 +661,9 @@ If the mouse button was released outside the plug-in window, the pressed look ca
 until the cursor re-enters the window. Cosmetic only — the value is not changing.
 
 **Anything else?**
-[`docs/KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) (online:
-<https://github.com/skyRolly/Anamorph/blob/main/docs/KNOWN_ISSUES.md>) lists every confirmed
-limitation with its current status. If your problem isn't there,
-the internal testing guide [`SUPPORT.md`](../../SUPPORT.md) (online:
-<https://github.com/skyRolly/Anamorph/blob/main/SUPPORT.md>) explains what a test report must
-contain.
+Check [Known issues](https://github.com/skyRolly/Anamorph/blob/main/docs/KNOWN_ISSUES.md).
+[Support](https://github.com/skyRolly/Anamorph/blob/main/SUPPORT.md) lists the details to include
+in a test report.
 
 ---
 
