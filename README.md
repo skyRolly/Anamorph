@@ -253,8 +253,9 @@ Three strands, kept separate:
   [`NOTICE`](NOTICE); the full verified inventory (component, purpose, origin, licence,
   obligations) is in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). Both are published
   with every release. Anamorph is built on **JUCE**, whose modules are dual-licensed AGPLv3 or
-  commercial; a closed-source distribution model cannot use the AGPLv3 arm, so the **commercial
-  JUCE tier** must be in place before commercial distribution.
+  commercial. RollyTech selected the free tier of the commercial JUCE 9
+  licence. Eligibility and compliance must be verified before external
+  distribution, including any free public evaluation.
   **Commercial VST3 distribution requires reviewing Steinberg's licensing requirements
   separately.**
 - **Product data and names** — [`PRIVACY.md`](PRIVACY.md) (Anamorph collects nothing and makes

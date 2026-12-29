@@ -31,7 +31,7 @@
 | Term | Meaning |
 |---|---|
 | **Software** | The Anamorph audio plug-in and Standalone application in binary form — VST3, Audio Unit and Standalone builds — together with the installers, presets and documentation distributed with them. |
-| **Licensor** | RollyTech. *`[OWNER/LEGAL DECISION]` — the exact legal entity, its form and its registered address are not recorded anywhere in this repository.* |
+| **Licensor** | RollyTech. *`[OWNER/LEGAL DECISION]` — confirm the legal form and registered address of RollyTech.* |
 | **You** | The individual or organisation that installs or uses the Software. |
 | **Pre-release build** | Any build distributed before a general commercial release, including internal-testing and beta builds. Anamorph is in this phase today. |
 | **Third-Party Components** | The software listed in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and attributed in [`NOTICE`](NOTICE). |
@@ -186,7 +186,7 @@ The only contact detail present anywhere in the product is the About screen's li
 
 | # | Decision | Section | Tracked as |
 |---|---|---|---|
-| 1 | Legal entity, form and address of the Licensor | §1 | `RH-F1` |
+| 1 | Legal form and registered address of RollyTech | §1 | `RH-F1` |
 | 2 | Commercial licensing model, activation and transferability | §2.2 | `RH-F1` |
 | 3 | Reverse-engineering wording vs. mandatory interoperability rights | §3.1 | `RH-F1` |
 | 4 | Ownership of tester feedback | §6 | — |
@@ -194,7 +194,7 @@ The only contact detail present anywhere in the product is the About screen's li
 | 6 | Liability cap and non-excludable carve-outs | §9 | `RH-F1` |
 | 7 | Governing law, venue, dispute resolution | §11 | `RH-F1` |
 | 8 | Legal/licensing contact address | §12 | `RH-F1` |
-| 9 | Commercial **JUCE 9** licence — the closed-source model rules out the AGPLv3 arm of JUCE's dual licence, so the commercial tier must be obtained before commercial distribution | prerequisite | `RH-R11` / `RH-F1`, `KI-015` |
+| 9 | Verify eligibility and compliance for the free tier of the commercial **JUCE 9** licence selected by RollyTech before external distribution | prerequisite | `RH-R11` / `RH-F1`, `KI-015` |
 | 10 | Steinberg **VST 3** trademark and plug-in distribution review | prerequisite | `RH-R10` / `RH-F2` |
 
 Decisions 9 and 10 are prerequisites for distributing the Software commercially at all — they are

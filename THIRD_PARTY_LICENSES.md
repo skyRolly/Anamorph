@@ -81,11 +81,10 @@ JUCE's own words: *"The JUCE Framework modules are dual-licensed under the AGPLv
 commercial JUCE licence."* Every JUCE source file repeats the choice in its header comment
 (see e.g. `modules/juce_audio_formats/codecs/juce_MP3AudioFormat.cpp:1-33`).
 
-**The owner has stated the product model (2026-07-26): closed-source commercial.** That
-model cannot satisfy the AGPLv3 arm, so the commercial JUCE 9 licence must be in place
-before commercial distribution; obtaining it (and which tier) remains an open owner action —
-see [Open licensing decisions](#open-licensing-decisions). The repository currently declares
-no licence of its own.
+**Closed-source commercial product** (owner decision, 2026-07-26).
+On 2026-12-29 RollyTech selected the free tier of the commercial JUCE 9
+licence. See [Open licensing decisions](#open-licensing-decisions) for the
+remaining verification. The repository declares no licence of its own.
 
 ---
 
@@ -252,13 +251,10 @@ notice obligation attaches to the shipped product.
 These require an **owner/business decision** and are deliberately left open here. None of them
 is resolved by this document.
 
-1. **Obtaining the commercial JUCE 9 licence tier.** JUCE 9 modules are AGPLv3 *or*
-   commercial. The owner has stated the product intent (2026-07-26): **Anamorph is a
-   closed-source commercial plugin.** The AGPLv3 arm requires offering the source under
-   AGPLv3-compatible terms, which a closed-source distribution model does not do — so as a
-   factual consequence of that stated intent, **a commercial JUCE licence must be in place
-   before commercial distribution**. Which tier, and its acquisition, remain owner/legal
-   actions; nothing in this repository records that purchase.
+1. **JUCE 9 coverage.** Verify that RollyTech qualifies for the selected free
+   tier and meets the [JUCE 9 licence terms](https://juce.com/legal/juce-9-licence/)
+   before external distribution, including any free public evaluation.
+   The closed-source product cannot rely on the AGPLv3 option.
 2. **Anamorph's own licence.** The repository root has **no `LICENSE` file**, so the terms under
    which Anamorph's own source and binaries are offered are undeclared. [`NOTICE`](https://github.com/skyRolly/Anamorph/blob/main/NOTICE) and
    `README.md` §Licensing state the product model; `docs/user/USER_MANUAL.md`,

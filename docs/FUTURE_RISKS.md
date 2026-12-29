@@ -366,7 +366,7 @@ sanctioned staleness-hint pattern, H3/H4/H11 are bounded Class-B changes); befor
 | RISK-003 | **RESOLVED 2026-10-21** — annotated `0.9.9` tags commit `c4f390f`; older untagged versions retain their historical SHA evidence | — | — |
 | RISK-004 | pluginval crash-only retry could mask a real future editor crash | Medium | Low |
 | RISK-005 | Manual-only audio/visual + host validation lets regressions ship green | Medium | Medium |
-| RISK-006 | Undeclared licensing: no `LICENSE`/EULA, and the commercial JUCE licence required by the closed-source model is not yet obtained | High | High (already true) |
+| RISK-006 | Undeclared licensing: no `LICENSE` or approved EULA, JUCE eligibility pending | High | High (already true) |
 | RISK-007 | **RESOLVED 2026-09-03 (D-2, ADR-0036)** — State calls on a non-main host thread raced message-thread state (AU autosave; out-of-spec VST3 hosts); program metadata is now message-thread-owned and exchanged through two lock-free cells | — | — |
 | RISK-008 | A Linux VST3 host that hands its `IRunLoop` over only through `IPlugFrame` leaves the plug-in's JUCE message queue unserviced while no editor is open (D-1 timer, APVTS value flush) | Medium | Low — real-host validated in REAPER; other Linux hosts unverified |
 | RISK-009 | Host reentry can nest JUCE listener locks; an outer state command can still own `soundReplacement` during adoption | High if an opposing host lock is reached | ADR-0068 corrects F9 metadata and forbids latency delivery under that outer command. The lock witness and JUCE listener-lock residual remain; no supported-host deadlock established. Reopen on a concrete supported-host opposing-lock schedule. |
@@ -1418,16 +1418,16 @@ mitigation. Do not invent risks to fill the template.
   (`parameterValueChanged`); `src/PluginParameters.h` (`normalisedAsRendered`, the grid note);
   `src/PluginParameters.cpp` (the raw-value discrete parameters). Measured by State test 86 leg W.
 
-## RISK-006 — Undeclared licensing (no LICENSE, no approved EULA, JUCE tier unchosen)
+## RISK-006 — Undeclared licensing (no LICENSE, no approved EULA, JUCE eligibility pending)
 - **Risk:** The repository root has **no `LICENSE` file** and neither installer presents an
   end-user agreement, so the terms under which Anamorph's own source and binaries are offered are
   undeclared. `EULA.md` is an **unapproved draft** (not in force, not shipped) and does not
   change that. The stated product model (owner, 2026-07-26) is **closed-source commercial**; JUCE 9
   modules are dual-licensed **AGPLv3 or commercial**, and a closed-source distribution cannot use
-  the AGPLv3 arm — the commercial JUCE tier must be in place before commercial distribution. A
-  third strand —
-  the Steinberg VST 3 trademark/distribution review — is separate again (the SDK *code* is MIT in
-  JUCE 9.0.4; the VST name and plug-in distribution terms are not covered by that grant).
+  the AGPLv3 arm. RollyTech selected the free tier of the commercial JUCE 9
+  licence on 2026-12-29. Verify eligibility and terms before external distribution.
+  Steinberg VST 3 trademark and distribution review remains separate from
+  the SDK code's MIT licence in JUCE 9.0.7.
 - **Impact:** Blocks a commercial release outright, and leaves even a free release legally
   ambiguous for anyone who downloads, redistributes or contributes. Third-party **attribution**
   is a different obligation and is already discharged (`NOTICE` + `THIRD_PARTY_LICENSES.md`
@@ -1440,7 +1440,7 @@ mitigation. Do not invent risks to fill the template.
 - **Mitigation:** **None available to engineering** — this is an owner/legal decision, tracked as
   RH-R11 / RH-F1 (and RH-F2 for Steinberg) in `docs/architecture/RELEASE_HARDENING_PLAN.md` and
   indexed with the other open decisions in `docs/COMMERCIAL_STATUS.md` §4. It
-  closes when the commercial JUCE licence is obtained and a `LICENSE` (plus an EULA, if the
+  closes when JUCE licence coverage is confirmed and a `LICENSE` (plus an EULA, if the
   product is sold) is added. Until then, cite this risk rather than assuming any particular
   terms.
 
