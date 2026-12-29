@@ -2304,19 +2304,23 @@ void AnamorphAudioProcessorEditor::showPresetMenu()
     // destructor walks a process-global list and would also close ANOTHER instance's
     // (or another JUCE plug-in's) open menu, and a shared static LookAndFeel trades
     // this for static-destruction order at DLL unload.
+    // Bind the async result to this menu. A rescan can move the selected file
+    // or remove it before the callback runs. Command IDs follow the last row.
+    auto rows = pm.entries();
+    const int saveId = rows.size() + 1, loadId = rows.size() + 2;
     const int cur = pm.currentIndex();
     m.addSectionHeader ("FACTORY");
     bool userHeader = false;
-    for (int i = 0; i < pm.entries().size(); ++i)
+    for (int i = 0; i < rows.size(); ++i)
     {
-        const auto& e = pm.entries().getReference (i);
+        const auto& e = rows.getReference (i);
         if (! e.isFactory && ! userHeader) { m.addSectionHeader ("USER"); userHeader = true; }
         m.addItem (i + 1, e.name, true, i == cur);
     }
     const juce::String ellip = juce::String::charToString ((juce::juce_wchar) 0x2026);
     m.addSeparator();
-    m.addItem (10001, "Save Preset" + ellip);
-    m.addItem (10002, "Load Preset" + ellip); // OS file chooser (#3)
+    m.addItem (saveId, "Save Preset" + ellip);
+    m.addItem (loadId, "Load Preset" + ellip); // OS file chooser (#3)
 
     // Widen the list so the longest factory name ("Synth Dimension") shows in
     // full -- the slot itself is narrow (#8).
@@ -2343,7 +2347,8 @@ void AnamorphAudioProcessorEditor::showPresetMenu()
         // the watcher's cancel() is ASYNCHRONOUS, so between the editor's ~Component and
         // the async dismissal the menu is parentless but its 20 Hz MouseSourceState timer
         // is still running and can still emit a NON-zero result. This closes that window.
-        [safeThis = juce::Component::SafePointer<AnamorphAudioProcessorEditor> (this)] (int r)
+        [safeThis = juce::Component::SafePointer<AnamorphAudioProcessorEditor> (this),
+         rows = std::move (rows), saveId, loadId] (int r)
         {
             // Lower the shield first, on EVERY outcome including a cancel (r == 0) -- this runs
             // from the modal callback, after the dismissing click has already been swallowed.
@@ -2353,14 +2358,14 @@ void AnamorphAudioProcessorEditor::showPresetMenu()
                 safeThis->refreshPopupShield();
             }
             if (r == 0 || safeThis == nullptr) return;
-            if (r == 10001) { safeThis->showSavePreset (true); return; }
-            if (r == 10002) { safeThis->showLoadPreset(); return; }
+            if (r == saveId) { safeThis->showSavePreset (true); return; }
+            if (r == loadId) { safeThis->showLoadPreset(); return; }
             // The load path masks the level jump itself, and only if it loads (ER-GUI-06).
             // 0.9.9 (ADR-0055): an ABSOLUTE pick reports and STAYS -- the user named this row, so a
             // row that will not load must not silently move the selection somewhere else. The
             // sweep and the refresh moved into the completion for the same reason they did on the
             // chooser path in round 27: they are the success UI.
-            safeThis->processor.getPresets().load (r - 1,
+            safeThis->processor.getPresets().loadEntry (rows[r - 1],
                 [inner = juce::Component::SafePointer<AnamorphAudioProcessorEditor> (safeThis)] (bool ok)
                 { if (inner != nullptr) inner->presetLoadFinished (ok); });
         });

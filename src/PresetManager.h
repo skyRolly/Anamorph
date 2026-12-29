@@ -287,6 +287,9 @@ public:
     // really happened, and `onComplete`, when supplied, is called EXACTLY ONCE with the final
     // answer -- synchronously for `completed` and `failed`, later for `deferred`.
     OpResult load (int index, std::function<void (bool)> onComplete = {});   // message thread only
+    // An absolute pick identifies the row the user actually saw. A menu can
+    // outlive a refresh, just as a queued load can outlive its list index.
+    OpResult loadEntry (Entry, std::function<void (bool)> onComplete = {});
     // `load` with the drain already done. `step` calls this directly: it has drained itself and
     // derived its row from what that drain established, and a second adoption here would move
     // the selection under a row already chosen (ADR-0036 §23, round 16).
@@ -542,6 +545,7 @@ private:
         juce::ValueTree sound;          // the user row's preset; invalid for a factory row
     };
     RowCandidate examineRow (int index) const;
+    int indexOfEntry (const Entry&) const;
     // `loadAdopted` with the user row's preset already in hand. Private because the carried tree
     // is only ever the one `examineRow` just produced for THIS index: a caller that supplied some
     // other tree would load a sound the row does not name.

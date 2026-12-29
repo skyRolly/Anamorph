@@ -763,6 +763,27 @@ juce::String PresetManager::soundSignatureForSavedTree (const juce::AudioProcess
 
 PresetManager::OpResult PresetManager::load (int index, std::function<void (bool)> onComplete)
 {
+    // Array::operator[] returns an empty entry for an invalid index.
+    return loadEntry (list[index], std::move (onComplete));
+}
+
+int PresetManager::indexOfEntry (const Entry& requested) const
+{
+    for (int i = 0; i < list.size(); ++i)
+    {
+        const auto& row = list.getReference (i);
+        if (row.isFactory != requested.isFactory) continue;
+
+        // Match the exact catalog path even on a case-sensitive macOS volume.
+        if (row.isFactory ? row.factoryId == requested.factoryId
+                          : row.file.getFullPathName() == requested.file.getFullPathName())
+            return i;
+    }
+    return -1;
+}
+
+PresetManager::OpResult PresetManager::loadEntry (Entry requested, std::function<void (bool)> onComplete)
+{
     // ADR-0008 round 25 (R1279-1283), ADR-0036 round 28 (R802-807): not inside a user transaction,
     // not inside a dispatch of ours, and not while a whole-sound replacement is in flight. The gate
     // also carries the drain that used to be the next statement -- hoisted into `load` in round 16
@@ -772,12 +793,12 @@ PresetManager::OpResult PresetManager::load (int index, std::function<void (bool
     //
     // ROUND 43 (0.9.9): the deferral carries the completion, so a load queued behind a transaction
     // still answers its caller exactly once when it finally runs -- the same shape `loadFile` has
-    // had since round 27, and the reason the retry re-enters this PUBLIC entry point rather than
-    // the core.
-    const auto admit = stateCommandAdmission ([this, index, cb = onComplete]
-                                              { (void) load (index, cb); });
+    // had since round 27. Keep the absolute identity through every deferral and
+    // resolve it after admission. A previous Save may have re-sorted the list.
+    const auto admit = stateCommandAdmission ([this, requested, cb = onComplete]
+                                              { (void) loadEntry (requested, cb); });
     if (! admit.admitted()) return OpResult::deferred;
-    return loadAdopted (index, std::move (onComplete));
+    return loadAdopted (indexOfEntry (requested), std::move (onComplete));
 }
 
 PresetManager::OpResult PresetManager::loadAdopted (int index, std::function<void (bool)> onComplete)
@@ -800,15 +821,16 @@ PresetManager::OpResult PresetManager::loadAdopted (int index, const juce::Value
     // THE RETRY DROPS THE CARRIED TREE ON PURPOSE (0.9.9). A deferral means the command waits for a
     // door that may be many milliseconds away and the list may be rebuilt before it opens, so
     // `index` may not name the row it named when the tree was parsed -- and applying that tree
-    // under this row's name would make the sound and the preset name disagree. Re-deriving from
-    // the row is the honest answer, and it is what this function did before the tree existed. The
+    // under this row's name would make the sound and the preset name disagree. Re-read only
+    // the original row on retry, failing if it disappeared (ADR-0055). The
     // window the tree closes is the SYNCHRONOUS one inside a single `step`, which a deferral has
     // already left behind. Unreachable from `step` in any case: the gate asks `refuseNow` before
     // the nesting shortcut (`StateCommandGate.h`), and between `step`'s admission and this one
     // nothing runs but this thread's own reads, so neither a user transaction nor a dispatch of
     // ours can open in between.
-    const auto admit = stateCommandAdmission ([this, index, cb = onComplete]
-                                              { (void) loadAdopted (index, cb); }, /*drainFirst*/ false);
+    const auto admit = stateCommandAdmission ([this, requested = list[index], cb = onComplete]
+                                              { (void) loadAdopted (indexOfEntry (requested), cb); },
+                                              /*drainFirst*/ false);
     if (! admit.admitted()) return OpResult::deferred;
 
     // ROUND 43 (0.9.9, ADR-0055). EVERY REFUSAL BELOW IS NOW REPORTED. It used to be a bare

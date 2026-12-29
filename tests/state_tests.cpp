@@ -6967,7 +6967,7 @@ static void testBandRiseDuringDragKeepsUncapturedSplits()
     auto& apvts = proc.getAPVTS();
 
     // ADVANCED BEFORE THE EDITOR IS BUILT. PluginEditor::resized lays the imager out
-    // only under `if (advanced && ! multiBar.isEmpty())` (src/PluginEditor.cpp:2782),
+    // only under `if (advanced && ! multiBar.isEmpty())` (src/PluginEditor.cpp:2787),
     // and `advanced` is read from the toggle at construction -- so an editor built in
     // Simple mode leaves the imager 0x0 and every hit test below would answer about
     // nothing. Setting the parameter first is also what a user's session does.
@@ -35575,6 +35575,77 @@ static void testADeferredPresetOperationReportsItsRealResult()
             proc.editorBeingDeleted (ed);
             delete ed;
         }
+    }
+
+    // J: the FIFO saves a new, alphabetically earlier file before it runs the
+    // absolute pick. The selected sound must follow its file through refresh().
+    {
+        const auto earlier = stem + "J1", chosen = stem + "J2", later = stem + "J3";
+        for (const auto& name : { earlier, chosen, later })
+            made.add (name);
+        setRaw (proc, pid::width, 0.75f);
+        check (presets.saveUser (chosen) == Op::completed, "leg J: create the chosen preset");
+        // Use actual host readback. The Width range snaps to a 0.001 plain
+        // interval, so a requested normalized value need not survive exactly.
+        const float chosenWidth = rawOf (proc, pid::width);
+        const int index = presets.currentIndex();
+        check (index >= 0, "leg J: the chosen preset has a menu row");
+        const auto menuPick = presets.entries()[index];
+        setRaw (proc, pid::width, 0.25f);
+        check (! juce::exactlyEqual (rawOf (proc, pid::width), chosenWidth),
+               "leg J: old and new occupants have distinct Width values");
+        int saves = 0, loads = 0;
+        {
+            AnamorphAudioProcessor::ScopedUserTransaction tx (proc);
+            check (presets.saveUser (earlier, [&] (bool ok) { if (ok) ++saves; }) == Op::deferred,
+                   "leg J: the catalog-changing save really queued");
+            check (presets.load (index, [&] (bool ok)
+                   {
+                       ++loads;
+                       check (ok && saves == 1, "leg J: the absolute load ran after the earlier save");
+                   }) == Op::deferred && saves == 0 && loads == 0, "leg J: both requests wait");
+        }
+        check (saves == 1 && loads == 1 && presets.entries()[index].file == fileFor (earlier),
+               "leg J: refresh put a different file at the old index");
+        check (presets.currentIndex() == index + 1 && presets.currentName() == chosen
+                   && juce::exactlyEqual (rawOf (proc, pid::width), chosenWidth),
+               "leg J: the absolute pick follows the selected file and its sound");
+
+        // A popup can also return its snapshot after the list has changed,
+        // before load itself has even entered the admission gate.
+        setRaw (proc, pid::width, 0.25f);
+        check (presets.loadEntry (menuPick) == Op::completed && presets.currentName() == chosen
+                   && juce::exactlyEqual (rawOf (proc, pid::width), chosenWidth),
+               "leg J: a pick from the previously displayed list loads the selected sound");
+
+        // The same index is now occupied by a valid, different file. A vanished
+        // absolute target must fail once without changing the current sound.
+        setRaw (proc, pid::width, 0.5f);
+        check (presets.saveUser (later) == Op::completed, "leg J: create the following row");
+        const int oldIndex = presets.currentIndex() - 1;
+        check (oldIndex >= 0 && presets.entries()[oldIndex].file == fileFor (chosen),
+               "leg J: witness the selected row before removal");
+        setRaw (proc, pid::width, 0.125f);
+        const float beforeRefusal = rawOf (proc, pid::width);
+        int refused = 0;
+        {
+            AnamorphAudioProcessor::ScopedUserTransaction tx (proc);
+            const auto result = presets.loadAdopted (oldIndex, [&] (bool ok)
+            {
+                ++refused;
+                check (! ok, "leg J: report the missing row");
+            });
+            check (result == Op::deferred && refused == 0, "leg J: adopted absolute pick really queued");
+            check (fileFor (chosen).deleteFile(), "leg J: remove the selected file");
+            presets.refresh();
+            check (presets.entries()[oldIndex].file == fileFor (later), "leg J: the replacement row is valid");
+        }
+        check (refused == 1 && presets.currentName() == later
+                   && juce::exactlyEqual (rawOf (proc, pid::width), beforeRefusal),
+               "leg J: no fallback to the new occupant of a missing row");
+        check (presets.loadEntry (menuPick) == Op::failed && presets.currentName() == later
+                   && juce::exactlyEqual (rawOf (proc, pid::width), beforeRefusal),
+               "leg J: no menu fallback after the selected file disappears");
     }
 
     cleanUp();

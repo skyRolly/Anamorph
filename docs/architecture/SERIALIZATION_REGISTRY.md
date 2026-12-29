@@ -109,7 +109,7 @@ fallback (rule 2 of `SESSION_COMPATIBILITY_POLICY.md`). A well-formed value that
 a removed factory id, a deleted or moved user preset — ticks **nothing**; it never falls back to a
 same-named preset. Source: src/PresetManager.h:57-79 (`Selection`), :78-94 (`SelectionFields`,
 `encodeSelection` / `decodeSelection`);
-src/PresetManager.cpp:1349-1402 (`encodeSelection` / `decodeSelection`);
+src/PresetManager.cpp:1371-1424 (`encodeSelection` / `decodeSelection`);
 src/PluginProcessor.cpp:2621-2637 (`writeSelection`/`readSelection`);
 src/PluginProcessor.cpp:3004 (root write), src/PluginProcessor.cpp:3033, 3037 (slot writes),
 src/PluginProcessor.cpp:3195 (root read), src/PluginProcessor.cpp:3281 (slot read).
