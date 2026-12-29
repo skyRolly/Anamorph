@@ -12,14 +12,14 @@ assets are recorded in the [0.11.0 readiness record](../worklogs/RELEASE_READINE
 The 0.10.1 and 0.10.0 drafts retain their historical identities. The legal
 decisions below remain open.
 
-Last reviewed: **2026-07-26**. One change of substance since: on 2026-09-27 decision 6 (§4) was narrowed to
-the trademark status of the product and company names, when the fourth widening algorithm was renamed
-**Dimensional**. The release then in preparation was
-0.9.0. The historical **0.10.0** tag peels to `4c13688` (Release 7). The
-independent 0.10.1 draft is recorded in the
-[roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md). Those version
-changes did not affect the product model, distribution model or open
-owner/legal decisions, so the commercial review date stands.
+**Owner decision, 2026-12-29 UTC.** RollyTech is the business entity for
+Anamorph. The owner selected the free tier of the commercial JUCE 9 licence.
+Confirm coverage under the [applicable terms](https://juce.com/legal/juce-9-licence/)
+before external distribution. This selection grants no rights to redistribute
+Anamorph. The proposed free public evaluation still needs separate review.
+
+The 2026-09-27 review narrowed decision 6 to the trademark status of the
+product and company names when the fourth widening algorithm became Dimensional.
 
 ---
 
@@ -28,7 +28,7 @@ owner/legal decisions, so the commercial review date stands.
 | | |
 |---|---|
 | **Model** | **Closed-source commercial.** Owner statement, 2026-07-26. |
-| **Source availability to users** | None. No user, customer or tester receives, or has any right to, Anamorph's source code (`EULA.md` §3, restriction 3). |
+| **Source availability** | The repository is publicly readable. No product source licence is declared. See section 4, items 2 and 5. |
 | **Own licence terms** | **None declared.** There is no `LICENSE` file at the repository root and no EULA is presented by any installer. Absent a grant, all rights are reserved by default. Tracked as **KI-015** / **RISK-006** / **RH-R11**. |
 | **Draft terms that exist** | [`EULA.md`](../EULA.md) — an unapproved draft with every open decision marked; not in force, not shipped. |
 | **Price / sale channel** | Not decided, not implemented. No purchase, activation, licence-key or entitlement mechanism exists anywhere in the code; the protection posture is an unwritten decision (`RELEASE_HARDENING_PLAN.md` §8, ADR-0018 required, not yet written). |
@@ -42,7 +42,7 @@ The **0.11.0** pre-1.0 Draft is unpublished and remains in the
   route produced the verified 0.11.0 Draft from an annotated tag. Publication
   is a manual maintainer action after the Level-5 audition
   (`docs/policies/RELEASE_POLICY.md` precondition 7).
-- **No licence is in force** (`EULA.md` §0, and §1 above). Testers hold builds by the owner's
+- **No Anamorph EULA is in force** (`EULA.md` §0, and §1 above). Testers hold builds by the owner's
   direct permission, for evaluation and reporting only; `EULA.md` §2.1 is the **draft** wording
   intended to cover that phase, not its source. The tester-facing statement is
   [`SUPPORT.md`](../SUPPORT.md) §1.
@@ -89,7 +89,7 @@ None of these is an engineering task; no code change can close any of them.
 
 | # | Decision | Blocks | Authoritative record |
 |---|---|---|---|
-| 1 | **Commercial JUCE 9 licence.** JUCE modules are dual-licensed AGPLv3 *or* commercial. A closed-source distribution cannot satisfy the AGPLv3 arm, so the commercial tier must be in place before commercial distribution. Which tier, and its purchase, are unrecorded. | commercial release | `THIRD_PARTY_LICENSES.md` §"Open licensing decisions" #1; `KI-015`; `RISK-006`; `RH-R11`/`RH-F1` |
+| 1 | **Commercial JUCE 9 licence.** RollyTech selected the free tier. Verify eligibility and compliance with its terms for the intended distribution. | external distribution | `THIRD_PARTY_LICENSES.md` §"Open licensing decisions" #1; `KI-015`; `RISK-006`; `RH-R11`/`RH-F1` |
 | 2 | **Anamorph's own `LICENSE`.** The repository declares no terms for its own source or binaries. | commercial release | `THIRD_PARTY_LICENSES.md` §"Open licensing decisions" #2; `KI-015`; `RISK-006`; `RH-R11`/`RH-F1` |
 | 3 | **EULA** for the distributed binaries. A draft exists ([`EULA.md`](../EULA.md)) with 10 marked open decisions; no installer presents it. | commercial sale | `THIRD_PARTY_LICENSES.md` §"Open licensing decisions" #3; `EULA.md` §"Open decisions" |
 | 4 | **Steinberg VST 3 review.** The SDK code bundled with JUCE 9.0.7 is MIT, but the VST name/logo and the plug-in development/distribution terms are governed separately. | commercial VST3 distribution | `THIRD_PARTY_LICENSES.md` §3; `RH-R10`/`RH-F2`; `TRADEMARKS.md` §4 |

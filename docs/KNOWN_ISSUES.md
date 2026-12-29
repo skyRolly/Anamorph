@@ -578,9 +578,9 @@ The repository root has **no `LICENSE` file**, and neither installer presents an
 agreement, so the terms under which Anamorph's own source and binaries are offered are
 undeclared. `EULA.md` exists only as an **unapproved draft** — explicitly not in force, not
 shipped, with every open owner/legal decision marked — so it does not close this issue. The owner has stated the product model (2026-07-26): **closed-source commercial**.
-JUCE 9 modules are dual-licensed **AGPLv3 or commercial**, and a closed-source distribution
-cannot use the AGPLv3 arm — so the commercial JUCE tier must be obtained before commercial
-distribution, alongside Anamorph's own LICENSE/EULA text.
+RollyTech selected the free tier of the commercial JUCE 9 licence on 2026-12-29.
+Eligibility and terms for external distribution remain to be verified. Product
+licensing and the unapproved EULA are separate decisions.
 - **Scope:** owner/legal decision. No code change can close it, and this repository deliberately
   makes no determination. Third-party *attribution* — a separate obligation — **is** discharged:
   `NOTICE` and `THIRD_PARTY_LICENSES.md` accompany every download as version-named release-page

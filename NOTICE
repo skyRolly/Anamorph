@@ -23,10 +23,9 @@ Framework
 Anamorph is built with the JUCE framework (Raw Material Software Limited),
 pinned to JUCE 9.0.7 (commit ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a).
 The JUCE Framework modules are dual-licensed under the AGPLv3 and the
-commercial JUCE 9 licence. Anamorph is a closed-source commercial product,
-which cannot satisfy the AGPLv3 arm; obtaining the commercial JUCE licence
-is an open owner action — see THIRD_PARTY_LICENSES.md §"Open licensing
-decisions" and docs/architecture/RELEASE_HARDENING_PLAN.md.
+commercial JUCE 9 licence. RollyTech selected the free tier of the
+commercial JUCE 9 licence for closed-source Anamorph. See the JUCE
+licence terms and the open decisions in THIRD_PARTY_LICENSES.md.
 
 --------------------------------------------------------------------------
 Independent JPEG Group (libjpeg)

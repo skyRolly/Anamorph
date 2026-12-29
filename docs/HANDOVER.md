@@ -1,5 +1,15 @@
 # HANDOVER.md
 
+**0.11.1 release preparation - 2026-12-29 UTC.** Start from integrated main
+`409bc3f8`. The [candidate checklist](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
+records the preset, accessibility, documentation and installer scope.
+Keep the existing crossover display and production LR4 path. The intended
+tag date must match the UTC push date. Check compatibility, Level 5 and
+exact-source validation before tagging. Only the tag workflow may create
+the unpublished Draft. RISK-017, RISK-021 and RISK-022 remain open.
+See the [commercial record](COMMERCIAL_STATUS.md) for RollyTech's JUCE
+tier decision and outstanding distribution requirements.
+
 **0.11.0 unpublished Draft.** The annotated `0.11.0` tag points to integrated
 commit `0b7ff30d`, which pins JUCE 9.0.7. Versioned main
 [Build & Validate 49408978436](https://github.com/skyRolly/Anamorph/actions/runs/49408978436/attempts/2)
