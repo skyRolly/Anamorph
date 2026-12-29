@@ -7,6 +7,11 @@ Use the files for your platform from the same build. Verify the download
 against `SHA256SUMS.txt` before installing. Extract the ZIP into its own folder
 because the archive has no wrapper directory.
 
+The release page supplies `Anamorph-<version>-NOTICE.txt` and
+`Anamorph-<version>-THIRD_PARTY_LICENSES.md` as separate downloads. Keep
+both with the matching binaries. An authorized handoff outside the release
+page must include both files. This guide grants no redistribution rights.
+
 | You use… | Installer | Manual archive |
 |---|---|---|
 | Linux | `install.sh` inside the `.zip` | `Anamorph-<version>-Linux.zip` |
