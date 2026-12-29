@@ -47,6 +47,11 @@ including in entries written before 0.9.9 gave it that name.
   display the name without waiting for a refresh.
   Evidence: commit `ae5c6cd13d26f3416a8bfac07d8e667b371c4d35`, State test 160 (initial layout). [Verified]
 
+- **Keep Multiband frequencies legible.** Split lines stop above the
+  ruler, including at the default 3 kHz split. The enabled ruler and
+  unselected solo headphones are easier to see against the plot.
+  Evidence: commit `84617bff5c1e669bf5c3465ba53515e01abb4501`, State test 158 (idle ruler). [Verified]
+
 ## [0.11.0] — 2026-12-14
 
 ### Changed
