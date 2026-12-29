@@ -2,6 +2,15 @@
 
 ## 0.11.1 release candidate - 2026-12-29 UTC
 
+**Hold before tagging.** [PR #347](https://github.com/skyRolly/Anamorph/pull/347)
+integrated as `64f4a03a`. [Main Build & Validate](https://github.com/skyRolly/Anamorph/actions/runs/52580330431)
+ended with 14 successes, one failure, four cancellations before runner
+acquisition and three configured skips. Native Intel AppKit replay check
+23 reopened [RISK-022](../docs/FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure).
+Preserve this result. Resolve the failure and all unexecuted gates, check
+the actual UTC tag date and obtain applicable 0.11.1 manual acceptance
+before resuming. A successful PR run covers only its own execution.
+
 The owner selected a separate unpublished patch Draft. Integrated main
 [409bc3f8](https://github.com/skyRolly/Anamorph/commit/409bc3f875e44566dea666c1b947909c323a583f)
 includes #342 and #343 (preset identity, safe names, initial title and

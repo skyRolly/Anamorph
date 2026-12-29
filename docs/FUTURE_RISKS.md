@@ -106,8 +106,30 @@
   CPU samples bracket that dequeue. The trace cannot identify a source
   or distinguish blocking from descheduling. It does not establish that
   the text receiver rejected input.
-- **Likelihood and impact:** nine documented required-CI check 23 failures
-  through the `8c697699` attempt. Their causes may differ. The recurrence
+- **2026-12-29 UTC, 0.11.1 integrated main:** [Build 52580330431,
+  Intel job 162695300190](https://github.com/skyRolly/Anamorph/actions/runs/52580330431/job/162695300190)
+  at `64f4a03a707d2b72ca6d8ba4e0ca08a8a2dc3251` passed 7,642 DSP and
+  17,358 State checks. The separate AppKit replay failed check 23.
+  The [original Intel archive](https://github.com/skyRolly/Anamorph/actions/runs/52580330431/artifacts/18170773422)
+  verifies process exit 1 without a launcher timeout, 122 committed
+  AKTPUMP3 records, 56 phases and zero drops. Posting succeeded. The
+  callback entry marker was absent through the failed 3,014.695 ms
+  wait, before insertion or confirmation could be verified. The first
+  CF call spanned 2,010.322 ms with 204.565 ms of thread CPU. In pump
+  14 the AppKit dequeue returned an event after 961.560 ms, spanning
+  the nominal three-second point on the trace clock. No thread CPU
+  observations bracket that dequeue. The trace cannot identify a source
+  or distinguish blocking from descheduling. The [PR #347 replay](https://github.com/skyRolly/Anamorph/actions/runs/52556842789/job/162645526761)
+  passed on the same source tree with a distinct executable. The failure
+  blocked that main commit. No causal repair is established.
+- **Owner-approved observation, 2026-12-29 UTC:** [AKTPUMP4](procedures/TESTING.md)
+  measures thread CPU across the existing dequeue and send markers in
+  the Intel test. Earlier traces provide only elapsed time for those
+  calls. The observation adds no wait, additional replay or change to
+  the required assertions. Low CPU alone cannot separate blocking from
+  time runnable but descheduled.
+- **Likelihood and impact:** ten documented required-CI check 23 failures
+  through the `64f4a03a` attempt. Their causes may differ. The recurrence
   rate and any supported-host or product impact are unknown. A prior Intel
   replay and the ARM64 replay in the first failing workflow passed. The
   cause of the failures remains open.
@@ -137,8 +159,9 @@
   while the test thread used 0.107 ms CPU. The trace cannot distinguish
   blocking from descheduling or identify the source. All three focused
   diagnostic replays are bounded nonreproductions. They do not establish the
-  cause or support a production or test-harness correction. The owner has
-  deferred further active investigation within this release-preparation scope.
+  cause or support a production or test-harness correction. The owner deferred
+  further investigation for the original 0.11.0 preparation. Later
+  required failures reopened the investigation.
 - **Reopen active investigation:** on recurrence in a required CI replay, stop
   and prioritize evidence from that actual failing process, retaining its
   source, executable, raw callback stages, environment and complete logs when

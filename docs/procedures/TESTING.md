@@ -7526,6 +7526,15 @@ before/after waiting and exit with callback markers and the CF result.
 A handled source does not identify the source or imply JUCE delivery.
 A wait phase is not a measurement of time asleep.
 
+AKTPUMP4 samples the same test-thread CPU clock at the existing
+`nextEventMatchingMask` and `sendEvent` endpoints (points 8-11).
+V2 and V3 do not measure that CPU time. V4 retains the V3 layout, CF
+phases and event order. Dequeue result 0 means no event and 1 means an
+event was returned. Durations include any nested callback. Do not add
+callback time to the enclosing interval or treat elapsed time minus CPU
+as a scheduler diagnosis. Neither the 3,000 ms wait nor the 120 s parent
+watchdog uses these samples.
+
 The [e46af701 Intel capture](https://github.com/skyRolly/Anamorph/actions/runs/51604989341/job/159502811793)
 also included live thread samples in `result.json` under `first_wait`. A
 synchronous query could block across the watchdog deadline and allow a late
@@ -7549,13 +7558,14 @@ case's post and wait values, last callback marker and open spans with the
 ordered events. Null means unavailable. A nonzero tail is outside the
 committed prefix. Drops, unknown records and partial spans limit conclusions
 about missing stages. V2 used a steady clock and had no phase observer.
-V3 distinguishes an installed observer with no recorded activities from
-an unavailable observer. For paired events, `elapsed_ns` uses the trace
-clock and `thread_cpu_ns` requires two available CF timestamps. In an
-otherwise readable V3 bracket, a backwards CPU sample identifies the
+V3 and V4 distinguish an installed observer with no recorded activities
+from an unavailable observer. For paired events, `elapsed_ns` uses the
+trace clock. `thread_cpu_ns` requires both CPU timestamps for that span.
+A missing endpoint leaves the other spans independent. In an otherwise
+readable V3 or V4 CF bracket, a backwards CPU sample identifies the
 previous known sample with `cpu_clock_backwards_from`. The reader omits the
 affected CPU duration and retains the raw samples and elapsed intervals.
-Incompatible CF endpoints still reject the trace. The pump checks its
+Reversed CF or V4 AppKit CPU endpoints reject the trace. The pump checks its
 deadline between iterations. `observed_excess_ns` measures
 elapsed wait time above three seconds without rejudging completion.
 
