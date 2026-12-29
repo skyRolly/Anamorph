@@ -338,6 +338,17 @@ CI, Testing and Troubleshooting cover preparation, cache migration and the
 affected build-directory reset. Licence records and compatibility guidance
 describe the candidate without claiming native-host or release acceptance.
 
+## Absolute preset picks across rescans - 2026-12-29 UTC
+
+[State test 102](procedures/TESTING.md) checks that an absolute request keeps
+the displayed user file or factory identity through a catalog refresh. A missing
+target still reports failure. Relative navigation and file decoding retain the
+[ADR-0055](architecture/design-decisions/ADR-0055-a-preset-file-is-one-well-formed-document.md) rules.
+The [Save instructions](user/USER_MANUAL.md#72-saving-and-managing) describe
+same-name overwrite and failure on lossy filenames. State test 102 leg K
+checks rejection before queueing and an intentional overwrite.
+Source citations follow the moved operations.
+
 ## Darwin Save Preset confirmation - 2026-12-10 UTC
 
 ADR-0083 records the owner-approved Darwin amendment and the AppKit
@@ -3466,7 +3477,7 @@ half that survives the next shift.
 **Unlike the `KNOWN_ISSUES.md` five, this one is caught by the gate, which is why it is declared.**
 `PRIVACY.md` still has exactly one `src/PluginEditor.cpp` citation, so the pair IS compared, the
 re-aim reads as drift, and `--fix` **reverted the correction on the first run** — measured, not
-predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2372"): "createDirectory"` is therefore added to
+predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2377"): "createDirectory"` is therefore added to
 `DELIBERATE_REAIMS`. It is not an inert exemption: `verify_reaim_targets` resolves the anchor against
 the live file every run, and mutating the substring to a value the code does not contain makes the
 run fail with `::error::` and exit 2 — checked by doing it, then reverting. A declaration turns the
