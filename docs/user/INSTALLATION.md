@@ -3,10 +3,9 @@
 This guide is for **users and testers** — how to install a build you were given.
 Maintainers building the project: [`docs/procedures/BUILD.md`](../procedures/BUILD.md).
 
-Anamorph is distributed from the project's **GitHub Releases** page. Every release offers,
-per platform, an **installer** (the easy way) and a **plain ZIP archive** (the manual
-way), plus `SHA256SUMS.txt` if you want to verify your download. Extracting a ZIP shows
-the packaged files directly — there is no extra wrapper folder inside.
+Use the files for your platform from the same build. Verify the download
+against `SHA256SUMS.txt` before installing. Extract the ZIP into its own folder
+because the archive has no wrapper directory.
 
 | You use… | Installer | Manual archive |
 |---|---|---|
@@ -18,12 +17,19 @@ Formats per platform: Linux and Windows ship VST3 + Standalone; macOS ships
 VST3 + AU + Standalone. The plug-in is 64-bit only. macOS builds are universal
 (Apple Silicon + Intel).
 
-**Processor requirement (Intel/AMD).** The **Windows** build, the **Linux** build and the **Intel
-half of the macOS build** need an Intel **Haswell** (2013) or AMD **Excavator** (2015) processor or
-newer. On anything older the plug-in will not load and the failure looks like a DAW crash rather
-than a message. **Only Apple Silicon Macs carry no such requirement.** An affected Intel Mac will
-be one running macOS 10.13–10.15; an affected Windows PC is one whose processor predates 2013
-(Intel) / 2015 (AMD), regardless of its Windows version.
+**Check compatibility before installation**
+
+- **Windows, Linux and Intel Macs** require a Haswell-class Intel or
+  Excavator-class AMD CPU or compatible successor with AVX2. Check the
+  processor features even on a newer computer. Unsupported instructions
+  can crash a plug-in scan.
+- **macOS** deployment targets are 10.13 for Intel and 11.0 for native Apple
+  Silicon. The host chooses the slice. A translated Intel host needs AVX2
+  support under Rosetta.
+- **Linux** VST3 and Standalone in 0.11.0 import GLIBC 2.38, GLIBCXX 3.4.31
+  and CXXABI 1.3.9 symbols. The stock Ubuntu 22.04 runtime cannot load them.
+  Use a distribution with compatible system libraries, such as Ubuntu 24.04.
+  If a host bundles its own C++ runtime, check that runtime too.
 
 **On Windows and macOS both routes install system-wide** (for all users of the machine),
 into the standard locations DAWs scan by default, so both need an administrator step.
