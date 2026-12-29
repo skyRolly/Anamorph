@@ -1,18 +1,21 @@
 # Third-party components in Anamorph
 
+For a release, use its matching versioned NOTICE asset. Repository links below
+point to the current development records.
+
 Inventory of third-party software that Anamorph may compile, link or redistribute,
 with the licence of each and the exact file the licence was read from. The
 platform and final-link evidence limits are recorded below and in the upgrade review.
 
 **This is a factual record, not legal advice.** No licensing or legal determination is made
 here; open decisions are listed under [Open licensing decisions](#open-licensing-decisions)
-and tracked in [`docs/architecture/RELEASE_HARDENING_PLAN.md`](docs/architecture/RELEASE_HARDENING_PLAN.md).
+and tracked in [`docs/architecture/RELEASE_HARDENING_PLAN.md`](https://github.com/skyRolly/Anamorph/blob/main/docs/architecture/RELEASE_HARDENING_PLAN.md).
 The short attribution notices that must accompany a binary distribution are reproduced in
-[`NOTICE`](NOTICE).
+[`NOTICE`](https://github.com/skyRolly/Anamorph/blob/main/NOTICE).
 
 **Historical 9.0.6 integration:** the SPDX inventory changes the bundled AAX SDK
 version from 2.9 to 2.10. The owner retained the dependency under HD-10.
-The [ADR-0076 record](docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md)
+The [ADR-0076 record](https://github.com/skyRolly/Anamorph/blob/main/docs/architecture/design-decisions/ADR-0076-juce-9.0.6-upgrade.md)
 describes the scoped Linux object checks and the remaining platform
 inventory and native verification.
 
@@ -21,7 +24,7 @@ normalizing JUCE's version, and the VST3 SDK tree is unchanged from 9.0.6.
 The Ogg licence copyright line changed upstream. Representative Linux production-object
 and disabled-codec checks passed (PR #271). Matching Release binary/debug
 identities and selected linked-code witnesses for Linux, Windows and macOS are
-recorded in the [0.11.0 attribution assessment](worklogs/JUCE907_0110_ATTRIBUTION_FINALIZATION.md).
+recorded in the [0.11.0 attribution assessment](https://github.com/skyRolly/Anamorph/blob/main/worklogs/JUCE907_0110_ATTRIBUTION_FINALIZATION.md).
 They do not constitute a complete final-link or transitive-component census.
 
 ## How this inventory was produced
@@ -45,7 +48,7 @@ their own validation. The verification procedure is:
 
 To re-verify after a JUCE bump, repeat exactly that: read the new `JUCE.spdx.json` (before 9.0.2,
 the list inside `LICENSE.md`), then re-run the symbol probes against a fresh Release build. See
-[`docs/policies/DEPENDENCY_POLICY.md`](docs/policies/DEPENDENCY_POLICY.md).
+[`docs/policies/DEPENDENCY_POLICY.md`](https://github.com/skyRolly/Anamorph/blob/main/docs/policies/DEPENDENCY_POLICY.md).
 
 Current main pin: **JUCE 9.0.7**, commit
 `ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a` — CMakeLists.txt:71 (`ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a`). Paths below are relative to that checkout
@@ -59,7 +62,7 @@ its actual `COPYING` and the selected module licence/notice/readme files retain 
 The SPDX adds no package or changed licence expression; the Gradle wrapper update is Android-only.
 PlutoVG transitive FreeType/stb and OpenGL embedded grants were compared separately.
 MP3/Opus/WebP remain excluded. Source hashes, compiled-component evidence and validation limits
-are recorded in [`worklogs/JUCE905_UPGRADE_REVIEW.md`](worklogs/JUCE905_UPGRADE_REVIEW.md).
+are recorded in [`worklogs/JUCE905_UPGRADE_REVIEW.md`](https://github.com/skyRolly/Anamorph/blob/main/worklogs/JUCE905_UPGRADE_REVIEW.md).
 Commercial JUCE and product distribution decisions remain unchanged.
 
 ## 1. Framework
@@ -114,13 +117,13 @@ FLAC and Ogg Vorbis are enabled for compilation because `JUCE_USE_FLAC` and
 `JUCE_USE_OGGVORBIS` default to `1` (`modules/juce_audio_formats/juce_audio_formats.h:74-76,101-103`)
 and Anamorph does not override them. Linked-code witnesses in the historical
 Windows Release artifacts and the limits of other-platform symbol observations
-are recorded in [`worklogs/JUCE907_UPGRADE_REVIEW.md`](worklogs/JUCE907_UPGRADE_REVIEW.md).
+are recorded in [`worklogs/JUCE907_UPGRADE_REVIEW.md`](https://github.com/skyRolly/Anamorph/blob/main/worklogs/JUCE907_UPGRADE_REVIEW.md).
 Anamorph itself never reads audio files; the codecs come along with the module.
 
 ### Notices that are *mandatory*, not courtesy
 
 Several of the above have attribution or licence-text requirements for binary distribution.
-[`NOTICE`](NOTICE) carries the pinned-source notice and licence texts, including the full
+[`NOTICE`](https://github.com/skyRolly/Anamorph/blob/main/NOTICE) carries the pinned-source notice and licence texts, including the full
 Apache 2.0 and OpenGL header grants. This file and `NOTICE` are published as
 **version-named assets on every GitHub release**, next to the zips and installers. The
 packages themselves are deliberately lean and, since 2026-07-26 (owner decision), each
@@ -257,12 +260,12 @@ is resolved by this document.
    before commercial distribution**. Which tier, and its acquisition, remain owner/legal
    actions; nothing in this repository records that purchase.
 2. **Anamorph's own licence.** The repository root has **no `LICENSE` file**, so the terms under
-   which Anamorph's own source and binaries are offered are undeclared. [`NOTICE`](NOTICE) and
+   which Anamorph's own source and binaries are offered are undeclared. [`NOTICE`](https://github.com/skyRolly/Anamorph/blob/main/NOTICE) and
    `README.md` §Licensing state the product model; `docs/user/USER_MANUAL.md`,
    `docs/user/INSTALLATION.md` and each package's `INSTALL.txt` carry a copyright line only.
    None of them grants anything.
 3. **An end-user licence agreement (EULA)** for the distributed binaries, if the product is to be
-   sold. The installers do not currently present one. [`EULA.md`](EULA.md) is an **unapproved
+   sold. The installers do not currently present one. [`EULA.md`](https://github.com/skyRolly/Anamorph/blob/main/EULA.md) is an **unapproved
    draft** — not in force, not shipped — listing the ten decisions its approval needs.
 4. **Steinberg VST 3 requirements** for commercial distribution and trademark use — see §3.
 

@@ -50,7 +50,9 @@ records. The roadmap also records the 0.11.0 offline symbol checks by
 platform and their limits. The [README](../README.md) describes conditional CI artifacts.
 [Support](../SUPPORT.md) uses Bypass for comparison per the
 [signal flow](architecture/SIGNAL_FLOW.md) and distinguishes the About build
-number from an exact workflow run and attempt. No distribution terms changed.
+number from an exact workflow run and attempt. The standalone
+[third-party inventory](../THIRD_PARTY_LICENSES.md) distinguishes the matching
+release NOTICE from live repository links. No distribution terms changed.
 
 ## macOS per-slice source evidence - 2026-12-27 UTC
 
