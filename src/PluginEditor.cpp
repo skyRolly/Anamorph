@@ -2348,7 +2348,7 @@ void AnamorphAudioProcessorEditor::showPresetMenu()
         // the async dismissal the menu is parentless but its 20 Hz MouseSourceState timer
         // is still running and can still emit a NON-zero result. This closes that window.
         [safeThis = juce::Component::SafePointer<AnamorphAudioProcessorEditor> (this),
-         rows = std::move (rows), saveId, loadId] (int r)
+         menuRows = std::move (rows), saveId, loadId] (int r)
         {
             // Lower the shield first, on EVERY outcome including a cancel (r == 0) -- this runs
             // from the modal callback, after the dismissing click has already been swallowed.
@@ -2365,7 +2365,7 @@ void AnamorphAudioProcessorEditor::showPresetMenu()
             // row that will not load must not silently move the selection somewhere else. The
             // sweep and the refresh moved into the completion for the same reason they did on the
             // chooser path in round 27: they are the success UI.
-            safeThis->processor.getPresets().loadEntry (rows[r - 1],
+            safeThis->processor.getPresets().loadEntry (menuRows[r - 1],
                 [inner = juce::Component::SafePointer<AnamorphAudioProcessorEditor> (safeThis)] (bool ok)
                 { if (inner != nullptr) inner->presetLoadFinished (ok); });
         });
