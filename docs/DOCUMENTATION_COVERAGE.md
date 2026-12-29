@@ -344,6 +344,9 @@ describe the candidate without claiming native-host or release acceptance.
 the displayed user file or factory identity through a catalog refresh. A missing
 target still reports failure. Relative navigation and file decoding retain the
 [ADR-0055](architecture/design-decisions/ADR-0055-a-preset-file-is-one-well-formed-document.md) rules.
+The [Save instructions](user/USER_MANUAL.md#72-saving-and-managing) describe
+same-name overwrite and failure on lossy filenames. State test 102 leg K
+checks rejection before queueing and an intentional overwrite.
 Source citations follow the moved operations.
 
 ## Darwin Save Preset confirmation - 2026-12-10 UTC

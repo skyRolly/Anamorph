@@ -1157,9 +1157,9 @@ PresetManager::OpResult PresetManager::step (int delta, std::function<void (bool
 PresetManager::OpResult PresetManager::saveUser (const juce::String& rawName,
                                                  std::function<void (bool)> onComplete)
 {
-    // The one failure that is decidable without touching the disk.
-    const juce::String name = juce::File::createLegalFileName (rawName.trim());
-    if (name.isEmpty())
+    // Stripping or truncating a name could overwrite a different preset.
+    const auto name = rawName.trim();
+    if (name.isEmpty() || juce::File::createLegalFileName (name) != name)
     {
         if (onComplete) onComplete (false);
         return OpResult::failed;

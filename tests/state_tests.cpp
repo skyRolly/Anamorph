@@ -35648,6 +35648,33 @@ static void testADeferredPresetOperationReportsItsRealResult()
                "leg J: no menu fallback after the selected file disappears");
     }
 
+    // K: the typed name and the file that would be replaced must agree.
+    {
+        const auto name = stem + "LeadFX";
+        const auto lossy = stem + "Lead/FX";
+        const auto file = fileFor (name);
+        made.add (name);
+        setRaw (proc, pid::width, 0.25f);
+        check (juce::File::createLegalFileName (lossy) == name && presets.saveUser (name) == Op::completed,
+               "leg K: a stripped separator would address an existing preset");
+        const auto original = file.loadFileAsString();
+        setRaw (proc, pid::width, 0.75f);
+        check (original.isNotEmpty() && presets.isDirty(), "leg K: witness saved data and a subsequent edit");
+        int calls = 0;
+        const auto refused = [&] (bool ok) { ++calls; check (! ok, "leg K: refused name reports failure"); };
+        {
+            AnamorphAudioProcessor::ScopedUserTransaction tx (proc);
+            check (presets.saveUser (lossy, refused) == Op::failed && calls == 1,
+                   "leg K: deleting characters from a name cannot queue a save");
+            check (presets.saveUser (juce::String::repeatedString ("a", 129), refused) == Op::failed && calls == 2,
+                   "leg K: truncating the filename cannot queue a save");
+        }
+        check (calls == 2 && file.loadFileAsString() == original && presets.currentName() == name && presets.isDirty(),
+               "leg K: refusal leaves the earlier file and the edited sound's dirty mark alone");
+        check (presets.saveUser (" " + name + " ") == Op::completed && file.loadFileAsString() != original
+                   && ! presets.isDirty(), "leg K: an explicit same-name overwrite still works after trimming");
+    }
+
     cleanUp();
 }
 

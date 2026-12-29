@@ -4421,6 +4421,7 @@ mutation-tested — its fix reverted in isolation makes it fail, 42 alongside 37
   | H | the editor destroyed before the boundary | there is no cancellation: the completion runs anyway and touches nothing destroyed (ASan/UBSan/valgrind run this suite) |
   | I | the REAL Save button, panel and name field on a real editor | the sentence the finding actually reported: the panel stays open and Save is disabled while the save is queued, and closes when it has happened |
   | J | Queue a save that inserts a row before an absolute load. Then remove the selected file while an adopted load waits. | The original file and Width follow a resort. A vanished file fails exactly once even with a valid successor at the old index. A snapshot from the displayed menu follows the same rule. |
+  | K | Save a new edit under a name that would alias an existing file after removing a separator. Also try an overlong name. | Both fail synchronously inside a transaction. Check the seeded file and dirty mark after the queue drains, then require an intentional overwrite to work. |
 
   | Mutation | What it changes | Result |
   |---|---|---|
