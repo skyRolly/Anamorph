@@ -1,5 +1,16 @@
 # DOCUMENTATION_COVERAGE.md
 
+## 0.11.1 release preparation - 2026-12-29 UTC
+
+[Changelog](../CHANGELOG.md) and [CMake](../CMakeLists.txt) identify the
+patch. [README](../README.md), [handover](HANDOVER.md) and the
+[roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md) distinguish it
+from the 0.11.0 Draft. [Commercial status](COMMERCIAL_STATUS.md), the
+[draft EULA](../EULA.md), [NOTICE](../NOTICE) and
+[third-party inventory](../THIRD_PARTY_LICENSES.md) record RollyTech and
+the free JUCE tier. KI-015, RISK-006 and RH-R11/RH-F1 retain the coverage
+check and unresolved product terms. No change to bundled licences.
+
 ## Installation and upgrade guidance - 2026-12-29 UTC
 
 The [user manual](user/USER_MANUAL.md) and [installer guide](user/INSTALLATION.md)

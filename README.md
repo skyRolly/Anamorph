@@ -14,6 +14,11 @@ only — it configures and builds entirely from the command line on a headless L
 
 ## Project status
 
+**0.11.1 is in preparation for internal testing.** This patch keeps a preset
+selection tied to its file after a rescan, rejects destructive filename changes
+and improves preset and control names in the editor.
+See the [changes](CHANGELOG.md) and [release checklist](worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md).
+
 **0.11.0 unpublished Draft.** The annotated tag points to `0b7ff30d`, built
 with JUCE 9.0.7. The versioned main and tag-triggered Release workflow passed,
 and all eleven Draft assets were verified. The owner attests applicable
@@ -157,7 +162,7 @@ scripts/run-pluginval.sh 10 randomise
 The produced plugin is typically at `build/Anamorph_artefacts/Release/VST3/Anamorph.vst3`.
 
 ## Installing (users)
-The **0.11.0 Draft is unpublished**. If the owner gave you a build for
+**Internal testing only.** If the owner gave you a build for
 testing, use the package and instructions for that build. A source tag or
 a successful CI check does not grant permission to redistribute binaries.
 

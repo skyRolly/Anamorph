@@ -1,6 +1,24 @@
 # Next release investigation and development roadmap
 
-## Current 0.11.0 unpublished Draft
+## 0.11.1 release candidate - 2026-12-29 UTC
+
+The owner selected a separate unpublished patch Draft. Integrated main
+[409bc3f8](https://github.com/skyRolly/Anamorph/commit/409bc3f875e44566dea666c1b947909c323a583f)
+includes #342 and #343 (preset identity, safe names, initial title and
+control names), #341 and #344 (installation, manual and release guidance)
+and #346 (Windows installation checks). #345 was closed without merging.
+Keep the existing crossover scale, icons, error text and intentional
+same-name overwrite. Review overwrite confirmation before public evaluation.
+
+| Gate | Required evidence |
+|---|---|
+| Source | The 0.11.0 JUCE 9.0.7 pin and overlays, shipping crossover selection, parameter IDs, state schema and latency remain unchanged. #284 re-clamps a retained cutoff on direct Mono Maker prepare under ADR-0009. The engine continues to apply its parameters. HD-15 and HD-37 still apply. |
+| Compatibility and Level 5 | Use the [compatibility checklist](../docs/procedures/RELEASE_COMPATIBILITY_CHECKLIST.md) and [audition procedure](../docs/procedures/LEVEL5_AUDITION.md) on the candidate. Include prior sessions, rate changes, preset selection after rescan, failed Save, retry, overwrite, reopen, initial title and accessible names. Keep 0.11.0 attestations within their recorded scope. |
+| Before tagging | Check the version, UTC date, release notes, human sign-off and full automated validation on the integrated release commit. Preserve actual failures under RISK-017, RISK-021 and RISK-022. Stop on recurrence and retain evidence from the failing process. |
+| Draft | Push the annotated bare tag from validated main. Verify the release run's own eleven assets, checksums, manifest and notes. Keep both Drafts unpublished. Retain two private symbol copies and review macOS symbol coverage separately. |
+| External distribution | Confirm the [licence and product terms](../docs/COMMERCIAL_STATUS.md), signing, notarization, clean install, both attribution files on every route, private support and privacy handling before any public evaluation. Separate owner authorization is required. |
+
+## Verified 0.11.0 unpublished Draft
 
 The versioned main `0b7ff30d`, annotated tag `0.11.0` and successful
 tag-triggered [Release 49424368397](https://github.com/skyRolly/Anamorph/actions/runs/49424368397/attempts/2)
