@@ -42,6 +42,13 @@ instrument](../tests/dsp_dump.cpp), its synthetic controls and the use of
 verified rows for both output tables. It distinguishes the Linux self-check,
 the Windows A/B evidence and the advisory macOS comparison.
 
+## Windows VST3 installation evidence - 2026-12-29 UTC
+
+[Testing](procedures/TESTING.md) covers stale and missing VST3 metadata and
+Standalone-only selection. [CI/CD](procedures/CI_CD.md#windows-installer-icon-and-ownership-gate)
+describes the reinstall challenge and hashes retained by the existing installer job.
+The installer, product and workflow remain unchanged.
+
 ## Native Intel replay on PR #337 - 2026-12-27 UTC
 
 [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)

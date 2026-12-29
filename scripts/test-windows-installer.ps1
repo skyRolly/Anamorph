@@ -86,8 +86,68 @@ function Test-SnapshotLiveness {
     Write-Host "Windows installer snapshot self-test: 3 valid component choices, $count seeded failures rejected; menu source fixtures passed"
 }
 
+function Get-InstalledPayload([string]$Stage, [string]$AppExe, [string]$VstDir, [string[]]$Components) {
+    $paths = [ordered]@{}
+    if ($Components -contains 'standalone') { $paths['Anamorph.exe'] = $AppExe }
+    if ($Components -contains 'vst3') {
+        foreach ($member in @('Plugin.ico', 'desktop.ini', 'Contents/x86_64-win/Anamorph.vst3',
+                              'Contents/Resources/moduleinfo.json')) {
+            $paths["Anamorph.vst3/$member"] = Join-Path $VstDir $member
+        }
+    }
+    $valid = $paths.Count -gt 0
+    $files = [ordered]@{}
+    foreach ($key in $paths.Keys) {
+        $source = Join-Path $Stage $key
+        $dest = $paths[$key]
+        $expected = if (Test-Path -LiteralPath $source -PathType Leaf) { (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash }
+        $actual = if (Test-Path -LiteralPath $dest -PathType Leaf) { (Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash }
+        $files[$key] = @{ staged_sha256 = $expected; installed_sha256 = $actual }
+        if (-not $expected -or $expected -ne $actual) { $valid = $false }
+    }
+    return @{ Valid = $valid; Files = $files }
+}
+
+function Test-InstalledPayload {
+    $root = Join-Path ([IO.Path]::GetTempPath()) ('Anamorph-payload-' + [Guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $root | Out-Null
+    try {
+        $stage = Join-Path $root 'stage'
+        $app = Join-Path $root 'app'
+        $vst = Join-Path $app 'Anamorph.vst3'
+        $exe = Join-Path $app 'Anamorph.exe'
+        $info = 'Anamorph.vst3/Contents/Resources/moduleinfo.json'
+        foreach ($member in @('Anamorph.exe', 'Anamorph.vst3/Plugin.ico', 'Anamorph.vst3/desktop.ini',
+                              'Anamorph.vst3/Contents/x86_64-win/Anamorph.vst3', $info)) {
+            foreach ($parent in @($stage, $app)) {
+                $file = Join-Path $parent $member
+                [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file)) | Out-Null
+                [IO.File]::WriteAllText($file, $member)
+            }
+        }
+        foreach ($mode in @('intact', 'stale', 'missing', 'missing-both')) {
+            if ($mode -eq 'stale') { [IO.File]::WriteAllText((Join-Path $app $info), 'obsolete') }
+            if ($mode -eq 'missing') { Remove-Item -LiteralPath (Join-Path $app $info) }
+            if ($mode -eq 'missing-both') { Remove-Item -LiteralPath (Join-Path $stage $info) }
+            foreach ($components in @(@('vst3'), @('standalone'), @('vst3', 'standalone'))) {
+                $probe = Get-InstalledPayload $stage $exe $vst $components
+                $selected = $components -contains 'vst3'
+                $count = if ($selected) { 4 } else { 0 }
+                if ($components -contains 'standalone') { $count++ }
+                if ($probe.Valid -ne ($mode -eq 'intact' -or -not $selected) -or
+                    $probe.Files.Count -ne $count -or $probe.Files.Contains($info) -ne $selected) {
+                    throw "incorrect moduleinfo evidence for $mode ($components)"
+                }
+            }
+        }
+    } finally {
+        Remove-Item -LiteralPath $root -Recurse -Force
+    }
+    Write-Host 'Windows installer metadata self-test: 4 file states across 3 component selections'
+}
+
 Test-SnapshotLiveness
-if ($SelfTest) { return }
+if ($SelfTest) { Test-InstalledPayload; return }
 # Native installation is allowed only on a disposable GitHub-hosted Windows VM.
 # A developer machine/self-hosted runner must never be used as the test target.
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') {
@@ -95,6 +155,7 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hoste
 }
 if (-not $Installer -or -not $StagingDir) { throw '-Installer and -StagingDir are required' }
 $Installer = (Resolve-Path -LiteralPath $Installer).Path
+$setupHash = (Get-FileHash -LiteralPath $Installer -Algorithm SHA256).Hash
 $StagingDir = (Resolve-Path -LiteralPath $StagingDir).Path
 $repo = Split-Path -Parent $PSScriptRoot
 $groupName = Installer-GroupName (Get-Content -LiteralPath (Join-Path $repo 'packaging/windows/Anamorph.iss') -Raw)
@@ -133,11 +194,6 @@ function Shortcut-Target([string]$Path) {
     return $shell.CreateShortcut($Path).TargetPath
 }
 
-function Equal-File([string]$A, [string]$B) {
-    return (Test-Path -LiteralPath $A -PathType Leaf) -and (Test-Path -LiteralPath $B -PathType Leaf) -and
-        ((Get-FileHash -LiteralPath $A -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $B -Algorithm SHA256).Hash)
-}
-
 try {
     foreach ($components in @(@('vst3'), @('standalone'), @('vst3', 'standalone'))) {
         $label = $components -join '-'
@@ -149,21 +205,18 @@ try {
                        "/COMPONENTS=`"$($components -join ',')`"", "/DIR=`"$app`"")
         for ($lap = 1; $lap -le 2; $lap++) {
             if ($lap -eq 2) {
-                # Prove ignoreversion overwrites an obsolete icon on reinstall.
+                # Prove ignoreversion replaces the icon and the installed VST3 manifest.
                 Set-Content -LiteralPath $icon -Value 'obsolete development icon'
+                if ($components -contains 'vst3') {
+                    Set-Content -LiteralPath (Join-Path $vst 'Contents/Resources/moduleinfo.json') -Value 'obsolete metadata'
+                }
             }
             $log = Join-Path $testRoot "$label-install-$lap.log"
             Invoke-CheckedProcess $Installer ($arguments + "/LOG=`"$log`"")
             $registration = Get-ItemProperty -LiteralPath $reg
             $uninstaller = Registered-UninstallerPath $registration.UninstallString $app
             $displayIcon = ($registration.DisplayIcon -replace ',0$', '').Trim('"')
-            $copies = $true
-            if ($components -contains 'standalone') { $copies = $copies -and (Equal-File $exe (Join-Path $StagingDir 'Anamorph.exe')) }
-            if ($components -contains 'vst3') {
-                foreach ($relative in @('Plugin.ico', 'desktop.ini', 'Contents\x86_64-win\Anamorph.vst3')) {
-                    $copies = $copies -and (Equal-File (Join-Path $vst $relative) (Join-Path (Join-Path $StagingDir 'Anamorph.vst3') $relative))
-                }
-            }
+            $payload = Get-InstalledPayload $StagingDir $exe $vst $components
             $snapshot = @{
                 Registered = (Test-Path -LiteralPath $reg); IconExists = (Test-Path -LiteralPath $icon -PathType Leaf)
                 IconHash = (Get-FileHash -LiteralPath $icon -Algorithm SHA256).Hash
@@ -172,7 +225,8 @@ try {
                 AppShortcut = ((Shortcut-Target (Join-Path $group 'Anamorph.lnk')) -eq $exe)
                 VstExists = (Test-Path -LiteralPath (Join-Path $vst 'Contents\x86_64-win\Anamorph.vst3') -PathType Leaf)
                 UninstallShortcut = ((Shortcut-Target (Join-Path $group 'Uninstall Anamorph.lnk')) -eq $uninstaller)
-                NativeCopiesMatch = $copies
+                NativeCopiesMatch = $payload.Valid
+                NativeFiles = $payload.Files
                 VstSystemAttribute = ((Test-Path -LiteralPath $vst) -and (((Get-Item -LiteralPath $vst -Force).Attributes -band [IO.FileAttributes]::System) -ne 0))
             }
             $snapshot.MenuGroup = $group
@@ -214,7 +268,11 @@ try {
 } finally {
     $reportPath = [IO.Path]::GetFullPath($Report)
     New-Item -ItemType Directory -Path (Split-Path -Parent $reportPath) -Force | Out-Null
-    @{ installer = $Installer; AppId = $AppId; source_ICO_sha256 = $ApprovedHash; menu_group = $group; tests = @($results.ToArray()); failure = $failure; last_snapshot = $snapshot; isolated_logs = $testRoot } |
+    @{
+        installer = $Installer; installer_sha256 = $setupHash; AppId = $AppId
+        source_ICO_sha256 = $ApprovedHash; menu_group = $group
+        tests = @($results.ToArray()); failure = $failure; last_snapshot = $snapshot; isolated_logs = $testRoot
+    } |
         ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $reportPath -Encoding utf8
     if (Test-Path -LiteralPath $otherFile -PathType Leaf) { Remove-Item -LiteralPath $otherFile }
     if ((Test-Path -LiteralPath $otherVst) -and @(Get-ChildItem -LiteralPath $otherVst -Force).Count -eq 0) { Remove-Item -LiteralPath $otherVst }

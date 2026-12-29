@@ -7953,6 +7953,10 @@ Run `python3 scripts/check-installer-icon.py --self-test` and its source check, 
 the production validator with only the resource API stubbed; source/hash, optional-component,
 missing/altered resource cases must fail. The snapshot suite checks 3 valid choices and 32
 seeded failures through the same decision function used by native installation tests.
+A separate temporary file fixture checks the selected payloads with identical, stale or
+missing VST3 metadata and with both metadata copies missing. Standalone-only ignores
+the unselected VST3. Every VST3 selection requires a byte match, including
+`Contents/Resources/moduleinfo.json`. Run the portable fixture with `-SelfTest` only.
 
 Native CI validates actual Setup/uninstaller resources and VST3-only, Standalone-only and both
 installs, same-version reinstall, registry icon paths, native copies, shortcuts, System
