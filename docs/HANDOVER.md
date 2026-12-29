@@ -11,6 +11,14 @@ captures the exact source, merge and check chronology, open risks and
 limits of the owner attestations. Public publication awaits separate owner
 authorization.
 
+**Post-tag review - 2026-12-29 UTC.** Development main `0e581b0a` is a
+different source from the unpublished Draft, even though both declare 0.11.0.
+Use [the candidate checklist](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#post-tag-release-review---2026-12-29-utc)
+to distinguish package evidence from release decisions. The Intel AppKit
+investigation reopened after the 0.11.0 disposition. Follow
+[RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
+for subsequent occurrences. Rosetta Test 61 remains a separate open risk.
+
 **Historical 0.11.0 release preparation - 2026-12-14 UTC:** The owner directly attests
 PASS for applicable compatibility, Level-5 audio/visual acceptance and human
 Architecture Review, including PRs #265, #261 and #268. Individual tested

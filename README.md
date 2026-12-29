@@ -157,16 +157,21 @@ scripts/run-pluginval.sh 10 randomise
 The produced plugin is typically at `build/Anamorph_artefacts/Release/VST3/Anamorph.vst3`.
 
 ## Installing (users)
-Releases are published on the **GitHub Releases** page (draft → published after the manual
-audition): per platform an **installer** (Windows Inno Setup installer and macOS `.pkg`,
-both with component selection; on Linux the zip itself carries `install.sh`) *and* a plain
-zip (flat contents — extracting shows the files directly), plus `SHA256SUMS.txt` and
-`RELEASE_MANIFEST.txt`. Both routes install to the standard locations — system-wide on
-Windows and macOS; on Linux `install.sh` asks, and defaults to a per-user install into
-`~/.vst3` that needs no root. Step-by-step: **[`docs/user/INSTALLATION.md`](docs/user/INSTALLATION.md)**;
-full manual: **[`docs/user/USER_MANUAL.md`](docs/user/USER_MANUAL.md)**.
-Prebuilt binaries for all three OSes are also uploaded as **GitHub Actions artifacts** on every
-push (macOS bundles are ad-hoc signed, not notarized — see `packaging/macos/INSTALL.txt`).
+The **0.11.0 Draft is unpublished**. If the owner gave you a build for
+testing, use the package and instructions for that build. A source tag or
+a successful CI check does not grant permission to redistribute binaries.
+
+- **Windows and macOS** have a component-selecting installer and a manual
+  ZIP. The macOS bundles are ad-hoc signed. The package is not notarized.
+- **Linux** ships a ZIP. Its `install.sh` installs only the VST3, by default
+  in `~/.vst3`. Run Standalone from the extracted folder.
+- **Release downloads** have `SHA256SUMS.txt` and `RELEASE_MANIFEST.txt`.
+  Extract each ZIP into its own directory. **Actions artifacts** depend on
+  each platform's upload conditions and expire. Check the workflow, attempt
+  and source before using an artifact for testing.
+
+See the [installation guide](docs/user/INSTALLATION.md) and
+[user manual](docs/user/USER_MANUAL.md).
 
 New to the plug-in? The manual's **[Quick start](docs/user/USER_MANUAL.md#2-quick-start)**
 takes you from download to first widened sound. Testing a pre-release build?
