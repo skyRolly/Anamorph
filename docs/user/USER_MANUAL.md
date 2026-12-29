@@ -119,8 +119,8 @@ and the **WIDEN** panel. That is the whole core of the plug-in.
 ### 2.4 Your first sound
 
 1. Play the track and watch the vectorscope — a mono source draws a **vertical line**.
-2. In WIDEN, pick an **Algorithm**. Start with **Velvet Noise**: it creates stereo width
-   while leaving the mono sum bit-identical, which makes it the safe default.
+2. In WIDEN, start with **Velvet Noise**. It adds width by creating a
+   Side signal while keeping the original Mid signal in the algorithm.
 3. Raise **Amount** to around 40–60 %. The vectorscope opens out horizontally; the
    correlation meter underneath should stay positive.
 4. Press **Bypass** in the top bar to A/B against no processing at all. Bypass is always
@@ -129,9 +129,10 @@ and the **WIDEN** panel. That is the whole core of the plug-in.
    **Advanced-only**. Press **Adv** to reveal it. At **Mix = 0 %** you hear the dry
    side of the blend, with any input and output processing still in place.
 
-Then check mono compatibility, which is the whole point of the vectorscope: collapse to
-mono (your console's mono button, or the **Mono** toggle in the Advanced INPUT panel) and
-listen for anything that disappears.
+To check mono compatibility, sum the **output** to mono using a monitor
+control or a utility placed **after** Anamorph. Listen for sounds that
+drop in level or disappear. The **Mono** toggle in INPUT sums the signal
+**before** widening, so the result can still be stereo.
 
 ### 2.5 The Standalone application
 
@@ -232,7 +233,7 @@ The creative heart of the plug-in.
 |---|---|---|
 | **Drive** | 0 … 24 dB | Gentle saturation/density ahead of the modulated algorithms. 0 dB is bit-clean (the stage is a true identity). Peak-preserving makeup gain is built in. |
 | **Algorithm** | Haas / Velvet Noise / Chorus / Dimensional | Selects the widening engine (§4). |
-| **Amount** | 0 … 100 % | How much widening the algorithm applies. **0 % is fully transparent** for every algorithm. Default is 0 — Anamorph does nothing until you raise it. |
+| **Amount** | 0 to 100 % | How much widening the algorithm adds. At the default 0 %, the algorithm adds none. Drive, Width and the other stages still work. Use Bypass for the original input. |
 | **Width** | 0 … 200 % | Global Mid/Side width applied after the algorithm: 0 % collapses to mono, 100 % leaves the image unchanged, 200 % doubles the Side level. |
 
 One knob slot changes with the algorithm:
@@ -253,7 +254,7 @@ Conditions the signal *before* any widening:
 | Control | What it does |
 |---|---|
 | **Input Channel** | Stereo / Left Only / Right Only — audition or feed a single channel. |
-| **Mono** | Sums L+R to mono (useful to test mono compatibility, or to start a widening chain from a guaranteed-mono source). |
+| **Mono** | Averages Left and Right before widening. Use it to start from a mono source. Check the finished mix in mono downstream. |
 | **M/S** | Treats the incoming stereo pair as already Mid/Side-encoded and decodes it to L/R. The labels of the other input controls switch between L/R and M/S wording to match. |
 | **Swap** | Swaps Left/Right (or Mid/Side when M/S is on). |
 | **ø L/M, ø R/S** | Polarity (phase) invert per channel. |
@@ -287,16 +288,17 @@ presets, and are invisible to host automation:
 
 ## 4. The four algorithms
 
-All four are **transparent at Amount 0 %**.
+At **Amount 0 %** all four stop adding their widening effect. The other processing stages stay active.
 
 1. **Haas** — *precedence-effect widening.* Delays one channel by 1–35 ms; the undelayed
    side arrives first, so the image leans toward the **Focus** side while getting wider.
    Strong and simple, but delay-based width **comb-filters when summed to mono** — always
    check the correlation meter / a mono check when using Haas on important material.
-2. **Velvet Noise** — *decorrelation widening (mono-safe by construction).* Synthesises a
-   decorrelated Side signal from the Mid using a sparse "velvet noise" filter; the Mid
-   itself passes untouched, so **mono playback hears exactly the unprocessed center**.
-   Density sets how dense the diffusion is. The default algorithm.
+2. **Velvet Noise** uses a sparse filter to generate a decorrelated Side
+   signal from Mid. The algorithm adds that signal to one channel and
+   subtracts it from the other, so the added width cancels in mono apart
+   from rounding. Other stages can still change the center. **Density**
+   controls the diffusion. This is the default algorithm.
 3. **Chorus** — *classic modulated widening.* One modulated delay tap per channel, the
    left and right LFOs a quarter cycle apart, so even a mono source becomes wide, lush and slightly in motion.
    Rate and Depth are yours; audible pitch movement is part of the charm.
@@ -486,8 +488,8 @@ session.
 
 1. Insert Anamorph on the (mono→stereo) track. Start from the *Mono To Stereo* preset,
    or: Algorithm **Velvet Noise**, raise **Amount** to ~40–60 %.
-2. Watch the vectorscope open up horizontally; the correlation meter should stay
-   comfortably positive — Velvet keeps the mono sum identical by construction.
+2. Watch the vectorscope open up horizontally. Use the correlation meter
+   as a guide, then listen to the output in mono to check the center.
 3. Want more character instead? Try **Dimensional / Classic** (clean spaciousness) or
    **Chorus** (audible motion). For hard left-right placement, **Haas** with 10–20 ms —
    then *check mono*: use the INPUT panel's **Mono** toggle or your console's mono
