@@ -554,19 +554,15 @@ and its component page lets you install only one of the two. Uninstall from
 *Settings → Apps → Installed apps → Anamorph*.
 
 **macOS says it "cannot be opened", or the plug-in won't load after a zip install.**
-That is Gatekeeper, because the binaries are not notarized yet.
-
-- Opening the **`.pkg`**: macOS refuses the first double-click. Open
-  *System Settings → Privacy & Security*, scroll down, click **Open Anyway** next to the
-  blocked-package message, then confirm. (On macOS 14 and earlier you can instead
-  right-click the `.pkg` → *Open* → *Open*.)
-- After a **zip** install: the extracted bundles carry a quarantine flag and the DAW will
-  refuse them. Either use the `.pkg` (its installed files are never quarantined) or run
-  the `xattr -dr com.apple.quarantine …` commands from the zip's `INSTALL.txt`, then
-  rescan.
+Check the download source and the checksum for that exact package. A
+Gatekeeper warning can occur with these unnotarized builds. Check the
+actual warning and your system policy. For a missing plug-in, check the
+bundle location, CPU, host format and scan log as described above. Record
+the exact error before contacting support.
 
 **Windows SmartScreen blocks the installer or the app.**
-*More info → Run anyway*. Expected until the binaries are code-signed.
+The 0.11.0 Windows build is unsigned. Verify the source and file hash.
+If the warning persists, check with your administrator or the supplier.
 
 ### Sound and performance
 

@@ -36,9 +36,11 @@ into the standard locations DAWs scan by default, so both need an administrator 
 **On Linux the installer asks you** — the default is a **per-user** install into `~/.vst3`,
 which needs no root at all; a system-wide install is offered as the second choice.
 
-> **Heads-up about security warnings.** Anamorph is not yet code-signed (Windows) or
-> notarized (macOS). Your OS will warn you once at install time. The workarounds below are
-> normal for unsigned software; signing/notarization is planned.
+> **Check the source before installing.** The 0.11.0 Windows binaries are
+> unsigned and the macOS packages are unnotarized. System and host policy
+> can affect installation, scanning and launch. If you cannot verify the
+> source, the checksum differs or policy blocks installation, stop and
+> contact your administrator or the person who supplied the build.
 
 ---
 
@@ -88,10 +90,10 @@ through `sh` if archive transport dropped their executable bits.
 
 ### Installer installation
 
-1. Download `Anamorph-<version>-Windows-Installer.exe` and run it.
-2. If **SmartScreen** shows "Windows protected your PC": click **More info → Run anyway**
-   (the installer is not code-signed yet).
-3. Approve the administrator prompt (required to write into `Program Files`).
+1. Verify `Anamorph-<version>-Windows-Installer.exe` using the instructions below.
+2. Run the verified installer. Check any SmartScreen message against your
+   organization's software policy.
+3. Writing into `Program Files` requires administrator approval.
 4. **Choose the components** — *Install VST3* and *Install Standalone* are both selected
    by default; deselect what you don't need (at least one must stay selected).
 5. **Confirm the install locations** — one page sets both paths, VST3 on top:
@@ -119,7 +121,8 @@ Extract the zip, then (administrator approval needed for both):
 
 - **Plug-in doesn't appear after a manual install** — make sure you copied the entire
   `Anamorph.vst3` *folder*, not a file from inside it, then rescan.
-- **SmartScreen blocks the Standalone** — *More info → Run anyway*.
+- **SmartScreen blocks the Standalone** - verify the archive and record the
+  exact warning. Contact the supplier if Windows blocks the verified app.
 - **32-bit host** — Anamorph is 64-bit only and won't show up in 32-bit DAWs.
 
 ---
@@ -128,11 +131,9 @@ Extract the zip, then (administrator approval needed for both):
 
 ### Installer installation (.pkg)
 
-1. Download `Anamorph-<version>-macOS.pkg`.
-2. Because the package is not notarized yet, the first double-click will be refused.
-   Open ***System Settings → Privacy & Security***, scroll down and click **Open Anyway**
-   next to the blocked-package message, then confirm. (On macOS 14 and earlier you can
-   instead right-click / Ctrl-click the .pkg → *Open* → *Open*.)
+1. Verify `Anamorph-<version>-macOS.pkg` before opening it.
+2. If macOS blocks it, check the package name and the message in
+   **System Settings > Privacy & Security**. Follow your system policy.
 3. Follow the installer. The default is a **full installation**; click **Customize** on
    the *Installation Type* step to choose which components to install:
 
@@ -142,68 +143,64 @@ Extract the zip, then (administrator approval needed for both):
    | AU Plug-in (Audio Unit) | `/Library/Audio/Plug-Ins/Components/Anamorph.component` |
    | Standalone Application | `/Applications/Anamorph.app` |
 
-   Files installed by the package carry **no quarantine flag**, so no Terminal steps are
-   needed afterwards.
-4. Rescan in your DAW. The native macOS AU host / GarageBand use the AU and validate it automatically on
-   launch (you can check from Terminal with `auval -v aufx Anmr RTec` — "PASS" means the native macOS AU host
-   will see it).
+4. Rescan in the DAW. GarageBand uses the AU. Check AU validation separately
+   with `auval -v aufx Anmr RTec`. A pass confirms that check. The DAW can
+   still have its own scan cache, plug-in policy or format restrictions.
 
 **Uninstall:** delete the installed items in the table above (Finder will ask for your
 password for the two `/Library/...` items).
 
 ### Manual installation (zip)
 
-The zip route requires removing macOS's quarantine flag by hand — follow the
-`INSTALL.txt` inside the zip. Short version (copy what you need, then de-quarantine it):
-
-```sh
-sudo mkdir -p /Library/Audio/Plug-Ins/VST3 /Library/Audio/Plug-Ins/Components
-sudo cp -R "Anamorph.vst3"      /Library/Audio/Plug-Ins/VST3/
-sudo cp -R "Anamorph.component" /Library/Audio/Plug-Ins/Components/
-sudo cp -R "Anamorph.app"       /Applications/
-sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/VST3/Anamorph.vst3
-sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/Components/Anamorph.component
-sudo xattr -dr com.apple.quarantine /Applications/Anamorph.app
-```
+Verify the archive and extract it into a new folder. Check `INSTALL.txt`
+inside it and copy the complete bundles to the matching locations in the
+table above. macOS can quarantine downloaded bundles. If system policy
+prevents loading a verified bundle, ask your administrator or supplier
+about the package installer.
 
 ### macOS troubleshooting
 
-- **"Cannot be opened because it is from an unidentified developer"** — right-click →
-  Open (once), or *System Settings → Privacy & Security → Open Anyway*.
-- **Plug-in doesn't load from the zip install** — you skipped the `xattr` quarantine
-  step above; run it and rescan.
-- **The native macOS AU host/GarageBand don't see it** — they only use the AU (`.component`); check
-  `auval -v aufx Anmr RTec`.
+- **macOS reports an unidentified developer.** Record the exact warning and
+  check the source and checksum before taking further action.
+- **A plug-in is missing.** Confirm the bundle path, host format and CPU
+  requirements. Check the host's scan report and rescan after correcting
+  the issue. A missing plug-in alone does not establish a Gatekeeper block.
 
 ---
 
-## Verifying a download (optional, all platforms)
+## Verify a specific package
 
-Each release includes `SHA256SUMS.txt`. Download it next to the file you want to check,
-then run the command for your platform from that folder:
+Download `SHA256SUMS.txt` from the same trusted release as the package.
+From that folder, use the exact filename shown on the release page.
+The examples use 0.11.0. Substitute the version and asset you downloaded.
+A checksum matches bytes against the list. It cannot authenticate the
+publisher on its own.
 
-**Linux** — checks every release file present in the folder, skips the rest:
-
-```sh
-sha256sum -c --ignore-missing SHA256SUMS.txt
-```
-
-**macOS** — check exactly the file you downloaded (replace the filename with the one you
-downloaded; repeat per file if you downloaded more than one). This form works on every
-macOS version — older systems' `shasum` doesn't have the `--ignore-missing` option:
+**Linux**
 
 ```sh
-grep "Anamorph-<version>-macOS.pkg" SHA256SUMS.txt | shasum -a 256 -c -
+file='Anamorph-0.11.0-Linux.zip'
+awk -v name="$file" '$2 == name { print }' SHA256SUMS.txt | sha256sum -c -
 ```
 
-A good file prints `Anamorph-<version>-macOS.pkg: OK`.
+**macOS**
 
-**Windows** — print the hash and compare it by eye to the matching line in
-`SHA256SUMS.txt` (use the filename you downloaded):
+```sh
+file='Anamorph-0.11.0-macOS.pkg'
+awk -v name="$file" '$2 == name { print }' SHA256SUMS.txt | shasum -a 256 -c -
+```
+
+Require `OK` for that exact filename and no errors. A different file
+passing in the same folder says nothing about the package you plan to run.
+
+**Windows**
 
 ```bat
-CertUtil -hashfile Anamorph-<version>-Windows-Installer.exe SHA256
+CertUtil -hashfile "Anamorph-0.11.0-Windows-Installer.exe" SHA256
 ```
+
+Compare all 64 hex digits with the line for that filename in `SHA256SUMS.txt`.
+Stop if the entry is missing or the digest differs.
 
 `RELEASE_MANIFEST.txt` on the release lists the exact version, git tag, commit and CI
 build number the binaries were produced from — the same version and build number the
