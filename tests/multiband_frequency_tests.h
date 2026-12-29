@@ -50,11 +50,12 @@ struct Fixture
     { auto* p = parameter (splitIds[i]); return p->convertFrom0to1 (p->getValue()); }
     std::array<float, 3> row() const
     { return { parameter (splitIds[0])->getValue(), parameter (splitIds[1])->getValue(), parameter (splitIds[2])->getValue() }; }
-    void paint()
+    juce::Image paint()
     {
         juce::Image image (juce::Image::ARGB, imager->getWidth(), imager->getHeight(), true);
         juce::Graphics graphics (image);
         imager->paint (graphics);
+        return image;
     }
     juce::MouseEvent event (juce::Point<float> point, bool held = false) const
     {
@@ -368,6 +369,42 @@ static void test (bool report = false)
         f.imager->mouseWheelMove (f.event ({ Visual::splitX (*f.imager, f.plain()), point.y }), wheel); f.paint();
         check (! nearHz (f.plain(), beforeWheel) && nearHz (Visual::drawnSplit (*f.imager, 0), f.plain()),
                "frequency: an actual wheel change tracks immediately");
+    }
+
+    // Compare the same static 3k label with and without a split over it.
+    // Both renders use the same local font, dimensions and renderer.
+    {
+        Fixture f (4);
+        f.processor->getInternal().animationsValue() = false;
+        // A 900 px plot places 3k (two thirds across) on a pixel boundary.
+        // Otherwise adjacent band tints can change a column through antialiasing.
+        f.imager->setSize (902, f.imager->getHeight());
+        f.set (pid::mbFreqHigh, 3000.0f);
+        const auto aligned = f.paint();
+        const auto label = Visual::chip (*f.imager, 2).reduced (8.0f, 2.0f).getSmallestIntegerContainer();
+        f.set (pid::mbFreqHigh, 6000.0f);
+        const auto moved = f.paint();
+        // Map each image once, including on native graphics backends.
+        const juce::Image::BitmapData first (aligned, juce::Image::BitmapData::readOnly);
+        const juce::Image::BitmapData second (moved, juce::Image::BitmapData::readOnly);
+        const auto changed = [&] (juce::Rectangle<int> area)
+        {
+            if (area.isEmpty() || ! aligned.getBounds().contains (area) || ! moved.getBounds().contains (area))
+                return -1;
+            int pixels = 0;
+            for (int y = area.getY(); y < area.getBottom(); ++y)
+                for (int x = area.getX(); x < area.getRight(); ++x)
+                    if (first.getPixelColour (x, y) != second.getPixelColour (x, y))
+                        ++pixels;
+            return pixels;
+        };
+        const int linePixels = changed (label.translated (0, -18));
+        const int labelPixels = changed (label);
+        if (report)
+            std::printf ("frequency: moving the split changed %d pixels above 3k and %d on the label\n",
+                         linePixels, labelPixels);
+        check (linePixels > 0, "frequency: the split moved above the ruler");
+        check (labelPixels == 0, "frequency: the split leaves the idle 3k ruler label intact");
     }
 
     // The visible-frame seam also retires ADR-0043's former headless hold-guard

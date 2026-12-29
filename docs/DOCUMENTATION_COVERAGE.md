@@ -16,6 +16,13 @@ before the first timer tick as well as clipping and errors.
 these checks from screen-reader and host acceptance. Existing captions, hints
 and host names are reused. Focus and keyboard routing are unchanged.
 
+## Multiband ruler visibility - 2026-12-29 UTC
+
+The [State 158 procedure](procedures/TESTING.md#multiband-frequency-input-and-animation-state-158)
+covers the idle ruler and moving line in the same renderer. The visual checks
+cover the enabled scale, unit and solo glyphs. Split positions, hit regions,
+automation and the audio path are unchanged.
+
 ## DSP dump repeatability - 2026-12-26 UTC
 
 [Testing](procedures/TESTING.md#proving-a-dependency-bump-is-bit-identical)

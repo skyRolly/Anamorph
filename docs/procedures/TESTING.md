@@ -185,6 +185,15 @@ and additional boundary/normalization cases through all three production paramet
 converters and the inline editor's Enter/focus callbacks. It checks invalid/no-op
 side effects, every active endpoint layout, coordinated display movement, interruption
 and exact whole-row Undo/Redo. The same tests run in the ordinary State suite.
+
+For the idle ruler, compare two paints in one process with the high split
+at 3 kHz and 6 kHz. A 900-pixel plot puts 3 kHz exactly two thirds across
+to avoid fractional band-edge blending. Require a changed line above the
+ruler and identical pixels over the 3k label. This uses the local renderer
+and font. For visual review, also check the normal editor at all five sizes
+with Multiband on and off and compare idle, hover and active headphones.
+Confirm the number chip still follows the hovered or dragged split.
+
 The [investigation record](../../worklogs/MULTIBAND_FREQUENCY_INPUT.md) distinguishes
 parsed targets from projected positions and records original/fixed results.
 

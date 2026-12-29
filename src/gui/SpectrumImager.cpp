@@ -2893,10 +2893,11 @@ void SpectrumImager::paint (juce::Graphics& g)
     for (auto& t : kTicks)
     {
         const float x = freqToX (t.f);
-        g.setColour (colours::textDim.withAlpha (t.major ? 0.85f : 0.50f));
+        const float opacity = t.major ? juce::jmap (enaA, 0.85f, 1.0f) : juce::jmap (enaA, 0.50f, 0.90f);
+        g.setColour (colours::textDim.withAlpha (opacity));
         g.drawText (t.label, juce::Rectangle<float> (x - 20.0f, rulerY() - 6.0f, 40.0f, 13.0f), juce::Justification::centred);
     }
-    g.setColour (colours::textDim.withAlpha (0.55f));
+    g.setColour (colours::textDim.withAlpha (juce::jmap (enaA, 0.55f, 0.90f)));
     g.drawText ("Hz", juce::Rectangle<float> (r.getRight() - 26.0f, rulerY() - 6.0f, 24.0f, 13.0f), juce::Justification::centredRight);
 
     // --- band-pass response curve(s) ------------------------------------
@@ -3018,7 +3019,8 @@ void SpectrumImager::paint (juce::Graphics& g)
             const bool on = (amask & (1 << b)) != 0;
             const float sa = soloA[b];
             juce::Rectangle<float> hbx { dcx - 9.0f, plot().getY() + 3.0f, 18.0f, 15.0f };
-            paintHeadphone (hbx, on ? xoverCol : colours::textDim, on ? 1.0f : 0.4f + 0.5f * sa);
+            const float idle = juce::jmap (enaA, 0.4f, 0.7f);
+            paintHeadphone (hbx, on ? xoverCol : colours::textDim, on ? 1.0f : juce::jmap (sa, idle, 0.9f));
         }
         if (delA[b] > 0.02f)
         {
@@ -3039,10 +3041,11 @@ void SpectrumImager::paint (juce::Graphics& g)
         const float removeFade = (i == dragHandle && dragRemovePending) ? 0.2f : 1.0f; // drag-out preview (#18)
         const float act = handleA[i] * removeFade, press = pressA[i] * removeFade;
         const bool  editing = (editingHandle == i);
-        const float lineBot = r.getBottom() - 2.0f;
         const float lineW = 1.2f + 0.9f * act;
         const float lw = lineW * 0.5f;        // half line width == pin flat-bottom half width
         const float tip = r.getY() + 19.0f;   // junction: pin flat bottom meets the line top
+        // Leave the ruler clear even when a split sits on a tick (3 kHz by default).
+        const float lineBot = juce::jmax (tip, rulerY() - 9.0f);
 
         // Smooth, perfectly centred glow along the line (no sideways offset) -- the pin, drawn
         // after, occludes the top so it can't bleed over it (0.6.15 #2).
