@@ -10,6 +10,7 @@ The [signal flow](architecture/SIGNAL_FLOW.md) separates the conditioned Mix sou
 from bypass. The manual distinguishes the input Mono toggle from downstream
 mono monitoring (DSP test 35), the Amount setting from global Width, and
 Velvet Side cancellation from any guarantee of a bit-identical downmix.
+The Chorus description follows the complementary modulation in ADR-0080.
 Upgrade notes distinguish stored values from the sound of Chorus
 and Dimensional (ADR-0080 to ADR-0082) and the earlier identity break (KI-016).
 

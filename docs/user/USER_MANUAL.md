@@ -299,9 +299,10 @@ At **Amount 0 %** all four stop adding their widening effect. The other processi
    subtracts it from the other, so the added width cancels in mono apart
    from rounding. Other stages can still change the center. **Density**
    controls the diffusion. This is the default algorithm.
-3. **Chorus** — *classic modulated widening.* One modulated delay tap per channel, the
-   left and right LFOs a quarter cycle apart, so even a mono source becomes wide, lush and slightly in motion.
-   Rate and Depth are yours; audible pitch movement is part of the charm.
+3. **Chorus** uses a pair of modulated delays. A smoothed triangular
+   modulation makes one delay grow as the other shrinks. **Rate** sets
+   the speed of the movement and **Depth** controls how far the delays
+   travel. Start with a low Depth for subtle pitch movement.
 4. **Dimensional** — *anti-phase dual-tap widening.* Two anti-phase-modulated taps per
    channel cancel each other's pitch wobble to first order: spaciousness and width with
    **no seasick vibrato**. Four voicings from Subtle to Lush.
