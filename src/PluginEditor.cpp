@@ -803,6 +803,19 @@ AnamorphAudioProcessorEditor::AnamorphAudioProcessorEditor (AnamorphAudioProcess
              &scopePersistK, &tooltipsToggle, &animToggle, &abControl })
         registerAnimated (*c);
 
+    // Glyphs, clipped text and a selected value cannot identify a control
+    // on their own. Reuse the existing names independently of hover hints.
+    titleButton.setTitle (processor.getName());
+    abControl.setTitle (abControl.getTooltip());
+    for (auto* button : { &presetPrev, &presetNext, &undoButton, &redoButton })
+        button->setTitle (button->getTooltip());
+    metersToggle.setTitle (metersToggle.getTooltip());
+    mbEnableToggle.setTitle (multibandLabel.getText());
+    oversampleBox.setTitle (oversampleLabel.getText());
+    uiScaleBox.setTitle (uiScaleLabel.getText());
+    scopePersistK.setTitle (persistLabel.getText());
+    saveNameEditor.setTitle (saveTitle.getText());
+
     applyTooltipsEnabled();
     applyScopePersist();
     updateAlgoControls();
@@ -964,7 +977,10 @@ void AnamorphAudioProcessorEditor::setupCombo (juce::ComboBox& box, const char* 
     // generically via getAllValueStrings() (works for any discrete parameter) instead of a
     // concrete AudioParameterChoice cast.
     if (auto* cp = processor.getAPVTS().getParameter (id))
+    {
+        box.setTitle (cp->getName (128));
         box.addItemList (cp->getAllValueStrings(), 1);
+    }
     box.setTooltip (tidyTip (tip));
     box.setRepaintsOnMouseActivity (true); // hover feedback (#10)
     passComboHoverThrough (box);
@@ -2148,6 +2164,7 @@ void AnamorphAudioProcessorEditor::refreshPresetDisplay()
     if (liveWarn)
     {
         presetName.setButtonText ("PRESET UNREADABLE");
+        presetName.setTitle (presetName.getButtonText());
         presetName.repaint();
         return;
     }
@@ -2171,6 +2188,7 @@ void AnamorphAudioProcessorEditor::refreshPresetDisplay()
     // still ticks nothing -- state test 5 pins all three, so this cannot drift into the model.
     juce::String name = pm.currentName().isNotEmpty() ? pm.currentName()
                                                       : juce::String ("No Preset");
+    presetName.setTitle (name + marker);
     if (textWidth (font, name) > avail)
     {
         name = abbreviate (name);                      // consonant skeleton (#7)

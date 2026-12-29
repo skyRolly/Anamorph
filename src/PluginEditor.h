@@ -1190,7 +1190,7 @@ private:
         // the cursor, so a constant pixel shift is not a constant value shift and this returns a
         // zero offset for it. That is recorded rather than guarded because it is unreachable in this
         // editor: `setSliderStyle` is called three times in `src/` (`src/PluginEditor.cpp:580`,
-        // `src/PluginEditor.cpp:731`, `src/PluginEditor.cpp:871`) and none names `Rotary`. The assertion notices if a
+        // `src/PluginEditor.cpp:731`, `src/PluginEditor.cpp:884`) and none names `Rotary`. The assertion notices if a
         // fourth call ever did.
         [[nodiscard]] juce::Point<float> wheelDragShift() const
         {
