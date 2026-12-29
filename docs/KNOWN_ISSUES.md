@@ -377,10 +377,10 @@ the JUCE focus/peer path REAPER takes).
   the still-open dialog. `focusSaveNameField()` grabs keyboard focus and, if the grab does
   not stick (native focus restoration can be asynchronous, and JUCE aborts an internal
   focus move while `! peer->isFocused()`), it retries on later message-loop
-  passes up to four times (src/PluginEditor.cpp:2539-2547; declared src/PluginEditor.h:587). This shipped in
+  passes up to four times (src/PluginEditor.cpp:2557-2565; declared src/PluginEditor.h:587). This shipped in
   the 0.8.9 CHANGELOG "Fixed" entry ("The Save Preset name field reliably receives typing — Space
   included") and was **validated headless end-to-end**, i.e. against the JUCE wrapper, not against
-  REAPER. The retry starts on dialog open (src/PluginEditor.cpp:2495) and when an
+  REAPER. The retry starts on dialog open (src/PluginEditor.cpp:2513) and when an
   owned failed Save leaves the dialog open (src/PluginEditor.cpp:459-467). An
   ordinary later focus loss does not start the retry. The Save name field has
   no `focusLost` handler, `mouseDown` grab or
@@ -653,7 +653,7 @@ can be delivered again on an OS repeat. In the effective Darwin build, the
 confirmation overlay classifies repeated Return and keypad Enter and the
 Save name field consumes them before `TextEditor::keyPressed`
 (cmake/patches/juce-9.0.7-darwin-ordered-confirmation.patch:97-108,
-src/PluginEditor.cpp:2422-2425). Printable-character repeat remains owned by macOS.
+src/PluginEditor.cpp:2440-2443). Printable-character repeat remains owned by macOS.
 
 Two AppKit behaviours sit exactly on that path and both produce "letters and digits dead, other
 keys fine":
@@ -695,14 +695,14 @@ keys fine":
   (REAPER-specific, the field stops receiving keys at all); this is a *repeat* problem that occurs
   with focus working correctly, in every host, on macOS.
 - **Evidence [Verified (code path) / Unverified (the macOS-side attribution)]:**
-  src/PluginEditor.cpp:400-410 (the field), src/PluginEditor.cpp:2469-2497 (show), src/PluginEditor.cpp:2539-2547 (focus);
+  src/PluginEditor.cpp:400-410 (the field), src/PluginEditor.cpp:2487-2515 (show), src/PluginEditor.cpp:2557-2565 (focus);
   `juce_NSViewComponentPeer_mac.mm:1655-1668, 2442-2481`; `juce_ComponentPeer.cpp:291-301`. The
   JUCE trace is verified line by line against the pinned commit; the attribution to the macOS
   text-input layer is inferred from the symptom signature (letters **and** digits suppressed,
   symbols unaffected) and has **not** been observed on hardware. Steps 1–2 above are what move it
   to Verified and decide which of the two causes it is. Source inspection shows
   that `focusSaveNameField` has at most four delayed 50 ms retries. The dialog
-  opening and an owned failed Save can start them (src/PluginEditor.cpp:2495,
+  opening and an owned failed Save can start them (src/PluginEditor.cpp:2513,
   src/PluginEditor.cpp:459-467). `setSelectAllWhenFocused` fires once per focus gain, not per
   keystroke; the 24 Hz timer and the VBlank attachment only repaint; the UI-scale
   `AffineTransform` is not consulted by key routing; and both `getCurrentModifiersRealtime()`

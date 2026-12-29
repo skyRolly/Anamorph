@@ -7,6 +7,15 @@ describe the per-layout witnesses in State test 116 leg F2. They distinguish
 three valid restores even if the filenames or slot-key layouts are swapped.
 The host decoder, corpus and fuzz budget are unchanged.
 
+## Accessible names in the editor - 2026-12-29 UTC
+
+[State test 160](../tests/gui_accessibility_tests.h) covers the component
+titles for choices, actions and the preset name. It checks the preset caption
+before the first timer tick as well as clipping and errors.
+[Testing](procedures/TESTING.md#accessible-names-for-editor-controls) separates
+these checks from screen-reader and host acceptance. Existing captions, hints
+and host names are reused. Focus and keyboard routing are unchanged.
+
 ## DSP dump repeatability - 2026-12-26 UTC
 
 [Testing](procedures/TESTING.md#proving-a-dependency-bump-is-bit-identical)
@@ -3477,7 +3486,7 @@ half that survives the next shift.
 **Unlike the `KNOWN_ISSUES.md` five, this one is caught by the gate, which is why it is declared.**
 `PRIVACY.md` still has exactly one `src/PluginEditor.cpp` citation, so the pair IS compared, the
 re-aim reads as drift, and `--fix` **reverted the correction on the first run** — measured, not
-predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2377"): "createDirectory"` is therefore added to
+predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2395"): "createDirectory"` is therefore added to
 `DELIBERATE_REAIMS`. It is not an inert exemption: `verify_reaim_targets` resolves the anchor against
 the live file every run, and mutating the substring to a value the code does not contain makes the
 run fail with `::error::` and exit 2 — checked by doing it, then reverting. A declaration turns the

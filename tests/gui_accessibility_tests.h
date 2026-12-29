@@ -128,3 +128,89 @@ static void testRotaryAccessibilityMetadataAndKeyboard()
         check(released, "GUI metadata: observed controls are destroyed before the editor is reopened");
     }
 }
+
+// Check component titles independently of rotary key delivery. Locate controls
+// by their choices, IDs or existing hints, never by the title under test.
+static void testEditorControlTitles()
+{
+    std::printf ("State test 160: editor controls have usable accessibility titles\n");
+    auto [procHeapOwner, proc] = heapProcessorFixture();
+    proc.prepareToPlay (48000.0, 128);
+    std::unique_ptr<juce::AudioProcessorEditor> editor (proc.createEditor());
+    check (editor != nullptr, "GUI titles: editor opens");
+    if (editor == nullptr) return;
+
+    juce::StringArray combos, actions;
+    juce::TextButton* slot = nullptr;
+    int fields = 0, persistence = 0;
+    const auto visit = [&] (auto&& self, juce::Component& component) -> void
+    {
+        if (auto* box = dynamic_cast<juce::ComboBox*> (&component))
+        {
+            juce::StringArray items;
+            for (int i = 0; i < box->getNumItems(); ++i) items.add (box->getItemText (i));
+            juce::String expected;
+            for (const auto* id : { pid::algorithm, pid::haasSide, pid::dimMode, pid::channelMode, pid::solo })
+                if (auto* param = proc.getAPVTS().getParameter (id))
+                    if (param->getAllValueStrings() == items)
+                        expected = param->getName (128);
+            if (items[0] == "Off (1x)") expected = "Oversampling";
+            if (items[0] == "XS")       expected = "UI Scale";
+            check (expected.isNotEmpty() && box->getTitle() == expected,
+                   "GUI titles: choice matches its host name or settings caption");
+            combos.addIfNotAlreadyThere (expected);
+        }
+        if (auto* slider = dynamic_cast<juce::Slider*> (&component))
+            if (slider->getSliderStyle() == juce::Slider::LinearHorizontal
+                && slider->getProperties()["unit"].toString() == "pct")
+            {
+                ++persistence;
+                checkStr (slider->getTitle(), "Vectorscope Persistence", "GUI titles: persistence slider");
+            }
+        if (dynamic_cast<juce::TextEditor*> (&component) != nullptr)
+        {
+            ++fields;
+            checkStr (component.getTitle(), "SAVE PRESET", "GUI titles: preset text field");
+        }
+
+        juce::String action;
+        const auto id = component.getComponentID();
+        if (id == "ghost") action = proc.getName();
+        if (id == "presetname") slot = dynamic_cast<juce::TextButton*> (&component);
+        if (auto* hint = dynamic_cast<juce::TooltipClient*> (&component))
+            if (id == "presetnav" || id == "icon" || id == "metersicon" || hint->getTooltip() == "A/B Compare")
+                action = hint->getTooltip();
+        if (auto* button = dynamic_cast<juce::ToggleButton*> (&component))
+            if (button->getButtonText() == "On") action = "MULTIBAND";
+        if (action.isNotEmpty())
+        {
+            checkStr (component.getTitle(), action, "GUI titles: action is named independently of its glyph");
+            actions.addIfNotAlreadyThere (action);
+        }
+        for (auto* child : component.getChildren()) self (self, *child);
+    };
+    visit (visit, *editor);
+    check (combos.size() == 7 && actions.size() == 8 && fields == 1 && persistence == 1,
+           "GUI titles: all seven choices, eight actions, text field and persistence slider observed");
+
+    auto* ed = dynamic_cast<AnamorphAudioProcessorEditor*> (editor.get());
+    check (ed != nullptr && slot != nullptr, "GUI titles: found the active preset button");
+    if (ed != nullptr && slot != nullptr)
+    {
+        auto& pm = proc.getPresets();
+        // The first frame is observable before the first 24 Hz refresh.
+        check (slot->getWidth() > 0 && pm.currentName().isNotEmpty()
+               && slot->getButtonText() == pm.currentName() && slot->getTitle() == pm.currentName(),
+               "GUI titles: initial preset is visible before any timer tick");
+        check (pm.load (0) == anamorph::PresetManager::OpResult::completed, "GUI titles: load a factory preset");
+        slot->setSize (1, slot->getHeight());
+        ed->presetLoadFinished (true);
+        check (slot->getButtonText() != pm.currentName() && slot->getTitle() == pm.currentName(),
+               "GUI titles: keep the full preset name when the button clips it");
+        ed->presetLoadFinished (false);
+        checkStr (slot->getTitle(), "PRESET UNREADABLE", "GUI titles: the warning takes over the title");
+        ed->presetLoadFinished (true);
+        checkStr (slot->getTitle(), pm.currentName(), "GUI titles: the preset name returns after success");
+    }
+    proc.editorBeingDeleted (editor.get());
+}

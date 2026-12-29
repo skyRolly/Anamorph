@@ -637,6 +637,24 @@ pending; software-pixel equality does not close it. Reproduction, source hashes,
 negative logs and unavailable Xvfb peer probe are in the
 [NR-014 record](../../worklogs/NR014_ROTARY_ACCESSIBILITY.md).
 
+## Accessible names for editor controls
+
+State test 160 in [the GUI suite](../../tests/gui_accessibility_tests.h)
+runs in the full State suite. It identifies five parameter choices from their
+item lists and two Settings choices independently of the titles being tested.
+It checks the Save name field, persistence slider and eight actions. The
+initial preset must be visible before any timer tick. The test then forces
+a clipped preset name, a failed load and a successful load to check which
+text is exposed. The focused rotary probe above keeps its original set of
+assertions.
+
+For a screen-reader pass, try Simple and Advanced at XS, M and XL with
+tooltips disabled. Check
+the selected value and the control name separately. Verify announcements for
+previous/next preset, Undo/Redo, a long preset name, the load warning and
+Save Preset. Record the host, assistive technology and build. Programmatic
+titles alone cannot establish announcements, focus order or operability.
+
 ## ADR-0070 scope regression and concurrency coverage
 
 State tests **150–151** (`tests/scope_snapshot_tests.h`) run in the normal state

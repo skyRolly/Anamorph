@@ -36,6 +36,17 @@ including in entries written before 0.9.9 gave it that name.
   same name still replaces that preset.
   Evidence: commit `bd2dec3f841bc34e86f1ee5203dd05c619af6bc2`, State test 102 leg K and ADR-0008. [Verified]
 
+- **Identify controls by name with accessibility tools.** The editor exposes
+  names for dropdowns, preset navigation, Undo and Redo, meter and Multiband
+  controls, A/B, the title button, persistence and the Save Preset field.
+  The preset button exposes the full name even when space is tight and
+  follows the visible warning if a preset cannot load.
+  Evidence: commit `0129f8d761bd59536492bfa5608b629f681c3025`, State test 160 (component metadata). [Verified]
+
+- **Show the preset name as the editor opens.** The first frame can now
+  display the name without waiting for a refresh.
+  Evidence: commit `ae5c6cd13d26f3416a8bfac07d8e667b371c4d35`, State test 160 (initial layout). [Verified]
+
 ## [0.11.0] — 2026-12-14
 
 ### Changed
