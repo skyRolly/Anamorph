@@ -12,6 +12,51 @@ scope, check chronology and the distinct tagged-source validation. RISK-021
 and RISK-022 are still OPEN under their recorded owner dispositions. Public
 publication awaits separate owner authorization.
 
+## Post-tag release review - 2026-12-29 UTC
+
+**Hold public distribution.** The 2026-12-14 owner attestations cover the
+reviewed 0.11.0 scope. Keep the original tag and unpublished Draft intact.
+[Development main](https://github.com/skyRolly/Anamorph/commit/0e581b0a4c9c72d894a8c1963a97dff083e74537)
+has since incorporated the [Mono Maker prepare fix](https://github.com/skyRolly/Anamorph/pull/284)
+and test and diagnostic work. The product still selects the production
+crossover. HD-15 and HD-37 still apply. A later candidate needs its own
+source and binary evidence, even when the About version matches.
+
+| Decision or check | Evidence and next action |
+|---|---|
+| Candidate | Prefer a separate patch candidate if shipping post-tag corrections. Choose the included PRs before versioning. Never move the previous tag or substitute a development binary in its manifest. |
+| Install and update | Verify the release manifest, checksums and loaded binary path. Test upgrades with both legacy and current scan paths. Check the x86 CPU and Linux library requirements, both macOS slices and install locations. Follow the [installation guide](../docs/user/INSTALLATION.md). |
+| Presets and interface | If including preset and accessibility changes, verify list reordering and removal, failed Save and retry, explicit overwrite and reopen. Use a disposable preset folder. Check long names, warnings and control names with the host's assistive tools. Record shortcuts and focus after closing and reopening the editor. |
+| Native and audio | Apply the [compatibility checklist](../docs/procedures/RELEASE_COMPATIBILITY_CHECKLIST.md) and [Level 5 procedure](../docs/procedures/LEVEL5_AUDITION.md) to the selected changes. Use the [host cases](RELEASE_0.11.0_OWNER_CHECKLIST.md) as a procedure. Keep actual PDC, callback deadlines, physical keyboard routing, graphics and listening results separate from automated checks. |
+| CI and open risks | Inspect exact-source [Build and Validate](../.github/workflows/build.yml) jobs including native Intel, ARM64, Rosetta, both plug-in formats where applicable, native replay, analyzers and both sanitizer profiles. A skipped job gives no execution evidence. Preserve failure logs before triage. [RISK-017, RISK-021 and RISK-022](../docs/FUTURE_RISKS.md) have distinct signatures and reopen rules. The Intel AppKit check 23 record now includes nine observations through PR #337. A later pass cannot explain an earlier failure. |
+| Release and sales | Apply the [release policy](../docs/policies/RELEASE_POLICY.md) and [release process](../docs/procedures/RELEASE_PROCESS.md) on the exact integrated candidate. Secure the applicable owner and legal decisions in [Commercial status](../docs/COMMERCIAL_STATUS.md) before distribution. Decide on code signing and notarization separately. Approval of a test build, a tag and public availability are separate decisions. |
+
+Use the UTC date, source SHA, run and attempt, loaded binary SHA-256, OS and
+CPU, format, host version, settings and observed result for new evidence.
+Record unavailable cases explicitly. Do not infer a device or host from an
+owner attestation.
+
+### Crash-report handoff for the 0.11.0 Draft
+
+The customer ZIP members and both installers match their staging inputs
+from [Release 49424368397](https://github.com/skyRolly/Anamorph/actions/runs/49424368397/attempts/2).
+The following offline checks pair those images with the separate developer
+archives. Protect the originals privately before their recorded GitHub
+expiry on 2027-03-14 UTC. Keep debug files out of customer packages.
+
+| Platform and archive ID | What the available evidence supports |
+|---|---|
+| Linux `16827335725` | Both build IDs, debug-link names and CRCs match. LLVM 19.1.7 resolves the entry addresses of processBlock, prepareToPlay and the two state callbacks to processor source lines in both formats. GNU addr2line 2.44 returned `ld-temp.o:?` at these entries. Cross-check the original address with LLVM before concluding a source line is absent. |
+| Windows `16827224339` | Each image matches its own PDB GUID and age. Both images record the basename `Anamorph.pdb`. Keep the VST3 and Standalone files separate. Their processor and editor line tables carry the tagged source hashes with CRLF line endings. Actual crash resolution remains untested. |
+| macOS `16828615471` | [Per-slice inspection](../scripts/audit_macos_symbols.py) against `16828057050` found six matching UUIDs. All three arm64 slices have no readable compile units or positive source rows. Both Intel plug-ins have 48 units each but show the Standalone wrapper and only partial lookup evidence. Intel Standalone demonstrates sampled locations only. |
+
+Collect format, architecture, loaded image identity and a redacted crash
+report. A matching UUID alone cannot establish file and line coverage.
+Treat the arm64 limitation as a support risk. A comparison of private
+per-link object paths would need a separate build review under
+[ADR-0021](../docs/architecture/design-decisions/ADR-0021-build-hardening-strategy.md).
+The archive inspection does not establish the cause or change a release gate.
+
 ## Historical 0.11.0 readiness boundary - 2026-12-14 UTC
 
 The owner concluded active Rosetta Test 61 diagnosis while keeping the issue

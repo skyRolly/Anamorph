@@ -46,9 +46,12 @@ Roughly half of what gets reported is one of these.
 1. **Rescan your plug-ins.** A stale host cache or a blocklist entry from an earlier failed scan
    explains most "it doesn't appear" reports. Per-host steps are in the
    [user manual FAQ](https://github.com/skyRolly/Anamorph/blob/main/docs/user/USER_MANUAL.md#9-faq--troubleshooting).
-2. **Compare against unprocessed audio.** Press **Bypass** in the top bar, or switch to
-   **Advanced** and set the OUTPUT panel's **Mix** to 0 % — at which point the output is
-   bit-exactly the input. If the problem is still there, it is not coming from Anamorph.
+2. **Compare against unprocessed audio.** Press **Bypass** in the top bar and
+   let the short fade finish. Check the same passage with the plug-in enabled
+   and bypassed at comparable levels. **Mix** at 0 % still applies input
+   conditioning, Mono Maker and the output controls. Report what changes
+   in each case. For a second reference use a copy of the session with
+   Anamorph removed and check the host's delay compensation.
 3. **Check it isn't already known.**
    [Known issues](https://github.com/skyRolly/Anamorph/blob/main/docs/KNOWN_ISSUES.md) lists the
    confirmed limitations and their workarounds.
@@ -90,7 +93,7 @@ All six are required.
 
 | # | Field | How to get it |
 |---|---|---|
-| 1 | **Anamorph version *and* build number** | Click the **ANAMORPH** title to open the About screen: `Version x.y.z   build N`. Both matter — the build number identifies the exact CI run the binary came from. |
+| 1 | **Anamorph version *and* build number** | Click the **ANAMORPH** title to open the About screen: `Version x.y.z   build N`. Build numbers can repeat across workflows and attempts. If available, include the workflow link and attempt or the release manifest's commit. Check the host's loaded file if you have multiple copies. Redact private paths. |
 | 2 | **Operating system and version** | e.g. Windows 11 24H2, macOS 15.3, Ubuntu 24.04. On macOS also say **Apple Silicon or Intel**, and whether the host runs natively or under Rosetta — some issues appear in only one. |
 | 3 | **DAW / host and version** | e.g. REAPER 7.22, Ableton Live 12.1. Most confirmed issues are host-specific, so the exact version matters. Say "Standalone" if you are not in a host. |
 | 4 | **Plug-in format** | VST3, AU (macOS only), or the Standalone application. |
@@ -110,12 +113,17 @@ don't go looking for one — reproduction steps and the version/build number are
 actionable. This is a deliberate property of the build, not an omission
 ([`PRIVACY.md`](https://github.com/skyRolly/Anamorph/blob/main/PRIVACY.md) §2).
 
-For a **crash**: say what you were doing, and whether it repeats. Host crash reports (macOS
-Console, Windows Event Viewer) help if you have them. Test builds are **stripped**, so a stack
-trace from your machine will not be symbolicated — but debug symbols are produced per CI build as
-separate artifacts, so symbolication is often possible on our side. Two caveats: CI artifacts
-expire, and macOS dSYM capture is best-effort under the release build configuration, so it can be
-unavailable for a given build. Reproduction steps still beat a trace.
+For a **crash**, say what you were doing and whether it repeats. Include
+the format and architecture that were actually running. A redacted host
+crash report can help. Keep the loaded module name, image identifier
+(such as a macOS UUID), image load address and frame offsets if available.
+Remove user names, private paths and session details before sharing. Use
+the agreed private channel for sensitive material.
+
+We can check for a matching debug file using the build information. CI
+artifacts expire. Even a matching macOS dSYM can lack source lines for a
+particular format or CPU. Include the reproduction steps even if you
+have a trace.
 
 ## 6. Security
 

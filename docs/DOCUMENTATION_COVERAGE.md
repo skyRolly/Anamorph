@@ -42,6 +42,16 @@ child exit and the late-success control. Live thread samples belong to the
 earlier Intel capture at `e46af701`.
 The replay assertions, deadlines and release obligations are unchanged.
 
+## Post-tag launch review - 2026-12-29 UTC
+
+The [handover](HANDOVER.md) and [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
+distinguish the 0.11.0 Draft from development main and link the current risk
+records. The roadmap also records the 0.11.0 offline symbol checks by
+platform and their limits. The [README](../README.md) describes conditional CI artifacts.
+[Support](../SUPPORT.md) uses Bypass for comparison per the
+[signal flow](architecture/SIGNAL_FLOW.md) and distinguishes the About build
+number from an exact workflow run and attempt. No distribution terms changed.
+
 ## macOS per-slice source evidence - 2026-12-27 UTC
 
 [CI](procedures/CI_CD.md) and [Packaging](procedures/PACKAGING.md)
