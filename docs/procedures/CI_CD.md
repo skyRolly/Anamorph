@@ -2452,10 +2452,13 @@ unordered receipt-ID set is insufficient. Six-/nine-reference normalization stay
 local preflight validate the approved ICO hash/provenance and unconditional installed-file
 contract. The Windows job uses actual ISCC, checks primary PE icon resources, runs the native
 behavior gate's self-test, then tests all three component combinations in its disposable VM.
-A same-version reinstall replaces a deliberately obsolete icon. Actual registry/shortcuts,
-uninstaller icon, installed payload/sidecars, System attribute and safe owned-file cleanup
-are checked. Developer/self-hosted targets and existing installs are refused. Installer upload
-requires behavior success; `Anamorph-Windows-installer-validation` retains JSON evidence.
+The test replaces the installed icon and, when selected, the VST3 `moduleinfo.json`
+with obsolete data before a same-version reinstall. It compares both installations
+with staging and checks registry entries, shortcuts, uninstaller icon, System attribute
+and owned-file cleanup. It refuses developer/self-hosted targets and existing installs.
+Installer upload requires behavior success. The `Anamorph-Windows-installer-validation`
+artifact records the input Setup SHA-256 in `installer_sha256`. Each installation
+snapshot records the selected staged and installed hashes in `NativeFiles`.
 
 ## Linux VST3 installation and legacy preservation gate
 
