@@ -16,7 +16,7 @@
 
 namespace appkit_pump_trace
 {
-constexpr std::uint64_t magic = 0x33504d5550544b41ULL; // AKTPUMP3, little endian
+constexpr std::uint64_t magic = 0x34504d5550544b41ULL; // AKTPUMP4, little endian
 // Keep the original 16384 slots available even if phase recording fills up.
 constexpr std::uint32_t phaseLimit = 16384;
 constexpr std::uint32_t capacity = 16384 + phaseLimit;
@@ -39,7 +39,7 @@ struct Event
 struct Buffer
 {
     std::uint64_t identifier = magic;
-    std::uint32_t version = 3, slots = capacity;
+    std::uint32_t version = 4, slots = capacity;
     std::atomic<std::uint32_t> count { 0 }, dropped { 0 };
     std::uint64_t reserved = 0;
     Event events[capacity];
@@ -101,7 +101,10 @@ public:
 
         if (point == Point::cfActivity) ++phases;
         auto cpu = missingCpu;
-        if (point == Point::cfBegin || point == Point::cfEnd || point == Point::cfActivity)
+        // V4 samples the same thread around the existing AppKit calls too.
+        if (point == Point::cfBegin || point == Point::cfEnd || point == Point::cfActivity
+            || point == Point::dequeueBegin || point == Point::dequeueEnd
+            || point == Point::sendBegin || point == Point::sendEnd)
         {
             timespec stamp {};
             if (::clock_gettime (CLOCK_THREAD_CPUTIME_ID, &stamp) == 0)

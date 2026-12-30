@@ -16,6 +16,9 @@ ACTIVITY = {1: "entry", 2: "beforeTimers", 4: "beforeSources",
             32: "beforeWaiting", 64: "afterWaiting", 128: "exit"}
 START = {"cfEnd": "cfBegin", "dequeueEnd": "dequeueBegin", "sendEnd": "sendBegin",
          "insertEnd": "insertBegin", "publishEnd": "publishBegin", "waitResult": "waitBegin"}
+CF_POINTS = ("cfBegin", "cfActivity", "cfEnd")
+APPKIT_ENDS = ("dequeueEnd", "sendEnd")
+APPKIT_POINTS = APPKIT_ENDS + tuple(START[end] for end in APPKIT_ENDS)
 MISSING = (1 << 64) - 1
 PHASE_LIMIT = 16384
 
@@ -49,7 +52,7 @@ def summarize(events, version, dropped):
         if 12 <= event["code"] <= 18:
             last_callback = point
 
-        if point == "cfBegin" and version == 3:
+        if point == "cfBegin" and version >= 3:
             if value not in (0, 1):
                 raise ValueError("invalid observer flag")
             observer = event["observer_installed"] = bool(value)
@@ -70,7 +73,7 @@ def summarize(events, version, dropped):
                 raise ValueError("unbalanced CF depth")
             observer = None
 
-        if version == 3 and not dropped and point in ("cfBegin", "cfActivity", "cfEnd"):
+        if version >= 3 and not dropped and point in CF_POINTS:
             if point == "cfBegin":
                 last_cf_cpu = None
                 cf_cpu_ordered = True
@@ -92,12 +95,13 @@ def summarize(events, version, dropped):
             event["elapsed_ns"] = event["wall_ns"] - start["wall_ns"]
             if point == "waitResult":
                 wait = event["elapsed_ns"]
-            if point == "cfEnd":
+            if point == "cfEnd" or (version >= 4 and point in APPKIT_ENDS):
                 before, after = start["cpu_ns"], event["cpu_ns"]
                 if before is not None and after is not None:
                     if after < before:
-                        raise ValueError("CF thread CPU clock went backwards")
-                    if cf_cpu_ordered:
+                        span = "CF" if point == "cfEnd" else START[point]
+                        raise ValueError(f"{span} thread CPU clock went backwards")
+                    if point != "cfEnd" or cf_cpu_ordered:
                         event["thread_cpu_ns"] = after - before
 
     return dict(case=events[0]["case"], last=events[-1]["point"],
@@ -112,7 +116,8 @@ def decode(data):
     if len(data) < HEADER.size:
         raise ValueError("short trace header")
     magic, version, slots, count, dropped, reserved = HEADER.unpack_from(data)
-    if (magic, version, slots) not in ((b"AKTPUMP2", 2, 16384), (b"AKTPUMP3", 3, 32768)):
+    if (magic, version, slots) not in ((b"AKTPUMP2", 2, 16384), (b"AKTPUMP3", 3, 32768),
+                                       (b"AKTPUMP4", 4, 32768)):
         raise ValueError("unsupported trace layout")
     if len(data) != HEADER.size + slots * EVENT.size or reserved or count > slots:
         raise ValueError("invalid trace extent, reserved field or committed count")
@@ -134,7 +139,9 @@ def decode(data):
             phases += 1
             if phases > PHASE_LIMIT:
                 raise ValueError("CF phase limit exceeded")
-        if cpu == MISSING and point in ("cfBegin", "cfEnd", "cfActivity"):
+        if version >= 4 and point == "dequeueEnd" and value not in (0, 1):
+            raise ValueError("invalid AppKit dequeue result")
+        if cpu == MISSING and (point in CF_POINTS or (version >= 4 and point in APPKIT_POINTS)):
             missing_cpu += 1
         cases[-1].append(dict(index=index, case=case, point=point, code=code, value=value,
                               wall_ns=wall, cpu_ns=None if cpu == MISSING else cpu))

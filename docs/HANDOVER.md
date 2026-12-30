@@ -1,5 +1,17 @@
 # HANDOVER.md
 
+**0.11.1 release hold - 2026-12-29 UTC.** PR #347 merged as `64f4a03a`.
+[Integrated validation](https://github.com/skyRolly/Anamorph/actions/runs/52580330431)
+failed the required native Intel AppKit replay at check 23. Preserve the
+[original evidence](https://github.com/skyRolly/Anamorph/actions/runs/52580330431/artifacts/18170773422)
+and follow [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure).
+Four other macOS jobs acquired no runner. The main Rosetta suite did
+not execute. RISK-021 remains open separately. No 0.11.1 tag or Draft
+was created from that build. Keep the 0.11.0 Draft unpublished.
+The [V4 test recorder](procedures/TESTING.md) adds thread CPU samples
+to existing AppKit markers. Use the next required replay to inspect the
+intervals. Keep both deadlines and all unexecuted gates in force.
+
 **0.11.1 release preparation - 2026-12-29 UTC.** Start from integrated main
 `409bc3f8`. The [candidate checklist](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
 records the preset, accessibility, documentation and installer scope.

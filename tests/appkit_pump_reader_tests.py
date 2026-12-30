@@ -25,12 +25,13 @@ SUCCESS = POST + [(6, 1)] + PHASES + [(7, 4), (8, 0)] + DELIVERY + [(9, 0), (19,
 def fixture(rows, version=3, drops=0):
     slots = 16384 if version == 2 else 32768
     data = bytearray(32 + 32 * slots)
-    struct.pack_into("<8sIIIIQ", data, 0, b"AKTPUMP2" if version == 2 else b"AKTPUMP3",
+    struct.pack_into("<8sIIIIQ", data, 0, {2: b"AKTPUMP2", 3: b"AKTPUMP3", 4: b"AKTPUMP4"}[version],
                      version, slots, len(rows), drops, 0)
     case = 0
     for index, (point, value) in enumerate(rows, 1):
         case += point == 2
-        cpu = index * 5 if point in (6, 7, 20) else 2**64 - 1
+        timed = point in (6, 7, 20) or (version == 4 and point in (8, 9, 10, 11))
+        cpu = index * 5 if timed else 2**64 - 1
         struct.pack_into("<QQQII", data, index * 32, index * 100, cpu, value, point, case)
     return data
 
@@ -59,6 +60,61 @@ class Readback(unittest.TestCase):
         self.assertFalse(second["events"][5]["observer_installed"])
         self.assertIsNone(second["post_to_callback_ns"])
         self.assertEqual(second["events"][0]["value"], 76)
+
+    def test_v4_appkit_spans(self):
+        # The same callback can execute inside dequeue (even with no event)
+        # or send. Measure the enclosing interval, including that callback.
+        for rows, end, event in [(SUCCESS, "dequeueEnd", 0),
+                                 (FAILURE[:-2] + DELIVERY + [(11, 0), (19, 1)], "sendEnd", 1)]:
+            with self.subTest(end=end):
+                trace = decode(fixture(rows, version=4))
+                case, = trace["cases"]
+                self.assertEqual((trace["missing_cpu"], case["wait_result"]), (0, 1))
+                self.assertEqual(case["last_callback_marker"], "publishEnd")
+                self.assertEqual(next(e["value"] for e in case["events"] if e["point"] == "dequeueEnd"), event)
+                outer = case["events"][-2]
+                self.assertEqual((outer["point"], outer["elapsed_ns"], outer["thread_cpu_ns"]),
+                                 (end, 800, 40))
+        for version in (2, 3):
+            trace = decode(fixture(FAILURE, version=version))
+            self.assertEqual(trace["missing_cpu"], 0)
+            for e in trace["cases"][0]["events"][7:11]:
+                self.assertNotIn("thread_cpu_ns", e)
+
+    def test_v4_slow_dequeue_and_incomplete_evidence(self):
+        data = fixture(FAILURE, version=4)
+        for i in range(9, 13):
+            struct.pack_into("<Q", data, i * 32, 3_000_000_000 + i * 100)
+        case, = decode(data)["cases"]
+        self.assertEqual((case["wait_result"], case["observed_excess_ns"]), (0, 700))
+        self.assertIsNone(case["last_callback_marker"])
+        dequeue, send = case["events"][8:11:2]
+        self.assertEqual((dequeue["elapsed_ns"], dequeue["thread_cpu_ns"]), (3_000_000_100, 5))
+        self.assertEqual((send["elapsed_ns"], send["thread_cpu_ns"]), (100, 5))
+        for i in (8, 9, 10, 11):
+            changed = data.copy()
+            struct.pack_into("<Q", changed, i * 32 + 8, 2**64 - 1)
+            trace = decode(changed)
+            self.assertEqual(trace["missing_cpu"], 1)
+            events = trace["cases"][0]["events"]
+            self.assertEqual([e.get("thread_cpu_ns") for e in events[8:11:2]],
+                             [None, 5] if i < 10 else [5, None])
+        partial = decode(fixture(FAILURE[:8], version=4))["cases"][0]
+        self.assertEqual(partial["open_spans"], ["waitBegin", "dequeueBegin"])
+        self.assertIsNone(partial["wait_result"])
+        dropped = decode(fixture(FAILURE, version=4, drops=1))["cases"][0]
+        self.assertFalse(any("thread_cpu_ns" in e for e in dropped["events"]))
+
+    def test_v4_invalid_pairs(self):
+        for end in (9, 11):
+            data = fixture(FAILURE, version=4)
+            struct.pack_into("<Q", data, end * 32 + 8, 1)
+            with self.assertRaisesRegex(ValueError, "CPU clock"):
+                decode(data)
+            with self.assertRaisesRegex(ValueError, "unpaired"):
+                decode(fixture(POST + [(end, 0)], version=4))
+        with self.assertRaisesRegex(ValueError, "dequeue result"):
+            decode(fixture(POST + [(8, 0), (9, 2)], version=4))
 
     def test_incomplete_and_failed_posts(self):
         post, = decode(fixture(POST[:3] + [(4, 0)]))["cases"]

@@ -1,5 +1,15 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Native Intel callback observations - 2026-12-29 UTC
+
+[RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure),
+[handover](HANDOVER.md) and [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
+retain the failed integrated check and the same-tree comparison.
+[Testing](procedures/TESTING.md) covers the AKTPUMP4 thread CPU samples
+in the [test recorder](../tests/appkit_pump_trace.h), [offline reader](../scripts/read-appkit-pump.py)
+and [portable controls](../tests/appkit_pump_reader_tests.py). Prior
+captures retain their original scope. The native gate is unchanged.
+
 ## 0.11.1 release preparation - 2026-12-29 UTC
 
 [Changelog](../CHANGELOG.md) and [CMake](../CMakeLists.txt) identify the
