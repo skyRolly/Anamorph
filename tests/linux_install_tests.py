@@ -297,7 +297,12 @@ class InstallCase(unittest.TestCase):
             ('empty', b''),
             ('text', b'Incomplete download'.ljust(64)),
             ('short', original[:63]),
-            ('incomplete section table', original[:len(original) // 2]),
+            ('truncated module', original[:len(original) // 2]),
+            # Keep the offset valid. Only the last byte of the advertised
+            # section falls outside the copy, independent of linker padding.
+            ('incomplete section table',
+             original[:40] + (64).to_bytes(8, 'little') + original[48:58]
+             + b'\x40\0\x01\0' + original[62:127]),
             ('other architecture', original[:18] + (183).to_bytes(2, 'little') + original[20:]),
             ('directory', None),
         )
@@ -391,7 +396,13 @@ exit 0''')
                 self.assertFalse(dest.exists())
                 self.assertFalse(probe.exists())
                 self.assertFalse(parked.exists())
-            self.good(script='uninstall.sh', **options)
+            # Without a parked copy, only the size check protects this file.
+            stage.mkdir(mode=0o700, exist_ok=True)
+            probe.write_bytes(b'keep')
+            with self.subTest(system=system, probe='uninstall alone'):
+                self.good(script='uninstall.sh', **options)
+                self.assertTrue(probe.is_file())
+                self.assertEqual(probe.read_bytes(), b'keep')
 
     def test_parked_and_unknown_scratch_preservation(self):
         stage = self.home / '.anamorph-install-stage'; stage.mkdir(mode=0o700)
