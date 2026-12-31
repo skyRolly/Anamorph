@@ -149,9 +149,21 @@ is in [`THIRD_PARTY_LICENSES.md`](../../THIRD_PARTY_LICENSES.md). Re-verify it a
 bump: two components (FreeType and stb, both inside PlutoVG) are absent from JUCE's own
 `LICENSE.md` and are only found by walking the compiled translation units.
 
-Public binaries are **stripped** (RH-PR-2, ADR-0021); the `-debug` artifacts carry the full
-symbol/debug information for crash symbolication and must never be redistributed with a release.
-Evidence [Verified]: build.yml (stage/upload steps per job).
+Customer payloads exclude the separate `-debug` archives (RH-PR-2,
+ADR-0021). Keep them out of customer downloads. Match each image and architecture
+to its own symbols and check actual line lookup before promising file and
+line information. A matching identifier alone does not establish coverage.
+The 0.11.1 build 10 audit found no usable arm64 line tables in the retained
+dSYMs and only partial coverage for Intel plug-ins. Some Linux lookups
+resolved a function without a line. Windows PE/PDB identifiers matched,
+but source-line coverage was not established.
+
+[Workflow artifacts](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+are accessible to signed-in readers of the repository under GitHub's access
+rules. Leaving a release in draft does not restrict those downloads.
+Review access to both staged binaries and developer files separately from
+the list of customer release assets. A branch push that changes only
+documentation can still produce these artifacts.
 
 ## Plugin identifiers (for host validation)
 
