@@ -1,6 +1,6 @@
 # Anamorph — End-User Licence Agreement (DRAFT)
 
-**Anamorph** · © 2026 RollyTech · Applies to: the Anamorph plug-in and Standalone application
+**Anamorph** · © 2027 RollyTech · Applies to: the Anamorph plug-in and Standalone application
 (VST3, Audio Unit, Standalone) and their accompanying documentation.
 
 ---

@@ -1,6 +1,6 @@
 # Anamorph — Trademark and name-usage notes
 
-**Anamorph** · © 2026 RollyTech · Closed-source commercial audio software.
+**Anamorph** · © 2027 RollyTech · Closed-source commercial audio software.
 
 This is a factual record of the names used by and around Anamorph, and of the name-usage
 obligations the project's own dependency licences impose. **No trademark claim, registration

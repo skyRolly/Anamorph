@@ -124,7 +124,7 @@ void AnamorphAudioProcessorEditor::Backdrop::paint (juce::Graphics& g)
         // Copyright line at the bottom of the panel (#3).
         g.setColour (colours::textDim.withAlpha (0.7f));
         g.setFont (juce::Font (juce::FontOptions (11.0f)));
-        g.drawText (copyright + " 2026 RollyTech. All rights reserved.",
+        g.drawText (copyright + " 2027 RollyTech. All rights reserved.",
                     panel.reduced (30, 18).removeFromBottom (16), juce::Justification::bottomLeft);
     }
 }

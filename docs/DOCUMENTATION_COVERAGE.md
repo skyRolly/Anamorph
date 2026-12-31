@@ -51,6 +51,11 @@ keep the candidate unversioned. The [NOTICE](../NOTICE) commentary separates
 the VST3 SDK licence from mark guidance and preserves the upstream grants. No repository visibility, installer,
 user permission or existing release asset changes here.
 
+The owner requested the 2027 copyright year on the [About panel](../src/PluginEditor.cpp),
+[NOTICE](../NOTICE), legal and support documents, the user manual,
+installation guide and all three package instructions. Only the existing
+first-party year changes. Preserve third-party years and historical records.
+
 Use RollyTech for the proposed terms. [Privacy](../PRIVACY.md) records the
 planned 90-day correspondence and 30-day diagnostic attachment limits for
 future private support. They do not apply to public reports. Prepare only

@@ -79,5 +79,5 @@ Troubleshooting / 常见问题
 - Portable Standalone needs a working ALSA/JACK/PipeWire audio setup.
   / 便携独立程序需要可用的 ALSA/JACK/PipeWire 音频环境。
 
-Anamorph is (c) 2026 RollyTech. All rights reserved.
-Anamorph (c) 2026 RollyTech,保留所有权利。
+Anamorph is (c) 2027 RollyTech. All rights reserved.
+Anamorph (c) 2027 RollyTech,保留所有权利。

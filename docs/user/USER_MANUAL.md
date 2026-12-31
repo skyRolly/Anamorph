@@ -671,4 +671,4 @@ in a test report.
 
 ---
 
-*Anamorph is © 2026 RollyTech — www.rolly.tech. All rights reserved.*
+*Anamorph is © 2027 RollyTech — www.rolly.tech. All rights reserved.*

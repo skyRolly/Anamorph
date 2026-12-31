@@ -1,6 +1,6 @@
 # Anamorph — Privacy statement
 
-**Anamorph** · © 2026 RollyTech · Closed-source commercial audio software.
+**Anamorph** · © 2027 RollyTech · Closed-source commercial audio software.
 
 **Anamorph collects nothing, sends nothing and contacts no server.** It has no telemetry, no
 analytics, no usage reporting, no crash reporting, no licence check and no update check. It works
