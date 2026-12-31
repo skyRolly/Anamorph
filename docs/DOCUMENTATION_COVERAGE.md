@@ -61,6 +61,11 @@ planned 90-day correspondence and 30-day diagnostic attachment limits for
 future private support. They do not apply to public reports. Prepare only
 consent-based installation. Existing packages present no agreement.
 
+The audio privacy description follows the engine-owned display history in
+[ADR-0070](architecture/design-decisions/ADR-0070-validated-atomic-scope-windows.md),
+including its lifetime across editor closure. The verification guidance
+accounts for stripped binaries. No processing or data handling changed.
+
 ## Installation and upgrade guidance - 2026-12-29 UTC
 
 The [user manual](user/USER_MANUAL.md) and [installer guide](user/INSTALLATION.md)

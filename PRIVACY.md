@@ -19,7 +19,7 @@ service. This document is not legal advice.
 | Fact | Evidence |
 |---|---|
 | The embedded web browser is disabled and libcurl is not linked, for every target — the plug-in, both test binaries, and the three off-by-default developer executables (benchmark, DSP dump, fuzz harness) | `CMakeLists.txt:510-511` (`JUCE_WEB_BROWSER=0`, `JUCE_USE_CURL=0`), `CMakeLists.txt:560, 564`, `CMakeLists.txt:612, 616`, `CMakeLists.txt:654, 658`, `CMakeLists.txt:697, 701`, `CMakeLists.txt:740, 744` |
-| Nothing under `src/` opens a network connection, so JUCE's networking code is never referenced and the linker drops it | `CMakeLists.txt:329` (`-Wl,--gc-sections`), `CMakeLists.txt:325` (`-Wl,-dead_strip`, Apple), `CMakeLists.txt:141` (`/OPT:REF`, MSVC); the shipped binary contains **no** `WebInputStream` symbol |
+| The release linker can discard unused code. This setting alone does not establish network behavior. | `CMakeLists.txt:329` (`-Wl,--gc-sections`), `CMakeLists.txt:325` (`-Wl,-dead_strip`, Apple), `CMakeLists.txt:141` (`/OPT:REF`, MSVC) |
 | JUCE's own usage reporting and splash screen are disabled | `CMakeLists.txt:532-533` (`JUCE_DISPLAY_SPLASH_SCREEN=0`, `JUCE_REPORT_APP_USAGE=0`) |
 | No analytics, telemetry, crash-reporting or update-check code exists in `src/` | no such symbol appears anywhere under `src/` |
 
@@ -77,9 +77,16 @@ reproduction steps and the version/build number rather than on attachments — s
 
 ## 3. Audio
 
-Audio is processed **in memory, in real time, on your machine**. Anamorph does not record, buffer
-to disk, upload or retain your audio. The only audio-derived data that persists anywhere is the
-metering and vectorscope display, which lives in memory for as long as the editor is open.
+Anamorph processes audio in real time on your machine. It does not write
+your audio to disk, include audio samples in saved presets or plug-in
+state, or upload audio. Your host can record or render audio separately.
+
+The engine keeps up to 16,384 recent stereo output frames in memory for
+the vectorscope and spectrum display. New frames overwrite the oldest.
+Closing the editor does not clear this history. The buffer belongs to the
+processor and can remain in memory while processing is stopped.
+See the [output tap](src/dsp/AnamorphEngine.cpp), [display buffer](src/dsp/ScopeBuffer.h)
+and [lifetime test](tests/scope_snapshot_tests.h).
 
 ## 4. What you send us, by choosing to
 
@@ -138,7 +145,8 @@ See [commercial status](docs/COMMERCIAL_STATUS.md) and
 
 ---
 
-**Verify it yourself.** Every claim in §1 is checkable without trusting this document: the
-compile-time switches are in `CMakeLists.txt`, the shipped binary carries no `WebInputStream`
-symbol (`nm -C` on the installed VST3), and a network monitor pointed at the Standalone or at
-your host will show Anamorph opening no connection.
+**How to check.** Inspect the build settings above and the application
+code under `src/`. A stripped release binary can return no symbols for
+`nm -C`. Absence of a particular symbol in that output cannot establish
+whether the application uses the network. When observing a running
+instance, distinguish the host and any external browser from Anamorph.
