@@ -41,6 +41,12 @@ Anamorph writes three kinds of file, all local, all containing only plug-in sett
 | **Session state** — the full parameter set, A/B slots and view settings, serialised as XML, plus the name of the preset you had selected and — since 0.9.2 — a reference to *which* preset that was, so reopening the project restores the checkmark (`src/PluginProcessor.cpp`, `getStateInformation`; encoded by `PresetManager::encodeSelection`) | inside **your host's** project/session file; Anamorph hands the data to the host, which decides where to store it | whenever the host saves its session |
 | **Standalone application settings** — audio-device selection, input-mute flag, last plug-in state, the window position, and the full path of the last state file you opened or saved from the Standalone's own Save/Load dialog | `Anamorph.settings`, written by JUCE's standard Standalone wrapper (Linux `~/.config/Anamorph.settings`, macOS `~/Library/Application Support/Anamorph.settings`, Windows in the user application-data folder) — `juce_audio_plugin_client_Standalone.cpp:71-82` in the pinned JUCE tree; the path entry is written at `juce_StandaloneFilterWindow.h:198` and read at `:187`, the window coordinates at `:752-753` | Standalone only; never when running as a plug-in |
 
+**Linux preset location.** The table gives the default. The [pinned JUCE lookup](https://github.com/juce-framework/JUCE/blob/ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a/modules/juce_core/native/juce_Files_linux.cpp#L88-L135)
+reads `~/.config/user-dirs.dirs`. If its `XDG_CONFIG_HOME` entry points
+to an existing directory, look under that directory for
+`RollyTech/Anamorph/Presets`. Setting the environment variable alone
+does not redirect this lookup. This note concerns user presets only.
+
 Two entries are filesystem paths rather than settings, and both are written only as a direct result
 of something you did:
 

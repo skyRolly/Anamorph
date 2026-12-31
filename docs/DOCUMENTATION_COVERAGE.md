@@ -18,6 +18,14 @@ The [third-party inventory](../THIRD_PARTY_LICENSES.md) records the two
 tag-to-asset comparisons and retains the limits of final-link evidence.
 These post-tag edits do not replace any existing release asset.
 
+## Linux preset lookup - 2026-12-31 UTC
+
+[User manual](user/USER_MANUAL.md) and [privacy](../PRIVACY.md) distinguish
+the default preset directory from the override read by JUCE 9.0.7.
+The isolated Linux Standalone check observed the default with only an
+environment override, the configured directory when it existed and the
+default when it did not. No preset files or search paths are migrated.
+
 ## Native Intel callback observations - 2026-12-29 UTC
 
 [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure),
