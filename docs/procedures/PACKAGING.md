@@ -116,9 +116,8 @@ gated steps (`package_windows` / `package_macos_pkg`), each with the version par
   enable_localSystem>` pins the system-wide destinations). A self-check expands the
   result and asserts all three component identifiers plus the customize/pre-selected
   attributes — it matches on `<choice id=…>`, not on the titles, so the wording is free to
-  change. Payloads installed by Installer.app carry no quarantine attribute (unlike
-  zip-extracted bundles). Not yet signed/notarized — RH-PR-3 signs + notarizes this same
-  package.
+  change. System policy can block installation or use. RH-PR-3 covers
+  signing and notarization of the currently unsigned package.
 
 `release.yml` downloads the two installer artifacts alongside the `Anamorph-<OS>` staging
 trees, **fail-closes on a missing or version-skewed file name**, moves them into the
@@ -165,7 +164,7 @@ Evidence [Verified]: build.yml (stage/upload steps per job).
 | VST3 categories | Fx, Spatial, Stereo | CMakeLists.txt:448 |
 
 AU validation (macOS): `auval -v aufx Anmr RTec` (type=`aufx`, subtype=`Anmr`, manufacturer=`RTec`).
-Evidence [Verified]: packaging/macos/INSTALL.txt:70-72.
+Evidence [Verified]: packaging/macos/INSTALL.txt:62-63.
 
 ## macOS signing & quarantine
 
@@ -178,23 +177,20 @@ existing strip/sign/stage sequence. Render evidence belongs outside the customer
 CI **ad-hoc** codesigns the bundles (`codesign --force --deep --sign -`) — they are **NOT
 notarized**. Order inside the packaging step (ADR-0021): `dsymutil` (capture dSYMs) → `strip -x`
 → codesign — signing is LAST because stripping afterwards would invalidate the seal. A codesign
-failure now fails the job (the former `|| true` swallowing was removed). Gatekeeper quarantines
-**zip-extracted** bundles after download, so that route requires removing the quarantine flag;
-the `.pkg` route does not (Installer.app-written payloads are not quarantined).
-Evidence [Verified]: build.yml (Package macOS plugins step); packaging/macos/INSTALL.txt:4-10.
+failure now fails the job. Ad-hoc signing does not establish Developer ID
+or notarization. macOS may quarantine downloaded bundles or reject the
+unsigned installer. There is no guaranteed prompt or one-time override.
 
-Install (from `INSTALL.txt`):
-```bash
-sudo cp -R "Anamorph.vst3"      /Library/Audio/Plug-Ins/VST3/
-sudo cp -R "Anamorph.component" /Library/Audio/Plug-Ins/Components/
-# REQUIRED — strip the quarantine flag, or the DAW won't load it:
-sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/VST3/Anamorph.vst3
-sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/Components/Anamorph.component
-```
-the native macOS AU host / GarageBand load **AU only** (`.component`); VST3 hosts use the `.vst3`.
-The `xattr` step is the **zip route only** — payloads written by the `.pkg` installer carry no
-quarantine attribute. Evidence [Verified]: packaging/macos/INSTALL.txt:47-65 (manual route),
-:27-28 (no quarantine via the installer).
+Verify the source and the specific archive or package first. If system
+policy blocks installation, scanning or launch, stop and retain the exact
+warning. Refer the issue to the administrator or supplier. Do not direct
+users to remove quarantine or change system protections. A missing plug-in
+alone does not establish a Gatekeeper block. Check the host format and
+scan report. AU hosts require the `.component`, VST3 hosts the `.vst3`.
+
+Evidence [Verified]: .github/workflows/build.yml:2679-2681,
+packaging/macos/INSTALL.txt:4-11, :31, :55-56 and
+[installation guidance](../user/INSTALLATION.md#macos).
 
 ## macOS reinstall behaviour (idempotency)
 

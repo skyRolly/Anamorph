@@ -30,7 +30,7 @@ Diagnosing build, validation, and runtime problems. For the validation workflow 
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| macOS plugin won't load after a **zip** install | Gatekeeper quarantine (ad-hoc signed, not notarized) | `sudo xattr -dr com.apple.quarantine <bundle>` (PACKAGING.md / `packaging/macos/INSTALL.txt`), or use the `.pkg`, whose payloads are not quarantined (KI-002). |
+| macOS plug-in missing after a ZIP install | Format, path, scan error or system policy (KI-002) | Verify the source, archive checksum and bundle location. Check the scan log. If blocked, stop, retain the warning and consult the administrator or supplier. |
 | The native macOS AU host doesn't see the plugin | The native macOS AU host loads **AU only** | Install the `.component`; verify with `auval -v aufx Anmr RTec`. |
 | Return is ignored in the macOS Save Preset field | The physical release barrier is still active or the event has no native dispatch authority | Release both confirmation keys before a distinct press. If the release went to a different app, cycle the pending key in the editor. Use mouse Save or Escape in an unpatched comparison. |
 | Return is ignored in the Windows Save Preset field | The focused peer did not observe an ordered confirmation press and its release custody | Release the held confirmation keys before a distinct press. If opening custody is uncertain, close and reopen the dialog with the confirmation keys released. Use mouse Save or Escape in an unpatched comparison. |

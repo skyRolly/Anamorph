@@ -57,6 +57,16 @@ The Chorus description follows the complementary modulation in ADR-0080.
 Upgrade notes distinguish stored values from the sound of Chorus
 and Dimensional (ADR-0080 to ADR-0082) and the earlier identity break (KI-016).
 
+## Installer trust instructions - 2026-12-31 UTC
+
+The [Windows](../packaging/windows/INSTALL.txt) and
+[macOS](../packaging/macos/INSTALL.txt) ZIP instructions follow the
+[installation guide](user/INSTALLATION.md) when system policy blocks
+installation. [KI-002](KNOWN_ISSUES.md), the [map](REPOSITORY_MAP.md),
+[packaging](procedures/PACKAGING.md), [release procedure](procedures/RELEASE_PROCESS.md)
+and [troubleshooting](procedures/TROUBLESHOOTING.md) distinguish file
+integrity from platform trust. These edits apply to future packages only.
+
 ## Binary seed migration coverage - 2026-12-27 UTC
 
 The [repository map](REPOSITORY_MAP.md) and [testing procedure](procedures/TESTING.md)

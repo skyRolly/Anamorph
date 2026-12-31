@@ -5,6 +5,12 @@ Both installation methods below install SYSTEM-WIDE (for all users), into
 the standard locations, and need administrator approval.
 下面两种安装方式都是系统级安装(对所有用户生效),装到标准位置,需要管理员权限。
 
+Before running the installer or copying files, verify your download source
+and check the exact file against SHA256SUMS.txt. A match verifies the
+file contents only. If Windows blocks installation or launch, stop. Record the
+warning and contact your administrator or supplier. Keep security settings
+in place.
+
 --------------------------------------------------------------------
 A) Installer installation (recommended) / 安装程序(推荐)
 --------------------------------------------------------------------
@@ -24,9 +30,7 @@ A) Installer installation (recommended) / 安装程序(推荐)
        VST3        ->  C:\Program Files\Common Files\VST3   (Anamorph.vst3 goes inside)
        Standalone  ->  C:\Program Files\Anamorph            (+ Start-menu entry / 开始菜单)
 
-  The installer is not code-signed yet, so Windows SmartScreen may warn:
-  click "More info" > "Run anyway".
-  安装程序尚未数字签名,SmartScreen 可能提示——点"更多信息"再点"仍要运行"。
+  The installer is unsigned. Windows SmartScreen may show a warning.
 
   Uninstall / 卸载:
     Settings > Apps > Installed apps > Anamorph > Uninstall
@@ -58,7 +62,7 @@ Troubleshooting / 常见问题
 - Plug-in not found: make sure the WHOLE Anamorph.vst3 folder (not just a
   file from inside it) is in Common Files\VST3, then rescan.
   找不到插件:确认复制的是整个 Anamorph.vst3 文件夹,再重新扫描。
-- SmartScreen blocks the Standalone: "More info" > "Run anyway".
+- If SmartScreen blocks the Standalone, leave it closed and report the warning.
 - The plug-in is 64-bit; it will not appear in 32-bit hosts.
   插件为 64 位,32 位宿主里不会出现。
 
