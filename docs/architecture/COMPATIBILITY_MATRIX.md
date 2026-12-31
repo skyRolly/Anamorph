@@ -147,17 +147,20 @@ See `docs/policies/DEPENDENCY_POLICY.md` for the JUCE version-lock reasoning.
 
 ## Windows runtime requirement
 
-The shipped Windows binaries need the **Visual C++ redistributable for the MSVC ABI series they were
-built against**, and that series — not the exact toolset — is what a user has to have installed.
+The 0.11.1 VST3 and Standalone import `MSVCP140.dll`, `VCRUNTIME140.dll` and
+`VCRUNTIME140_1.dll` (PE import tables in the [Windows release build](https://github.com/skyRolly/Anamorph/actions/runs/52663588589)).
+Use the x64 v14 runtime. [Microsoft](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
+requires a redistributable at least as recent as the build tools.
+The ABI family check cannot establish the version installed on a user's PC.
+
 `windows-latest` floats and MSVC is auto-detected, so until 2026-08-18 nothing in the pipeline said
 which toolchain produced a release: an image move changed the shipped compiler with no line in any
 diff, and a released `.vst3` could not be traced back to the compiler that made it.
 
 The `windows` job now reads the toolset out of the CMake cache, records it in the job summary, and
-**asserts the ABI series is 14.x**. The narrowness is the point: every 14.x toolset since VS2015 is
-binary compatible and needs the same redistributable, so gating on the full version would fail on
-ordinary compiler updates that change nothing a user can observe. A move *off* 14.x is the event
-that changes what users must install, and that is what fails.
+**asserts the ABI series is 14.x**. Gating on the family allows ordinary
+compiler updates. Moving away from v14 would require a fresh review of
+what users must install.
 
 It runs as the job's **last step**, and for the same reason the Linux floor below does: the event it
 detects is an image moving the compiler underneath the build, so failing *before* the build would
@@ -196,6 +199,12 @@ retroactively — the artifact simply stops loading on systems it loaded on last
 failure anywhere in CI and no line in any diff. This makes the run that raises it the run that
 fails. Raising the floor is then a deliberate act: change the constant in the same change, and say
 in the PR which systems it drops.
+
+**Additional 0.11.1 loader dependency.** The tagged Linux ZIP's VST3 and
+Standalone both list `libasound.so.2` in `DT_NEEDED`. Only the Standalone
+lists `ALSA_1.2.10` in its version needs with flags `none` (`readelf -d -VW`).
+The corresponding undefined symbols are weak. This observation concerns
+the version node in the binary, outside the three-family CI check.
 
 **Every declared family must be present, not merely within its floor.** Both inspected artifacts are
 C++ binaries linked against the system libstdc++ and glibc, so each must import every declared

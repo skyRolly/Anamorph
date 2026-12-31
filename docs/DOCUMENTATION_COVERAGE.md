@@ -11,6 +11,11 @@ from the prior hold. The [compatibility matrix](architecture/COMPATIBILITY_MATRI
 preserve the owner's scope. [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
 retains the earlier failure alongside the tagged replay.
 
+The [user manual](user/USER_MANUAL.md) and [installation guide](user/INSTALLATION.md)
+reflect the runtime imports of the 0.11.1 ZIPs. The matrix records the
+Windows v14 version requirement and the Standalone ALSA version reference.
+These post-tag edits do not replace any existing release asset.
+
 ## Native Intel callback observations - 2026-12-29 UTC
 
 [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure),
