@@ -15,7 +15,7 @@ navigation documents, same ADR index).
 repository rather than in the sibling: only here does a second implementation of the
 same grammar exist -- `scripts/changelog-section.awk`, which publishes the release
 notes -- and the two were giving opposite answers about the same line. A tab-indented
-delimiter (the sibling's `\s{0,3}` matches a tab; four columns, so CommonMark calls it
+delimiter (the sibling's `\\s{0,3}` matches a tab; four columns, so CommonMark calls it
 an indented code block) and a backtick inside a backtick fence's info string (never a
 fence at all, CommonMark 4.5) both masked a real `## [x.y.z]` entry heading here while
 the extractor still saw it. `fence_delimiter` below states both rules. Anabasis has no
@@ -2103,7 +2103,7 @@ def parse_changelog(lines: list[str], skip: list[bool]
                           else "`## [x.y.z] — YYYY-MM-DD`")
                 findings.append(
                     f"CHANGELOG.md:{i + 1}: `{line.strip()}` {names} but is not bracketed, so "
-                    f"`release.yml` cannot extract it (`^## \[`) and it does not terminate the "
+                    f"`release.yml` cannot extract it (`^## \\[`) and it does not terminate the "
                     f"entry above it -- write {wanted}"
                 )
                 entries.append(ChangelogEntry(i + 1, text, "malformed", None, None))

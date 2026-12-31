@@ -73,6 +73,13 @@ before the first timer tick as well as clipping and errors.
 these checks from screen-reader and host acceptance. Existing captions, hints
 and host names are reused. Focus and keyboard routing are unchanged.
 
+## Documentation checker literals - 2026-12-31 UTC
+
+[Testing](procedures/TESTING.md) includes the optional Python 3.12 strict
+warning check for the [documentation validator](../scripts/check-docs.py).
+Escaping the literal backslashes in the module documentation and release
+heading diagnostic preserves their values and the existing acceptance rules.
+
 ## DSP dump repeatability - 2026-12-26 UTC
 
 [Testing](procedures/TESTING.md#proving-a-dependency-bump-is-bit-identical)

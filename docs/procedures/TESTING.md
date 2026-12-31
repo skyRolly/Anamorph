@@ -7089,6 +7089,11 @@ including nested calls and calls inside comparisons. Declarations reached only f
 prepare, calls qualified to another scope and separate relational statements stay
 quiet. A seeded IO call in diagnostic LR4 recovery is reported through `processSample`.
 
+For an additional local check on Python 3.12 or later, run
+`python3 -W error::SyntaxWarning scripts/check-docs.py --self-test`.
+This detects invalid escapes in the validator's own Python literals before
+any fixtures run. Keep both ordinary commands in the table above.
+
 **The `docs` job's self-test runs `release.yml`'s validate step.** `check-docs.py --self-test` runs the
 step verbatim in scratch repositories, as each trigger runs it (`GITHUB_EVENT_NAME`, `GITHUB_REF`), and
 evaluates the `draft-release` job's `if:` on what the step writes to `GITHUB_OUTPUT`, reading the workflow
