@@ -128,6 +128,13 @@
   calls. The observation adds no wait, additional replay or change to
   the required assertions. Low CPU alone cannot separate blocking from
   time runnable but descheduled.
+- **0.11.1 observation, 2026-12-30 UTC.** The required
+  [native Intel tag replay](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/job/162977757679)
+  at `7d6b7093` passed 635 checks. The first wait observed completion at
+  1,296.961 ms. The longest dequeue took 686.758 ms elapsed and 0.149 ms
+  of thread CPU. [AKTPUMP4 evidence](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/artifacts/18205859028)
+  cannot resolve blocking versus descheduling or explain the earlier failures.
+  Keep this risk OPEN and retain the original process on recurrence.
 - **Likelihood and impact:** ten documented required-CI check 23 failures
   through the `64f4a03a` attempt. Their causes may differ. The recurrence
   rate and any supported-host or product impact are unknown. A prior Intel

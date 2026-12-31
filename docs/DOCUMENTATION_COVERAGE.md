@@ -1,5 +1,16 @@
 # DOCUMENTATION_COVERAGE.md
 
+## 0.11.1 post-tag audit - 2026-12-31 UTC
+
+The [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft)
+records tagged source, run history, installer evidence and distribution limits.
+[README](../README.md), [handover](HANDOVER.md), [release procedure](procedures/RELEASE_PROCESS.md)
+and [commercial status](COMMERCIAL_STATUS.md) distinguish the verified Draft
+from the prior hold. The [compatibility matrix](architecture/COMPATIBILITY_MATRIX.md),
+[checklist](procedures/RELEASE_COMPATIBILITY_CHECKLIST.md) and [Level 5 record](procedures/LEVEL5_AUDITION.md)
+preserve the owner's scope. [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure)
+retains the earlier failure alongside the tagged replay.
+
 ## Native Intel callback observations - 2026-12-29 UTC
 
 [RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure),

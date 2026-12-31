@@ -1,6 +1,13 @@
 # HANDOVER.md
 
-**0.11.1 release hold - 2026-12-29 UTC.** PR #347 merged as `64f4a03a`.
+**0.11.1 unpublished Draft - 2026-12-31 UTC.** PR #348 integrated as
+`7d6b7093`. The annotated tag points to that commit. The owner confirmed
+compatibility and Level 5 before tagging. The [post-tag record](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft)
+binds the eleven files to Release build 10 and separates installed-file
+checks from end-user trust and distribution decisions. Keep both 0.11.x
+Drafts unpublished. RISK-017, RISK-021 and RISK-022 remain open.
+
+**Historical 0.11.1 release hold - 2026-12-29 UTC.** PR #347 merged as `64f4a03a`.
 [Integrated validation](https://github.com/skyRolly/Anamorph/actions/runs/52580330431)
 failed the required native Intel AppKit replay at check 23. Preserve the
 [original evidence](https://github.com/skyRolly/Anamorph/actions/runs/52580330431/artifacts/18170773422)
@@ -9,10 +16,10 @@ Four other macOS jobs acquired no runner. The main Rosetta suite did
 not execute. RISK-021 remains open separately. No 0.11.1 tag or Draft
 was created from that build. Keep the 0.11.0 Draft unpublished.
 The [V4 test recorder](procedures/TESTING.md) adds thread CPU samples
-to existing AppKit markers. Use the next required replay to inspect the
-intervals. Keep both deadlines and all unexecuted gates in force.
+to existing AppKit markers. See the subsequent tag observations in
+[RISK-022](FUTURE_RISKS.md#risk-022---native-intel-appkit-callback-completion-failure).
 
-**0.11.1 release preparation - 2026-12-29 UTC.** Start from integrated main
+**Historical 0.11.1 release preparation - 2026-12-29 UTC.** Start from integrated main
 `409bc3f8`. The [candidate checklist](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
 records the preset, accessibility, documentation and installer scope.
 Keep the existing crossover display and production LR4 path. The intended

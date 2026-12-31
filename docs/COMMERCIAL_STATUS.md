@@ -7,10 +7,10 @@ owner/legal decisions are still open. It **indexes** the authoritative records r
 restating them; where this file and the record it cites disagree, the cited record wins
 (`SOURCE_OF_TRUTH.md`).
 
-The latest verified unpublished Draft is 0.11.0. Its source, workflow and
-assets are recorded in the [0.11.0 readiness record](../worklogs/RELEASE_READINESS_0.11.0.md).
-The 0.10.1 and 0.10.0 drafts retain their historical identities. The legal
-decisions below remain open.
+The latest verified unpublished Draft is [0.11.1](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft).
+The [0.11.0 readiness record](../worklogs/RELEASE_READINESS_0.11.0.md)
+and earlier drafts retain their historical scope. The distribution decisions
+below remain open.
 
 **Owner decision, 2026-12-29 UTC.** RollyTech is the business entity for
 Anamorph. The owner selected the free tier of the commercial JUCE 9 licence.
@@ -35,13 +35,13 @@ product and company names when the fourth widening algorithm became Dimensional.
 
 ## 2. Current phase — internal testing
 
-The **0.11.0** pre-1.0 Draft is unpublished and remains in the
+The **0.11.1** pre-1.0 Draft is unpublished and remains in the
 **internal / beta testing** phase (see [Handover](HANDOVER.md)).
 
 - Builds reach testers as per-push CI artifacts today. The **GitHub Release**
-  route produced the verified 0.11.0 Draft from an annotated tag. Publication
-  is a manual maintainer action after the Level-5 audition
-  (`docs/policies/RELEASE_POLICY.md` precondition 7).
+  route produced the 0.11.1 Draft from an annotated tag. The owner
+  confirmed Level 5 for this scope. Publication still requires separate
+  authorization and a manual maintainer action.
 - **No Anamorph EULA is in force** (`EULA.md` §0, and §1 above). Testers hold builds by the owner's
   direct permission, for evaluation and reporting only; `EULA.md` §2.1 is the **draft** wording
   intended to cover that phase, not its source. The tester-facing statement is
@@ -53,7 +53,7 @@ The **0.11.0** pre-1.0 Draft is unpublished and remains in the
 
 | Channel | What ships | Status |
 |---|---|---|
-| **GitHub Releases** (draft → manually published) | flat permission-preserving zips per platform, Windows Inno Setup installer, macOS `.pkg`, user manual, `NOTICE`, `THIRD_PARTY_LICENSES.md`, `SUPPORT.md`, `SHA256SUMS.txt`, `RELEASE_MANIFEST.txt` | implemented. The 0.11.0 unpublished Draft was verified. The 2026-10-31 snapshot recorded unpublished drafts for 0.9.9 and 0.10.0. |
+| **GitHub Releases** (draft → manually published) | flat permission-preserving zips per platform, Windows Inno Setup installer, macOS `.pkg`, user manual, `NOTICE`, `THIRD_PARTY_LICENSES.md`, `SUPPORT.md`, `SHA256SUMS.txt`, `RELEASE_MANIFEST.txt` | implemented. The 0.11.1 and 0.11.0 unpublished Drafts were verified. The 2026-10-31 snapshot recorded unpublished drafts for 0.9.9 and 0.10.0. |
 | **Per-push CI artifacts** | loose-file payloads for testers; the same trees are archived into the release zips | implemented |
 | **Commercial storefront** | — | does not exist; not designed |
 
@@ -122,11 +122,16 @@ Both lists must be empty:
 
 **Owner/legal** — §4 items 1, 2, 3, 4 (and 6, 7 for the markets concerned).
 
-**Engineering / process** — **empty as of 2026-09-28 for 0.9.9.** The owner completed the Level-5 audition
+**Engineering / process for 0.11.1.** The [release record](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft)
+lists the completed tag gates and the remaining public evaluation work.
+Check JUCE coverage before any external distribution, including a free
+evaluation. The current support terms apply to invited testers only.
+
+**Historical engineering / process status for 0.9.9.** The owner completed the Level-5 audition
 and attested checklist items 5 and 7, so `RELEASE_POLICY.md` preconditions 1–7 are recorded as met (`docs/HANDOVER.md`
 Release Status). The first tag is decided: **0.9.9**, written bare (ADR-0058, ADR-0059).
 
-**Scope of §4 against the tag.** `RELEASE_POLICY.md` preconditions 1–7 do not include §4, and a tag push only drafts
+**Historical scope discussion for the 0.9.9 tag.** `RELEASE_POLICY.md` preconditions 1–7 do not include §4, and a tag push only drafts
 a GitHub Release, so §4 is not a code, CI or tag blocker. Items 1–4 block **commercial** distribution and sale.
 Publishing the draft makes the binaries publicly downloadable; whether that distribution itself needs item 1 or 2
 settled first is the owner's legal/commercial decision, and this repository does not answer it (`KI-015`). No item

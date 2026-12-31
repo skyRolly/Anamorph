@@ -1,5 +1,10 @@
 # COMPATIBILITY_MATRIX.md
 
+**0.11.1 owner attestation, recorded 2026-12-30 UTC.** The owner
+confirmed compatibility and Level 5 for the [tagged scope](../../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft).
+No host-specific matrix entries or additional architecture approvals
+are inferred from this confirmation.
+
 **0.11.0 owner attestation - 2026-12-14 UTC:** The owner explicitly
 confirms PASS for all applicable release-scope compatibility, Level-5
 and human Architecture Review, including PRs #265, #261 and #268. Exact tested
