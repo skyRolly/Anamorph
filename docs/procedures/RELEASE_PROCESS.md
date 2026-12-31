@@ -9,6 +9,10 @@ Final-source packaging, compatibility and manual gates still apply.
 
 ## Pre-release checklist
 
+**Verified 0.11.1 Draft.** See the [post-tag record](../../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft)
+for the annotated tag, integrated checks, human attestations and release-run
+assets. The maintainer has not authorized public distribution.
+
 **Verified 0.11.0 Draft.** The annotated tag points to `0b7ff30d`. The
 tag-triggered workflow created the Draft, and the
 [readiness record](../../worklogs/RELEASE_READINESS_0.11.0.md) records

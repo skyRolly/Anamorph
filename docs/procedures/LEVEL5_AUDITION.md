@@ -1,5 +1,12 @@
 # LEVEL5_AUDITION.md
 
+## 0.11.1 owner attestation - recorded 2026-12-30 UTC
+
+The owner confirmed completion and PASS for applicable Level-5 audio and visual acceptance
+before tagging `7d6b7093`. This [release-scope record](../../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft)
+supplies no individual host, device, execution date, measurement or loaded
+binary hash. Earlier test records retain their own scope.
+
 ## 0.11.0 owner attestation - 2026-12-14 UTC
 
 The repository owner explicitly confirms that all applicable Level-5

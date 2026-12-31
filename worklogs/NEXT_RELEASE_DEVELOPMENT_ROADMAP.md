@@ -1,6 +1,51 @@
 # Next release investigation and development roadmap
 
-## 0.11.1 release candidate - 2026-12-29 UTC
+## Verified 0.11.1 unpublished Draft
+
+Verified 2026-12-31 UTC. The annotated tag `0.11.1` (object
+`5b070c0a210b658e94d1cdd49c9c72f8ca7d3f21`, 2026-12-30 UTC) points to
+[PR #348's integration](https://github.com/skyRolly/Anamorph/commit/7d6b7093aa16b80881af627e222893303f6b8ba1),
+tree `3ef52898d1ae02e72ab16efee4f9967207f0d580`. The private handoff
+and a fresh download agree on all eleven assets of Draft 503385252.
+The notes match the tagged Changelog. Public distribution remains on hold.
+
+- The owner confirmed [compatibility](../docs/procedures/RELEASE_COMPATIBILITY_CHECKLIST.md)
+  and [Level 5](../docs/procedures/LEVEL5_AUDITION.md) before tagging.
+  No additional host observations or changes to ADR scope are inferred.
+- [Integrated build](https://github.com/skyRolly/Anamorph/actions/runs/52644551719/attempts/3),
+  [CodeQL](https://github.com/skyRolly/Anamorph/actions/runs/52644551716)
+  and [MSVC](https://github.com/skyRolly/Anamorph/actions/runs/52644551747)
+  succeeded. [Release attempt 1](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/attempts/1)
+  failed after two macOS jobs acquired no runner.
+  [Attempt 2](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/attempts/2)
+  retained the completed work and produced build 10. Both main and Release
+  recorded 19 successful jobs and three configured skips. Neither ran the
+  merge check or optional macOS selection and co-installation reviews.
+- The nine versioned payloads match both indexes. SHA-256 of
+  `SHA256SUMS.txt` is `bf037303439d86df68ee0a416b7e33110896c1ceeb9ae5ebc74109632ac433e3`.
+  SHA-256 of `RELEASE_MANIFEST.txt` is
+  `05e068a6722ee3a9e080aa75d2023b6ce5f2e3cc8dcf91591a038049b623f692`.
+  The manual, support guide and both attribution assets match the tag.
+  For both 0.11.0 and 0.11.1, the two versioned notice digests match
+  `NOTICE` and `THIRD_PARTY_LICENSES.md` at their respective tags.
+  Carry both notices with every authorized transfer outside the release page.
+
+| Release-run evidence | Verified scope |
+|---|---|
+| [Linux](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/artifacts/18205965403) | All six files inside the ZIP match staging. The hosted installer suite ran 17 cases with real UIDs in private namespaces. |
+| [Windows](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/artifacts/18205533739) | Exact installer hash and all installed payload hashes match. VST3, Standalone and both selections covered install, reinstall and removal. |
+| [macOS](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/artifacts/18208098836) | Exact package hash and 17 installed files match the default three-component ZIP payload. No claim about custom selections or co-installation. |
+
+Before public evaluation, review [distribution rights and support](../docs/COMMERCIAL_STATUS.md),
+same-name overwrite without a prompt (State test 102 leg K), signing,
+notarization and clean-machine installation of any proposed public binaries.
+The current Windows installer and payloads have no embedded Authenticode
+signatures. The macOS bundles are ad-hoc signed and the package is unsigned.
+Hosted installs do not establish end-user OS trust. Keep RISK-017,
+[RISK-021 and RISK-022](../docs/FUTURE_RISKS.md) open. Stop on a mandatory
+recurrence and preserve that process. No production LR4 activation.
+
+## Historical 0.11.1 release candidate - 2026-12-29 UTC
 
 **Hold before tagging.** [PR #347](https://github.com/skyRolly/Anamorph/pull/347)
 integrated as `64f4a03a`. [Main Build & Validate](https://github.com/skyRolly/Anamorph/actions/runs/52580330431)

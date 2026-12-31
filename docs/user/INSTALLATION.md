@@ -28,12 +28,20 @@ VST3 + AU + Standalone. The plug-in is 64-bit only. macOS builds are universal
   Excavator-class AMD CPU or compatible successor with AVX2. Check the
   processor features even on a newer computer. Unsupported instructions
   can crash a plug-in scan.
+- **Windows** VST3 and Standalone both require the x64
+  [Microsoft Visual C++ v14 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+  Neither installation route supplies it. If a loader reports a missing
+  `MSVCP140.dll`, `VCRUNTIME140.dll` or `VCRUNTIME140_1.dll`, install or
+  repair the latest supported x64 package from Microsoft, then reopen the
+  host and rescan. Do not download individual DLLs.
 - **macOS** deployment targets are 10.13 for Intel and 11.0 for native Apple
   Silicon. The host chooses the slice. A translated Intel host needs AVX2
   support under Rosetta.
-- **Linux** VST3 and Standalone in 0.11.0 import GLIBC 2.38, GLIBCXX 3.4.31
-  and CXXABI 1.3.9 symbols. The stock Ubuntu 22.04 runtime cannot load them.
-  Use a distribution with compatible system libraries, such as Ubuntu 24.04.
+- **Linux** VST3 and Standalone in 0.11.1 import GLIBC 2.38, GLIBCXX 3.4.31
+  and CXXABI 1.3.9 symbols. Both link to `libasound.so.2`. The Standalone
+  also references the `ALSA_1.2.10` version node. Use compatible distribution
+  packages, such as those in Ubuntu 24.04. Stock Ubuntu 22.04 libraries are
+  too old.
   If a host bundles its own C++ runtime, check that runtime too.
 
 **On Windows and macOS both routes install system-wide** (for all users of the machine),
@@ -41,7 +49,7 @@ into the standard locations DAWs scan by default, so both need an administrator 
 **On Linux the installer asks you** — the default is a **per-user** install into `~/.vst3`,
 which needs no root at all; a system-wide install is offered as the second choice.
 
-> **Check the source before installing.** The 0.11.0 Windows binaries are
+> **Check the source before installing.** The 0.11.1 Windows binaries are
 > unsigned and the macOS packages are unnotarized. System and host policy
 > can affect installation, scanning and launch. If you cannot verify the
 > source, the checksum differs or policy blocks installation, stop and
@@ -177,21 +185,21 @@ about the package installer.
 
 Download `SHA256SUMS.txt` from the same trusted release as the package.
 From that folder, use the exact filename shown on the release page.
-The examples use 0.11.0. Substitute the version and asset you downloaded.
+The examples use 0.11.1. Substitute the version and asset you downloaded.
 A checksum matches bytes against the list. It cannot authenticate the
 publisher on its own.
 
 **Linux**
 
 ```sh
-file='Anamorph-0.11.0-Linux.zip'
+file='Anamorph-0.11.1-Linux.zip'
 awk -v name="$file" '$2 == name { print }' SHA256SUMS.txt | sha256sum -c -
 ```
 
 **macOS**
 
 ```sh
-file='Anamorph-0.11.0-macOS.pkg'
+file='Anamorph-0.11.1-macOS.pkg'
 awk -v name="$file" '$2 == name { print }' SHA256SUMS.txt | shasum -a 256 -c -
 ```
 
@@ -201,7 +209,7 @@ passing in the same folder says nothing about the package you plan to run.
 **Windows**
 
 ```bat
-CertUtil -hashfile "Anamorph-0.11.0-Windows-Installer.exe" SHA256
+CertUtil -hashfile "Anamorph-0.11.1-Windows-Installer.exe" SHA256
 ```
 
 Compare all 64 hex digits with the line for that filename in `SHA256SUMS.txt`.

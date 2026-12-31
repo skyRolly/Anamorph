@@ -14,7 +14,8 @@ only — it configures and builds entirely from the command line on a headless L
 
 ## Project status
 
-**0.11.1 is in preparation for internal testing.** This patch keeps a preset
+**0.11.1 is an unpublished Draft for internal testing.** The tagged build
+and its eleven assets were verified. This patch keeps a preset
 selection tied to its file after a rescan, rejects destructive filename changes
 and improves preset and control names in the editor.
 See the [changes](CHANGELOG.md) and [release checklist](worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md).
@@ -70,7 +71,7 @@ is owner-deferred for the current independent engineering-review round; acceptan
 The [release-readiness record](worklogs/RELEASE_READINESS_0.10.0.md) preserves earlier
 identities and original/P1 human attestations with their scope. The earlier
 [state/host record](worklogs/STATE_HOST_HARDENING_0.9.10.md) retains its development filename.
-- **Version 0.11.0** (pre-1.0, unpublished Draft) is in the **internal-testing phase**. Builds go to testers for
+- **Version 0.11.1** (pre-1.0, unpublished Draft) is in the **internal-testing phase**. Builds go to testers for
   evaluation, not to customers (see [Licensing](#licensing); internal record:
   [`docs/COMMERCIAL_STATUS.md`](docs/COMMERCIAL_STATUS.md)).
 - **0.9.5 is a performance release, and it changes nothing you can hear.** With Velvet Noise

@@ -81,10 +81,14 @@ host on macOS. Check these requirements before scanning in your DAW.
   AMD processor or compatible successor with AVX2. Check the CPU features, as
   model year alone does not guarantee support. An incompatible build can crash
   during the host scan.
+- **Windows:** the VST3 and Standalone require the x64
+  [Microsoft Visual C++ v14 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+  Install or update it before scanning if the runtime is missing or outdated.
 - **macOS:** the universal build targets macOS 10.13 on Intel and 11.0 on Apple
   Silicon. Use the native arm64 slice on Apple Silicon to avoid x86 translation.
-- **Linux:** the 0.11.0 x86-64 binaries require GLIBC 2.38 and GLIBCXX 3.4.31.
-  The stock Ubuntu 22.04 libraries are too old.
+- **Linux:** the 0.11.1 x86-64 binaries require GLIBC 2.38 and GLIBCXX 3.4.31.
+  The stock Ubuntu 22.04 libraries are too old. The Standalone also needs
+  a compatible ALSA library providing `ALSA_1.2.10`.
 
 Anamorph adapts to whatever sample rate and buffer size your host uses; the standard 44.1–192 kHz range is what the DSP suite exercises. The plug-in makes no
 network connections and needs no account or activation.
@@ -567,7 +571,7 @@ bundle location, CPU, host format and scan log as described above. Record
 the exact error before contacting support.
 
 **Windows SmartScreen blocks the installer or the app.**
-The 0.11.0 Windows build is unsigned. Verify the source and file hash.
+The 0.11.1 Windows build is unsigned. Verify the source and file hash.
 If the warning persists, check with your administrator or the supplier.
 
 ### Sound and performance
