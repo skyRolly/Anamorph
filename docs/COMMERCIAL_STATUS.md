@@ -9,14 +9,21 @@ restating them; where this file and the record it cites disagree, the cited reco
 
 The latest verified unpublished Draft is [0.11.1](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft).
 The [0.11.0 readiness record](../worklogs/RELEASE_READINESS_0.11.0.md)
-and earlier drafts retain their historical scope. The distribution decisions
-below remain open.
+and earlier drafts retain their historical scope.
 
-**Owner decision, 2026-12-29 UTC.** RollyTech is the business entity for
-Anamorph. The owner selected the free tier of the commercial JUCE 9 licence.
-Confirm coverage under the [applicable terms](https://juce.com/legal/juce-9-licence/)
-before external distribution. This selection grants no rights to redistribute
-Anamorph. The proposed free public evaluation still needs separate review.
+**Owner decisions, 2026-12-29 and 2026-12-31 UTC.** RollyTech is the
+product brand. The owner selected the free tier of the commercial JUCE 9
+licence and subsequently confirmed the applicable JUCE, Steinberg and brand
+conditions for the planned free binary release. Use RollyTech throughout
+the proposed terms. This wording does not assert registration or establish
+signing eligibility. Verify required disclosures before any public offer.
+
+Prepare a no-charge US launch for mixing engineers on Linux, Windows and
+macOS. The intended licence permits personal and commercial audio work,
+sharing the official link and managed internal installation. It would not
+permit public mirroring or distribution of modified builds. Source terms
+and end-user terms require separate adoption. These instructions change no
+current rights, repository access, release assets or publication status.
 
 The 2026-09-27 review narrowed decision 6 to the trademark status of the
 product and company names when the fourth widening algorithm became Dimensional.
@@ -27,11 +34,11 @@ product and company names when the fourth widening algorithm became Dimensional.
 
 | | |
 |---|---|
-| **Model** | **Closed-source commercial.** Owner statement, 2026-07-26. |
+| **Model** | Proprietary. The 2026-07-26 commercial model remains historical context. The first public offering in preparation is freeware. |
 | **Source availability** | The repository is publicly readable. No product source licence is declared. See section 4, items 2 and 5. |
 | **Own licence terms** | **None declared.** There is no `LICENSE` file at the repository root and no EULA is presented by any installer. Absent a grant, all rights are reserved by default. Tracked as **KI-015** / **RISK-006** / **RH-R11**. |
-| **Draft terms that exist** | [`EULA.md`](../EULA.md) — an unapproved draft with every open decision marked; not in force, not shipped. |
-| **Price / sale channel** | Not decided, not implemented. No purchase, activation, licence-key or entitlement mechanism exists anywhere in the code; the protection posture is an unwritten decision (`RELEASE_HARDENING_PLAN.md` §8, ADR-0018 required, not yet written). |
+| **Draft terms that exist** | [EULA](../EULA.md) for review only. It has no effect and does not ship. |
+| **Price / sale channel** | No sale in the planned first offering. No purchase, activation, key or entitlement mechanism exists. A paid model remains out of scope. |
 
 ## 2. Current phase — internal testing
 
@@ -47,7 +54,7 @@ The **0.11.1** pre-1.0 Draft is unpublished and remains in the
   intended to cover that phase, not its source. The tester-facing statement is
   [`SUPPORT.md`](../SUPPORT.md) §1.
 - Feedback runs through the project's testing channel, defined in `SUPPORT.md`.
-- **No commercial distribution may occur** until the items in §4 are closed.
+- Public distribution requires separate authorization and completion of the applicable items in section 4.
 
 ## 3. Distribution model
 
@@ -85,18 +92,20 @@ and are documented in `docs/user/INSTALLATION.md`.
 
 ## 4. Open owner / legal decisions
 
-None of these is an engineering task; no code change can close any of them.
+Owner confirmations are scoped to the intended distribution. No terms
+revision, account details, financial records or registration identifiers
+were supplied. Reassess material changes to the licence, use or parties.
 
 | # | Decision | Blocks | Authoritative record |
 |---|---|---|---|
-| 1 | **Commercial JUCE 9 licence.** RollyTech selected the free tier. Verify eligibility and compliance with its terms for the intended distribution. | external distribution | `THIRD_PARTY_LICENSES.md` §"Open licensing decisions" #1; `KI-015`; `RISK-006`; `RH-R11`/`RH-F1` |
-| 2 | **Anamorph's own `LICENSE`.** The repository declares no terms for its own source or binaries. | commercial release | `THIRD_PARTY_LICENSES.md` §"Open licensing decisions" #2; `KI-015`; `RISK-006`; `RH-R11`/`RH-F1` |
-| 3 | **EULA** for the distributed binaries. A draft exists ([`EULA.md`](../EULA.md)) with 10 marked open decisions; no installer presents it. | commercial sale | `THIRD_PARTY_LICENSES.md` §"Open licensing decisions" #3; `EULA.md` §"Open decisions" |
-| 4 | **Steinberg VST 3 review.** The SDK code bundled with JUCE 9.0.7 is MIT, but the VST name/logo and the plug-in development/distribution terms are governed separately. | commercial VST3 distribution | `THIRD_PARTY_LICENSES.md` §3; `RH-R10`/`RH-F2`; `TRADEMARKS.md` §4 |
-| 5 | **Repository visibility.** The GitHub repository `skyRolly/Anamorph` is **public**, with forking enabled and no `LICENSE` file, while the product model is closed-source commercial. Whether the source stays publicly readable is an owner decision with a direct bearing on decisions 1–3. Stated as a fact; no determination is made here. | should be settled alongside 1–3 | *this document* |
-| 6 | **Trademark status** of "Anamorph" and "RollyTech". | any ™/® use; commercial release | `TRADEMARKS.md` §1, §4 |
-| 7 | **Privacy/controller identity** and any statutory disclosure required in a market of sale. Anamorph collects nothing, so the factual position is simple; the formal disclosure is not written. | commercial sale in regulated markets | `PRIVACY.md` §7 |
-| 8 | **Ownership of tester feedback.** | tester programme | `EULA.md` §6 |
+| 1 | **Commercial JUCE 9 licence.** Eligibility and applicable conditions confirmed by the owner for the planned free release. | Reassess if scope changes | [Dependency record](../THIRD_PARTY_LICENSES.md#open-licensing-decisions), RH-F1 |
+| 2 | **Anamorph rights.** Verify licensing authority, required disclosures, source notice and permissions under the RollyTech name. | Public distribution | KI-015, RISK-006, RH-R11 |
+| 3 | **End-user terms.** Prepare only explicit acceptance before installation. Current installers do not present the agreement. Keep manual, portable and unattended delivery on hold. | Public distribution | [Draft](../EULA.md), RH-F1 |
+| 4 | **Steinberg.** Owner confirmed applicable conditions. Check final materials against those conditions separately from the SDK code licence. | Final presentation | [Mark review](../TRADEMARKS.md), RH-F2 |
+| 5 | **Access.** The repository is public with forking enabled. A private source and public distribution split is a proposal only. Preserve existing evidence and check links, notices and artifact readership before any change. | Channel readiness | [Packaging](procedures/PACKAGING.md) |
+| 6 | **Product and brand.** Owner confirmed intended use. No registration is asserted. | Any later registration claim | [Names](../TRADEMARKS.md) |
+| 7 | **Support privacy.** Verify required disclosures, contact, access, provider copies and the selected 90/30-day deletion schedule before opening private support. | Public support | [Privacy](../PRIVACY.md) |
+| 8 | **Feedback.** Preserve contributor ownership and agree a limited permission for suggestions. | Public terms | [Draft](../EULA.md) |
 
 ## 5. What engineering has already discharged
 
@@ -108,7 +117,7 @@ So that these are not re-opened as if outstanding:
   explicit LTO and unobserved-component limits. The release workflow attaches
   both files as assets, the sole carrier of the IJG line since `INSTALL.txt`
   became installation-only. Both files match their respective 0.11.0 and 0.11.1 tags.
-  The owner/legal decisions in section 4 remain open.
+  Product rights and distribution remain separate decisions under section 4.
 - **Build/supply-chain hardening.** `ADR-0021`; JUCE pinned to an immutable commit (`ADR-0022`).
 - **Release pipeline.** Tag-triggered, fail-closed, draft-only (`RH-PR-8`).
 - **Installers** for Windows and macOS, plus Linux install scripts (`RH-PR-5b`/`RH-PR-6`) — built
@@ -118,14 +127,13 @@ So that these are not re-opened as if outstanding:
 
 ## 6. Preconditions for a commercial release
 
-Both lists must be empty:
-
-**Owner/legal** — §4 items 1, 2, 3, 4 (and 6, 7 for the markets concerned).
+The free binary plan does not approve a paid offering. A sale requires its
+own review. For public freeware, close the outstanding product, delivery and
+support items in section 4 and check applicable notices for every channel.
 
 **Engineering / process for 0.11.1.** The [release record](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft)
-lists the completed tag gates and the remaining public evaluation work.
-Check JUCE coverage before any external distribution, including a free
-evaluation. The current support terms apply to invited testers only.
+describes the tagged build. Existing testing permission applies to invited
+testers. The unmodified Draft has no approved public binary licence.
 
 **Historical engineering / process status for 0.9.9.** The owner completed the Level-5 audition
 and attested checklist items 5 and 7, so `RELEASE_POLICY.md` preconditions 1–7 are recorded as met (`docs/HANDOVER.md`

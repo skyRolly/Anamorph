@@ -9,14 +9,14 @@
 
 > **This is an unapproved draft, not a licence in force.** It was prepared inside the
 > repository so that the terms a closed-source commercial product needs are written down and
-> reviewable. It has **not** been reviewed or approved by the owner or by legal counsel, it is
+> reviewable. No approval of this agreement is recorded. It is
 > **not** presented by any installer, and no build of Anamorph currently ships it.
->
-> Every clause below marked **`[OWNER/LEGAL DECISION]`** is a genuine open decision, not
-> placeholder prose to be tidied away. Until those are resolved and the document is approved,
-> the repository's position is unchanged and is the one recorded in
-> [`docs/COMMERCIAL_STATUS.md`](docs/COMMERCIAL_STATUS.md): **Anamorph is closed-source
-> commercial software, no licence is granted, and all rights are reserved.**
+> The owner has authorized preparation of a no-charge binary licence for
+> personal and commercial audio work. This document preserves the earlier
+> evaluation proposal. Only direct testing permissions currently apply.
+> Prepare only routes with explicit agreement before installation.
+> Manual ZIP, portable and unattended distribution remain outside this plan.
+> See [commercial status](docs/COMMERCIAL_STATUS.md) for current decisions.
 >
 > Tracking: `KI-015` ([`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md)) ·
 > `RISK-006` ([`docs/FUTURE_RISKS.md`](docs/FUTURE_RISKS.md)) ·
@@ -31,8 +31,8 @@
 | Term | Meaning |
 |---|---|
 | **Software** | The Anamorph audio plug-in and Standalone application in binary form — VST3, Audio Unit and Standalone builds — together with the installers, presets and documentation distributed with them. |
-| **Licensor** | RollyTech. *`[OWNER/LEGAL DECISION]` — confirm the legal form and registered address of RollyTech.* |
-| **You** | The individual or organisation that installs or uses the Software. |
+| **Licensor** | RollyTech. |
+| **You** | The user or organisation installing or using the Software. |
 | **Pre-release build** | Any build distributed before a general commercial release, including internal-testing and beta builds. Anamorph is in this phase today. |
 | **Third-Party Components** | The software listed in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and attributed in [`NOTICE`](NOTICE). |
 
@@ -184,19 +184,21 @@ The only contact detail present anywhere in the product is the About screen's li
 
 ## Open decisions blocking approval of this EULA
 
+The final two rows retain the related owner decisions for traceability.
+
 | # | Decision | Section | Tracked as |
 |---|---|---|---|
-| 1 | Legal form and registered address of RollyTech | §1 | `RH-F1` |
-| 2 | Commercial licensing model, activation and transferability | §2.2 | `RH-F1` |
-| 3 | Reverse-engineering wording vs. mandatory interoperability rights | §3.1 | `RH-F1` |
+| 1 | Authority to license the Software and official notice details | 1 | RH-F1 |
+| 2 | Freeware terms and verification of explicit acceptance before installation. A paid offer is outside this scope. | 2 | RH-F1 |
+| 3 | Interoperability rights and mandatory exceptions | 3.1 | RH-F1 |
 | 4 | Ownership of tester feedback | §6 | — |
 | 5 | Warranty disclaimer wording per market | §8 | `RH-F1` |
 | 6 | Liability cap and non-excludable carve-outs | §9 | `RH-F1` |
 | 7 | Governing law, venue, dispute resolution | §11 | `RH-F1` |
 | 8 | Legal/licensing contact address | §12 | `RH-F1` |
-| 9 | Verify eligibility and compliance for the free tier of the commercial **JUCE 9** licence selected by RollyTech before external distribution | prerequisite | `RH-R11` / `RH-F1`, `KI-015` |
-| 10 | Steinberg **VST 3** trademark and plug-in distribution review | prerequisite | `RH-R10` / `RH-F2` |
+| 9 | Commercial JUCE 9 free tier. Owner confirmed applicable conditions. | scoped confirmation | RH-F1 |
+| 10 | Steinberg VST 3 usage and distribution. Owner confirmed applicable conditions. | scoped confirmation | RH-F2 |
 
-Decisions 9 and 10 are prerequisites for distributing the Software commercially at all — they are
-not clauses of this document. See
-[`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) §"Open licensing decisions".
+Items 9 and 10 are separate from approval of this agreement. The 2026-12-31
+owner confirmation covers the proposed freeware scope. See the
+[licensing record](THIRD_PARTY_LICENSES.md#open-licensing-decisions).

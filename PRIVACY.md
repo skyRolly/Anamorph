@@ -6,9 +6,9 @@
 analytics, no usage reporting, no crash reporting, no licence check and no update check. It works
 fully offline and behaves identically with the network disconnected.
 
-Everything below is a statement of fact about the build in this repository, verified against the
-source, not a policy commitment about future versions. Each claim cites where it can be checked.
-This document is not legal advice.
+The technical sections describe the application in this repository.
+Section 4 separates current testing channels from a planned private support
+service. This document is not legal advice.
 
 ---
 
@@ -33,7 +33,7 @@ control and outside this document's scope.
 
 ## 2. What is written to your disk
 
-Anamorph writes three kinds of file, all local, all containing only plug-in settings:
+The following local files can contain settings, names or paths:
 
 | What | Where | When |
 |---|---|---|
@@ -97,8 +97,14 @@ contact without posting details. For anything else you should not post publicly,
 channel **if one was given to you** for this testing round ([`SUPPORT.md`](SUPPORT.md) §3); no
 private address is recorded in this repository.
 
-*`[OWNER DECISION]` — how test reports and tester contact details are retained, for how long, and
-under which controller, is not settled. No retention or processing commitment is made here.*
+**Planned private support.** RollyTech has selected the following limits
+for a future private channel. They do not apply to the public issue tracker
+or establish a current deletion service. Restrict access to authorized
+support staff. Delete private correspondence within 90 days of case closure.
+Delete diagnostic attachments as soon as they are no longer needed and
+within 30 days of closure. Document any legally required retention separately.
+Verify provider copies, backup expiry, access controls and deletion before
+opening the channel. Do not send unsanitized material.
 
 ## 5. Third-party components
 
@@ -106,10 +112,9 @@ Anamorph statically compiles third-party libraries (JUCE and the components it v
 inventoried in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and attributed in
 [`NOTICE`](NOTICE). **None of them is a network, analytics or telemetry component** — the set is
 GUI rendering, text shaping, image/audio codecs, the plug-in format SDKs and OpenGL declarations.
-No networking component appears in the compiled-in inventory (`THIRD_PARTY_LICENSES.md` §2), and
-the `ldd`-verified list of dynamically linked system libraries (§5, lines 174-176) contains no
-`libcurl`. `THIRD_PARTY_LICENSES.md` §4 records the components present in the JUCE tree but not
-built into Anamorph.
+The [historical Linux dependency list](THIRD_PARTY_LICENSES.md#5-dynamically-linked-system-libraries)
+does not include libcurl. The [excluded components](THIRD_PARTY_LICENSES.md#4-present-in-the-juce-tree-but-not-built-into-anamorph)
+are documented separately. The list describes the inspected build and system.
 
 ## 6. Children / special categories
 
@@ -120,17 +125,16 @@ regime is made here; see the `[OWNER/LEGAL DECISION]` note in §7.
 
 ## 7. Scope and changes
 
-This statement describes Anamorph **0.9.0** as built from this repository. If a future version ever
+This statement describes Anamorph **0.11.1** as built from this repository. If a future version ever
 adds a network feature — licence activation, update checking or anything else — this document must
 be revised in the same change, and the revision is a
 [`DOCUMENTATION_LIFECYCLE_POLICY`](docs/policies/DOCUMENTATION_LIFECYCLE_POLICY.md) obligation, not
 an optional one.
 
-*`[OWNER/LEGAL DECISION]` — a controller identity, a contact address for data questions, and any
-statutory disclosure required in a market of sale (e.g. GDPR Article 13/14 information) are not
-recorded in this repository. They must be settled before commercial distribution — tracked with
-the other licensing/legal items as `RH-F1` in
-[`docs/architecture/RELEASE_HARDENING_PLAN.md`](docs/architecture/RELEASE_HARDENING_PLAN.md).*
+*`[OWNER/LEGAL DECISION]` - Before public distribution, RollyTech must
+confirm the required disclosures and a working contact for privacy queries.
+See [commercial status](docs/COMMERCIAL_STATUS.md) and
+[RH-F1](docs/architecture/RELEASE_HARDENING_PLAN.md).*
 
 ---
 

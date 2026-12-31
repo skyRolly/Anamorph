@@ -50,6 +50,13 @@ IDs are program-local (`RH-R*`); if any is accepted as a standing repository ris
 | RH-R10 | **Third-party licence compliance is broader than the JUCE tier.** ~~Engineering half: no attribution file~~ **shipped (0.9.0 hardening pass)**: [`NOTICE`](../../NOTICE) + [`THIRD_PARTY_LICENSES.md`](../../THIRD_PARTY_LICENSES.md) inventory every component compiled into the binaries, verified against the pinned JUCE tree, and discharge the three *mandatory* binary-distribution notices (IJG libjpeg, FLAC, Ogg Vorbis) plus HarfBuzz/SheenBidi. **Correction:** the VST3 SDK bundled with JUCE 9.0.0 is **MIT** (`VST3_SDK/LICENSE.txt`, © 2025 Steinberg Media Technologies GmbH), *not* the GPLv3/proprietary dual licence this row previously asserted — that described an older SDK release. What remains is the **owner half**: the VST trademark and the terms for developing/distributing VST 3 plug-ins are governed separately by Steinberg (the SDK ships `VST3_Usage_Guidelines.pdf`, and its README refers to a *Steinberg VST 3 Plug-In SDK Licensing Agreement* in the full SDK download). **Commercial VST3 distribution requires reviewing Steinberg's licensing requirements separately** — no determination is made in this repository. Found in the 0.8.13 product-readiness review; engineering deliverable closed in the 0.9.0 hardening pass | High → **Medium** (attribution done; the Steinberg review + the JUCE-tier/EULA decisions below still gate commercial sale) |
 | RH-R11 | **No declared licence for Anamorph's own source or binaries.** The repository root has no `LICENSE` file and no EULA ships with the installers, so the terms on which Anamorph itself is offered are undeclared (`EULA.md` exists only as an unapproved draft — not in force, not shipped). The owner has stated the product model (2026-07-26): **closed-source commercial** — which rules out the AGPLv3 arm of the JUCE 9 dual licence, so RollyTech selected the free tier of the commercial JUCE 9 licence. Verify coverage and settle product terms before external distribution. Pure owner/legal actions; no engineering work can close them. Found in the 0.9.0 release-hardening audit | High (blocks a commercial release) |
 
+**RH-R10 / RH-R11 scope update, 2026-12-31 UTC.** The table records the
+earlier commercial assessment. The owner confirmed JUCE free-tier, Steinberg
+and brand conditions for the proposed free binary release. No operational
+licence is granted here. The remaining risk concerns the product's own
+terms and how users receive them and the third-party notices. See section
+12a and [commercial status](../COMMERCIAL_STATUS.md).
+
 ## 3. Guardrails — what this program must not touch
 
 Binding constraints inherited from the policy set; every PR in this program restates them:
@@ -231,7 +238,7 @@ reverted or ADR'd, not shipped silently.
   Since 2023, OV/EV code-signing keys must live in HSMs — practical CI options are a cloud
   signing service (e.g. Azure Trusted Signing or an eSigner-type service) rather than a `.pfx`
   in GitHub secrets. SmartScreen reputation accrues to the signed publisher over time.
-- Prerequisite (human): certificate/service procurement under the RollyTech legal entity.
+- Prerequisite (human): verify signing eligibility and certificate requirements for RollyTech before procurement.
 
 **Linux (in RH-PR-2/6):**
 - No platform signing/notarization ecosystem exists; ship stripped, hardened binaries with
@@ -344,8 +351,10 @@ ADR-0016–0020 remain reserved for the five named decisions above (ADR_INDEX.md
 Recorded by the 0.9.0 release-hardening & commercial-readiness audit. Each was evaluated and
 **deliberately not implemented in the release PR** — the reason is part of the entry. None of them
 blocked the first release tag. **0.9.9 now exists** at `c4f390f` (ADR-0058); 0.9.0 through
-0.9.8 were written up and closed untagged. The two owner decisions still block a
-*commercial* release.
+0.9.8 were written up and closed untagged. The original sale conditions below concern a paid release.
+The current RH-F1 / RH-F2 confirmations cover the proposed freeware scope
+only. Product terms, installation and final mark presentation remain to be
+verified for the actual distribution channel.
 
 | # | Item | Verdict | Why not now |
 |---|---|---|---|

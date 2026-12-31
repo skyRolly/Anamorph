@@ -244,28 +244,25 @@ release as version-named assets; per-platform install steps ship inside each pac
 developer-authored but deliberately **tester-surfaced** (`SUPPORT.md` routes testers to both).
 
 ## Licensing
-**Anamorph is a closed-source commercial product — it is not open-source software.** The
-source being readable here is not a licence: no `LICENSE` file is present, and this repository
-grants no right to use, copy, modify or redistribute the code or binaries beyond what written
-permission from RollyTech provides (all rights reserved by default). Nothing under `docs/` is a
-source-code licence.
+**Anamorph is proprietary.** The planned public version would be free of
+charge for personal and commercial audio work. It is still in preparation.
+Public visibility of source or build artifacts grants no product licence.
+Existing permissions, hosting terms and third-party rights still apply.
 
-Three strands, kept separate:
+Three decisions govern the planned distribution.
 
-- **Anamorph's own terms** — still to be settled. [`EULA.md`](EULA.md) is an **unapproved
-  draft** with every open decision marked; it is not in force and no build ships it. Testers
-  hold an evaluation-only permission ([`SUPPORT.md`](SUPPORT.md) §1).
+- **Anamorph's own terms.** [EULA.md](EULA.md) is an unapproved draft.
+  It is not in force and no build ships it. Testers retain their existing
+  evaluation permissions under [SUPPORT.md](SUPPORT.md).
 - **Third-party dependency licences** — attribution for the shipped binaries is in
   [`NOTICE`](NOTICE); the full verified inventory (component, purpose, origin, licence,
   obligations) is in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). Both are published
   with every release. Anamorph is built on **JUCE**, whose modules are dual-licensed AGPLv3 or
-  commercial. RollyTech selected the free tier of the commercial JUCE 9
-  licence. Eligibility and compliance must be verified before external
-  distribution, including any free public evaluation.
-  **Commercial VST3 distribution requires reviewing Steinberg's licensing requirements
-  separately.**
-- **Product data and names** — [`PRIVACY.md`](PRIVACY.md) (Anamorph collects nothing and makes
-  no network connections) and [`TRADEMARKS.md`](TRADEMARKS.md).
+  commercial. The owner confirmed the applicable free-tier and Steinberg
+  requirements for the proposed release. These decisions do not license
+  Anamorph itself.
+- **Product data and names.** [Privacy](PRIVACY.md) covers offline operation
+  and voluntary reports. [Trademarks](TRADEMARKS.md) covers name usage.
 
 The open owner/legal decisions are indexed in
 [`docs/COMMERCIAL_STATUS.md`](docs/COMMERCIAL_STATUS.md) §4 and recorded authoritatively in
