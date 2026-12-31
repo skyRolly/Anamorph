@@ -14,6 +14,8 @@ retains the earlier failure alongside the tagged replay.
 The [user manual](user/USER_MANUAL.md) and [installation guide](user/INSTALLATION.md)
 reflect the runtime imports of the 0.11.1 ZIPs. The matrix records the
 Windows v14 version requirement and the Standalone ALSA version reference.
+The [third-party inventory](../THIRD_PARTY_LICENSES.md) records the two
+tag-to-asset comparisons and retains the limits of final-link evidence.
 These post-tag edits do not replace any existing release asset.
 
 ## Native Intel callback observations - 2026-12-29 UTC

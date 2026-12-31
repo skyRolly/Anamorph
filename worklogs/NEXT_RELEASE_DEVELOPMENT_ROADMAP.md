@@ -26,11 +26,13 @@ The notes match the tagged Changelog. Public distribution remains on hold.
   SHA-256 of `RELEASE_MANIFEST.txt` is
   `05e068a6722ee3a9e080aa75d2023b6ce5f2e3cc8dcf91591a038049b623f692`.
   The manual, support guide and both attribution assets match the tag.
+  For both 0.11.0 and 0.11.1, the two versioned notice digests match
+  `NOTICE` and `THIRD_PARTY_LICENSES.md` at their respective tags.
   Carry both notices with every authorized transfer outside the release page.
 
 | Release-run evidence | Verified scope |
 |---|---|
-| [Linux](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/artifacts/18205965403) | Six ZIP files match staging. The hosted installer suite ran 17 cases with real UIDs in private namespaces. |
+| [Linux](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/artifacts/18205965403) | All six files inside the ZIP match staging. The hosted installer suite ran 17 cases with real UIDs in private namespaces. |
 | [Windows](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/artifacts/18205533739) | Exact installer hash and all installed payload hashes match. VST3, Standalone and both selections covered install, reinstall and removal. |
 | [macOS](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/artifacts/18208098836) | Exact package hash and 17 installed files match the default three-component ZIP payload. No claim about custom selections or co-installation. |
 

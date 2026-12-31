@@ -53,7 +53,7 @@ The **0.11.1** pre-1.0 Draft is unpublished and remains in the
 
 | Channel | What ships | Status |
 |---|---|---|
-| **GitHub Releases** (draft → manually published) | flat permission-preserving zips per platform, Windows Inno Setup installer, macOS `.pkg`, user manual, `NOTICE`, `THIRD_PARTY_LICENSES.md`, `SUPPORT.md`, `SHA256SUMS.txt`, `RELEASE_MANIFEST.txt` | implemented. The 0.11.1 and 0.11.0 unpublished Drafts were verified. The 2026-10-31 snapshot recorded unpublished drafts for 0.9.9 and 0.10.0. |
+| **GitHub Releases** (manual publication from a draft) | flat permission-preserving zips per platform, Windows Inno Setup installer, macOS `.pkg`, user manual, `NOTICE`, `THIRD_PARTY_LICENSES.md`, `SUPPORT.md`, `SHA256SUMS.txt`, `RELEASE_MANIFEST.txt` | implemented. The 0.11.1 and 0.11.0 unpublished Drafts were verified. The 2026-10-31 snapshot recorded unpublished drafts for 0.9.9 and 0.10.0. |
 | **Per-push CI artifacts** | loose-file payloads for testers; the same trees are archived into the release zips | implemented |
 | **Commercial storefront** | — | does not exist; not designed |
 
@@ -107,7 +107,7 @@ So that these are not re-opened as if outstanding:
   records representative Linux, Windows and macOS linked-code evidence and
   explicit LTO and unobserved-component limits. The release workflow attaches
   both files as assets, the sole carrier of the IJG line since `INSTALL.txt`
-  became installation-only. Both files were verified in the 0.11.0 Draft.
+  became installation-only. Both files match their respective 0.11.0 and 0.11.1 tags.
   The owner/legal decisions in section 4 remain open.
 - **Build/supply-chain hardening.** `ADR-0021`; JUCE pinned to an immutable commit (`ADR-0022`).
 - **Release pipeline.** Tag-triggered, fail-closed, draft-only (`RH-PR-8`).
@@ -131,7 +131,8 @@ evaluation. The current support terms apply to invited testers only.
 and attested checklist items 5 and 7, so `RELEASE_POLICY.md` preconditions 1–7 are recorded as met (`docs/HANDOVER.md`
 Release Status). The first tag is decided: **0.9.9**, written bare (ADR-0058, ADR-0059).
 
-**Historical scope discussion for the 0.9.9 tag.** `RELEASE_POLICY.md` preconditions 1–7 do not include §4, and a tag push only drafts
+**Historical scope discussion for the 0.9.9 tag.** The seven preconditions in
+`RELEASE_POLICY.md` did not include section 4, and a tag push only drafts
 a GitHub Release, so §4 is not a code, CI or tag blocker. Items 1–4 block **commercial** distribution and sale.
 Publishing the draft makes the binaries publicly downloadable; whether that distribution itself needs item 1 or 2
 settled first is the owner's legal/commercial decision, and this repository does not answer it (`KI-015`). No item

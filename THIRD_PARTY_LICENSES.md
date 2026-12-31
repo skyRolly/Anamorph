@@ -34,10 +34,15 @@ pinned to an immutable commit (`CMakeLists.txt:70-72` (`9.0.7`); ADR-0084). Ever
 below therefore arrives *inside the JUCE source tree* — nothing else is vendored, and no
 package manager is used.
 
-The previous inventory was verified against JUCE 9.0.5 and its build objects, not from
-memory. The 9.0.7 assessment distinguishes selected source, compile and linked
-witnesses from unobserved components; exact 0.11.0 release assets still require
-their own validation. The verification procedure is:
+The previous inventory used JUCE 9.0.5 and its build objects. The 9.0.7
+assessment distinguishes source, compilation and linked-code evidence from
+unobserved components. The versioned NOTICE and third-party inventory assets
+match their respective tags for [0.11.0](https://github.com/skyRolly/Anamorph/blob/main/worklogs/RELEASE_VERIFICATION_0.11.0.md)
+and [0.11.1](https://github.com/skyRolly/Anamorph/blob/main/worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft).
+These file checks do not establish which objects survived optimization or
+grant distribution rights.
+
+The verification procedure follows.
 
 | Question | How it was answered |
 |---|---|
