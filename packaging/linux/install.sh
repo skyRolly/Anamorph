@@ -133,17 +133,37 @@ make_stage_dir() {              # $1 = directory
     return 0
 }
 
+# An interrupted link probe leaves only regular, empty files belonging to
+# the installing account. Preserve anything else at either reserved name.
+clear_probe() {
+    $SUDO /bin/sh -c '
+        set -eu
+        if [ -e "$1" ] || [ -L "$1" ]; then
+            if [ ! -L "$1" ] && [ -f "$1" ] &&
+               [ "$(stat -c "%u %s" -- "$1")" = "$(id -u) 0" ]; then
+                rm -- "$1"
+            else
+                echo "error: occupied staging probe preserved: $1" >&2
+                exit 1
+            fi
+        fi
+    ' anamorph-clear-probe "$1"
+}
+
 # The new version is moved into place at the end, and a move is only safe within
 # one filesystem - across one it becomes a copy, which is the partly-written
 # plug-in this script exists to avoid. A hard link into the plug-in folder tests
 # that in one step.
 stage_dir_is_same_filesystem() {    # $1 = candidate, $2 = probe path in the destination
-    $SUDO rm -f "$1/.probe" "$2" 2>/dev/null || true
-    if $SUDO touch "$1/.probe" 2>/dev/null && $SUDO ln "$1/.probe" "$2" 2>/dev/null; then
-        $SUDO rm -f "$1/.probe" "$2" 2>/dev/null || true
+    # Status 2 means occupied scratch. Do not suggest removing it or
+    # move on to a second stage while a parked bundle may be here.
+    clear_probe "$1/.probe" || return 2
+    $SUDO touch "$1/.probe" 2>/dev/null || return 1
+    if $SUDO ln -T -- "$1/.probe" "$2" 2>/dev/null; then
+        $SUDO rm -f -- "$1/.probe" "$2" 2>/dev/null || return 1
         return 0
     fi
-    $SUDO rm -f "$1/.probe" "$2" 2>/dev/null || true
+    $SUDO rm -f -- "$1/.probe" 2>/dev/null || true
     return 1
 }
 
@@ -154,11 +174,7 @@ stage_dir_is_same_filesystem() {    # $1 = candidate, $2 = probe path in the des
 # The two candidates tried here are the two `uninstall.sh` cleans up.
 choose_stage_dir() {            # $1 = plug-in directory; prints the stage directory
     _probe="$1/.anamorph-probe"
-    if [ -L "$_probe" ] || [ -d "$_probe" ]; then
-        echo "error: occupied staging probe preserved: $_probe" >&2
-        return 1
-    fi
-    $SUDO rm -f "$_probe" 2>/dev/null || return 1
+    clear_probe "$_probe" || return 1
     # Who must own the directory: root when the copy is written with elevation,
     # the invoking user otherwise.
     if [ "$mode" = system ]; then _owner=0; else _owner=$(id -u); fi
@@ -172,6 +188,8 @@ choose_stage_dir() {            # $1 = plug-in directory; prints the stage direc
            && stage_dir_is_same_filesystem "$_c" "$_probe"; then
             printf '%s\n' "$_c"
             return 0
+        elif [ "$?" -eq 2 ]; then
+            return 1
         fi
         echo "warning: a previous version of the plug-in is parked in" >&2
         echo "         $_c/Anamorph.vst3.prev," >&2
@@ -189,10 +207,13 @@ choose_stage_dir() {            # $1 = plug-in directory; prints the stage direc
         if stage_dir_is_same_filesystem "$_c" "$_probe"; then
             printf '%s\n' "$_c"
             return 0
+        elif [ "$?" -eq 2 ]; then
+            return 1
         fi
         # rmdir, not rm -rf: a directory with anything in it is left alone.
         $SUDO rmdir "$_c" 2>/dev/null || true
     done
+    stage_dir_advice "$1"
     return 1
 }
 
@@ -224,6 +245,56 @@ reconcile() {
     # The staging directory itself always goes, so an install stopped part-way
     # leaves nothing behind. rmdir declines one that still holds the kept copy.
     $SUDO rmdir "$STAGE_DIR" 2>/dev/null || true
+}
+
+# Inspect the staged copy in the same identity that sets its mode. chmod alone
+# also succeeds on a directory, an empty file or a partially extracted module.
+prepare_module() {
+    $SUDO /bin/sh -c '
+        set -efu
+        export LC_ALL=C
+        bundle=$1
+        mode=$2
+        module="$bundle/Contents/x86_64-linux/Anamorph.so"
+        invalid() { printf "error: invalid staged module: %s\n" "$module" >&2; exit 1; }
+        for part in "$1" "$1/Contents" "$1/Contents/x86_64-linux" "$module"; do
+            [ ! -L "$part" ] || invalid
+        done
+        [ -f "$module" ] || invalid
+        size=$(stat -c %s -- "$module")
+        [ "$size" -ge 64 ] || invalid
+
+        # ELF64, little-endian, current version, ET_DYN and EM_X86_64.
+        header=$(od -An -v -tx1 -N20 -- "$module")
+        set -- $header
+        [ "$#" -eq 20 ] && [ "$1$2$3$4$5$6$7" = 7f454c46020101 ] || invalid
+        shift 16
+        [ "$1$2$3$4" = 03003e00 ] || invalid
+
+        # Reject an advertised section table cut short during extraction.
+        # This is a bounded shape check. Verify the ZIP checksum separately.
+        offset=$(od -An --endian=little -tu8 -j40 -N8 -- "$module")
+        table=$(od -An --endian=little -tu2 -j58 -N4 -- "$module")
+        set -- $offset $table
+        [ "$#" -eq 3 ] && [ "$1" -le "$size" ] || invalid
+        if [ "$1" -ne 0 ]; then
+            [ "$2" -eq 64 ] && [ "$3" -le "$(( (size - $1) / 64 ))" ] || invalid
+        fi
+        chmod 755 "$module"
+        # A private extraction can leave root-only directories after cp -R.
+        # Set only known staged paths, never a shared parent or the source.
+        if [ "$mode" = system ]; then
+            chmod 755 "$bundle" "$bundle/Contents" "$bundle/Contents/x86_64-linux"
+            resources="$bundle/Contents/Resources"
+            info="$resources/moduleinfo.json"
+            [ ! -L "$resources" ] || invalid
+            if [ -d "$resources" ]; then
+                chmod 755 "$resources"
+                [ ! -L "$info" ] || invalid
+                if [ -f "$info" ]; then chmod 644 "$info"; fi
+            fi
+        fi
+    ' anamorph-prepare-module "$STAGE_VST3" "$mode"
 }
 
 arm_traps() {
@@ -277,10 +348,7 @@ if [ "$mode" = user ]; then
 
     check_plugin_destination "$VST3_DEST"
     mkdir -p "$VST3_DIR"
-    STAGE_DIR="$(choose_stage_dir "$VST3_DIR")" || {
-        stage_dir_advice "$VST3_DIR"
-        exit 1
-    }
+    STAGE_DIR="$(choose_stage_dir "$VST3_DIR")" || exit 1
     STAGE_VST3="$STAGE_DIR/Anamorph.vst3"
     PREV_VST3="$STAGE_DIR/Anamorph.vst3.prev"
 
@@ -295,7 +363,7 @@ if [ "$mode" = user ]; then
     }
 
     cp -R "$VST3_SRC" "$STAGE_VST3"
-    chmod 755 "$STAGE_VST3/Contents/x86_64-linux/Anamorph.so"
+    prepare_module
 
     # Only ever set the old version aside into an empty slot, so the copy kept
     # for you is always the one this run put there.
@@ -359,10 +427,7 @@ VST3_DEST="$VST3_DIR/Anamorph.vst3"
 
 check_plugin_destination "$VST3_DEST"
 priv mkdir -p "$VST3_DIR"
-STAGE_DIR="$(choose_stage_dir "$VST3_DIR")" || {
-    stage_dir_advice "$VST3_DIR"
-    exit 1
-}
+STAGE_DIR="$(choose_stage_dir "$VST3_DIR")" || exit 1
 STAGE_VST3="$STAGE_DIR/Anamorph.vst3"
 PREV_VST3="$STAGE_DIR/Anamorph.vst3.prev"
 
@@ -374,7 +439,7 @@ arm_traps
 make_stage_dir "$STAGE_DIR" || { echo "System installation failed: cannot create $STAGE_DIR" >&2; exit 1; }
 
 priv cp -R "$VST3_SRC" "$STAGE_VST3"
-$SUDO chmod 755 "$STAGE_VST3/Contents/x86_64-linux/Anamorph.so"
+prepare_module
 
 # Same rule as the per-user branch: never park onto an occupied slot.
 if [ -e "$VST3_DEST" ]; then

@@ -320,6 +320,16 @@ module, and rejection of desktop/AppStream payloads. Its self-test rejects each
 executable independently at `0644` before the staged check runs. This gate checks
 the original staged tree; release ZIP permission restoration remains separate.
 
+Before parking a working bundle, both modes inspect the staged module with
+GNU coreutils. The installer rejects a non-file, links in the module path,
+a short or incompatible x86-64 ELF header and a declared section table cut
+short during extraction. This limited check cannot detect all damaged files.
+Verify the archive checksum before use. A system install also restores
+traversal on the staged bundle directories and read access to the bundled
+module metadata after extraction under a private umask. No shared parent
+directory changes mode. An occupied link probe is preserved unless it is a
+regular, empty file owned by the installing account.
+
 Both entry scripts operate only on VST3 and its installer scratch. They do not
 inspect or remove legacy desktop launchers, hicolor icons, ownership receipts,
 recovery journals or installed/staged Standalone executables. XDG_DATA_HOME and

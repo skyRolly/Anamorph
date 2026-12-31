@@ -32,6 +32,9 @@ REQUIRED_METHODS = (
     'test_unverified_legacy_resources_are_preserved',
     'test_plugin_swap_failure_and_kill_recover',
     'test_module_permission_failure_preserves_previous_plugin',
+    'test_invalid_module_preserves_previous_plugin',
+    'test_private_extract_system_install',
+    'test_occupied_probe_preservation',
     'test_parked_and_unknown_scratch_preservation',
     'test_symlink_destinations_preserve_unrelated_files',
     'test_xdg_roots_and_missing_sources',
@@ -59,7 +62,13 @@ class InstallCase(unittest.TestCase):
             (self.package / 'Anamorph').write_bytes(b'\x7fELF portable fixture; never executed')
             (self.package / 'Anamorph').chmod(0o755)
             module = self.package / 'Anamorph.vst3' / MODULE
-            module.parent.mkdir(parents=True); module.write_bytes(b'\x7fELF VST3 fixture; never executed')
+            # Inert ELF64 little-endian ET_DYN / EM_X86_64 header, never loaded.
+            header = b'\x7fELF\x02\x01\x01'.ljust(16, b'\0') + b'\x03\0\x3e\0\x01\0\0\0'
+            # One 64-byte section header at offset 64, so truncation is observable.
+            header = header.ljust(40, b'\0') + (64).to_bytes(8, 'little')
+            header = header.ljust(58, b'\0') + b'\x40\0\x01\0'
+            module.parent.mkdir(parents=True)
+            module.write_bytes(header.ljust(128, b'\0'))
             module.chmod(0o755)
         self.fault = self.root / 'fault'; self.fault.mkdir()
         self.control = self.sandbox / 'control'; self.control.mkdir()
@@ -280,6 +289,109 @@ class InstallCase(unittest.TestCase):
         self.bad(fault='fail')
         self.assertEqual(previous.read_bytes(), b'previous plug-in')
         self.good(); self.assert_installed(); self.good(script='uninstall.sh')
+
+    def test_invalid_module_preserves_previous_plugin(self):
+        module = self.package / 'Anamorph.vst3' / MODULE
+        original = module.read_bytes()
+        invalid = (
+            ('empty', b''),
+            ('text', b'Incomplete download'.ljust(64)),
+            ('short', original[:63]),
+            ('incomplete section table', original[:len(original) // 2]),
+            ('other architecture', original[:18] + (183).to_bytes(2, 'little') + original[20:]),
+            ('directory', None),
+        )
+        for system in (False, True):
+            options = dict(root=system, mode='system' if system else 'user')
+            previous = self.seed_plugin(system)
+            for case, payload in invalid:
+                with self.subTest(system=system, payload=case):
+                    if payload is None:
+                        module.unlink()
+                        module.mkdir()
+                    else:
+                        module.write_bytes(payload)
+                    result = self.invoke(**options)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn('Anamorph.so', result.stderr)
+                    self.assertTrue(previous.is_file())
+                    self.assertEqual(previous.read_bytes(), b'previous plug-in')
+            module.rmdir()
+            module.write_bytes(original)
+            # Good source, failed extraction in the staged copy only.
+            self.fault_tool('cp', '''/usr/bin/cp "$@" || exit 1
+: > "$3/Contents/x86_64-linux/Anamorph.so" || exit 1
+echo "truncated staged copy" >&2
+exit 0''')
+            with self.subTest(system=system, payload='empty staged copy'):
+                result = self.bad('Anamorph.so', fault='empty-stage', **options)
+                self.assertIn('truncated staged copy', result.stderr)
+                self.assertEqual(previous.read_bytes(), b'previous plug-in')
+                self.assertEqual(module.read_bytes(), original)
+            self.good(**options)
+            self.assert_installed(system)
+
+    def test_private_extract_system_install(self):
+        source = self.package / 'Anamorph.vst3'
+        info = Path('Contents/Resources/moduleinfo.json')
+        if not STAGED:
+            (source / info).parent.mkdir()
+            (source / info).write_bytes(b'{}')
+        for item in (source, *source.rglob('*')):
+            item.chmod(0o700 if item.is_dir() else 0o600)
+        self.good(mode='system', root=True)
+        self.assert_installed(system=True)
+        installed = self.system_vst / 'Anamorph.vst3'
+        for folder in ('.', 'Contents', 'Contents/x86_64-linux', info.parent):
+            self.assertEqual((installed / folder).stat().st_mode & 0o777, 0o755)
+            self.assertEqual((source / folder).stat().st_mode & 0o777, 0o700)
+        self.assertEqual((installed / info).stat().st_mode & 0o777, 0o644)
+        self.assertEqual((installed / info).read_bytes(), (source / info).read_bytes())
+        self.assertEqual((source / info).stat().st_mode & 0o777, 0o600)
+        self.good(script='uninstall.sh', mode='system', root=True)
+
+    def test_occupied_probe_preservation(self):
+        for system in (False, True):
+            options = dict(mode='system' if system else 'user', root=system)
+            previous = self.seed_plugin(system)
+            folder = previous.parents[3]
+            dest = folder / '.anamorph-probe'
+            dest.write_bytes(b'keep')
+            with self.subTest(system=system, probe='destination'):
+                self.bad('occupied staging probe', **options)
+                self.assertEqual(dest.read_bytes(), b'keep')
+                self.assertEqual(previous.read_bytes(), b'previous plug-in')
+            dest.write_bytes(b'')
+            # A parked bundle selects this stage before either empty alternative.
+            stage = folder / '.anamorph-install-stage'
+            stage.mkdir(mode=0o700)
+            parked = stage / 'Anamorph.vst3.prev'
+            parked.mkdir()
+            (parked / 'copy').write_bytes(b'parked')
+            probe = stage / '.probe'
+            probe.write_bytes(b'keep')
+            with self.subTest(system=system, probe='stage'):
+                self.bad('occupied staging probe', **options)
+                self.assertTrue(probe.is_file())
+                self.assertEqual(probe.read_bytes(), b'keep')
+                self.assertEqual((parked / 'copy').read_bytes(), b'parked')
+                self.assertEqual(previous.read_bytes(), b'previous plug-in')
+            with self.subTest(system=system, probe='uninstall'):
+                self.good(script='uninstall.sh', **options)
+                self.assertTrue(probe.is_file())
+                self.assertEqual(probe.read_bytes(), b'keep')
+                self.assertEqual((parked / 'copy').read_bytes(), b'parked')
+            # A genuine empty probe left behind by interruption remains recoverable.
+            stage.mkdir(mode=0o700, exist_ok=True)
+            probe.write_bytes(b'')
+            dest.write_bytes(b'')
+            self.good(**options)
+            self.assert_installed(system)
+            with self.subTest(system=system, probe='interrupted link recovery'):
+                self.assertFalse(dest.exists())
+                self.assertFalse(probe.exists())
+                self.assertFalse(parked.exists())
+            self.good(script='uninstall.sh', **options)
 
     def test_parked_and_unknown_scratch_preservation(self):
         stage = self.home / '.anamorph-install-stage'; stage.mkdir(mode=0o700)
