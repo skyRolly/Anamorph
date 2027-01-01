@@ -930,6 +930,31 @@ cannot establish real privileged interpretation. Installer artifacts remain gate
 by their actual installed-resource checks. No kernel/security setting changes,
 exploits or unrelated fuzz campaigns are part of these checks.
 
+### macOS Release link coverage
+
+Follow the normal universal Release job on a clean tree. Before stripping,
+run `python3 scripts/check_macos_lto.py --capture build "$receipt"` with
+a new receipt path outside the staging tree. Keep the build directory.
+After normal extraction, stripping and signing, run
+`python3 scripts/check_macos_lto.py --verify dist "$receipt"` in the same
+workspace. The final job step also runs `python3 scripts/test_macos_lto.py`
+for malformed, missing, interchanged and stale inputs.
+
+For each AU, VST3 and Standalone architecture, require the expected
+`N_OSO` path, CPU and object type, matching recorded timestamp when
+present, and unchanged object identity and digest. Verify the packaged
+code section and UUID against the unstripped image and the dSYM UUID
+against the packaged slice. Require debug information, line tables, the
+correct wrapper, the format entries and three shared source locations
+(processor, editor and preset writer). Inspect the 30 address results
+across six slices. Derive addresses each run. Investigate toolchain or
+source changes that move a function. Preserve failed evidence and the
+original matched images before considering a different witness.
+
+These are build-time checks. For retained downloads, use the independent
+offline checks below with artifacts from the same run. Do not substitute a
+rebuild or assume that symbol coverage establishes host stability.
+
 ### Offline macOS source locations
 
 Use matching loose Anamorph-macOS and Anamorph-macOS-debug ZIPs.

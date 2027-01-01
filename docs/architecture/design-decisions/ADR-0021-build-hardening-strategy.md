@@ -129,3 +129,27 @@ is unchanged since), stripped-binary
 `dlopen` + entry-point resolution, full-RELRO flags in the ELF. **To confirm on CI:** Windows
 PDB emission paths and macOS dsymutil/strip/codesign sequence (derived from CMake/JUCE
 semantics; validated by the first CI run of this PR).
+
+## Accepted amendment - macOS full-LTO object identity (2027-01-01 UTC)
+
+The owner approved isolating the object path for each final link in the
+shipping macOS configuration. The original shared retention directory
+stopped deletion, but ld-1267 reused `lto.o` for both architectures and
+all three formats. A universal link could lose its own arm64 object before
+extraction. Target-only paths, serial builds and immediate extraction
+therefore cannot guarantee both slices. See the [independent link
+comparison](https://github.com/skyRolly/Anamorph/actions/runs/53132460695/job/164531849042).
+
+Retain one named object per configuration, consumer target and CPU under
+the build directory. Keep LTO, optimization, deployment target, JUCE and
+the signing and stripping order. Before extraction bind the unstripped
+debug map, addresses and code section to the actual object. Check its
+identity again when validating all six staged image and dSYM pairs.
+Require the right client and usable line locations for each entry and
+three shared functions. Record partial results and enforce the complete
+check at the end of the job. The existing customer upload predicates
+and developer-only symbol path remain separate.
+
+This decision covers new builds. It cannot recreate missing source lines
+in an old archive or establish why a host crashed. Release qualification,
+storage and access decisions remain separate. See [testing](../../procedures/TESTING.md#macos-release-link-coverage).

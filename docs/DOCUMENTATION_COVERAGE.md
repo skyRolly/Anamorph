@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## macOS full-LTO object paths - 2027-01-01 UTC
+
+The [ADR-0021 amendment](architecture/design-decisions/ADR-0021-build-hardening-strategy.md)
+and [RH-R8](architecture/RELEASE_HARDENING_PLAN.md) distinguish historical
+dSYM omissions from new [build paths](procedures/BUILD.md),
+[check timing](procedures/CI_CD.md) and [per-slice verification](procedures/TESTING.md#macos-release-link-coverage).
+This changes build evidence only. No user-facing Changelog entry is due.
+
 ## Linux VST3 upgrade safeguards - 2026-12-31 UTC
 
 [Packaging](procedures/PACKAGING.md), [testing](procedures/TESTING.md)
@@ -3997,7 +4005,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:4014` and `.github/workflows/build.yml:4099`, this round being
+`.github/workflows/build.yml:4027` and `.github/workflows/build.yml:4112`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -4368,7 +4376,7 @@ way and deliberately left — `CODE_STYLE.md:10` and `TESTING_POLICY.md:9` cite 
 be exhaustive.
 
 **The continuation gap is left open deliberately.** Bringing these under the gate means the
-comma-list spelling (`CMakeLists.txt:139-141, 324-326, 328-330`), which the tool does accept — but
+comma-list spelling (`CMakeLists.txt:139-141, 298, 328-330`), which the tool does accept — but
 each continuation here carries its own annotation naming *which* line it is (`:162`
 (`-Wl,-dead_strip`, Apple), `:108` (`/OPT:REF`, MSVC)), and the comma-list form has nowhere to put
 them. Widening the recogniser to follow continuations is a change to the gate's scope rather than to
@@ -10897,7 +10905,7 @@ round. `check-docs` 120 files clean, `check-citations` 415 anchors clean against
 the round-1 head, `preflight.sh` exit 0 (state 2439 / 0, DSP 396 / 0).
 
 **Drift found while auditing, corrected here:** `RELEASE_PROCESS.md`'s Versioning section cited
-`CMakeLists.txt:318-343` for the versioning comment and `ANAMORPH_BUILD_NUMBER`; those lines are the
+[lines 318-343](https://github.com/skyRolly/Anamorph/blob/555518104f02cfb8a5a0090a048792ba24354c81/CMakeLists.txt#L318-L343) for the versioning comment and `ANAMORPH_BUILD_NUMBER` (now `CMakeLists.txt:483`). Those lines covered the
 LTO linker options. The real anchors are `:467-469` and `:492`, `:495`. The citation gate could not
 see it — `origin/main` carries the same stale text, so there was nothing to drift from.
 

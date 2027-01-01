@@ -226,7 +226,7 @@ or the app. Prompt wording and behavior vary by environment.
   checksum separately. A matching hash cannot override system policy.
 - **Status:** open. RH-PR-3 covers signing and notarization. Recheck both
   installation routes on clean systems before revising this status.
-- **Evidence [Verified]:** .github/workflows/build.yml:2679-2681,
+- **Evidence [Verified]:** .github/workflows/build.yml:2686-2688,
   packaging/macos/INSTALL.txt:4-11, :31, :55-56.
   See [packaging](procedures/PACKAGING.md#macos-signing--quarantine).
 

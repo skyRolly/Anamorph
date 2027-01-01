@@ -332,7 +332,7 @@ docs/
                      CHANGELOG, TESTING, RELEASE, DEPENDENCY, CODE_STYLE)
 ```
 
-Evidence [Verified]: file tree from the repository, CMakeLists.txt:126-396 (hardening interface),
+Evidence [Verified]: file tree from the repository, CMakeLists.txt:126 (hardening interface),
 CMakeLists.txt:407-419 (`AnamorphDSP` and the separate LR4 diagnostic selection),
 CMakeLists.txt:433-450 (`juce_add_plugin`), and the `src/` listing.
 

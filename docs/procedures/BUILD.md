@@ -2,6 +2,15 @@
 
 # BUILD.md
 
+## macOS retained LTO objects
+
+Use one build root per independent build. Leave `lto-objects` intact
+between linking and `dsymutil`. The filename includes the configuration,
+final target and architecture. Xcode expands the active architecture at
+link time. Ninja and Make use grouped Apple driver options per selected
+architecture, with a build-relative filename if the absolute directory
+would split an argument. See [the six-slice check](TESTING.md#macos-release-link-coverage).
+
 ## Deferred LR4 diagnostic
 
 The VST3, AU and Standalone formats always use the approved crossover
