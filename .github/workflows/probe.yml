@@ -1,0 +1,44 @@
+name: macOS nonshipping symbol custody
+on:
+  push:
+    branches: [diagnostics/macos-symbol-custody]
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    if: github.repository == 'skyRolly/Anamorph'
+    runs-on: macos-latest
+    timeout-minutes: 65
+    steps:
+      - name: Check out isolated measurement harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out immutable product input
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 555518104f02cfb8a5a0090a048792ba24354c81
+          path: product
+          persist-credentials: false
+      - name: Check the runner and negative controls
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          command -v ninja >/dev/null || brew install ninja
+          ninja --version
+          python3 --version
+          test "$(git -C product rev-parse HEAD)" = 555518104f02cfb8a5a0090a048792ba24354c81
+          test "$(git -C product rev-parse 'HEAD^{tree}')" = 8fe75a369e40c05581efba4eeb4cfbdf8868eb48
+          python3 -B -I controls.py
+      - name: Compare universal format links and symbol lookups
+        run: python3 -B -I -u measure.py
+      - name: Retain measurement receipt only
+        if: "!cancelled() && hashFiles('observations.jsonl') != ''"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nonshipping-macos-link-receipts
+          path: observations.jsonl
+          retention-days: 7
+          if-no-files-found: error
