@@ -1,4 +1,137 @@
-# Anamorph — End-User Licence Agreement (DRAFT)
+# Anamorph end-user terms
+
+## Linux VST3 installer agreement R2
+
+The owner approved this US free binary agreement for the Linux VST3
+installation path on 2027-01-01 UTC. Run `sh ./install.sh --license` to
+read the same text offline. Distribution of a particular release requires a
+separate decision. No source licence, sale, public release, portable copy,
+other platform or retroactive grant is implied. Direct testing permissions
+continue to govern engineering builds. See [commercial status](docs/COMMERCIAL_STATUS.md).
+
+```text
+Anamorph free binary licence
+RollyTech | English (US) | R2
+
+These terms apply to an identified release issued by RollyTech.
+Testing this installer does not turn an engineering build into a release.
+
+1. Who and what this covers
+
+This agreement is between RollyTech and you. If you act for a studio or
+other organization, you must be authorized to bind it. This agreement
+covers the Anamorph components, installer, documentation and resources
+included with the identified version of this installation package. This
+first offer is for users in the United States. No licence payment,
+activation, account or subscription is required.
+
+Read and keep these terms and the accompanying notices. Review the terms
+here in the installer. Accept them explicitly to continue installation. If
+you disagree, decline or cancel before installation. Downloading,
+extracting, scanning a plug-in, opening a project, silence and prior
+installations do not count as consent. Declining an update does not affect
+an earlier licence or your ability to uninstall. This offer does not
+authorize silent, portable, manual-copy or unattended deployment.
+
+2. Permission to use the software
+
+RollyTech grants you a non-exclusive, royalty-free licence to install and
+run that release on multiple computers under your or your organization's
+control. You may work offline, at home or in a professional studio. You
+may record, mix, master, publish and sell your audio and deliver work to
+clients. You owe no per-seat charge, credit or royalty to RollyTech for
+these uses. You keep your rights in your audio, projects, performances and
+presets. You remain responsible for other material used in them.
+
+You may retain reasonable backup copies, including all terms, notices and
+attribution. For each installation, you or an authorized representative
+must make the affirmative choice in the supported installer. Independent
+studios, contractors and clients obtain their own copies. You may share a
+link to the official release information.
+
+3. Boundaries of the grant
+
+The software is licensed, not sold. RollyTech and the relevant rights
+holders retain their interests in the software. Except as permitted here,
+do not redistribute, sublicense, sell, lease, transfer, mirror, bundle or
+host copies for third parties. Do not remove required notices or represent
+an altered build as official. Sending your own music or session does not
+give a client a copy of the plug-in. This licence gives no permission to
+publish engineering packages, symbols, code or marks.
+
+Subject to the exceptions below, this agreement grants no right to modify,
+derive source from, disassemble or decompile the proprietary software.
+Independent rights under law or another applicable licence remain intact,
+including any protected backup, study, testing, repair, accessibility and
+interoperability activities. Components covered by separate terms retain
+those terms. See the exact NOTICE and THIRD_PARTY_LICENSES supplied with
+the release. Nothing here reduces rights available under those terms.
+
+4. Suggestions and privacy
+
+Feedback is optional. If you choose to send a product suggestion, you
+retain your rights in it and allow RollyTech to evaluate and implement it
+and distribute the resulting improvements worldwide on a non-exclusive,
+royalty-free basis. This does not authorize publishing your identity,
+correspondence, audio, projects, code or attachments. Further uses require
+separate permission. Do not submit confidential work or material you
+cannot share.
+
+Anamorph processes your sound locally. Read the privacy notice for
+information about downloads and any support request you choose to send.
+Accepting this licence gives no marketing consent.
+
+5. Care, support and updates
+
+Use a compatible system and host. Back up sessions and presets before
+upgrading and begin at a safe monitor level. Support is offered on a
+best-effort basis. No response time, upgrade, future download availability
+or access to source is promised, subject to mandatory law.
+
+6. Warranty
+
+TO THE EXTENT PERMITTED BY LAW, THE SOFTWARE IS PROVIDED AS IS AND AS
+AVAILABLE. ROLLYTECH DISCLAIMS IMPLIED WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. Operation without
+interruption or compatibility with every host is not guaranteed. Mandatory
+rights, guarantees and remedies survive. Some jurisdictions limit or
+forbid exclusions, so these exclusions may not apply to you.
+
+7. Responsibility
+
+To the extent permitted by law, neither party is liable to the other for
+indirect or consequential losses under this agreement. No exclusion
+applies to fraud, intentional misconduct, gross negligence, death,
+personal injury or any liability the law does not allow a party to limit.
+No zero-dollar liability cap follows from the software being free.
+
+8. Duration and ending use
+
+The grant continues for the covered release until terminated. You may end
+this agreement by removing your copies. If you materially breach it and
+fail to correct a remediable breach within 30 days after written notice,
+RollyTech may terminate it on written notice, subject to applicable law.
+After termination remove your copies, except those legally required. You
+keep your rights in your completed productions, session files, recordings
+and user presets. Existing third-party permissions are unaffected.
+Ownership, earlier suggestion permissions, accrued rights and provisions
+needed to resolve a dispute continue to apply.
+
+9. Disputes and contact
+
+You may contact RollyTech at hello@rolly.tech to seek an informal
+resolution. You do not have to contact support before exercising your
+legal rights. This agreement imposes no mandatory arbitration, exclusive
+forum or class-action waiver. The applicable law and courts are determined
+by the rules that apply to the dispute. Statutory deadlines, mandatory
+local rights and access to competent courts remain unaffected. A later
+change of terms requires a new decision for the affected release.
+```
+
+## Historical evaluation draft
+
+The following draft is retained only for its review history. It is outside
+the R2 agreement and has never been presented by an installer.
 
 **Anamorph** · © 2027 RollyTech · Applies to: the Anamorph plug-in and Standalone application
 (VST3, Audio Unit, Standalone) and their accompanying documentation.
@@ -11,13 +144,6 @@
 > repository so that the terms a closed-source commercial product needs are written down and
 > reviewable. No approval of this agreement is recorded. It is
 > **not** presented by any installer, and no build of Anamorph currently ships it.
-> The owner has authorized preparation of a no-charge binary licence for
-> personal and commercial audio work. This document preserves the earlier
-> evaluation proposal. Only direct testing permissions currently apply.
-> Use the existing [installer](docs/procedures/PACKAGING.md#installer-agreement-review)
-> for a single explicit decision before installation. No web step is planned.
-> Manual ZIP, portable and unattended distribution remain outside this plan.
-> See [commercial status](docs/COMMERCIAL_STATUS.md) for current decisions.
 >
 > Tracking: `KI-015` ([`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md)) ·
 > `RISK-006` ([`docs/FUTURE_RISKS.md`](docs/FUTURE_RISKS.md)) ·
