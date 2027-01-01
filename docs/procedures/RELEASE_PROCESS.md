@@ -269,6 +269,10 @@ owner/legal decisions (`docs/COMMERCIAL_STATUS.md` §4; KI-015, the licence) are
 precondition, but they are the owner's to settle before public or commercial distribution. No
 signing/notarization yet (RH-PR-3/5); the installers ship unsigned, with the user-facing
 consequences documented in `docs/user/INSTALLATION.md`.
+Before public distribution, verify the [installer decision](PACKAGING.md#installer-agreement-review)
+on every offered route. A complete internal Draft also contains manual
+downloads that bypass the proposed decision. Leave the current Draft unpublished.
+
 A pipeline **rehearsal** without a tag: run `release.yml` via `workflow_dispatch`
 (validate + full build; no release is created). That holds from any ref, a tag included: `validate`
 takes the release path only for a tag **push**, so a rehearsal started from an existing tag writes

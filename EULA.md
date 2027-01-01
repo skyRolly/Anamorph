@@ -14,7 +14,8 @@
 > The owner has authorized preparation of a no-charge binary licence for
 > personal and commercial audio work. This document preserves the earlier
 > evaluation proposal. Only direct testing permissions currently apply.
-> Prepare only routes with explicit agreement before installation.
+> Use the existing [installer](docs/procedures/PACKAGING.md#installer-agreement-review)
+> for a single explicit decision before installation. No web step is planned.
 > Manual ZIP, portable and unattended distribution remain outside this plan.
 > See [commercial status](docs/COMMERCIAL_STATUS.md) for current decisions.
 >
@@ -164,7 +165,7 @@ the purchase price would be zero. No such cap has been agreed.
 ## 10. Term and termination
 
 For a future public offer, the approved terms would take effect only
-after an explicit choice to accept them before installation. Downloading,
+after explicit acceptance in the installer. Downloading, extracting,
 installing or using a build alone would not establish agreement. The
 current draft creates no rights or obligations. Existing testing permissions
 continue under their own terms.

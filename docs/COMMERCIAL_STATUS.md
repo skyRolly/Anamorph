@@ -100,7 +100,7 @@ were supplied. Reassess material changes to the licence, use or parties.
 |---|---|---|---|
 | 1 | **Commercial JUCE 9 licence.** Eligibility and applicable conditions confirmed by the owner for the planned free release. | Reassess if scope changes | [Dependency record](../THIRD_PARTY_LICENSES.md#open-licensing-decisions), RH-F1 |
 | 2 | **Anamorph rights.** Verify licensing authority, required disclosures, source notice and permissions under the RollyTech name. | Public distribution | KI-015, RISK-006, RH-R11 |
-| 3 | **End-user terms.** Prepare only explicit acceptance before installation. Current installers do not present the agreement. Keep manual, portable and unattended delivery on hold. | Public distribution | [Draft](../EULA.md), RH-F1 |
+| 3 | **End-user terms.** Prepare [one decision in the existing installer](procedures/PACKAGING.md#installer-agreement-review). Current packages do not present the agreement. Keep manual, portable and unattended delivery on hold. | Public distribution | [Draft](../EULA.md), RH-F1 |
 | 4 | **Steinberg.** Owner confirmed applicable conditions. Check final materials against those conditions separately from the SDK code licence. | Final presentation | [Mark review](../TRADEMARKS.md), RH-F2 |
 | 5 | **Access.** The repository is public with forking enabled. A private source and public distribution split is a proposal only. Preserve existing evidence and check links, notices and artifact readership before any change. | Channel readiness | [Packaging](procedures/PACKAGING.md) |
 | 6 | **Product and brand.** Owner confirmed intended use. No registration is asserted. | Any later registration claim | [Names](../TRADEMARKS.md) |

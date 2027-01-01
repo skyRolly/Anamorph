@@ -74,9 +74,10 @@ passed. No MSVC analysis run is attributed to this final push.
   separate from successful installation.
 - The 0.11.1 Draft predates this integration. None of these checks
   authorize publishing it or certify a future version. The proposed
-  pre-install agreement is absent from all five download routes. Review
-  access, assent, notice delivery and support operations together before
-  opening any route. Keep #349's branch replay on hold.
+  agreement is absent from all five download routes. Prepare a single
+  [in-installer decision](../docs/procedures/PACKAGING.md#installer-agreement-review)
+  and review access, notice delivery and support before opening any route.
+  Keep #349's branch replay on hold.
 
 ## Historical 0.11.1 release candidate - 2026-12-29 UTC
 

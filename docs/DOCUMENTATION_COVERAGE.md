@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Installer decision - 2027-01-01 UTC
+
+The [draft terms](../EULA.md), [distribution scope](COMMERCIAL_STATUS.md),
+[packaging review](procedures/PACKAGING.md#installer-agreement-review) and
+[release procedure](procedures/RELEASE_PROCESS.md) distinguish the proposed
+installer step from today's destination choices and internal packages.
+No installation code, agreement status or validation gate changed.
+
 ## Latency observation - 2027-01-01 UTC
 
 [RISK-008](FUTURE_RISKS.md) and the [current audition controls](procedures/LEVEL5_AUDITION.md#current-latency-controls)

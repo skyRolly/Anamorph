@@ -125,6 +125,37 @@ draft release unmodified, and covers them in `SHA256SUMS.txt`. The user manual
 (`docs/user/USER_MANUAL.md`) is attached as `Anamorph-<version>-UserManual.md`, and
 `SUPPORT.md` as `Anamorph-<version>-SUPPORT.md`.
 
+### Installer agreement review
+
+The [draft licence](../../EULA.md) is inactive. Neither the 0.11.1
+packages nor the [integrated build](https://github.com/skyRolly/Anamorph/actions/runs/53109506499)
+present it. Use the existing installer for one explicit offline decision
+before any install or replacement. No web step or new packaging service
+is planned. Keep cancellation safe for existing files and allow removal
+without accepting new terms.
+
+| Route | Current packaging | Proposed review check |
+|---|---|---|
+| Linux | `packaging/linux/install.sh` asks where to install. The flags select a destination. | Display the complete text in the terminal before staging or requesting elevation. Require affirmative input. Cancel on blank, EOF, redirection or refusal. |
+| Windows | `packaging/windows/Anamorph.iss` has destination choices but no `LicenseFile`. | Use Inno Setup's built-in licence page. Verify default refusal, changed decisions and silent invocation separately. |
+| macOS | `packaging/macos/build-pkg.sh` supplies a Distribution without a `license` element. | Add the licence resource and its Distribution reference with the existing `productbuild`. Check the bytes and test acceptance and cancellation in Installer.app. |
+
+In a [separate comparison](https://github.com/skyRolly/Anamorph/actions/runs/53135962742)
+with inert payloads and test text, the Windows wizard displayed the built-in
+page before component selection. The test reached the expected destination
+controls for each of the three selections and cancelled before installation.
+The macOS self-checks retained all three choices and the exact text in the
+expanded package. This did not exercise Installer.app, install a customer
+build or approve terms.
+
+Keep the current receipt tests. Windows uses `/VERYSILENT` in
+`scripts/test-windows-installer.ps1` and macOS command-line receipts
+cannot establish interactive agreement. Verify the actual decision and
+the resulting installation independently before enabling any route.
+Neither a file in a ZIP nor successful plug-in discovery records a
+decision. Manual copying, portable use and unattended deployment stay
+outside the proposed public offer. The internal artifact set is unchanged.
+
 ## Third-party attribution & support files (release-page assets)
 
 Several licences JUCE vendors require their notice to **accompany a binary distribution** —
