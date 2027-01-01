@@ -640,8 +640,10 @@ private:
         // directly or accept an idle test that never reached the question.
         const auto existing = anamorph::PresetManager::presetDirectory().getChildFile ("Return native save.anamorph");
         auto seed = std::make_shared<juce::MemoryBlock>();
-        step ([this, existing, seed] {
+        const auto beforeQuestion = std::make_shared<std::pair<int, int>>();
+        step ([this, existing, seed, beforeQuestion] {
             require (existing.loadFileAsData (*seed) && ! seed->isEmpty(), "Replace has a known existing file");
+            *beforeQuestion = { primary.captures, primary.saves };
             primary.set (pid::width, 1.3f);
         });
         openSave ("Return native save");
@@ -661,12 +663,16 @@ private:
             saveCommandFence = fencePostedSaveCommands();
             queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
         });
-        step ([this, existing, seed] {
+        step ([this, existing, seed, beforeQuestion] {
             if (waitForQueuedSave (! *saveCommandFence)) return;
+            // Look at effects first. An accidental write could already have
+            // destroyed the button, hiding the failure behind a lookup error.
             juce::MemoryBlock now;
-            require (*saveCommandFence && button ("Replace").hasKeyboardFocus (false)
-                     && primary.metadata == expectedMeta - 1 && existing.loadFileAsData (now) && now == *seed,
-                     "a constructed Return has no authority even on the focused button");
+            require (*saveCommandFence && existing.loadFileAsData (now) && now == *seed
+                     && primary.captures == beforeQuestion->first && primary.saves == beforeQuestion->second
+                     && primary.metadata == expectedMeta - 1,
+                     "constructed Return left preset bytes, captures, saves and metadata unchanged");
+            require (button ("Replace").hasKeyboardFocus (false), "constructed Return kept the question open");
         });
         tap (XK_Tab);
         step ([this] { require (button ("Cancel").hasKeyboardFocus (false), "Tab selects Cancel"); });
@@ -769,10 +775,11 @@ private:
             step ([this, existing, priorBytes, counts, key] {
                 if (waitForQueuedSave (! *saveCommandFence)) return;
                 juce::MemoryBlock now;
-                require (*saveCommandFence && ! x.isDown (key) && button ("Replace").hasKeyboardFocus (false)
+                require (*saveCommandFence && ! x.isDown (key) && existing.loadFileAsData (now) && now == *priorBytes
                          && primary.captures == counts->first && primary.saves == counts->second
-                         && primary.metadata == expectedMeta - 1 && existing.loadFileAsData (now) && now == *priorBytes,
+                         && primary.metadata == expectedMeta - 1,
                          "held, repeated and overlapping Returns cannot authorize the overwrite");
+                require (button ("Replace").hasKeyboardFocus (false), "rejected keys kept Replace focused");
                 x.tap (key);
                 queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
             });
