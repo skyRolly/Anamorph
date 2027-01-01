@@ -8006,6 +8006,16 @@ python3 scripts/check-linux-package.py --staged-dir dist/Anamorph-Linux
 python3 tests/linux_install_tests.py --staged-dir dist/Anamorph-Linux
 ```
 
+The R2 source check compares the script, approved text digest and the
+first text block in `EULA.md`. The private terminal in
+`tests/linux_install_terminal.py` answers only after the script prints the
+prompt. Check the complete terms before that prompt, interactive accepts,
+decline on Enter and EOF, pipe and split-terminal refusal, changed text,
+preserved files and removal without agreement. A refusal sentinel traps
+premature sudo. Only the separate real-sudo cases exercise elevation.
+The fixture runs inside the original private roots with the existing
+outer timeouts. It tests the script, not physical presence or legal assent.
+
 Local behavior tests invoke actual scripts inside Bubblewrap private roots with no
 live-path fallback. They cover fresh/repeat/upgrade/remove, both modes, portable-only
 Standalone, missing optional app payload, writable icon parents without chmod/chown,

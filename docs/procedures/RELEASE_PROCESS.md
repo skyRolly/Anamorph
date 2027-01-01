@@ -271,7 +271,9 @@ signing/notarization yet (RH-PR-3/5); the installers ship unsigned, with the use
 consequences documented in `docs/user/INSTALLATION.md`.
 Before public distribution, verify the [installer decision](PACKAGING.md#installer-agreement-review)
 on every offered route. A complete internal Draft also contains manual
-downloads that bypass the proposed decision. Leave the current Draft unpublished.
+downloads that bypass the Linux R2 prompt. Compare `sh ./install.sh --license`
+with the R2 block in the candidate's `EULA.md` and exercise acceptance and
+refusal on its ZIP. Leave the current Draft unpublished.
 
 A pipeline **rehearsal** without a tag: run `release.yml` via `workflow_dispatch`
 (validate + full build; no release is created). That holds from any ref, a tag included: `validate`

@@ -1,5 +1,14 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Linux installation decision - 2027-01-01 UTC
+
+The [R2 text](../EULA.md), [installer](../packaging/linux/install.sh),
+[installation guide](user/INSTALLATION.md), [package checks](procedures/TESTING.md#linux-vst3-installer-and-legacy-preservation-regression)
+and [distribution record](COMMERCIAL_STATUS.md) distinguish an explicit
+local decision from destination choice and existing testing permission.
+The checks cover both installer modes and removal. Distribution remains
+closed. Earlier packaging reviews below describe their original snapshots.
+
 ## macOS retained objects - 2027-01-01 UTC
 
 [The CI record](procedures/CI_CD.md#debug-symbol-coverage) and [handover](HANDOVER.md)

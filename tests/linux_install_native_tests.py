@@ -135,7 +135,7 @@ class NativeCase(cases.InstallCase):
         self.sudoers.chmod(0o440)
 
     def invoke(self, script='install.sh', mode='user', root=False, xdg=None,
-               fault=None, command=None, extra=()):
+               fault=None, command=None, extra=(), reply='y\n', terminal='terminal'):
         if time.monotonic() - STARTED > 1200:
             raise RuntimeError('native installer test budget exhausted; incomplete gate')
         for path in self.sandbox.iterdir():
@@ -163,8 +163,8 @@ class NativeCase(cases.InstallCase):
                 bindings += [('/usr/bin/' + tool.name, '/native-real/' + tool.name, True),
                              (str(prepared), '/usr/bin/' + tool.name, True)]
             environment['ANAMORPH_FAULT'] = fault
-        payload = ([value.replace('/package/', '/package with spaces/') for value in command] if command else
-                   ['/bin/sh', '/package with spaces/' + script, '--' + mode, *extra])
+        launch = command or cases.entry(script, mode, extra, reply, terminal)
+        payload = [value.replace('/package/', '/package with spaces/') for value in launch]
         namespace_root = self.root / 'namespace-root'; namespace_root.mkdir(exist_ok=True)
         config = self.root / 'namespace-config.json'
         config.write_text(json.dumps({'root': str(namespace_root), 'bindings': bindings,
@@ -176,8 +176,10 @@ class NativeCase(cases.InstallCase):
                 sys.executable, str(Path(__file__).resolve()), '--namespace-config', str(config)]
         checkpoint(active_test=self.id())
         result = subprocess.run(argv, capture_output=True, text=True, timeout=45)
+        # Refusal uses a sentinel in place of sudo. It cannot count as native elevation.
+        exercise_sudo = command is None and mode == 'system' and not root and fault != 'deny'
         OPERATIONS.append({'entry': script, 'mode': mode, 'root_entry': root,
-                           'actual_per_operation_sudo': command is None and mode == 'system' and not root,
+                           'actual_per_operation_sudo': exercise_sudo,
                            'fault': fault, 'exit_code': result.returncode})
         checkpoint(active_test=self.id())
         return result

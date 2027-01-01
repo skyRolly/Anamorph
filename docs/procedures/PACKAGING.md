@@ -69,8 +69,8 @@ gated steps (`package_windows` / `package_macos_pkg`), each with the version par
 `CMakeLists.txt` embedded in a deterministic file name:
 
 - **Linux** — `install.sh`/`uninstall.sh` inside the ZIP install only VST3.
-  The corrected 0.10.0 candidate keeps the existing prompt/default and explicit
-  `--user` / `--system` flags:
+  The destination prompt defaults to the current user. The `--user` and
+  `--system` flags select only the location. Both modes require consent.
 
   | Mode | Installed VST3 | Elevation |
   |---|---|---|
@@ -127,16 +127,16 @@ draft release unmodified, and covers them in `SHA256SUMS.txt`. The user manual
 
 ### Installer agreement review
 
-The [draft licence](../../EULA.md) is inactive. Neither the 0.11.1
-packages nor the [integrated build](https://github.com/skyRolly/Anamorph/actions/runs/53109506499)
-present it. Use the existing installer for one explicit offline decision
-before any install or replacement. No web step or new packaging service
-is planned. Keep cancellation safe for existing files and allow removal
-without accepting new terms.
+The 0.11.1 packages and the [earlier integrated build](https://github.com/skyRolly/Anamorph/actions/runs/53109506499)
+predate [R2](../../EULA.md). The owner approved the US free binary terms
+for the Linux VST3 installer on 2027-01-01 UTC. Use the current script in
+the ZIP. No browser, consent record, new service or plug-in prompt is
+involved. The local SHA-256 check detects text drift. Verify the
+download independently before running it.
 
-| Route | Current packaging | Proposed review check |
+| Route | Current packaging | Review check |
 |---|---|---|
-| Linux | `packaging/linux/install.sh` asks where to install. The flags select a destination. | Display the complete text in the terminal before staging or requesting elevation. Require affirmative input. Cancel on blank, EOF, redirection or refusal. |
+| Linux | `sh ./install.sh --license` prints R2 without installing. Each install displays R2 before staging or sudo. | In one terminal enter `y` or `yes` (case insensitive). Blank input, EOF, redirection, separate terminals and other replies cancel. Uninstall stays independent. |
 | Windows | `packaging/windows/Anamorph.iss` has destination choices but no `LicenseFile`. | Use Inno Setup's built-in licence page. Verify default refusal, changed decisions and silent invocation separately. |
 | macOS | `packaging/macos/build-pkg.sh` supplies a Distribution without a `license` element. | Add the licence resource and its Distribution reference with the existing `productbuild`. Check the bytes and test acceptance and cancellation in Installer.app. |
 

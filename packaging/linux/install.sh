@@ -7,7 +7,7 @@
 #
 # ~/.vst3 is the standard per-user VST3 folder and is scanned by most DAWs, so the
 # recommended install needs no root at all. Running this script as root
-# (sudo ./install.sh) installs system-wide without asking.
+# (sudo ./install.sh) selects system-wide mode. Consent is still required.
 #
 # An existing installation is replaced safely rather than overwritten: the previous
 # version is kept until the new one is fully in place, so an interrupted install
@@ -24,11 +24,146 @@ SYS_VST3_DIR="/usr/lib/vst3"
 # Only a system-wide install sets this; a per-user install never uses sudo.
 SUDO=''
 
+# Keep the complete R2 text in the installer, including for offline review.
+print_licence() {
+    cat <<'ANAMORPH_R2'
+Anamorph free binary licence
+RollyTech | English (US) | R2
+
+These terms apply to an identified release issued by RollyTech.
+Testing this installer does not turn an engineering build into a release.
+
+1. Who and what this covers
+
+This agreement is between RollyTech and you. If you act for a studio or
+other organization, you must be authorized to bind it. This agreement
+covers the Anamorph components, installer, documentation and resources
+included with the identified version of this installation package. This
+first offer is for users in the United States. No licence payment,
+activation, account or subscription is required.
+
+Read and keep these terms and the accompanying notices. Review the terms
+here in the installer. Accept them explicitly to continue installation. If
+you disagree, decline or cancel before installation. Downloading,
+extracting, scanning a plug-in, opening a project, silence and prior
+installations do not count as consent. Declining an update does not affect
+an earlier licence or your ability to uninstall. This offer does not
+authorize silent, portable, manual-copy or unattended deployment.
+
+2. Permission to use the software
+
+RollyTech grants you a non-exclusive, royalty-free licence to install and
+run that release on multiple computers under your or your organization's
+control. You may work offline, at home or in a professional studio. You
+may record, mix, master, publish and sell your audio and deliver work to
+clients. You owe no per-seat charge, credit or royalty to RollyTech for
+these uses. You keep your rights in your audio, projects, performances and
+presets. You remain responsible for other material used in them.
+
+You may retain reasonable backup copies, including all terms, notices and
+attribution. For each installation, you or an authorized representative
+must make the affirmative choice in the supported installer. Independent
+studios, contractors and clients obtain their own copies. You may share a
+link to the official release information.
+
+3. Boundaries of the grant
+
+The software is licensed, not sold. RollyTech and the relevant rights
+holders retain their interests in the software. Except as permitted here,
+do not redistribute, sublicense, sell, lease, transfer, mirror, bundle or
+host copies for third parties. Do not remove required notices or represent
+an altered build as official. Sending your own music or session does not
+give a client a copy of the plug-in. This licence gives no permission to
+publish engineering packages, symbols, code or marks.
+
+Subject to the exceptions below, this agreement grants no right to modify,
+derive source from, disassemble or decompile the proprietary software.
+Independent rights under law or another applicable licence remain intact,
+including any protected backup, study, testing, repair, accessibility and
+interoperability activities. Components covered by separate terms retain
+those terms. See the exact NOTICE and THIRD_PARTY_LICENSES supplied with
+the release. Nothing here reduces rights available under those terms.
+
+4. Suggestions and privacy
+
+Feedback is optional. If you choose to send a product suggestion, you
+retain your rights in it and allow RollyTech to evaluate and implement it
+and distribute the resulting improvements worldwide on a non-exclusive,
+royalty-free basis. This does not authorize publishing your identity,
+correspondence, audio, projects, code or attachments. Further uses require
+separate permission. Do not submit confidential work or material you
+cannot share.
+
+Anamorph processes your sound locally. Read the privacy notice for
+information about downloads and any support request you choose to send.
+Accepting this licence gives no marketing consent.
+
+5. Care, support and updates
+
+Use a compatible system and host. Back up sessions and presets before
+upgrading and begin at a safe monitor level. Support is offered on a
+best-effort basis. No response time, upgrade, future download availability
+or access to source is promised, subject to mandatory law.
+
+6. Warranty
+
+TO THE EXTENT PERMITTED BY LAW, THE SOFTWARE IS PROVIDED AS IS AND AS
+AVAILABLE. ROLLYTECH DISCLAIMS IMPLIED WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. Operation without
+interruption or compatibility with every host is not guaranteed. Mandatory
+rights, guarantees and remedies survive. Some jurisdictions limit or
+forbid exclusions, so these exclusions may not apply to you.
+
+7. Responsibility
+
+To the extent permitted by law, neither party is liable to the other for
+indirect or consequential losses under this agreement. No exclusion
+applies to fraud, intentional misconduct, gross negligence, death,
+personal injury or any liability the law does not allow a party to limit.
+No zero-dollar liability cap follows from the software being free.
+
+8. Duration and ending use
+
+The grant continues for the covered release until terminated. You may end
+this agreement by removing your copies. If you materially breach it and
+fail to correct a remediable breach within 30 days after written notice,
+RollyTech may terminate it on written notice, subject to applicable law.
+After termination remove your copies, except those legally required. You
+keep your rights in your completed productions, session files, recordings
+and user presets. Existing third-party permissions are unaffected.
+Ownership, earlier suggestion permissions, accrued rights and provisions
+needed to resolve a dispute continue to apply.
+
+9. Disputes and contact
+
+You may contact RollyTech at hello@rolly.tech to seek an informal
+resolution. You do not have to contact support before exercising your
+legal rights. This agreement imposes no mandatory arbitration, exclusive
+forum or class-action waiver. The applicable law and courts are determined
+by the rules that apply to the dispute. Statutory deadlines, mandatory
+local rights and access to competent courts remain unaffected. A later
+change of terms requires a new decision for the affected release.
+ANAMORPH_R2
+}
+
+# A consistency check, not a signature. Verify the package before running it.
+show_licence() {
+    if ! digest=$(print_licence | sha256sum) || [ "$digest" != "2d20361cd6bdfca35fb39c1242713d64935019b00813027a6b74c9ca6a0d83f5  -" ]; then
+        echo "Cannot verify the licence. Nothing was installed." >&2
+        exit 1
+    fi
+    print_licence || exit 1
+}
+
+if [ "$#" -eq 1 ] && [ "$1" = --license ]; then
+    show_licence
+    exit 0
+fi
+
 [ -d "$VST3_SRC" ] || { echo "error: Anamorph.vst3 not found next to install.sh" >&2; exit 1; }
 
 # ---------------------------------------------------------------- mode choice
-# --user / --system answer the prompt below up front, which is the only way to
-# choose when there is no terminal to ask on (a provisioning script, a CI step).
+# --user and --system select a destination only.
 # Passing both is an error rather than a silent choice, since they differ in
 # destination and in privilege; repeating one is fine.
 requested=''
@@ -44,15 +179,15 @@ for arg in "$@"; do
             fi
             requested=$_want ;;
         -h|--help)
-            echo "usage: ./install.sh [--user|--system]"
+            echo "usage: ./install.sh [--user|--system|--license]"
             echo "  --user    install for the current user (~/.vst3) - the default"
             echo "  --system  install for all users (/usr/lib/vst3) - needs root"
-            echo "With neither option, an interactive run asks; a non-interactive one"
-            echo "installs for the current user."
+            echo "  --license print the terms without installing"
+            echo "Both installation modes require agreement in a terminal."
             exit 0 ;;
         *)
             echo "error: unrecognised option '$arg'" >&2
-            echo "usage: ./install.sh [--user|--system]" >&2
+            echo "usage: ./install.sh [--user|--system|--license]" >&2
             exit 1 ;;
     esac
 done
@@ -94,7 +229,7 @@ Choose installation location:
 EOF
     printf 'Select [1/2]: '
     choice=''
-    read -r choice || choice=''      # EOF on stdin answers with the default
+    read -r choice || exit 1
     case "$choice" in
         ''|1) mode=user   ;;
         2)    mode=system ;;
@@ -102,9 +237,23 @@ EOF
               mode=user ;;
     esac
 else
-    echo "Not running on a terminal - installing for the current user (the default)."
-    echo "Pass --system to install for all users instead."
+    echo "Installation requires a terminal to read the licence." >&2
+    exit 1
 fi
+
+# One local decision for each install, before staging, sudo or recovery.
+if [ ! -t 0 ] || [ ! -t 1 ] || [ ! /proc/self/fd/0 -ef /proc/self/fd/1 ]; then
+    echo "Read and answer the licence prompt in the same terminal." >&2
+    exit 1
+fi
+show_licence
+printf '\nAccept the licence and install (%s)? [y/N] ' "$mode"
+if ! IFS= read -r decision; then decision=''; fi
+case "$decision" in
+    [yY]|[yY][eE][sS]) ;;
+    *) echo "Cancelled. Nothing was installed." >&2; exit 1 ;;
+esac
+unset decision digest
 
 # ------------------------------------------------------------ install helpers
 # Both modes install the same way; only the elevation and the summary differ.

@@ -1453,12 +1453,12 @@ mitigation. Do not invent risks to fill the template.
   (`parameterValueChanged`); `src/PluginParameters.h` (`normalisedAsRendered`, the grid note);
   `src/PluginParameters.cpp` (the raw-value discrete parameters). Measured by State test 86 leg W.
 
-## RISK-006 - Undeclared licensing for Anamorph source and binaries
-- **Risk:** The repository root has **no `LICENSE` file** and neither installer presents an
-  end-user agreement, so the terms under which Anamorph's own source and binaries are offered are
-  undeclared. `EULA.md` is an **unapproved draft** (not in force, not shipped) and does not
-  change that. The owner confirmed applicable JUCE 9 free-tier, Steinberg and
-  brand conditions for the planned no-charge offering on 2026-12-31 UTC.
+## RISK-006 - Product rights and delivery of terms
+- **Risk:** The repository has no source `LICENSE`. The owner confirmed
+  applicable JUCE 9 free-tier, Steinberg and brand conditions on
+  2026-12-31 UTC and approved R2 for the Linux VST3 installer on
+  2027-01-01 UTC. Manual copies, the portable app and other platforms
+  bypass the decision. No publication permission follows from access.
 - **Impact:** An end user cannot infer the right to install a binary or
   distribute a copy from repository access. The release page carries
   versioned third-party notices, but per-push artifacts are a separate
