@@ -54,7 +54,7 @@ def windows(work):
              observations=observations,silent_refused=refused,
              log_digest=sha(log.read_bytes()) if log.exists() else None)
         require('OBS:unexpected-install' not in observations,'unexpected installation')
-        if switches:
+        if '/SUPPRESSMSGBOXES' in switches:
             require(refused and result.returncode==1 and not observations,'silent path unexpectedly available')
         else:
             require(result.returncode==2,'expected cancellation before installing')
@@ -62,6 +62,7 @@ def windows(work):
     for switch in ('/SILENT','/VERYSILENT'):
         launch(switch[1:], [switch,'/SUPPRESSMSGBOXES'])
     live=launch('original-page',[])
+    advance=launch('advance', ['/TrialCase=Advance'])
     text.write_bytes(MARKER+b'X')
     invalid=compile_case(sample)
     require(invalid.returncode and b'Missing or mismatched installer agreement' in invalid.stdout,'wrong text not detected')
@@ -69,9 +70,10 @@ def windows(work):
     text.write_bytes(MARKER)
     require(compile_case(sample.replace(rule,'')).returncode==0,'omission compilation')
     omission=launch('no-native-license-page',[])
-    require(omission==['OBS:other-page'],'missing page control not discriminating')
-    require(live==['OBS:page','OBS:text','OBS:initial-closed','OBS:accept-enabled','OBS:decline-closed'],
+    require(omission==['OBS:init-welcome','OBS:ready'],'missing page control not discriminating')
+    require(live==['OBS:init-welcome','OBS:page','OBS:text','OBS:initial-closed','OBS:accept-enabled','OBS:decline-closed'],
             'unexpected built-in wizard observation')
+    require(advance==live+['OBS:second-accept','OBS:ready'], 'fresh acceptance must advance to Ready')
     emit(result='native wizard controls only, no installation')
 
 def mac(work):
