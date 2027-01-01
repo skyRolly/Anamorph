@@ -45,7 +45,7 @@ def windows_witness(s):
     s=swap(s,'PrivilegesRequired=admin','PrivilegesRequired=lowest\nUninstallable=no\nUsePreviousAppDir=no')
     s=swap(s,'AppId={{D1E3D8F8-C9CE-415C-AC73-A6AA842987BD}','AppId=DisposableWizardCheck')
     s=swap(s,r'DefaultDirName={autopf}\Anamorph',r'DefaultDirName={tmp}\DisposableWizardCheck')
-    f=(HERE/'fixture.iss').read_text()
+    f=(HERE/'fixture.iss').read_text(encoding='utf-8')
     probe=f[f.index('procedure CancelButtonClick'):]
     probe=swap(probe,'procedure CurPageChanged','procedure SeePage')
     probe=swap(probe,"if Pos('ANAMORPH-TEST-ONLY', WizardForm.LicenseMemo.Lines.Text) > 0 then",
@@ -70,7 +70,21 @@ def windows_witness(s):
 def windows(work):
     iscc=Path(os.environ['ProgramFiles(x86)'])/'Inno Setup 6/ISCC.exe'
     src=work/WIN
-    sample=inno(src.read_text(),sha(TEXT))
+    sample=inno(src.read_bytes().decode('utf-8'),sha(TEXT))
+    expected={
+        'CompileOnly':'d9d91cd1c547912a1908018f6b9344940752d34c71c29ee5126331712f7d97fd',
+        'Wizard':'e8669d4d722f8cfd2aa9928da19513a1b7477b44340390875f8659f49dbc62df',
+    }
+    prior=inno(src.read_bytes().decode('cp1252'),sha(TEXT))
+    require(sha(prior.encode())=='e7104e177e0fc37afb79b932055bc513441041565a2a1cc7cb377310c0635019',
+            'did not reproduce previous input')
+    def executable_lines(text):
+        return [l for l in text.splitlines() if not l.strip().startswith((';','//'))]
+    require(executable_lines(prior)==executable_lines(sample) and sha(prior.encode())!=expected['CompileOnly'],
+            'unexpected code change')
+    diffs=sum(x!=y for x,y in zip(prior.splitlines(),sample.splitlines()))
+    require(diffs==5 and len(prior.splitlines())==len(sample.splitlines()),'unexpected line count')
+    emit(case='locale-control',reconstructed=sha(prior.encode()),changed_comments=diffs,active_lines_identical=True)
     (src.parent/NAME).write_bytes(TEXT)
     stage=work/'inert payload'
     bundle=stage/'Anamorph.vst3'
@@ -79,6 +93,7 @@ def windows(work):
     (stage/'Anamorph.exe').write_bytes(b'Not an executable.')
     def build(s,label):
         src.write_bytes(s.encode('utf-8'))
+        require(sha(src.read_bytes())==expected[label], 'unexpected source bytes '+label)
         p=call([iscc,'/DAppVersion='+VERSION,'/DStagingDir='+str(stage),'/O'+str(work),
                 '/F'+label,src])
         exe=work/(label+'.exe')

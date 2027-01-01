@@ -21,3 +21,8 @@ are inert. No customer binary, licence or installer is uploaded.
 - Apple runs the packaging script, including its component assertions,
   with inert stand-ins for the three bundles and checks the embedded text.
   It does not exercise Installer.app or install anything.
+
+Windows comparison 540fd624 read UTF-8 as cp1252 in the driver. Reproduce
+its digest, require identical non-comment lines, then compile the exact
+UTF-8 source bytes, checking both scripts against independent full hashes.
+The macOS inputs are unaffected. The earlier observations are retained.
