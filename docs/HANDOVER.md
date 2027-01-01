@@ -6,8 +6,10 @@ records the results for PRs #350 through #355. `555518104f02` still
 builds as 0.11.1. It differs from the tagged Draft. Keep the Draft
 unchanged. A future candidate needs its own release review, package
 identities, validation and owner acceptance. Access to Actions files,
-pre-install consent, installed-system trust and incomplete macOS
-source locations remain separate work items.
+[installer agreement](procedures/PACKAGING.md#installer-agreement-review),
+installed-system trust and incomplete macOS source locations remain separate
+work items. The [separate link comparison](procedures/CI_CD.md#debug-symbol-coverage)
+isolated an object collision. Shipping settings and existing archives are unchanged.
 
 **0.11.1 unpublished Draft - 2026-12-31 UTC.** PR #348 integrated as
 `7d6b7093`. The annotated tag points to that commit. The owner confirmed

@@ -1910,6 +1910,32 @@ per-slice source coverage. Check each format, architecture and address
 class separately. The logs alone do not prove which linker produced
 the retained object or establish a runtime fault.
 
+A [nonshipping comparison](https://github.com/skyRolly/Anamorph/actions/runs/53132460695/job/164531849042)
+on 2027-01-01 UTC isolated a collision in a new build of `555518104f02`.
+The [observer](https://github.com/skyRolly/Anamorph/blob/c9d24577bb7e6e77f9b23d1dc8aa1d1524b4b319/measure.py)
+requested universal Release links in VST3, AU, Standalone order on an
+Apple Silicon runner with Xcode 26.6 and ld-1267. The directory in
+[CMake](../../CMakeLists.txt) did not give each link a distinct object.
+
+- All six debug maps named the same `lto-objects/lto.o`. Immediately after
+  each universal link only its Intel object remained. Extraction produced
+  working Intel lookups and no arm64 line table. After the last link, the
+  Intel VST3 and AU maps led to the Standalone object and all five exported
+  entry lookups failed.
+- Relinking the same inputs with separate output and per-format, per-slice
+  LTO object paths retained six objects. All six dSYM slices matched
+  their UUID and client. All 12 entry and 18 shared-function addresses
+  resolved. Each slice's `__TEXT,__text` digest matched its baseline.
+  This comparison does not establish whole-image or package identity.
+- Withholding the VST3 arm64 object and substituting the Standalone Intel
+  object broke those respective checks. The [first attempt](https://github.com/skyRolly/Anamorph/actions/runs/53131397998/job/164528508825)
+  had stopped at a symbol-reader error before this comparison.
+
+This isolates the mechanism in the controlled build. It cannot recover
+missing historical data or prove the original writer schedule. Keep
+production changes to the linker layout and validation under separate
+review. No runtime or release gate changed.
+
 The `Anamorph-<OS>` artifacts hold **loose files** so a downloaded artifact extracts
 straight to the payload (no nested archive); the artifact transport drops Unix executable
 bits on that route (`INSTALL.txt` documents the fallbacks). `release.yml` archives the

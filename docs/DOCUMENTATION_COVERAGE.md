@@ -1,5 +1,11 @@
 # DOCUMENTATION_COVERAGE.md
 
+## macOS retained objects - 2027-01-01 UTC
+
+[The CI record](procedures/CI_CD.md#debug-symbol-coverage) and [handover](HANDOVER.md)
+distinguish the isolated universal-link comparison from previous builds.
+The diagnostic result does not repair old symbols or change production.
+
 ## Installer decision - 2027-01-01 UTC
 
 The [draft terms](../EULA.md), [distribution scope](COMMERCIAL_STATUS.md),
