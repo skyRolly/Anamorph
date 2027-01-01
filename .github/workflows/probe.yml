@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest]
+        os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -19,9 +19,19 @@ jobs:
           persist-credentials: false
       - name: Read the fixture identity
         run: git rev-parse HEAD "HEAD^{tree}"
-      - name: Check the built-in license page on a disposable wizard
+      - name: Retrieve pinned packaging inputs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 555518104f02cfb8a5a0090a048792ba24354c81
+          path: reference
+          persist-credentials: false
+          sparse-checkout: |
+            packaging
+            scripts
+            resources/icons/windows
+      - name: Verify the component wizard with inert staging
         if: runner.os == 'Windows'
-        run: python -I -B -u trial.py
-      - name: Check a distribution resource without installing the package
+        run: python -I -B -u layout.py
+      - name: Verify the three-component package with inert bundles
         if: runner.os == 'macOS'
-        run: python3 -I -B -u trial.py
+        run: python3 -I -B -u layout.py
