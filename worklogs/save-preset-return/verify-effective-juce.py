@@ -44,9 +44,9 @@ OVERLAYS = {
         "patch": "juce-9.0.7-windows-ordered-confirmation.patch",
         "marker": "modules/juce_gui_basics/keyboard/juce_KeyPress.h",
         "definition": b"#define JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION 1",
-        "inventory": "aab117268aa3f3176cbabdcac5cf6f1bc81dbcc5b0cc732ef707b3bab0ffacf2",
-        "patch_edit": (b"True once on the original opt-in Return KeyPress in its native dispatch.",
-                       b"True once on the original opt-in Return KeyPress in native dispatch."),
+        "inventory": "ade0f19b77d6a45b9a065c896887ea17fd1bae46f0d266dc8c1bcefe48e8df1b",
+        "patch_edit": (b"True once for the bound Return or focused choice chord during its native dispatch.",
+                       b"True once for the bound Return or focused choice chord during native dispatch."),
     },
 }
 GIT_ROUTING = {
