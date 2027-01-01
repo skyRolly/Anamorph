@@ -407,7 +407,12 @@ sanctioned staleness-hint pattern, H3/H4/H11 are bounded Class-B changes); befor
 | RISK-014 | **RESOLVED 2026-09-19 (round 51, ADR-0056), COMPLETED 2026-09-21 (round 53)** — both host-state XML parser surfaces (the session chunk and each A/B slot payload) are bounded at 256 KB / depth 8 / no `DOCTYPE` before `juce::parseXML`, each on its own. Round 51's closure claim was overstated: the boundary admitted an opening tag whose quote never closes, and a 12 KB chunk still SIGSEGV'd until round 53 refused it. Valid and legacy sessions are unchanged in both rounds | — | — |
 | RISK-015 | Host state accepts first-document/trailing-content, NUL-hidden tail, invalid UTF-8 and some parseable truncated chunks that preset files refuse | Low for the tested bounded cases — silent recovery or defaulting rather than refusal | Mechanism verified on JUCE 9.0.4 by State 116 E and State 144 on both outer/inner surfaces; truncation is not uniformly accepted. Additional restrictions need an owner ruling; see the 0.9.10 decision package. |
 | RISK-016 | **RESOLVED 2026-09-21 (round 53)** — the three `fuzz` corpus seeds were stored in a container no pinned JUCE writes, so they decoded to nothing and the release-blocking fuzz budget started from inputs that reached no parser | Medium (were it reached) | — |
+| RISK-017 | Native Intel AU timer exception after validation remains open | Mandatory job abort | Intermittent |
+| RISK-018 | ScopeBuffer payload race mitigated on main under ADR-0070 | Historical exposure | Field incidence unknown |
+| RISK-019 | Rerunning older research workflows can recreate misleading installers | Medium, research only | External copies unverified |
+| RISK-020 | Reversed source-time reads in an unguarded reference model | Research only | Counterexample verified |
 | RISK-021 | Recurrent Rosetta Test 61 failure; cause and product impact unconfirmed | Unassessed for product; CI gate failure confirmed | Intermittent observation; rate unknown |
+| RISK-022 | Native Intel AppKit callback completion remains open | Mandatory test failure, product impact unconfirmed | Repeated observation, rate unknown |
 
 ---
 

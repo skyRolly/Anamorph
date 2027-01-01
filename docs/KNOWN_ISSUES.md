@@ -173,7 +173,7 @@ JUCE 8.0.14; before that 0.8.8 for PR #54).
 | ID | Issue | Severity | Status |
 |---|---|---|---|
 | KI-001 | Concurrent Multiband-Enable + other discrete change cold-starts the crossover bank | Low | Confirmed, masked (inaudible) |
-| KI-002 | macOS artifacts not notarized (Gatekeeper prompt on the `.pkg`; manual de-quarantine on the zip route) | Medium | Confirmed (distribution) |
+| KI-002 | macOS artifacts lack notarization. If blocked, stop and keep system protections enabled. | Medium | Confirmed (distribution) |
 | KI-003 | pluginval Linux editor tests crash (external host-side JUCE) | Low | Confirmed, mitigated/external |
 | KI-004 | No automated DAW/host-compatibility testing | Medium | Confirmed (coverage gap) |
 | KI-006 | Linux: tooltip rounded corners render an opaque black background instead of transparent | Low | Fix applied (LookAndFeel); Linux visual re-test pending |
@@ -267,6 +267,10 @@ session state, and is fully isolated from the pluginval state-restoration work.
   the corners stay genuinely transparent — **no macOS/Windows visual change**. The headless gate
   cannot judge GUI appearance (TESTING_POLICY Level 5), so a **Linux visual re-test by the maintainer**
   is needed to fully close this; until then it stays listed here rather than moved to POSTMORTEMS.
+- **2027-01-01 UTC, bounded X11 check.** The [Linux stage](https://github.com/skyRolly/Anamorph/actions/runs/53109506499/artifacts/18390176521)
+  at `55551810` showed the Width tooltip on an isolated Xvfb display
+  without a compositor. All four outer corner pixels were RGB (29, 34, 43),
+  matching `colours::bgRaised`. The maintainer's desktop check stays open.
 - **Evidence:** src/gui/LookAndFeel.cpp `drawTooltip` (the alpha-gated corner fill); 0.8.7 Linux
   feedback. Cosmetic, low-impact: tooltips are **off by default** (src/InternalState.h:68-75).
 
@@ -757,12 +761,12 @@ already in the run by the time we could react to it.
 Since 0.9.3 the click that dismisses a pop-up reaches no control — **in the editor that owns the
 pop-up**. With two or more Anamorph editors visible at once it does not hold across them.
 
-**Mechanism.** JUCE modality is process-global. A menu open in instance A blocks *every* component in
-the process, B's included, so a click on B takes the same `internalMouseDown` path
-(`juce_Component.cpp:2507-2544`): A's menu is dismissed and the same mouse-down is then re-delivered
+**Mechanism.** JUCE modality is process-global. A menu open in instance A can block input to B.
+Depending on host event routing, a click in B can take the same `internalMouseDown` path
+(`juce_Component.cpp:2552-2595`): dismissing A's menu can allow the same mouse-down through
 to B's control. B's `PopupShield` is not raised, because it is raised only from hooks owned by B's own
 look-and-feels and by B's own `presetMenusOpen` — B has no way to know A opened a menu. So B's knob,
-A/B control or Multiband split acts on a click the user meant only as a dismissal.
+A/B control or Multiband split can act on a click the user meant only as a dismissal.
 
 **Not introduced by the shield.** This is the pre-0.9.3 behaviour, unchanged: before the shield the
 click reached a control in *every* instance, including the owning one. 0.9.3 removed the same-instance
@@ -775,7 +779,13 @@ unload); raising every instance's shield from any instance's menu would make an 
 unclickable whenever a neighbour opens a drop-down; and `PopupMenu::dismissAllActiveMenus()` is the
 process-global call INC-010 ruled out for the same reason.
 
-- **What a tester sees:** two Anamorph instances side by side; open a drop-down in one and click a
+**2027-01-01 UTC, Linux control.** A private X11 host loaded two editors
+from the same [VST3 stage](https://github.com/skyRolly/Anamorph/actions/runs/53109506499/artifacts/18390176521).
+Dismissing a preset menu with a Bypass click or Width drag in the other
+editor produced no parameter edits here. With the menu closed, the controls
+did send edits. Keep this issue open for other host and focus paths.
+
+- **What a tester may see:** two Anamorph instances side by side; open a drop-down in one and click a
   control in the other — the drop-down closes *and* that control responds.
 - **Workaround:** dismiss the menu with a click inside its own editor first.
 - **What is NOT affected:** everything within one editor. The single-instance case — which is what the

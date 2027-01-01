@@ -1,5 +1,12 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Distribution checks and failure triage - 2027-01-01 UTC
+
+[Known issues](KNOWN_ISSUES.md) and [troubleshooting](procedures/TROUBLESHOOTING.md)
+cover macOS trust, a Linux host library mismatch and bounded X11 observations.
+The [risk index](FUTURE_RISKS.md) now includes the missing validation, custody
+and research entries. No issue or release gate was closed by these checks.
+
 ## Agreement review - 2027-01-01 UTC
 
 The [draft](../EULA.md), [testing guide](../SUPPORT.md) and
