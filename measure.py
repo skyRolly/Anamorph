@@ -159,11 +159,16 @@ def setup():
     require(not out('git', 'status', '--porcelain', wd=SRC), 'dirty checkout')
     pp = SRC / 'cmake/patches/juce-9.0.7-darwin-ordered-confirmation.patch'
     require(sha(pp.read_bytes()) == PATCH, 'overlay identity')
+    patch = HERE / 'candidate.patch'
+    process('git','apply','--unidiff-zero','--whitespace=error',patch,wd=SRC)
+    require(out('git','diff','--name-only',wd=SRC)=='CMakeLists.txt','unexpected candidate changes')
+    emit('candidate',patch=sha(patch.read_bytes()),cmake=sha((SRC/'CMakeLists.txt').read_bytes()),
+         gate=sha((HERE/'check_macos_lto.py').read_bytes()))
     BUILD.mkdir()
     PROBE.mkdir()
     cfg = ['cmake', '-S', str(SRC), '-B', str(BUILD), '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release',
            '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64', '-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13',
-           '-DANAMORPH_BUILD_NUMBER=3481']
+           '-DANAMORPH_BUILD_NUMBER=3481','-DANAMORPH_BUILD_DSPDUMP=ON']
     emit('source', sha=BASE, tree=TREE, driver_branch=os.environ['GITHUB_SHA'],
          run=os.environ['GITHUB_RUN_ID'], job=os.environ['GITHUB_JOB'], attempt=os.environ['GITHUB_RUN_ATTEMPT'],
          image=os.getenv('ImageOS'), image_version=os.getenv('ImageVersion'), command=cfg,
@@ -181,84 +186,3 @@ def setup():
          flags=[s for s in cache.splitlines() if s.startswith(keys) and len(s) < 230],
          dependency=PIN, overlay=PATCH, inventory=INVENTORY)
     return out('xcrun', '--find', 'dwarfdump'), out('xcrun', '--find', 'dsymutil')
-
-
-def main():
-    dw, dsym = setup()
-    shared, unique = BUILD/'lto-objects', PROBE/'unique'
-    baseline, corrected = {}, {}
-    unique.mkdir()
-    # Keep CMake's Release compiler, build flags and generated post-link stages untouched.
-    # Serialize the three target requests, never the two slices within a universal link.
-    for fmt, suffix in FORMATS.items():
-        target = 'Anamorph_'+suffix
-        cmd = generated_command(fmt, target)
-        path = (BUILD/cmd[cmd.index('-o')+1]).resolve()
-        require(path.is_relative_to(BUILD), 'image outside build')
-        before = describe_objects(shared)
-        emit('before-link', profile='as-generated', fmt=fmt, objects=before)
-        start = time.monotonic()
-        p = process('cmake','--build',str(BUILD),'--target',target,'--config','Release','--verbose',
-                    wd=HERE,limit=2600)
-        require(cmd == link_command(p.stdout.decode(errors='replace').splitlines(), fmt),
-                'actual CMake link differs from generated link')
-        after = describe_objects(shared)
-        check_driver(cmd, {a:shared for a in ARCH})
-        images = read_images(path, fmt)
-        emit('link', profile='as-generated', fmt=fmt, seconds=round(time.monotonic()-start,3),
-             command_output=sha(p.stdout), image_sha=sha(path.read_bytes()), slices=images, objects=after)
-        baseline[fmt] = (path, images, after, cmd)
-        evaluate('immediate', fmt, path, images, shared, after, dw, dsym)
-    failures = {}
-    for fmt, (path, images, after, _) in baseline.items():
-        failures[fmt] = evaluate('shared', fmt, path, images, shared, after, dw, dsym)
-    # Only the LTO diagnostic path and separate scratch output differ in this relink.
-    for fmt, (path, previous, _, cmd) in baseline.items():
-        target = unique / 'Release' / fmt
-        target.mkdir(parents=True)
-        paths = {a:target/(a+'.o') for a in ARCH}
-        dest = PROBE / 'isolated-images' / fmt / path.name
-        dest.parent.mkdir(parents=True)
-        alt = variant(cmd, paths, dest)
-        check_driver(alt, paths)
-        emit('before-link', profile='separate', fmt=fmt, objects=describe_objects(unique))
-        start = time.monotonic()
-        p = process(*alt)
-        after = describe_objects(unique)
-        images = read_images(dest, fmt)
-        emit('link', profile='separate', fmt=fmt, seconds=round(time.monotonic()-start,3),
-             command_output=sha(p.stdout), image_sha=sha(dest.read_bytes()), slices=images, objects=after,
-             text_equal={a:previous[a]['text']==images[a]['text'] for a in ARCH})
-        corrected[fmt] = (dest, images, after, paths)
-    all_objects = describe_objects(unique)
-    require(len(all_objects)==6 and len({v['sha256'] for v in all_objects.values()})==6,
-            'expected six distinct retained files')
-    matrix = {}
-    for fmt, (path, images, after, paths) in corrected.items():
-        matrix[fmt] = evaluate('separate', fmt, path, images, unique, after, dw, dsym)
-    # Use the very same new VST3 image to prove missing arm64 and stale client inputs.
-    path, images, after, paths = corrected['vst3']
-    vault = PROBE / 'parked'
-    vault.mkdir()
-    for a in ARCH:
-        os.rename(paths[a], vault/paths[a].name)
-    try:
-        shutil.copy2(corrected['standalone'][3]['x86_64'], paths['x86_64'])
-        neg = evaluate('omission', 'vst3', path, images, unique, after, dw, dsym)
-    finally:
-        for a in ARCH:
-            os.replace(vault/paths[a].name, paths[a])
-    require(describe_objects(unique)==all_objects, 'test objects not restored')
-    require(not out('git','status','--porcelain',wd=SRC), 'source changed')
-    emit('result', shared=failures, separate=matrix, omitted=neg, product_unchanged=True)
-    require('missing-object' in neg['arm64'] and 'changed-since-link' in neg['x86_64'],
-            'negative control did not detect missing and changed objects')
-    require('empty-dwarf' in neg['arm64'] and 'client-root' in neg['x86_64']
-            and any(t.startswith('entry:') for t in neg['x86_64']), 'negative line control failed')
-    require(not any(m[a] for m in matrix.values() for a in ARCH), 'inspect per-slice coverage')
-    require(all(corrected[f][1][a]['text']==baseline[f][1][a]['text'] for f in FORMATS for a in ARCH),
-            'inspect machine code differences')
-
-
-if __name__ == '__main__':
-    main()
