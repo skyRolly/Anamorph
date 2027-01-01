@@ -1,0 +1,27 @@
+name: Built-in installer agreement controls
+on:
+  push:
+    branches: [diagnostics/installer-controls]
+permissions:
+  contents: read
+jobs:
+  observe:
+    if: github.repository == 'skyRolly/Anamorph'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the fixture identity
+        run: git rev-parse HEAD "HEAD^{tree}"
+      - name: Check the built-in license page on a disposable wizard
+        if: runner.os == 'Windows'
+        run: python -I -B -u trial.py
+      - name: Check a distribution resource without installing the package
+        if: runner.os == 'macOS'
+        run: python3 -I -B -u trial.py
