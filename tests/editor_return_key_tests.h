@@ -733,7 +733,7 @@ private:
                      "Return: Escape cancelled the save");
         });
 
-// Real button shortcut, then just the modifiers up. Releasing an
+        // Real button shortcut, then just the modifiers up. Releasing an
         // unrelated key must not count as releasing the Space opener.
         const unsigned long confirmKeys[] { XK_Return, XK_KP_Enter };
         for (const auto key : confirmKeys)
@@ -750,6 +750,7 @@ private:
                 auto& save = button ("Save");
                 save.grabKeyboardFocus();
                 require (save.hasKeyboardFocus (false), "Save owns the Space shortcut");
+                expectedSaveClicks = primary.events.saveClicks + 1;
                 x.key (XK_Control_L, 1); x.key (XK_Shift_L, 1); x.key (XK_space, 1);
                 x.key (XK_Shift_L, 0); x.key (XK_Control_L, 0);
                 queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
@@ -757,7 +758,8 @@ private:
             step ([this, key] {
                 if (waitForQueuedSave (! find<juce::Button> (primary.editor(), [] (auto& b) { return b.getButtonText() == "Replace"; }))) return;
                 auto& replace = button ("Replace");
-                require (replace.hasKeyboardFocus (false) && x.isDown (XK_space)
+                require (primary.events.saveClicks == expectedSaveClicks
+                         && replace.hasKeyboardFocus (false) && x.isDown (XK_space)
                          && ! x.isDown (XK_Control_L) && ! x.isDown (XK_Shift_L),
                          "Ctrl+Shift+Space opened Replace with only Space held");
                 returnDelivery.deliveries = 0;
@@ -775,12 +777,12 @@ private:
                 if (waitForQueuedSave (! *saveCommandFence)) return;
                 juce::MemoryBlock now;
                 const bool same = existing.loadFileAsData (now) && now == *priorBytes;
-                const bool unchanged = same && primary.captures == counts->first && primary.saves == counts->second
+                const bool unchanged = same && primary.events.saveClicks == expectedSaveClicks
+                                       && primary.captures == counts->first && primary.saves == counts->second
                                        && primary.metadata == expectedMeta - 1 && primary.proc->getPresets().isDirty();
-                if (! unchanged)
-                    std::printf ("Held Space + %lu: fence=%d same-bytes=%d captures=%d saves=%d metadata=%d\n",
-                                 key, (int) *saveCommandFence, (int) same, primary.captures - counts->first,
-                                 primary.saves - counts->second, primary.metadata - (expectedMeta - 1));
+                std::printf ("Held Space + %lu: fence=%d same-bytes=%d captures=%d saves=%d metadata=%d\n",
+                             key, (int) *saveCommandFence, (int) same, primary.captures - counts->first,
+                             primary.saves - counts->second, primary.metadata - (expectedMeta - 1));
                 require (*saveCommandFence && unchanged,
                          "Return over held Space left bytes, captures, saves and metadata unchanged");
                 auto& replace = button ("Replace");
@@ -796,6 +798,7 @@ private:
                 auto peer = std::make_unique<AnamorphAudioProcessor>();
                 const auto value = [] (auto& p) { return p.getAPVTS().getParameter (pid::width)->getValue(); };
                 require (! x.isDown (XK_space) && primary.metadata == expectedMeta
+                         && primary.events.saveClicks == expectedSaveClicks
                          && primary.captures == counts->first + 1 && primary.saves == counts->second + 1
                          && existing.loadFileAsData (now) && now != *priorBytes
                          && peer->getPresets().loadFile (existing) == anamorph::PresetManager::OpResult::completed
