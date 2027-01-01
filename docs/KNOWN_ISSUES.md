@@ -184,7 +184,7 @@ JUCE 8.0.14; before that 0.8.8 for PR #54).
 | KI-011 | macOS Apple-Silicon-native: tooltip corners rendered an opaque white frame (TooltipWindow opacity contract) | Low | Fix applied (editor marks the TooltipWindow non-opaque on macOS); Apple Silicon visual re-test pending |
 | KI-012 | Fast Multiband split drags carry a small controlled FM (~14 cents at a 150 Hz crossing, ~7 cents above 300 Hz, under the R(f) = 4·max(1, f/300) oct/s cap; normal drags track 1:1; a violent flick catches up in ~0.5 s of continuous motion; fast artifact-free tracking needs linear-phase splits = latency change) | Low | Documented limitation (ADR-0015 final + slow-drag fix); revisit only via Architecture Review |
 | KI-013 | ~~macOS: release outside the window can still leave a control stuck pressed~~ | — | **RESOLVED 2026-09-01 (round 4), as a direct consequence of KI-028's macOS fix.** The mechanism recorded here was exact and is confirmed in the pinned JUCE 9.0.1: macOS `getNativeRealtimeModifiers` (`juce_NSViewComponentPeer_mac.mm:302-307`) refreshes only the KEYBOARD flags and returns `ModifierKeys::currentModifiers`, whose mouse-button bits are cached from events this process received. What was missing was not a workaround but the right API — `+[NSEvent pressedMouseButtons]`, which JUCE itself uses at `:1867` for tracking areas. Both editor predicates (the abandoned-gesture sweep gate and the press glow) now read it through `anamorph::gui::anyPhysicalMouseButtonDown()`, so the glow and the gesture cannot disagree. State test 23 |
-| KI-015 | Anamorph declares **no licence of its own** — the repository root has no `LICENSE` file and the installers present no EULA, so the terms the binaries are offered under are undeclared | High | Confirmed; owner/legal decision (RH-R11 / RH-F1), not an engineering task |
+| KI-015 | Product source rights and delivery of binary terms outside the Linux VST3 installer remain open | High | Owner review before public distribution (RH-R11 / RH-F1) |
 | KI-016 | **Sessions saved with a pre-0.9.1 build report Anamorph as missing** — 0.9.1 changed the manufacturer code `Anmf` → `RTec`, which is the AU component's manufacturer field and feeds the VST3 class UID, so the host cannot match the old identity | Medium | Confirmed, **deliberate** and one-time (ADR-0023); recovery is to re-insert the plug-in |
 | KI-017 | macOS: holding a letter or digit in a plug-in text field does not auto-repeat (symbols do) — macOS press-and-hold owns the alphanumeric keys once a JUCE text field has focus | Low | Confirmed external (macOS text input); JUCE path verified, OS attribution pending one `defaults` check; user-side workaround documented |
 | KI-018 | The click that dismisses a pop-up is not delivered to any control (by design), but it still counts toward JUCE's multi-click run, so a fast follow-up click can arrive as a **double**-click | Low | Confirmed; traced to `MouseInputSourceImpl::registerMouseDown`, which is component-agnostic. No in-bounds fix exists — see the entry |
@@ -577,14 +577,13 @@ that residual is scope, not a coverage gap, and is recorded in `docs/procedures/
 §"Known coverage limits" and as the narrowed RH-F3. See `docs/procedures/TESTING.md`
 §"Gaps in the automated coverage". ID retired, never reused.)*
 
-## KI-015 — Anamorph declares no licence of its own
-The repository root has **no `LICENSE` file**, and neither installer presents an end-user licence
-agreement, so the terms under which Anamorph's own source and binaries are offered are
-undeclared. The owner confirmed the applicable commercial JUCE 9 free-tier,
-Steinberg and brand conditions for the planned no-charge binary distribution
-on 2026-12-31 UTC. Those confirmations do not grant product rights or put
-`EULA.md` into force. KI-015 remains open.
-- **Scope:** Adopt source terms and approve the binary terms and delivery
+## KI-015 - Source rights and binary delivery
+
+No root `LICENSE` grants product source rights. On 2026-12-31 UTC the owner
+confirmed the applicable JUCE 9 free-tier, Steinberg and brand conditions.
+On 2027-01-01 UTC the owner approved [R2](../EULA.md) for installation via
+the Linux VST3 script. It has no effect on existing Drafts. KI-015 remains open.
+- **Scope:** Verify rights, required disclosures and the actual distribution
   model before public distribution. The release workflow stages `NOTICE` and
   `THIRD_PARTY_LICENSES.md` as companion assets, including the IJG credit.
   Loose CI downloads do not carry those assets.

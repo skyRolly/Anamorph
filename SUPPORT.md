@@ -28,10 +28,9 @@ nothing else. Specifically:
   in this repository — if the owner gave you the build under one, it came from them directly and
   not from this document.
 
-The draft terms are in [`EULA.md`](https://github.com/skyRolly/Anamorph/blob/main/EULA.md)
-§2.1 (the evaluation grant), §3 (the restrictions) and §10 (how long it lasts) — marked as a
-draft; no approved licence exists yet, see
-[`docs/COMMERCIAL_STATUS.md`](https://github.com/skyRolly/Anamorph/blob/main/docs/COMMERCIAL_STATUS.md).
+The Linux installer displays the [R2 terms](https://github.com/skyRolly/Anamorph/blob/main/EULA.md)
+for the planned US release. Running the installer during testing does not
+expand your existing permission. Keep the build private.
 
 **Treat it as pre-release.** Every automated gate passing means the build is *"ready to audition,"
 not final* — do not put it on production work you cannot afford to redo. Known limitations are

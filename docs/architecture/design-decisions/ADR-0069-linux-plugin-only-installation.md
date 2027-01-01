@@ -74,6 +74,16 @@ individual host/scenario results. The detailed host matrix NR-003 is Deferred by
 the owner. Existing automated gates remain mandatory; later product changes need
 their own validation. Release modification/publication requires separate authorization.
 
+## Linux installer agreement - 2027-01-01 UTC
+
+The owner approved the [R2 text](../../../EULA.md) for the Linux VST3
+installer. Preserve the existing choice of destination. Then require an
+explicit y or yes on the same terminal before staging, recovery or sudo.
+Declining leaves the installed copy alone. Uninstall and offline review
+remain available. The portable payload remains in the archive under the
+existing build contract and is outside the R2 offer. No public release or
+change to other platforms follows from this decision.
+
 ## Related code
 
 `packaging/linux/{install.sh,uninstall.sh,INSTALL.txt}`,
