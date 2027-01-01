@@ -576,21 +576,19 @@ that residual is scope, not a coverage gap, and is recorded in `docs/procedures/
 ## KI-015 — Anamorph declares no licence of its own
 The repository root has **no `LICENSE` file**, and neither installer presents an end-user licence
 agreement, so the terms under which Anamorph's own source and binaries are offered are
-undeclared. `EULA.md` exists only as an **unapproved draft** — explicitly not in force, not
-shipped, with every open owner/legal decision marked — so it does not close this issue. The owner has stated the product model (2026-07-26): **closed-source commercial**.
-RollyTech selected the free tier of the commercial JUCE 9 licence on 2026-12-29.
-Eligibility and terms for external distribution remain to be verified. Product
-licensing and the unapproved EULA are separate decisions.
-- **Scope:** owner/legal decision. No code change can close it, and this repository deliberately
-  makes no determination. Third-party *attribution* — a separate obligation — **is** discharged:
-  `NOTICE` and `THIRD_PARTY_LICENSES.md` accompany every download as version-named release-page
-  assets, which since 2026-07-26 are the sole carrier of the IJG acknowledgement.
+undeclared. The owner confirmed the applicable commercial JUCE 9 free-tier,
+Steinberg and brand conditions for the planned no-charge binary distribution
+on 2026-12-31 UTC. Those confirmations do not grant product rights or put
+`EULA.md` into force. KI-015 remains open.
+- **Scope:** Adopt source terms and approve the binary terms and delivery
+  model before public distribution. The release workflow stages `NOTICE` and
+  `THIRD_PARTY_LICENSES.md` as companion assets, including the IJG credit.
+  Loose CI downloads do not carry those assets.
 - **Evidence [Verified]:** no `LICENSE`/`COPYING` at the repository root; `THIRD_PARTY_LICENSES.md`
   §"Open licensing decisions"; JUCE `LICENSE.md` in the pinned tree (dual licence);
   `docs/architecture/RELEASE_HARDENING_PLAN.md` RH-R11 / RH-F1.
-- **Related:** the Steinberg VST 3 review (RH-F2) is a separate owner item — the SDK code in the
-  pinned JUCE tree is MIT, but VST trademark use and plug-in distribution terms are governed
-  separately.
+- **Related:** The VST3 SDK code is MIT. Check the final mark presentation
+  separately against the applicable usage guidance (RH-F2).
 - **Index:** all open owner/legal decisions, including this one, are listed in
   `docs/COMMERCIAL_STATUS.md` §4.
 

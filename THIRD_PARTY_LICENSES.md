@@ -88,8 +88,8 @@ commercial JUCE licence."* Every JUCE source file repeats the choice in its head
 
 **Closed-source commercial product** (owner decision, 2026-07-26).
 On 2026-12-29 RollyTech selected the free tier of the commercial JUCE 9
-licence. See [Open licensing decisions](#open-licensing-decisions) for the
-remaining verification. The repository declares no licence of its own.
+licence. For the planned free binary release, see the scoped owner record
+under [Open licensing decisions](#open-licensing-decisions).
 
 ---
 
@@ -178,18 +178,20 @@ The VST 3 SDK **source code** bundled with JUCE 9.0.7 (byte-identical to the cop
 change from older SDK releases, which were dual-licensed GPLv3 / proprietary agreement — earlier
 Anamorph documentation described that older arrangement and has been corrected.
 
-The MIT grant covers the code. It does **not** cover the "VST" name and logo, or the terms on
-which VST 3 plug-ins may be developed and distributed. Evidence in the pinned tree:
+The MIT terms govern SDK code, including its notice requirements. The
+VST name and logo have separate usage guidance. The pinned tree contains
+two statements that need to be read in context.
 
 - `.../VST3_SDK/VST3_Usage_Guidelines.pdf` ships alongside the SDK.
 - `.../VST3_SDK/README.md` states that the full VST 3 SDK obtained from Steinberg contains
   *"the **Steinberg VST 3 Plug-In SDK Licensing Agreement** that you have to sign if you want to
   develop or host **VST 3** plug-ins."*
 
-> **Commercial VST3 distribution requires reviewing Steinberg's licensing requirements
-> separately.** This repository makes no determination about which agreements apply, whether one
-> must be signed, or how the VST trademark may be used. That review is an owner action and is
-> tracked as an open item in `docs/architecture/RELEASE_HARDENING_PLAN.md`.
+The same README's later licensing section describes MIT and distinguishes
+branding. The [current SDK licence page](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST+3+Licensing/VST3+License.html)
+and [usage guide](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST+3+Licensing/Usage+guidelines.html)
+separate these obligations. The introductory sentence by itself cannot
+establish a current signing obligation. See owner item 4 below.
 
 ---
 
@@ -253,24 +255,24 @@ notice obligation attaches to the shipped product.
 
 ## Open licensing decisions
 
-These require an **owner/business decision** and are deliberately left open here. None of them
-is resolved by this document.
+Items 1 and 4 record the owner's 2026-12-31 UTC confirmations for the
+proposed no-charge binary release. These are separate from the engineering
+inventory and from the rights granted in Anamorph itself.
 
-1. **JUCE 9 coverage.** Verify that RollyTech qualifies for the selected free
-   tier and meets the [JUCE 9 licence terms](https://juce.com/legal/juce-9-licence/)
-   before external distribution, including any free public evaluation.
-   The closed-source product cannot rely on the AGPLv3 option.
+1. **JUCE 9 coverage.** Owner confirmed eligibility and compliance for the
+   selected commercial free tier. The specific terms revision was not supplied.
+   See the [JUCE licence](https://juce.com/legal/juce-9-licence/).
 2. **Anamorph's own licence.** The repository root has **no `LICENSE` file**, so the terms under
    which Anamorph's own source and binaries are offered are undeclared. [`NOTICE`](https://github.com/skyRolly/Anamorph/blob/main/NOTICE) and
    `README.md` §Licensing state the product model; `docs/user/USER_MANUAL.md`,
    `docs/user/INSTALLATION.md` and each package's `INSTALL.txt` carry a copyright line only.
    None of them grants anything.
-3. **An end-user licence agreement (EULA)** for the distributed binaries, if the product is to be
-   sold. The installers do not currently present one. [`EULA.md`](https://github.com/skyRolly/Anamorph/blob/main/EULA.md) is an **unapproved
-   draft** — not in force, not shipped — listing the ten decisions its approval needs.
-4. **Steinberg VST 3 requirements** for commercial distribution and trademark use — see §3.
+3. **End-user terms.** No installer presents an approved EULA. The current
+   repository draft is neither effective nor shipped. Finalize the terms
+   and the acceptance path for every intended distribution route.
+4. **Steinberg VST 3 requirements.** Owner confirmed the applicable usage
+   and distribution conditions. Check the release materials for the required
+   notices and applicable mark presentation.
 
-Blockers 1–4 are recorded in `docs/architecture/RELEASE_HARDENING_PLAN.md` (RH-R11 / RH-F1;
-RH-R10 / RH-F2 for the Steinberg item) and indexed with the remaining owner decisions in
-`docs/COMMERCIAL_STATUS.md` §4. They are **not** engineering tasks and cannot be closed
-by a code change.
+The internal status record tracks product rights and distribution separately
+from third-party eligibility. Recheck any changed scope before distribution.

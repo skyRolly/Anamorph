@@ -1,6 +1,6 @@
 # Anamorph — Trademark and name-usage notes
 
-**Anamorph** · © 2026 RollyTech · Closed-source commercial audio software.
+**Anamorph** · © 2027 RollyTech · Closed-source commercial audio software.
 
 This is a factual record of the names used by and around Anamorph, and of the name-usage
 obligations the project's own dependency licences impose. **No trademark claim, registration
@@ -12,8 +12,8 @@ status or legal determination is asserted here.** Nothing in this document is le
 
 | Name | Where it appears | Status |
 |---|---|---|
-| **Anamorph** | product name — `CMakeLists.txt:14, 439`, the plug-in's About screen, every artifact and installer | *`[OWNER/LEGAL DECISION]`* — whether the name is registered, pending or unregistered in any jurisdiction is **not recorded anywhere in this repository**. Use no ™ or ® symbol until that is settled. |
-| **RollyTech** | company name — `CMakeLists.txt:434` (`COMPANY_NAME`), the `NOTICE` copyright line, the preset directory path, the bundle identifier `tech.rolly.anamorph`, and since 0.9.1 the four-character manufacturer code **`RTec`** (`CMakeLists.txt:436`, ADR-0023) that every RollyTech plug-in shares | *`[OWNER/LEGAL DECISION]`* — same: no registration status is recorded. |
+| **Anamorph** | product name in `CMakeLists.txt:14, 439`, About, artifacts and installers | No registration status is asserted. |
+| **RollyTech** | brand and manufacturer string in `CMakeLists.txt:434`, the copyright line and preset directory | No registration status is asserted. |
 | **`www.rolly.tech`** | About-screen link — `src/PluginEditor.h:1491` | Domain, not a mark. |
 
 Until the owner records a registration status, documentation must describe these as *names*, and
@@ -48,15 +48,15 @@ system a step applies to, or which host a setting lives in.
 | **Audio Units** / **AU**, **macOS**, **GarageBand**, **Apple Silicon**, **Rosetta**, **Gatekeeper** | Apple Inc. | the macOS AU build, install steps and the notarization notes | `docs/user/INSTALLATION.md`, `docs/architecture/COMPATIBILITY_MATRIX.md` |
 | **Windows**, **SmartScreen** | Microsoft Corporation | the Windows build and its unsigned-installer warning | `docs/user/INSTALLATION.md`, `packaging/windows/INSTALL.txt` |
 | **JUCE** | Raw Material Software Limited | the framework Anamorph is built with | `THIRD_PARTY_LICENSES.md` §1 |
-| **AAX**, **Pro Tools** | Avid Technology, Inc. | AAX is named to state it is **Not Supported**; Pro Tools is named in the list of hosts with no in-repo test evidence | `docs/policies/COMPATIBILITY_POLICY.md`; `docs/architecture/COMPATIBILITY_MATRIX.md:14,40` |
+| **AAX**, **Pro Tools** | Avid Technology, Inc. | AAX is named to state it is **Not Supported**; Pro Tools is named in the list of hosts with no in-repo test evidence | `docs/policies/COMPATIBILITY_POLICY.md`; `docs/architecture/COMPATIBILITY_MATRIX.md:55,132` |
 | **ASIO** | Steinberg Media Technologies GmbH | named only to state it is not enabled | `THIRD_PARTY_LICENSES.md` §4 |
-| **REAPER**, **Ableton Live**, **Cubase**, **Nuendo**, **FL Studio**, **Bitwig Studio**, **Ardour**, **Qtractor** | Cockos Inc.; Ableton AG; Steinberg Media Technologies GmbH; Image-Line; Bitwig GmbH; the Ardour project; the Qtractor project | host-specific rescan and troubleshooting instructions | `docs/user/USER_MANUAL.md:96-102`, `docs/user/INSTALLATION.md`, `packaging/linux/INSTALL.txt:36` (Qtractor) |
+| **REAPER**, **Ableton Live**, **Cubase**, **Nuendo**, **FL Studio**, **Bitwig Studio**, **Ardour** | Cockos Inc.; Ableton AG; Steinberg Media Technologies GmbH; Image-Line; Bitwig GmbH; the Ardour project | host-specific rescan and troubleshooting instructions | `docs/user/USER_MANUAL.md:102-108`, `docs/user/INSTALLATION.md` |
 | **Linux** | Linus Torvalds | the Linux build target | throughout |
 | **OpenGL** | Khronos Group | the GPU compositing path on macOS/Windows | `THIRD_PARTY_LICENSES.md` §2 |
 | **Inno Setup**, **pluginval** | jrsoftware; Tracktion Corporation | build/CI tooling, never redistributed | `THIRD_PARTY_LICENSES.md` §6 |
 
 Owner names are the commonly stated proprietors of each mark. Only Steinberg Media Technologies
-GmbH (`NOTICE:161`), the Khronos Group (`NOTICE:322`) and Raw Material Software Limited
+GmbH (`NOTICE:170`), the Khronos Group (`NOTICE:489`) and Raw Material Software Limited
 (`NOTICE:23`) are independently recorded elsewhere in this repository; the rest are stated for
 identification only. *`[OWNER/LEGAL DECISION]` — verify each proprietor before any commercial use
 of these names.*
@@ -81,14 +81,27 @@ reproduced in [`NOTICE`](NOTICE) and inventoried in
 
 ## 4. Open review items
 
+The JUCE 9.0.7 SDK [introduction](https://github.com/juce-framework/JUCE/blob/ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a/modules/juce_audio_processors_headless/format_types/VST3_SDK/README.md#L25-L28)
+mentions a signing requirement. Its later [licensing section](https://github.com/juce-framework/JUCE/blob/ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a/modules/juce_audio_processors_headless/format_types/VST3_SDK/README.md#L244-L258)
+describes MIT terms, says proprietary licensing is no longer offered and
+treats branding separately. Review both passages with the current Steinberg
+terms before drawing a conclusion about any agreement.
+
+The bundled [usage guidelines](https://github.com/juce-framework/JUCE/blob/ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a/modules/juce_audio_processors_headless/format_types/VST3_SDK/VST3_Usage_Guidelines.pdf)
+address product materials and compatibility claims in sections 1-5 and
+first use and credits in section 15. The 0.11.1 manual and the three ZIP
+installation texts refer to VST3 without the section 15 credit. Review
+the intended distribution, marks, credits and any permitted artwork before
+public use. The MIT copyright notice covers the SDK code.
+
 | # | Item | Why it is here | Tracked as |
 |---|---|---|---|
-| 1 | **Steinberg VST 3** — the SDK *code* bundled with JUCE 9.0.7 is MIT, but the **VST name and logo**, and the terms for developing and distributing VST 3 plug-ins, are governed separately (the SDK ships `VST3_Usage_Guidelines.pdf`; its README refers to a *Steinberg VST 3 Plug-In SDK Licensing Agreement*). **Commercial VST3 distribution requires reviewing Steinberg's requirements separately.** No determination is made in this repository. | blocks commercial sale | `RH-R10` / `RH-F2` |
-| 2 | **Anamorph / RollyTech registration status** — unknown; see §1. | needed before any ™/® use | `RH-F1` |
+| 1 | **Steinberg VST 3.** Owner confirmed applicable conditions for planned freeware. Check credit placement on final materials. | Preparation | RH-R10 / RH-F2 |
+| 2 | **Anamorph and RollyTech.** Owner confirmed intended name and logo use. No registration claim. | Check before adding registration symbols | RH-F1 |
 | 3 | **Brand-usage policy for third parties** — does not exist; not needed for internal testing. | post-release | — |
 
-Items 1 and 2 are the same owner/legal work stream as the missing `LICENSE`/EULA and the
-commercial JUCE licence — see [`docs/COMMERCIAL_STATUS.md`](docs/COMMERCIAL_STATUS.md) for the
+The owner confirmations are dated 2026-12-31 UTC. For product terms and the
+commercial JUCE licence, see [commercial status](docs/COMMERCIAL_STATUS.md) for the
 consolidated list.
 
 ---

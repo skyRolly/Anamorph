@@ -62,6 +62,33 @@ from the 0.11.0 Draft. [Commercial status](COMMERCIAL_STATUS.md), the
 the free JUCE tier. KI-015, RISK-006 and RH-R11/RH-F1 retain the coverage
 check and unresolved product terms. No change to bundled licences.
 
+## Free binary distribution preparation - 2026-12-31 UTC
+
+[Commercial status](COMMERCIAL_STATUS.md), [README](../README.md),
+[EULA](../EULA.md), [trademarks](../TRADEMARKS.md) and [dependency notices](../THIRD_PARTY_LICENSES.md)
+distinguish scoped owner confirmations from the unapproved binary terms.
+[KI-015](KNOWN_ISSUES.md), [RISK-006](FUTURE_RISKS.md) and
+[RH-R10 / RH-R11](architecture/RELEASE_HARDENING_PLAN.md) retain the access,
+product-rights and delivery questions. [Handover](HANDOVER.md) and the [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
+keep the candidate unversioned. The [NOTICE](../NOTICE) commentary separates
+the VST3 SDK licence from mark guidance and preserves the upstream grants. No repository visibility, installer,
+user permission or existing release asset changes here.
+
+The owner requested the 2027 copyright year on the [About panel](../src/PluginEditor.cpp),
+[NOTICE](../NOTICE), legal and support documents, the user manual,
+installation guide and all three package instructions. Only the existing
+first-party year changes. Preserve third-party years and historical records.
+
+Use RollyTech for the proposed terms. [Privacy](../PRIVACY.md) records the
+planned 90-day correspondence and 30-day diagnostic attachment limits for
+future private support. They do not apply to public reports. Prepare only
+consent-based installation. Existing packages present no agreement.
+
+The audio privacy description follows the engine-owned display history in
+[ADR-0070](architecture/design-decisions/ADR-0070-validated-atomic-scope-windows.md),
+including its lifetime across editor closure. The verification guidance
+accounts for stripped binaries. No processing or data handling changed.
+
 ## Installation and upgrade guidance - 2026-12-29 UTC
 
 The [user manual](user/USER_MANUAL.md) and [installer guide](user/INSTALLATION.md)

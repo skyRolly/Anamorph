@@ -1,14 +1,14 @@
 # Anamorph — Privacy statement
 
-**Anamorph** · © 2026 RollyTech · Closed-source commercial audio software.
+**Anamorph** · © 2027 RollyTech · Closed-source commercial audio software.
 
 **Anamorph collects nothing, sends nothing and contacts no server.** It has no telemetry, no
 analytics, no usage reporting, no crash reporting, no licence check and no update check. It works
 fully offline and behaves identically with the network disconnected.
 
-Everything below is a statement of fact about the build in this repository, verified against the
-source, not a policy commitment about future versions. Each claim cites where it can be checked.
-This document is not legal advice.
+The technical sections describe the application in this repository.
+Section 4 separates current testing channels from a planned private support
+service. This document is not legal advice.
 
 ---
 
@@ -19,7 +19,7 @@ This document is not legal advice.
 | Fact | Evidence |
 |---|---|
 | The embedded web browser is disabled and libcurl is not linked, for every target — the plug-in, both test binaries, and the three off-by-default developer executables (benchmark, DSP dump, fuzz harness) | `CMakeLists.txt:510-511` (`JUCE_WEB_BROWSER=0`, `JUCE_USE_CURL=0`), `CMakeLists.txt:560, 564`, `CMakeLists.txt:612, 616`, `CMakeLists.txt:654, 658`, `CMakeLists.txt:697, 701`, `CMakeLists.txt:740, 744` |
-| Nothing under `src/` opens a network connection, so JUCE's networking code is never referenced and the linker drops it | `CMakeLists.txt:329` (`-Wl,--gc-sections`), `CMakeLists.txt:325` (`-Wl,-dead_strip`, Apple), `CMakeLists.txt:141` (`/OPT:REF`, MSVC); the shipped binary contains **no** `WebInputStream` symbol |
+| The release linker can discard unused code. This setting alone does not establish network behavior. | `CMakeLists.txt:329` (`-Wl,--gc-sections`), `CMakeLists.txt:325` (`-Wl,-dead_strip`, Apple), `CMakeLists.txt:141` (`/OPT:REF`, MSVC) |
 | JUCE's own usage reporting and splash screen are disabled | `CMakeLists.txt:532-533` (`JUCE_DISPLAY_SPLASH_SCREEN=0`, `JUCE_REPORT_APP_USAGE=0`) |
 | No analytics, telemetry, crash-reporting or update-check code exists in `src/` | no such symbol appears anywhere under `src/` |
 
@@ -33,7 +33,7 @@ control and outside this document's scope.
 
 ## 2. What is written to your disk
 
-Anamorph writes three kinds of file, all local, all containing only plug-in settings:
+The following local files can contain settings, names or paths:
 
 | What | Where | When |
 |---|---|---|
@@ -83,9 +83,16 @@ reproduction steps and the version/build number rather than on attachments — s
 
 ## 3. Audio
 
-Audio is processed **in memory, in real time, on your machine**. Anamorph does not record, buffer
-to disk, upload or retain your audio. The only audio-derived data that persists anywhere is the
-metering and vectorscope display, which lives in memory for as long as the editor is open.
+Anamorph processes audio in real time on your machine. It does not write
+your audio to disk, include audio samples in saved presets or plug-in
+state, or upload audio. Your host can record or render audio separately.
+
+The engine keeps up to 16,384 recent stereo output frames in memory for
+the vectorscope and spectrum display. New frames overwrite the oldest.
+Closing the editor does not clear this history. The buffer belongs to the
+processor and can remain in memory while processing is stopped.
+See the [output tap](src/dsp/AnamorphEngine.cpp), [display buffer](src/dsp/ScopeBuffer.h)
+and [lifetime test](tests/scope_snapshot_tests.h).
 
 ## 4. What you send us, by choosing to
 
@@ -103,8 +110,14 @@ contact without posting details. For anything else you should not post publicly,
 channel **if one was given to you** for this testing round ([`SUPPORT.md`](SUPPORT.md) §3); no
 private address is recorded in this repository.
 
-*`[OWNER DECISION]` — how test reports and tester contact details are retained, for how long, and
-under which controller, is not settled. No retention or processing commitment is made here.*
+**Planned private support.** RollyTech has selected the following limits
+for a future private channel. They do not apply to the public issue tracker
+or establish a current deletion service. Restrict access to authorized
+support staff. Delete private correspondence within 90 days of case closure.
+Delete diagnostic attachments as soon as they are no longer needed and
+within 30 days of closure. Document any legally required retention separately.
+Verify provider copies, backup expiry, access controls and deletion before
+opening the channel. Do not send unsanitized material.
 
 ## 5. Third-party components
 
@@ -112,10 +125,9 @@ Anamorph statically compiles third-party libraries (JUCE and the components it v
 inventoried in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and attributed in
 [`NOTICE`](NOTICE). **None of them is a network, analytics or telemetry component** — the set is
 GUI rendering, text shaping, image/audio codecs, the plug-in format SDKs and OpenGL declarations.
-No networking component appears in the compiled-in inventory (`THIRD_PARTY_LICENSES.md` §2), and
-the `ldd`-verified list of dynamically linked system libraries (§5, lines 174-176) contains no
-`libcurl`. `THIRD_PARTY_LICENSES.md` §4 records the components present in the JUCE tree but not
-built into Anamorph.
+The [historical Linux dependency list](THIRD_PARTY_LICENSES.md#5-dynamically-linked-system-libraries)
+does not include libcurl. The [excluded components](THIRD_PARTY_LICENSES.md#4-present-in-the-juce-tree-but-not-built-into-anamorph)
+are documented separately. The list describes the inspected build and system.
 
 ## 6. Children / special categories
 
@@ -126,21 +138,21 @@ regime is made here; see the `[OWNER/LEGAL DECISION]` note in §7.
 
 ## 7. Scope and changes
 
-This statement describes Anamorph **0.9.0** as built from this repository. If a future version ever
+This statement describes Anamorph **0.11.1** as built from this repository. If a future version ever
 adds a network feature — licence activation, update checking or anything else — this document must
 be revised in the same change, and the revision is a
 [`DOCUMENTATION_LIFECYCLE_POLICY`](docs/policies/DOCUMENTATION_LIFECYCLE_POLICY.md) obligation, not
 an optional one.
 
-*`[OWNER/LEGAL DECISION]` — a controller identity, a contact address for data questions, and any
-statutory disclosure required in a market of sale (e.g. GDPR Article 13/14 information) are not
-recorded in this repository. They must be settled before commercial distribution — tracked with
-the other licensing/legal items as `RH-F1` in
-[`docs/architecture/RELEASE_HARDENING_PLAN.md`](docs/architecture/RELEASE_HARDENING_PLAN.md).*
+*`[OWNER/LEGAL DECISION]` - Before public distribution, RollyTech must
+confirm the required disclosures and a working contact for privacy queries.
+See [commercial status](docs/COMMERCIAL_STATUS.md) and
+[RH-F1](docs/architecture/RELEASE_HARDENING_PLAN.md).*
 
 ---
 
-**Verify it yourself.** Every claim in §1 is checkable without trusting this document: the
-compile-time switches are in `CMakeLists.txt`, the shipped binary carries no `WebInputStream`
-symbol (`nm -C` on the installed VST3), and a network monitor pointed at the Standalone or at
-your host will show Anamorph opening no connection.
+**How to check.** Inspect the build settings above and the application
+code under `src/`. A stripped release binary can return no symbols for
+`nm -C`. Absence of a particular symbol in that output cannot establish
+whether the application uses the network. When observing a running
+instance, distinguish the host and any external browser from Anamorph.

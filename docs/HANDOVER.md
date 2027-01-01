@@ -7,6 +7,14 @@ binds the eleven files to Release build 10 and separates installed-file
 checks from end-user trust and distribution decisions. Keep both 0.11.x
 Drafts unpublished. RISK-017, RISK-021 and RISK-022 remain open.
 
+**Public release preparation - 2026-12-31 UTC.** PR #349 merged at
+`8b5fd941`. Its [main run](https://github.com/skyRolly/Anamorph/actions/runs/53015820779)
+completed the platform matrix. The [branch run](https://github.com/skyRolly/Anamorph/actions/runs/53009958329)
+retains four cancelled jobs. Do not conflate those results or replay that
+branch before the access decision is implemented. The [owner scope](COMMERCIAL_STATUS.md)
+covers preparation of free binaries. No new public grant, visibility change,
+version bump, tag or Draft edit is authorized.
+
 **Historical 0.11.1 release hold - 2026-12-29 UTC.** PR #347 merged as `64f4a03a`.
 [Integrated validation](https://github.com/skyRolly/Anamorph/actions/runs/52580330431)
 failed the required native Intel AppKit replay at check 23. Preserve the

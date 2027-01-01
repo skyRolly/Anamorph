@@ -10,7 +10,7 @@ testing the build, and the definition of what a usable test report contains.
 
 ## 1. What you have, and what you don't
 
-**Anamorph is closed-source commercial software.** © 2026 RollyTech. All rights reserved.
+**Anamorph is closed-source commercial software.** © 2027 RollyTech. All rights reserved.
 
 Having a test build gives you permission to **install it, use it, and report what you find** —
 nothing else. Specifically:

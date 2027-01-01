@@ -36,9 +36,20 @@ The notes match the tagged Changelog. Public distribution remains on hold.
 | [Windows](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/artifacts/18205533739) | Exact installer hash and all installed payload hashes match. VST3, Standalone and both selections covered install, reinstall and removal. |
 | [macOS](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/artifacts/18208098836) | Exact package hash and 17 installed files match the default three-component ZIP payload. No claim about custom selections or co-installation. |
 
-Before public evaluation, review [distribution rights and support](../docs/COMMERCIAL_STATUS.md),
-same-name overwrite without a prompt (State test 102 leg K), signing,
-notarization and clean-machine installation of any proposed public binaries.
+## Proposed 0.11.2 scope - 2026-12-31 UTC
+
+Prepare a no-charge release on all three platforms. Start with isolated
+Linux installation and upgrade checks. Keep the [distribution terms and
+support plan](../docs/COMMERCIAL_STATUS.md) under review. The owner has
+confirmed the applicable JUCE, Steinberg and brand conditions for this
+scope. Do not infer a distribution grant or sales approval.
+
+Verify SHA-256 and describe the limits of an unsigned download. Keep
+public release and any change to signing, package contents or the hosting
+model separate. Review same-name preset replacement separately before
+changing the existing no-prompt behaviour (State test 102 leg K). A new
+version would still require the full release gates and source-bound checks.
+
 The current Windows installer and payloads have no embedded Authenticode
 signatures. The macOS bundles are ad-hoc signed and the package is unsigned.
 Hosted installs do not establish end-user OS trust. Keep RISK-017,

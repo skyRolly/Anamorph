@@ -231,4 +231,4 @@ after that, [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) and the internal testing gui
 
 ---
 
-*Anamorph is © 2026 RollyTech — www.rolly.tech. All rights reserved.*
+*Anamorph is © 2027 RollyTech — www.rolly.tech. All rights reserved.*
