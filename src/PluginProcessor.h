@@ -542,6 +542,7 @@ public:
     // `pollUndoCoalesce` with the one acquisition made a try, because a save is reachable from a
     // pumped click and must not wait for `soundReplacement`. See the definition.
     void rebaselineAfterSave();
+    void refreshSavedPresetBaselines();
 
     // Test seams (D-2): EMPTY in production, so each costs one null check on a
     // non-audio path. A harness installs one to run code at an ownership boundary

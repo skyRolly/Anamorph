@@ -2,6 +2,7 @@
 
 #include "preset_choice_fixture.h"
 #include "PresetStorage.h"
+#include <thread>
 
 namespace presetReplacementTests
 {
@@ -125,8 +126,175 @@ static void storageControls (const juce::File& folder)
     target.deleteFile();
 }
 
+// A write changes the reference sound, not the gesture endpoints. Exercise the
+// actual caption as well as the metadata, including a Save before the next poll.
+static void checkReplacementHistory (bool polled)
+{
+    using Op = Manager::OpResult;
+    const auto dir = state_test_filesystem::temporaryDirectory.getChildFile (polled ? "history" : "immediate");
+    const juce::ScopedValueSetter<juce::File> scope (Manager::testPresetDirectory(), dir);
+    auto owner = std::make_unique<Processor>();
+    owner->prepareToPlay (48000.0, 128);
+    auto& pm = owner->getPresets();
+    const juce::String name ("Pulse");
+    const auto file = dir.getChildFile (name + Manager::fileSuffix());
+    auto* width = owner->getAPVTS().getParameter (pid::width);
+    const auto bits = [&] { return std::bit_cast<std::uint32_t> (width->getValue()); };
+    const auto before = bits();
+    check (pm.saveUser (name) == Op::completed, "history: seeded the user file");
+    const auto original = read (file);
+    const auto oldBaseline = pm.baseline();
+
+    std::unique_ptr<juce::AudioProcessorEditor> window (owner->createEditor());
+    auto& editor = dynamic_cast<Editor&> (*window);
+    auto* save = find<juce::Button> (editor, [] (auto& b) { return b.getButtonText() == "Save"; });
+    auto* label = find<juce::Button> (editor, [] (auto& b) { return b.getComponentID() == "presetname"; });
+    auto* undo = find<juce::Button> (editor, [] (auto& b) { return b.getTooltip() == "Undo"; });
+    auto* redo = find<juce::Button> (editor, [] (auto& b) { return b.getTooltip() == "Redo"; });
+    check (save && label && undo && redo, "history: found the four real controls");
+    if (! save || ! label || ! undo || ! redo) return;
+
+    width->beginChangeGesture();
+    width->setValueNotifyingHost (0.25f);
+    width->endChangeGesture();
+    const auto after = bits();
+    if (polled) owner->pollUndoCoalesce();
+    check (before != after && pm.isDirty() && owner->canUndo() == polled, "history: edit and poll premise");
+    editor.showSavePreset (true);
+    save->onClick();
+    auto* replace = find<juce::Button> (editor, [] (auto& b) { return b.getButtonText() == "Replace"; });
+    check (replace != nullptr, "history: same name opened the actual replacement prompt");
+    if (replace == nullptr) return;
+    replace->onClick();
+    const auto saved = read (file);
+    const auto baseline = pm.baseline();
+    auto peer = std::make_unique<Processor>();
+    check (saved != original && baseline != oldBaseline && pm.selection().file == file
+           && peer->getPresets().loadFile (file) == Op::completed
+           && std::bit_cast<std::uint32_t> (peer->getAPVTS().getParameter (pid::width)->getValue()) == after,
+           "history: independent file load restores the new Width");
+    const auto matches = [&] (std::uint32_t expected, bool dirty) {
+        const auto text = name + (dirty ? " *" : "");
+        return bits() == expected && pm.isDirty() == dirty && pm.baseline() == baseline
+            && pm.selection().file == file && label->getButtonText() == text && label->getTitle() == text;
+    };
+    check (matches (after, false) && owner->canUndo(), "history: saved sound has no star and retains the edit");
+    for (int cycle = 0; cycle < 2; ++cycle)
+    {
+        undo->onClick();
+        check (matches (before, true) && owner->canRedo() && ! owner->canUndo() && read (file) == saved,
+               "history: Undo shows the star against the replacement and never rewrites the file");
+        redo->onClick();
+        check (matches (after, false) && owner->canUndo() && ! owner->canRedo() && read (file) == saved,
+               "history: Redo clears both stars against the replacement without a second Save");
+    }
+
+    // A rejected revision and an unreadable file cannot become a new baseline.
+    const auto stale = Manager::inspectSave (name);
+    const juce::String broken ("<!DOCTYPE invalid><ANAMORPH/>");
+    check (file.replaceWithText (broken) && pm.saveUser (stale, {}) == Op::failed
+           && pm.loadFile (file) == Op::failed && matches (after, false),
+           "history: stale Save and malformed Load preserve the last successful baseline");
+    undo->onClick();
+    check (matches (before, true) && file.loadFileAsString() == broken, "history: Undo ignores damaged disk content");
+    check (file.deleteFile(), "history: removed the damaged file");
+    redo->onClick();
+    check (matches (after, false) && ! file.exists(), "history: Redo uses memory and never recreates a missing file");
+
+    // Redo moves Width only. An unrelated host value must still keep the star on.
+    undo->onClick();
+    auto* gain = owner->getAPVTS().getParameter (pid::outputGain);
+    const auto savedGain = gain->getValue();
+    gain->setValueNotifyingHost (0.75f);
+    const auto hostGain = gain->getValue();
+    owner->pollUndoCoalesce();
+    redo->onClick();
+    check (! juce::exactlyEqual (savedGain, hostGain) && juce::exactlyEqual (gain->getValue(), hostGain)
+           && matches (after, true), "history: Redo preserves unrelated automation and its star");
+    gain->setValueNotifyingHost (savedGain);
+    owner->pollUndoCoalesce();
+    check (! pm.isDirty(), "history: matching all saved values clears the marker");
+
+    owner->editorBeingDeleted (window.get());
+    window.reset();
+    owner->releaseResources();
+}
+
+static void checkSavedSlots()
+{
+    using Op = Manager::OpResult;
+    const auto dir = state_test_filesystem::temporaryDirectory.getChildFile ("saved-slots");
+    const juce::ScopedValueSetter<juce::File> scope (Manager::testPresetDirectory(), dir);
+    auto p = std::make_unique<Processor>();
+    p->prepareToPlay (48000.0, 128);
+    auto& pm = p->getPresets();
+    const auto name = pm.currentName();
+    const auto factory = pm.selection();
+    const auto first = pm.baseline();
+    check (factory.kind == Manager::Selection::Kind::factory && pm.saveUser (name) == Op::completed,
+           "slots: user row deliberately shares the factory name");
+    const auto user = pm.selection();
+    auto* width = p->getAPVTS().getParameter (pid::width);
+    const auto edit = [&] (float value) {
+        width->beginChangeGesture();
+        width->setValueNotifyingHost (value);
+        width->endChangeGesture();
+        p->pollUndoCoalesce();
+    };
+    p->abCopyToOther();
+    edit (0.25f);
+    check (pm.saveUser (name) == Op::completed && ! pm.isDirty(), "slots: overwrite A while B retains the first sound");
+    const auto second = pm.baseline();
+    juce::MemoryBlock session;
+    std::thread host ([&] { p->getStateInformation (session); });
+    host.join();
+    auto reopened = std::make_unique<Processor>();
+    reopened->setStateInformation (session.getData(), (int) session.getSize());
+    reopened->abSwitchTo (1);
+    check (reopened->getPresets().isDirty() && reopened->getPresets().baseline() == second,
+           "slots: a host save already sees B compared with the newly written sound");
+    p->abSwitchTo (1);
+    check (pm.selection() == user && pm.isDirty() && pm.baseline() == second, "slots: B retains its sound and gains a star");
+    p->undo();
+    check (pm.selection() == factory && ! pm.isDirty() && pm.baseline() == first, "slots: same-name factory row stays clean");
+    p->redo();
+    check (pm.selection() == user && pm.isDirty() && pm.baseline() == second, "slots: Copy Redo restores the older sound, dirty");
+    check (pm.loadFile (user.file) == Op::completed && ! pm.isDirty(), "slots: load the new sound in B");
+    p->undo();
+    check (pm.isDirty() && p->canRedo(), "slots: leave the whole preset load on B's Redo stack");
+    p->abSwitchTo (0);
+    edit (0.75f);
+    {
+        Processor::ScopedUserTransaction tx (*p);
+        check (pm.saveUser (name) == Op::deferred && pm.baseline() == second && pm.isDirty(),
+               "slots: no rebase when only queued");
+    }
+    const auto third = pm.baseline();
+    check (third != second && ! pm.isDirty(), "slots: deferred write committed the next baseline");
+    p->abSwitchTo (1);
+    p->redo();
+    check (juce::exactlyEqual (width->getValue(), 0.25f) && pm.isDirty() && pm.baseline() == third,
+           "slots: B's whole Redo keeps its old endpoint but knows the latest save");
+    p->undo();
+    check (pm.isDirty() && pm.baseline() == third, "slots: whole Undo also uses the latest baseline");
+
+    const auto external = dir.getSiblingFile (user.file.getFileName());
+    check (user.file.copyFileTo (external) && pm.loadFile (external) == Op::completed,
+           "slots: distinct file with identical label and bytes");
+    const auto externalBase = pm.baseline();
+    edit (0.25f);
+    check (pm.saveUser (name) == Op::completed && pm.selection() == user, "slots: saved to the catalog, not the external file");
+    p->undo();
+    check (pm.currentName() == name && pm.selection().file == external && pm.baseline() == externalBase && ! pm.isDirty(),
+           "slots: unrelated same-name user file keeps its own reference sound");
+    p->releaseResources();
+}
+
 static void run()
 {
+    checkReplacementHistory (true);
+    checkReplacementHistory (false);
+    checkSavedSlots();
     std::printf ("Preset replacement: direct file identity, explicit choice and queued Save ownership\n");
     const auto dir = state_test_filesystem::temporaryDirectory.getChildFile ("replace-choice");
     check (dir.createDirectory().wasOk(), "private preset directory created");
@@ -175,7 +343,7 @@ static void run()
     pm.onAboutToSave = [&, old = pm.onAboutToSave] { ++starts; if (old) old(); };
     pm.beforeStateCapture = [&, old = pm.beforeStateCapture] { ++captures; if (old) old(); };
     pm.onSaved = [&, old = pm.onSaved] { ++saves; if (old) old(); };
-    pm.onMetaChanged = [&, old = pm.onMetaChanged] { ++metadata; if (old) old(); };
+    pm.onMetaChanged = [&, old = pm.onMetaChanged] (auto change) { ++metadata; if (old) old (change); };
     const auto initial = effects();
 
     std::unique_ptr<juce::AudioProcessorEditor> window (owner->createEditor());

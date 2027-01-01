@@ -200,7 +200,7 @@ struct NativeWindow
         pm.onLoaded = [this, old = pm.onLoaded] { ++loads; if (old) old(); };
         pm.beforeStateCapture = [this, old = pm.beforeStateCapture] { ++captures; if (old) old(); };
         pm.onSaved = [this, old = pm.onSaved] { ++saves; if (old) old(); };
-        pm.onMetaChanged = [this, old = pm.onMetaChanged] { ++metadata; if (old) old(); };
+        pm.onMetaChanged = [this, old = pm.onMetaChanged] (auto change) { ++metadata; if (old) old (change); };
         proc->prepareToPlay (48000.0, 128);
     }
 

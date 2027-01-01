@@ -952,7 +952,7 @@ PresetManager::OpResult PresetManager::loadAdopted (int index, const juce::Value
     sel = e.isFactory ? Selection { Selection::Kind::factory,  e.factoryId, {} }
                       : Selection { Selection::Kind::userFile, {},          e.file };
     sigAtLoad = applied;
-    if (onMetaChanged) onMetaChanged();
+    if (onMetaChanged) onMetaChanged (MetaChange::adopted);
     if (onLoaded) onLoaded(); // record the switch as ONE undo step (name/baseline now reflect the new preset)
     if (onComplete) onComplete (true);
     soundApplied.settle();
@@ -1075,7 +1075,7 @@ void PresetManager::applyParsedFile (const juce::File& f, const juce::ValueTree&
     // leaves the menu unticked, which is what it should show (#4).
     sel = { Selection::Kind::userFile, {}, f };
     sigAtLoad = soundSignatureAfterLoading (apvts, sound);   // from the bytes, no live read (§18, KI-029; §19)
-    if (onMetaChanged) onMetaChanged();
+    if (onMetaChanged) onMetaChanged (MetaChange::adopted);
     if (onLoaded) onLoaded(); // record the switch as ONE undo step (name/baseline now reflect the new preset)
     if (completion) completion (true);
     soundApplied.settle();
@@ -1328,7 +1328,7 @@ PresetManager::SaveResult PresetManager::writeUserPreset (const SavePlan& plan)
     // flavours exist. The marker is unmoved by it: each side is compared against the
     // baseline built for its own path.
     sigAtLoad = soundSignatureForSavedTree (apvts, savedSound);
-    if (onMetaChanged) onMetaChanged();
+    if (onMetaChanged) onMetaChanged (MetaChange::saved);
     if (onSaved) onSaved(); // re-baseline the processor's undo snapshot onto the saved preset
     return SaveResult::saved;
 }

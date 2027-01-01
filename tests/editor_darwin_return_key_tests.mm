@@ -226,9 +226,9 @@ struct Window
             ++saved;
             if (previous) previous();
         };
-        presets.onMetaChanged = [this, previous = presets.onMetaChanged] {
+        presets.onMetaChanged = [this, previous = presets.onMetaChanged] (auto change) {
             ++metadata;
-            if (previous) previous();
+            if (previous) previous (change);
         };
     }
 

@@ -136,7 +136,8 @@ public:
     // The preset "metadata" that must travel WITH a state set through undo / A-B /
     // copy (#6): the base preset name and the clean-signature it was loaded at.
     // isDirty() = (current sound != baseline), so restoring both reproduces the
-    // exact name + dirty-star the state had.
+    // name and compares the restored sound with that reference. A successful
+    // write refreshes the reference for the same user path in this instance.
     juce::String baseline() const noexcept { return sigAtLoad; }
     const Selection& selection() const noexcept { return sel; }
     // `sourceSel` carries the identity (#4) so an A/B switch, an undo or a session restore
@@ -167,7 +168,7 @@ public:
         current = name;
         sigAtLoad = baselineSig;
         sel = sourceSel;
-        if (onMetaChanged) onMetaChanged();
+        if (onMetaChanged) onMetaChanged (MetaChange::adopted);
     }
 
     // The sound signature of an APVTS's parameters, as a pure function of the
@@ -492,7 +493,10 @@ public:
     // so an off-message-thread save can never read a stale name or identity.
     // Fired after the fields are set and before onLoaded / onSaved. Empty when no
     // processor wires it up (safe to skip).
-    std::function<void()> onMetaChanged;
+    // Only a completed write changes what earlier states of that file
+    // compare against. Restoring metadata never grants that authority.
+    enum class MetaChange { adopted, saved };
+    std::function<void (MetaChange)> onMetaChanged;
 
     // S10: set by the processor -- generation counter of the sound-parameter
     // values, bumped on every value change. Lets isDirty() reuse its last
