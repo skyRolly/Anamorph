@@ -27,6 +27,44 @@ static T* find (juce::Component& root, Predicate matches)
     return nullptr;
 }
 
+static void checkSaveAnimations (Editor& editor, juce::Button& save, const presetChoice::Buttons& choice)
+{
+    auto* toggle = find<juce::ToggleButton> (editor, [] (auto& b) { return b.getButtonText() == "UI Animations"; });
+    auto* cancel = find<juce::Button> (*save.getParentComponent(), [&] (auto& b) {
+        return b.getParentComponent() == save.getParentComponent() && b.getButtonText() == "Cancel";
+    });
+    check (toggle && toggle->onClick && cancel, "found the actual Settings switch and Save pair");
+    if (! toggle || ! toggle->onClick || ! cancel) return;
+
+    const auto initial = toggle->getToggleState();
+    const auto setAnimations = [&] (bool on) {
+        toggle->setToggleState (on, juce::dontSendNotification);
+        toggle->onClick();
+    };
+    // No peer: all four hover targets are off. Start mid-fade to exercise
+    // the real per-frame driver without requiring a display or a cursor.
+    const std::array<juce::Button*, 4> buttons { &save, cancel, choice.replace, choice.cancel };
+    for (auto* b : buttons)
+    {
+        check (b->getProperties().contains ("hovA") && b->getProperties().contains ("actA"),
+               "Save action registered with the shared animation driver");
+        b->getProperties().set ("hovA", 0.5);
+    }
+    setAnimations (true);
+    editor.stepMicroAnims (0.016);
+    const auto value = [] (juce::Button* b) { return (double) b->getProperties()["hovA"]; };
+    const auto expected = value (&save);
+    check (expected > 0.0 && expected < 0.5 && std::all_of (buttons.begin(), buttons.end(), [&] (auto* b) {
+        return juce::exactlyEqual (value (b), expected);
+    }), "all four Save actions take the same intermediate hover step");
+    setAnimations (false);
+    editor.stepMicroAnims (0.016);
+    check (std::all_of (buttons.begin(), buttons.end(), [&] (auto* b) {
+        return juce::exactlyEqual (value (b), 0.0);
+    }), "disabling UI Animations lands all four buttons immediately");
+    setAnimations (initial);
+}
+
 static void storageControls (const juce::File& folder)
 {
     // Test the commit primitives after the final existence check. Omitting
@@ -165,6 +203,10 @@ static void run()
     const auto originalBounds = save->getBounds();
     const auto question = open();
     if (! question.matches (name)) return;
+    checkSaveAnimations (editor, *save, question);
+    check (question.replace->getLocalBounds() == save->getLocalBounds()
+           && question.cancel->getLocalBounds() == save->getLocalBounds(),
+           "both choices preserve Save's target size");
     auto stale = question.replace->onClick;
     check (! originalBounds.intersects (question.replace->getBoundsInParent().translated (
               question.replace->getParentComponent()->getX(), question.replace->getParentComponent()->getY())),
@@ -172,9 +214,11 @@ static void run()
     save->onClick();
     check (static_cast<juce::Component*> (question.replace.getComponent())->keyPressed (juce::KeyPress (juce::KeyPress::returnKey))
            && effects() == initial && pm.isDirty() && read (file) == original,
-           "Return, a duplicate Save and opening the question have no backend effects");
+           "An unbound Return, a duplicate Save and opening the question have no backend effects");
     if (! question.matches (name)) return;
     question.cancel->onClick();
+    editor.stepMicroAnims (0.016);
+    check (question.replace == nullptr && question.cancel == nullptr, "cancel retired both temporary actions");
     check (panel.isVisible() && field->isVisible() && field->getText() == "  Wide Master  "
            && field->getHighlightedRegion() == selection && effects() == initial,
            "Cancel restores exact entry and selection without submitting");

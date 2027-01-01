@@ -65,7 +65,7 @@ function(anamorph_prepare_juce_overlay upstream unpatched_binary source_result b
         set(platform Windows)
         set(host Windows)
         set(patch_name juce-9.0.7-windows-ordered-confirmation.patch)
-        set(patch_hash ec7e88c3a70bebe5fb01976de53aed407f622d25f6a8cb46a6c58bf4d7fb4c58)
+        set(patch_hash c06ae73bae04b66ff469fe4b989e4df11367d7b290f9be42257853e063307710)
         set(marker modules/juce_gui_basics/keyboard/juce_KeyPress.h)
         set(marker_definition "^[ 	]*#[ 	]*define[ 	]+JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION[ 	]+1[ 	]*$")
     else()

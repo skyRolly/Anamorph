@@ -191,13 +191,15 @@ struct NativeWindow
     std::unique_ptr<AnamorphAudioProcessor> proc { std::make_unique<AnamorphAudioProcessor>() };
     Events events;
     juce::DocumentWindow window { "Anamorph Return regression", juce::Colours::black, 0 };
-    int loads = 0, metadata = 0;
+    int loads = 0, metadata = 0, captures = 0, saves = 0;
 
     NativeWindow()
     {
         for (auto* p : proc->getParameters()) p->addListener (&events);
         auto& pm = proc->getPresets();
         pm.onLoaded = [this, old = pm.onLoaded] { ++loads; if (old) old(); };
+        pm.beforeStateCapture = [this, old = pm.beforeStateCapture] { ++captures; if (old) old(); };
+        pm.onSaved = [this, old = pm.onSaved] { ++saves; if (old) old(); };
         pm.onMetaChanged = [this, old = pm.onMetaChanged] { ++metadata; if (old) old(); };
         proc->prepareToPlay (48000.0, 128);
     }
@@ -648,28 +650,37 @@ private:
             auto& replace = button ("Replace");
             auto& cancel = button ("Cancel");
             juce::MemoryBlock now;
-            require (cancel.hasKeyboardFocus (false) && replace.getRight() < cancel.getX()
+            require (replace.hasKeyboardFocus (false) && replace.getRight() < cancel.getX()
                      && primary.metadata == expectedMeta - 1 && existing.loadFileAsData (now) && now == *seed,
-                     "Return opens Replace left, Cancel right with safe focus and no write");
-            x.key (XK_Shift_L, 1); x.tap (XK_Tab); x.key (XK_Shift_L, 0);
+                     "Return opens on Replace left, Cancel right with no write");
+            auto& field = get<juce::TextEditor> ([] (auto& f) { return f.getTitle() == "SAVE PRESET"; }, "hidden Save field", false);
+            require (presetChoice::Buttons (field).exposesActions ("Return native save"),
+                     "two named and ordered actions expose the full target and consequence");
+            require (static_cast<juce::Component&> (replace).keyPressed (juce::KeyPress (juce::KeyPress::returnKey)),
+                     "a constructed Return reached the focused button");
+            saveCommandFence = fencePostedSaveCommands();
+            queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
         });
-        step ([this] {
-            auto& replace = button ("Replace");
-            require (replace.hasKeyboardFocus (false), "Shift+Tab selects Replace");
-            returnDelivery.deliveries = 0;
-            replace.addKeyListener (&returnDelivery);
-        });
-        tap (XK_KP_Enter);
         step ([this, existing, seed] {
-            auto& replace = button ("Replace");
-            replace.removeKeyListener (&returnDelivery);
+            if (waitForQueuedSave (! *saveCommandFence)) return;
             juce::MemoryBlock now;
-            require (returnDelivery.deliveries == 1 && primary.metadata == expectedMeta - 1
-                     && existing.loadFileAsData (now) && now == *seed,
-                     "delivered keypad Enter cannot activate focused Replace");
+            require (*saveCommandFence && button ("Replace").hasKeyboardFocus (false)
+                     && primary.metadata == expectedMeta - 1 && existing.loadFileAsData (now) && now == *seed,
+                     "a constructed Return has no authority even on the focused button");
         });
         tap (XK_Tab);
         step ([this] { require (button ("Cancel").hasKeyboardFocus (false), "Tab selects Cancel"); });
+        step ([this] { x.key (XK_Shift_L, 1); x.tap (XK_Tab); x.key (XK_Shift_L, 0); });
+        step ([this] { require (button ("Replace").hasKeyboardFocus (false), "Shift+Tab selects Replace"); });
+        tap (XK_Tab);
+        tap (XK_KP_Enter);
+        step ([this, existing, seed] {
+            auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "editing on Cancel");
+            juce::MemoryBlock now;
+            require (field.getText() == "Return native save" && primary.metadata == expectedMeta - 1
+                     && existing.loadFileAsData (now) && now == *seed, "keypad Enter on Cancel only returns to editing");
+        });
+        tap (XK_Return);
         tap (XK_Escape);
         step ([this] {
             auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "editing on Escape");
@@ -686,7 +697,7 @@ private:
         });
         step ([this, existing, seed] {
             juce::MemoryBlock now;
-            require (button ("Cancel").hasKeyboardFocus (false) && existing.loadFileAsData (now)
+            require (button ("Replace").hasKeyboardFocus (false) && existing.loadFileAsData (now)
                      && now == *seed && primary.metadata == expectedMeta - 1, "prior posted Replace lost its authority");
             click (button ("Replace"));
         });
@@ -698,7 +709,6 @@ private:
         });
         openSave ("Return native save");
         tap (XK_Return);
-        step ([this] { x.key (XK_Shift_L, 1); x.tap (XK_Tab); x.key (XK_Shift_L, 0); });
         step ([this] {
             require (button ("Replace").hasKeyboardFocus (false), "intentional keyboard replacement has focus");
             x.key (XK_Control_L, 1); x.key (XK_Shift_L, 1); x.tap (XK_space);
@@ -724,6 +734,57 @@ private:
         const unsigned long confirmKeys[] { XK_Return, XK_KP_Enter };
         for (const auto key : confirmKeys)
         {
+            // Opening the question must not promote a held key or the other
+            // physical key to a second confirmation. Witness the delivery.
+            const unsigned long other = key == XK_Return ? XK_KP_Enter : XK_Return;
+            auto priorBytes = std::make_shared<juce::MemoryBlock>();
+            auto counts = std::make_shared<std::pair<int, int>>();
+            step ([this, existing, priorBytes, key, counts] {
+                require (existing.loadFileAsData (*priorBytes), "loaded the prior user preset for the held-key case");
+                *counts = { primary.captures, primary.saves };
+                primary.set (pid::width, key == XK_Return ? 1.2f : 1.3f);
+            });
+            openSave ("Return native save");
+            step ([this, key] { x.key (key, 1); });
+            step ([this] {
+                auto& replace = button ("Replace");
+                require (replace.hasKeyboardFocus (false), "opening press reached the replacement question");
+                returnDelivery.deliveries = 0;
+                replace.addKeyListener (&returnDelivery);
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this, key, other] {
+                if (waitForQueuedSave (returnDelivery.deliveries == 0)) return;
+                require (returnDelivery.deliveries > 0 && x.isDown (key), "autorepeat reached focused Replace");
+                returnDelivery.deliveries = 0;
+                x.tap (other);
+                x.key (key, 0);
+            });
+            step ([this] {
+                button ("Replace").removeKeyListener (&returnDelivery);
+                require (returnDelivery.deliveries > 0, "overlap reached the focused button while the opener was held");
+                saveCommandFence = fencePostedSaveCommands();
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this, existing, priorBytes, counts, key] {
+                if (waitForQueuedSave (! *saveCommandFence)) return;
+                juce::MemoryBlock now;
+                require (*saveCommandFence && ! x.isDown (key) && button ("Replace").hasKeyboardFocus (false)
+                         && primary.captures == counts->first && primary.saves == counts->second
+                         && primary.metadata == expectedMeta - 1 && existing.loadFileAsData (now) && now == *priorBytes,
+                         "held, repeated and overlapping Returns cannot authorize the overwrite");
+                x.tap (key);
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this, existing, priorBytes, counts] {
+                if (waitForQueuedSave (primary.metadata < expectedMeta)) return;
+                juce::MemoryBlock now;
+                require (primary.metadata == expectedMeta && primary.captures == counts->first + 1
+                         && primary.saves == counts->second + 1 && existing.loadFileAsData (now) && now != *priorBytes
+                         && ! primary.proc->getPresets().isDirty()
+                         && ! find<juce::Button> (primary.editor(), [] (auto& b) { return b.getButtonText() == "Replace"; }),
+                         "fresh Return on Replace captured and committed once and closed the question");
+            });
             const juce::String name = key == XK_Return ? "Held Return save" : "Held keypad Enter save";
             const auto file = anamorph::PresetManager::presetDirectory().getChildFile (name + ".anamorph");
             selectSave();

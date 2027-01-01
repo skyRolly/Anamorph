@@ -802,6 +802,58 @@ void sameWindowEquivalentRouting (Fixture& test)
     run (second, first, keypadEnter, "Darwin same-window keypad z");
 }
 
+void confirmReplacement (Fixture& test, unsigned short opener, unsigned short other)
+{
+    Window window (test);
+    const juce::String name = opener == mainReturn ? "Replace via Return" : "Replace via keypad";
+    editExisting (test, window, name);
+    const auto file = presetFile (name);
+    const auto baseline = bytes (test, file);
+    window.open();
+    window.openDialog();
+    const auto state = window.state();
+    const auto width = window.width();
+    const auto [r, c, a, w, m] = window.effects();
+    auto* original = test.keyEvent (window.view(), opener, true);
+    test.dispatch (window.view(), original, true);
+    test.saveFence();
+    const presetChoice::Buttons question (*window.nameField);
+    test.require (question.exposesActions (name) && question.replace->hasKeyboardFocus (false)
+                  && window.effects() == std::tuple { r + 1, c + 1, a, w, m } && bytes (test, file) == baseline,
+                  "field Return focused accessible Replace without writing");
+
+    KeyWitness witness;
+    const Listen observe (*question.replace, witness);
+    const auto rejected = [&] (unsigned short key, bool repeat) {
+        const auto prior = witness.returns;
+        down (test, window, key, repeat);
+        test.saveFence();
+        test.require (witness.returns > prior && witness.fresh == 0 && question.matches (name)
+                      && question.replace->hasKeyboardFocus (false) && window.state() == state
+                      && window.effects() == std::tuple { r + 1, c + 1, a, w, m } && bytes (test, file) == baseline,
+                      "held or overlapping native Return reached Replace but could not submit");
+    };
+    rejected (opener, true);
+    rejected (other, false);
+    up (test, window, opener);
+    rejected (other, true);
+    up (test, window, other);
+    test.dispatch (window.view(), original, true);
+    test.saveFence();
+    test.require (witness.fresh == 0 && window.effects() == std::tuple { r + 1, c + 1, a, w, m }
+                  && bytes (test, file) == baseline, "redispatch of the opener could not replace the preset");
+
+    down (test, window, opener, false, Delivery::equivalentThenKey);
+    up (test, window, opener);
+    test.saveFence();
+    test.require (witness.fresh == 1 && window.effects() == std::tuple { r + 1, c + 1, a + 1, w + 1, m + 1 }
+                  && question.replace == nullptr && question.cancel == nullptr && ! window.nameField->isShowing()
+                  && bytes (test, file) != baseline, "one new confirmation replaced exactly once across redispatch");
+    window.editWidth (0.125f);
+    test.require (window.processor.getPresets().loadFile (file) == anamorph::PresetManager::OpResult::completed
+                  && window.width() == width, "reopened the replacement with the intended Width");
+}
+
 void focusAndLifetime (Fixture& test)
 {
     Window first (test);
@@ -980,6 +1032,8 @@ int runEditorDarwinReturnKeyTests (bool comparison)
                     overlap (test, keypadEnter, mainReturn, true);
                     focusAndLifetime (test);
                     pendingAndRetry (test);
+                    confirmReplacement (test, mainReturn, keypadEnter);
+                    confirmReplacement (test, keypadEnter, mainReturn);
                 }
                 mouseAndEscape (test);
                 std::printf ("%d checks, 0 failure(s) in test-owned AppKit peer replay\n", test.checks);

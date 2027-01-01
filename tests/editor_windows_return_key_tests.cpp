@@ -596,7 +596,7 @@ int runEditorWindowsCustodyTests (const char* route, const char* physicalKey)
         const auto a = std::make_unique<Window> (test);
         const auto b = std::make_unique<Window> (test);
         if (! a->open() || ! b->open()) return 77;
-        for (const auto key : std::array<int, 4> { VK_RETURN, VK_MENU, VK_CONTROL, VK_SHIFT })
+        for (const auto key : std::array<int, 5> { VK_RETURN, VK_MENU, VK_CONTROL, VK_SHIFT, VK_SPACE })
             test.require ((GetAsyncKeyState (key) & 0x8000) == 0, "physical keys initially up on the owned test desktop");
         TestInputStream input (*a, *trace, cleanupBlocked);
         const auto identity = mainKey ? mainReturn : keypadEnter;
@@ -612,6 +612,8 @@ int runEditorWindowsCustodyTests (const char* route, const char* physicalKey)
         {
             ordinaryOverlap (*trace, input, *a, identity);
             sameTickRearm (*trace, input, *a, identity);
+            checkReplacementKeys (*trace, input, *a, identity, false);
+            checkReplacementKeys (*trace, input, *a, identity, true);
         }
         test.require (input.held == 0 && ! trace->overflow, "native trace finished with no injected held keys or discarded rows");
         std::printf ("%d checks, 0 failures in the owned Windows custody regression\n", test.checks);

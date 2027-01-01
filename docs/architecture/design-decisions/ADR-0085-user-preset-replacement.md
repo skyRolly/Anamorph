@@ -41,7 +41,7 @@ never prompts. When a user file exists, show the following in the same overlay.
 
 | Element | Approved interaction |
 |---|---|
-| Question | Replace existing preset? |
+| Question | Replace existing preset |
 | Target | The full validated user preset name in a separate plain-text field |
 | Explanation | This can't be undone. |
 | Left button and initial focus | Replace |
@@ -143,7 +143,7 @@ threading model or original keyboard authority changes.
 ### Owner amendment for PR #360 (2027-01-01 UTC)
 
 The owner approved a fresh Return / keypad Enter on the focused choice.
-Open on Replace so the visible keyboard focus, accessible action and Return
+Open on Replace so keyboard focus, accessible action and Return
 agree. Tab or Shift+Tab selects Cancel, where Return cancels. Escape still
 restores the field. Use the existing ADR-0083 native dispatch evidence.
 A held opener, repeat, overlapping confirmation key, translated character
@@ -160,8 +160,8 @@ unchanged, followed by a separate successful action.
 
 Share the Save panel's typography, button animation registration and size.
 Wrap the full read-only name and separate the rows vertically so even a
-double-click on retry cannot grant replacement. Keep the focused action
-visible independently of animation and expose the question, target and
+double-click on retry cannot grant replacement. Use the same button styling as
+Save Preset, with no extra focus outline. Expose the question, target and
 consequence to assistive technology. This amendment does not extend to
 other controls, storage, host shortcuts or the release scope.
 

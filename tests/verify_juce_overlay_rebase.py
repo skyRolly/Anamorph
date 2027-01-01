@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that 9.0.7 overlays preserve the 9.0.6 overlay plus upstream edits.
+"""Verify the 9.0.7 rebase and the bounded ADR-0085 Windows delta.
 
 The supplied clean 9.0.7 JUCE checkout must contain both commit objects. The
 negative control deliberately uses the old Windows patch on the new tree.
@@ -8,6 +8,7 @@ This source comparison does not replace native execution of either overlay.
 
 import argparse
 import difflib
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -19,6 +20,19 @@ OLD = "654bdbc7a9db0dae90849b44abe91f339e9f0768"
 NEW = "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a"
 WINDOW = "modules/juce_gui_basics/native/juce_Windowing_windows.cpp"
 KINDS = ("ordered-x11", "darwin-ordered-confirmation", "windows-ordered-confirmation")
+# ADR-0085 changed four applied Windows files after the exact ADR-0084
+# rebase. Pin each pair as SHA256(SHA256(rebased bytes) || SHA256(current
+# bytes)), using binary digests. Every other file must still match exactly.
+WINDOWS_CHOICE = {
+    "juce_WindowsConfirmationDispatch_windows.h":
+        "2f229d602b0f7b1cf1f8bc6ae6389a2270974c4ff049597fa1cec6012b43211b",
+    "juce_KeyPress.h":
+        "99ae639f6a0f9109ea449fe80c60c512abebec3a3d5b60640e858eb2a0087326",
+    "juce_Windowing_windows.cpp":
+        "e0a9e9d80e1eafb5d5e1974f92df473d848b96b32ca9d396c0cd7cbfc9c271da",
+    "juce_WindowsOrderedConfirmation_windows.h":
+        "a9f8847d8f98158db099aac3497d37bcc9a1f774b004b018b11ec1cdf7689d68",
+}
 GIT_ENV = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
 GIT_ENV.update({"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
                 "GIT_ATTR_NOSYSTEM": "1", "GIT_NO_REPLACE_OBJECTS": "1"})
@@ -34,7 +48,7 @@ def files(patch):
         rb"^diff --git a/(\S+) b/\S+", patch.read_bytes(), re.M)))
 
 
-def compare(juce, kind, new_patch):
+def compare(juce, kind, new_patch, *, check_choice=False):
     old_patch = ROOT / "cmake" / "patches" / f"juce-9.0.6-{kind}.patch"
     paths = files(old_patch)
     if not paths or paths != files(new_patch):
@@ -62,13 +76,10 @@ def compare(juce, kind, new_patch):
         for path in paths:
             old, new = originals[OLD, path], originals[NEW, path]
             old_applied, new_applied = (directory / path for directory in dirs)
-            if old is None and new is None:
-                same = old_applied.is_file() and new_applied.is_file() and old_applied.read_bytes() == new_applied.read_bytes()
-            elif old is None or new is None or not old_applied.is_file() or not new_applied.is_file():
-                same = False
-            elif old == new:
-                same = old_applied.read_bytes() == new_applied.read_bytes()
-            else:
+            if (old is None) != (new is None) or not old_applied.is_file() or not new_applied.is_file():
+                mismatches.append(path)
+                continue
+            if old != new:
                 # Apply the context-bearing upstream change to the old patched
                 # source, then require the exact new patched source bytes.
                 change = b"".join(difflib.diff_bytes(
@@ -78,7 +89,15 @@ def compare(juce, kind, new_patch):
                 upstream_patch.write_bytes(change)
                 result = command(["git", "-c", "core.whitespace=cr-at-eol", "apply",
                                   "--whitespace=error", str(upstream_patch)], cwd=dirs[0], check=False)
-                same = result.returncode == 0 and old_applied.read_bytes() == new_applied.read_bytes()
+                if result.returncode:
+                    raise RuntimeError(f"{kind}: upstream delta failed for {path}: {result.stderr!r}")
+            before, after = old_applied.read_bytes(), new_applied.read_bytes()
+            expected = WINDOWS_CHOICE.get(Path(path).name) if check_choice else None
+            if expected is not None:
+                pair = hashlib.sha256(before).digest() + hashlib.sha256(after).digest()
+                same = hashlib.sha256(pair).hexdigest() == expected
+            else:
+                same = before == after
             if not same:
                 mismatches.append(path)
         return mismatches
@@ -96,10 +115,11 @@ def main():
         command(["git", "-C", str(juce), "cat-file", "-e", revision + "^{commit}"])
     for kind in KINDS:
         patch = ROOT / "cmake" / "patches" / f"juce-9.0.7-{kind}.patch"
-        mismatches = compare(juce, kind, patch)
+        check_choice = kind == "windows-ordered-confirmation"
+        mismatches = compare(juce, kind, patch, check_choice=check_choice)
         if mismatches:
-            raise RuntimeError(f"{kind}: patched source differs from the upstream delta: {mismatches}")
-        print(f"PASS {kind}: patched source preserves the upstream delta")
+            raise RuntimeError(f"{kind}: unexpected effective source changes: {mismatches}")
+        print(f"PASS {kind}: verified upstream delta" + (" and ADR-0085 changes" if check_choice else ""))
     stale = ROOT / "cmake" / "patches" / "juce-9.0.6-windows-ordered-confirmation.patch"
     mismatches = compare(juce, "windows-ordered-confirmation", stale)
     if mismatches != [WINDOW]:

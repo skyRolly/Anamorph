@@ -1500,6 +1500,8 @@ private:
 
     // Save-preset overlay (F2) + the OS Load chooser (#3)
     struct Replacement;
+    void addSaveAction (juce::Component&, juce::TextButton&);
+    std::unique_ptr<Replacement> detachReplacement();
     void finishReplacement (Replacement&, bool replace);
     void showSaveControls (bool);
     void submitSave (anamorph::PresetManager::SavePlan);
