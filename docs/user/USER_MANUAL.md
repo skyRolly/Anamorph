@@ -450,6 +450,12 @@ User presets are plain XML files with the `.anamorph` extension, stored per user
 | macOS | `~/Library/RollyTech/Anamorph/Presets` |
 | Linux | `~/.config/RollyTech/Anamorph/Presets` |
 
+On Linux the table shows the default folder. If you cannot find your presets,
+check `~/.config/user-dirs.dirs` for an `XDG_CONFIG_HOME` entry pointing
+to an existing directory. Look inside that directory for
+`RollyTech/Anamorph/Presets`. Setting the environment variable alone does
+not move the preset folder.
+
 There is no in-plugin rename/delete — manage the files in that folder (the plug-in picks
 up changes, sorted alphabetically).
 
