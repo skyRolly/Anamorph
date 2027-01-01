@@ -135,9 +135,8 @@ AnamorphAudioProcessor::AnamorphAudioProcessor()
     // closed but has not been polled yet would otherwise be folded into the new baseline
     // with NO undo step -- the edit silently stops being undoable. Flushing here is safe
     // even though it runs AFTER the save's own mutations, because a save touches no
-    // parameter and leaves the sound in `committed` alone. The step still uses the exact
-    // pre-edit sound and identity. For the file just written, both ends now
-    // compare with the new saved sound even if this poll creates the step.
+    // parameter. The step keeps the pre-edit sound and identity. Both endpoints
+    // for the file just saved now compare against its newly written sound.
     // ROUND 28: ...and it does that flush WITHOUT WAITING. `pollUndoCoalesce` is the blocking
     // door -- a blocking drain and then `currentStateSet`'s blocking capture -- and a save is
     // reachable from a pumped click exactly as Undo is (R802). `rebaselineAfterSave` is the same
@@ -152,12 +151,7 @@ AnamorphAudioProcessor::AnamorphAudioProcessor()
     // theirs through these hooks, the A/B paths publish directly -- and a save that
     // is about to rewrite the preset metadata adopts a pending host restore first, so
     // the two land in the order they happened.
-    presets.onMetaChanged = [this] (anamorph::PresetManager::MetaChange change)
-    {
-        if (change == anamorph::PresetManager::MetaChange::saved)
-            refreshSavedPresetBaselines();
-        publishProgram();
-    };
+    presets.onMetaChanged = [this] (auto change) { presetMetaChanged (change); };
     // ROUND 28: non-blocking, and it costs nothing. `saveUser`'s gate has already drained to a
     // fixed point on the way in -- refusing the whole save if it could not -- so by the time the
     // write reaches here the cell is empty and this is a relaxed load. It is a `try` rather than a
@@ -1814,37 +1808,6 @@ void AnamorphAudioProcessor::pollUndoCoalesce()
     // no-op with an empty queue. `flushDeferredCommands` re-polls for itself, which is how the
     // transaction's own step stays ordered before the commands even on this path.
     flushDeferredCommands();
-}
-
-// A user Save is not undoable. Its clean signature comes from the captured
-// tree, never from live parameter reads, a later disk read or a display name.
-// Refresh matching metadata before the one program publication and before
-// onSaved can flush an unpolled edit from committed. Keep both sound endpoints,
-// ownership, selection and stack order intact (including a pending Redo).
-void AnamorphAudioProcessor::refreshSavedPresetBaselines()
-{
-    const auto& saved = presets.selection();
-    if (saved.kind != anamorph::PresetManager::Selection::Kind::userFile) return;
-
-    const auto baseline = presets.baseline();
-    const auto refresh = [&] (StateSet& state)
-    {
-        // Use the exact catalog path, as in PresetManager::indexOfEntry.
-        if (state.selection.kind == saved.kind
-            && state.selection.file.getFullPathName() == saved.file.getFullPathName())
-            state.baseline = baseline;
-    };
-
-    refresh (committed);
-    for (auto& slot : abSlot) refresh (slot);
-    for (auto& history : abUndo)
-        for (auto* steps : { &history.undo, &history.redo })
-            for (auto& step : *steps)
-            {
-                // Gesture endpoints carry metadata even without a params tree.
-                refresh (step.before);
-                refresh (step.after);
-            }
 }
 
 // ADR-0036 ROUND 28 (Devin R802-807). THE SAVE'S RE-BASELINE, WITHOUT THE WAIT.
@@ -3619,6 +3582,40 @@ void AnamorphAudioProcessor::setStateInformation (const void* data, int sizeInBy
     // restore's own re-report. Off the message thread it is a request the 20 Hz
     // timer serves (D-1), reading the engine-config word published above.
     requestLatencyUpdate();
+}
+
+// The message-thread counterpart of restoring metadata from a session.
+// A save is not undoable. Only a successful write changes the reference
+// shared by this file's history. Do this before publishing the program
+// and before onSaved can flush an unpolled edit from committed.
+void AnamorphAudioProcessor::presetMetaChanged (anamorph::PresetManager::MetaChange change)
+{
+    const auto& saved = presets.selection();
+    if (change == anamorph::PresetManager::MetaChange::saved
+        && saved.kind == anamorph::PresetManager::Selection::Kind::userFile)
+    {
+        // Use the signature of the captured tree, never a live parameter or disk read.
+        const auto baseline = presets.baseline();
+        const auto refresh = [&] (StateSet& state)
+        {
+            // Use the exact catalog path, as in PresetManager::indexOfEntry.
+            if (state.selection.kind == saved.kind
+                && state.selection.file.getFullPathName() == saved.file.getFullPathName())
+                state.baseline = baseline;
+        };
+
+        refresh (committed);
+        for (auto& slot : abSlot) refresh (slot);
+        for (auto& history : abUndo)
+            for (auto* steps : { &history.undo, &history.redo })
+                for (auto& step : *steps)
+                {
+                    // Gesture endpoints carry metadata even without a params tree.
+                    refresh (step.before);
+                    refresh (step.after);
+                }
+    }
+    publishProgram();
 }
 
 // ----------------------------------------------------------------------------

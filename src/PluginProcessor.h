@@ -542,7 +542,6 @@ public:
     // `pollUndoCoalesce` with the one acquisition made a try, because a save is reachable from a
     // pumped click and must not wait for `soundReplacement`. See the definition.
     void rebaselineAfterSave();
-    void refreshSavedPresetBaselines();
 
     // Test seams (D-2): EMPTY in production, so each costs one null check on a
     // non-audio path. A harness installs one to run code at an ownership boundary
@@ -1373,6 +1372,7 @@ private:
     ProgramSnapshot ownedProgram() const;
     // Republish `ownedProgram()` into the mailbox (M only; skipped inside an adoption).
     void publishProgram();
+    void presetMetaChanged (anamorph::PresetManager::MetaChange);
     // The H-side view of a restore H just decoded: what M will own once it adopts it.
     // The one resolver both the prediction and the adoption use for a restore's clean
     // baseline (ADR-0036 §22): the session's own `presetBaseline` when it recorded a
