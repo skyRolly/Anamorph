@@ -851,7 +851,7 @@ void confirmReplacement (Fixture& test, unsigned short opener, unsigned short ot
                   && bytes (test, file) != baseline, "one new confirmation replaced exactly once across redispatch");
     window.editWidth (0.125f);
     test.require (window.processor.getPresets().loadFile (file) == anamorph::PresetManager::OpResult::completed
-                  && window.width() == width, "reopened the replacement with the intended Width");
+                  && juce::exactlyEqual (window.width(), width), "reopened the replacement with the intended Width");
 }
 
 void focusAndLifetime (Fixture& test)
