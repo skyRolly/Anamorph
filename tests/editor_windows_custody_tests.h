@@ -90,10 +90,15 @@ constexpr unsigned heldBit (unsigned identity)
     }
 }
 
+constexpr UINT keyMessageFor (bool down) noexcept
+{
+    return static_cast<UINT> (down ? WM_KEYDOWN : WM_KEYUP);
+}
+
 bool matchesReturn (UINT message, WPARAM key, LPARAM flags, unsigned identity, bool down)
 {
     constexpr unsigned mask = (0x1ffu << 16) | (1u << 31);
-    return message == (down ? WM_KEYDOWN : WM_KEYUP) && key == VK_RETURN
+    return message == keyMessageFor (down) && key == VK_RETURN
         && (static_cast<unsigned> (flags) & mask) == (static_cast<unsigned> (keyFlags (identity, down)) & mask);
 }
 
@@ -103,7 +108,7 @@ bool matchesInput (const WindowsCustodyTrace::Event& event, unsigned identity, b
         return matchesReturn (event.message, event.key, event.flags, identity, down);
 
     const auto vk = identity == spaceScan ? VK_SPACE : (identity == ctrlScan ? VK_CONTROL : VK_SHIFT);
-    return event.key == static_cast<WPARAM> (vk) && event.message == (down ? WM_KEYDOWN : WM_KEYUP)
+    return event.key == static_cast<WPARAM> (vk) && event.message == keyMessageFor (down)
         && ((static_cast<unsigned> (event.flags) >> 16) & 0x1ffu) == identity;
 }
 

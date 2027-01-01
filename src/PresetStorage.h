@@ -161,18 +161,18 @@ inline bool Directory::open (const juce::File& folder)
         && juce::String (format) == "NTFS";
 }
 
-inline Kind Directory::pin (const juce::String& name, Handle& handle, Identity& key,
+inline Kind Directory::pin (const juce::String& name, Handle& file, Identity& key,
                             juce::MemoryBlock* contents, size_t limit) const
 {
     const auto path = root.getChildFile (name).getFullPathName();
-    handle.value = CreateFileW (path.toWideCharPointer(),
-                                GENERIC_READ, sharing, nullptr, OPEN_EXISTING,
-                                FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
-    if (handle.value == INVALID_HANDLE_VALUE)
+    file.value = CreateFileW (path.toWideCharPointer(),
+                              GENERIC_READ, sharing, nullptr, OPEN_EXISTING,
+                              FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+    if (file.value == INVALID_HANDLE_VALUE)
         return GetLastError() == ERROR_FILE_NOT_FOUND ? Kind::absent : Kind::unknown;
 
     std::uint64_t size = 0;
-    if (! identify (handle, key, false, size) || key.volume != id.volume)
+    if (! identify (file, key, false, size) || key.volume != id.volume)
         return Kind::unknown;
     if (contents == nullptr) return Kind::present;
     if (size > limit) return Kind::unknown;
@@ -180,9 +180,9 @@ inline Kind Directory::pin (const juce::String& name, Handle& handle, Identity& 
     contents->setSize (static_cast<size_t> (size));
     DWORD got = 0;
     char extra {};
-    if ((size > 0 && (! ReadFile (handle.value, contents->getData(), (DWORD) size, &got, nullptr)
+    if ((size > 0 && (! ReadFile (file.value, contents->getData(), (DWORD) size, &got, nullptr)
                       || got != size))
-        || ! ReadFile (handle.value, &extra, 1, &got, nullptr) || got != 0)
+        || ! ReadFile (file.value, &extra, 1, &got, nullptr) || got != 0)
         return Kind::unknown;
     return Kind::present;
 }
