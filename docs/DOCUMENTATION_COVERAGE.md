@@ -1,5 +1,57 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Linux installation decision - 2027-01-01 UTC
+
+The [R2 text](../EULA.md), [installer](../packaging/linux/install.sh),
+[installation guide](user/INSTALLATION.md), [package checks](procedures/TESTING.md#linux-vst3-installer-and-legacy-preservation-regression)
+and [distribution record](COMMERCIAL_STATUS.md) distinguish an explicit
+local decision from destination choice and existing testing permission.
+The checks cover both installer modes and removal. Distribution remains
+closed. Earlier packaging reviews below describe their original snapshots.
+
+## macOS retained objects - 2027-01-01 UTC
+
+[The CI record](procedures/CI_CD.md#debug-symbol-coverage) and [handover](HANDOVER.md)
+distinguish the isolated universal-link comparison from previous builds.
+The diagnostic result does not repair old symbols or change production.
+
+## Installer decision - 2027-01-01 UTC
+
+The [draft terms](../EULA.md), [distribution scope](COMMERCIAL_STATUS.md),
+[packaging review](procedures/PACKAGING.md#installer-agreement-review) and
+[release procedure](procedures/RELEASE_PROCESS.md) distinguish the proposed
+installer step from today's destination choices and internal packages.
+No installation code, agreement status or validation gate changed.
+
+## Latency observation - 2027-01-01 UTC
+
+[RISK-008](FUTURE_RISKS.md) and the [current audition controls](procedures/LEVEL5_AUDITION.md#current-latency-controls)
+distinguish fixed-factor automation, changes in reported latency and
+live compensation. The historical attestations and ADR-0034 stand.
+
+## Integrated preparation and symbol checks - 2027-01-01 UTC
+
+[Handover](HANDOVER.md) and the [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
+separate integrated validation from the existing Draft. [Packaging](procedures/PACKAGING.md),
+[CI](procedures/CI_CD.md#debug-symbol-coverage) and the [release process](procedures/RELEASE_PROCESS.md)
+record address-level coverage, missing locations and access boundaries.
+No change to distribution rights, build settings or release gates.
+
+## Distribution checks and failure triage - 2027-01-01 UTC
+
+[Known issues](KNOWN_ISSUES.md) and [troubleshooting](procedures/TROUBLESHOOTING.md)
+cover macOS trust, a Linux host library mismatch and bounded X11 observations.
+The [risk index](FUTURE_RISKS.md) now includes the missing validation, custody
+and research entries. No issue or release gate was closed by these checks.
+
+## Agreement review - 2027-01-01 UTC
+
+The [draft](../EULA.md), [testing guide](../SUPPORT.md) and
+[commercial record](COMMERCIAL_STATUS.md) distinguish repository access
+from source rights, separate suggestions from private submissions and
+require an explicit pre-install choice in the proposed public route.
+The product model, existing grants and installer behaviour are unchanged.
+
 ## Linux VST3 upgrade safeguards - 2026-12-31 UTC
 
 [Packaging](procedures/PACKAGING.md), [testing](procedures/TESTING.md)

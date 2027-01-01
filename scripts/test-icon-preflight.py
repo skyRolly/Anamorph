@@ -20,7 +20,8 @@ class IconPreflightTests(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
         for name in ("scripts/preflight.sh", "scripts/check-icons.py", "scripts/check-product-identity.py",
-                     "scripts/check-installer-icon.py", "scripts/check-linux-package.py", "packaging/linux/install.sh", "packaging/linux/uninstall.sh", "packaging/linux/INSTALL.txt", "resources/icons/windows/Anamorph.ico",
+                     "scripts/check-installer-icon.py", "scripts/check-linux-package.py", "EULA.md",
+                     "packaging/linux/install.sh", "packaging/linux/uninstall.sh", "packaging/linux/INSTALL.txt", "resources/icons/windows/Anamorph.ico",
                      "resources/icons/windows/PROVENANCE.json", "packaging/windows/Anamorph.iss", "packaging/macos/build-pkg.sh", "CMakeLists.txt",
                      "resources/icons/PROVENANCE.json", "resources/icons/anamorph-32.png",
                      "resources/icons/anamorph-1024.png"):
@@ -76,6 +77,11 @@ class IconPreflightTests(unittest.TestCase):
         provenance["source_commit"] = "b" * 40
         path.write_text(json.dumps(provenance))
         self.assert_rejected("unapproved source commit")
+
+    def test_linux_agreement_drift_stops_preflight(self):
+        path = self.root / "EULA.md"
+        path.write_text(path.read_text().replace("English (US)", "changed", 1))
+        self.assert_rejected("R2 agreement changed")
 
     def test_obsolete_linux_desktop_payload_is_rejected_without_a_build(self):
         path = self.root / "resources/icons/linux"

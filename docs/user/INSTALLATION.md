@@ -71,6 +71,13 @@ sh ./install.sh --user
 sh ./install.sh --system
 ```
 
+Read the licence in the same terminal. The location flags only select
+where to install. Answer **y** or **yes** to install or update. Press
+Enter or answer **n** to cancel. To review the text without installing,
+run `sh ./install.sh --license`. Removing the plug-in needs no agreement.
+The R2 installation route covers only the Linux VST3 in an identified US
+release. It does not authorize unattended installation or portable use.
+
 Root selects system-wide mode; do not run `--user` through sudo. The installer
 sets the installed module's executable permissions itself. No separate chmod/chown
 or icon-directory permission repair is required. Linked/foreign plugin destinations

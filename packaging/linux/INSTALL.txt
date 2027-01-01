@@ -31,6 +31,19 @@ Enter selects 1. To answer up front / 回车选择 1。也可以直接指定:
   sh ./install.sh --user
   sh ./install.sh --system
 
+Licence / R2
+------------
+Choose the destination first. Read the whole licence in the same terminal.
+Enter y or yes to install. Enter n, no or just press Enter to cancel.
+Each install or update needs a new decision, including --user, --system
+and root installs. Uninstalling requires no licence prompt. To review or
+save a copy without installing, run:
+  sh ./install.sh --license
+
+R2 covers the Linux VST3 installer for the identified US release only.
+It does not cover manual copies, portable use or unattended installation.
+Keep the matching notices and verify the package before running it.
+
 Running as root selects system-wide mode. --user is refused under root because
 sudo configurations differ in which HOME they use. Run --user without sudo.
 The installer sets the installed plug-in executable permission itself. No

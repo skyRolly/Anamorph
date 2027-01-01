@@ -184,9 +184,10 @@ three classes sit alongside it, not inside it:
     inventory was produced"). Where a developer doc disagrees with them on an attribution fact,
     the developer doc is corrected.
   - `EULA.md`, `PRIVACY.md` and `TRADEMARKS.md` concern **Anamorph's own terms**. `PRIVACY.md`
-    is derived from the source and is corrected when the source disagrees. `EULA.md` is an
-    unapproved draft and is authoritative for nothing; it may only be changed by, or on the
-    instruction of, the owner. `TRADEMARKS.md` is factual except for the items it explicitly
+    is derived from the source and is corrected when the source disagrees. `EULA.md` contains the owner-approved
+    Linux installer R2 text and a historical evaluation draft. The draft
+    confers no rights. Only the owner can authorize changes to the terms.
+    `TRADEMARKS.md` is factual except for the items it explicitly
     marks as open.
   - `docs/COMMERCIAL_STATUS.md` is a developer **index** of all of the above; on any conflict
     the record it cites wins.

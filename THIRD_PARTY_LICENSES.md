@@ -262,14 +262,11 @@ inventory and from the rights granted in Anamorph itself.
 1. **JUCE 9 coverage.** Owner confirmed eligibility and compliance for the
    selected commercial free tier. The specific terms revision was not supplied.
    See the [JUCE licence](https://juce.com/legal/juce-9-licence/).
-2. **Anamorph's own licence.** The repository root has **no `LICENSE` file**, so the terms under
-   which Anamorph's own source and binaries are offered are undeclared. [`NOTICE`](https://github.com/skyRolly/Anamorph/blob/main/NOTICE) and
-   `README.md` §Licensing state the product model; `docs/user/USER_MANUAL.md`,
-   `docs/user/INSTALLATION.md` and each package's `INSTALL.txt` carry a copyright line only.
-   None of them grants anything.
-3. **End-user terms.** No installer presents an approved EULA. The current
-   repository draft is neither effective nor shipped. Finalize the terms
-   and the acceptance path for every intended distribution route.
+2. **Anamorph's own licence.** There is no root `LICENSE` for product
+   source. Access to code or internal builds grants no distribution rights.
+3. **End-user terms.** The Linux VST3 installer presents R2 for the
+   planned US free binary release. Verify notice delivery and consent on
+   each authorized route. This does not change any third-party licence.
 4. **Steinberg VST 3 requirements.** Owner confirmed the applicable usage
    and distribution conditions. Check the release materials for the required
    notices and applicable mark presentation.

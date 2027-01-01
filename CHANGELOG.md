@@ -23,6 +23,14 @@ including in entries written before 0.9.9 gave it that name.
 
 ## [Unreleased]
 
+### Changed
+
+- **Linux installation.** Review the licence offline and type `y` or `yes`
+  to install or update the VST3. Press Enter to cancel. The destination
+  flags still work, but installation now requires a terminal. You can
+  uninstall without accepting new terms.
+  Evidence: commit `63f9977b36829b6ffd2ccd56934be89870ea71b5`, Linux installer regressions, ADR-0069. [Partially Verified]
+
 ### Fixed
 
 - **Linux VST3 installation.** An empty or obviously incomplete plug-in can

@@ -173,7 +173,7 @@ JUCE 8.0.14; before that 0.8.8 for PR #54).
 | ID | Issue | Severity | Status |
 |---|---|---|---|
 | KI-001 | Concurrent Multiband-Enable + other discrete change cold-starts the crossover bank | Low | Confirmed, masked (inaudible) |
-| KI-002 | macOS artifacts not notarized (Gatekeeper prompt on the `.pkg`; manual de-quarantine on the zip route) | Medium | Confirmed (distribution) |
+| KI-002 | macOS artifacts lack notarization. If blocked, stop and keep system protections enabled. | Medium | Confirmed (distribution) |
 | KI-003 | pluginval Linux editor tests crash (external host-side JUCE) | Low | Confirmed, mitigated/external |
 | KI-004 | No automated DAW/host-compatibility testing | Medium | Confirmed (coverage gap) |
 | KI-006 | Linux: tooltip rounded corners render an opaque black background instead of transparent | Low | Fix applied (LookAndFeel); Linux visual re-test pending |
@@ -184,7 +184,7 @@ JUCE 8.0.14; before that 0.8.8 for PR #54).
 | KI-011 | macOS Apple-Silicon-native: tooltip corners rendered an opaque white frame (TooltipWindow opacity contract) | Low | Fix applied (editor marks the TooltipWindow non-opaque on macOS); Apple Silicon visual re-test pending |
 | KI-012 | Fast Multiband split drags carry a small controlled FM (~14 cents at a 150 Hz crossing, ~7 cents above 300 Hz, under the R(f) = 4·max(1, f/300) oct/s cap; normal drags track 1:1; a violent flick catches up in ~0.5 s of continuous motion; fast artifact-free tracking needs linear-phase splits = latency change) | Low | Documented limitation (ADR-0015 final + slow-drag fix); revisit only via Architecture Review |
 | KI-013 | ~~macOS: release outside the window can still leave a control stuck pressed~~ | — | **RESOLVED 2026-09-01 (round 4), as a direct consequence of KI-028's macOS fix.** The mechanism recorded here was exact and is confirmed in the pinned JUCE 9.0.1: macOS `getNativeRealtimeModifiers` (`juce_NSViewComponentPeer_mac.mm:302-307`) refreshes only the KEYBOARD flags and returns `ModifierKeys::currentModifiers`, whose mouse-button bits are cached from events this process received. What was missing was not a workaround but the right API — `+[NSEvent pressedMouseButtons]`, which JUCE itself uses at `:1867` for tracking areas. Both editor predicates (the abandoned-gesture sweep gate and the press glow) now read it through `anamorph::gui::anyPhysicalMouseButtonDown()`, so the glow and the gesture cannot disagree. State test 23 |
-| KI-015 | Anamorph declares **no licence of its own** — the repository root has no `LICENSE` file and the installers present no EULA, so the terms the binaries are offered under are undeclared | High | Confirmed; owner/legal decision (RH-R11 / RH-F1), not an engineering task |
+| KI-015 | Product source rights and delivery of binary terms outside the Linux VST3 installer remain open | High | Owner review before public distribution (RH-R11 / RH-F1) |
 | KI-016 | **Sessions saved with a pre-0.9.1 build report Anamorph as missing** — 0.9.1 changed the manufacturer code `Anmf` → `RTec`, which is the AU component's manufacturer field and feeds the VST3 class UID, so the host cannot match the old identity | Medium | Confirmed, **deliberate** and one-time (ADR-0023); recovery is to re-insert the plug-in |
 | KI-017 | macOS: holding a letter or digit in a plug-in text field does not auto-repeat (symbols do) — macOS press-and-hold owns the alphanumeric keys once a JUCE text field has focus | Low | Confirmed external (macOS text input); JUCE path verified, OS attribution pending one `defaults` check; user-side workaround documented |
 | KI-018 | The click that dismisses a pop-up is not delivered to any control (by design), but it still counts toward JUCE's multi-click run, so a fast follow-up click can arrive as a **double**-click | Low | Confirmed; traced to `MouseInputSourceImpl::registerMouseDown`, which is component-agnostic. No in-bounds fix exists — see the entry |
@@ -267,6 +267,10 @@ session state, and is fully isolated from the pluginval state-restoration work.
   the corners stay genuinely transparent — **no macOS/Windows visual change**. The headless gate
   cannot judge GUI appearance (TESTING_POLICY Level 5), so a **Linux visual re-test by the maintainer**
   is needed to fully close this; until then it stays listed here rather than moved to POSTMORTEMS.
+- **2027-01-01 UTC, bounded X11 check.** The [Linux stage](https://github.com/skyRolly/Anamorph/actions/runs/53109506499/artifacts/18390176521)
+  at `55551810` showed the Width tooltip on an isolated Xvfb display
+  without a compositor. All four outer corner pixels were RGB (29, 34, 43),
+  matching `colours::bgRaised`. The maintainer's desktop check stays open.
 - **Evidence:** src/gui/LookAndFeel.cpp `drawTooltip` (the alpha-gated corner fill); 0.8.7 Linux
   feedback. Cosmetic, low-impact: tooltips are **off by default** (src/InternalState.h:68-75).
 
@@ -573,14 +577,13 @@ that residual is scope, not a coverage gap, and is recorded in `docs/procedures/
 §"Known coverage limits" and as the narrowed RH-F3. See `docs/procedures/TESTING.md`
 §"Gaps in the automated coverage". ID retired, never reused.)*
 
-## KI-015 — Anamorph declares no licence of its own
-The repository root has **no `LICENSE` file**, and neither installer presents an end-user licence
-agreement, so the terms under which Anamorph's own source and binaries are offered are
-undeclared. The owner confirmed the applicable commercial JUCE 9 free-tier,
-Steinberg and brand conditions for the planned no-charge binary distribution
-on 2026-12-31 UTC. Those confirmations do not grant product rights or put
-`EULA.md` into force. KI-015 remains open.
-- **Scope:** Adopt source terms and approve the binary terms and delivery
+## KI-015 - Source rights and binary delivery
+
+No root `LICENSE` grants product source rights. On 2026-12-31 UTC the owner
+confirmed the applicable JUCE 9 free-tier, Steinberg and brand conditions.
+On 2027-01-01 UTC the owner approved [R2](../EULA.md) for installation via
+the Linux VST3 script. It has no effect on existing Drafts. KI-015 remains open.
+- **Scope:** Verify rights, required disclosures and the actual distribution
   model before public distribution. The release workflow stages `NOTICE` and
   `THIRD_PARTY_LICENSES.md` as companion assets, including the IJG credit.
   Loose CI downloads do not carry those assets.
@@ -757,12 +760,12 @@ already in the run by the time we could react to it.
 Since 0.9.3 the click that dismisses a pop-up reaches no control — **in the editor that owns the
 pop-up**. With two or more Anamorph editors visible at once it does not hold across them.
 
-**Mechanism.** JUCE modality is process-global. A menu open in instance A blocks *every* component in
-the process, B's included, so a click on B takes the same `internalMouseDown` path
-(`juce_Component.cpp:2507-2544`): A's menu is dismissed and the same mouse-down is then re-delivered
+**Mechanism.** JUCE modality is process-global. A menu open in instance A can block input to B.
+Depending on host event routing, a click in B can take the same `internalMouseDown` path
+(`juce_Component.cpp:2552-2595`): dismissing A's menu can allow the same mouse-down through
 to B's control. B's `PopupShield` is not raised, because it is raised only from hooks owned by B's own
 look-and-feels and by B's own `presetMenusOpen` — B has no way to know A opened a menu. So B's knob,
-A/B control or Multiband split acts on a click the user meant only as a dismissal.
+A/B control or Multiband split can act on a click the user meant only as a dismissal.
 
 **Not introduced by the shield.** This is the pre-0.9.3 behaviour, unchanged: before the shield the
 click reached a control in *every* instance, including the owning one. 0.9.3 removed the same-instance
@@ -775,7 +778,13 @@ unload); raising every instance's shield from any instance's menu would make an 
 unclickable whenever a neighbour opens a drop-down; and `PopupMenu::dismissAllActiveMenus()` is the
 process-global call INC-010 ruled out for the same reason.
 
-- **What a tester sees:** two Anamorph instances side by side; open a drop-down in one and click a
+**2027-01-01 UTC, Linux control.** A private X11 host loaded two editors
+from the same [VST3 stage](https://github.com/skyRolly/Anamorph/actions/runs/53109506499/artifacts/18390176521).
+Dismissing a preset menu with a Bypass click or Width drag in the other
+editor produced no parameter edits here. With the menu closed, the controls
+did send edits. Keep this issue open for other host and focus paths.
+
+- **What a tester may see:** two Anamorph instances side by side; open a drop-down in one and click a
   control in the other — the drop-down closes *and* that control responds.
 - **Workaround:** dismiss the menu with a click inside its own editor first.
 - **What is NOT affected:** everything within one editor. The single-instance case — which is what the
