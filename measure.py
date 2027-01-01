@@ -68,6 +68,13 @@ def read_images(path, fmt):
     raw = path.read_bytes()
     items = {arch: read_symbols(blob, fmt, arch) for arch, blob in units(raw)}
     require(set(items) == set(ARCH), 'missing Mach-O slice')
+    for arch, img in items.items():
+        if not img['wrapper_nlists']:
+            continue
+        rows = out('xcrun', 'nm', '-arch', arch, '-gU', path).splitlines()
+        for name in img['wrapper_nlists']:
+            values = [int(r.split()[0], 16) for r in rows if r.split()[1:] == ['T', name]]
+            require(values == [img['addresses'][name]], 'system nm mismatch for '+name)
     return items
 
 
@@ -105,6 +112,7 @@ def evaluate(scenario, fmt, path, images, root, linked, dw, dsym):
     p = process(dsym, path, '-o', dest, allow=True)
     report = p.stderr.decode(errors='replace')
     emit('extract', scenario=scenario, fmt=fmt, status=p.returncode,
+         first_warning=next((r[:300] for r in report.splitlines() if 'warning:' in r), None),
          warnings=report.count('warning:'), mismatch=report.count('timestamp mismatch'),
          wrong_arch=report.count('No object file for requested architecture'),
          missing_symbol=report.count('could not find symbol'), log_hash=sha(p.stderr))

@@ -36,6 +36,15 @@ def units(data):
         yield arch, memoryview(data)
 
 
+def external_address(records):
+    # N_FUN (0x24) and local N_SECT (0x0e) entries in an unstripped
+    # image can name the same function. Only N_SECT | N_EXT is exported.
+    external = [v for t, v in records if t == 0x0f]
+    require(len(external) == 1, 'expected exactly one defined external symbol')
+    require(all(v == external[0] for t, v in records if t == 0x24), 'N_FUN address mismatch')
+    return external[0]
+
+
 def read_symbols(data, fmt, arch):
     kind = audit.MH_EXECUTE if fmt == 'standalone' else audit.MH_BUNDLE
     image = audit.describe(data, arch, kind)
@@ -59,6 +68,7 @@ def read_symbols(data, fmt, arch):
     require(off + count*16 <= len(data) and strings + length <= len(data), 'symtab bounds')
     table = bytes(data[strings:strings+length])
     osos, addrs, common = [], {}, {k: set() for k in COMMON}
+    wrappers = {k: [] for k in audit.EXPORTS[fmt]}
     low, high = image['text']
     for j in range(count):
         index, what, _, _, value = struct.unpack_from('<IBBHQ', data, off + 16*j)
@@ -71,13 +81,13 @@ def read_symbols(data, fmt, arch):
             if '/lto-objects/' in name or '/unique/' in name:
                 osos.append((name, value))
         elif name in audit.EXPORTS[fmt]:
-            require(name not in addrs, 'duplicate export')
-            addrs[name] = value
+            wrappers[name].append((what, value))
         else:
             for label, (token, _) in COMMON.items():
                 if name.startswith('__ZN') and token in name and not any(t in name for t in ('.cold', '$_', 'lambda')):
                     common[label].add((len(name), value))
-    require(set(addrs) == set(audit.EXPORTS[fmt]), 'expected all wrapper exports')
+    for name, records in wrappers.items():
+        addrs[name] = external_address(records)
     if fmt == 'standalone':
         addrs['LC_MAIN'] = image['LC_MAIN']
     for label, candidates in common.items():
@@ -86,7 +96,7 @@ def read_symbols(data, fmt, arch):
     if 'control' in image:
         addrs['control'] = image['control']
     return {'slice': image['slice_sha256'], 'uuid': image['uuid'], 'text': section,
-            'oso': sorted(set(osos)), 'addresses': addrs}
+            'wrapper_nlists': wrappers, 'oso': sorted(set(osos)), 'addresses': addrs}
 
 
 def link_command(lines, fmt):

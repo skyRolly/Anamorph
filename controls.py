@@ -5,7 +5,7 @@ import sys
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here/'product/scripts')]
 from observer import ARCH, FORMATS, audit, driver_routes, inspect_binding, link_command
-from observer import require, surface, variant, COMMON
+from observer import external_address, require, surface, variant, COMMON
 
 def refused(call, message):
     try:
@@ -16,6 +16,12 @@ def refused(call, message):
     raise ValueError('missing refusal: '+message)
 
 def main():
+    require(external_address([(0x24, 4), (0xf, 4)]) == 4, 'N_FUN with external')
+    require(external_address([(0xe, 3), (0xf, 4)]) == 4, 'local with external')
+    refused(lambda:external_address([(0x24, 4)]), 'exactly one')
+    refused(lambda:external_address([(0xf, 4), (0xf, 4)]), 'exactly one')
+    refused(lambda:external_address([(0xf, 4), (0x24, 5)]), 'N_FUN address')
+    refused(lambda:external_address([(0x1f, 4)]), 'exactly one')
     routes = {'arm64':'/lab/arm64.o', 'x86_64':'/lab/x86_64.o'}
     plan = '\n'.join(f' "/bin/ld" "-arch" "{a}" "-object_path_lto" "{routes[a]}"' for a in ARCH)
     require(driver_routes(plan)==routes, 'universal driver')
