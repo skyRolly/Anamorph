@@ -142,7 +142,9 @@ without accepting new terms.
 
 In a [separate comparison](https://github.com/skyRolly/Anamorph/actions/runs/53135962742)
 with inert payloads and test text, the Windows wizard displayed the built-in
-page before component selection. The test reached the expected destination
+page before component selection. The [UTF-8 follow-up](https://github.com/skyRolly/Anamorph/actions/runs/53136587762/job/164544708563)
+checked both source hashes after detecting a change to five comment
+lines under the Windows default encoding. It reached the expected destination
 controls for each of the three selections and cancelled before installation.
 The macOS self-checks retained all three choices and the exact text in the
 expanded package. This did not exercise Installer.app, install a customer
