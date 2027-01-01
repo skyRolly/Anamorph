@@ -955,6 +955,17 @@ These are build-time checks. For retained downloads, use the independent
 offline checks below with artifacts from the same run. Do not substitute a
 rebuild or assume that symbol coverage establishes host stability.
 
+The [2027-01-01 nonshipping comparison](https://github.com/skyRolly/Anamorph/actions/runs/53148954279/job/164583521015)
+used a clean universal Release build on Apple Silicon with Ninja. Relinking
+the same inputs with the previous shared path produced identical `__text`
+in all six slices. Relinking AU refreshed its two objects and left the
+other four untouched. All 30 locations resolved. Moving the arm64 VST3
+object away, substituting the x86_64 object and replacing it with the
+Standalone arm64 object each failed the intended check. Restoring the original gave the same 30 results.
+Thin builds, Xcode, Make and multiple configurations were exercised with
+small link fixtures. This comparison covers these inputs and cannot
+supply missing information for a historical binary.
+
 ### Offline macOS source locations
 
 Use matching loose Anamorph-macOS and Anamorph-macOS-debug ZIPs.

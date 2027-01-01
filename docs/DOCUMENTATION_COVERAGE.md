@@ -1,13 +1,5 @@
 # DOCUMENTATION_COVERAGE.md
 
-## macOS full-LTO object paths - 2027-01-01 UTC
-
-The [ADR-0021 amendment](architecture/design-decisions/ADR-0021-build-hardening-strategy.md)
-and [RH-R8](architecture/RELEASE_HARDENING_PLAN.md) distinguish historical
-dSYM omissions from new [build paths](procedures/BUILD.md),
-[check timing](procedures/CI_CD.md) and [per-slice verification](procedures/TESTING.md#macos-release-link-coverage).
-This changes build evidence only. No user-facing Changelog entry is due.
-
 ## Linux VST3 upgrade safeguards - 2026-12-31 UTC
 
 [Packaging](procedures/PACKAGING.md), [testing](procedures/TESTING.md)
@@ -41,6 +33,18 @@ the default preset directory from the override read by JUCE 9.0.7.
 The isolated Linux Standalone check observed the default with only an
 environment override, the configured directory when it existed and the
 default when it did not. No preset files or search paths are migrated.
+
+## macOS full-LTO object paths - 2027-01-01 UTC
+
+The [ADR-0021 amendment](architecture/design-decisions/ADR-0021-build-hardening-strategy.md)
+and [RH-R8](architecture/RELEASE_HARDENING_PLAN.md) distinguish historical
+dSYM omissions from new [build paths](procedures/BUILD.md),
+[check timing](procedures/CI_CD.md) and [per-slice verification](procedures/TESTING.md#macos-release-link-coverage).
+The [Apple comparison](https://github.com/skyRolly/Anamorph/actions/runs/53148954279/job/164583521015)
+used the same CMake change and checker as the proposed build. It covered
+concurrent universal links, a single-target relink and three deliberately
+bad objects. The test procedure distinguishes the product links from
+small generator fixtures. No user-facing Changelog entry is due.
 
 ## Native Intel callback observations - 2026-12-29 UTC
 
