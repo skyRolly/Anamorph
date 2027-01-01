@@ -1896,6 +1896,20 @@ and the Standalone x86_64 entry did resolve. See the [offline location
 audit](TESTING.md#offline-macos-source-locations). The observation limits diagnosis of #322 and
 does not establish how objects were retained or explain its abort.
 
+#### Debug symbol coverage
+
+The [0.11.1 release job](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/job/162995152196)
+and the [integrated job](https://github.com/skyRolly/Anamorph/actions/runs/53109506499/job/164460070706)
+also logged a single `lto.o`, timestamp mismatches and wrong-architecture
+warnings. In both sets of three dSYMs the arm64 slices had no usable
+line tables. The Intel slices had 48 compile units each, with only the
+Standalone client root. The five Intel AU and VST3 entry points did
+not resolve, although the Standalone entry and three control locations
+did. A matching UUID and an aggregate unit count cannot establish
+per-slice source coverage. Check each format, architecture and address
+class separately. The logs alone do not prove which linker produced
+the retained object or establish a runtime fault.
+
 The `Anamorph-<OS>` artifacts hold **loose files** so a downloaded artifact extracts
 straight to the payload (no nested archive); the artifact transport drops Unix executable
 bits on that route (`INSTALL.txt` documents the fallbacks). `release.yml` archives the

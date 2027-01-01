@@ -259,7 +259,9 @@ Pushing the tag triggers `.github/workflows/release.yml`, which:
    every download route from the release page), `SHA256SUMS.txt`
    over all assets, and a `RELEASE_MANIFEST.txt` (version / tag / commit / CI build number /
    hashes / run link), with the CHANGELOG section as the release notes. Debug-symbol artifacts stay
-   internal (ADR-0021).
+   internal (ADR-0021). Excluding them from the Draft asset list does not
+   restrict access to Actions artifacts. See [packaging and symbol checks](PACKAGING.md#developer-symbols-and-artifact-access)
+   and the [macOS coverage limits](CI_CD.md#debug-symbol-coverage).
 
 **Publishing the draft is a manual maintainer action** — after the Level-5 audition
 (RELEASE_POLICY precondition 7). Publishing makes the binaries publicly downloadable. The open

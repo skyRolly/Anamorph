@@ -148,14 +148,25 @@ is in [`THIRD_PARTY_LICENSES.md`](../../THIRD_PARTY_LICENSES.md). Re-verify it a
 bump: two components (FreeType and stb, both inside PlutoVG) are absent from JUCE's own
 `LICENSE.md` and are only found by walking the compiled translation units.
 
+### Developer symbols and artifact access
+
 Customer payloads exclude the separate `-debug` archives (RH-PR-2,
 ADR-0021). Keep them out of customer downloads. Match each image and architecture
 to its own symbols and check actual line lookup before promising file and
 line information. A matching identifier alone does not establish coverage.
 The 0.11.1 build 10 audit found no usable arm64 line tables in the retained
-dSYMs and only partial coverage for Intel plug-ins. Some Linux lookups
-resolved a function without a line. Windows PE/PDB identifiers matched,
-but source-line coverage was not established.
+dSYMs and only partial coverage for Intel plug-ins. Some initial Linux
+lookups resolved a function without a line.
+
+On 2027-01-01 UTC, a separate offline check with LLVM 19.1.7 used the
+retained build 10 files and the sources at `7d6b7093`. Both Windows
+PE/PDB pairs matched by GUID and age. The two Windows, two Linux and
+three Intel macOS images returned source locations within the expected
+functions at entry and at byte offset 16 for `processBlock`, editor
+`paint` and `writeUserPreset` (42 addresses). A wrong PDB, wrong age
+and newer editor source failed the identity checks. These probes cannot
+certify an arbitrary fault address, stack unwinding or platform wrappers.
+See [the separate macOS wrapper checks](CI_CD.md#debug-symbol-coverage).
 
 [Workflow artifacts](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
 are accessible to signed-in readers of the repository under GitHub's access

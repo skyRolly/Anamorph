@@ -56,6 +56,28 @@ Hosted installs do not establish end-user OS trust. Keep RISK-017,
 [RISK-021 and RISK-022](../docs/FUTURE_RISKS.md) open. Stop on a mandatory
 recurrence and preserve that process. No production LR4 activation.
 
+### Integration check - 2027-01-01 UTC
+
+PRs #350 through #355 integrated at `555518104f02`, tree
+`8fe75a369e40c05581efba4eeb4cfbdf8868eb48`. Intermediate main builds
+for #350 through #354 were cancelled. The [final push](https://github.com/skyRolly/Anamorph/actions/runs/53109506499)
+ran 19 jobs successfully. Two review-only installer jobs and the PR
+merge check were skipped. Both [CodeQL jobs](https://github.com/skyRolly/Anamorph/actions/runs/53109506508)
+passed. No MSVC analysis run is attributed to this final push.
+
+- Linux install evidence covers the six staged files and 20 hosted
+  cases. Isolated offline checks also exercised upgrade and rollback
+  against the tagged package. Check the loaded host libraries and
+  duplicate installations on a clean target.
+- Windows receipts cover all three component selections. macOS receipts
+  cover the default install only. Keep [symbol lookup limits](../docs/procedures/CI_CD.md#debug-symbol-coverage)
+  separate from successful installation.
+- The 0.11.1 Draft predates this integration. None of these checks
+  authorize publishing it or certify a future version. The proposed
+  pre-install agreement is absent from all five download routes. Review
+  access, assent, notice delivery and support operations together before
+  opening any route. Keep #349's branch replay on hold.
+
 ## Historical 0.11.1 release candidate - 2026-12-29 UTC
 
 **Hold before tagging.** [PR #347](https://github.com/skyRolly/Anamorph/pull/347)

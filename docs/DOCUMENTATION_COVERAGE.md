@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Integrated preparation and symbol checks - 2027-01-01 UTC
+
+[Handover](HANDOVER.md) and the [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
+separate integrated validation from the existing Draft. [Packaging](procedures/PACKAGING.md),
+[CI](procedures/CI_CD.md#debug-symbol-coverage) and the [release process](procedures/RELEASE_PROCESS.md)
+record address-level coverage, missing locations and access boundaries.
+No change to distribution rights, build settings or release gates.
+
 ## Distribution checks and failure triage - 2027-01-01 UTC
 
 [Known issues](KNOWN_ISSUES.md) and [troubleshooting](procedures/TROUBLESHOOTING.md)
