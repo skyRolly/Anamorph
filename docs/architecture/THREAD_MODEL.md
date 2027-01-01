@@ -17,8 +17,16 @@ are in `docs/policies/THREADING_POLICY.md` and `docs/policies/REALTIME_AUDIO_POL
 
 Evidence [Verified]:
 - Source: src/PluginProcessor.cpp:449-543 (`processBlock`) and src/PluginProcessor.cpp:449-451 (`ScopedNoDenormals` at entry)
-- Source: src/PluginEditor.cpp:828 (24 Hz timer), src/PluginEditor.cpp:831-838 (VBlank), :306-320 (OpenGL gate)
+- Source: src/PluginEditor.cpp:921 (24 Hz timer), src/PluginEditor.cpp:924-931 (VBlank), src/PluginEditor.cpp:415-429 (OpenGL gate)
 - Source: src/gui/Vectorscope.h:23 ("Nothing is ever drawn on the audio thread")
+
+The [user preset choice](design-decisions/ADR-0085-user-preset-replacement.md)
+and file inspection run on the message thread. Save still enters the
+existing state-command transaction. A writer creates its exclusive sibling
+after the sound snapshot. It never waits for a peer writer and holds no
+sibling through a callback, metadata update or Undo notification. The
+underlying file operations can block on storage. No audio callback
+performs them.
 
 ## OpenGL platform gate (0.8.5)
 
@@ -37,8 +45,8 @@ therefore render the editor (including the vectorscope) **CPU-side** via the nor
 path — visually identical. macOS/Windows keep GPU compositing.
 
 Evidence [Verified]:
-- Source: src/PluginEditor.cpp:306-320 (gate + rationale comment)
-- Source: src/PluginEditor.cpp:2088-2089 (`triggerRepaint` guarded by `isAttached()`)
+- Source: src/PluginEditor.cpp:415-429 (gate + rationale comment)
+- Source: src/PluginEditor.cpp:2181-2182 (`triggerRepaint` guarded by `isAttached()`)
 - Partially Verified (history): CHANGELOG.md [0.8.5]; commit c924ff8
 - See `design-decisions/ADR-0011-linux-x11-cpu-render.md` for the decision record.
 
@@ -46,8 +54,8 @@ Evidence [Verified]:
 
 | Mechanism | Rate | Work | Source |
 |---|---|---|---|
-| `VBlankAttachment meterVBlank` | per display frame (dt clamped ≤ 0.05 s) | meter-reveal + micro-anims easing | src/PluginEditor.cpp:831-837 |
-| Editor `juce::Timer` | 24 Hz | view-state sync, preset display, `pollUndoCoalesce()`, undo/redo enable, match-gain readout | src/PluginEditor.cpp:828, 1576-1765 |
+| `VBlankAttachment meterVBlank` | per display frame (dt clamped ≤ 0.05 s) | meter-reveal + micro-anims easing | src/PluginEditor.cpp:924-930 |
+| Editor `juce::Timer` | 24 Hz | view-state sync, preset display, `pollUndoCoalesce()`, undo/redo enable, match-gain readout | src/PluginEditor.cpp:921, 1669-1858 |
 | `Vectorscope` `FrameClock` | display-rate, capped ~120 Hz | `repaint()` | Vectorscope.cpp; FrameClock.h |
 | `LevelMeter` `FrameClock` | display-rate, capped ~120 Hz (shown only) | `repaint()` | LevelMeter.cpp; FrameClock.h |
 | `StereoMeter` `FrameClock` | display-rate, capped ~120 Hz (shown only) | dt-corrected smooth + `repaint()` | CorrelationMeter.cpp; FrameClock.h |
@@ -63,7 +71,7 @@ re-expressed in `dt` form so its time constant is display-independent. The idle
 gates (S1/S2/S3, H15) and the once-per-block audio-side ballistics are unchanged.
 
 Editor destructor order (matters): release VBlank → `stopTimer()` → `openGLContext.detach()`
-(the VBlank lambda captures `this`). Source: src/PluginEditor.cpp:848-850.
+(the VBlank lambda captures `this`). Source: src/PluginEditor.cpp:941-943.
 
 ## Restore completion and latency reentry (0.10.0 / ADR-0068)
 

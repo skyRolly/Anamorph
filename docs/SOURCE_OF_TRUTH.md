@@ -31,9 +31,9 @@ records the owner-approved CI decision and verified runner evidence.
 > `docs/policies/ADR_POLICY.md`). Policy weight is higher than general descriptive
 > Architecture because a Policy is a hard rule, not a description.
 
-[Proposed ADR-0085](architecture/design-decisions/ADR-0085-user-preset-replacement.md)
-is a review request. The current user preset overwrite behavior and the
-accepted Save and keyboard decisions remain in effect.
+[ADR-0085](architecture/design-decisions/ADR-0085-user-preset-replacement.md)
+adds explicit replacement approval to the existing Save transaction. The
+original field command and keyboard dispatch contracts still apply.
 
 ## Root-level contributor instructions
 

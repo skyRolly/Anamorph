@@ -307,7 +307,8 @@ Its 2026-10-29 fallback amendment adds `cmake/MacIcon.cmake` and
 ## `docs/` — documentation library
 
 [ADR-0085](architecture/design-decisions/ADR-0085-user-preset-replacement.md)
-records the proposed confirmation for replacing a user preset.
+governs the Save overlay and [local preset storage](../src/PresetStorage.h).
+[Replacement regressions](../tests/preset_replacement_tests.h) run in State.
 
 The historical 9.0.5 decision is `docs/architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md`;
 its execution record is `worklogs/JUCE905_UPGRADE_REVIEW.md`. At that checkpoint main pinned 9.0.6;

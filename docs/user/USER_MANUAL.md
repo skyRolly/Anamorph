@@ -430,13 +430,32 @@ something that is no longer there, so it disappears from the menu on the next re
 
 ### 7.2 Saving and managing
 
-"Save Preset…" opens a name dialog (Return saves, Esc cancels). Return and keypad Enter
+"Save Preset" opens a name dialog. Return submits the name. Esc closes the dialog. Return and keypad Enter
 also confirm active value edits and items in menus that are already open. An idle control
 keeps its focus without performing an action on Return. With keyboard focus on a button
 or toggle, press Ctrl+Shift+Space to activate it. Use Alt+Down (Option+Down on macOS)
 to open a focused dropdown, or Ctrl+Shift+Space on the Preset name button to open its menu.
-**Saving with the same name overwrites the existing user preset without a prompt.**
-Leading and trailing spaces are trimmed. Use a different name to keep both sounds.
+
+A new name saves in one step. Leading and trailing spaces are trimmed.
+If the name already belongs to a user file, check the name under
+**Replace existing preset?**
+
+- **Replace** (left) saves your current settings over the file. This cannot be undone.
+- **Cancel** (right, initially focused) or Esc returns to the name field.
+  Enter another name to keep both versions.
+
+Return and keypad Enter cannot choose Replace. Use Shift+Tab from Cancel
+to reach Replace and Ctrl+Shift+Space to activate the focused button.
+With a screen reader, use the button's press action. A factory name alone
+does not trigger this question. Earlier versions including 0.11.1 can
+overwrite without asking.
+
+If another instance changes the preset or the file cannot be checked,
+review the name before trying again. Linked files, network drives and
+some local filesystems cannot be used for a verified save. Avoid editing
+the same file in other software while saving. Dismissing a pending
+**SAVING...** message does not undo a submitted save.
+
 If saving would remove characters or shorten the name, the dialog reports
 **SAVE FAILED** and keeps your text. Enter up to 128 characters and avoid
 `" # @ , ; : < > * ^ | ? / \` in the name. Your operating system can impose further

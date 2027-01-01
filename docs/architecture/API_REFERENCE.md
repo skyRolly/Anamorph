@@ -112,7 +112,9 @@ Evidence [Verified]: src/InternalState.h:165-442.
 |---|---|---|
 | `presetDirectory` / `fileSuffix` | `static juce::File () / static juce::String ()` | `.anamorph` user-preset location. |
 | `refresh` / `entries` | rescan / accessor | User-folder listing. |
-| `load` / `loadFile` / `step` / `saveUser` | preset ops (message thread) | Load/save sound params only (view params excluded). Each sets `Selection`. |
+| `load` / `loadFile` / `step` | preset ops (message thread) | Load sound parameters and set `Selection`. |
+| `inspectSave` / `needsReplacement` | `SavePlan` / `bool` | Bind a direct user path and its expected absence or file revision. A collision requires a separate editor choice. |
+| `saveUser` | `OpResult (SavePlan, SaveCompletion)` | Submit once, save sound parameters and set `Selection` only on success. Preserve the plan through deferral. Completion distinguishes saved, failed, changed and unavailable. See [ADR-0085](design-decisions/ADR-0085-user-preset-replacement.md). |
 | `currentName` / `isDirty` / `baseline` / `setMeta` | preset metadata | Name + dirty-star, travels with state sets. |
 | `Selection` / `selection` | `struct { Kind kind; juce::String factoryId; juce::File file; }` | Which row produced the current sound: a factory preset's immutable internal id, or a user preset's file. Drives `currentIndex()` so a shared name cannot mis-tick the menu. Travels with a `StateSet` through A/B and undo, **and with the session** since 0.9.2. |
 | `SelectionFields` / `encodeSelection` / `decodeSelection` | `struct { juce::String kind, factoryId, userFile; }` + two statics | The one place that knows the wire form of a `Selection` (3 strings, written to `AnamorphRoot` and to each A/B slot). Absent/empty/unrecognised decodes to `Kind::unknown` = the pre-0.9.2 name fallback. A user preset sitting **directly in** the preset folder, whose name cannot itself be mistaken for a path, encodes as its **file name**; everything else (elsewhere on disk, a sub-folder, a `~`-leading name) encodes as its absolute path, so `decode(encode(s)) == s` holds. Nothing here reads or writes a parameter, and nothing touches a user preset **file**. |
@@ -124,7 +126,7 @@ Evidence [Verified]: src/InternalState.h:165-442.
 | `onAboutToLoad` / `onSoundApplied` / `onLoaded` | `std::function<void()>` | The load bracket the processor installs. `onAboutToLoad` fires once a load has passed every refusal check and before its first parameter store (the processor flushes a settled edit and raises the forced duck with the swap's sequence); `onSoundApplied` (ADR-0057) fires right after the load's LAST parameter store, and the processor publishes the swap's completion there — exactly once for every `onAboutToLoad`, on every exit path an exception included (`SoundAppliedGuard`); `onLoaded` records the one undo step. Empty when no processor is bracketing. |
 | `Entry::factoryId` | `juce::String` | Empty for user presets; the factory preset's internal id otherwise. Immutable — renaming a preset is a display change, renaming an id would re-point live A/B and undo slots. |
 
-Evidence [Verified]: src/PresetManager.h:33-104.
+Evidence [Verified]: src/PresetManager.h:34-105.
 
 ## DSP module public interfaces
 

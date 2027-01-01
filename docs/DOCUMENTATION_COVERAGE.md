@@ -8,13 +8,15 @@ malformed staged modules, system installs after a private extraction and
 preservation of occupied link probes under ADR-0069. The existing
 0.11.1 ZIP predates these safeguards.
 
-## Same-name user preset review - 2027-01-01 UTC
+## Same-name user preset replacement - 2027-01-01 UTC
 
-[Proposed ADR-0085](architecture/design-decisions/ADR-0085-user-preset-replacement.md)
-records the current overwrite behavior, proposed choices, file conflicts,
-deferred completion and acceptance tests. The ADR index, README, repository
-map and source of truth identify its proposed status. The current manual
-warning and all Accepted decisions still apply.
+[ADR-0085](architecture/design-decisions/ADR-0085-user-preset-replacement.md)
+records the reviewed PR #357 proposal and owner decision. See the
+[manual](user/USER_MANUAL.md) for Cancel, Replace and retry, and the
+[test procedure](procedures/TESTING.md) for delivery, ownership and
+file conflicts. Also checked the ADR index, repository map, README,
+source of truth, compatibility matrix, privacy record and KI-009 / KI-017
+focus references. This change has a separate scope from 0.11.2.
 
 ## 0.11.1 post-tag audit - 2026-12-31 UTC
 
@@ -3637,7 +3639,7 @@ half that survives the next shift.
 **Unlike the `KNOWN_ISSUES.md` five, this one is caught by the gate, which is why it is declared.**
 `PRIVACY.md` still has exactly one `src/PluginEditor.cpp` citation, so the pair IS compared, the
 re-aim reads as drift, and `--fix` **reverted the correction on the first run** — measured, not
-predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2395"): "createDirectory"` is therefore added to
+predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2488"): "createDirectory"` is therefore added to
 `DELIBERATE_REAIMS`. It is not an inert exemption: `verify_reaim_targets` resolves the anchor against
 the live file every run, and mutating the substring to a value the code does not contain makes the
 run fail with `::error::` and exit 2 — checked by doing it, then reverting. A declaration turns the
@@ -3714,7 +3716,7 @@ two that do not are `titleButton` and `aboutLink`, and neither can produce the r
     `false`. So the control has no hover visual at all, registered or not; the argument the review
     traces never reaches a pixel.
   * **`aboutLink` has a live fallback but cannot be occluded by a menu.** It is the *only* child of
-    `aboutBackdrop` (`src/PluginEditor.cpp:699`), so it is on screen only while the About overlay
+    `aboutBackdrop` (`src/PluginEditor.cpp:792`), so it is on screen only while the About overlay
     is. The editor's only menu-openers are `presetName.onClick` (`:350`) and the combo drop-downs —
     all of them outside that overlay and covered by it while it is up, with `Backdrop::mouseDown`
     eating the click. No pop-up menu can be open while `aboutLink` is visible.
@@ -10750,7 +10752,7 @@ which is the blind spot `check-citations.py`'s own header describes: the base-te
 an anchor that was wrong at the base. (2) `src/InternalState.h:123` cited
 `return stored; // already a real boolean`, inside `repairedValue`, while the sentence it supports
 says "the pre-0.8.4 legacy APVTS id `uiScale` its migration reads" — so the line it means is the
-migration's own write. Re-aimed onto `uiScaleLabel` (`src/PluginEditor.cpp:722`) and onto the
+migration's own write. Re-aimed onto `uiScaleLabel` (`src/PluginEditor.cpp:815`) and onto the
 legacy write (`src/InternalState.h:309`), which makes the UI Scale bullet the same shape as the
 new one beside it. No `DELIBERATE_REAIMS` declaration was needed: the gate accepts both against
 `origin/main` and against the round-18 head, because restructuring the footnote changed the
@@ -15091,7 +15093,7 @@ fails three pre-existing legs (86 Z2, Z5, Z6).
 
 **And the round's own push went red, which is recorded rather than quietly amended away.** The new
 callback's lambda parameter was named `p`, which shadows the editor constructor's own
-`AnamorphAudioProcessor& p` (`src/PluginEditor.cpp:257`) -- caught by BOTH pinned gates, clang-22 as
+`AnamorphAudioProcessor& p` (`src/PluginEditor.cpp:366`) -- caught by BOTH pinned gates, clang-22 as
 `-Wshadow-uncaptured-local` and gcc-16 as plain `-Wshadow`, and by neither of the two neighbouring
 lambdas, which avoid it by naming their parameters `wheelParam` and `owned`. Renamed to `refused`.
 
@@ -18717,7 +18719,7 @@ and 0.9.9 is unreleased. **RISK-014 unchanged** — no session-blob or A/B-paylo
 Three review findings against `f03aa06` — the head that first implemented ADR-0055 — plus one
 static-analysis item. Every one was reproduced or measured before anything was changed.
 
-**Finding 1 — line 492 as the review cited it, `src/PresetManager.cpp:480` today, an embedded NUL
+**Finding 1 — line 492 as the review cited it, `src/PresetManager.cpp:481` today, an embedded NUL
 bypasses the boundary: CONFIRMED and
 fixed.** `parseSoundFile` read the file with `loadFileAsString` and scanned the resulting
 `juce::String`, and a `juce::String` ENDS at the first NUL: `CharPointer_UTF8::isValidString`

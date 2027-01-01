@@ -47,7 +47,7 @@ Neither case may fall back to `presets.currentName()`: `presets` is a processor 
 reuses one instance across `setStateInformation` calls, so the live name is the **previous project's**
 — the same rule `readSlot` follows for the A/B slots. The adoption therefore assigns the name
 unconditionally, and only `setStateInformation` (which can see `hasProperty`) resolves absence.
-Source: src/PresetManager.h:120-125 (`defaultName`); src/PluginProcessor.cpp:2936
+Source: src/PresetManager.h:121-126 (`defaultName`); src/PluginProcessor.cpp:2936
 (`adoptRestoreTail`'s adoption).
 
 **A malformed legacy Setting resolves to a valid setting, deterministically** (2026-09-01, ER-STATE-17). Pre-0.8.4 sessions carry Oversampling, UI Scale and Scope Persistence as APVTS `PARAM`s that `InternalState::migrateFromLegacyApvts` converts. Each value now passes the same usability predicate as the session and preset paths (`SerializedNumber.h`: plain decimal text, finite after float narrowing) — anything else means the field's **default**, exactly as an absent node does — and the choice indices are clamped into the ComboBox domain (`oversample` ids 1..4, `uiScale` 1..5; `scopePersist` to 0..1) in double **before** the integer conversion, so that conversion is defined for every input and the `+ 1` cannot overflow. Before this the value went straight into `(int)`, which is undefined for NaN, ±inf and out-of-range doubles, and JUCE's parser accepts "nan"/"inf": measured on x86-64 every such value became −2147483647 in the tree and was written back out on the next save; "2147483647" wrapped to INT_MIN through a second UB; AArch64 saturated the same inputs differently. Valid legacy values convert exactly as before (State tests 5 and 6 unchanged); State test 28 pins 88 synthetic cases over both legacy shapes, plus 36 on the real frozen pre-0.8.4 fixture mutated in place with its surrounding session asserted intact (round 13). Source: src/InternalState.h:261-306.
@@ -107,9 +107,9 @@ platform, resolves to nothing and ticks nothing. Accepted and explained in ADR-0
 Absent, empty, half-written or unrecognised all decode to `unknown`, which is the pre-0.9.2 name
 fallback (rule 2 of `SESSION_COMPATIBILITY_POLICY.md`). A well-formed value that no longer resolves —
 a removed factory id, a deleted or moved user preset — ticks **nothing**; it never falls back to a
-same-named preset. Source: src/PresetManager.h:57-79 (`Selection`), :78-94 (`SelectionFields`,
+same-named preset. Source: src/PresetManager.h:58-80 (`Selection`), :78-94 (`SelectionFields`,
 `encodeSelection` / `decodeSelection`);
-src/PresetManager.cpp:1371-1424 (`encodeSelection` / `decodeSelection`);
+src/PresetManager.cpp:1340-1393 (`encodeSelection` / `decodeSelection`);
 src/PluginProcessor.cpp:2621-2637 (`writeSelection`/`readSelection`);
 src/PluginProcessor.cpp:3004 (root write), src/PluginProcessor.cpp:3033, 3037 (slot writes),
 src/PluginProcessor.cpp:3195 (root read), src/PluginProcessor.cpp:3281 (slot read).
@@ -436,7 +436,7 @@ became its own clean baseline, read from the live parameters on the first switch
 is gone, `setMeta` stores what it is given, and a re-saved legacy session therefore writes the
 derived baseline — it re-saved as `""` before. An **invalid** slot keeps an empty baseline only
 until `abEnsureInit()` re-seeds it whole from `currentStateSet()`.
-Source: src/PresetManager.h:144-170 (`setMeta`);
+Source: src/PresetManager.h:145-171 (`setMeta`);
 src/PluginProcessor.cpp:2961 (`baselineOfRestore`, the root-side rule); :1555-1639 (`readSlot`, the
 derivation at its end).
 

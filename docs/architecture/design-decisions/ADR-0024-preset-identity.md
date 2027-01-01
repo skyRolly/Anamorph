@@ -111,10 +111,10 @@ folder) are not disjoint.
   sign-off, and state test 5 fails first.
 
 ## Related code
-- `src/PresetManager.h:33-39` (`Entry::factoryId`), `:54-76` (`Selection`, incl. its equality
+- `src/PresetManager.h:34-40` (`Entry::factoryId`), `:54-76` (`Selection`, incl. its equality
   operators), `:78-94` (`SelectionFields`, `encodeSelection`/`decodeSelection`), `:123`
   (`selection()`), `:127-155` (`setMeta`), `:162-169` (`adoptRestoredState`), `:177-183` (`onSaved`)
-- `src/PresetManager.cpp:24-95` (the factory table + `findFactory`), `:108-132` (`currentIndex`),
+- `src/PresetManager.cpp:25-96` (the factory table + `findFactory`), `:108-132` (`currentIndex`),
   `:202-250` (`load`), `:252-266` (`loadFile`), `:278-314` (`saveUser`), `:316-327`
   (`adoptRestoredState`), `:333-386` (`encodeSelection`/`decodeSelection`)
 - `src/PluginProcessor.h:696-708` (`StateSet::selection`)

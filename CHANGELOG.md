@@ -23,6 +23,13 @@ including in entries written before 0.9.9 gave it that name.
 
 ## [Unreleased]
 
+### Added
+
+- **Confirm preset replacement.** Saving over an existing user preset now
+  asks you to choose **Replace** or **Cancel**. Cancel returns to the name
+  field so you can keep both presets. A new name still saves in one step.
+  Evidence: commit `e7008967e8aa4d143b02f2bd2bb974da9da351a7`, State and editor controls, ADR-0085. [Partially Verified]
+
 ### Fixed
 
 - **Linux VST3 installation.** An empty or obviously incomplete plug-in can

@@ -7423,6 +7423,32 @@ gates apply unchanged. A controlled virtual-display observation records the test
 DAW and configuration. Physical keyboard and other host acceptance need their
 own executions.
 
+## Existing user presets (ADR-0085)
+
+`AnamorphStateTests --preset-replacement-probe` exercises file identity,
+two claims on the same revision, late creation, edits, deferred admission,
+dismissal, stale clicks, overlap of button hit areas and exact saved Width
+bits. The new cases also run in ordinary State. Use only test-owned folders.
+
+On each supported local volume, use two instances in separate host
+processes. Seed a user preset, edit Width and bring up both questions.
+Save in one instance. The other must refuse the old revision without a new
+metadata update. A fresh review can save. Repeat with an absent name and
+a late competing create. Verify file bytes after each refusal. Compare
+case and normalization aliases according to that volume. Check unavailable
+storage and ensure a failed Save preserves the text and dirty state.
+
+Inspect the whole target name at every UI scale. Confirm Replace on the
+left, Cancel focused on the right, reverse and forward Tab, Escape and
+restored selection. Verify the screen reader announces the target and
+both actions. Try mouse, explicit assistive press and the focused button
+command separately. No repeat, queued text, stale click, duplicate or
+Return may choose Replace. For seeded native replay, require actual input
+and both posted boundaries before checking the unchanged file and zero
+callbacks, captures and metadata publications. A separate Replace must
+then produce exactly one completed save and the intended bytes. Record
+host and physical input results separately from test-owned peers.
+
 ## Editor Return and keypad Enter
 
 The Linux build runs a separate native X11 test in Xvfb with the existing
@@ -7644,7 +7670,8 @@ Enter keys while a knob number, Multiband frequency, Preset menu,
 Oversampling menu or Save Preset name is active. Verify a single edit,
 selection or save, followed by no effect from repeats. Hold each key to select
 Save Preset in the open menu. The name field should stay open through repeat and
-save only after a fresh confirmation or mouse activation of Save. Check Escape, Tab,
+submit only after a fresh confirmation or mouse activation of Save. With
+a seeded user name this must stop at the question. Check Escape, Tab,
 arrow navigation, Ctrl+Shift+Space on a focused button, Alt/Option+Down on a focused
 dropdown, the host's transport shortcut, and the platform screen
 reader's explicit press action. Close and reopen while an editor or menu is

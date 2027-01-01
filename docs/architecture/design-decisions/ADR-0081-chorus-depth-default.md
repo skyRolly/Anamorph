@@ -62,7 +62,7 @@ No further general Chorus audition follows from the new default.
 - **Source verified:** `src/PluginParameters.cpp:272-277` declares the host default.
   `src/PluginParameters.h:183-196` supplies the shared session resolver.
   `src/PluginProcessor.cpp:1321-1344,1475-1485` applies private-tree repair and reassertion.
-  `src/PresetManager.cpp:287-295,591-605,713-733` applies and signs user-preset and session state.
+  `src/PresetManager.cpp:288-296,592-606,714-734` applies and signs user-preset and session state.
 - **Tested:** `tests/chorus_depth_default_tests.h` uses the real processor and editor.
   JUCE 9.0.6 derives its AU and VST3 default metadata from `getDefaultValue()`. The tests check this
   registered value. Native host metadata and recall verification remain separate.
