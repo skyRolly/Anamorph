@@ -1600,15 +1600,17 @@ mitigation. Do not invent risks to fill the template.
   The pinned SDK lets a conformant host hand the run loop over EITHER through the factory/host
   context OR only through `IPlugFrame`. In the second kind of host JUCE registers the loop at
   editor attach (`attached()`, `viewRunLoop.emplace`) and unregisters it at editor removal
-  (`removed()`, `viewRunLoop.reset()`), and nothing restarts the internal thread until the shared
-  `EventHandler` is destroyed at unload. Between an editor close and the next editor open, no
-  thread services the plug-in's message queue.
-- **Impact:** every JUCE-message consumer in the plug-in pauses with the editor closed in such a
-  host: the D-1 latency timer — an audio-thread latency request (Drive/Algorithm automation with
-  oversampling engaged) is then reported not within 50 ms but when the editor next opens — and
-  the APVTS's own value-flush timer. `prepareToPlay` is unaffected: the host's UI thread stays
-  the tagged message thread, so its report is synchronous. No crash and no undefined behaviour;
-  a stale host PDC until the editor reopens.
+  (`removed()`, `viewRunLoop.reset()`). Once the last registered loop is gone,
+  the internal thread does not restart until the shared `EventHandler`
+  is destroyed. Before the first attachment the internal thread can
+  still run. Another open instance can also keep a loop attached.
+- **Impact under the current contract:** a queue-dependent request can
+  remain pending until a loop resumes. This can affect timer delivery and
+  APVTS flushing. UI-thread activation can report synchronously even
+  after detachment. Since [ADR-0034](architecture/LATENCY_MODEL.md),
+  Drive or Algorithm automation at a fixed Oversampling setting leaves
+  the reported latency unchanged. A missing notification for those moves
+  cannot establish queue starvation or stale host compensation.
 - **Likelihood (evidence-based):** **Low, and no longer unknown.** The predicted failure was
   looked for on a real Linux host and did not occur (the 2026-09-02 REAPER result below). It began
   as a wrapper-behaviour finding verified by reading the pinned tree; a host that provides the run
@@ -1666,7 +1668,17 @@ mitigation. Do not invent risks to fill the template.
 - **Mitigation:** recorded, not fixed — any change (restarting the internal message thread on
   unregister, or a host-independent delivery) is a threading-model change and an
   Architecture-Review-Gate item, and D-1 is not reopened by this entry's existence — the REAPER
-  result is if anything evidence against needing one. The host census has its first data point and
-  REAPER passed; extending it to another Linux host is the only remaining step, and it is an
-  observation, not a code change: close the editor, automate Drive across the engage threshold with
-  oversampling on, and watch whether the host's PDC updates within 50 ms.
+  result is evidence against needing one. Keep the historical measurements
+  above in their original scope. Use the [current listening and reporting
+  controls](procedures/LEVEL5_AUDITION.md#current-latency-controls) for a new host.
+- **Offline check, 2027-01-01 UTC.** A private Linux x86-64 host loaded
+  the [integrated VST3](https://github.com/skyRolly/Anamorph/actions/runs/53109506499/artifacts/18390176521)
+  at `555518104f02`. With the loop available only through `IPlugFrame`,
+  attachment registered two descriptors and removal left none. At
+  48 kHz and 256 frames, the UI-thread restore and activation path
+  reported 0, 4, 6 and 6 samples for Off, 2x, 4x and 8x, both with the
+  editor open and after removal. A Drive move from 0 to 12 dB and back
+  changed the render without another latency notification. Separately,
+  before any editor or factory loop registration, latency notifications
+  could arrive after rendering began. This does not exercise a pending
+  timer after detachment, prove live host PDC or close the risk.

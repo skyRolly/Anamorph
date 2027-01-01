@@ -1,5 +1,11 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Latency observation - 2027-01-01 UTC
+
+[RISK-008](FUTURE_RISKS.md) and the [current audition controls](procedures/LEVEL5_AUDITION.md#current-latency-controls)
+distinguish fixed-factor automation, changes in reported latency and
+live compensation. The historical attestations and ADR-0034 stand.
+
 ## Integrated preparation and symbol checks - 2027-01-01 UTC
 
 [Handover](HANDOVER.md) and the [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
