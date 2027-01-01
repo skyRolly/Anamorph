@@ -1189,8 +1189,8 @@ private:
         // `Rotary` -- the angle-steered style -- is NOT one of them: its mapping is not affine in
         // the cursor, so a constant pixel shift is not a constant value shift and this returns a
         // zero offset for it. That is recorded rather than guarded because it is unreachable in this
-        // editor: `setSliderStyle` is called three times in `src/` (`src/PluginEditor.cpp:580`,
-        // `src/PluginEditor.cpp:731`, `src/PluginEditor.cpp:884`) and none names `Rotary`. The assertion notices if a
+        // editor: `setSliderStyle` is called three times in `src/` (`src/PluginEditor.cpp:673`,
+        // `src/PluginEditor.cpp:824`, `src/PluginEditor.cpp:977`) and none names `Rotary`. The assertion notices if a
         // fourth call ever did.
         [[nodiscard]] juce::Point<float> wheelDragShift() const
         {
@@ -1499,6 +1499,11 @@ private:
     juce::Label persistLabel;   // Persistence moved into Settings as a bar (#21)
 
     // Save-preset overlay (F2) + the OS Load chooser (#3)
+    struct Replacement;
+    void finishReplacement (Replacement&, bool replace);
+    void showSaveControls (bool);
+    void submitSave (anamorph::PresetManager::SavePlan);
+
     struct SaveNameEditor : juce::TextEditor
                           #if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION)
                           , juce::detail::AnamorphWindowsConfirmationTarget
@@ -1517,9 +1522,10 @@ private:
     };
 
     Backdrop savePresetBackdrop;
-    juce::Label      saveTitle;
+    juce::Label      saveError, saveTitle;
     SaveNameEditor   saveNameEditor;
     ActionButton<juce::TextButton> saveOkButton { "Save" }, saveCancelButton { "Cancel" };
+    std::unique_ptr<Replacement> replacement;
     // ADR-0036 ROUND 28b (Devin R405-406). WHICH SAVE ATTEMPT THE DIALOG IN FRONT OF THE USER
     // BELONGS TO, and it is not the same question as "does the editor still exist".
     //

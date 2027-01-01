@@ -352,7 +352,7 @@ struct SaveWitness
         window.test.require ((static_cast<unsigned> (down.event.flags) & (1u << 30)) == 0,
                              "later distinct native confirmation was a fresh down");
         (void) releaseLater (trace, input, window, identity, down);
-        window.awaitSave (path, prior);
+        window.awaitSave (path, prior, &seed);
         window.test.saveFences();
         window.test.require (window.effects() == Window::oneSave (prior) && window.bytes (path) != seed
                              && fileCount() == files && window.processor.getPresets().currentName() == name,

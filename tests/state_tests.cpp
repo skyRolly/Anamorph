@@ -6967,7 +6967,7 @@ static void testBandRiseDuringDragKeepsUncapturedSplits()
     auto& apvts = proc.getAPVTS();
 
     // ADVANCED BEFORE THE EDITOR IS BUILT. PluginEditor::resized lays the imager out
-    // only under `if (advanced && ! multiBar.isEmpty())` (src/PluginEditor.cpp:2805),
+    // only under `if (advanced && ! multiBar.isEmpty())` (src/PluginEditor.cpp:2992),
     // and `advanced` is read from the toggle at construction -- so an editor built in
     // Simple mode leaves the imager 0x0 and every hit test below would answer about
     // nothing. Setting the parameter first is also what a user's session does.
@@ -30050,7 +30050,7 @@ static void testARefusedPressEstablishesNothing()
     //      continuation must still match its own reference.
     {
         // `ABControl` is a private nested type, so it is found by the tooltip the editor gives it
-        // (`src/PluginEditor.cpp:355`) -- and the two negative casts state what makes it the case
+        // (`src/PluginEditor.cpp:464`) -- and the two negative casts state what makes it the case
         // §5 asks about: it is neither a `juce::Slider` nor a `WheelDragOwner`, so it holds no drag
         // state and never calls `claimDragWheel`.
         juce::Component* ab = nullptr;
@@ -46100,6 +46100,7 @@ static int runBulkSwapStress (int trials, int stallUs)
 #include "editor_restore_lifetime_tests.h"
 #include "knob_lifetime_tests.h"
 #include "multiband_frequency_tests.h"
+#include "preset_replacement_tests.h"
 #include "editor_return_key_tests.h"
 
 #include "n2_processor_control_tests.h"
@@ -46477,6 +46478,15 @@ int main (int argc, char* argv[])
     if (argc > 1 && std::strcmp (argv[1], "--latency-restore-probe") == 0)
         return runLatencyRestoreProbe();
 
+    if (argc > 1 && std::strcmp (argv[1], "--preset-replacement-probe") == 0)
+    {
+        presetReplacementTests::run();
+        testAFailedPresetWriteReportsFailure();
+        testSaveCompletionBelongsToItsOwnAttempt();
+        std::printf ("%d checks, %d failure(s)\n", checks, failures);
+        return failures == 0 ? 0 : 1;
+    }
+
     if (argc > 1 && std::strcmp (argv[1], "--preset-semantics-probe") == 0)
         return runPresetSemanticsProbe();
 
@@ -46687,6 +46697,7 @@ int main (int argc, char* argv[])
     testEveryBulkSwapRequestIsCompletedOnItsRefusalAndExceptionPaths();
     testNoStateCommandWaitsForAReplacement();
     testSaveCompletionBelongsToItsOwnAttempt();
+    presetReplacementTests::run();
     testTheWheelBelongsToThePressItLandsIn();
     testANotchInsideAVelocityDrag();
     testAPressWithNoTargetStillOwnsTheWheel();

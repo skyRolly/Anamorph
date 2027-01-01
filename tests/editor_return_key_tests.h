@@ -633,6 +633,82 @@ private:
                      "Return: the active Save Preset name confirms exactly one save");
         });
         idle ("Return: after saving there is no additional command or file write");
+        // The first Save just seeded an actual user file. Use native keys
+        // and mouse events on the same peer. Do not drive button callbacks
+        // directly or accept an idle test that never reached the question.
+        const auto existing = anamorph::PresetManager::presetDirectory().getChildFile ("Return native save.anamorph");
+        auto seed = std::make_shared<juce::MemoryBlock>();
+        step ([this, existing, seed] {
+            require (existing.loadFileAsData (*seed) && ! seed->isEmpty(), "Replace has a known existing file");
+            primary.set (pid::width, 1.3f);
+        });
+        openSave ("Return native save");
+        tap (XK_Return);
+        step ([this, existing, seed] {
+            auto& replace = button ("Replace");
+            auto& cancel = button ("Cancel");
+            juce::MemoryBlock now;
+            require (cancel.hasKeyboardFocus (false) && replace.getRight() < cancel.getX()
+                     && primary.metadata == expectedMeta - 1 && existing.loadFileAsData (now) && now == *seed,
+                     "Return opens Replace left, Cancel right with safe focus and no write");
+            x.key (XK_Shift_L, 1); x.tap (XK_Tab); x.key (XK_Shift_L, 0);
+        });
+        step ([this] {
+            auto& replace = button ("Replace");
+            require (replace.hasKeyboardFocus (false), "Shift+Tab selects Replace");
+            returnDelivery.deliveries = 0;
+            replace.addKeyListener (&returnDelivery);
+        });
+        tap (XK_KP_Enter);
+        step ([this, existing, seed] {
+            auto& replace = button ("Replace");
+            replace.removeKeyListener (&returnDelivery);
+            juce::MemoryBlock now;
+            require (returnDelivery.deliveries == 1 && primary.metadata == expectedMeta - 1
+                     && existing.loadFileAsData (now) && now == *seed,
+                     "delivered keypad Enter cannot activate focused Replace");
+        });
+        tap (XK_Tab);
+        step ([this] { require (button ("Cancel").hasKeyboardFocus (false), "Tab selects Cancel"); });
+        tap (XK_Escape);
+        step ([this] {
+            auto& field = get<juce::TextEditor> ([] (auto& f) { return f.hasKeyboardFocus (false); }, "editing on Escape");
+            require (field.getText() == "Return native save", "Escape preserves the exact name");
+        });
+        tap (XK_Return);
+        step ([this] {
+            auto& replace = button ("Replace");
+            replace.triggerClick();
+            // Cancel before delivery. The stale posted command must drop
+            // even when a new question is open before it can run.
+            button ("Cancel").onClick();
+            button ("Save").onClick();
+        });
+        step ([this, existing, seed] {
+            juce::MemoryBlock now;
+            require (button ("Cancel").hasKeyboardFocus (false) && existing.loadFileAsData (now)
+                     && now == *seed && primary.metadata == expectedMeta - 1, "prior posted Replace lost its authority");
+            click (button ("Replace"));
+        });
+        step ([this, existing, seed] {
+            juce::MemoryBlock now;
+            require (existing.loadFileAsData (now) && now != *seed && primary.metadata == expectedMeta
+                     && ! primary.proc->getPresets().isDirty(), "a real Replace click saves once");
+            primary.set (pid::width, 1.1f);
+        });
+        openSave ("Return native save");
+        tap (XK_Return);
+        step ([this] { x.key (XK_Shift_L, 1); x.tap (XK_Tab); x.key (XK_Shift_L, 0); });
+        step ([this] {
+            require (button ("Replace").hasKeyboardFocus (false), "intentional keyboard replacement has focus");
+            x.key (XK_Control_L, 1); x.key (XK_Shift_L, 1); x.tap (XK_space);
+            x.key (XK_Shift_L, 0); x.key (XK_Control_L, 0);
+        });
+        step ([this] {
+            require (primary.metadata == expectedMeta && ! primary.proc->getPresets().isDirty()
+                     && find<juce::TextEditor> (primary.editor(), [] (auto&) { return true; }) == nullptr,
+                     "focused Ctrl+Shift+Space replaced once and closed the prompt");
+        });
         openSave ("Return cancelled save");
         tap (XK_Escape);
         idle ("Return: cancelling the name field cannot later save it");

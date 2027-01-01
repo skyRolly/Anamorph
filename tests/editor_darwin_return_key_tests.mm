@@ -2,6 +2,7 @@
 // the system event stream. The replay scope supplies the controlled source
 // prerequisite for constructed NSEvents in this nonshipping target only.
 #include "PluginEditor.h"
+#include "preset_choice_fixture.h"
 #include "appkit_pump_trace.h"
 #import <AppKit/AppKit.h>
 #include <Carbon/Carbon.h>
@@ -606,6 +607,10 @@ void overlap (Fixture& test, unsigned short opener, unsigned short other, bool d
                   && witness.fresh == oldFresh + 1,
                   "one original event granted one fresh opportunity across IME, nested dispatch and fallback");
     const auto [returned, clicked, captured, written, published] = effects;
+    test.require (window.effects() == std::tuple { returned + 1, clicked + 1, captured, written, published }
+                  && bytes (test, file) == baseline, "the fresh press opened a question without writing");
+    presetChoice::confirm (test, *window.nameField, name);
+    test.saveFence();
     test.require (window.effects() == std::tuple { returned + 1, clicked + 1, captured + 1, written + 1, published + 1 }
                   && ! window.nameField->isShowing() && window.processor.getPresets().currentName() == name,
                   "one later fresh event saved the exact queued name and published metadata once");
@@ -731,6 +736,10 @@ void sameWindowEquivalentRouting (Fixture& test)
             test.require (witness.fresh == previousFresh + 1,
                           "the same-window receiver observed exactly one fresh confirmation");
             test.saveFence();
+            test.require (receiver.effects() == std::tuple { returned + 1, clicked + 1, captured, written, published }
+                          && bytes (test, file) == baseline, "same-window Return requested replacement only");
+            presetChoice::confirm (test, *receiver.nameField, name);
+            test.saveFence();
             const auto saveCompleted = [&] { return field != nullptr && receiver.effects() == oneSave && ! field->isShowing(); };
             try
             {
@@ -846,6 +855,10 @@ void focusAndLifetime (Fixture& test)
     up (test, first, mainReturn);
     test.saveFence();
     const auto [returned, clicked, captured, saved, metadata] = firstBefore;
+    test.require (first.effects() == std::tuple { returned + 1, clicked + 1, captured, saved, metadata }
+                  && bytes (test, file) == original, "reopened editor asked without touching the existing preset");
+    presetChoice::confirm (test, *first.nameField, name);
+    test.saveFence();
     test.require (first.effects() == std::tuple { returned + 1, clicked + 1, captured + 1, saved + 1, metadata + 1 }
                   && ! first.nameField->isShowing() && bytes (test, file) != original,
                   "a fresh reopened editor can Save once after proving release in its own scope");
@@ -879,10 +892,20 @@ void pendingAndRetry (Fixture& test)
                   "completion wrote its own pending preset once and left the newer dialog intact");
 
     const auto path = presetFile (window.nameField->getText());
-    test.require (path.createDirectory().wasOk(), "created the test-owned non-file destination");
+    // Insert the same obstruction after initial admission. An existing
+    // directory at inspection would now fail before the capture witness.
+    auto& hook = window.processor.getPresets().beforeStateCapture;
+    const auto capture = hook;
+    bool blocked = false;
+    hook = [&] {
+        if (capture) capture();
+        blocked = path.createDirectory().wasOk();
+    };
     down (test, window, keypadEnter);
     up (test, window, keypadEnter);
     test.saveFence();
+    hook = capture;
+    test.require (blocked, "created the test-owned non-file destination during capture");
     test.require (window.effects() == std::tuple { returned + 2, clicked + 2, captured + 2, written + 1, published + 1 }
                   && path.isDirectory() && window.nameField->isShowing() && window.saveButton->isEnabled(),
                   "failed write left the intended dialog enabled for retry and metadata intact");
