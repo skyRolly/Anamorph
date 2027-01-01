@@ -44,6 +44,13 @@ in the [test recorder](../tests/appkit_pump_trace.h), [offline reader](../script
 and [portable controls](../tests/appkit_pump_reader_tests.py). Prior
 captures retain their original scope. The native gate is unchanged.
 
+## Crash support and distribution boundaries - 2026-12-31 UTC
+
+[Packaging](procedures/PACKAGING.md) distinguishes image identity from
+source-line coverage and separates workflow artifact access from Draft
+visibility. The [build jobs](../.github/workflows/build.yml) and
+[Release workflow](../.github/workflows/release.yml) remain unchanged.
+
 ## 0.11.1 release preparation - 2026-12-29 UTC
 
 [Changelog](../CHANGELOG.md) and [CMake](../CMakeLists.txt) identify the
