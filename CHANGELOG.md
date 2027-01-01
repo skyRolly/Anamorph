@@ -26,9 +26,10 @@ including in entries written before 0.9.9 gave it that name.
 ### Added
 
 - **Confirm preset replacement.** Saving over an existing user preset now
-  asks you to choose **Replace** or **Cancel**. Cancel returns to the name
-  field so you can keep both presets. A new name still saves in one step.
-  Evidence: commit `e7008967e8aa4d143b02f2bd2bb974da9da351a7`, State and editor controls, ADR-0085. [Partially Verified]
+  asks you to choose **Replace** or **Cancel**. A fresh Return or keypad
+  Enter activates the focused button, initially Replace. Cancel returns to
+  the name field so you can keep both presets. A new name still saves in one step.
+  Evidence: commits `e7008967e8aa4d143b02f2bd2bb974da9da351a7` and `be62a2dc8713299ff7b9f782288d1d49c31ab248`, State and editor controls, ADR-0085. [Partially Verified]
 
 ### Fixed
 

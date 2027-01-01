@@ -137,8 +137,9 @@ access. No new lock, callback, worker or audio path is involved. Ordering:
    protocol can still race after the last check. The cooperative guarantee
    does not cover those writers.
 
-No parameter, state schema, signal flow, latency, Undo scope, JUCE overlay,
-threading model or original keyboard authority changes.
+The storage decision leaves parameters, state schema, signal flow, latency,
+Undo scope and threading model unchanged. The amendment below extends
+native key validation to the two new buttons.
 
 ### Owner amendment for PR #360 (2027-01-01 UTC)
 

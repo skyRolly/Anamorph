@@ -437,16 +437,19 @@ or toggle, press Ctrl+Shift+Space to activate it. Use Alt+Down (Option+Down on m
 to open a focused dropdown, or Ctrl+Shift+Space on the Preset name button to open its menu.
 
 A new name saves in one step. Leading and trailing spaces are trimmed.
-If the name already belongs to a user file, check the name under
-**Replace existing preset?**
+If a user preset already has that name, check the full name under
+**Replace existing preset**.
 
-- **Replace** (left) saves your current settings over the file. This cannot be undone.
-- **Cancel** (right, initially focused) or Esc returns to the name field.
-  Enter another name to keep both versions.
+- **Replace** (left) overwrites the file with your current settings. This cannot be undone.
+- **Cancel** (right) or Esc returns to the name field. Enter another name to keep both versions.
 
-Return and keypad Enter cannot choose Replace. Use Shift+Tab from Cancel
-to reach Replace and Ctrl+Shift+Space to activate the focused button.
-With a screen reader, use the button's press action. A factory name alone
+Replace has keyboard focus when the prompt opens. Release the key you used
+to open it. Press Return or keypad Enter again to replace the preset.
+Tab or Shift+Tab moves between the buttons. With Cancel focused, Return
+cancels. You can also use Ctrl+Shift+Space or the screen reader's press
+action on the focused button.
+
+A factory name alone
 does not trigger this question. Earlier versions including 0.11.1 can
 overwrite without asking.
 

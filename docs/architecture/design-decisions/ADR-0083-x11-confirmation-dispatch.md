@@ -370,3 +370,23 @@ insertions. A clean application of the old patch can silently misplace those
 insertions. `tests/verify_juce_overlay_rebase.py` verifies the applied-source
 relationship and contains a stale-patch negative control. This source proof
 is not native, physical-keyboard or named-host acceptance.
+
+## Windows replacement choices - 2027-01-01 UTC
+
+The owner approved the focused choice extension in
+[ADR-0085](ADR-0085-user-preset-replacement.md). Only a live choice can
+use the new Space offer. The original WM_KEYDOWN must follow the choice
+boundary and carry a fresh physical Space with Ctrl and Shift in the
+removing thread's keyboard state. Check before translation or re-entry.
+A later async sample, repeat or WM_CHAR cannot supply this proof. Space
+does not release a Return hold. A plain Return on a choice still requires
+the existing ordered native offer. Keep host routing, the original hook
+and the JUCE pump. This adds no global keyboard listener.
+
+The prior Windows row above identifies ADR-0084's rebase. On the same
+9.0.7 pin, the new Windows patch SHA-256 is
+`c06ae73bae04b66ff469fe4b989e4df11367d7b290f9be42257853e063307710`
+and its complete prepared inventory SHA-256 is
+`ade0f19b77d6a45b9a065c896887ea17fd1bae46f0d266dc8c1bcefe48e8df1b`.
+The rebase verifier pins the four changed file pairs and still rejects
+the stale patch. The X11 and Darwin identities above remain current.

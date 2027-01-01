@@ -684,7 +684,7 @@ void checkReplacementKeys (WindowsCustodyTrace& trace, TestInputStream& input, W
         test.require (delivered != nullptr && ! delivered->queuedChord && delivered->asyncChord
                       && delivered->event.flags == 0x00390001, "original plain Space preceded both asynchronous modifiers");
         unchanged();
-        std::printf ("Replace queued plain Space: native=1 queued-chord=0 async-chord=1 deliveries=%d no-save=1\\n",
+        std::printf ("Replace queued plain Space: native=1 queued-chord=0 async-chord=1 deliveries=%d no-save=1\n",
                      witness.chords);
         // Holding the old Space as the modifiers arrive is still not a command.
         waitForLaterTick (test, GetTickCount());

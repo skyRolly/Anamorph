@@ -7438,15 +7438,26 @@ a late competing create. Verify file bytes after each refusal. Compare
 case and normalization aliases according to that volume. Check unavailable
 storage and ensure a failed Save preserves the text and dirty state.
 
-Inspect the whole target name at every UI scale. Confirm Replace on the
-left, Cancel focused on the right, reverse and forward Tab, Escape and
-restored selection. Verify the screen reader announces the target and
-both actions. Try mouse, explicit assistive press and the focused button
-command separately. No repeat, queued text, stale click, duplicate or
-Return may choose Replace. For seeded native replay, require actual input
-and both posted boundaries before checking the unchanged file and zero
-callbacks, captures and metadata publications. A separate Replace must
-then produce exactly one completed save and the intended bytes. Record
+Check the whole name, including 128 characters with no spaces, at every
+UI scale. Compare the heading, button size and hover and press transitions
+with Save Preset. Toggle UI Animations both ways while each panel is open.
+Neither Save button position (including retry) may overlap Replace.
+Double-click Save and verify the second click cannot overwrite a file.
+
+Replace starts focused on the left. Tab and Shift+Tab move to Cancel on
+the right and back. Confirm that a fresh Return or keypad Enter activates
+only the focused choice. Escape and Cancel restore the selection. With a
+screen reader, check the target, consequence and distinct action names.
+Exercise the mouse, accessibility press and Ctrl+Shift+Space separately.
+
+Hold the opening key and overlap both keys in either order. Reject repeats,
+translated text, stale clicks and unbound Return events. On Windows use
+both the hook and the JUCE pump. Queue plain Space before Ctrl and Shift,
+then witness dispatch with those modifiers already down. Verify that only
+a distinct fresh chord activates the choice. For every refusal, require
+real delivery and drain both posted stages before checking unchanged bytes
+and zero callbacks, captures and metadata publications. A subsequent
+Replace must complete exactly once with the intended settings. Record
 host and physical input results separately from test-owned peers.
 
 ## Editor Return and keypad Enter

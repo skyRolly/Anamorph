@@ -48,7 +48,8 @@ and `procedures/LEVEL5_AUDITION.md`.
 ## User preset replacement in the current source
 
 [ADR-0085](design-decisions/ADR-0085-user-preset-replacement.md) adds a
-choice for existing user files in the editor. A new user filename remains
+choice for existing user files in the editor. A fresh Return or keypad
+Enter activates the focused choice, initially Replace. A new filename remains
 one step. XML, project and factory identity, parameter IDs, latency and
 recall rules are unchanged. Verified local storage is required. Test
 actual volumes, assistive input and simultaneous editors per

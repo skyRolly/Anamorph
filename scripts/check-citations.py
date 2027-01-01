@@ -330,10 +330,10 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
     ("PRIVACY.md", "src/PresetManager.cpp:1275-1365", "src/PresetManager.cpp:1244-1334"): "stage.commit",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2557-2565", "src/PluginEditor.cpp:2741-2749"): "attemptsLeft - 1",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:459-467", "src/PluginEditor.cpp:2646-2659"): "focusSaveNameField (4)",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:400-410", "src/PluginEditor.cpp:509-524"): "saveNameEditor.onReturnKey",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2487-2515", "src/PluginEditor.cpp:2663-2693"): "showSavePreset (bool",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2557-2565", "src/PluginEditor.cpp:2821-2829"): "attemptsLeft - 1",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:459-467", "src/PluginEditor.cpp:2726-2739"): "focusSaveNameField (4)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:400-410", "src/PluginEditor.cpp:587-601"): "saveNameEditor.onReturnKey",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2487-2515", "src/PluginEditor.cpp:2743-2773"): "showSavePreset (bool",
     # The coverage record links the original span and cites the live definition separately.
     ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:115-385", "CMakeLists.txt:126"): "add_library(AnamorphHardening INTERFACE)",
     ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:126-396", "CMakeLists.txt:126"): "add_library(AnamorphHardening INTERFACE)",
@@ -591,8 +591,8 @@ DELIBERATE_REAIMS = {
     ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     # The Save Preset dialog now tracks release of the key that opened it.
     # The earlier OpenGL citation described popup code.
-    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293", "src/PluginEditor.cpp:416-430"): "openGLContext.attachTo",
-    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:284-298", "src/PluginEditor.cpp:416-430"): "openGLContext.attachTo",
+    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293", "src/PluginEditor.cpp:493-507"): "openGLContext.attachTo",
+    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:284-298", "src/PluginEditor.cpp:493-507"): "openGLContext.attachTo",
     # Follow the level meter's publication path after the RMS recovery edit.
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:150-241", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:157-270", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
@@ -1274,8 +1274,8 @@ DELIBERATE_REAIMS = {
     # Save Preset review evidence against the integrated base and previous push.
     ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 89-96", "CMakeLists.txt:70-72, 84-96"): "resolving via FetchContent",
     ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 89-96", "CMakeLists.txt:70-72, 84-96"): "resolving via FetchContent",
-    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:276", "src/PluginEditor.cpp:416-430"): "openGLContext.attachTo",
-    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:277", "src/PluginEditor.cpp:416-430"): "openGLContext.attachTo",
+    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:276", "src/PluginEditor.cpp:493-507"): "openGLContext.attachTo",
+    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:277", "src/PluginEditor.cpp:493-507"): "openGLContext.attachTo",
 }
 
 # Lines whose CONTENT is expected to change on its own schedule, keyed by the
