@@ -216,19 +216,19 @@ a stand-alone `mbEnable` toggle (the common case) is unaffected and stays warm.
   ADR + Architecture Review (`docs/policies/ARCHITECTURE_REVIEW_GATE.md`); not done here.
 
 ## KI-002 — macOS artifacts not notarized
-CI ad-hoc codesigns the macOS bundles but does **not** notarize them. Two user-facing
-consequences, both still open:
-- **Zip route:** Gatekeeper quarantines the extracted bundles, so the user must run
-  `xattr -dr com.apple.quarantine` before the DAW will load them.
-- **`.pkg` route (0.9.0):** the installed payloads are **not** quarantined (no Terminal step),
-  but opening the unsigned package itself is refused once — the user has to approve it via
-  *System Settings → Privacy & Security → Open Anyway*.
+CI ad-hoc signs the macOS bundles. The package installer is unsigned.
+Neither route includes Apple notarization. A download may be quarantined,
+and Gatekeeper or administrator policy can block the installer, a plug-in
+or the app. Prompt wording and behavior vary by environment.
 
-Notarization (RH-PR-3) closes both.
-- **Evidence [Verified]:** .github/workflows/build.yml:2679-2681 (`codesign --force --deep --sign -`,
-  no notarization); packaging/macos/INSTALL.txt:4-10 (ad-hoc, not notarized), :34-41 (the
-  Gatekeeper approval for the .pkg), :61-65 (the zip-route `xattr` step).
-  See `docs/procedures/PACKAGING.md`.
+- **If blocked:** stop, record the warning and consult the administrator
+  or supplier. Keep security protections enabled. Verify the source and
+  checksum separately. A matching hash cannot override system policy.
+- **Status:** open. RH-PR-3 covers signing and notarization. Recheck both
+  installation routes on clean systems before revising this status.
+- **Evidence [Verified]:** .github/workflows/build.yml:2679-2681,
+  packaging/macos/INSTALL.txt:4-11, :31, :55-56.
+  See [packaging](procedures/PACKAGING.md#macos-signing--quarantine).
 
 ## KI-003 — pluginval Linux editor tests crash (external)
 The editor open/close tests can crash under pluginval on Linux due to a use-after-free in

@@ -90,11 +90,11 @@ PNGs and native iconutil. Built and staged macOS icon gates now include applicat
 rendering; retain their PNG/metric evidence separately. This does not certify Launchpad's
 cache or untested OS versions, and does not authorize replacing a user's installed app.
 
-CI ad-hoc codesigns the macOS bundles; they are **NOT notarized**. The shipped
-`packaging/macos/INSTALL.txt` documents the `xattr -dr com.apple.quarantine` step required by the
-**zip route** (payloads installed by the `.pkg` carry no quarantine attribute, so that route needs
-no Terminal step) and how to get past the Gatekeeper prompt on the unsigned `.pkg`
-itself (`PACKAGING.md`).
+CI ad-hoc signs the macOS bundles. The installer is unsigned and neither
+route includes Apple notarization. Review `packaging/macos/INSTALL.txt`
+against [the installation guide](../user/INSTALLATION.md#macos).
+If policy blocks a download, installation or launch, record the warning
+and stop that path. Preserve system protections and report the limitation.
 `TODO: notarization is not configured in the repository; document the workflow here if/when added.`
 
 ## Versioning
