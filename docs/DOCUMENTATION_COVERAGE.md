@@ -8,6 +8,14 @@ malformed staged modules, system installs after a private extraction and
 preservation of occupied link probes under ADR-0069. The existing
 0.11.1 ZIP predates these safeguards.
 
+## Same-name user preset review - 2027-01-01 UTC
+
+[Proposed ADR-0085](architecture/design-decisions/ADR-0085-user-preset-replacement.md)
+records the current overwrite behavior, proposed choices, file conflicts,
+deferred completion and acceptance tests. The ADR index, README, repository
+map and source of truth identify its proposed status. The current manual
+warning and all Accepted decisions still apply.
+
 ## 0.11.1 post-tag audit - 2026-12-31 UTC
 
 The [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft)

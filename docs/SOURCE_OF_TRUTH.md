@@ -31,6 +31,10 @@ records the owner-approved CI decision and verified runner evidence.
 > `docs/policies/ADR_POLICY.md`). Policy weight is higher than general descriptive
 > Architecture because a Policy is a hard rule, not a description.
 
+[Proposed ADR-0085](architecture/design-decisions/ADR-0085-user-preset-replacement.md)
+is a review request. The current user preset overwrite behavior and the
+accepted Save and keyboard decisions remain in effect.
+
 ## Root-level contributor instructions
 
 The [JUCE retention decision record](../worklogs/engineering-review/juce906-owner-decision.md)
