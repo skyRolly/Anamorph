@@ -105,7 +105,7 @@ were supplied. Reassess material changes to the licence, use or parties.
 | 5 | **Access.** The repository is public with forking enabled. A private source and public distribution split is a proposal only. Preserve existing evidence and check links, notices and artifact readership before any change. | Channel readiness | [Packaging](procedures/PACKAGING.md) |
 | 6 | **Product and brand.** Owner confirmed intended use. No registration is asserted. | Any later registration claim | [Names](../TRADEMARKS.md) |
 | 7 | **Support privacy.** Verify required disclosures, contact, access, provider copies and the selected 90/30-day deletion schedule before opening private support. | Public support | [Privacy](../PRIVACY.md) |
-| 8 | **Feedback.** Preserve contributor ownership and agree a limited permission for suggestions. | Public terms | [Draft](../EULA.md) |
+| 8 | **Feedback.** Review the proposed permission for future suggestions separately from access to reports and attachments. Contributors retain ownership. | Public terms | [Draft](../EULA.md#6-feedback) |
 
 ## 5. What engineering has already discharged
 

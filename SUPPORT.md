@@ -15,9 +15,10 @@ testing the build, and the definition of what a usable test report contains.
 Having a test build gives you permission to **install it, use it, and report what you find** —
 nothing else. Specifically:
 
-- **No source-code rights.** You do not receive Anamorph's source code, and holding a test build
-  gives you no right to receive, read, request or reverse engineer it. The technical documentation
-  in this repository is not a source-code licence.
+- **No source-code grant.** A test build does not grant permission to reuse
+  or redistribute the source. Public access to the repository and any
+  rights provided separately by law or other terms are independent of
+  testing permission.
 - **No redistribution.** Do not pass builds, installers, links or credentials to anyone who was
   not given them by the project owner.
 - **Evaluation only.** Your permission lasts as long as the owner runs the testing programme, and

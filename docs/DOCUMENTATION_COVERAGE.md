@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Agreement review - 2027-01-01 UTC
+
+The [draft](../EULA.md), [testing guide](../SUPPORT.md) and
+[commercial record](COMMERCIAL_STATUS.md) distinguish repository access
+from source rights, separate suggestions from private submissions and
+require an explicit pre-install choice in the proposed public route.
+The product model, existing grants and installer behaviour are unchanged.
+
 ## Linux VST3 upgrade safeguards - 2026-12-31 UTC
 
 [Packaging](procedures/PACKAGING.md), [testing](procedures/TESTING.md)

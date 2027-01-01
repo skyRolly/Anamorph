@@ -67,10 +67,10 @@ Except to the extent that mandatory law expressly permits otherwise (see §3.1),
    time-share, bundle, or otherwise make the Software available to any third party.
 2. **Reverse engineer.** Reverse engineer, decompile or disassemble the Software, or otherwise
    attempt to derive its source code, algorithms or internal structure from the binaries.
-3. **Claim source rights.** Anamorph is closed source. Supplying, using or testing the Software
-   grants **no right whatsoever** to its source code — not to read it, receive it, request it,
-   or have it escrowed. Nothing in this repository, including the technical documentation under
-   `docs/`, constitutes a source-code licence.
+3. **Claim source rights.** A binary licence grants no right to receive, reuse
+   or redistribute the source. The repository is currently readable in public.
+   This agreement does not limit separate rights under applicable law, the
+   hosting platform's terms or third-party licences.
 4. **Modify or create derivative works**, including patching, hooking or repackaging the shipped
    binaries.
 5. **Remove or obscure notices** — copyright lines, the About screen's version/build information,
@@ -111,16 +111,20 @@ Nothing in §3 is intended to restrict a right You hold under a Third-Party Comp
 
 ## 6. Feedback
 
-*`[OWNER/LEGAL DECISION]` — undecided. Whether bug reports, suggestions and test results submitted
-by testers may be used by the Licensor without restriction or compensation, and on what terms, has
-not been settled. Testers should assume nothing beyond what [`SUPPORT.md`](SUPPORT.md) states about
-the reporting channel.*
+*`[OWNER/LEGAL DECISION]` - proposed terms for future submissions only.*
+
+Feedback is optional. You keep ownership of your suggestions. The proposal
+would permit RollyTech to evaluate and implement suggestions and distribute
+the improvements. It would not give permission to publish your name,
+reports, correspondence, audio, projects, code or attachments. Review the
+scope of that permission separately from the handling of support data.
 
 ## 7. Data
 
-Anamorph collects no personal data, transmits nothing, and makes no network connections of its own.
-The verified detail — what is written to disk, what leaves the machine, and what does not — is in
-[`PRIVACY.md`](PRIVACY.md).
+The application and plug-ins process audio locally and make no network
+connections of their own. Sending a report separately can disclose personal
+information. See [privacy](PRIVACY.md) for local files and the distinct
+handling of public reports and proposed private support.
 
 ## 8. No warranty
 
@@ -153,17 +157,22 @@ exclusion applies only to the extent permitted.
 injury, fraud, gross negligence), and the wording for each market of sale require counsel. No
 figure is asserted here.*
 
-The Licensor's intent is to exclude liability for indirect, incidental, special, consequential and
-punitive damages, and for lost profits, lost revenue, lost data, lost recordings or lost studio
-time, arising out of or relating to the Software — and to cap direct liability at the amount You
-paid for the Software. **The cap and the carve-outs are undecided.**
+Review whether indirect losses such as lost studio time or recordings
+may be excluded. Direct liability and mandatory exceptions remain open. For a no-charge licence, a cap based on
+the purchase price would be zero. No such cap has been agreed.
 
 ## 10. Term and termination
 
-This licence takes effect when You install or use the Software and continues until terminated.
-It terminates automatically if You breach any restriction in §3. For Pre-release builds it also
-terminates when the Licensor ends the testing programme or withdraws Your build, whichever is
-earlier.
+For a future public offer, the approved terms would take effect only
+after an explicit choice to accept them before installation. Downloading,
+installing or using a build alone would not establish agreement. The
+current draft creates no rights or obligations. Existing testing permissions
+continue under their own terms.
+
+*`[OWNER/LEGAL DECISION]` - review termination grounds, notice, remedies
+and any cure period before adopting terms. The proposed testing grant in
+section 2.1 would also end when the Licensor withdraws the build or ends
+the testing programme, whichever comes first.*
 
 On termination You must stop using the Software and remove all copies from Your systems
 (the uninstall steps for each platform are in
@@ -189,9 +198,9 @@ The final two rows retain the related owner decisions for traceability.
 | # | Decision | Section | Tracked as |
 |---|---|---|---|
 | 1 | Authority to license the Software and official notice details | 1 | RH-F1 |
-| 2 | Freeware terms and verification of explicit acceptance before installation. A paid offer is outside this scope. | 2 | RH-F1 |
+| 2 | Freeware terms and verification of explicit acceptance before installation. A paid offer is outside this scope. | 2 and 10 | RH-F1 |
 | 3 | Interoperability rights and mandatory exceptions | 3.1 | RH-F1 |
-| 4 | Ownership of tester feedback | §6 | — |
+| 4 | Limited permission for suggestions, separate from support data | 6 | Commercial status, item 8 |
 | 5 | Warranty disclaimer wording per market | §8 | `RH-F1` |
 | 6 | Liability cap and non-excludable carve-outs | §9 | `RH-F1` |
 | 7 | Governing law, venue, dispute resolution | §11 | `RH-F1` |
