@@ -23,10 +23,10 @@ index 3427bbb..ee8d49d 100644
 +
 diff --git a/modules/juce_events/native/juce_WindowsConfirmationDispatch_windows.h b/modules/juce_events/native/juce_WindowsConfirmationDispatch_windows.h
 new file mode 100644
-index 0000000..682bfbe
+index 0000000..6df6708
 --- /dev/null
 +++ b/modules/juce_events/native/juce_WindowsConfirmationDispatch_windows.h
-@@ -0,0 +1,94 @@
+@@ -0,0 +1,93 @@
 +#pragma once
 +
 +namespace juce::detail
@@ -44,9 +44,8 @@ index 0000000..682bfbe
 +
 +inline bool isWindowsConfirmationTransition (UINT message, WPARAM key) noexcept
 +{
-+    return (key == VK_RETURN && (message == WM_KEYDOWN || message == WM_KEYUP
-+                                 || message == WM_SYSKEYDOWN || message == WM_SYSKEYUP))
-+        || (key == VK_SPACE && message == WM_KEYDOWN);
++    return (key == VK_RETURN || key == VK_SPACE)
++        && (message == WM_KEYDOWN || message == WM_KEYUP || message == WM_SYSKEYDOWN || message == WM_SYSKEYUP);
 +}
 +
 +inline bool hasWindowsKeyboardInputSource() noexcept
@@ -75,7 +74,7 @@ index 0000000..682bfbe
 +        {
 +            if (held (VK_CONTROL) && held (VK_SHIFT))
 +                original.choiceModifiers = Modifiers::controlShift;
-+            else if (! held (VK_CONTROL) && ! held (VK_SHIFT))
++            else if (! held (VK_CONTROL) && ! held (VK_SHIFT) && ! held (VK_SPACE))
 +                original.choiceModifiers = Modifiers::plain;
 +        }
 +    }
@@ -208,7 +207,7 @@ index 923958e..4e8d4c6 100644
 +   #endif
 +
 diff --git a/modules/juce_gui_basics/native/juce_Windowing_windows.cpp b/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
-index 7a050cd..c3be6c7 100644
+index 7a050cd..a4d7e8c 100644
 --- a/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
 +++ b/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
 @@ -38,0 +39,2 @@
@@ -417,33 +416,33 @@ index 7a050cd..c3be6c7 100644
 +            || ! ownsWindowsConfirmationFocus())
 +            return {};
 +
-+        const auto space = raw.wParam == VK_SPACE;
-+        if (! space)
-+        {
-+            const auto down = raw.message == WM_KEYDOWN || raw.message == WM_SYSKEYDOWN;
-+            const auto bits = static_cast<unsigned> (raw.lParam);
-+            const auto bit = detail::WindowsReturnOrder::physicalBit (bits, down, true);
-+            const auto repeat = (bits & (1u << 30)) != 0 || (bits & 0xffffu) != 1u;
-+            if (! windowsReturnOrder.observeOriginal (bit, down, repeat, raw.time, original.observedAt)
-+                || raw.message != WM_KEYDOWN || (bits & (1u << 29)) != 0)
-+                return {};
-+        }
-+
 +        auto* target = Component::getCurrentlyFocusedComponent();
 +        const auto* owner = dynamic_cast<const detail::AnamorphWindowsConfirmationTarget*> (target);
++        const auto choice = owner != nullptr && owner->isWindowsConfirmationChoice();
++
++        // The opener belongs to Save, before the choice even exists. Take
++        // its physical transitions at the same ingress as Return, including
++        // releases that translation may handle before doKeyUp.
++        using Order = detail::WindowsReturnOrder;
++        const auto space = raw.wParam == VK_SPACE;
++        const auto down = raw.message == WM_KEYDOWN || raw.message == WM_SYSKEYDOWN;
++        const auto bits = static_cast<unsigned> (raw.lParam);
++        if (space && (((bits >> 16) & 0x1ffu) != 0x39u || (((bits >> 31) & 1u) != 0u) == down
++                      || (! down && (bits & 0xffffu) != 1u)))
++            return {};
++        const auto bit = space ? Order::spaceBit : Order::physicalBit (bits, down, true);
++        const auto repeat = (bits & (1u << 30)) != 0 || (bits & 0xffffu) != 1u;
++        if (! windowsReturnOrder.observeOriginal (bit, down, repeat, raw.time, original.observedAt, choice)
++            || raw.message != WM_KEYDOWN || (bits & (1u << 29)) != 0)
++            return {};
++
 +        if (owner == nullptr || ! owner->isWindowsConfirmationActive() || target->getPeer() != this)
 +            return {};
 +
 +        using Modifiers = detail::WindowsConfirmationMessage::ChoiceModifiers;
-+        if (space)
-+        {
-+            // Scan 0x39, one fresh non-extended down, no Alt context.
-+            if (! owner->isWindowsConfirmationChoice()
-+                || ! windowsReturnOrder.observeChoiceSpace (raw.time, original.observedAt)
-+                || raw.lParam != 0x00390001 || original.choiceModifiers != Modifiers::controlShift)
-+                return {};
-+        }
-+        else if (owner->isWindowsConfirmationChoice() && original.choiceModifiers != Modifiers::plain)
++        if (space && (! choice || raw.lParam != 0x00390001 || original.choiceModifiers != Modifiers::controlShift))
++            return {};
++        if (! space && choice && original.choiceModifiers != Modifiers::plain)
 +            return {};
 +
 +        return { WeakReference<Component> { target }, owner->getWindowsConfirmationGeneration(),
@@ -614,19 +613,22 @@ index c32e93e..5cf0899 100644
 +       #endif
 diff --git a/modules/juce_gui_basics/native/juce_WindowsOrderedConfirmation_windows.h b/modules/juce_gui_basics/native/juce_WindowsOrderedConfirmation_windows.h
 new file mode 100644
-index 0000000..c10880a
+index 0000000..38843e4
 --- /dev/null
 +++ b/modules/juce_gui_basics/native/juce_WindowsOrderedConfirmation_windows.h
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,139 @@
 +#pragma once
 +
 +namespace detail
 +{
 +// Each physical Return keeps its own ordering boundary on the GUI thread.
-+// An opt-in choice also uses the offer boundary for its Space command.
++// The choice also requires Space (scan 0x39) to be released. Its hold
++// and time fence never block ordinary text-field Return confirmation.
 +class WindowsReturnOrder
 +{
 +public:
++    static constexpr unsigned spaceBit = 4u;
++
 +    static constexpr unsigned physicalBit (unsigned flags, bool down,
 +                                           bool allowUnreportedPrevious = false) noexcept
 +    {
@@ -647,7 +649,7 @@ index 0000000..c10880a
 +            offerBoundary = lastObservedAt;
 +        if (! alreadyDown && clock)
 +            possibleOpeningKeys = 0;
-+        else if (pending == 0 && possibleOpeningKeys == 0)
++        else if ((pending & 3u) == 0 && possibleOpeningKeys == 0)
 +        {
 +            possibleOpeningKeys = 3;
 +            openingBoundary = lastObservedAt;
@@ -655,18 +657,20 @@ index 0000000..c10880a
 +    }
 +
 +    constexpr bool observeOriginal (unsigned bit, bool down, bool repeat,
-+                                    uint32 messageTime, uint64 observedAt) noexcept
++                                    uint32 messageTime, uint64 observedAt, bool choice = false) noexcept
 +    {
-+        if (bit != 1u && bit != 2u)
++        const auto space = bit == spaceBit;
++        if (bit != 1u && bit != 2u && ! space)
 +            return false;
 +
-+        ++revision;
++        if (! space || choice)
++            ++revision;
 +        const auto clock = observeClock (observedAt);
 +        const auto stamp = clock ? currentMessageTime (messageTime, observedAt) : 0;
 +        const auto previousOfferBoundary = offerBoundary;
-+        if (offerBoundary < stamp)
++        if (! space && offerBoundary < stamp)
 +            offerBoundary = stamp;
-+        auto& boundary = eventBoundary[bit == 1u ? 0 : 1];
++        auto& boundary = space ? spaceBoundary : eventBoundary[bit == 1u ? 0 : 1];
 +
 +        if (! down)
 +        {
@@ -687,7 +691,7 @@ index 0000000..c10880a
 +            // at observation time and leave a later proved release usable.
 +            if (boundary < lastObservedAt)
 +                boundary = lastObservedAt;
-+            if (offerBoundary < lastObservedAt)
++            if (! space && offerBoundary < lastObservedAt)
 +                offerBoundary = lastObservedAt;
 +            pending |= bit;
 +            return false;
@@ -700,23 +704,11 @@ index 0000000..c10880a
 +        // previous accepted transition was an up. A repeat can advance the
 +        // boundary because filtered removal may give a new down repeat bits.
 +        const auto fresh = stamp > boundary && stamp > previousOfferBoundary
-+                        && ! repeat && pending == 0 && possibleOpeningKeys == 0;
++                        && (! choice || stamp > spaceBoundary)
++                        && ! repeat && (pending & (choice ? 7u : 3u)) == 0 && possibleOpeningKeys == 0;
 +        boundary = stamp;
 +        pending |= bit;
 +        return fresh;
-+    }
-+
-+    // A Space command must follow the question and prior offers. It never
-+    // creates or clears a Return hold. Bit 30 rejects auto-repeat separately.
-+    constexpr bool observeChoiceSpace (uint32 messageTime, uint64 observedAt) noexcept
-+    {
-+        ++revision;
-+        const auto stamp = observeClock (observedAt) ? currentMessageTime (messageTime, observedAt) : 0;
-+        if (stamp <= offerBoundary)
-+            return false;
-+
-+        offerBoundary = stamp;
-+        return true;
 +    }
 +
 +    constexpr void focusChanged() noexcept
@@ -759,6 +751,7 @@ index 0000000..c10880a
 +    // both identities and the opening of the active dialog.
 +    uint64 offerBoundary = 0;
 +    uint64 eventBoundary[2] {};
++    uint64 spaceBoundary = 0;
 +    unsigned pending = 0;
 +    unsigned possibleOpeningKeys = 0;
 +};

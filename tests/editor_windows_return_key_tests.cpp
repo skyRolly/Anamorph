@@ -613,6 +613,7 @@ int runEditorWindowsCustodyTests (const char* route, const char* physicalKey)
             ordinaryOverlap (*trace, input, *a, identity);
             sameTickRearm (*trace, input, *a, identity);
             checkReplacementKeys (*trace, input, *a, identity, false);
+            checkSpaceOpener (*trace, input, *a, identity);
             checkReplacementKeys (*trace, input, *a, identity, true);
         }
         test.require (input.held == 0 && ! trace->overflow, "native trace finished with no injected held keys or discarded rows");

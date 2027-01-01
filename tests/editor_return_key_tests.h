@@ -733,11 +733,82 @@ private:
                      "Return: Escape cancelled the save");
         });
 
+// Real button shortcut, then just the modifiers up. Releasing an
+        // unrelated key must not count as releasing the Space opener.
+        const unsigned long confirmKeys[] { XK_Return, XK_KP_Enter };
+        for (const auto key : confirmKeys)
+        {
+            auto priorBytes = std::make_shared<juce::MemoryBlock>();
+            auto counts = std::make_shared<std::pair<int, int>>();
+            step ([this, existing, priorBytes, counts, key] {
+                require (existing.loadFileAsData (*priorBytes), "Space opener starts with a saved preset");
+                *counts = { primary.captures, primary.saves };
+                primary.set (pid::width, key == XK_Return ? 1.4f : 1.5f);
+            });
+            openSave ("Return native save");
+            step ([this] {
+                auto& save = button ("Save");
+                save.grabKeyboardFocus();
+                require (save.hasKeyboardFocus (false), "Save owns the Space shortcut");
+                x.key (XK_Control_L, 1); x.key (XK_Shift_L, 1); x.key (XK_space, 1);
+                x.key (XK_Shift_L, 0); x.key (XK_Control_L, 0);
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this, key] {
+                if (waitForQueuedSave (! find<juce::Button> (primary.editor(), [] (auto& b) { return b.getButtonText() == "Replace"; }))) return;
+                auto& replace = button ("Replace");
+                require (replace.hasKeyboardFocus (false) && x.isDown (XK_space)
+                         && ! x.isDown (XK_Control_L) && ! x.isDown (XK_Shift_L),
+                         "Ctrl+Shift+Space opened Replace with only Space held");
+                returnDelivery.deliveries = 0;
+                replace.addKeyListener (&returnDelivery);
+                x.tap (key);
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this] {
+                if (waitForQueuedSave (returnDelivery.deliveries == 0)) return;
+                require (returnDelivery.deliveries == 1 && x.isDown (XK_space), "Return reached Replace over held Space");
+                saveCommandFence = fencePostedSaveCommands();
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this, existing, priorBytes, counts, key] {
+                if (waitForQueuedSave (! *saveCommandFence)) return;
+                juce::MemoryBlock now;
+                const bool same = existing.loadFileAsData (now) && now == *priorBytes;
+                const bool unchanged = same && primary.captures == counts->first && primary.saves == counts->second
+                                       && primary.metadata == expectedMeta - 1 && primary.proc->getPresets().isDirty();
+                if (! unchanged)
+                    std::printf ("Held Space + %lu: fence=%d same-bytes=%d captures=%d saves=%d metadata=%d\n",
+                                 key, (int) *saveCommandFence, (int) same, primary.captures - counts->first,
+                                 primary.saves - counts->second, primary.metadata - (expectedMeta - 1));
+                require (*saveCommandFence && unchanged,
+                         "Return over held Space left bytes, captures, saves and metadata unchanged");
+                auto& replace = button ("Replace");
+                require (replace.hasKeyboardFocus (false), "Space overlap kept Replace focused");
+                replace.removeKeyListener (&returnDelivery);
+                x.key (XK_space, 0);
+                x.tap (key);
+                queuedSaveDeadline = juce::Time::getMillisecondCounterHiRes() + 2000.0;
+            });
+            step ([this, existing, priorBytes, counts] {
+                if (waitForQueuedSave (primary.metadata < expectedMeta)) return;
+                juce::MemoryBlock now;
+                auto peer = std::make_unique<AnamorphAudioProcessor>();
+                const auto value = [] (auto& p) { return p.getAPVTS().getParameter (pid::width)->getValue(); };
+                require (! x.isDown (XK_space) && primary.metadata == expectedMeta
+                         && primary.captures == counts->first + 1 && primary.saves == counts->second + 1
+                         && existing.loadFileAsData (now) && now != *priorBytes
+                         && peer->getPresets().loadFile (existing) == anamorph::PresetManager::OpResult::completed
+                         && juce::exactlyEqual (value (*peer), value (*primary.proc)) && ! primary.proc->getPresets().isDirty()
+                         && ! find<juce::Button> (primary.editor(), [] (auto& b) { return b.getButtonText() == "Replace"; }),
+                         "fresh Return after Space up saved the edited Width exactly once");
+            });
+        }
+
         step ([this] {
             require (x.setRepeatRate (x.display, XkbUseCoreKbd, 250, 80) != 0,
                      "Return control: set repeat timings on the Xvfb keyboard");
         });
-        const unsigned long confirmKeys[] { XK_Return, XK_KP_Enter };
         for (const auto key : confirmKeys)
         {
             // Opening the question must not promote a held key or the other

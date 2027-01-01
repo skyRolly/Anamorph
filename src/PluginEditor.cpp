@@ -309,50 +309,35 @@ struct AnamorphAudioProcessorEditor::Replacement final : juce::Component
     {
         using ActionButton::ActionButton;
 
+        static bool consumeChoice (const juce::KeyPress& key) noexcept
+        {
+           #if defined (JUCE_ANAMORPH_ORDERED_CHOICE)
+            return key.consumePresetChoice();
+           #elif defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CHOICE)
+            return key.consumeWindowsConfirmation();
+           #else
+            juce::ignoreUnused (key);
+            return false;
+           #endif
+        }
+
         bool keyPressed (const juce::KeyPress& key) override
         {
+            // The shortcut on Save can still be physically down when this
+            // new button gains focus. Require the peer's ordered release
+            // evidence for both commands, independent of the focused button.
             if (key.isKeyCode (juce::KeyPress::returnKey))
             {
                 if (isShowing() && isEnabled() && hasKeyboardFocus (false)
-                    && key == juce::KeyPress::returnKey && isFreshSaveReturn (key))
+                    && key == juce::KeyPress::returnKey && consumeChoice (key))
                     triggerClick();
                 return true;
             }
 
-            if (key.isKeyCode (juce::KeyPress::spaceKey))
-            {
-               #if JUCE_WINDOWS
-                // A queued WM_CHAR may carry modifiers sampled *after* Space.
-                // Only the peer's original chord can reach the button command.
-               #if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CHOICE)
-                if (key.consumeWindowsConfirmation())
-                    return ActionButton::keyPressed (key);
-               #endif
-                return false;
-               #else
-                if (spaceHeld) return true;
-                spaceHeld = true;
-               #endif
-            }
+            if (key.isKeyCode (juce::KeyPress::spaceKey) && ! consumeChoice (key))
+                return false; // An unbound character cannot recreate the chord.
             return ActionButton::keyPressed (key);
         }
-
-       #if ! JUCE_WINDOWS
-        void focusGained (FocusChangeType cause) override
-        {
-            spaceHeld = juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::spaceKey);
-            juce::TextButton::focusGained (cause);
-        }
-
-        bool keyStateChanged (bool down) override
-        {
-            if (! down && ! juce::KeyPress::isKeyCurrentlyDown (juce::KeyPress::spaceKey))
-                spaceHeld = false;
-            return juce::TextButton::keyStateChanged (down);
-        }
-
-        bool spaceHeld = false;
-       #endif
     };
 
     Replacement (AnamorphAudioProcessorEditor& parent, Manager::SavePlan target)

@@ -605,6 +605,86 @@ void filteredFirstRemoval (WindowsCustodyTrace& trace, TestInputStream& input, W
     rejectCompanionAndLand (trace, input, save, identity, false);
 }
 
+void chordTransition (WindowsCustodyTrace& trace, TestInputStream& input, Window& window, unsigned scan, bool down)
+{
+    auto& test = trace.test;
+    if (scan == spaceScan)
+        waitForLaterTick (test, GetTickCount());
+    const auto from = trace.count;
+    const auto tag = input.send (window, scan, down);
+    test.require (test.pumpUntil ([&] {
+        return trace.find (from, [&] (const auto& row) {
+            const auto& e = row.event;
+            return tracedInput (e, tag) && matchesInput (e, scan, down)
+                && e.targetWindow == window.hwnd() && (atPoint (e, "hook-remove") || atPoint (e, "wndproc-enter"));
+        }) != nullptr;
+    }), "owned modifier or Space transition reached this window");
+}
+
+// Open the actual prompt from the focused Save button, not the name field.
+// The hook and the JUCE pump must see Space up in order, even though the
+// focused component has changed in between.
+void checkSpaceOpener (WindowsCustodyTrace& trace, TestInputStream& input, Window& window, unsigned identity)
+{
+    auto& test = trace.test;
+    SaveWitness save (window, juce::String ("Space opener ") + physicalName (identity));
+    focusEditorShell (trace, window);
+    save.open();
+    auto& button = test.requireComponent (
+        findComponent<juce::Button> (window.editor(), [] (const auto& b) { return b.getButtonText() == "Save"; }),
+        "actual Save action for the keyboard opener");
+    button.grabKeyboardFocus();
+    test.require (button.hasKeyboardFocus (false), "the shortcut targets Save");
+    chordTransition (trace, input, window, ctrlScan, true);
+    chordTransition (trace, input, window, shiftScan, true);
+    chordTransition (trace, input, window, spaceScan, true);
+    test.require (test.pumpUntil ([&] { return ! window.field->isShowing(); }), "Save shortcut reached replacement");
+    test.saveFences();
+    const presetChoice::Buttons choice (*window.field);
+    const auto [r, c, a, w, m] = save.prior;
+    const auto unchanged = [&] {
+        test.saveFences();
+        test.require (window.effects() == Window::Effects { r, c + 1, a, w, m }
+                      && window.bytes (save.path) == save.seed && save.fileCount() == save.files
+                      && choice.matches (save.name) && choice.replace->hasKeyboardFocus (false)
+                      && save.widthBits() == save.width && window.processor.getPresets().isDirty(),
+                      "Space opener: one Save click but no field Return, capture, write or metadata change");
+    };
+    unchanged();
+    chordTransition (trace, input, window, shiftScan, false);
+    chordTransition (trace, input, window, ctrlScan, false);
+    test.require (trace.last().pending == heldBit (spaceScan) && (GetAsyncKeyState (VK_SPACE) & 0x8000) != 0,
+                  "Space remains held after releasing its modifiers");
+
+    // An unbound WndProc message has no custody.
+    SendMessageW (window.hwnd(), WM_KEYUP, VK_SPACE, keyFlags (mainReturn, false, false, spaceScan));
+    waitForLaterTick (test, GetTickCount());
+    const auto& overlap = injectAndObserve (trace, input, window, identity, true);
+    unchanged();
+    test.require (trace.last().pending == (heldBit (spaceScan) | heldBit (identity)),
+                  "overlapping Return joined the Space hold despite an unbound release");
+    (void) releaseLater (trace, input, window, identity, overlap);
+    unchanged();
+    test.require (trace.last().pending == heldBit (spaceScan), "Return up cannot release Space");
+    chordTransition (trace, input, window, spaceScan, false);
+    test.require (trace.last().pending == 0, "the original Space release retired its own hold");
+    unchanged();
+
+    waitForLaterTick (test, GetTickCount());
+    const auto& fresh = injectAndObserve (trace, input, window, identity, true);
+    (void) releaseLater (trace, input, window, identity, fresh);
+    test.saveFences();
+    test.require (window.effects() == Window::Effects { r, c + 1, a + 1, w + 1, m + 1 }
+                  && choice.replace == nullptr && choice.cancel == nullptr && ! window.field->isShowing()
+                  && window.bytes (save.path) != save.seed && save.fileCount() == save.files
+                  && window.processor.getPresets().currentName() == save.name,
+                  "one fresh Return after Space up saved only the intended preset");
+    window.width (0.125f);
+    test.require (window.processor.getPresets().loadFile (save.path) == anamorph::PresetManager::OpResult::completed
+                  && save.widthBits() == save.width, "fresh Save restored the edited Width bits");
+    std::printf ("Replace Space opener: alias=%s held-rejected=1 released-saves=1\n", physicalName (identity));
+}
+
 // Require delivery at the actual focused choice. In particular, a missing
 // WM_CHAR or a swallowed raw Space must never make the negative pass.
 void checkReplacementKeys (WindowsCustodyTrace& trace, TestInputStream& input, Window& window,
@@ -655,15 +735,7 @@ void checkReplacementKeys (WindowsCustodyTrace& trace, TestInputStream& input, W
         } witness (*choice.replace);
 
         const auto transition = [&] (unsigned scan, bool down) {
-            const auto from = trace.count;
-            const auto tag = input.send (window, scan, down);
-            test.require (test.pumpUntil ([&] {
-                return trace.find (from, [&] (const auto& row) {
-                    const auto& e = row.event;
-                    return tracedInput (e, tag) && matchesInput (e, scan, down)
-                        && e.targetWindow == window.hwnd() && (atPoint (e, "hook-remove") || atPoint (e, "wndproc-enter"));
-                }) != nullptr;
-            }), "owned modifier or Space transition reached this window");
+            chordTransition (trace, input, window, scan, down);
         };
 
         waitForLaterTick (test, GetTickCount());

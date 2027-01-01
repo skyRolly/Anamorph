@@ -22,7 +22,7 @@ namespace
 {
 constexpr unsigned short mainReturn = kVK_Return;
 constexpr unsigned short keypadEnter = kVK_ANSI_KeypadEnter;
-static_assert (mainReturn == 0x24 && keypadEnter == 0x4c);
+static_assert (mainReturn == 0x24 && keypadEnter == 0x4c && kVK_Space == 0x31);
 
 enum class Delivery { key, equivalentThenKey, imeThenFallback };
 
@@ -124,6 +124,7 @@ struct Fixture
                        NSEventModifierFlags modifiers = 0)
     {
         NSString* characters = key == keypadEnter ? @"\003" : (key == mainReturn ? @"\r" : @"\033");
+        if (key == kVK_Space) characters = @" ";
         if (key == keypadEnter) modifiers |= NSEventModifierFlagNumericPad;
         auto* event = [NSEvent keyEventWithType: (down ? NSEventTypeKeyDown : NSEventTypeKeyUp)
                                      location: NSZeroPoint modifierFlags: modifiers timestamp: timestamp()
@@ -854,6 +855,66 @@ void confirmReplacement (Fixture& test, unsigned short opener, unsigned short ot
                   && juce::exactlyEqual (window.width(), width), "reopened the replacement with the intended Width");
 }
 
+void confirmAfterSpace (Fixture& test, unsigned short key)
+{
+    Window window (test);
+    const juce::String name = key == mainReturn ? "Space to Return" : "Space to keypad";
+    editExisting (test, window, name);
+    const auto file = presetFile (name);
+    const auto prior = bytes (test, file);
+    const auto width = window.width();
+    window.open();
+    window.openDialog();
+    const auto state = window.state();
+    const auto [r, c, a, w, m] = window.effects();
+    window.saveButton->grabKeyboardFocus();
+    test.require (window.saveButton->hasKeyboardFocus (false), "Save has shortcut focus");
+    auto* view = window.view();
+    auto* shortcut = test.keyEvent (view, kVK_Space, true, false, NSEventModifierFlagControl | NSEventModifierFlagShift);
+    test.dispatch (view, shortcut, true);
+    test.saveFence();
+    const presetChoice::Buttons question (*window.nameField);
+    const auto unchanged = [&] {
+        test.require (window.effects() == std::tuple { r, c + 1, a, w, m } && bytes (test, file) == prior
+                      && question.matches (name) && question.replace->hasKeyboardFocus (false)
+                      && window.state() == state, "Space opened the question without writing");
+    };
+    unchanged();
+
+    // A modifier change clears JUCE's generic down list. It is not a Space up.
+    auto* modifiers = [NSEvent keyEventWithType: NSEventTypeFlagsChanged location: NSZeroPoint modifierFlags: 0
+                                     timestamp: test.timestamp() windowNumber: view.window.windowNumber context: nil
+                                    characters: @"" charactersIgnoringModifiers: @"" isARepeat: NO keyCode: kVK_Control];
+    test.require (modifiers != nil && modifiers.window == view.window, "modifier release targets this AppKit peer");
+    [view flagsChanged: modifiers];
+    KeyWitness witness;
+    const Listen observe (*question.replace, witness);
+    const auto reject = [&] {
+        const auto before = witness.returns;
+        down (test, window, key);
+        up (test, window, key);
+        test.saveFence();
+        test.require (witness.returns > before, "Return reached Replace while the Space release was unproved");
+        unchanged();
+    };
+    reject();
+    up (test, window, kVK_Space, false);
+    reject();
+    up (test, window, kVK_Space);
+
+    down (test, window, key);
+    up (test, window, key);
+    test.saveFence();
+    test.require (window.effects() == std::tuple { r, c + 1, a + 1, w + 1, m + 1 } && bytes (test, file) != prior
+                  && question.replace == nullptr && question.cancel == nullptr && ! window.nameField->isShowing(),
+                  "one fresh Return after Space release committed the replacement");
+    window.editWidth (0.125f);
+    test.require (window.processor.getPresets().loadFile (file) == anamorph::PresetManager::OpResult::completed
+                  && juce::exactlyEqual (window.width(), width), "fresh Save restored the exact edited Width");
+    std::printf ("AppKit Space opener: key=0x%02x held-rejected=1 unproved-up-rejected=1 released-saves=1\n",
+                 static_cast<unsigned> (key));
+}
+
 void focusAndLifetime (Fixture& test)
 {
     Window first (test);
@@ -1034,6 +1095,8 @@ int runEditorDarwinReturnKeyTests (bool comparison)
                     pendingAndRetry (test);
                     confirmReplacement (test, mainReturn, keypadEnter);
                     confirmReplacement (test, keypadEnter, mainReturn);
+                    confirmAfterSpace (test, mainReturn);
+                    confirmAfterSpace (test, keypadEnter);
                 }
                 mouseAndEscape (test);
                 std::printf ("%d checks, 0 failure(s) in test-owned AppKit peer replay\n", test.checks);
