@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Linux VST3 upgrade safeguards - 2026-12-31 UTC
+
+[Packaging](procedures/PACKAGING.md), [testing](procedures/TESTING.md)
+and the [release procedure](procedures/RELEASE_PROCESS.md) cover rejection of
+malformed staged modules, system installs after a private extraction and
+preservation of occupied link probes under ADR-0069. The existing
+0.11.1 ZIP predates these safeguards.
+
 ## 0.11.1 post-tag audit - 2026-12-31 UTC
 
 The [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md#verified-0111-unpublished-draft)

@@ -8009,6 +8009,16 @@ modified/link/unowned resources and unknown journals, unrelated file/settings
 preservation, parked bundles, failed/killed swaps and recovery, destination links,
 XDG roots and clean ZIP extraction. Private mutants that reintroduce legacy deletion
 must violate the same resource preservation assertion. Test logs stay outside tracked files.
+
+The installer suite also exercises empty, textual, short, truncated,
+wrong-architecture and directory payloads, including a copy fault after
+reading a good source. Each refusal must preserve the installed module,
+then an intact install must succeed. The system case starts with private
+extraction permissions and checks the installed paths and original modes
+separately. Occupied probes must survive install and removal in both modes,
+including with a parked copy. A subsequent empty probe must permit recovery.
+These cases are required in the hosted suite too.
+
 The `inaccessible-parent` case sets an icon parent to mode `000` and requires a
 retained icon and ownership receipt without legacy cleanup warnings, and successful VST3
 removal without changing the inaccessible parent's permissions.

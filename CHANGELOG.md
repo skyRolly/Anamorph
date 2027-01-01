@@ -21,6 +21,16 @@ Display-name renames are recorded as **Changed**, never as parameter removals (t
 The fourth widening algorithm is called by its current name, **Dimensional**, throughout this file —
 including in entries written before 0.9.9 gave it that name.
 
+## [Unreleased]
+
+### Fixed
+
+- **Linux VST3 installation.** An empty or obviously incomplete plug-in can
+  no longer replace a working copy in the cases checked by the installer.
+  Other users can access a system install after private ZIP extraction.
+  Installation and removal preserve nonempty files at the link probe paths.
+  Evidence: commit `99c63b34c2ccc5a3c3f723a9ccacf6ce0a191483`, Linux installer regressions, ADR-0069. [Partially Verified]
+
 ## [0.11.1] — 2026-12-30
 
 ### Fixed
@@ -3186,6 +3196,7 @@ encode→decode, transparent-on-load, level meters, oversampling) is described i
 `98e2886` … 0.6.19 `9da01ad`), but the repository has **no tags** to attribute exact per-version
 feature sets to a released artifact. See `README.md` history for the narrative.
 
+[Unreleased]: https://github.com/skyRolly/Anamorph/compare/0.11.1...HEAD
 [0.11.1]: https://github.com/skyRolly/Anamorph/compare/0.11.0...0.11.1
 [0.11.0]: https://github.com/skyRolly/Anamorph/compare/0.10.1...0.11.0
 [0.10.1]: https://github.com/skyRolly/Anamorph/compare/0.10.0...0.10.1

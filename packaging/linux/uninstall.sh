@@ -131,7 +131,7 @@ remove_install_scratch() {          # $1 = plug-in directory
                            [ "$(stat -c %u -- "$entry")" != "$owner" ]; then safe=0; fi ;;
                     .probe)
                         if [ -L "$entry" ] || [ ! -f "$entry" ] ||
-                           [ "$(stat -c %u -- "$entry")" != "$owner" ]; then safe=0; fi ;;
+                           [ "$(stat -c "%u %s" -- "$entry")" != "$owner 0" ]; then safe=0; fi ;;
                     *) safe=0 ;;
                 esac
             done
