@@ -17,10 +17,17 @@ def trial(src,build,gen,arch,config):
     archlist=out('lipo','-archs',product,wd=HERE).split()
     if arch: require(set(archlist)==set(arch),'selected architectures')
     paths=[build/'lto-objects'/(config+'-Sample-'+a+'.o') for a in archlist]
+    if gen=='Xcode':
+        paths=[build/'build/Sample.build'/config/'Objects-normal'/a/'Sample_lto.o' for a in archlist]
+    require(not any(src.rglob('*.o')), 'object leaked to source tree')
     emit('example',generator=gen,settings=arch,actual=archlist,config=config,paths=[str(x) for x in paths],
          objects=[str(p) for p in (build/'lto-objects').glob('*')],recipe=sha(p.stdout))
     for path,cpu in zip(paths,archlist):
         gate.retained(path,cpu,0)
+        nm=out('xcrun','nm','-arch',cpu,'-ap',product,wd=HERE)
+        osos=[line for line in nm.splitlines() if ' OSO ' in line]
+        emit('example-oso',gen=gen,cpu=cpu,refs=osos)
+        require(any(line.endswith(' '+str(path)) for line in osos), 'unbound sample OSO')
     debug=build/(config+'.dSYM')
     dsym=process('xcrun','dsymutil',product,'-o',debug,wd=HERE)
     payload=debug/'Contents/Resources/DWARF/Sample'

@@ -74,6 +74,9 @@ def dumps(shared_dir):
 
 
 def main():
+    # The checker lives in the diagnostic checkout, while its unchanged
+    # imports live in the pinned product checkout alongside the real script.
+    os.environ['PYTHONPATH']=str(SRC/'scripts')
     dw,dsym=setup()
     work=PROBE/'old-objects'
     work.mkdir()
