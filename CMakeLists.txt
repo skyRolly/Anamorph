@@ -297,12 +297,12 @@ else()
         set(_lto_name "$<CONFIG>-$<TARGET_PROPERTY:NAME>")
         target_link_options(AnamorphHardening INTERFACE -Wl,-dead_strip)
 
-        if(CMAKE_GENERATOR STREQUAL "Xcode")
-            # Xcode links once per active architecture, including when
-            # ARCHS is implicit. Keep the path a single linker argument.
-            target_link_options(AnamorphHardening INTERFACE
-                "SHELL:-Xlinker -object_path_lto -Xlinker \"$(PROJECT_DIR)/lto-objects/${_lto_name}-$(CURRENT_ARCH).o\"")
-        else()
+        # Xcode supplies its own -object_path_lto for every native
+        # link in <target>.build/<config>/Objects-normal/<arch>.
+        # A second option using PROJECT_DIR would route objects to
+        # the source tree in an out-of-tree Xcode build. Leave the
+        # existing Xcode target, configuration and CPU path intact.
+        if(NOT CMAKE_GENERATOR STREQUAL "Xcode")
             # The Apple driver can perform both links in one invocation.
             # Group each -Xarch_ selector with its own single -Wl argument.
             # Never send an unused selector to a thin compiler invocation.

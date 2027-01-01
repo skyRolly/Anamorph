@@ -142,7 +142,10 @@ comparison](https://github.com/skyRolly/Anamorph/actions/runs/53132460695/job/16
 
 Retain one named object per configuration, consumer target and CPU under
 the build directory. Keep LTO, optimization, deployment target, JUCE and
-the signing and stripping order. Before extraction bind the unstripped
+the signing and stripping order. Use Xcode's own per-architecture argument
+there. An [out-of-tree experiment](https://github.com/skyRolly/Anamorph/actions/runs/53148609063/job/164582459262)
+found that adding a second argument using `PROJECT_DIR` wrote into the
+source directory. Before extraction bind the unstripped
 debug map, addresses and code section to the actual object. Check its
 identity again when validating all six staged image and dSYM pairs.
 Require the right client and usable line locations for each entry and
