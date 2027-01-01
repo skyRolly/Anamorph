@@ -2454,6 +2454,7 @@ jobs:
       # It runs BEFORE dsymutil so a broken link configuration is reported as
       # itself rather than as "no usable dSYM" three steps later.
       - name: Assert LTO ran and its objects were retained
+        id: mac_lto
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           set -e
@@ -2468,6 +2469,14 @@ jobs:
           if [ "$COUNT" -eq 0 ]; then
             echo "::error::no LTO object was retained. Either juce_recommended_lto_flags stopped applying -flto to the shipped targets, or the linker stopped honouring -object_path_lto. macOS crash symbolication depends on this; do NOT resolve it by disabling LTO."
             exit 1
+          fi
+          # Capture the unstripped addresses now. The final step enforces
+          # this receipt after the existing customer and debug uploads.
+          receipt="$RUNNER_TEMP/lto-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          if python3 scripts/check_macos_lto.py --capture build "$receipt"; then
+            echo "captured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::LTO binding capture failed. The final dSYM check will fail."
           fi
 
       # Cached objects are real .o files at the paths the linker recorded, so
@@ -2567,12 +2576,10 @@ jobs:
       # dSYMs and a 53 MB `Anamorph-macOS-debug` artifact where there had
       # previously been none.
       #
-      # SO ZERO USABLE dSYMs IS AN ERROR, not a warning. It was a warning while
-      # the zero was an expected property of the build; now that the build
-      # produces them, a zero means something broke -- and a silent regression to
-      # "no symbolication" is exactly the state this fix ended. Per-bundle
-      # discards remain warnings: one degenerate dSYM among three is a partial
-      # result worth reporting, not a reason to fail a release.
+      # Discard partial results here without aborting customer staging.
+      # The final step requires all six usable slices. An aggregate count
+      # alone let one architecture or a different format hide missing
+      # line data after a shared lto.o was overwritten.
       #
       # THE ERROR IS RAISED AT THE END OF THE JOB, NOT HERE, and the distinction
       # is the whole point. This step only RECORDS the count (`debug_artifacts`);
@@ -2968,14 +2975,20 @@ jobs:
       # Gated on the packaging step having SUCCEEDED, because
       # `debug_artifacts` is its output: if packaging failed or was skipped, that
       # failure is the story and a second one here would only bury it.
-      - name: Assert a validated dSYM was captured
+      - name: Verify every staged dSYM slice and source location
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         run: |
           if [ "${{ steps.package.outputs.debug_artifacts }}" != "true" ]; then
             echo "::error::no usable dSYM was produced. Since -Wl,-object_path_lto landed this is a REGRESSION, not the expected Release+LTO outcome: ld64 keeps the LTO object dsymutil needs, and the 'Assert LTO ran' step earlier in this job confirmed it did. Check that flag and the retained-object directory. Do NOT resolve this by disabling LTO, and do NOT relax this assertion -- the customer artifacts for this run were built, validated and uploaded before this step ran."
             exit 1
           fi
-          echo "validated dSYM(s) captured and uploaded as Anamorph-macOS-debug"
+          if [ "${{ steps.mac_lto.outputs.captured }}" != true ]; then
+            echo "::error::missing pre-strip LTO bindings"
+            exit 1
+          fi
+          python3 scripts/test_macos_lto.py
+          python3 scripts/check_macos_lto.py --verify dist "$RUNNER_TEMP/lto-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          echo "validated all six macOS dSYM slices"
 
   # ==========================================================================
   #  NATIVE INTEL macOS -- the one execution environment nothing else covers.
