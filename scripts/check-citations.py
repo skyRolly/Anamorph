@@ -556,8 +556,14 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:55-71", 'src/dsp/MultibandWidth.cpp:160-182'): "0.45f",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:121-153", 'src/dsp/MultibandWidth.cpp:160-182'): "0.45f",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/MultibandWidth.cpp:124-160", 'src/dsp/MultibandWidth.cpp:160-182'): "0.45f",
-    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:499-500, 549-553, 594-598", "CMakeLists.txt:139-141, 324-326, 328-330"): "-Wl,-dead_strip",
-    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:510-511, 560-564, 605-609", "CMakeLists.txt:139-141, 324-326, 328-330"): "-Wl,-dead_strip",
+    ("PRIVACY.md", "CMakeLists.txt:325", "CMakeLists.txt:298"): "-Wl,-dead_strip",
+    ("docs/REPOSITORY_MAP.md", "CMakeLists.txt:126-396", "CMakeLists.txt:126"): "add_library(AnamorphHardening INTERFACE)",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:318-343", "CMakeLists.txt:483"): "set(ANAMORPH_BUILD_NUMBER",
+    # ADR-0021 now expands the per-slice object path separately from dead_strip.
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:139-141, 324-326, 328-330", "CMakeLists.txt:139-141, 298, 328-330"): "-Wl,-dead_strip",
+    ("docs/procedures/CI_CD.md", "CMakeLists.txt:311-316", "CMakeLists.txt:297-321"): "set(_lto_name",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:499-500, 549-553, 594-598", "CMakeLists.txt:139-141, 298, 328-330"): "-Wl,-dead_strip",
+    ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:510-511, 560-564, 605-609", "CMakeLists.txt:139-141, 298, 328-330"): "-Wl,-dead_strip",
     # Keep both predecessor citations bound to the resolved JUCE dependency.
     (".github/workflows/build.yml", "CMakeLists.txt:89-101", "CMakeLists.txt:89-96"): "GIT_TAG",
     ("docs/procedures/CI_CD.md", "CMakeLists.txt:89-101", "CMakeLists.txt:89-96"): "GIT_TAG",

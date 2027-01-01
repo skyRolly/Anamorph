@@ -200,7 +200,7 @@ users to remove quarantine or change system protections. A missing plug-in
 alone does not establish a Gatekeeper block. Check the host format and
 scan report. AU hosts require the `.component`, VST3 hosts the `.vst3`.
 
-Evidence [Verified]: .github/workflows/build.yml:2679-2681,
+Evidence [Verified]: .github/workflows/build.yml:2686-2688,
 packaging/macos/INSTALL.txt:4-11, :31, :55-56 and
 [installation guidance](../user/INSTALLATION.md#macos).
 
