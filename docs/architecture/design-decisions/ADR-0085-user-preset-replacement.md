@@ -44,8 +44,8 @@ never prompts. When a user file exists, show the following in the same overlay.
 | Question | Replace existing preset? |
 | Target | The full validated user preset name in a separate plain-text field |
 | Explanation | This can't be undone. |
-| Left button | Replace |
-| Right button and initial focus | Cancel |
+| Left button and initial focus | Replace |
+| Right button | Cancel |
 | Target changed | Preset changed. Check the name and try again. |
 | Cannot verify | Can't check this preset. Try a different name. |
 
@@ -103,9 +103,9 @@ second event loop, a global listener or another native window.
 The 2027-01-01 review selected the same-overlay design and cooperative
 file guarantee. The proposal's "Keep Editing" became **Cancel**. Each
 question owns new buttons. The original Save hit box, including the retry
-layout, cannot overlap Replace. The focused button command remains
-Ctrl+Shift+Space. Return cannot choose Replace. The field and original
-native input paths keep ADR-0083. No extra event loop runs.
+layout, cannot overlap Replace. The first implementation focused Cancel and
+blocked Return on both buttons. The owner subsequently amended only that
+question's input and presentation as recorded below. No extra event loop runs.
 
 The approved implementation uses the temporary file itself for exclusive
 access. No new lock, callback, worker or audio path is involved. Ordering:
@@ -139,6 +139,31 @@ access. No new lock, callback, worker or audio path is involved. Ordering:
 
 No parameter, state schema, signal flow, latency, Undo scope, JUCE overlay,
 threading model or original keyboard authority changes.
+
+### Owner amendment for PR #360 (2027-01-01 UTC)
+
+The owner approved a fresh Return / keypad Enter on the focused choice.
+Open on Replace so the visible keyboard focus, accessible action and Return
+agree. Tab or Shift+Tab selects Cancel, where Return cancels. Escape still
+restores the field. Use the existing ADR-0083 native dispatch evidence.
+A held opener, repeat, overlapping confirmation key, translated character
+or constructed Return cannot authorize the choice. Keep a distinct live
+button for each question and the original transaction and posted stages.
+
+Keep Ctrl+Shift+Space as the focused command. At a Windows choice, require
+a fresh original Space down with the queued modifiers at removal, before
+translation or re-entry. A later asynchronous modifier sample or WM_CHAR
+cannot prove this chord. Use the existing scoped hook and JUCE pump, no new
+input observer. Keep pointer and accessibility presses independent. Verify
+a queued plain Space with later modifiers leaves seeded bytes and counters
+unchanged, followed by a separate successful action.
+
+Share the Save panel's typography, button animation registration and size.
+Wrap the full read-only name and separate the rows vertically so even a
+double-click on retry cannot grant replacement. Keep the focused action
+visible independently of animation and expose the question, target and
+consequence to assistive technology. This amendment does not extend to
+other controls, storage, host shortcuts or the release scope.
 
 ## Consequences and acceptance tests
 
