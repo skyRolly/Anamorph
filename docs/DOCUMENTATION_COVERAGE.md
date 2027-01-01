@@ -1,5 +1,13 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Preset history and held Space - 2027-01-01 UTC
+
+[ADR-0024](architecture/design-decisions/ADR-0024-preset-identity.md) and
+ADR-0008 describe the clean reference after a write. ADR-0083 and ADR-0085
+cover held Space at the choice and the three new prepared inventories.
+Updated the manual, build and test instructions, API, compatibility,
+thread model, changelog and source references. No format or pin changed.
+
 ## Save Preset confirmation controls - 2027-01-01 UTC
 
 The [owner amendment](architecture/design-decisions/ADR-0085-user-preset-replacement.md)
@@ -3648,7 +3656,7 @@ half that survives the next shift.
 **Unlike the `KNOWN_ISSUES.md` five, this one is caught by the gate, which is why it is declared.**
 `PRIVACY.md` still has exactly one `src/PluginEditor.cpp` citation, so the pair IS compared, the
 re-aim reads as drift, and `--fix` **reverted the correction on the first run** — measured, not
-predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2567"): "createDirectory"` is therefore added to
+predicted. `("PRIVACY.md", "src/PluginEditor.cpp:2552"): "createDirectory"` is therefore added to
 `DELIBERATE_REAIMS`. It is not an inert exemption: `verify_reaim_targets` resolves the anchor against
 the live file every run, and mutating the substring to a value the code does not contain makes the
 run fail with `::error::` and exit 2 — checked by doing it, then reverting. A declaration turns the
@@ -3725,7 +3733,7 @@ two that do not are `titleButton` and `aboutLink`, and neither can produce the r
     `false`. So the control has no hover visual at all, registered or not; the argument the review
     traces never reaches a pixel.
   * **`aboutLink` has a live fallback but cannot be occluded by a menu.** It is the *only* child of
-    `aboutBackdrop` (`src/PluginEditor.cpp:871`), so it is on screen only while the About overlay
+    `aboutBackdrop` (`src/PluginEditor.cpp:856`), so it is on screen only while the About overlay
     is. The editor's only menu-openers are `presetName.onClick` (`:350`) and the combo drop-downs —
     all of them outside that overlay and covered by it while it is up, with `Backdrop::mouseDown`
     eating the click. No pop-up menu can be open while `aboutLink` is visible.
@@ -10761,7 +10769,7 @@ which is the blind spot `check-citations.py`'s own header describes: the base-te
 an anchor that was wrong at the base. (2) `src/InternalState.h:123` cited
 `return stored; // already a real boolean`, inside `repairedValue`, while the sentence it supports
 says "the pre-0.8.4 legacy APVTS id `uiScale` its migration reads" — so the line it means is the
-migration's own write. Re-aimed onto `uiScaleLabel` (`src/PluginEditor.cpp:894`) and onto the
+migration's own write. Re-aimed onto `uiScaleLabel` (`src/PluginEditor.cpp:879`) and onto the
 legacy write (`src/InternalState.h:309`), which makes the UI Scale bullet the same shape as the
 new one beside it. No `DELIBERATE_REAIMS` declaration was needed: the gate accepts both against
 `origin/main` and against the round-18 head, because restructuring the footnote changed the
@@ -15102,7 +15110,7 @@ fails three pre-existing legs (86 Z2, Z5, Z6).
 
 **And the round's own push went red, which is recorded rather than quietly amended away.** The new
 callback's lambda parameter was named `p`, which shadows the editor constructor's own
-`AnamorphAudioProcessor& p` (`src/PluginEditor.cpp:443`) -- caught by BOTH pinned gates, clang-22 as
+`AnamorphAudioProcessor& p` (`src/PluginEditor.cpp:428`) -- caught by BOTH pinned gates, clang-22 as
 `-Wshadow-uncaptured-local` and gcc-16 as plain `-Wshadow`, and by neither of the two neighbouring
 lambdas, which avoid it by naming their parameters `wheelParam` and `owned`. Renamed to `refused`.
 

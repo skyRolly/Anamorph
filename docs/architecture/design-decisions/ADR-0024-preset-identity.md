@@ -51,7 +51,12 @@ folder) are not disjoint.
 4. **A restored session resolves a clashing name to the FACTORY preset.** That is a *documented
    tie-break*, not an accident: a saved session carries the name alone, and this is the answer every
    earlier version gave. It is pinned by a test so it cannot drift silently.
-5. **Saving re-baselines the undo snapshot.** `saveUser` fires `onSaved` → `syncCommitted()`.
+5. **Saving re-baselines the undo snapshot.** On a successful user write,
+   `onMetaChanged(saved)` refreshes the clean signature for the matching user path
+   in this processor's committed state, both A/B slots and both ends of their Undo
+   and Redo steps. It publishes the updated program before `onSaved` runs
+   `rebaselineAfterSave`. That hook flushes a pending gesture before adopting
+   the new metadata. An ordinary metadata restore cannot refresh other entries.
    A save changes no parameter value, so the gesture-gated coalescer never notices it; without the
    hook the processor's `committed` snapshot keeps the pre-save name, baseline and identity, and the
    next undo restores them. Re-baselining creates no undo step, which is correct — a save is not a
@@ -111,17 +116,17 @@ folder) are not disjoint.
   sign-off, and state test 5 fails first.
 
 ## Related code
-- `src/PresetManager.h:34-40` (`Entry::factoryId`), `:54-76` (`Selection`, incl. its equality
-  operators), `:78-94` (`SelectionFields`, `encodeSelection`/`decodeSelection`), `:123`
-  (`selection()`), `:127-155` (`setMeta`), `:162-169` (`adoptRestoredState`), `:177-183` (`onSaved`)
-- `src/PresetManager.cpp:25-96` (the factory table + `findFactory`), `:108-132` (`currentIndex`),
-  `:202-250` (`load`), `:252-266` (`loadFile`), `:278-314` (`saveUser`), `:316-327`
-  (`adoptRestoredState`), `:333-386` (`encodeSelection`/`decodeSelection`)
+- `src/PresetManager.h:34-40` (`Entry::factoryId`), `:58-78` (`Selection`),
+  `:94-98` (wire fields), `:142` (`selection()`), `:164-172` (`setMeta`), `:406` (`onSaved`)
+- `src/PresetManager.cpp:25-96` (factory table, `findFactory` and the apply guard),
+  `:146-171` (`currentIndex`), `:771-784` (catalog identity), `:805-818` (`loadAdopted`),
+  `:1001-1008` (`loadFile`), `:1200-1242` (`saveUser`), `:1308-1334` (commit and metadata),
+  `:1340-1379` (selection conversion)
 - `src/PluginProcessor.h:696-708` (`StateSet::selection`)
-- `src/PluginProcessor.cpp:94-154` (the hooks, incl. `onSaved`), `:256-272`
-  (`currentStateSet`/`applyStateSet`), `:430-462` (`commitPresetSwitchUndoStep`, incl. the
-  identity-moved guard on redo), `:563-584` (`writeSelection`/`readSelection`), `:665-706`
-  (`readSlot`)
+- `src/PluginProcessor.cpp:110-160` (hooks), `:1148-1156` (state sets),
+  `:1834` (`rebaselineAfterSave`), `:2113-2158` (`commitPresetSwitchUndoStep`),
+  `:2621-2637` (`writeSelection` / `readSelection`), `:3209-3304` (`readSlot`)
+  and `:3591-3619` (`presetMetaChanged`)
 - `tests/state_tests.cpp` — state tests 10, 11 and 12
 
 ## Amendment — the identity IS persisted, in plug-in state only (2026-08-07, pre-merge)

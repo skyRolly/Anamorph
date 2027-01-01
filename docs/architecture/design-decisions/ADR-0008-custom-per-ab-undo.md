@@ -80,7 +80,9 @@ Redo                     -> B  the step's after-value, NOT the automated C
 * **Automation between an Undo and a Redo.** Same answer, symmetrically: Redo writes only the
   step's own parameters at their after-values, and leaves everything else where the host put it.
 * **What Redo restores.** The after-values of the step's own parameters, plus the preset
-  name / dirty baseline / identity recorded with that end of the step.
+  name / dirty baseline / identity recorded with that end of the step. A successful
+  user Save refreshes that baseline for the same file on both ends of existing
+  steps (ADR-0024). No endpoint value, gesture ownership or redo position changes.
 * **Why a new representation is necessary.** A whole-state snapshot cannot express "this parameter
   goes back, that one stays" — every value in it is restored or none is. Attribution cannot be
   bolted onto it either: the entry pushed beside a user edit necessarily predates any write that

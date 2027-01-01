@@ -436,7 +436,7 @@ became its own clean baseline, read from the live parameters on the first switch
 is gone, `setMeta` stores what it is given, and a re-saved legacy session therefore writes the
 derived baseline — it re-saved as `""` before. An **invalid** slot keeps an empty baseline only
 until `abEnsureInit()` re-seeds it whole from `currentStateSet()`.
-Source: src/PresetManager.h:145-171 (`setMeta`);
+Source: src/PresetManager.h:164-172 (`setMeta`);
 src/PluginProcessor.cpp:2961 (`baselineOfRestore`, the root-side rule); :1555-1639 (`readSlot`, the
 derivation at its end).
 

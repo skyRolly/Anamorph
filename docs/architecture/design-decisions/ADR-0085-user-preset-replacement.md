@@ -166,6 +166,17 @@ Save Preset, with no extra focus outline. Expose the question, target and
 consequence to assistive technology. This amendment does not extend to
 other controls, storage, host shortcuts or the release scope.
 
+The held opener rule includes Space on Save. Releasing just Ctrl and Shift,
+changing focus or delivering an unbound key-up cannot grant a choice. The
+[platform overlays](ADR-0083-x11-confirmation-dispatch.md) keep the field
+and choice checks separate. A real release rearms a later fresh command.
+
+A successful write supplies the clean signature from the exact sound tree
+used for the file. Reuse it in this instance for the matching user path
+(ADR-0024), including Undo and Redo. Failed, queued and cancelled saves
+do not publish a new reference. No extra disk lookup or change to the
+preset reader, serialized fields or Save transaction is required.
+
 ## Consequences and acceptance tests
 
 - Seed known bytes and selection, edit Width, and witness actual input and both

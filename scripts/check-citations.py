@@ -329,11 +329,16 @@ GLOSS = re.compile(r"""\A[`]?\s*\((?:`([^`]+)`|"([^"]+)")\)""")
 # `""` means "no stable token to name"; the run reports those as unverified
 # rather than accepting them silently, so they stay countable.
 DELIBERATE_REAIMS = {
-    ("PRIVACY.md", "src/PresetManager.cpp:1275-1365", "src/PresetManager.cpp:1244-1334"): "stage.commit",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2557-2565", "src/PluginEditor.cpp:2821-2829"): "attemptsLeft - 1",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:459-467", "src/PluginEditor.cpp:2726-2739"): "focusSaveNameField (4)",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:400-410", "src/PluginEditor.cpp:587-601"): "saveNameEditor.onReturnKey",
-    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2487-2515", "src/PluginEditor.cpp:2743-2773"): "showSavePreset (bool",
+    # The successful write, metadata adoption and save hook have different roles.
+    ("PRIVACY.md", "src/PresetManager.cpp:1244-1334", "src/PresetManager.cpp:1244-1308"): "stage.commit",
+    ("docs/architecture/SERIALIZATION_REGISTRY.md", "src/PresetManager.h:144-170", "src/PresetManager.h:164-172"): "void setMeta",
+    ("docs/architecture/SERIALIZATION_REGISTRY.md", "src/PresetManager.h:145-171", "src/PresetManager.h:164-172"): "void setMeta",
+    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:94-154", "src/PluginProcessor.cpp:110-160"): "presets.onMetaChanged",
+    ("PRIVACY.md", "src/PresetManager.cpp:1275-1365", "src/PresetManager.cpp:1244-1308"): "stage.commit",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2557-2565", "src/PluginEditor.cpp:2806-2814"): "attemptsLeft - 1",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:459-467", "src/PluginEditor.cpp:2711-2724"): "focusSaveNameField (4)",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:400-410", "src/PluginEditor.cpp:572-586"): "saveNameEditor.onReturnKey",
+    ("docs/KNOWN_ISSUES.md", "src/PluginEditor.cpp:2487-2515", "src/PluginEditor.cpp:2728-2758"): "showSavePreset (bool",
     # The coverage record links the original span and cites the live definition separately.
     ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:115-385", "CMakeLists.txt:126"): "add_library(AnamorphHardening INTERFACE)",
     ("docs/DOCUMENTATION_COVERAGE.md", "CMakeLists.txt:126-396", "CMakeLists.txt:126"): "add_library(AnamorphHardening INTERFACE)",
@@ -591,8 +596,8 @@ DELIBERATE_REAIMS = {
     ("docs/policies/DEPENDENCY_POLICY.md", "CMakeLists.txt:70-72, 81-89", "CMakeLists.txt:70-72, 89-96"): "ANAMORPH_JUCE_TAG",
     # The Save Preset dialog now tracks release of the key that opened it.
     # The earlier OpenGL citation described popup code.
-    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293", "src/PluginEditor.cpp:493-507"): "openGLContext.attachTo",
-    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:284-298", "src/PluginEditor.cpp:493-507"): "openGLContext.attachTo",
+    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:279-293", "src/PluginEditor.cpp:478-492"): "openGLContext.attachTo",
+    ("docs/architecture/ARCHITECTURE.md", "src/PluginEditor.cpp:284-298", "src/PluginEditor.cpp:478-492"): "openGLContext.attachTo",
     # Follow the level meter's publication path after the RMS recovery edit.
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:150-241", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
     ("docs/policies/THREADING_POLICY.md", "src/dsp/LevelMeters.h:157-270", "src/dsp/LevelMeters.h:157-269"): "void publishAll() noexcept",
@@ -1176,7 +1181,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/LoudnessMatch.cpp:16-322", "src/dsp/LoudnessMatch.cpp:16-333"): "LoudnessMatch::process",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/AnamorphEngine.cpp:2233-2249", 'src/dsp/AnamorphEngine.cpp:2435-2454'): "landMatchAfterMeasure",
     ("docs/architecture/design-decisions/ADR-0009-nan-selfheal-nyquist-clamp.md", "src/dsp/AnamorphEngine.cpp:2396-2468", 'src/dsp/AnamorphEngine.cpp:2603-2680'): "nonFinite",
-    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:70-116", 'src/PluginProcessor.cpp:94-154'): "presets.onAboutToLoad",
+    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:70-116", 'src/PluginProcessor.cpp:110-160'): "presets.onAboutToLoad",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2123-2135", 'src/PluginProcessor.cpp:2205-2312'): "beginBulkApply",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2137-2178", 'src/PluginProcessor.cpp:2314-2359'): "void AnamorphAudioProcessor::undo()",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2180-2205", 'src/PluginProcessor.cpp:2361-2388'): "void AnamorphAudioProcessor::redo()",
@@ -1235,7 +1240,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.h:130-138", "src/dsp/AnamorphEngine.h:132-141"): "primeParameters",
     ("docs/architecture/design-decisions/ADR-0007-levelmatch-measure-predict.md", "src/dsp/AnamorphEngine.h:132-140", "src/dsp/AnamorphEngine.h:132-141"): "primeParameters",
     ("docs/architecture/design-decisions/ADR-0010-host-hidden-internalstate.md", "src/InternalState.h:13-539", "src/InternalState.h:13-546"): "class InternalState",
-    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:93-144", 'src/PluginProcessor.cpp:94-154'): "presets.onAboutToLoad",
+    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:93-144", 'src/PluginProcessor.cpp:110-160'): "presets.onAboutToLoad",
     ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PresetManager.cpp:24-84", "src/PresetManager.cpp:25-96"): "SoundAppliedGuard",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:109-115", 'src/PluginProcessor.cpp:110-125'): "presets.onSoundApplied",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2195-2210", 'src/PluginProcessor.cpp:2205-2312'): "endBulkApply",
@@ -1256,7 +1261,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/DSP_GRAPH_REFERENCE.md", "src/dsp/AnamorphEngine.cpp:1615-2739", "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::processSlice",
     ("docs/architecture/REALTIME_SAFETY_AUDIT.md", "src/dsp/AnamorphEngine.cpp:1615-2740", "src/dsp/AnamorphEngine.cpp:1602-2740"): "AnamorphEngine::processSlice",
     ("docs/architecture/SIGNAL_FLOW.md", "src/dsp/AnamorphEngine.cpp:1615-2739", "src/dsp/AnamorphEngine.cpp:1615-2740"): "AnamorphEngine::processSlice",
-    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:94-146", "src/PluginProcessor.cpp:94-154"): "presets.onLoadFinished",
+    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:94-146", "src/PluginProcessor.cpp:110-160"): "presets.onLoadFinished",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:110-117", "src/PluginProcessor.cpp:110-125"): "presets.onLoadFinished",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2197-2304", "src/PluginProcessor.cpp:2205-2312"): "endBulkApply",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2306-2350", "src/PluginProcessor.cpp:2314-2359"): "AnamorphAudioProcessor::undo",
@@ -1264,7 +1269,7 @@ DELIBERATE_REAIMS = {
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.h:999-1062", "src/PluginProcessor.h:1000-1063"): "~BulkApply",
     # Nested preset settlement preserves the operation anchors across the new guard.
     ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PresetManager.cpp:24-92", "src/PresetManager.cpp:25-96"): "SoundAppliedGuard",
-    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:94-151", "src/PluginProcessor.cpp:94-154"): "presets.onLoadFinished",
+    ("docs/architecture/design-decisions/ADR-0024-preset-identity.md", "src/PluginProcessor.cpp:94-151", "src/PluginProcessor.cpp:110-160"): "presets.onLoadFinished",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:2202-2310", "src/PluginProcessor.cpp:2205-2312"): "beginBulkApply",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.cpp:110-122", "src/PluginProcessor.cpp:110-125"): "presets.onLoadFinished",
     ("docs/architecture/design-decisions/ADR-0057-a-bulk-swap-adopts-only-a-completely-applied-destination.md", "src/PluginProcessor.h:1000-1064", "src/PluginProcessor.h:1000-1063"): "~BulkApply",
@@ -1274,8 +1279,8 @@ DELIBERATE_REAIMS = {
     # Save Preset review evidence against the integrated base and previous push.
     ("docs/architecture/design-decisions/ADR-0022-juce-9.0.0-upgrade-sha-pin.md", "CMakeLists.txt:70-72, 89-96", "CMakeLists.txt:70-72, 84-96"): "resolving via FetchContent",
     ("docs/architecture/design-decisions/ADR-0026-juce-9.0.1-upgrade.md", "CMakeLists.txt:70-72, 89-96", "CMakeLists.txt:70-72, 84-96"): "resolving via FetchContent",
-    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:276", "src/PluginEditor.cpp:493-507"): "openGLContext.attachTo",
-    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:277", "src/PluginEditor.cpp:493-507"): "openGLContext.attachTo",
+    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:276", "src/PluginEditor.cpp:478-492"): "openGLContext.attachTo",
+    ("docs/POSTMORTEMS.md", "src/PluginEditor.cpp:277", "src/PluginEditor.cpp:478-492"): "openGLContext.attachTo",
 }
 
 # Lines whose CONTENT is expected to change on its own schedule, keyed by the

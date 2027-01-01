@@ -7450,6 +7450,20 @@ only the focused choice. Escape and Cancel restore the selection. With a
 screen reader, check the target, consequence and distinct action names.
 Exercise the mouse, accessibility press and Ctrl+Shift+Space separately.
 
+Focus Save on a seeded user file and open the question with Ctrl+Shift+Space.
+Release both modifiers, keep Space down and deliver Return to Replace.
+Verify rejection, release both keys and use a fresh Return. Repeat with
+keypad Enter. Check the delivery witness, both posted stages, unchanged
+bytes and zero effects before one successful replacement and reload.
+
+Use `--preset-replacement-probe` to check the name and accessible title
+after replacing a changed preset, both before and after the gesture poll.
+Undo must mark the restored settings as different. Redo clears the star if
+all values match. Check the file never changes during either step. Include
+the inactive A/B history, same-name files in distinct folders, an unrelated
+host edit, failed save, damaged file and subsequent deletion. Explicit
+Load has its own bounded validation. The star requires no file access.
+
 Hold the opening key and overlap both keys in either order. Reject repeats,
 translated text, stale clicks and unbound Return events. On Windows use
 both the hook and the JUCE pump. Queue plain Space before Ctrl and Shift,

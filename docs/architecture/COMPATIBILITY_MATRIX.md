@@ -49,7 +49,9 @@ and `procedures/LEVEL5_AUDITION.md`.
 
 [ADR-0085](design-decisions/ADR-0085-user-preset-replacement.md) adds a
 choice for existing user files in the editor. A fresh Return or keypad
-Enter activates the focused choice, initially Replace. A new filename remains
+Enter activates the focused choice, initially Replace, after the opening
+key has been released. Undo and Redo preserve the new clean reference for
+the same user file in this instance. A new filename remains
 one step. XML, project and factory identity, parameter IDs, latency and
 recall rules are unchanged. Verified local storage is required. Test
 actual volumes, assistive input and simultaneous editors per

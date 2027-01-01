@@ -444,13 +444,17 @@ If a user preset already has that name, check the full name under
 - **Cancel** (right) or Esc returns to the name field. Enter another name to keep both versions.
 
 Replace has keyboard focus when the prompt opens. Release the key you used
-to open it. Press Return or keypad Enter again to replace the preset.
+to open it, including Space if you used Ctrl+Shift+Space. Press Return
+or keypad Enter to replace the preset.
 Tab or Shift+Tab moves between the buttons. With Cancel focused, Return
 cancels. You can also use Ctrl+Shift+Space or the screen reader's press
 action on the focused button.
 
-A factory name alone
-does not trigger this question. Earlier versions including 0.11.1 can
+After replacing a preset, Undo changes your settings but leaves the saved
+file alone. The asterisk appears if your settings differ from the saved
+ones. Redo clears it if all those settings match again.
+
+A factory name alone does not trigger this question. Earlier versions including 0.11.1 can
 overwrite without asking.
 
 If another instance changes the preset or the file cannot be checked,

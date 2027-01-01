@@ -384,9 +384,36 @@ the existing ordered native offer. Keep host routing, the original hook
 and the JUCE pump. This adds no global keyboard listener.
 
 The prior Windows row above identifies ADR-0084's rebase. On the same
-9.0.7 pin, the new Windows patch SHA-256 is
+9.0.7 pin, the initial Windows choice patch SHA-256 was
 `c06ae73bae04b66ff469fe4b989e4df11367d7b290f9be42257853e063307710`
 and its complete prepared inventory SHA-256 is
 `ade0f19b77d6a45b9a065c896887ea17fd1bae46f0d266dc8c1bcefe48e8df1b`.
 The rebase verifier pins the four changed file pairs and still rejects
-the stale patch. The X11 and Darwin identities above remain current.
+the stale patch. Those three receipts are historical after the change below.
+
+## Held Space at the replacement prompt - 2027-01-01 UTC
+
+The opening Ctrl+Shift+Space shortcut can outlive the Save button's
+focus. Releasing modifiers alone does not release Space. For a keyboard
+choice require the original ordered evidence for Space, Return and keypad
+Enter. A press during a hold must itself be released. Only a distinct fresh
+command can act. Keep the Save field's Return rule, mouse clicks and
+accessibility presses independent (ADR-0085).
+
+- X11 uses the existing fenced keymap, physical aliases, genuine releases
+  and repeat checks. A constructed key cannot supply the choice.
+- Darwin tracks physical Space separately for the choice in the native
+  dispatch scope. Modifier changes are not a Space release.
+- Windows captures Space up as well as down at original removal, including
+  before the question opens. The ordering rule applies even to a repeat.
+  A forwarded message or asynchronous key sample cannot clear the hold.
+
+The same pinned JUCE 9.0.7 checkout supplies all three overlays. The
+[rebase verifier](../../../tests/verify_juce_overlay_rebase.py) checks
+the changed pairs. Complete prepared inventories are verified separately.
+
+| Platform | Patch SHA-256 | Prepared inventory SHA-256 |
+| --- | --- | --- |
+| X11 | `eb4c35a14a20674b27641d2f604d73529f35722e4d9a3bb46f07cd44dd8909a3` | `90205580ce3d4f28808c30f027e9ad0c869fc0512dcfeb04e515ba0382ad930d` |
+| Darwin | `8ba2ee6a06a686c200512c158cedee7590dc6f5d0e4be8ebb65d15d6f85cba9d` | `eeec49c4b82076aa07fb9d8214926986109d2f62994eab515364bcc80a04fd7d` |
+| Windows | `a168b24f87d569b32ca67aa4226819a43ef772debb3bf6f21fe90ab721b3d8c5` | `54c76c5eff79c1814993aa48cbaf9cb33aa691fac07cb4357690b58a36324e1d` |

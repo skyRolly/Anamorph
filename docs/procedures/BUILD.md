@@ -69,7 +69,8 @@ Evidence [Verified]: CMakeLists.txt:1 (`cmake_minimum_required(VERSION 3.22)`), 
 :67-72 (JUCE 9.0.7 commit pin), :81-89 (FetchContent).
 
 On Linux, macOS, and Windows, [ADR-0083](../architecture/design-decisions/ADR-0083-x11-confirmation-dispatch.md)
-defines separate ordered-key overlays on the pinned JUCE commit. The
+defines separate ordered-key overlays on the pinned JUCE commit. Use
+the latest held-Space receipts for all three replacement controls. The
 build-owned `juce-src` and `juce-build` directories share the upstream-commit and
 patch-checksum identity. This keeps the nested `juceaide` cache tied to its source
 and lets each patched revision coexist with previous builds. Configuration
