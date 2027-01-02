@@ -9,6 +9,14 @@ local decision from destination choice and existing testing permission.
 The checks cover both installer modes and removal. Distribution remains
 closed. Earlier packaging reviews below describe their original snapshots.
 
+## A/B Copy history - 2027-01-02 UTC
+
+[ADR-0008](architecture/design-decisions/ADR-0008-custom-per-ab-undo.md),
+the [manual](user/USER_MANUAL.md), [State test 149](procedures/TESTING.md)
+and the Unreleased fix distinguish identical Copy from a change to the
+destination's sound or preset reference. The session format, A/B switch
+and audio path are unchanged.
+
 ## macOS retained objects - 2027-01-01 UTC
 
 [The CI record](procedures/CI_CD.md#debug-symbol-coverage) and [handover](HANDOVER.md)

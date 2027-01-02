@@ -494,8 +494,10 @@ plug-in and reload a saved preset if available. Check automation separately.
 The **A/B** pill switches between two complete, independent sound setups; **Copy** pushes
 the current one into the other slot. Each slot remembers its own preset name, edit (`*`)
 state, undo history and Level-Match gain. Switching is click-free and is *not* an undo
-step (undo works within a slot). Both slots and the active side are saved in your DAW
-session.
+step (undo works within a slot). Undo a Copy in the slot you copied **to**. If both
+slots already have the same settings and preset reference, Copy leaves Undo and
+Redo untouched. A different preset or saved reference counts even when the sound
+is the same. Both slots and the active side are saved in your DAW session.
 
 ---
 

@@ -690,8 +690,9 @@ private:
     void abApplySlot (int slot);
 
     // A complete "state set" (#6): the sound parameters PLUS the preset metadata
-    // (base name + clean baseline signature) for the displayed name and
-    // dirty star. Undo, A/B and Copy all carry this metadata.
+    // (base name + clean baseline signature) that determines the displayed name
+    // and dirty-star. Every undo entry and every A/B slot stores one of these, so
+    // undo / A-B / Copy carry the name + dirty state, not just the parameters.
     struct StateSet
     {
         juce::ValueTree params;
@@ -716,7 +717,6 @@ private:
     // later gesture, snapshot and automation write in the same batch.
     void noteFirstOwnership (int index, float beforeNorm) noexcept;
 
-    // Undo helpers
     static bool isViewParam (const juce::String& id) noexcept;
     // Record ONE undo step spanning a preset load (a gesture-less setValueNotifyingHost burst the
     // coalescer would otherwise fold silently into the baseline). Bracketed by the PresetManager hooks.

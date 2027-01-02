@@ -39,6 +39,11 @@ including in entries written before 0.9.9 gave it that name.
   Installation and removal preserve nonempty files at the link probe paths.
   Evidence: commit `99c63b34c2ccc5a3c3f723a9ccacf6ce0a191483`, Linux installer regressions, ADR-0069. [Partially Verified]
 
+- **A/B Copy.** Copying an identical setup no longer adds an empty Undo
+  step or clears Redo in the other slot. A different preset reference
+  still counts as a change even if the sound is the same.
+  Evidence: commit `ba405001aa7ef041a3060fe9600b398406c41c6b`, State test 149, ADR-0008. [Partially Verified]
+
 ## [0.11.1] — 2026-12-30
 
 ### Fixed
