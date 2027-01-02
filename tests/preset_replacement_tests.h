@@ -627,6 +627,152 @@ static void checkSavedCommandBoundaries()
            "edges: Save cannot recreate discarded project history");
 }
 
+// Confirmed overwrite of an existing entry versus a byte-identical sibling.
+// Never infer storage semantics from the OS, a folded string or the sound.
+static void checkReplacementSpelling (const char* folderName, const juce::String& initial,
+                                      const juce::String& replacement)
+{
+    const auto dir = state_test_filesystem::temporaryDirectory.getChildFile (folderName);
+    const juce::ScopedValueSetter<juce::File> scope (Manager::testPresetDirectory(), dir);
+    auto p = std::make_unique<Processor>();
+    p->prepareToPlay (48000.0, 128);
+    auto& pm = p->getPresets();
+    using Op = Manager::OpResult;
+    check (pm.saveUser (initial) == Op::completed, "spelling: seed the original user entry");
+    const auto original = pm.selection().file;
+    const auto target = dir.getChildFile (replacement + Manager::fileSuffix());
+    const auto originalBytes = read (original);
+    const auto rowFor = [] (Manager& manager, const juce::File& expected)
+    {
+        if (manager.currentIndex() < 0 || manager.currentIndex() >= manager.entries().size()) return false;
+        const auto& row = manager.entries().getReference (manager.currentIndex());
+        return ! row.isFactory && row.file.getFullPathName() == expected.getFullPathName()
+            && manager.selection().file.getFullPathName() == row.file.getFullPathName()
+            && manager.currentName() == row.name;
+    };
+    check (rowFor (pm, original), "spelling: exact initial directory row");
+    const auto before = pm.baseline();
+    const auto width = [] (Processor& owner) { return owner.getAPVTS().getParameter (pid::width); };
+    const auto oldValue = width (*p)->getValue();
+    check (! juce::exactlyEqual (oldValue, 0.25f), "spelling: different parameter endpoints");
+    p->abCopyToOther();
+
+    storage::Directory folder;
+    check (folder.prepare (dir, 0), "spelling: pin the private storage");
+    storage::Handle oldFile, nextFile;
+    storage::Identity oldId, nextId;
+    check (folder.pin (original.getFileName(), oldFile, oldId, nullptr, 0) == storage::Kind::present,
+           "spelling: original entry exists");
+    const bool alias = target.existsAsFile();
+    if (! alias)
+        check (target.replaceWithData (originalBytes.getData(), originalBytes.getSize()),
+               "spelling: create a distinct byte-identical sibling where supported");
+    check (folder.pin (target.getFileName(), nextFile, nextId, nullptr, 0) == storage::Kind::present,
+           "spelling: proposed replacement exists");
+    const bool same = oldId == nextId;
+    check (same == alias, "spelling: native file identities agree with lookup before sibling creation");
+    std::printf ("spelling: %s %s\n", folderName, same ? "same entry" : "distinct entries");
+    check (read (target) == originalBytes, "spelling: bytes alone cannot establish identity");
+    width (*p)->beginChangeGesture();
+    width (*p)->setValueNotifyingHost (0.25f);
+    width (*p)->endChangeGesture();
+    p->pollUndoCoalesce();
+    const auto plan = Manager::inspectSave (replacement);
+    check (Manager::needsReplacement (plan), "spelling: replacement required");
+    check (pm.saveUser (plan, {}) == Op::completed && ! pm.isDirty(),
+           "spelling: confirmed write completed");
+    const auto after = pm.baseline();
+    const auto written = read (target);
+    // Identify the row by the new file number, independently of its spelling.
+    const auto publishedRow = [&]
+    {
+        storage::Handle installed;
+        storage::Identity published;
+        if (folder.pin (target.getFileName(), installed, published, nullptr, 0) != storage::Kind::present
+            || published == nextId) return juce::File();
+        for (const auto& entry : pm.entries())
+        {
+            if (entry.isFactory) continue;
+            storage::Handle observed;
+            storage::Identity row;
+            if (folder.pin (entry.file.getFileName(), observed, row, nullptr, 0) == storage::Kind::present
+                && row == published)
+                return entry.file;
+        }
+        return juce::File();
+    };
+    const auto published = publishedRow();
+    check (published != juce::File() && rowFor (pm, published), "spelling: exact installed row selected");
+    check (after != before && written != originalBytes && read (original) == (same ? written : originalBytes),
+           "spelling: only the confirmed destination changed");
+    const auto oldSound = [&] (Processor& x) {
+        auto& m = x.getPresets();
+        return juce::exactlyEqual (width (x)->getValue(), oldValue)
+            && m.selection().kind == Manager::Selection::Kind::userFile
+            && rowFor (m, same ? published : original)
+            && m.baseline() == (same ? after : before) && m.isDirty() == same;
+    };
+
+    juce::MemoryBlock session;
+    std::thread host ([&] { p->getStateInformation (session); });
+    host.join();
+    auto restored = std::make_unique<Processor>();
+    restored->setStateInformation (session.getData(), (int) session.getSize());
+    check (rowFor (restored->getPresets(), published) && ! restored->getPresets().isDirty(),
+           "spelling: active project row and reference");
+    restored->abSwitchTo (1);
+    check (oldSound (*restored), "spelling: inactive slot in the project snapshot");
+    p->abSwitchTo (1);
+    check (oldSound (*p), "spelling: inactive slot after switching");
+    p->undo();
+    check (pm.selection().kind == Manager::Selection::Kind::factory && ! pm.isDirty(),
+           "spelling: B Copy Undo preserves the factory");
+    p->redo();
+    check (oldSound (*p), "spelling: whole B Copy Redo has the right file reference");
+    p->abSwitchTo (0);
+    p->undo();
+    check (oldSound (*p), "spelling: Undo keeps the original sound against the right file");
+    p->redo();
+    check (juce::exactlyEqual (width (*p)->getValue(), 0.25f)
+           && pm.baseline() == after && ! pm.isDirty() && rowFor (pm, published),
+           "spelling: Redo selects the actual saved position even for a distinct sibling");
+    check (read (target) == written && read (original) == (same ? written : originalBytes),
+           "spelling: switching and history never rewrite either file");
+    // Save the original sound using the other spelling. On a folding
+    // volume the entry may have kept or changed case at the first commit.
+    width (*p)->setValueNotifyingHost (oldValue);
+    check (pm.saveUser (initial) == Op::completed && ! pm.isDirty() && pm.baseline() == before,
+           "spelling: second write with the initial spelling");
+    const auto lastFile = pm.selection().file;
+    check (rowFor (pm, lastFile), "spelling: second write is tied to a real catalog entry");
+    p->abSwitchTo (1);
+    check (rowFor (pm, lastFile) && pm.baseline() == before && ! pm.isDirty(),
+           "spelling: repeated changes keep the original slot usable");
+    p->abSwitchTo (0);
+    p->undo();
+    check (rowFor (pm, lastFile) && ! pm.isDirty(), "spelling: old position matches the second write");
+    p->redo();
+    check (rowFor (pm, lastFile) && pm.isDirty() && pm.baseline() == before,
+           "spelling: manual Redo stays dirty against the last save");
+    if (! same)
+    {
+        check (read (target) == written, "spelling: sibling still untouched");
+        p->undo();
+        const auto matching = read (lastFile);
+        check (p->canRedo() && ! pm.isDirty() && rowFor (pm, lastFile)
+               && target.replaceWithData (matching.getData(), matching.getSize()),
+               "spelling: equal sounds in two distinct rows, one Redo pending");
+        check (pm.loadFile (target) == Op::completed && ! pm.isDirty()
+               && rowFor (pm, target) && ! p->canRedo(),
+               "spelling: changing just the row still retires stale Redo");
+        check (target.deleteFile() && lastFile.existsAsFile(), "spelling: remove only the current sibling");
+        pm.refresh();
+        check (pm.currentIndex() == -1 && ! pm.isDirty(),
+               "spelling: a vanished selection never ticks the surviving sibling");
+    }
+    p->releaseResources();
+}
+
 static void run()
 {
     checkSaveTiming();
@@ -635,6 +781,10 @@ static void run()
     checkReplacementHistory (true);
     checkReplacementHistory (false);
     checkSavedSlots();
+    checkReplacementSpelling ("replace-case", "Pulse", "pulse");
+    checkReplacementSpelling ("replace-normalisation",
+                              juce::String ("Cafe") + juce::String::charToString (0x301),
+                              juce::String ("Caf") + juce::String::charToString (0xe9));
     checkSavedCommandBoundaries();
     std::printf ("Preset replacement: direct file identity, explicit choice and queued Save ownership\n");
     const auto dir = state_test_filesystem::temporaryDirectory.getChildFile ("replace-choice");

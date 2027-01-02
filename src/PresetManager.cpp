@@ -152,14 +152,14 @@ int PresetManager::currentIndex() const noexcept
             const auto& e = list.getReference (i);
             if (sel.kind == Selection::Kind::factory && e.isFactory && e.factoryId == sel.factoryId)
                 return i;
-            if (sel.kind == Selection::Kind::userFile && ! e.isFactory && e.file == sel.file)
+            if (sel.kind == Selection::Kind::userFile && ! e.isFactory
+                && e.file.getFullPathName() == sel.file.getFullPathName())
                 return i;
         }
-        // A KNOWN identity that is not in the list means the thing that produced this
-        // sound is not on the menu -- a file loaded from outside the preset folder, or a
-        // user preset deleted/renamed on disk since. It must show NO tick. Falling through
-        // to the name scan would instead tick whatever shares the name, i.e. exactly the
-        // factory row this change exists to stop mis-ticking.
+        // A missing file has no row. Never borrow a same-name Factory
+        // tick or trust platform-wide File equality: a case-sensitive
+        // directory may still contain a *different* file named with
+        // another capitalization. The save path resolves direct aliases.
         return -1;
     }
 
@@ -952,7 +952,7 @@ PresetManager::OpResult PresetManager::loadAdopted (int index, const juce::Value
     sel = e.isFactory ? Selection { Selection::Kind::factory,  e.factoryId, {} }
                       : Selection { Selection::Kind::userFile, {},          e.file };
     sigAtLoad = applied;
-    if (onMetaChanged) onMetaChanged (MetaChange::adopted);
+    if (onMetaChanged) onMetaChanged ({ MetaChange::adopted });
     if (onLoaded) onLoaded(); // record the switch as ONE undo step (name/baseline now reflect the new preset)
     if (onComplete) onComplete (true);
     soundApplied.settle();
@@ -1075,7 +1075,7 @@ void PresetManager::applyParsedFile (const juce::File& f, const juce::ValueTree&
     // leaves the menu unticked, which is what it should show (#4).
     sel = { Selection::Kind::userFile, {}, f };
     sigAtLoad = soundSignatureAfterLoading (apvts, sound);   // from the bytes, no live read (§18, KI-029; §19)
-    if (onMetaChanged) onMetaChanged (MetaChange::adopted);
+    if (onMetaChanged) onMetaChanged ({ MetaChange::adopted });
     if (onLoaded) onLoaded(); // record the switch as ONE undo step (name/baseline now reflect the new preset)
     if (completion) completion (true);
     soundApplied.settle();
@@ -1156,7 +1156,8 @@ PresetManager::OpResult PresetManager::step (int delta, std::function<void (bool
 // travels on `onComplete`, and the initiating UI stays pending until it arrives.
 struct PresetManager::SaveTarget
 {
-    juce::String name, leaf;
+    juce::String leaf;
+    juce::File original;
     presetStorage::Directory directory;
     presetStorage::Revision revision;
 
@@ -1181,14 +1182,20 @@ PresetManager::SavePlan PresetManager::inspectSave (const juce::String& rawName)
         return {};
 
     auto plan = std::make_shared<SaveTarget>();
-    plan->name = name;
     plan->leaf = leaf;
     int parents = 2; // RollyTech / Anamorph
    #if defined (ANAMORPH_FIXTURE_DIR)
     if (testPresetDirectory() != juce::File()) parents = 0;
    #endif
     if (plan->directory.prepare (dir, parents))
+    {
         plan->revision.inspect (plan->directory, leaf, maxPresetBytes);
+        if (plan->revision.kind == presetStorage::Kind::present)
+        {
+            plan->original = presetStorage::catalogEntry (plan->directory, leaf, plan->revision.id);
+            if (plan->original == juce::File()) plan->revision.kind = presetStorage::Kind::unknown;
+        }
+    }
     return plan;
 }
 
@@ -1245,8 +1252,8 @@ PresetManager::SaveResult PresetManager::writeUserPreset (const SavePlan& plan)
 {
     if (plan->revision.kind == presetStorage::Kind::unknown) return SaveResult::unavailable;
     if (! plan->current()) return SaveResult::changed;
-    const auto& name = plan->name;
-    const auto file = plan->directory.root.getChildFile (plan->leaf);
+    const auto requested = plan->directory.root.getChildFile (plan->leaf);
+    presetStorage::Identity published;
 
     // ONE CAPTURE, ONE SNAPSHOT, ONE MEANING (D-2 round 9, ADR-0036 §17). The preset IS
     // this tree: `copyState()` flushes the live parameters into the APVTS tree under
@@ -1306,10 +1313,20 @@ PresetManager::SaveResult PresetManager::writeUserPreset (const SavePlan& plan)
         if (! stage.write (bytes.getMemoryBlock())) return SaveResult::failed;
         if (! plan->current()) return SaveResult::changed;
         if (! stage.commit (plan->leaf, replacing)) return SaveResult::failed;
+        published = stage.id;
     }
 
     refresh();
-    current = name;
+    // A rename may preserve the old spelling or use the new one.
+    // Prefer the exact row. If the written file has already disappeared,
+    // the completed save still owns the requested path and captured sound.
+    auto file = requested;
+    if (indexOfEntry ({ {}, false, requested, {} }) < 0)
+    {
+        const auto found = presetStorage::catalogEntry (plan->directory, plan->leaf, published);
+        if (found != juce::File()) file = found;
+    }
+    current = file.getFileNameWithoutExtension();
     // Saving SELECTS what was just written, by file. This is the case the ID split
     // exists for: saving a user preset under a factory preset's name now moves the
     // tick to the USER row instead of leaving it on the factory one (#4).
@@ -1328,7 +1345,8 @@ PresetManager::SaveResult PresetManager::writeUserPreset (const SavePlan& plan)
     // flavours exist. The marker is unmoved by it: each side is compared against the
     // baseline built for its own path.
     sigAtLoad = soundSignatureForSavedTree (apvts, savedSound);
-    if (onMetaChanged) onMetaChanged (MetaChange::saved);
+    if (onMetaChanged)
+        onMetaChanged ({ MetaChange::saved, requested.getFullPathName(), plan->original.getFullPathName() });
     if (onSaved) onSaved(); // re-baseline the processor's undo snapshot onto the saved preset
     return SaveResult::saved;
 }

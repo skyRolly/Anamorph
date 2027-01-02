@@ -332,6 +332,40 @@ inline void Directory::discard (const juce::String& name) const
 }
 #endif
 
+// ADR-0085. Get the catalog spelling of a pinned direct child. This
+// lookup supplies metadata only. Neither string folding nor an inode
+// number without its volume can authorize a write.
+inline juce::File catalogEntry (const Directory& dir, const juce::String& requested, const Identity& expected)
+{
+   #if JUCE_WINDOWS
+    const auto path = dir.root.getChildFile (requested).getFullPathName();
+    WIN32_FIND_DATAW data {};
+    const auto search = FindFirstFileW (path.toWideCharPointer(), &data);
+    if (search == INVALID_HANDLE_VALUE) return {};
+    FindClose (search);
+    const juce::String leaf (data.cFileName);
+    Handle file;
+    Identity id;
+    if (dir.pin (leaf, file, id, nullptr, 0) == Kind::present && id == expected)
+        return dir.root.getChildFile (leaf);
+   #else
+    juce::ignoreUnused (requested);
+    // Match refresh(), including JUCE's precomposed names on macOS.
+    // Query attributes relative to the pinned folder. Never open a
+    // sibling for content or follow a symlink to find a matching sound.
+    for (const auto& item : juce::RangedDirectoryIterator (dir.root, false, "*", juce::File::findFiles,
+                                                           juce::File::FollowSymlinks::no))
+    {
+        const auto& file = item.getFile();
+        struct stat st {};
+        if (::fstatat (dir.handle.value, file.getFileName().toRawUTF8(), &st, AT_SYMLINK_NOFOLLOW) == 0
+            && S_ISREG (st.st_mode) && st.st_nlink == 1 && identity (st) == expected)
+            return file;
+    }
+   #endif
+    return {};
+}
+
 struct Revision
 {
     Handle handle;

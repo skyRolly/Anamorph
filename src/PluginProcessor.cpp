@@ -151,7 +151,7 @@ AnamorphAudioProcessor::AnamorphAudioProcessor()
     // theirs through these hooks, the A/B paths publish directly -- and a save that
     // is about to rewrite the preset metadata adopts a pending host restore first, so
     // the two land in the order they happened.
-    presets.onMetaChanged = [this] (auto change) { presetMetaChanged (change); };
+    presets.onMetaChanged = [this] (const auto& change) { presetMetaChanged (change); };
     // ROUND 28: non-blocking, and it costs nothing. `saveUser`'s gate has already drained to a
     // fixed point on the way in -- refusing the whole save if it could not -- so by the time the
     // write reaches here the cell is empty and this is a relaxed load. It is a `try` rather than a
@@ -3588,20 +3588,30 @@ void AnamorphAudioProcessor::setStateInformation (const void* data, int sizeInBy
 // A save is not undoable. Only a successful write changes the reference
 // shared by this file's history. Do this before publishing the program
 // and before onSaved can flush an unpolled edit from committed.
-void AnamorphAudioProcessor::presetMetaChanged (anamorph::PresetManager::MetaChange change)
+void AnamorphAudioProcessor::presetMetaChanged (const anamorph::PresetManager::MetaChange& change)
 {
     const auto& saved = presets.selection();
-    if (change == anamorph::PresetManager::MetaChange::saved
+    if (change.kind == anamorph::PresetManager::MetaChange::saved
         && saved.kind == anamorph::PresetManager::Selection::Kind::userFile)
     {
         // Use the signature of the captured tree, never a live parameter or disk read.
         const auto baseline = presets.baseline();
         const auto refresh = [&] (StateSet& state)
         {
-            // Use the exact catalog path, as in PresetManager::indexOfEntry.
-            if (state.selection.kind == saved.kind
-                && state.selection.file.getFullPathName() == saved.file.getFullPathName())
-                state.baseline = baseline;
+            if (state.selection.kind != saved.kind) return;
+            const auto& path = state.selection.file.getFullPathName();
+            if (path != saved.file.getFullPathName() && path != change.requested
+                && (change.original.isEmpty() || path != change.original)) return;
+
+            // Carry the actual row forward. A later replacement may arrive
+            // via a third spelling, with no record of the first one on disk.
+            if (path != saved.file.getFullPathName())
+            {
+                if (state.name == state.selection.file.getFileNameWithoutExtension())
+                    state.name = presets.currentName();
+                state.selection = saved;
+            }
+            state.baseline = baseline;
         };
 
         refresh (committed);

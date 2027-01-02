@@ -71,7 +71,7 @@ public:
             switch (kind)
             {
                 case Kind::factory:  return factoryId == o.factoryId;
-                case Kind::userFile: return file == o.file;
+                case Kind::userFile: return file.getFullPathName() == o.file.getFullPathName();
                 case Kind::unknown:
                 default:             return true;
             }
@@ -168,7 +168,7 @@ public:
         current = name;
         sigAtLoad = baselineSig;
         sel = sourceSel;
-        if (onMetaChanged) onMetaChanged (MetaChange::adopted);
+        if (onMetaChanged) onMetaChanged ({ MetaChange::adopted });
     }
 
     // The sound signature of an APVTS's parameters, as a pure function of the
@@ -495,8 +495,12 @@ public:
     // processor wires it up (safe to skip).
     // Only a completed write changes what earlier states of that file
     // compare against. Restoring metadata never grants that authority.
-    enum class MetaChange { adopted, saved };
-    std::function<void (MetaChange)> onMetaChanged;
+    struct MetaChange
+    {
+        enum Kind { adopted, saved } kind;
+        juce::String requested {}, original {};
+    };
+    std::function<void (const MetaChange&)> onMetaChanged;
 
     // S10: set by the processor -- generation counter of the sound-parameter
     // values, bumped on every value change. Lets isDirty() reuse its last
