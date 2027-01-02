@@ -306,6 +306,9 @@ Its 2026-10-29 fallback amendment adds `cmake/MacIcon.cmake` and
 
 ## `docs/` — documentation library
 
+[ADR-0085](architecture/design-decisions/ADR-0085-user-preset-replacement.md)
+records the proposed confirmation for replacing a user preset.
+
 The historical 9.0.5 decision is `docs/architecture/design-decisions/ADR-0071-juce-9.0.5-upgrade.md`;
 its execution record is `worklogs/JUCE905_UPGRADE_REVIEW.md`. At that checkpoint main pinned 9.0.6;
 HD-10 retains it. ADR-0076 still tracks separate qualified and native verification. The JUCE904 and ADR-0060

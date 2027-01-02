@@ -207,6 +207,7 @@ The full technical documentation lives in **[`docs/`](docs/)**:
 - **Start here:** [`docs/SOURCE_OF_TRUTH.md`](docs/SOURCE_OF_TRUTH.md) · [`docs/HANDOVER.md`](docs/HANDOVER.md) · [`docs/REPOSITORY_MAP.md`](docs/REPOSITORY_MAP.md)
 - **For users:** [`docs/user/`](docs/user/) (installation guide, user manual)
 - **Architecture & decisions:** [`docs/architecture/`](docs/architecture/) (signal flow, DSP algorithms, parameters, state, threading, latency, ADRs)
+- **Under review:** [User preset replacement](docs/architecture/design-decisions/ADR-0085-user-preset-replacement.md) (proposal only, no change to Save)
 - **How-to:** [`docs/procedures/`](docs/procedures/) (build, CI/CD, testing, packaging, release)
 - **Rules (binding):** [`docs/policies/`](docs/policies/) (real-time audio, threading, DSP, compatibility, AI-agent)
 - **History & status:** [`CHANGELOG.md`](CHANGELOG.md) · [`docs/POSTMORTEMS.md`](docs/POSTMORTEMS.md) · [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) · [`docs/FUTURE_RISKS.md`](docs/FUTURE_RISKS.md)
