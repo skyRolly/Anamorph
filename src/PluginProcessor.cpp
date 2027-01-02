@@ -135,8 +135,8 @@ AnamorphAudioProcessor::AnamorphAudioProcessor()
     // closed but has not been polled yet would otherwise be folded into the new baseline
     // with NO undo step -- the edit silently stops being undoable. Flushing here is safe
     // even though it runs AFTER the save's own mutations, because a save touches no
-    // parameter and leaves `committed` alone: the step it records is still the exact
-    // pre-edit state set, with the pre-save preset metadata, which is what undo wants.
+    // parameter. The step keeps the pre-edit sound and identity. Both endpoints
+    // for the file just saved now compare against its newly written sound.
     // ROUND 28: ...and it does that flush WITHOUT WAITING. `pollUndoCoalesce` is the blocking
     // door -- a blocking drain and then `currentStateSet`'s blocking capture -- and a save is
     // reachable from a pumped click exactly as Undo is (R802). `rebaselineAfterSave` is the same
@@ -151,7 +151,7 @@ AnamorphAudioProcessor::AnamorphAudioProcessor()
     // theirs through these hooks, the A/B paths publish directly -- and a save that
     // is about to rewrite the preset metadata adopts a pending host restore first, so
     // the two land in the order they happened.
-    presets.onMetaChanged = [this] { publishProgram(); };
+    presets.onMetaChanged = [this] (const auto& change) { presetMetaChanged (change); };
     // ROUND 28: non-blocking, and it costs nothing. `saveUser`'s gate has already drained to a
     // fixed point on the way in -- refusing the whole save if it could not -- so by the time the
     // write reaches here the cell is empty and this is a relaxed load. It is a `try` rather than a
@@ -1810,43 +1810,43 @@ void AnamorphAudioProcessor::pollUndoCoalesce()
     flushDeferredCommands();
 }
 
-// ADR-0036 ROUND 28 (Devin R802-807). THE SAVE'S RE-BASELINE, WITHOUT THE WAIT.
+// ADR-0036 round 28 (R802-807): Save can run inside parameter dispatch.
+// Its command gate already tried the host-state drain BEFORE acquiring
+// soundReplacement. Never use the blocking poll here. A second drain
+// would invoke the host under that lock (State test 27).
 //
-// A preset save is a state command by the same door as Undo -- the editor's Save button is a
-// message the host's pump can deliver from inside a parameter dispatch -- and `PresetManager::
-// saveUser` passes the same admission every other command does. What this function replaces is the
-// BLOCKING `pollUndoCoalesce()` the `onSaved` hook used to call, whose drain and whose
-// `currentStateSet` are two of the acquisitions R802 names.
-//
-// NO DRAIN HERE, for the reason `pollUndoCoalesce` no longer has one: the save's admission already
-// drained, with the non-blocking arm and OUTSIDE the lock it then took. Draining again from in here
-// would run the adoption's host callout underneath that held lock, which is the inversion State
-// test 27 measured.
-//
-// THE TRY IS NOT REDUNDANT WITH THAT LOCK, it is what makes this function safe for a caller that
-// does NOT hold it. Reached from `saveUser` it is the gate's own lock re-entered on this thread and
-// always succeeds; written as a try, the function carries its own guarantee rather than inheriting
-// one. On failure nothing is consumed and `committedNeedsResync` carries the snapshot forward,
-// which is the repair path `syncCommitted (false)` has used since round 21 and
-// `pollUndoCoalesceAdopted` reads at its first line. The saved BYTES are unaffected either way --
-// they were written before this runs -- so a refused re-baseline costs at most one tick of a stale
-// dirty-star, never a wrong file.
+// The try re-enters the gate's lock on this thread. Keep this operation
+// non-blocking even if called without admission. Failure consumes nothing:
+// the next poll retakes the snapshot via committedNeedsResync, as with
+// syncCommitted (false). The file was already written.
 void AnamorphAudioProcessor::rebaselineAfterSave()
 {
     {
         const juce::ScopedTryLock notWhileReplacing (soundReplacement);
         if (! notWhileReplacing.isLocked())
         {
-            committedNeedsResync = true;   // the next poll retakes it; nothing else is decided here
+            committedNeedsResync = true;
             return;
         }
 
-        // Held across both on purpose. The flush FIRST, so a settled-but-unpolled gesture becomes
-        // its own undo step before the baseline moves onto the saved preset -- without it
-        // `syncCommitted` clears `pendingGestureCommit` and the edit silently stops being undoable,
-        // which is the rule the round-25 comment on `onSaved` states and this keeps.
+        // Collect any completed edit before syncCommitted clears the batch.
         pollUndoCoalesceAdopted();
         syncCommitted();
+
+        // ADR-0008: label both returns to this saved position, even if
+        // the timer already committed the edit. Never overwrite captured
+        // values with live parameters that automation may have moved.
+        // The other slot and the far ends of these steps keep their
+        // identities. Same-file references were refreshed before publication.
+        const auto label = [this] (StateSet& point)
+        {
+            point.name = committed.name;
+            point.baseline = committed.baseline;
+            point.selection = committed.selection;
+        };
+        auto& steps = abUndo[abActive];
+        if (! steps.undo.empty()) label (steps.undo.back().after);
+        if (! steps.redo.empty()) label (steps.redo.back().before);
     }
 
     flushDeferredCommands();
@@ -3582,6 +3582,50 @@ void AnamorphAudioProcessor::setStateInformation (const void* data, int sizeInBy
     // restore's own re-report. Off the message thread it is a request the 20 Hz
     // timer serves (D-1), reading the engine-config word published above.
     requestLatencyUpdate();
+}
+
+// The message-thread counterpart of restoring metadata from a session.
+// A save is not undoable. Only a successful write changes the reference
+// shared by this file's history. Do this before publishing the program
+// and before onSaved can flush an unpolled edit from committed.
+void AnamorphAudioProcessor::presetMetaChanged (const anamorph::PresetManager::MetaChange& change)
+{
+    const auto& saved = presets.selection();
+    if (change.kind == anamorph::PresetManager::MetaChange::saved
+        && saved.kind == anamorph::PresetManager::Selection::Kind::userFile)
+    {
+        // Use the signature of the captured tree, never a live parameter or disk read.
+        const auto baseline = presets.baseline();
+        const auto refresh = [&] (StateSet& state)
+        {
+            if (state.selection.kind != saved.kind) return;
+            const auto& path = state.selection.file.getFullPathName();
+            if (path != saved.file.getFullPathName() && path != change.requested
+                && (change.original.isEmpty() || path != change.original)) return;
+
+            // Carry the actual row forward. A later replacement may arrive
+            // via a third spelling, with no record of the first one on disk.
+            if (path != saved.file.getFullPathName())
+            {
+                if (state.name == state.selection.file.getFileNameWithoutExtension())
+                    state.name = presets.currentName();
+                state.selection = saved;
+            }
+            state.baseline = baseline;
+        };
+
+        refresh (committed);
+        for (auto& slot : abSlot) refresh (slot);
+        for (auto& history : abUndo)
+            for (auto* steps : { &history.undo, &history.redo })
+                for (auto& step : *steps)
+                {
+                    // Gesture endpoints carry metadata even without a params tree.
+                    refresh (step.before);
+                    refresh (step.after);
+                }
+    }
+    publishProgram();
 }
 
 // ----------------------------------------------------------------------------

@@ -9,6 +9,7 @@ struct WindowsCustodyTrace
         Event event {};
         MSG dispatch {};
         bool hasDispatch = false;
+        bool asyncChord = false, queuedChord = false;
     };
 
     explicit WindowsCustodyTrace (Fixture& fixture) : test (fixture)
@@ -18,6 +19,11 @@ struct WindowsCustodyTrace
             if (self.count == self.rows.size()) { self.overflow = true; return; }
             auto& row = self.rows[self.count++];
             row.event = event;
+            if (event.message == WM_KEYDOWN && event.key == VK_SPACE)
+            {
+                row.asyncChord = (GetAsyncKeyState (VK_CONTROL) & GetAsyncKeyState (VK_SHIFT) & 0x8000) != 0;
+                row.queuedChord = (GetKeyState (VK_CONTROL) & GetKeyState (VK_SHIFT) & 0x8000) != 0;
+            }
             if (self.test.dispatchingMessage != nullptr)
             {
                 row.dispatch = *self.test.dispatchingMessage;
@@ -63,13 +69,47 @@ struct WindowsCustodyTrace
     bool overflow = false;
 };
 
-constexpr unsigned heldBit (unsigned identity) { return identity == mainReturn ? 1u : 2u; }
+// Return aliases carry the extended flag. These three distinct identifiers
+// are the actual scan codes of the Space chord on the owned test desktop.
+constexpr unsigned spaceScan = 0x39, ctrlScan = 0x1d, shiftScan = 0x2a;
+constexpr unsigned scanFor (unsigned identity)
+{
+    return identity == mainReturn || identity == keypadEnter ? 0x1cu : identity;
+}
+
+constexpr unsigned heldBit (unsigned identity)
+{
+    switch (identity)
+    {
+        case mainReturn:  return 1u;
+        case keypadEnter: return 2u;
+        case spaceScan:   return 4u;
+        case ctrlScan:    return 8u;
+        case shiftScan:   return 16u;
+        default:          return 0u;
+    }
+}
+
+constexpr UINT keyMessageFor (bool down) noexcept
+{
+    return static_cast<UINT> (down ? WM_KEYDOWN : WM_KEYUP);
+}
 
 bool matchesReturn (UINT message, WPARAM key, LPARAM flags, unsigned identity, bool down)
 {
     constexpr unsigned mask = (0x1ffu << 16) | (1u << 31);
-    return message == (down ? WM_KEYDOWN : WM_KEYUP) && key == VK_RETURN
+    return message == keyMessageFor (down) && key == VK_RETURN
         && (static_cast<unsigned> (flags) & mask) == (static_cast<unsigned> (keyFlags (identity, down)) & mask);
+}
+
+bool matchesInput (const WindowsCustodyTrace::Event& event, unsigned identity, bool down)
+{
+    if (identity == mainReturn || identity == keypadEnter)
+        return matchesReturn (event.message, event.key, event.flags, identity, down);
+
+    const auto vk = identity == spaceScan ? VK_SPACE : (identity == ctrlScan ? VK_CONTROL : VK_SHIFT);
+    return event.key == static_cast<WPARAM> (vk) && event.message == keyMessageFor (down)
+        && ((static_cast<unsigned> (event.flags) >> 16) & 0x1ffu) == identity;
 }
 
 bool sameEnvelope (const MSG& a, const MSG& b)
@@ -122,7 +162,7 @@ struct TestInputStream
 
     void cleanHeldKeys()
     {
-        for (const auto identity : { mainReturn, keypadEnter })
+        for (const auto identity : { mainReturn, keypadEnter, spaceScan, shiftScan, ctrlScan })
         {
             const auto bit = heldBit (identity);
             if ((held & bit) == 0) continue;
@@ -151,7 +191,7 @@ struct TestInputStream
                 return trace.find (since, [&] (const auto& row) {
                     const auto& e = row.event;
                     return e.targetWindow == window && e.extraInfo == tag && e.sourceAvailable && e.origin == IMO_INJECTED
-                        && matchesReturn (e.message, e.key, e.flags, identity, false)
+                        && matchesInput (e, identity, false)
                         && (atPoint (e, "hook-remove") || atPoint (e, "wndproc-enter"));
                 }) != nullptr;
             };
@@ -170,9 +210,9 @@ struct TestInputStream
         target.test.require (ownsForeground (target.hwnd()), "SendInput target is this test thread's owned foreground HWND");
         const auto tag = ++serial;
         const auto inserted = insert (identity, down, tag, stamp);
-        std::printf ("Win32 SendInput hwnd=%p thread=%lu focus=%p tag=0x%llx scan=0x1c extended=%d down=%d "
+        std::printf ("Win32 SendInput hwnd=%p thread=%lu focus=%p tag=0x%llx scan=0x%x extended=%d down=%d "
                      "requested-time=%lu accepted=%u\n", static_cast<void*> (target.hwnd()), GetCurrentThreadId(),
-                     static_cast<void*> (GetFocus()), static_cast<unsigned long long> (tag), identity == keypadEnter,
+                     static_cast<void*> (GetFocus()), static_cast<unsigned long long> (tag), scanFor (identity), identity == keypadEnter,
                      down, stamp, inserted);
         target.test.require (inserted == 1, "SendInput accepted the complete key transition");
         const auto bit = heldBit (identity);
@@ -184,7 +224,7 @@ struct TestInputStream
     {
         INPUT input {};
         input.type = INPUT_KEYBOARD;
-        input.ki.wScan = 0x1c;
+        input.ki.wScan = static_cast<WORD> (scanFor (identity));
         input.ki.dwFlags = KEYEVENTF_SCANCODE | (identity == keypadEnter ? KEYEVENTF_EXTENDEDKEY : 0u)
                           | (down ? 0u : KEYEVENTF_KEYUP);
         input.ki.time = stamp;
@@ -352,7 +392,12 @@ struct SaveWitness
         window.test.require ((static_cast<unsigned> (down.event.flags) & (1u << 30)) == 0,
                              "later distinct native confirmation was a fresh down");
         (void) releaseLater (trace, input, window, identity, down);
-        window.awaitSave (path, prior);
+        window.awaitSave (path, prior, &seed);
+        verifySaved();
+    }
+
+    void verifySaved() const
+    {
         window.test.saveFences();
         window.test.require (window.effects() == Window::oneSave (prior) && window.bytes (path) != seed
                              && fileCount() == files && window.processor.getPresets().currentName() == name,
@@ -558,6 +603,187 @@ void filteredFirstRemoval (WindowsCustodyTrace& trace, TestInputStream& input, W
                         "stale first-removed release preserved the newer physical hold");
     save.requireNoSave();
     rejectCompanionAndLand (trace, input, save, identity, false);
+}
+
+void chordTransition (WindowsCustodyTrace& trace, TestInputStream& input, Window& window, unsigned scan, bool down)
+{
+    auto& test = trace.test;
+    if (scan == spaceScan)
+        waitForLaterTick (test, GetTickCount());
+    const auto from = trace.count;
+    const auto tag = input.send (window, scan, down);
+    test.require (test.pumpUntil ([&] {
+        return trace.find (from, [&] (const auto& row) {
+            const auto& e = row.event;
+            return tracedInput (e, tag) && matchesInput (e, scan, down)
+                && e.targetWindow == window.hwnd() && (atPoint (e, "hook-remove") || atPoint (e, "wndproc-enter"));
+        }) != nullptr;
+    }), "owned modifier or Space transition reached this window");
+}
+
+// Open the actual prompt from the focused Save button, not the name field.
+// The hook and the JUCE pump must see Space up in order, even though the
+// focused component has changed in between.
+void checkSpaceOpener (WindowsCustodyTrace& trace, TestInputStream& input, Window& window, unsigned identity)
+{
+    auto& test = trace.test;
+    SaveWitness save (window, juce::String ("Space opener ") + physicalName (identity));
+    focusEditorShell (trace, window);
+    save.open();
+    auto& button = test.requireComponent (
+        findComponent<juce::Button> (window.editor(), [] (const auto& b) { return b.getButtonText() == "Save"; }),
+        "actual Save action for the keyboard opener");
+    button.grabKeyboardFocus();
+    test.require (button.hasKeyboardFocus (false), "the shortcut targets Save");
+    chordTransition (trace, input, window, ctrlScan, true);
+    chordTransition (trace, input, window, shiftScan, true);
+    chordTransition (trace, input, window, spaceScan, true);
+    test.require (test.pumpUntil ([&] { return ! window.field->isShowing(); }), "Save shortcut reached replacement");
+    test.saveFences();
+    const presetChoice::Buttons choice (*window.field);
+    const auto [r, c, a, w, m] = save.prior;
+    const auto unchanged = [&] {
+        test.saveFences();
+        test.require (window.effects() == Window::Effects { r, c + 1, a, w, m }
+                      && window.bytes (save.path) == save.seed && save.fileCount() == save.files
+                      && choice.matches (save.name) && choice.replace->hasKeyboardFocus (false)
+                      && save.widthBits() == save.width && window.processor.getPresets().isDirty(),
+                      "Space opener: one Save click but no field Return, capture, write or metadata change");
+    };
+    unchanged();
+    chordTransition (trace, input, window, shiftScan, false);
+    chordTransition (trace, input, window, ctrlScan, false);
+    test.require (trace.last().pending == heldBit (spaceScan) && (GetAsyncKeyState (VK_SPACE) & 0x8000) != 0,
+                  "Space remains held after releasing its modifiers");
+
+    // An unbound WndProc message has no custody.
+    SendMessageW (window.hwnd(), WM_KEYUP, VK_SPACE, keyFlags (mainReturn, false, false, spaceScan));
+    waitForLaterTick (test, GetTickCount());
+    const auto& overlap = injectAndObserve (trace, input, window, identity, true);
+    unchanged();
+    test.require (trace.last().pending == (heldBit (spaceScan) | heldBit (identity)),
+                  "overlapping Return joined the Space hold despite an unbound release");
+    (void) releaseLater (trace, input, window, identity, overlap);
+    unchanged();
+    test.require (trace.last().pending == heldBit (spaceScan), "Return up cannot release Space");
+    chordTransition (trace, input, window, spaceScan, false);
+    test.require (trace.last().pending == 0, "the original Space release retired its own hold");
+    unchanged();
+
+    waitForLaterTick (test, GetTickCount());
+    const auto& fresh = injectAndObserve (trace, input, window, identity, true);
+    (void) releaseLater (trace, input, window, identity, fresh);
+    test.saveFences();
+    test.require (window.effects() == Window::Effects { r, c + 1, a + 1, w + 1, m + 1 }
+                  && choice.replace == nullptr && choice.cancel == nullptr && ! window.field->isShowing()
+                  && window.bytes (save.path) != save.seed && save.fileCount() == save.files
+                  && window.processor.getPresets().currentName() == save.name,
+                  "one fresh Return after Space up saved only the intended preset");
+    window.width (0.125f);
+    test.require (window.processor.getPresets().loadFile (save.path) == anamorph::PresetManager::OpResult::completed
+                  && save.widthBits() == save.width, "fresh Save restored the edited Width bits");
+    std::printf ("Replace Space opener: alias=%s held-rejected=1 released-saves=1\n", physicalName (identity));
+}
+
+// Require delivery at the actual focused choice. In particular, a missing
+// WM_CHAR or a swallowed raw Space must never make the negative pass.
+void checkReplacementKeys (WindowsCustodyTrace& trace, TestInputStream& input, Window& window,
+                           unsigned identity, bool viaSpace)
+{
+    auto& test = trace.test;
+    SaveWitness save (window, juce::String ("Replace ") + physicalName (identity) + (viaSpace ? " chord" : " return"));
+    focusEditorShell (trace, window);
+    save.open();
+    waitForLaterTick (test, GetTickCount());
+    const auto& opener = injectAndObserve (trace, input, window, identity, true);
+    test.saveFences();
+    const presetChoice::Buttons choice (*window.field);
+    const auto [r, c, a, w, m] = save.prior;
+    const auto unchanged = [&] {
+        test.saveFences();
+        test.require (choice.matches (save.name) && choice.replace->hasKeyboardFocus (false)
+                      && window.effects() == Window::Effects { r + 1, c + 1, a, w, m }
+                      && window.bytes (save.path) == save.seed && save.fileCount() == save.files
+                      && save.widthBits() == save.width && window.processor.getPresets().isDirty(),
+                      "choice retained focus, edited sound, bytes and zero capture, write or metadata effects");
+    };
+    unchanged();
+    const auto& repeat = injectAndObserve (trace, input, window, identity, true);
+    test.require (nativeTime (repeat) >= nativeTime (opener)
+                  && (static_cast<unsigned> (repeat.event.flags) & (1u << 30)) != 0,
+                  "held opener repeated on the focused choice");
+    unchanged();
+    (void) releaseLater (trace, input, window, identity, repeat);
+
+    if (viaSpace)
+    {
+        struct Witness final : juce::KeyListener
+        {
+            explicit Witness (juce::Button& b) : target (&b) { b.addKeyListener (this); }
+            ~Witness() override { if (target != nullptr) target->removeKeyListener (this); }
+
+            bool keyPressed (const juce::KeyPress& k, juce::Component* source) override
+            {
+                if (source == target.getComponent() && k.isKeyCode (juce::KeyPress::spaceKey)
+                    && k.getModifiers().isCtrlDown() && k.getModifiers().isShiftDown())
+                    ++chords;
+                return false;
+            }
+
+            juce::Component::SafePointer<juce::Button> target;
+            int chords = 0;
+        } witness (*choice.replace);
+
+        const auto transition = [&] (unsigned scan, bool down) {
+            chordTransition (trace, input, window, scan, down);
+        };
+
+        waitForLaterTick (test, GetTickCount());
+        const auto from = trace.count;
+        const auto plain = input.send (window, spaceScan, true);
+        // Keep the queue blocked until both *later* modifiers are physically
+        // down. This is the exact bad asynchronous sample used by doKeyChar.
+        input.send (window, ctrlScan, true);
+        input.send (window, shiftScan, true);
+        const auto deadline = juce::Time::getMillisecondCounterHiRes() + 1000.0;
+        while ((GetAsyncKeyState (VK_CONTROL) & GetAsyncKeyState (VK_SHIFT) & 0x8000) == 0
+               && juce::Time::getMillisecondCounterHiRes() < deadline)
+            Sleep (1);
+
+        test.require (test.pumpUntil ([&] { return witness.chords != 0; }),
+                      "the queued Space reached the focused button with both later modifiers");
+        const auto* delivered = trace.find (from, [&] (const auto& row) {
+            const auto& e = row.event;
+            return atPoint (e, "admit-enter") && e.originalMessage && tracedInput (e, plain)
+                && e.targetWindow == window.hwnd() && e.focusedComponent == choice.replace.getComponent()
+                && matchesInput (e, spaceScan, true);
+        });
+        test.require (delivered != nullptr && ! delivered->queuedChord && delivered->asyncChord
+                      && delivered->event.flags == 0x00390001, "original plain Space preceded both asynchronous modifiers");
+        unchanged();
+        std::printf ("Replace queued plain Space: native=1 queued-chord=0 async-chord=1 deliveries=%d no-save=1\n",
+                     witness.chords);
+        // Holding the old Space as the modifiers arrive is still not a command.
+        waitForLaterTick (test, GetTickCount());
+        transition (spaceScan, true);
+        unchanged();
+        transition (spaceScan, false);
+        waitForLaterTick (test, GetTickCount());
+        transition (spaceScan, true);
+        transition (spaceScan, false);
+        transition (shiftScan, false);
+        transition (ctrlScan, false);
+    }
+    else
+    {
+        waitForLaterTick (test, GetTickCount());
+        const auto& fresh = injectAndObserve (trace, input, window, identity, true);
+        (void) releaseLater (trace, input, window, identity, fresh);
+    }
+
+    save.verifySaved();
+    test.require (choice.replace == nullptr && choice.cancel == nullptr && ! window.field->isShowing(),
+                  "a distinct focused activation retired exactly this question");
 }
 
 void ordinaryOverlap (WindowsCustodyTrace& trace, TestInputStream& input, Window& window, unsigned opener)

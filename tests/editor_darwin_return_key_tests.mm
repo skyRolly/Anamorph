@@ -2,6 +2,7 @@
 // the system event stream. The replay scope supplies the controlled source
 // prerequisite for constructed NSEvents in this nonshipping target only.
 #include "PluginEditor.h"
+#include "preset_choice_fixture.h"
 #include "appkit_pump_trace.h"
 #import <AppKit/AppKit.h>
 #include <Carbon/Carbon.h>
@@ -21,7 +22,7 @@ namespace
 {
 constexpr unsigned short mainReturn = kVK_Return;
 constexpr unsigned short keypadEnter = kVK_ANSI_KeypadEnter;
-static_assert (mainReturn == 0x24 && keypadEnter == 0x4c);
+static_assert (mainReturn == 0x24 && keypadEnter == 0x4c && kVK_Space == 0x31);
 
 enum class Delivery { key, equivalentThenKey, imeThenFallback };
 
@@ -123,6 +124,7 @@ struct Fixture
                        NSEventModifierFlags modifiers = 0)
     {
         NSString* characters = key == keypadEnter ? @"\003" : (key == mainReturn ? @"\r" : @"\033");
+        if (key == kVK_Space) characters = @" ";
         if (key == keypadEnter) modifiers |= NSEventModifierFlagNumericPad;
         auto* event = [NSEvent keyEventWithType: (down ? NSEventTypeKeyDown : NSEventTypeKeyUp)
                                      location: NSZeroPoint modifierFlags: modifiers timestamp: timestamp()
@@ -225,9 +227,9 @@ struct Window
             ++saved;
             if (previous) previous();
         };
-        presets.onMetaChanged = [this, previous = presets.onMetaChanged] {
+        presets.onMetaChanged = [this, previous = presets.onMetaChanged] (auto change) {
             ++metadata;
-            if (previous) previous();
+            if (previous) previous (change);
         };
     }
 
@@ -606,6 +608,10 @@ void overlap (Fixture& test, unsigned short opener, unsigned short other, bool d
                   && witness.fresh == oldFresh + 1,
                   "one original event granted one fresh opportunity across IME, nested dispatch and fallback");
     const auto [returned, clicked, captured, written, published] = effects;
+    test.require (window.effects() == std::tuple { returned + 1, clicked + 1, captured, written, published }
+                  && bytes (test, file) == baseline, "the fresh press opened a question without writing");
+    presetChoice::confirm (test, *window.nameField, name);
+    test.saveFence();
     test.require (window.effects() == std::tuple { returned + 1, clicked + 1, captured + 1, written + 1, published + 1 }
                   && ! window.nameField->isShowing() && window.processor.getPresets().currentName() == name,
                   "one later fresh event saved the exact queued name and published metadata once");
@@ -731,6 +737,10 @@ void sameWindowEquivalentRouting (Fixture& test)
             test.require (witness.fresh == previousFresh + 1,
                           "the same-window receiver observed exactly one fresh confirmation");
             test.saveFence();
+            test.require (receiver.effects() == std::tuple { returned + 1, clicked + 1, captured, written, published }
+                          && bytes (test, file) == baseline, "same-window Return requested replacement only");
+            presetChoice::confirm (test, *receiver.nameField, name);
+            test.saveFence();
             const auto saveCompleted = [&] { return field != nullptr && receiver.effects() == oneSave && ! field->isShowing(); };
             try
             {
@@ -793,6 +803,118 @@ void sameWindowEquivalentRouting (Fixture& test)
     run (second, first, keypadEnter, "Darwin same-window keypad z");
 }
 
+void confirmReplacement (Fixture& test, unsigned short opener, unsigned short other)
+{
+    Window window (test);
+    const juce::String name = opener == mainReturn ? "Replace via Return" : "Replace via keypad";
+    editExisting (test, window, name);
+    const auto file = presetFile (name);
+    const auto baseline = bytes (test, file);
+    window.open();
+    window.openDialog();
+    const auto state = window.state();
+    const auto width = window.width();
+    const auto [r, c, a, w, m] = window.effects();
+    auto* original = test.keyEvent (window.view(), opener, true);
+    test.dispatch (window.view(), original, true);
+    test.saveFence();
+    const presetChoice::Buttons question (*window.nameField);
+    test.require (question.exposesActions (name) && question.replace->hasKeyboardFocus (false)
+                  && window.effects() == std::tuple { r + 1, c + 1, a, w, m } && bytes (test, file) == baseline,
+                  "field Return focused accessible Replace without writing");
+
+    KeyWitness witness;
+    const Listen observe (*question.replace, witness);
+    const auto rejected = [&] (unsigned short key, bool repeat) {
+        const auto prior = witness.returns;
+        down (test, window, key, repeat);
+        test.saveFence();
+        test.require (witness.returns > prior && witness.fresh == 0 && question.matches (name)
+                      && question.replace->hasKeyboardFocus (false) && window.state() == state
+                      && window.effects() == std::tuple { r + 1, c + 1, a, w, m } && bytes (test, file) == baseline,
+                      "held or overlapping native Return reached Replace but could not submit");
+    };
+    rejected (opener, true);
+    rejected (other, false);
+    up (test, window, opener);
+    rejected (other, true);
+    up (test, window, other);
+    test.dispatch (window.view(), original, true);
+    test.saveFence();
+    test.require (witness.fresh == 0 && window.effects() == std::tuple { r + 1, c + 1, a, w, m }
+                  && bytes (test, file) == baseline, "redispatch of the opener could not replace the preset");
+
+    down (test, window, opener, false, Delivery::equivalentThenKey);
+    up (test, window, opener);
+    test.saveFence();
+    test.require (witness.fresh == 1 && window.effects() == std::tuple { r + 1, c + 1, a + 1, w + 1, m + 1 }
+                  && question.replace == nullptr && question.cancel == nullptr && ! window.nameField->isShowing()
+                  && bytes (test, file) != baseline, "one new confirmation replaced exactly once across redispatch");
+    window.editWidth (0.125f);
+    test.require (window.processor.getPresets().loadFile (file) == anamorph::PresetManager::OpResult::completed
+                  && juce::exactlyEqual (window.width(), width), "reopened the replacement with the intended Width");
+}
+
+void confirmAfterSpace (Fixture& test, unsigned short key)
+{
+    Window window (test);
+    const juce::String name = key == mainReturn ? "Space to Return" : "Space to keypad";
+    editExisting (test, window, name);
+    const auto file = presetFile (name);
+    const auto prior = bytes (test, file);
+    const auto width = window.width();
+    window.open();
+    window.openDialog();
+    const auto state = window.state();
+    const auto [r, c, a, w, m] = window.effects();
+    window.saveButton->grabKeyboardFocus();
+    test.require (window.saveButton->hasKeyboardFocus (false), "Save has shortcut focus");
+    auto* view = window.view();
+    auto* shortcut = test.keyEvent (view, kVK_Space, true, false, NSEventModifierFlagControl | NSEventModifierFlagShift);
+    test.dispatch (view, shortcut, true);
+    test.saveFence();
+    const presetChoice::Buttons question (*window.nameField);
+    const auto unchanged = [&] {
+        test.require (window.effects() == std::tuple { r, c + 1, a, w, m } && bytes (test, file) == prior
+                      && question.matches (name) && question.replace->hasKeyboardFocus (false)
+                      && window.state() == state, "Space opened the question without writing");
+    };
+    unchanged();
+
+    // A modifier change clears JUCE's generic down list. It is not a Space up.
+    auto* modifiers = [NSEvent keyEventWithType: NSEventTypeFlagsChanged location: NSZeroPoint modifierFlags: 0
+                                     timestamp: test.timestamp() windowNumber: view.window.windowNumber context: nil
+                                    characters: @"" charactersIgnoringModifiers: @"" isARepeat: NO keyCode: kVK_Control];
+    test.require (modifiers != nil && modifiers.window == view.window, "modifier release targets this AppKit peer");
+    [view flagsChanged: modifiers];
+    KeyWitness witness;
+    const Listen observe (*question.replace, witness);
+    const auto reject = [&] {
+        const auto before = witness.returns;
+        down (test, window, key);
+        up (test, window, key);
+        test.saveFence();
+        test.require (witness.returns > before, "Return reached Replace while the Space release was unproved");
+        unchanged();
+    };
+    reject();
+    up (test, window, kVK_Space, false);
+    reject();
+    up (test, window, kVK_Space);
+
+    down (test, window, key);
+    up (test, window, key);
+    test.saveFence();
+    test.require (window.effects() == std::tuple { r, c + 1, a + 1, w + 1, m + 1 } && bytes (test, file) != prior
+                  && question.replace == nullptr && question.cancel == nullptr && ! window.nameField->isShowing(),
+                  "one fresh Return after Space release committed the replacement");
+    window.editWidth (0.125f);
+    test.require (window.processor.getPresets().loadFile (file) == anamorph::PresetManager::OpResult::completed
+                  && juce::exactlyEqual (window.width(), width), "fresh Save restored the exact edited Width");
+    std::printf ("AppKit Space opener: key=0x%02x held-rejected=1 unproved-up-rejected=1 released-saves=1\n",
+                 static_cast<unsigned> (key));
+}
+
 void focusAndLifetime (Fixture& test)
 {
     Window first (test);
@@ -846,6 +968,10 @@ void focusAndLifetime (Fixture& test)
     up (test, first, mainReturn);
     test.saveFence();
     const auto [returned, clicked, captured, saved, metadata] = firstBefore;
+    test.require (first.effects() == std::tuple { returned + 1, clicked + 1, captured, saved, metadata }
+                  && bytes (test, file) == original, "reopened editor asked without touching the existing preset");
+    presetChoice::confirm (test, *first.nameField, name);
+    test.saveFence();
     test.require (first.effects() == std::tuple { returned + 1, clicked + 1, captured + 1, saved + 1, metadata + 1 }
                   && ! first.nameField->isShowing() && bytes (test, file) != original,
                   "a fresh reopened editor can Save once after proving release in its own scope");
@@ -879,10 +1005,20 @@ void pendingAndRetry (Fixture& test)
                   "completion wrote its own pending preset once and left the newer dialog intact");
 
     const auto path = presetFile (window.nameField->getText());
-    test.require (path.createDirectory().wasOk(), "created the test-owned non-file destination");
+    // Insert the same obstruction after initial admission. An existing
+    // directory at inspection would now fail before the capture witness.
+    auto& hook = window.processor.getPresets().beforeStateCapture;
+    const auto capture = hook;
+    bool blocked = false;
+    hook = [&] {
+        if (capture) capture();
+        blocked = path.createDirectory().wasOk();
+    };
     down (test, window, keypadEnter);
     up (test, window, keypadEnter);
     test.saveFence();
+    hook = capture;
+    test.require (blocked, "created the test-owned non-file destination during capture");
     test.require (window.effects() == std::tuple { returned + 2, clicked + 2, captured + 2, written + 1, published + 1 }
                   && path.isDirectory() && window.nameField->isShowing() && window.saveButton->isEnabled(),
                   "failed write left the intended dialog enabled for retry and metadata intact");
@@ -957,6 +1093,10 @@ int runEditorDarwinReturnKeyTests (bool comparison)
                     overlap (test, keypadEnter, mainReturn, true);
                     focusAndLifetime (test);
                     pendingAndRetry (test);
+                    confirmReplacement (test, mainReturn, keypadEnter);
+                    confirmReplacement (test, keypadEnter, mainReturn);
+                    confirmAfterSpace (test, mainReturn);
+                    confirmAfterSpace (test, keypadEnter);
                 }
                 mouseAndEscape (test);
                 std::printf ("%d checks, 0 failure(s) in test-owned AppKit peer replay\n", test.checks);

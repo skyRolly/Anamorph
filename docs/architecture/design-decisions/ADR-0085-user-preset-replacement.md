@@ -1,14 +1,14 @@
 # ADR-0085: Confirm replacement of an existing user preset
 
-**Status:** Proposed, 2027-01-01 UTC. Submitted for Human Architecture Review.
-The owner authorized review of this proposal. Implementation, new user-facing
-wording and any synchronization mechanism still require a decision. No change
-to the shipping Save contract takes effect here.
+**Status:** Accepted for implementation by the owner on 2027-01-01 UTC,
+independently of 0.11.2. The reviewed proposal was PR #357. The final
+button labels and order below incorporate the subsequent owner direction.
+This approval does not establish release or native host acceptance.
 
 ## Context
 
-[Save Preset](../../user/USER_MANUAL.md) currently allows a trimmed name
-to overwrite an existing user file without asking. That is intentional today.
+[Save Preset](../../user/USER_MANUAL.md) in 0.11.1 allows a trimmed name
+to overwrite an existing user file without asking.
 A mix engineer who wants a variation can lose the original by saving with the
 old name. A factory row and a user file can legitimately share a label.
 
@@ -23,13 +23,13 @@ cases. An existence check followed by a replacing rename also leaves a race.
 ## Options
 
 1. Keep the current interaction and explicit overwrite warning. Lowest cost.
-   This is the fallback while review or implementation is incomplete.
+   Rejected because it leaves the risk of unintentional replacement.
 2. Confirm only an actual user-file collision in the existing overlay. Preserve
-   the one-step path for a new name. This is the recommended option.
+   the one-step path for a new name. Selected.
 3. Auto-rename or create permanent backup copies. Both add surprising files
    and introduce new cleanup and selection rules. Defer both.
 
-## Decision requested
+## Decision
 
 ### Interaction
 
@@ -39,18 +39,18 @@ destination. Never turn rejected input into another legal filename. Respect
 case and Unicode aliases according to the volume. A factory label alone
 never prompts. When a user file exists, show the following in the same overlay.
 
-| Element | Proposed English |
+| Element | Approved interaction |
 |---|---|
-| Question | Replace existing preset? |
+| Question | Replace existing preset |
 | Target | The full validated user preset name in a separate plain-text field |
-| Explanation | Replacing this user preset with your current settings cannot be undone. |
-| Initial focus and safe action | Keep Editing |
-| Destructive action | Replace |
-| Target changed | The preset changed. Check the name and try again. |
-| Cannot verify | This preset could not be checked. Choose another name or try again. |
+| Explanation | This can't be undone. |
+| Left button and initial focus | Replace |
+| Right button | Cancel |
+| Target changed | Preset changed. Check the name and try again. |
+| Cannot verify | Can't check this preset. Try a different name. |
 
 Opening the question runs no Save callback, command admission, state capture,
-file write or metadata publication. Preserve text and selection. Keep Editing
+file write or metadata publication. Preserve text and selection. Cancel
 or Escape from the question returns to the field. Dismissal closes the overlay.
 None of these authorizes a write. Announce the question, actual name and both
 actions for accessibility, with predictable focus order in both directions.
@@ -98,13 +98,96 @@ second event loop, a global listener or another native window.
    may be updated. Keep the existing `SafePointer` and `saveAttempt` checks,
    exact `SAVING...` and `SAVE FAILED` states and failure retry focus.
 
-### Human review boundary
+### Implementation boundary
 
-Decide the interaction and text, the permitted replacement guarantee on
-supported local storage, and the narrower refuse-on-uncertainty behavior.
-Require a concrete platform and lock-order proof before approving any new
-file coordination. No approval of a new lock, input route, file format,
-parameter, Undo transaction, host state, latency or DSP change is implied.
+The 2027-01-01 review selected the same-overlay design and cooperative
+file guarantee. The proposal's "Keep Editing" became **Cancel**. Each
+question owns new buttons. The original Save hit box, including the retry
+layout, cannot overlap Replace. The first implementation focused Cancel and
+blocked Return on both buttons. The owner subsequently amended only that
+question's input and presentation as recorded below. No extra event loop runs.
+
+The approved implementation uses the temporary file itself for exclusive
+access. No new lock, callback, worker or audio path is involved. Ordering:
+
+1. Inspect the trimmed leaf and pin the directory and any single-link
+   regular file before displaying a choice. Compare the immutable plan
+   again on admission. Preserve ADR-0036 ownership through any deferral.
+2. Drain and capture once under the existing command. Only after the last
+   callout and serialization, create a same-directory sibling with
+   `O_EXCL` or `CREATE_NEW`. For a replacement, derive the sibling name
+   from the pinned volume and file identity, including for aliases.
+   Two processes holding the same revision cannot both own the sibling.
+   A busy or abandoned sibling causes refusal without waiting or cleanup
+   of another writer's file. No callback occurs under this ownership.
+3. Flush, close and read back the exact bytes. Recheck the destination and
+   stage identity. For creation, `linkat` or a no-replace Windows move
+   refuses even a late arrival. For replacement, use `renameat` or an
+   extended NTFS rename with replacement and POSIX semantics. A subsequent
+   claimant of the old sibling name must fail the revision check because
+   the new file differs from the still-pinned old object. Refresh selection,
+   dirty state and Undo only after publication and release of the sibling.
+4. Support verified local storage only. Check the product-owned directories
+   below the OS data root and refuse reparse points or links. The file
+   predicates use fixed NTFS, local APFS/HFS, or the enumerated Linux
+   filesystem types in [PresetStorage.h](../../../src/PresetStorage.h).
+   This is a capability boundary, not detection of arbitrary mount changes.
+   Refuse if the required operation is unavailable. A crash may leave a
+   hidden sibling. An external writer or an older version ignoring this
+   protocol can still race after the last check. The cooperative guarantee
+   does not cover those writers.
+
+The storage decision leaves parameters, state schema, signal flow, latency,
+Undo scope and threading model unchanged. The amendment below extends
+native key validation to the two new buttons.
+
+### Owner amendment for PR #360 (2027-01-01 UTC)
+
+The owner approved a fresh Return / keypad Enter on the focused choice.
+Open on Replace so keyboard focus, accessible action and Return
+agree. Tab or Shift+Tab selects Cancel, where Return cancels. Escape still
+restores the field. Use the existing ADR-0083 native dispatch evidence.
+A held opener, repeat, overlapping confirmation key, translated character
+or constructed Return cannot authorize the choice. Keep a distinct live
+button for each question and the original transaction and posted stages.
+
+Keep Ctrl+Shift+Space as the focused command. At a Windows choice, require
+a fresh original Space down with the queued modifiers at removal, before
+translation or re-entry. A later asynchronous modifier sample or WM_CHAR
+cannot prove this chord. Use the existing scoped hook and JUCE pump, no new
+input observer. Keep pointer and accessibility presses independent. Verify
+a queued plain Space with later modifiers leaves seeded bytes and counters
+unchanged, followed by a separate successful action.
+
+Share the Save panel's typography, button animation registration and size.
+Wrap the full read-only name and separate the rows vertically so even a
+double-click on retry cannot grant replacement. Use the same button styling as
+Save Preset, with no extra focus outline. Expose the question, target and
+consequence to assistive technology. This amendment does not extend to
+other controls, storage, host shortcuts or the release scope.
+
+The held opener rule includes Space on Save. Releasing just Ctrl and Shift,
+changing focus or delivering an unbound key-up cannot grant a choice. The
+[platform overlays](ADR-0083-x11-confirmation-dispatch.md) keep the field
+and choice checks separate. A real release rearms a later fresh command.
+
+A successful write supplies the clean signature from the exact sound tree
+used for the file. Reuse it in this instance for the matching user path
+(ADR-0024), including Undo and Redo. Failed, queued and cancelled saves
+do not publish a new reference. No extra disk lookup or change to the
+preset reader, serialized fields or Save transaction is required.
+
+### Accepted amendment for PR #360 (2027-01-02 UTC)
+
+The owner approved the saved-position and spelling rules in ADR-0008
+and ADR-0024. At Save only, allow directory metadata checks to bind the
+original and published names to their actual entries. They supply no
+additional permission to write. Keep the exact revision, single capture,
+stage, final check, atomic commit and completion rules. When storage cannot
+prove that two spellings refer to one entry, never update an unrelated
+entry by guessing. The star still uses the in-memory reference, with no
+file reads on Undo, Redo or the timer. This amendment is independent of
+0.11.2 and makes no native-host or accessibility acceptance claim.
 
 ## Consequences and acceptance tests
 
@@ -125,13 +208,18 @@ parameter, Undo transaction, host state, latency or DSP change is implied.
   controls. Require the corresponding file or callback assertion to fail.
   Keep all existing State and native keyboard assertions. Exercise supported
   Windows, macOS and Linux formats before claiming native coverage.
-- If implemented, synchronize the manual, keyboard and accessibility guidance,
-  compatibility and testing records, known limitations and Changelog. Until
-  then the existing overwrite warning remains accurate.
+- Keep the [manual](../../user/USER_MANUAL.md), [test procedure](../../procedures/TESTING.md)
+  and compatibility record in sync. The warning about unprompted overwrites
+  still applies to earlier binaries.
 
 ## Related code
 
-At `555518104f02cfb8a5a0090a048792ba24354c81`:
+See [PresetManager](../../../src/PresetManager.cpp) for `inspectSave` and
+`writeUserPreset`, [PluginEditor](../../../src/PluginEditor.cpp) for
+`Replacement` and `finishReplacement` and the
+[State controls](../../../tests/preset_replacement_tests.h).
+
+Historical baseline at `555518104f02cfb8a5a0090a048792ba24354c81`:
 
 - [Editor Save and completion](../../../src/PluginEditor.cpp), lines 405-470
   and 2487-2495.
@@ -144,10 +232,12 @@ At `555518104f02cfb8a5a0090a048792ba24354c81`:
 
 ## Evidence and confidence
 
-High confidence in today's contract from the manual, code and existing
-regressions. Synthetic local Linux file probes on 2027-01-01 UTC showed that
-an intervening file can be overwritten after a successful check. A new file
-can reuse the same contents and timestamps, and an in-place rewrite can
-preserve identity, length and timestamps. These are filesystem observations.
-Cross-platform synchronization, native UI behavior and user acceptance of
-this proposal remain unverified.
+PR #357 documented the overwrite hazard. A filesystem probe demonstrated
+that an existence check alone does not protect a later arrival. Independent
+Linux processes then exercised the exclusive sibling on 2027-01-01 UTC.
+The second writer refused contention, refused the old revision after the
+first commit and saved only with a new inspection. Confidence is high for
+those tested schedules. See the State controls for the corresponding
+deterministic same-process assertions.
+Named-host, assistive-device and cross-process qualification on untested
+filesystems remains separate from approval of the design.

@@ -45,6 +45,19 @@ Specific DAWs, OS/CPU combinations, formats, devices, sessions and actual test d
 test reports or an open release gate. See `procedures/RELEASE_COMPATIBILITY_CHECKLIST.md`
 and `procedures/LEVEL5_AUDITION.md`.
 
+## User preset replacement in the current source
+
+[ADR-0085](design-decisions/ADR-0085-user-preset-replacement.md) adds a
+choice for existing user files in the editor. A fresh Return or keypad
+Enter activates the focused choice, initially Replace, after the opening
+key has been released. Undo and Redo preserve the new clean reference for
+the same user file in this instance. A new filename remains
+one step. XML, project and factory identity, parameter IDs, latency and
+recall rules are unchanged. Verified local storage is required. Test
+actual volumes, assistive input and simultaneous editors per
+[Testing](../procedures/TESTING.md). Earlier release attestations do not
+cover this interaction.
+
 ## Plugin formats
 
 | Format | Status | Evidence |

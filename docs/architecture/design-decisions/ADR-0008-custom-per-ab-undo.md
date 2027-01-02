@@ -80,7 +80,9 @@ Redo                     -> B  the step's after-value, NOT the automated C
 * **Automation between an Undo and a Redo.** Same answer, symmetrically: Redo writes only the
   step's own parameters at their after-values, and leaves everything else where the host put it.
 * **What Redo restores.** The after-values of the step's own parameters, plus the preset
-  name / dirty baseline / identity recorded with that end of the step.
+  name / dirty baseline / identity recorded with that end of the step. A successful
+  user Save refreshes that baseline for the same file on both ends of existing
+  steps (ADR-0024). No endpoint value, gesture ownership or redo position changes.
 * **Why a new representation is necessary.** A whole-state snapshot cannot express "this parameter
   goes back, that one stays" — every value in it is restored or none is. Attribution cannot be
   bolted onto it either: the entry pushed beside a user edit necessarily predates any write that
@@ -1142,3 +1144,30 @@ polled control, relative/absolute switches, repeated cycles, independent B histo
 automation preservation and empty/same-slot actions. Evidence: 10/126 failures on
 unchanged source; 0/126 with the correction. This is implementation on a review
 branch, not a merge/publication or a new architecture approval request.
+
+## Accepted amendment - save at the current position, 2027-01-02 UTC
+
+The owner approved option C for PR #360. A successful Save or Replace
+names the current position in the active slot's history. It creates no
+step, drops no Redo and does not undo a disk write. First collect any
+completed edit under the existing command admission. Then give the two
+ends that return to this position the saved name, selection and clean
+reference. These are the last Undo step's after end and the next Redo
+step's before end, when present. The result must be independent of
+whether the editor timer collected the edit before the save.
+
+Leave the other positions alone except for the same-file reference rule
+in [ADR-0024](ADR-0024-preset-identity.md). In particular, editing Factory
+Default and saving User Default returns to Factory on Undo and to User on
+Redo. Starting on that User file instead keeps it selected in both
+directions. A new edit after the save starts from the saved position.
+Saving between two steps must give the same answer from either side.
+
+Change only metadata. Preserve both whole-sound snapshots, owned values,
+gesture and wheel boundaries and host automation. Redo of an edit that
+ended at 50 percent still restores 50 percent even if the host subsequently
+set 75 percent before Save. That result is dirty against the 75 percent
+reference. A cancelled, stale, refused, failed or merely queued command
+cannot label a position. Re-admitted commands follow their actual order.
+Restoring a project still replaces the history. There is no new session
+field, extra Undo step, audio command or thread.

@@ -1,4 +1,5 @@
 #include "PresetManager.h"
+#include "PresetStorage.h"      // bounded local-file custody, ADR-0085
 #include "SerializedXml.h"      // Safe numeric NaN spelling without changing preset resolution
 #include "SerializedNumber.h"   // the shared malformed-value predicate (both restore paths)
 #include "XmlBoundary.h"        // ADR-0055/ADR-0056: one parser-safety walk, two rule sets
@@ -151,14 +152,14 @@ int PresetManager::currentIndex() const noexcept
             const auto& e = list.getReference (i);
             if (sel.kind == Selection::Kind::factory && e.isFactory && e.factoryId == sel.factoryId)
                 return i;
-            if (sel.kind == Selection::Kind::userFile && ! e.isFactory && e.file == sel.file)
+            if (sel.kind == Selection::Kind::userFile && ! e.isFactory
+                && e.file.getFullPathName() == sel.file.getFullPathName())
                 return i;
         }
-        // A KNOWN identity that is not in the list means the thing that produced this
-        // sound is not on the menu -- a file loaded from outside the preset folder, or a
-        // user preset deleted/renamed on disk since. It must show NO tick. Falling through
-        // to the name scan would instead tick whatever shares the name, i.e. exactly the
-        // factory row this change exists to stop mis-ticking.
+        // A missing file has no row. Never borrow a same-name Factory
+        // tick or trust platform-wide File equality: a case-sensitive
+        // directory may still contain a *different* file named with
+        // another capitalization. The save path resolves direct aliases.
         return -1;
     }
 
@@ -951,7 +952,7 @@ PresetManager::OpResult PresetManager::loadAdopted (int index, const juce::Value
     sel = e.isFactory ? Selection { Selection::Kind::factory,  e.factoryId, {} }
                       : Selection { Selection::Kind::userFile, {},          e.file };
     sigAtLoad = applied;
-    if (onMetaChanged) onMetaChanged();
+    if (onMetaChanged) onMetaChanged ({ MetaChange::adopted });
     if (onLoaded) onLoaded(); // record the switch as ONE undo step (name/baseline now reflect the new preset)
     if (onComplete) onComplete (true);
     soundApplied.settle();
@@ -1048,15 +1049,14 @@ void PresetManager::applyParsedFileAdmitted (const juce::File& f, const juce::Va
 
 // The same for the deferred save, with the same admission `saveUser` takes -- the bare APVTS
 // acquisition inside `writeUserPreset` is there whichever door reaches it.
-void PresetManager::writeUserPresetAdmitted (const juce::String& legalName,
-                                             const std::function<void (bool)>& completion)
+void PresetManager::writeUserPresetAdmitted (const SavePlan& plan, const SaveCompletion& completion)
 {
-    const auto admit = stateCommandAdmission ([this, legalName, completion]
-                                              { writeUserPresetAdmitted (legalName, completion); });
+    const auto admit = stateCommandAdmission ([this, plan, completion]
+                                              { writeUserPresetAdmitted (plan, completion); });
     if (! admit.admitted()) return;
 
-    const bool ok = writeUserPreset (legalName);
-    if (completion) completion (ok);
+    const auto result = writeUserPreset (plan);
+    if (completion) completion (result);
 }
 
 void PresetManager::applyParsedFile (const juce::File& f, const juce::ValueTree& sound,
@@ -1075,7 +1075,7 @@ void PresetManager::applyParsedFile (const juce::File& f, const juce::ValueTree&
     // leaves the menu unticked, which is what it should show (#4).
     sel = { Selection::Kind::userFile, {}, f };
     sigAtLoad = soundSignatureAfterLoading (apvts, sound);   // from the bytes, no live read (§18, KI-029; §19)
-    if (onMetaChanged) onMetaChanged();
+    if (onMetaChanged) onMetaChanged ({ MetaChange::adopted });
     if (onLoaded) onLoaded(); // record the switch as ONE undo step (name/baseline now reflect the new preset)
     if (completion) completion (true);
     soundApplied.settle();
@@ -1147,21 +1147,68 @@ PresetManager::OpResult PresetManager::step (int delta, std::function<void (bool
 // Round 25's version deferred FIRST and returned `true`, so the editor closed the Save dialog on a
 // save that had not happened -- and the deferred re-entry was written `(void) saveUser (rawName)`,
 // so when the write later failed (a read-only preset folder, a full disk, a name that resolves to
-// a degenerate path -- see the tilde note below) nothing anywhere learned of it. The user had a
+// a degenerate path -- see the direct-child check below) nothing anywhere learned of it. The user had a
 // closed dialog, an unchanged preset list, and no error.
 //
 // SO THE TWO KINDS OF FAILURE ARE SEPARATED (section 9). An illegal or empty name is a property of
 // the ARGUMENT: knowable now, answered now, nothing queued. Everything else is a property of the
 // FILESYSTEM at the moment of writing, which is exactly what cannot be known in advance -- so it
 // travels on `onComplete`, and the initiating UI stays pending until it arrives.
-PresetManager::OpResult PresetManager::saveUser (const juce::String& rawName,
-                                                 std::function<void (bool)> onComplete)
+struct PresetManager::SaveTarget
 {
-    // Stripping or truncating a name could overwrite a different preset.
+    juce::String leaf;
+    juce::File original;
+    presetStorage::Directory directory;
+    presetStorage::Revision revision;
+
+    bool current() const
+    {
+        return directory.root.getFullPathName() == presetDirectory().getFullPathName()
+            && revision.matches (directory, leaf, maxPresetBytes);
+    }
+};
+
+PresetManager::SavePlan PresetManager::inspectSave (const juce::String& rawName)
+{
     const auto name = rawName.trim();
     if (name.isEmpty() || juce::File::createLegalFileName (name) != name)
+        return {};
+
+    const auto dir = presetDirectory();
+    const auto leaf = name + kPresetExt;
+    // This also refuses a leading tilde on POSIX. JUCE can resolve it
+    // outside the preset directory even without a separator in the name.
+    if (juce::File::isAbsolutePath (leaf) || dir.getChildFile (leaf).getFileName() != leaf)
+        return {};
+
+    auto plan = std::make_shared<SaveTarget>();
+    plan->leaf = leaf;
+    int parents = 2; // RollyTech / Anamorph
+   #if defined (ANAMORPH_FIXTURE_DIR)
+    if (testPresetDirectory() != juce::File()) parents = 0;
+   #endif
+    if (plan->directory.prepare (dir, parents))
     {
-        if (onComplete) onComplete (false);
+        plan->revision.inspect (plan->directory, leaf, maxPresetBytes);
+        if (plan->revision.kind == presetStorage::Kind::present)
+        {
+            plan->original = presetStorage::catalogEntry (plan->directory, leaf, plan->revision.id);
+            if (plan->original == juce::File()) plan->revision.kind = presetStorage::Kind::unknown;
+        }
+    }
+    return plan;
+}
+
+bool PresetManager::needsReplacement (const SavePlan& plan)
+{
+    return plan != nullptr && plan->revision.kind == presetStorage::Kind::present;
+}
+
+PresetManager::OpResult PresetManager::saveUser (SavePlan plan, SaveCompletion onComplete)
+{
+    if (! plan)
+    {
+        if (onComplete) onComplete (SaveResult::failed);
         return OpResult::failed;
     }
 
@@ -1192,107 +1239,21 @@ PresetManager::OpResult PresetManager::saveUser (const juce::String& rawName,
     // deadlock on a door the user presses by hand.
     //
     // The retry re-enters `writeUserPresetAdmitted` so a deferred save is admitted like any other.
-    const auto admit = stateCommandAdmission ([this, name, cb = onComplete]
-                                              { writeUserPresetAdmitted (name, cb); });
+    const auto admit = stateCommandAdmission ([this, plan, cb = onComplete]
+                                              { writeUserPresetAdmitted (plan, cb); });
     if (! admit.admitted()) return OpResult::deferred;
 
-    const bool ok = writeUserPreset (name);
-    if (onComplete) onComplete (ok);
-    return ok ? OpResult::completed : OpResult::failed;
+    const auto result = writeUserPreset (plan);
+    if (onComplete) onComplete (result);
+    return result == SaveResult::saved ? OpResult::completed : OpResult::failed;
 }
 
-// Everything `saveUser` used to do once the name had proved itself. `legalName` has already been
-// through `createLegalFileName` and is non-empty, so the deferred execution re-derives nothing --
-// the name the user typed is the name that gets written, whenever the write happens.
-// ----------------------------------------------------------------------------
-//  A preset write that is only reported as successful when the bytes are on disk.
-//
-//  WHY THIS EXISTS instead of `File::replaceWithText`. That function's write is
-//  UNCHECKED, in the pinned JUCE (9.0.6, 654bdbc7a9) at juce_File.cpp:812-817:
-//
-//      TemporaryFile tempFile (*this, useHiddenFile);
-//      tempFile.getFile().appendText (...);          // <-- bool result DISCARDED
-//      return tempFile.overwriteTargetFileWithTemporary();
-//
-//  and what it promotes is decided by juce_TemporaryFile.cpp:100 --
-//  `if (temporaryFile.exists())` -- which asks whether the file EXISTS, not
-//  whether it holds the bytes. Two more layers drop the same answer:
-//  `~FileOutputStream` (juce_FileOutputStream.cpp:47-51) calls `flushBuffer()`
-//  and discards its bool, and `flush()` (:80-84) does the same. The default
-//  stream buffer is 16384 bytes (juce_FileOutputStream.h:79) while an Anamorph
-//  preset is ~1.5 KB, so the WHOLE preset sits in that buffer: `writeText`
-//  returns true without touching the disk, and the only real write happens in
-//  the destructor, after every error path has been discarded.
-//
-//  MEASURED, not argued. On a full filesystem (a 2 MB tmpfs filled to 100%, with
-//  the preset folder redirected there through HOME -- juce_Files_linux.cpp:135
-//  resolves userApplicationDataDirectory through `~/.config`), saving over a
-//  valid 1539-byte preset left a ZERO-BYTE file that does not parse, while
-//  `saveUser`'s completion reported ok=TRUE, the preset stayed selected and the
-//  dirty indicator read CLEAN. With a few KB free instead of none, the same save
-//  left a file truncated at the free-space boundary -- 8192 bytes of a 20000-byte
-//  document -- again reported as success. `PresetManager.h`'s own contract for
-//  `saveUser` says "the write itself can only fail during I/O, so that failure
-//  travels on `onComplete`"; this is what makes that true.
-//
-//  WHY A SIZE CHECK AND NOT ONLY `getStatus()`. A short write is not an error the
-//  stream records: `FileOutputStream::writeInternal` sets `status` only when
-//  ::write returns -1 (juce_SharedCode_posix.h:532-543), so a write that stores
-//  4096 of 8000 bytes returns a positive count, leaves the status OK, and is
-//  visible ONLY as a file shorter than the bytes the stream accepted. Both checks
-//  are therefore load-bearing and neither subsumes the other.
-//
-//  THE ATOMICITY IS UNCHANGED, deliberately. This is the same `TemporaryFile`
-//  with the same `useHiddenFile` flag that `replaceWithText` constructs, so the
-//  temp file is still the hidden sibling built from `target.getParentDirectory()`
-//  (juce_TemporaryFile.cpp:60-68) -- which is what the tilde-path reasoning above
-//  `writeUserPreset` depends on, and it still holds. A write that fails is never
-//  promoted, and `~TemporaryFile` removes it, so the preset already on disk is
-//  left exactly as it was. The argument list below is `replaceWithText`'s own
-//  default set (juce_File.h:806-809), so a successful save writes byte-for-byte
-//  what it wrote before this change.
-static bool writeTextVerified (const juce::File& target, const juce::String& text)
+PresetManager::SaveResult PresetManager::writeUserPreset (const SavePlan& plan)
 {
-    juce::TemporaryFile temp (target, juce::TemporaryFile::useHiddenFile);
-
-    juce::int64 accepted = 0;
-    {
-        juce::FileOutputStream out (temp.getFile());
-        if (out.failedToOpen()) return false;
-        if (! out.writeText (text, false, false, "\r\n")) return false;
-
-        out.flush();                              // push the buffer, then fsync
-        if (out.getStatus().failed()) return false;
-
-        accepted = out.getPosition();             // bytes the stream took from us
-    }                                             // closed here: nothing can still be in flight
-
-    if (temp.getFile().getSize() != accepted) return false;   // the short-write case
-
-    return temp.overwriteTargetFileWithTemporary();
-}
-
-bool PresetManager::writeUserPreset (const juce::String& name)
-{
-    auto dir = presetDirectory();
-    if (! dir.createDirectory()) return false;
-
-    // NOT a path escape, though it reads like one and has been reported as one more than once.
-    // `getChildFile` does short-circuit to the raw File constructor for anything isAbsolutePath
-    // accepts, and a leading `~` survives createLegalFileName on POSIX -- so `~foo.anamorph` really
-    // does yield the unresolved relative path rather than a file in `dir`. The WRITE then cannot
-    // succeed: replaceWithText never opens the target, it writes a hidden sibling built from
-    // getParentDirectory(), and for a separator-less path getPathUpToLastSlash() returns the path
-    // itself -- not a directory. createLegalFileName strips `/` and `\`, so a name reaching here can
-    // never contain a separator and every tilde-leading name hits that same degenerate parent.
-    // saveUser therefore returns FALSE below, nothing is written anywhere, and the editor's
-    // `if (saveUser(...))` leaves the Save dialog open with the text intact -- the save fails
-    // VISIBLY, which is what a sanitisation guard here would have produced anyway. Verified against
-    // the pinned juce_core for `~foo`, `~/foo`, `~` and `~root`. Do not "fix" this; see
-    // worklogs/PRESET_MENU_AND_IDENTITY_0.9.2.md §7. (The ENCODE side of the same character was a
-    // real defect and is fixed in encodeSelection -- a `~`-named file a user copies into the folder
-    // by hand. Different function, different question: §9.)
-    auto file = dir.getChildFile (name + kPresetExt);
+    if (plan->revision.kind == presetStorage::Kind::unknown) return SaveResult::unavailable;
+    if (! plan->current()) return SaveResult::changed;
+    const auto requested = plan->directory.root.getChildFile (plan->leaf);
+    presetStorage::Identity published;
 
     // ONE CAPTURE, ONE SNAPSHOT, ONE MEANING (D-2 round 9, ADR-0036 §17). The preset IS
     // this tree: `copyState()` flushes the live parameters into the APVTS tree under
@@ -1337,10 +1298,35 @@ bool PresetManager::writeUserPreset (const juce::String& name)
 
     const auto savedSound = apvts.copyState();
     const auto xml = createXmlWithSafeNumbers (savedSound);
-    if (xml == nullptr || ! writeTextVerified (file, xml->toString())) return false;
+    if (xml == nullptr) return SaveResult::failed;
+    {
+        // Preserve writeText's UTF-8, no BOM and CRLF policy. Verify the
+        // complete closed temporary, including a possible short final write.
+        juce::MemoryOutputStream bytes;
+        if (! bytes.writeText (xml->toString(), false, false, "\r\n")
+            || bytes.getDataSize() == 0 || bytes.getDataSize() > maxPresetBytes)
+            return SaveResult::failed;
+
+        const bool replacing = needsReplacement (plan);
+        presetStorage::Stage stage { plan->directory,
+            replacing ? plan->revision.id.stage() : ".anamorph-create-" + juce::Uuid().toString() + ".tmp", {} };
+        if (! stage.write (bytes.getMemoryBlock())) return SaveResult::failed;
+        if (! plan->current()) return SaveResult::changed;
+        if (! stage.commit (plan->leaf, replacing)) return SaveResult::failed;
+        published = stage.id;
+    }
 
     refresh();
-    current = name;
+    // A rename may preserve the old spelling or use the new one.
+    // Prefer the exact row. If the written file has already disappeared,
+    // the completed save still owns the requested path and captured sound.
+    auto file = requested;
+    if (indexOfEntry ({ {}, false, requested, {} }) < 0)
+    {
+        const auto found = presetStorage::catalogEntry (plan->directory, plan->leaf, published);
+        if (found != juce::File()) file = found;
+    }
+    current = file.getFileNameWithoutExtension();
     // Saving SELECTS what was just written, by file. This is the case the ID split
     // exists for: saving a user preset under a factory preset's name now moves the
     // tick to the USER row instead of leaving it on the factory one (#4).
@@ -1359,9 +1345,10 @@ bool PresetManager::writeUserPreset (const juce::String& name)
     // flavours exist. The marker is unmoved by it: each side is compared against the
     // baseline built for its own path.
     sigAtLoad = soundSignatureForSavedTree (apvts, savedSound);
-    if (onMetaChanged) onMetaChanged();
+    if (onMetaChanged)
+        onMetaChanged ({ MetaChange::saved, requested.getFullPathName(), plan->original.getFullPathName() });
     if (onSaved) onSaved(); // re-baseline the processor's undo snapshot onto the saved preset
-    return true;
+    return SaveResult::saved;
 }
 
 // ----------------------------------------------------------------------------
@@ -1393,9 +1380,9 @@ PresetManager::SelectionFields PresetManager::encodeSelection (const Selection& 
             // preset, but `decode(encode(s)) == s` holds, which is the invariant that matters.
             const auto name = s.file.getFileName();
             const bool nameIsUnambiguous = ! juce::File::isAbsolutePath (name);
-            return { "user", {}, (s.file.getParentDirectory() == presetDirectory() && nameIsUnambiguous)
-                                     ? name
-                                     : s.file.getFullPathName() };
+            // Match Selection exactly, even on a case-sensitive macOS volume.
+            const bool direct = s.file.getParentDirectory().getFullPathName() == presetDirectory().getFullPathName();
+            return { "user", {}, direct && nameIsUnambiguous ? name : s.file.getFullPathName() };
         }
 
         case Selection::Kind::unknown:

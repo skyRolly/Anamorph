@@ -254,6 +254,177 @@ void AnamorphAudioProcessorEditor::ABControl::paint (juce::Graphics& g)
 }
 
 // ============================================================================
+namespace
+{
+constexpr int savePanelWidth = 340;
+constexpr int savePanelMargin = 24;
+constexpr int saveFieldHeight = 28;
+
+void setupSaveHeading (juce::Label& title, const juce::String& text)
+{
+    title.setText (text.toUpperCase(), juce::dontSendNotification);
+    title.setColour (juce::Label::textColourId, colours::textDim);
+    title.setFont (juce::Font (juce::FontOptions (12.0f)).withExtraKerningFactor (0.2f));
+}
+
+void layoutSaveActions (juce::Rectangle<int> row, juce::TextButton& action, juce::TextButton& cancel)
+{
+    cancel.setBounds (row.removeFromRight (72));
+    row.removeFromRight (8);
+    action.setBounds (row.removeFromRight (72));
+}
+
+bool isFreshSaveReturn (const juce::KeyPress& key)
+{
+   #if defined (JUCE_ANAMORPH_ORDERED_X11_CONFIRMATION)
+    return key.getX11Confirmation() == juce::KeyPress::X11Confirmation::fresh;
+   #elif defined (JUCE_ANAMORPH_ORDERED_DARWIN_CONFIRMATION)
+    return key.getDarwinConfirmation() == juce::KeyPress::DarwinConfirmation::fresh;
+   #elif defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION)
+    return key.consumeWindowsConfirmation();
+   #else
+    juce::ignoreUnused (key);
+    return false; // Explicit unpatched comparisons cannot attest to this key.
+   #endif
+}
+}
+
+void AnamorphAudioProcessorEditor::addSaveAction (juce::Component& panel, juce::TextButton& button)
+{
+    registerAnimated (button);
+    panel.addAndMakeVisible (button);
+}
+
+// A new pair of buttons for each question. JUCE drops posted clicks when
+// their component is destroyed. No queued Save or old Replace can accept
+// a later question, even for an identical name.
+struct AnamorphAudioProcessorEditor::Replacement final : juce::Component
+{
+    using Manager = anamorph::PresetManager;
+
+    struct Choice final : ActionButton<juce::TextButton>
+                       #if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CHOICE)
+                        , juce::detail::AnamorphWindowsConfirmationTarget
+                       #endif
+    {
+        using ActionButton::ActionButton;
+
+        static bool consumeChoice (const juce::KeyPress& key) noexcept
+        {
+           #if defined (JUCE_ANAMORPH_ORDERED_CHOICE)
+            return key.consumePresetChoice();
+           #elif defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CHOICE)
+            return key.consumeWindowsConfirmation();
+           #else
+            juce::ignoreUnused (key);
+            return false;
+           #endif
+        }
+
+        bool keyPressed (const juce::KeyPress& key) override
+        {
+            // The shortcut on Save can still be physically down when this
+            // new button gains focus. Require the peer's ordered release
+            // evidence for both commands, independent of the focused button.
+            if (key.isKeyCode (juce::KeyPress::returnKey))
+            {
+                if (isShowing() && isEnabled() && hasKeyboardFocus (false)
+                    && key == juce::KeyPress::returnKey && consumeChoice (key))
+                    triggerClick();
+                return true;
+            }
+
+            if (key.isKeyCode (juce::KeyPress::spaceKey) && ! consumeChoice (key))
+                return false; // An unbound character cannot recreate the chord.
+            return ActionButton::keyPressed (key);
+        }
+    };
+
+    Replacement (AnamorphAudioProcessorEditor& parent, Manager::SavePlan target)
+        : owner (parent), plan (std::move (target)), entered (parent.saveNameEditor.getText()),
+          selection (parent.saveNameEditor.getHighlightedRegion())
+    {
+        const auto name = entered.trim();
+        setTitle (question);
+        setDescription (name);
+        setupSaveHeading (heading, question);
+        heading.setAccessible (false); // Already named by the group.
+        addAndMakeVisible (heading);
+        setFocusContainerType (FocusContainerType::keyboardFocusContainer);
+        replace.setExplicitFocusOrder (1);
+        cancel.setExplicitFocusOrder (2);
+
+        for (auto* button : { &replace, &cancel })
+        {
+            button->setTitle (button->getButtonText());
+            // VoiceOver also uses the description as the native label.
+            button->setDescription (button->getButtonText() + ". " + question + ". " + name + ". " + warning);
+            owner.addSaveAction (*this, *button);
+        }
+        replace.onClick = [live = SafePointer<Replacement> (this)]
+        {
+            if (live != nullptr) live->owner.finishReplacement (*live, true);
+        };
+        cancel.onClick = [live = SafePointer<Replacement> (this)]
+        {
+            if (live != nullptr) live->owner.finishReplacement (*live, false);
+        };
+
+        juce::AttributedString text;
+        text.append (name, juce::Font (juce::FontOptions (14.0f)), colours::text);
+        text.setWordWrap (juce::AttributedString::WordWrap::byChar);
+        text.setJustification (juce::Justification::centredLeft);
+        label.createLayout (text, (float) (savePanelWidth - 2 * (savePanelMargin + nameInset)));
+        const int nameHeight = juce::jmax (saveFieldHeight, 12 + (int) std::ceil (label.getHeight()));
+        setSize (savePanelWidth, 150 + nameHeight);
+    }
+
+    std::unique_ptr<juce::AccessibilityHandler> createAccessibilityHandler() override
+    {
+        return std::make_unique<juce::AccessibilityHandler> (*this, juce::AccessibilityRole::group);
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        // Same size and alignment as the editable field, without a caret or
+        // focus outline. The name can wrap even without a word boundary.
+        g.setColour (colours::bg);
+        g.fillRoundedRectangle (targetBounds.toFloat(), 4.0f);
+        label.draw (g, targetBounds.reduced (nameInset, 0).toFloat());
+        g.setColour (colours::textDim);
+        g.setFont (juce::Font (juce::FontOptions (13.0f)));
+        g.drawText (warning, targetBounds.withY (targetBounds.getBottom() + 8).withHeight (20),
+                    juce::Justification::centredLeft);
+    }
+
+    void resized() override
+    {
+        auto in = getLocalBounds().reduced (savePanelMargin, 18);
+        heading.setBounds (in.removeFromTop (20));
+        in.removeFromTop (10);
+        targetBounds = in.removeFromTop (getHeight() - 150);
+        layoutSaveActions (in.removeFromBottom (26), replace, cancel);
+    }
+
+    bool keyPressed (const juce::KeyPress& key) override
+    {
+        if (! key.isKeyCode (juce::KeyPress::escapeKey)) return false;
+        owner.finishReplacement (*this, false);
+        return true;
+    }
+
+    AnamorphAudioProcessorEditor& owner;
+    Manager::SavePlan plan;
+    const juce::String entered;
+    const juce::Range<int> selection;
+    const juce::String question { "Replace existing preset" }, warning { "This can't be undone." };
+    static constexpr int nameInset = 6;
+    juce::Label heading;
+    juce::Rectangle<int> targetBounds;
+    juce::TextLayout label;
+    Choice replace { "Replace" }, cancel { "Cancel" };
+};
+
 AnamorphAudioProcessorEditor::AnamorphAudioProcessorEditor (AnamorphAudioProcessor& p)
     : juce::AudioProcessorEditor (p), processor (p)
 {
@@ -393,9 +564,10 @@ AnamorphAudioProcessorEditor::AnamorphAudioProcessorEditor (AnamorphAudioProcess
     savePresetBackdrop.dropShadow = true;
     savePresetBackdrop.onDismiss = [this] { showSavePreset (false); };
     addChildComponent (savePresetBackdrop);
-    saveTitle.setText ("SAVE PRESET", juce::dontSendNotification);
-    saveTitle.setColour (juce::Label::textColourId, colours::textDim);
-    saveTitle.setFont (juce::Font (juce::FontOptions (12.0f)).withExtraKerningFactor (0.2f));
+    saveError.setColour (juce::Label::textColourId, colours::warn);
+    saveError.setFont (juce::Font (juce::FontOptions (12.0f)));
+    savePresetBackdrop.addChildComponent (saveError);
+    setupSaveHeading (saveTitle, "SAVE PRESET");
     savePresetBackdrop.addAndMakeVisible (saveTitle);
     saveNameEditor.setFont (juce::Font (juce::FontOptions (14.0f)));
     saveNameEditor.setColour (juce::TextEditor::backgroundColourId, colours::bg);
@@ -406,7 +578,12 @@ AnamorphAudioProcessorEditor::AnamorphAudioProcessorEditor (AnamorphAudioProcess
     saveNameEditor.getProperties().set ("glow", true); // accent micro-glow border (#11)
     saveNameEditor.setSelectAllWhenFocused (true);
     saveNameEditor.onReturnKey = [this] { saveOkButton.triggerClick(); };
-    saveNameEditor.onEscapeKey = [this] { showSavePreset (false); };
+    saveNameEditor.onEscapeKey = [this] { if (! replacement) showSavePreset (false); };
+    saveNameEditor.onTextChange = [this]
+    {
+        if (replacement && saveNameEditor.getText() != replacement->entered)
+            finishReplacement (*replacement, false);
+    };
     savePresetBackdrop.addAndMakeVisible (saveNameEditor);
     // ADR-0036 ROUND 27 (Devin R640). THE DIALOG CLOSES ON A SAVE, NOT ON A QUEUE.
     //
@@ -430,47 +607,27 @@ AnamorphAudioProcessorEditor::AnamorphAudioProcessorEditor (AnamorphAudioProcess
     {
         // Return posts a button click. An earlier queued confirmation may have
         // already completed and hidden the dialog before a repeat gets here.
-        if (! savePresetBackdrop.isVisible()) return;
+        if (! savePresetBackdrop.isVisible() || replacement || ! saveOkButton.isEnabled()) return;
+        auto plan = anamorph::PresetManager::inspectSave (saveNameEditor.getText());
+        if (! anamorph::PresetManager::needsReplacement (plan))
+        {
+            submitSave (std::move (plan));
+            return;
+        }
 
-        const auto attempt = ++nextSaveAttempt;
-        saveAttempt = attempt;
-        setSavePending (true);
-        processor.getPresets().saveUser (saveNameEditor.getText(),
-            [safeThis = juce::Component::SafePointer<AnamorphAudioProcessorEditor> (this), attempt] (bool ok)
-            {
-                if (safeThis == nullptr) return;   // the editor went away while the save waited
-
-                // THE INTERNAL HALF, unconditional: the write happened (or did not) regardless of
-                // what the user has since done to the dialog, and the preset display describes the
-                // session rather than the attempt.
-                if (ok) safeThis->refreshPresetDisplay();
-
-                // THE DIALOG HALF, only for the attempt that is still on screen. A completion from
-                // a cancelled attempt must not close a newer dialog, clear its pending state,
-                // overwrite its title or take its focus.
-                if (safeThis->saveAttempt != attempt)
-                    return;
-
-                safeThis->setSavePending (false);
-                if (ok)
-                {
-                    safeThis->showSavePreset (false);
-                }
-                else
-                {
-                    // The dialog STAYS OPEN with the text intact, which is the same visible
-                    // outcome the synchronous failure always had -- the save failed visibly, and
-                    // the name is still there to correct or retry.
-                    safeThis->saveNameEditor.setColour (juce::TextEditor::outlineColourId,
-                                                        colours::warn);
-                    safeThis->saveTitle.setText ("SAVE FAILED", juce::dontSendNotification);
-                    safeThis->focusSaveNameField (4);
-                }
-            });
+        replacement = std::make_unique<Replacement> (*this, std::move (plan));
+        showSaveControls (false);
+        savePresetBackdrop.addAndMakeVisible (*replacement);
+        resized();
+       #if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CHOICE)
+        replacement->replace.activateWindowsConfirmationChoice();
+        replacement->cancel.activateWindowsConfirmationChoice();
+       #endif
+        replacement->replace.grabKeyboardFocus();
     };
     saveCancelButton.onClick = [this] { showSavePreset (false); };
-    savePresetBackdrop.addAndMakeVisible (saveOkButton);
-    savePresetBackdrop.addAndMakeVisible (saveCancelButton);
+    addSaveAction (savePresetBackdrop, saveOkButton);
+    addSaveAction (savePresetBackdrop, saveCancelButton);
 
     undoButton.setButtonText (juce::String::charToString ((juce::juce_wchar) 0x21BA));
     redoButton.setButtonText (juce::String::charToString ((juce::juce_wchar) 0x21BB));
@@ -799,7 +956,7 @@ AnamorphAudioProcessorEditor::AnamorphAudioProcessorEditor (AnamorphAudioProcess
     // Components not built through the setup helpers still get micro-anims (F3).
     for (auto* c : std::initializer_list<juce::Component*> {
              &copyButton, &settingsButton, &undoButton, &redoButton, &applyGainButton,
-             &presetPrev, &presetNext, &presetName, &saveOkButton, &saveCancelButton,
+             &presetPrev, &presetNext, &presetName,
              &scopePersistK, &tooltipsToggle, &animToggle, &abControl })
         registerAnimated (*c);
 
@@ -2432,22 +2589,9 @@ bool AnamorphAudioProcessorEditor::SaveNameEditor::keyPressed (const juce::KeyPr
 {
     if (key.isKeyCode (juce::KeyPress::returnKey))
     {
-       #if defined (JUCE_ANAMORPH_ORDERED_X11_CONFIRMATION)
-        // Use the same dispatch that delivers text edits. Synthetic or ambiguous
-        // events cannot authorize a write, and mouse Save remains independent.
-        if (key.getX11Confirmation() != juce::KeyPress::X11Confirmation::fresh)
+       #if JUCE_LINUX || JUCE_MAC || JUCE_WINDOWS
+        if (! hasKeyboardFocus (false) || ! isFreshSaveReturn (key))
             return true;
-       #elif defined (JUCE_ANAMORPH_ORDERED_DARWIN_CONFIRMATION)
-        // The native peer tracks both physical keys before JUCE normalizes Enter.
-        if (! hasKeyboardFocus (false) || key.getDarwinConfirmation() != juce::KeyPress::DarwinConfirmation::fresh)
-            return true;
-       #elif defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION)
-        // Only the original ordered Return press can confirm. A translated or
-        // constructed character cannot borrow its peer's release history.
-        if (! hasKeyboardFocus (false) || ! key.consumeWindowsConfirmation())
-            return true;
-       #elif JUCE_LINUX || JUCE_MAC || JUCE_WINDOWS
-        return true; // An explicit unpatched comparison build has no provenance.
        #else
         if (waitingForReturnRelease)
             return true;
@@ -2484,6 +2628,103 @@ void AnamorphAudioProcessorEditor::SaveNameEditor::focusGained (FocusChangeType 
 }
 #endif
 
+void AnamorphAudioProcessorEditor::showSaveControls (bool show)
+{
+    saveTitle.setVisible (show);
+    saveNameEditor.setVisible (show);
+    saveOkButton.setVisible (show);
+    saveCancelButton.setVisible (show);
+    saveError.setVisible (false);
+}
+
+std::unique_ptr<AnamorphAudioProcessorEditor::Replacement> AnamorphAudioProcessorEditor::detachReplacement()
+{
+    auto old = std::move (replacement);
+    if (old)
+    {
+        // The animation list is non-owning. Remove both entries before
+        // focus or Save callbacks can run, including during a re-open.
+        animated.removeIf ([&] (const AnimatedWidget& w) {
+            return w.comp == &old->replace || w.comp == &old->cancel;
+        });
+        savePresetBackdrop.removeChildComponent (old.get());
+    }
+    return old;
+}
+
+void AnamorphAudioProcessorEditor::finishReplacement (Replacement& source, bool replace)
+{
+    if (replacement.get() != &source || ! savePresetBackdrop.isVisible()) return;
+
+    // Detach before any user callbacks. Keep the dispatching component
+    // alive until its current action returns, even for inline teardown.
+    auto old = detachReplacement();
+    showSaveControls (true);
+    resized();
+
+    const auto sameName = saveNameEditor.getText() == old->entered;
+    if (replace && sameName)
+    {
+        submitSave (std::move (old->plan));
+        return;
+    }
+
+    saveNameEditor.setSelectAllWhenFocused (false);
+    focusSaveNameField (4);
+    if (sameName) saveNameEditor.setHighlightedRegion (old->selection);
+    saveNameEditor.setSelectAllWhenFocused (true);
+}
+
+void AnamorphAudioProcessorEditor::submitSave (anamorph::PresetManager::SavePlan plan)
+{
+    using Result = anamorph::PresetManager::SaveResult;
+    const auto attempt = ++nextSaveAttempt;
+    saveAttempt = attempt;
+    setSavePending (true);
+    processor.getPresets().saveUser (std::move (plan),
+        [safeThis = juce::Component::SafePointer<AnamorphAudioProcessorEditor> (this), attempt] (Result result)
+        {
+            const bool ok = result == Result::saved;
+            if (safeThis == nullptr) return;   // the editor went away while the save waited
+
+            // THE INTERNAL HALF, unconditional: the write happened (or did not) regardless of
+            // what the user has since done to the dialog, and the preset display describes the
+            // session rather than the attempt.
+            if (ok) safeThis->refreshPresetDisplay();
+
+            // THE DIALOG HALF, only for the attempt that is still on screen. A completion from
+            // a cancelled attempt must not close a newer dialog, clear its pending state,
+            // overwrite its title or take its focus.
+            if (safeThis == nullptr || safeThis->saveAttempt != attempt)
+                return;
+
+            safeThis->setSavePending (false);
+            if (ok)
+            {
+                safeThis->showSavePreset (false);
+            }
+            else
+            {
+                // The dialog STAYS OPEN with the text intact, which is the same visible
+                // outcome the synchronous failure always had -- the save failed visibly, and
+                // the name is still there to correct or retry.
+                safeThis->saveNameEditor.setColour (juce::TextEditor::outlineColourId,
+                                                    colours::warn);
+                safeThis->saveTitle.setText ("SAVE FAILED", juce::dontSendNotification);
+                if (result == Result::changed || result == Result::unavailable)
+                {
+                    const auto* reason = result == Result::changed ? "Preset changed. Check the name and try again."
+                                                                  : "Can't check this preset. Try a different name.";
+                    safeThis->saveError.setText (reason, juce::dontSendNotification);
+                    safeThis->saveError.setVisible (true);
+                    safeThis->saveNameEditor.setDescription (reason);
+                    safeThis->resized();
+                }
+                safeThis->focusSaveNameField (4);
+            }
+        });
+}
+
 void AnamorphAudioProcessorEditor::showSavePreset (bool show)
 {
     // ROUND 28b (R405-406): EVERY show and EVERY hide ends the UI association with whatever save
@@ -2492,6 +2733,8 @@ void AnamorphAudioProcessorEditor::showSavePreset (bool show)
     // write is NOT cancelled -- that is the owner's ruling, and the completion still runs; it
     // simply no longer owns the dialog.
     saveAttempt = 0;
+    detachReplacement();
+    showSaveControls (true);
    #if defined (JUCE_ANAMORPH_ORDERED_WINDOWS_CONFIRMATION)
     saveNameEditor.setWindowsConfirmationActive (show);
    #elif ! JUCE_LINUX && ! JUCE_MAC && ! JUCE_WINDOWS
@@ -2548,6 +2791,12 @@ void AnamorphAudioProcessorEditor::showSavePreset (bool show)
 // signal is a disabled button and a label that reads as in-progress.
 void AnamorphAudioProcessorEditor::setSavePending (bool pending)
 {
+    saveNameEditor.setDescription ({});
+    if (saveError.isVisible())
+    {
+        saveError.setVisible (false);
+        resized();
+    }
     saveOkButton.setEnabled (! pending);
     saveTitle.setText (pending ? "SAVING..." : "SAVE PRESET", juce::dontSendNotification);
     if (! pending)
@@ -2556,7 +2805,7 @@ void AnamorphAudioProcessorEditor::setSavePending (bool pending)
 
 void AnamorphAudioProcessorEditor::focusSaveNameField (int attemptsLeft)
 {
-    if (! savePresetBackdrop.isVisible()) return; // dismissed meanwhile -- stop retrying
+    if (! savePresetBackdrop.isVisible() || replacement) return; // the field no longer owns focus
     saveNameEditor.grabKeyboardFocus();
     if (attemptsLeft > 0 && ! saveNameEditor.hasKeyboardFocus (true))
         juce::Timer::callAfterDelay (50,
@@ -2690,17 +2939,27 @@ void AnamorphAudioProcessorEditor::resized()
     // Save-preset overlay (F2)
     {
         savePresetBackdrop.setBounds (getLocalBounds());
-        auto sp = getLocalBounds().withSizeKeepingCentre (340, 148);
-        savePresetBackdrop.panel = sp;
-        auto in = sp.reduced (24, 18);
-        saveTitle.setBounds (in.removeFromTop (20));
-        in.removeFromTop (10);
-        saveNameEditor.setBounds (in.removeFromTop (28));
-        in.removeFromTop (14);
-        auto btns = in.removeFromTop (26);
-        saveCancelButton.setBounds (btns.removeFromRight (72));
-        btns.removeFromRight (8);
-        saveOkButton.setBounds (btns.removeFromRight (72));
+        if (replacement)
+        {
+            // Keep the short question's top edge aligned with Save. The new
+            // row starts 60 units below centre, beyond even a retry's Save
+            // (+54). More name lines grow the panel in both directions.
+            auto panel = getLocalBounds().withSizeKeepingCentre (savePanelWidth, replacement->getHeight());
+            savePresetBackdrop.panel = panel.translated (0, 15);
+            replacement->setBounds (savePresetBackdrop.panel);
+        }
+        else
+        {
+            auto sp = getLocalBounds().withSizeKeepingCentre (savePanelWidth, saveError.isVisible() ? 172 : 148);
+            savePresetBackdrop.panel = sp;
+            auto in = sp.reduced (savePanelMargin, 18);
+            saveTitle.setBounds (in.removeFromTop (20));
+            if (saveError.isVisible()) saveError.setBounds (in.removeFromTop (24));
+            in.removeFromTop (10);
+            saveNameEditor.setBounds (in.removeFromTop (saveFieldHeight));
+            in.removeFromTop (14);
+            layoutSaveActions (in.removeFromTop (26), saveOkButton, saveCancelButton);
+        }
     }
 
     auto r = getLocalBounds();

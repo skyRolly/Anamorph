@@ -7470,6 +7470,75 @@ gates apply unchanged. A controlled virtual-display observation records the test
 DAW and configuration. Physical keyboard and other host acceptance need their
 own executions.
 
+## Existing user presets (ADR-0085)
+
+`AnamorphStateTests --preset-replacement-probe` exercises file identity,
+two claims on the same revision, late creation, edits, deferred admission,
+dismissal, stale clicks, overlap of button hit areas and exact saved Width
+bits. The new cases also run in ordinary State. Use only test-owned folders.
+
+The normal and focused suites run the same
+[replacement cases](../../tests/preset_replacement_tests.h). Exercise the
+editor timer before, during and after confirmation. From Factory Default
+edit Width, then save over User Default. Undo selects Factory, Redo selects
+User. From the same User file both remain User. Check the menu tick, caption,
+accessible title, parameter values, clean signature and saved bytes. Repeat
+with a new name, Save after Undo, wheel coalescing, host changes, deferred
+commands, a failed write and a second instance. The manual gesture must
+retain its own value even if automation moved the value saved to disk.
+
+The `spelling:` records identify the actual storage behavior using open
+file identities. Use case-sensitive and case-insensitive folders. For
+`Pulse` and `pulse` and for composed and decomposed accents, check both
+outcomes. One entry must update the other slot and history, including
+the inactive slot saved with the session. Two distinct entries stay
+independent even when byte-identical. A removed row must leave no tick.
+Do not infer the expected behavior from the runner OS.
+
+On each supported local volume, use two instances in separate host
+processes. Seed a user preset, edit Width and bring up both questions.
+Save in one instance. The other must refuse the old revision without a new
+metadata update. A fresh review can save. Repeat with an absent name and
+a late competing create. Verify file bytes after each refusal. Compare
+case and normalization aliases according to that volume. Check unavailable
+storage and ensure a failed Save preserves the text and dirty state.
+
+Check the whole name, including 128 characters with no spaces, at every
+UI scale. Compare the heading, button size and hover and press transitions
+with Save Preset. Toggle UI Animations both ways while each panel is open.
+Neither Save button position (including retry) may overlap Replace.
+Double-click Save and verify the second click cannot overwrite a file.
+
+Replace starts focused on the left. Tab and Shift+Tab move to Cancel on
+the right and back. Confirm that a fresh Return or keypad Enter activates
+only the focused choice. Escape and Cancel restore the selection. With a
+screen reader, check the target, consequence and distinct action names.
+Exercise the mouse, accessibility press and Ctrl+Shift+Space separately.
+
+Focus Save on a seeded user file and open the question with Ctrl+Shift+Space.
+Release both modifiers, keep Space down and deliver Return to Replace.
+Verify rejection, release both keys and use a fresh Return. Repeat with
+keypad Enter. Check the delivery witness, both posted stages, unchanged
+bytes and zero effects before one successful replacement and reload.
+
+Use `--preset-replacement-probe` to check the name and accessible title
+after replacing a changed preset, both before and after the gesture poll.
+Undo must mark the restored settings as different. Redo clears the star if
+all values match. Check the file never changes during either step. Include
+the inactive A/B history, same-name files in distinct folders, an unrelated
+host edit, failed save, damaged file and subsequent deletion. Explicit
+Load has its own bounded validation. The star requires no file access.
+
+Hold the opening key and overlap both keys in either order. Reject repeats,
+translated text, stale clicks and unbound Return events. On Windows use
+both the hook and the JUCE pump. Queue plain Space before Ctrl and Shift,
+then witness dispatch with those modifiers already down. Verify that only
+a distinct fresh chord activates the choice. For every refusal, require
+real delivery and drain both posted stages before checking unchanged bytes
+and zero callbacks, captures and metadata publications. A subsequent
+Replace must complete exactly once with the intended settings. Record
+host and physical input results separately from test-owned peers.
+
 ## Editor Return and keypad Enter
 
 The Linux build runs a separate native X11 test in Xvfb with the existing
@@ -7691,7 +7760,8 @@ Enter keys while a knob number, Multiband frequency, Preset menu,
 Oversampling menu or Save Preset name is active. Verify a single edit,
 selection or save, followed by no effect from repeats. Hold each key to select
 Save Preset in the open menu. The name field should stay open through repeat and
-save only after a fresh confirmation or mouse activation of Save. Check Escape, Tab,
+submit only after a fresh confirmation or mouse activation of Save. With
+a seeded user name this must stop at the question. Check Escape, Tab,
 arrow navigation, Ctrl+Shift+Space on a focused button, Alt/Option+Down on a focused
 dropdown, the host's transport shortcut, and the platform screen
 reader's explicit press action. Close and reopen while an editor or menu is

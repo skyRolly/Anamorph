@@ -671,8 +671,8 @@ maximum visit. Apply remains unavailable.
   preset hooks); `src/PluginProcessor.cpp:279` (`prepareFrom`); `src/PluginProcessor.cpp:535-541` (`setParametersFrom`).
 - `src/PluginProcessor.h:183-186` (`readEngineSnapshot`); `src/PluginProcessor.h:1000-1063` (the handshake block and
   `BulkApply`).
-- `src/PresetManager.cpp:64-95` (`SoundAppliedGuard`); `src/PresetManager.cpp:899-900`, `src/PresetManager.cpp:928`, `src/PresetManager.cpp:945`, `src/PresetManager.cpp:1067-1070` (each loader's guard and its explicit completion points: `loadAdopted`'s factory and user-file branches, `applyParsedFile`'s one);
-  `src/PresetManager.h:329-339` (`onSoundApplied`).
+- `src/PresetManager.cpp:65-96` (`SoundAppliedGuard`); `src/PresetManager.cpp:900-901`, `src/PresetManager.cpp:929`, `src/PresetManager.cpp:946`, `src/PresetManager.cpp:1067-1070` (each loader's guard and its explicit completion points: `loadAdopted`'s factory and user-file branches, `applyParsedFile`'s one);
+  `src/PresetManager.h:349-359` (`onSoundApplied`).
 - `src/dsp/AnamorphEngine.h:132-177` (the prime, `setParameters`, `setParametersFrom`, `prepareFrom`),
   `src/dsp/AnamorphEngine.h:235-253` (`completeBulkApply`, the observers), `src/dsp/AnamorphEngine.h:500-607` (the word
   and the handshake state).

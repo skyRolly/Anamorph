@@ -1,8 +1,8 @@
 diff --git a/modules/juce_gui_basics/keyboard/juce_KeyPress.h b/modules/juce_gui_basics/keyboard/juce_KeyPress.h
-index 923958e..fe85894 100644
+index 923958e..6e8fb68 100644
 --- a/modules/juce_gui_basics/keyboard/juce_KeyPress.h
 +++ b/modules/juce_gui_basics/keyboard/juce_KeyPress.h
-@@ -189,0 +190,10 @@ public:
+@@ -189,0 +190,14 @@ public:
 +   #if JUCE_LINUX
 +    #define JUCE_ANAMORPH_ORDERED_X11_CONFIRMATION 1
 +    enum class X11Confirmation { indeterminate, repeatOrOverlap, fresh };
@@ -11,6 +11,10 @@ index 923958e..fe85894 100644
 +        Copies and key presses constructed by application code have no provenance.
 +    */
 +    X11Confirmation getX11Confirmation() const noexcept;
++
++    #define JUCE_ANAMORPH_ORDERED_CHOICE 1
++    /** One original press with neither a Return nor a Space opener held. */
++    bool consumePresetChoice() const noexcept;
 +   #endif
 +
 diff --git a/modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h b/modules/juce_gui_basics/native/juce_X11OrderedConfirmation_linux.h
@@ -98,7 +102,7 @@ index a113bf5..c4ad6bc 100644
 +   #endif
 +
 diff --git a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
-index 77b3dd6..f38e19b 100644
+index 77b3dd6..1473cf5 100644
 --- a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
 +++ b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.cpp
 @@ -1594,0 +1595,3 @@ XWindowSystem::~XWindowSystem()
@@ -147,7 +151,7 @@ index 77b3dd6..f38e19b 100644
 +           #endif
 +            handleFocusOutEvent (peer);
 +            break;
-@@ -3730,0 +3771,87 @@ void XWindowSystem::handleWindowMessage (LinuxComponentPeer* peer, XEvent& event
+@@ -3730,0 +3771,97 @@ void XWindowSystem::handleWindowMessage (LinuxComponentPeer* peer, XEvent& event
 +#if JUCE_LINUX
 +KeyPress::X11Confirmation KeyPress::getX11Confirmation() const noexcept
 +{
@@ -156,6 +160,13 @@ index 77b3dd6..f38e19b 100644
 +        return X11Confirmation::indeterminate;
 +
 +    return windowSystem->confirmation;
++}
++
++bool KeyPress::consumePresetChoice() const noexcept
++{
++    auto* windowSystem = XWindowSystem::getInstanceWithoutCreating();
++    return windowSystem != nullptr && windowSystem->dispatchedConfirmation == this
++        && std::exchange (windowSystem->choiceAvailable, false);
 +}
 +
 +void XWindowSystem::initialiseConfirmationMapping()
@@ -191,11 +202,14 @@ index 77b3dd6..f38e19b 100644
 +        return;
 +
 +    confirmationAliases.fill (false);
++    spaceAliases.fill (false);
 +    for (unsigned int code = map->min_key_code; code <= map->max_key_code; ++code)
 +    {
 +        const auto* begin = XkbKeySymsPtr (map.get(), code);
 +        confirmationAliases[code] = std::any_of (begin, begin + XkbKeyNumSyms (map.get(), code),
 +                                                [] (KeySym sym) { return sym == XK_Return || sym == XK_KP_Enter; });
++        spaceAliases[code] = std::any_of (begin, begin + XkbKeyNumSyms (map.get(), code),
++                                         [] (KeySym sym) { return sym == XK_space || sym == XK_KP_Space; });
 +    }
 +
 +    // A query may have read beyond the triggering notification. Only events
@@ -207,12 +221,12 @@ index 77b3dd6..f38e19b 100644
 +}
 +
 +KeyPress::X11Confirmation XWindowSystem::validateConfirmationMapping (const XKeyEvent& event,
-+                                                                     KeySym dispatchedSymbol) const noexcept
++                                                                     KeySym dispatchedSymbol, bool choice) const noexcept
 +{
 +    using ConfirmationResult = KeyPress::X11Confirmation;
 +    if (confirmationMap == nullptr || ! detail::x11ConfirmationMappingCovers (confirmationMapFence, event.serial)
 +        || event.keycode < confirmationMap->min_key_code || event.keycode > confirmationMap->max_key_code
-+        || ! confirmationAliases[event.keycode])
++        || ! (confirmationAliases[event.keycode] || (choice && spaceAliases[event.keycode])))
 +        return ConfirmationResult::indeterminate;
 +
 +    KeySym historicalSymbol = NoSymbol;
@@ -224,7 +238,7 @@ index 77b3dd6..f38e19b 100644
 +    auto result = ConfirmationResult::fresh;
 +    for (size_t code = confirmationMap->min_key_code; code <= confirmationMap->max_key_code; ++code)
 +    {
-+        if (code == event.keycode || ! confirmationAliases[code])
++        if (code == event.keycode || ! (confirmationAliases[code] || (choice && spaceAliases[code])))
 +            continue;
 +        if (orderedKeys[code].physical == ConfirmationKeyState::pressed)
 +            return ConfirmationResult::repeatOrOverlap;
@@ -235,44 +249,54 @@ index 77b3dd6..f38e19b 100644
 +}
 +#endif
 +
-@@ -3740,0 +3868,3 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
+@@ -3740,0 +3878,4 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +   #if JUCE_LINUX
 +    auto eventConfirmation = KeyPress::X11Confirmation::indeterminate;
++    bool choice = false;
 +   #endif
-@@ -3760,0 +3891,14 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
+@@ -3760,0 +3902,22 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +
 +       #if JUCE_LINUX
 +        if (! keyEvent.send_event && keyEvent.keycode >= 8 && keyEvent.keycode < orderedKeys.size())
 +        {
 +            auto& state = orderedKeys[keyEvent.keycode];
-+            if (sym == XK_Return || sym == XK_KP_Enter)
++            // Resolve the two button commands against the same ordered
++            // map and physical states, before JUCE can re-enter dispatch.
++            const auto enter = sym == XK_Return || sym == XK_KP_Enter;
++            const auto space = (sym == XK_space || sym == XK_KP_Space)
++                            && (keyEvent.state & (ControlMask | ShiftMask)) == (ControlMask | ShiftMask);
++            if (enter || space)
 +            {
-+                eventConfirmation = state.classifyPress (keyEvent.time);
-+                if (eventConfirmation == KeyPress::X11Confirmation::fresh)
-+                    eventConfirmation = validateConfirmationMapping (keyEvent, sym);
++                const auto press = state.classifyPress (keyEvent.time);
++                if (enter)
++                    eventConfirmation = press == KeyPress::X11Confirmation::fresh
++                                      ? validateConfirmationMapping (keyEvent, sym, false) : press;
++                choice = press == KeyPress::X11Confirmation::fresh
++                      && validateConfirmationMapping (keyEvent, sym, true) == KeyPress::X11Confirmation::fresh;
 +            }
 +            state.physical = ConfirmationKeyState::pressed;
 +        }
 +       #endif
-@@ -3848,0 +3993,11 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
+@@ -3848,0 +4012,12 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +    {
 +       #if JUCE_LINUX
-+        if (sym == XK_Return || sym == XK_KP_Enter)
++        if (sym == XK_Return || sym == XK_KP_Enter || choice)
 +        {
 +            const KeyPress key (keyCode, ModifierKeys::getCurrentModifiers().withoutMouseButtons(), unicodeChar);
 +            const ScopedValueSetter<const KeyPress*> activeKey (dispatchedConfirmation, &key);
 +            const ScopedValueSetter<KeyPress::X11Confirmation> activeStatus (confirmation, eventConfirmation);
++            const ScopedValueSetter<bool> activeChoice (choiceAvailable, choice);
 +            peer->handleKeyPress (key);
 +            return;
 +        }
 +       #endif
-@@ -3849,0 +4005 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
+@@ -3849,0 +4025 @@ void XWindowSystem::handleKeyPressEvent (LinuxComponentPeer* peer, XKeyEvent& ke
 +    }
-@@ -3853,0 +4010,3 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
+@@ -3853,0 +4030,3 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
 +   #if JUCE_LINUX
 +    auto serverRepeat = false;
 +   #endif
-@@ -3861,4 +4020,9 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
+@@ -3861,4 +4040,9 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
 -            // Look for a subsequent key-down event with the same timestamp and keycode
 -            return e.type           == KeyPressEventType
 -                  && e.xkey.keycode == keyEvent.keycode
@@ -286,7 +310,7 @@ index 77b3dd6..f38e19b 100644
 +            serverRepeat = matchingPress && ! e.xkey.send_event;
 +           #endif
 +            return matchingPress;
-@@ -3869,0 +4034,7 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
+@@ -3869,0 +4054,7 @@ void XWindowSystem::handleKeyReleaseEvent (LinuxComponentPeer* peer, const XKeyE
 +   #if JUCE_LINUX
 +    if (! keyEvent.send_event && keyEvent.keycode >= 8 && keyEvent.keycode < orderedKeys.size())
 +    {
@@ -294,7 +318,7 @@ index 77b3dd6..f38e19b 100644
 +    }
 +   #endif
 +
-@@ -4520,0 +4692,8 @@ void XWindowSystem::windowMessageReceive (XEvent& event)
+@@ -4520,0 +4712,8 @@ void XWindowSystem::windowMessageReceive (XEvent& event)
 +       #if JUCE_LINUX
 +        if (! keymapEvent.send_event)
 +            if (auto* instance = XWindowSystem::getInstanceWithoutCreating())
@@ -304,7 +328,7 @@ index 77b3dd6..f38e19b 100644
 +                        ? ConfirmationKeyState::pressed : ConfirmationKeyState::released;
 +       #endif
 diff --git a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h
-index 7bde2d8..c65b103 100644
+index 7bde2d8..49c2809 100644
 --- a/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h
 +++ b/modules/juce_gui_basics/native/juce_XWindowSystem_linux.h
 @@ -34,0 +35,4 @@
@@ -312,15 +336,16 @@ index 7bde2d8..c65b103 100644
 + #include "juce_X11OrderedConfirmation_linux.h"
 +#endif
 +
-@@ -363,0 +368,16 @@ private:
+@@ -363,0 +368,17 @@ private:
 +   #if JUCE_LINUX
 +    friend class KeyPress;
 +    using ConfirmationKeyState = detail::X11OrderedConfirmationKey;
 +    void initialiseConfirmationMapping();
 +    void refreshConfirmationMapping();
 +    void invalidateConfirmationMapping();
-+    KeyPress::X11Confirmation validateConfirmationMapping (const XKeyEvent&, KeySym) const noexcept;
-+    std::array<bool, 256> confirmationAliases {};
++    KeyPress::X11Confirmation validateConfirmationMapping (const XKeyEvent&, KeySym, bool choice) const noexcept;
++    std::array<bool, 256> confirmationAliases {}, spaceAliases {};
++    mutable bool choiceAvailable = false;
 +    XkbDescPtr confirmationMap = nullptr;
 +    unsigned long confirmationMapFence = 0;
 +    int confirmationMappingEvent = 0;

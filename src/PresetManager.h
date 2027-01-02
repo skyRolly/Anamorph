@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include "PluginParameters.h"
 #include "StateCommandGate.h"   // anamorph::StateCommandGate (ADR-0036 section 31)
 #include "XmlBoundary.h"        // anamorph::xmlBoundary (ADR-0055 / ADR-0056: the shared limits)
@@ -70,7 +71,7 @@ public:
             switch (kind)
             {
                 case Kind::factory:  return factoryId == o.factoryId;
-                case Kind::userFile: return file == o.file;
+                case Kind::userFile: return file.getFullPathName() == o.file.getFullPathName();
                 case Kind::unknown:
                 default:             return true;
             }
@@ -135,7 +136,8 @@ public:
     // The preset "metadata" that must travel WITH a state set through undo / A-B /
     // copy (#6): the base preset name and the clean-signature it was loaded at.
     // isDirty() = (current sound != baseline), so restoring both reproduces the
-    // exact name + dirty-star the state had.
+    // name and compares the restored sound with that reference. A successful
+    // write refreshes the reference for the same user path in this instance.
     juce::String baseline() const noexcept { return sigAtLoad; }
     const Selection& selection() const noexcept { return sel; }
     // `sourceSel` carries the identity (#4) so an A/B switch, an undo or a session restore
@@ -166,7 +168,7 @@ public:
         current = name;
         sigAtLoad = baselineSig;
         sel = sourceSel;
-        if (onMetaChanged) onMetaChanged();
+        if (onMetaChanged) onMetaChanged ({ MetaChange::adopted });
     }
 
     // The sound signature of an APVTS's parameters, as a pure function of the
@@ -307,9 +309,27 @@ public:
     // loads the answer is `failed` and the current preset is untouched. An ABSOLUTE request keeps
     // the opposite rule: `load(index)` reports and stays, because the user named THAT row.
     OpResult step (int delta, std::function<void (bool)> onComplete = {});
-    // Write + select. The NAME check is synchronous even when the write is deferred (§9); the
-    // write itself can only fail during I/O, so that failure travels on `onComplete`.
-    OpResult saveUser (const juce::String& name, std::function<void (bool)> onComplete = {});
+    // ADR-0085. Only an explicit choice in the current dialog can submit
+    // an occupied destination. Keep the same immutable expectation on retry.
+    struct SaveTarget;
+    using SavePlan = std::shared_ptr<const SaveTarget>;
+    enum class SaveResult { saved, failed, changed, unavailable };
+    using SaveCompletion = std::function<void (SaveResult)>;
+    static SavePlan inspectSave (const juce::String& name);
+    static bool needsReplacement (const SavePlan&);
+    OpResult saveUser (SavePlan, SaveCompletion);
+
+   #if defined (ANAMORPH_FIXTURE_DIR)
+    // Backend fixtures issue a deliberate write, including known overwrites.
+    // The product has no raw-name submission path.
+    OpResult saveUser (const juce::String& name, std::function<void (bool)> onComplete = {})
+    {
+        return saveUser (inspectSave (name), [onComplete] (SaveResult r)
+        {
+            if (onComplete) onComplete (r == SaveResult::saved);
+        });
+    }
+   #endif
 
     // REMOVED in D-2 round 15 (ADR-0036 §22): `adoptRestoredState (name, sel)`, the host-restore
     // entry point for a session that carried no `presetBaseline`. It derived the baseline from a
@@ -473,7 +493,14 @@ public:
     // so an off-message-thread save can never read a stale name or identity.
     // Fired after the fields are set and before onLoaded / onSaved. Empty when no
     // processor wires it up (safe to skip).
-    std::function<void()> onMetaChanged;
+    // Only a completed write changes what earlier states of that file
+    // compare against. Restoring metadata never grants that authority.
+    struct MetaChange
+    {
+        enum Kind { adopted, saved } kind;
+        juce::String requested {}, original {};
+    };
+    std::function<void (const MetaChange&)> onMetaChanged;
 
     // S10: set by the processor -- generation counter of the sound-parameter
     // values, bumped on every value change. Lets isDirty() reuse its last
@@ -496,7 +523,7 @@ private:
     // one run the SAME code and cannot drift apart.
     void applyParsedFile (const juce::File&, const juce::ValueTree& sound,
                           const std::function<void (bool)>& completion);
-    bool writeUserPreset (const juce::String& legalName);
+    SaveResult writeUserPreset (const SavePlan&);
 
     // ROUND 28 (R802-807): the DEFERRED halves of the two above, each re-taking the admission its
     // public entry point took. A deferred command is replayed by the processor's flush, which holds
@@ -506,8 +533,7 @@ private:
     // first attempt could not adopt may well have arrived.
     void applyParsedFileAdmitted (const juce::File&, const juce::ValueTree& sound,
                                   const std::function<void (bool)>& completion);
-    void writeUserPresetAdmitted (const juce::String& legalName,
-                                  const std::function<void (bool)>& completion);
+    void writeUserPresetAdmitted (const SavePlan&, const SaveCompletion&);
 
     // Stands in when no processor wired one up, so the ScopedLock always has an object to take.
     // Never contended in that case: without a processor there is no host restore thread.

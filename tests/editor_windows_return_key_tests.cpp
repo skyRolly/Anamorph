@@ -1,5 +1,6 @@
 // Controlled Win32 messages target only the test process's own editor.
 #include "PluginEditor.h"
+#include "preset_choice_fixture.h"
 
 #ifndef NOMINMAX
  #define NOMINMAX
@@ -169,9 +170,9 @@ struct Window
             ++writes;
             if (previous) previous();
         };
-        presets.onMetaChanged = [this, previous = presets.onMetaChanged] {
+        presets.onMetaChanged = [this, previous = presets.onMetaChanged] (auto change) {
             ++metadata;
-            if (previous) previous();
+            if (previous) previous (change);
         };
     }
 
@@ -297,9 +298,17 @@ struct Window
         processor.pollUndoCoalesce();
     }
 
-    void awaitSave (const juce::File& expected, const Effects& before)
+    void awaitSave (const juce::File& expected, const Effects& before, const juce::MemoryBlock* seed = nullptr)
     {
         test.saveFences();
+        if (seed != nullptr)
+        {
+            const auto [r, c, a, w, m] = before;
+            test.require (effects() == Effects { r + 1, c + 1, a, w, m } && bytes (expected) == *seed,
+                          "the fresh native press opened a question without capturing or writing");
+            presetChoice::confirm (test, *field, expected.getFileNameWithoutExtension());
+            test.saveFences();
+        }
         test.require (test.pumpUntil ([&] { return effects() == oneSave (before) && expected.existsAsFile()
                                                   && ! field->isShowing(); }),
                       "exactly one posted Return, click, capture, file write and metadata update closed the original dialog");
@@ -392,7 +401,7 @@ void queuedRelease (Window& window, unsigned opener, unsigned other, const juce:
     test.nativeFence (window.hwnd()); // Also cross any character posted by TranslateMessage.
     test.require (witness.returns > witnessed && witness.ups >= 4,
                   "both releases reached the product field alongside the Return deliveries");
-    window.awaitSave (path, before);
+    window.awaitSave (path, before, &previous);
     test.require (rawReturns == 1, "the separately witnessed raw Return reached the Save field");
     test.require (witness.returns > witnessed && window.bytes (path) != previous && countFiles() == initialFiles,
                   "the fresh raw press reached the field, kept queued text, and overwrote only the intended file");
@@ -587,7 +596,7 @@ int runEditorWindowsCustodyTests (const char* route, const char* physicalKey)
         const auto a = std::make_unique<Window> (test);
         const auto b = std::make_unique<Window> (test);
         if (! a->open() || ! b->open()) return 77;
-        for (const auto key : std::array<int, 4> { VK_RETURN, VK_MENU, VK_CONTROL, VK_SHIFT })
+        for (const auto key : std::array<int, 5> { VK_RETURN, VK_MENU, VK_CONTROL, VK_SHIFT, VK_SPACE })
             test.require ((GetAsyncKeyState (key) & 0x8000) == 0, "physical keys initially up on the owned test desktop");
         TestInputStream input (*a, *trace, cleanupBlocked);
         const auto identity = mainKey ? mainReturn : keypadEnter;
@@ -603,6 +612,9 @@ int runEditorWindowsCustodyTests (const char* route, const char* physicalKey)
         {
             ordinaryOverlap (*trace, input, *a, identity);
             sameTickRearm (*trace, input, *a, identity);
+            checkReplacementKeys (*trace, input, *a, identity, false);
+            checkSpaceOpener (*trace, input, *a, identity);
+            checkReplacementKeys (*trace, input, *a, identity, true);
         }
         test.require (input.held == 0 && ! trace->overflow, "native trace finished with no injected held keys or discarded rows");
         std::printf ("%d checks, 0 failures in the owned Windows custody regression\n", test.checks);

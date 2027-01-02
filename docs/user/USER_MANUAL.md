@@ -430,13 +430,47 @@ something that is no longer there, so it disappears from the menu on the next re
 
 ### 7.2 Saving and managing
 
-"Save Preset…" opens a name dialog (Return saves, Esc cancels). Return and keypad Enter
+"Save Preset" opens a name dialog. Return submits the name. Esc closes the dialog. Return and keypad Enter
 also confirm active value edits and items in menus that are already open. An idle control
 keeps its focus without performing an action on Return. With keyboard focus on a button
 or toggle, press Ctrl+Shift+Space to activate it. Use Alt+Down (Option+Down on macOS)
 to open a focused dropdown, or Ctrl+Shift+Space on the Preset name button to open its menu.
-**Saving with the same name overwrites the existing user preset without a prompt.**
-Leading and trailing spaces are trimmed. Use a different name to keep both sounds.
+
+A new name saves in one step. Leading and trailing spaces are trimmed.
+If a user preset already has that name, check the full name under
+**Replace existing preset**.
+
+- **Replace** (left) overwrites the file with your current settings. This cannot be undone.
+- **Cancel** (right) or Esc returns to the name field. Enter another name to keep both versions.
+
+Replace has keyboard focus when the prompt opens. Release the key you used
+to open it, including Space if you used Ctrl+Shift+Space. Press Return
+or keypad Enter to replace the preset.
+Tab or Shift+Tab moves between the buttons. With Cancel focused, Return
+cancels. You can also use Ctrl+Shift+Space or the screen reader's press
+action on the focused button.
+
+Save and Replace leave the file out of Undo history. If you edit the factory
+**Default** and save it as a user preset called **Default**, Undo returns to
+the factory preset. Redo returns to the saved user preset. If you started
+from that user preset and replaced it, Undo stays on the user preset and
+shows an asterisk when the old settings differ. Redo clears it when they
+match. The same rules apply in each A/B slot.
+
+Saving updates the reference for that file in both slots of this instance.
+Two different files keep separate references even if their names differ
+only in capitalization. Other instances keep their own settings and
+references until you load the updated preset there.
+
+A factory name alone does not trigger this question. Earlier versions including 0.11.1 can
+overwrite without asking.
+
+If another instance changes the preset or the file cannot be checked,
+review the name before trying again. Linked files, network drives and
+some local filesystems cannot be used for a verified save. Avoid editing
+the same file in other software while saving. Dismissing a pending
+**SAVING...** message does not undo a submitted save.
+
 If saving would remove characters or shorten the name, the dialog reports
 **SAVE FAILED** and keeps your text. Enter up to 128 characters and avoid
 `" # @ , ; : < > * ^ | ? / \` in the name. Your operating system can impose further

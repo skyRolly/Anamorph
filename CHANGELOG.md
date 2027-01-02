@@ -23,6 +23,15 @@ including in entries written before 0.9.9 gave it that name.
 
 ## [Unreleased]
 
+### Added
+
+- **Confirm preset replacement.** Saving over an existing user preset now
+  asks you to choose **Replace** or **Cancel**. Release the opening key
+  first, including Space if you used the shortcut. A fresh Return or keypad
+  Enter activates the focused button, initially Replace. Cancel returns to
+  the name field so you can keep both presets. A new name still saves in one step.
+  Evidence: commits `e7008967e8aa4d143b02f2bd2bb974da9da351a7`, `be62a2dc8713299ff7b9f782288d1d49c31ab248` and `c7d0ab548380247492bca99a34ad0577fcc6a035`, State and editor controls, ADR-0085. [Partially Verified]
+
 ### Changed
 
 - **Linux installation.** Review the licence offline and type `y` or `yes`
@@ -32,6 +41,13 @@ including in entries written before 0.9.9 gave it that name.
   Evidence: commit `63f9977b36829b6ffd2ccd56934be89870ea71b5`, Linux installer regressions, ADR-0069. [Partially Verified]
 
 ### Fixed
+
+- **Preset changes after Undo and Redo.** After you overwrite a user
+  preset, the asterisk shows whether your settings differ from what you
+  saved, even if the same file was replaced using different capitalization.
+  Returning to the saved edit selects the user preset even if it shares a
+  factory name. Undo and Redo still leave the file alone.
+  Evidence: commits `95caacbd3856a1d9d32acfa79d608ecc40d334f1`, `416ff9309d482422c5f2169a4f0bc3d13e7bace6`, `964bb8368b3e3898600be273d66814d588fcf684` and `e9bed66107464d5810f0b4a9b315bcab94c3a4c3`, State preset replacement controls, ADR-0008 and ADR-0024. [Partially Verified]
 
 - **Linux VST3 installation.** An empty or obviously incomplete plug-in can
   no longer replace a working copy in the cases checked by the installer.

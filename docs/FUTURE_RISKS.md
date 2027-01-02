@@ -865,7 +865,7 @@ sanctioned staleness-hint pattern, H3/H4/H11 are bounded Class-B changes); befor
   change with no defect behind it.
 
   **Residual, stated rather than claimed away.** `PresetManager::saveUser`
-  (`src/PresetManager.cpp:1338`) takes `apvts.copyState()` — and so the APVTS lock — WITHOUT
+  (`src/PresetManager.cpp:1299`) takes `apvts.copyState()` — and so the APVTS lock — WITHOUT
   `soundReplacement`, the only durable reader in the tree that does. It cannot join this cycle: it
   only reads, so it never waits for a `listenerLock`, and it always releases. It is recorded here
   because the rule the paragraphs above rest on — every APVTS acquisition that can happen with a
@@ -979,7 +979,7 @@ sanctioned staleness-hint pattern, H3/H4/H11 are bounded Class-B changes); befor
   the evidence rather than the conclusion.** Every `ScopedLock (soundReplacement)` a command can
   reach — `applyStatePreservingView` (`src/PluginProcessor.cpp:1215`), `copyStateWithRawValues`
   (`:1134`), `applySoundTree` (`:1374`), `PresetManager::applyDefaults`
-  (`src/PresetManager.cpp:230`), `PresetManager::applySoundTree` (`:313`) and the factory half of
+  (`src/PresetManager.cpp:231`), `PresetManager::applySoundTree` (`:313`) and the factory half of
   `loadAdopted` (`:550`) — runs underneath the gate's own held lock and is a free recursive
   re-entry on the same thread; every drain a command makes is `adoptPendingHostState (false)`. The
   two BLOCKING `adoptPendingHostState()` calls that remain are in `getStateInformation` and

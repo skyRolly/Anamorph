@@ -4,9 +4,9 @@ How session state is saved and restored. The field-level ledger is in
 `SERIALIZATION_REGISTRY.md`; binding rules are in
 `docs/policies/SESSION_COMPATIBILITY_POLICY.md`.
 
-Evidence [Verified]: src/PluginProcessor.cpp:3044-3130 (`getStateInformation`), :1226-1485
-(`decodeRestore` + `setStateInformation`), :980-999 (the `writeSelection` / `readSelection` helpers);
-src/PresetManager.cpp:1371-1424 (`encodeSelection` / `decodeSelection`).
+Evidence [Verified]: src/PluginProcessor.cpp:3044-3130 (`getStateInformation`), :3135-3374
+(`decodeRestore`), :3451-3585 (`setStateInformation`), :2621-2637 (the `writeSelection` / `readSelection` helpers);
+src/PresetManager.cpp:1358-1411 (`encodeSelection` / `decodeSelection`).
 
 ## On-disk schema (`getStateInformation`)
 
@@ -85,7 +85,8 @@ window). `docs/architecture/THREAD_MODEL.md` carries the cells and their orderin
 1. `abEnsureInit()` — lazily materialise both A/B slots.
 2. Build "AnamorphRoot"; attach preset name + baseline as properties, then the indicator
    identity via `writeSelection` (`presetSource` / `presetFactoryId` / `presetUserFile`,
-   encoded by `PresetManager::encodeSelection`).
+   encoded by `PresetManager::encodeSelection`). The portable name form needs
+   an exact parent path. Different directory spellings can identify different files.
 3. Append **`copyStateWithRawValues()`** — `apvts.copyState()` with each PARAM node additively
    stamped with its exact normalised `getValue()` as a **`raw`** attribute (see the `raw`-attribute
    note + `SERIALIZATION_REGISTRY.md`; ADR-0013). The A/B slot snapshots (via `currentStateSet()`)
@@ -183,7 +184,7 @@ Evidence [Verified]: src/PluginProcessor.cpp (`getStateInformation` / `setStateI
 | **0.2**: root *is* the APVTS tree | `setStateInformation` else-branch `apvts.replaceState` | :700-705 |
 | **pre-0.6.4**: A/B slots stored params only (`slotA`/`slotB`) | `readSlot` legacy-key fallback | :688-692 (within `readSlot`, :652-693) |
 | **pre-0.8.4**: Oversampling/view were APVTS params (no `ANAMORPH_INTERNAL`) | `migrateFromLegacyApvts` | :628-631; InternalState.h:106-128 |
-| **pre-0.9.2**: no indicator identity in the session | `decodeSelection` yields `unknown` → name fallback | src/PresetManager.cpp:1407-1424; :128-131 |
+| **pre-0.9.2**: no indicator identity in the session | `decodeSelection` yields `unknown` → name fallback | src/PresetManager.cpp:1394-1411; :165-168 |
 
 ## View-parameter preservation on restore
 

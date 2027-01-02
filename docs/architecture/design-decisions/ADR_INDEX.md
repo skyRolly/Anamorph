@@ -87,7 +87,7 @@ Status values: Proposed · Accepted · Deprecated · Superseded.
 | [ADR-0082](ADR-0082-dimensional-lfo-clock.md) | Dimensional carried phase and oscillator timing | **Accepted - HD-05, 2026-12-06 UTC** | Narrow render compatibility exception; candidate and native validation remain open. |
 | [ADR-0083](ADR-0083-x11-confirmation-dispatch.md) | Native Save Preset confirmation | **Accepted engineering scope under HD-12 and D261-DARWIN** | Separate X11, Darwin, and Windows overlays require exact-head and native verification. |
 | [ADR-0084](ADR-0084-juce-9.0.7-upgrade.md) | JUCE 9.0.7 pin and overlay rebase | **Accepted for implementation — integrated on main by PR #271** | The [0.11.0 release record](../../../worklogs/RELEASE_READINESS_0.11.0.md) records the owner's 2026-12-14 UTC PASS for applicable compatibility, Level-5 and human Architecture Review. Individual native-host and tested-binary details remain unrecorded. Publication remains a separate decision. |
-| [ADR-0085](ADR-0085-user-preset-replacement.md) | Confirm replacement of a user preset | **Proposed** | High for the current Save contract. Interaction, writer coordination and tests await human review. |
+| [ADR-0085](ADR-0085-user-preset-replacement.md) | Confirm replacement of a user preset | **Accepted for implementation - owner, 2027-01-01 UTC** | Replace (left, initial focus) and Cancel (right), fresh focused confirmation, pinned file expectations and cooperative publication. Owner amendment 2027-01-02 UTC covers the saved position and verified spelling (ADR-0008 and ADR-0024). Independent of 0.11.2. |
 
 ## Owner approval reconciliation — record updated 2026-10-24
 

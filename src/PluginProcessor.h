@@ -1372,6 +1372,7 @@ private:
     ProgramSnapshot ownedProgram() const;
     // Republish `ownedProgram()` into the mailbox (M only; skipped inside an adoption).
     void publishProgram();
+    void presetMetaChanged (const anamorph::PresetManager::MetaChange&);
     // The H-side view of a restore H just decoded: what M will own once it adopts it.
     // The one resolver both the prediction and the adoption use for a restore's clean
     // baseline (ADR-0036 §22): the session's own `presetBaseline` when it recorded a
