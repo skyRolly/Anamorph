@@ -690,9 +690,8 @@ private:
     void abApplySlot (int slot);
 
     // A complete "state set" (#6): the sound parameters PLUS the preset metadata
-    // (base name + clean baseline signature) that determines the displayed name
-    // and dirty-star. Every undo entry and every A/B slot stores one of these, so
-    // undo / A-B / Copy carry the name + dirty state, not just the parameters.
+    // (base name + clean baseline signature) for the displayed name and
+    // dirty star. Undo, A/B and Copy all carry this metadata.
     struct StateSet
     {
         juce::ValueTree params;
@@ -709,6 +708,7 @@ private:
     };
     StateSet currentStateSet();                  // current params + live preset meta
     void applyStateSet (const StateSet&);        // restore params (keeping view) + meta
+    bool sameCopyState (const StateSet&, const StateSet&) const;
     void resetBatchOwnership();
     // ROUND 17. THE ONE PLACE A `before` ENDPOINT IS WRITTEN, and it writes each one exactly once:
     // the instant the pending batch first takes that parameter. A second declaration of an
