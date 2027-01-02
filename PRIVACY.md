@@ -37,7 +37,7 @@ The following local files can contain settings, names or paths:
 
 | What | Where | When |
 |---|---|---|
-| **User presets** (`.anamorph`, XML) — sound-parameter values and a preset name you choose | your user application-data directory, under `RollyTech/Anamorph/Presets/` (Linux `~/.config/…`, macOS `~/Library/…` — JUCE's `userApplicationDataDirectory` is `~/Library`, without an `Application Support` segment — Windows `%APPDATA%\…`) — `src/PresetManager.cpp:107-114` (`presetDirectory`), written by `writeUserPreset` at `src/PresetManager.cpp:1244-1308` | on Save, the app can create the directory and check a matching local file. It stages the preset in the same folder only after submission. A crash can leave a temporary file there. The directory is also created the first time you open the **Load Preset** dialog (`src/PluginEditor.cpp:2552`, `dir.createDirectory()` in `showLoadPreset`) |
+| **User presets** (`.anamorph`, XML) — sound-parameter values and a preset name you choose | your user application-data directory, under `RollyTech/Anamorph/Presets/` (Linux `~/.config/…`, macOS `~/Library/…` — JUCE's `userApplicationDataDirectory` is `~/Library`, without an `Application Support` segment — Windows `%APPDATA%\…`) — `src/PresetManager.cpp:107-114` (`presetDirectory`), written by `writeUserPreset` at `src/PresetManager.cpp:1251-1315` | on Save, the app can create the directory and check a matching local file. It stages the preset in the same folder only after submission. A crash can leave a temporary file there. The directory is also created the first time you open the **Load Preset** dialog (`src/PluginEditor.cpp:2552`, `dir.createDirectory()` in `showLoadPreset`) |
 | **Session state** — the full parameter set, A/B slots and view settings, serialised as XML, plus the name of the preset you had selected and — since 0.9.2 — a reference to *which* preset that was, so reopening the project restores the checkmark (`src/PluginProcessor.cpp`, `getStateInformation`; encoded by `PresetManager::encodeSelection`) | inside **your host's** project/session file; Anamorph hands the data to the host, which decides where to store it | whenever the host saves its session |
 | **Standalone application settings** — audio-device selection, input-mute flag, last plug-in state, the window position, and the full path of the last state file you opened or saved from the Standalone's own Save/Load dialog | `Anamorph.settings`, written by JUCE's standard Standalone wrapper (Linux `~/.config/Anamorph.settings`, macOS `~/Library/Application Support/Anamorph.settings`, Windows in the user application-data folder) — `juce_audio_plugin_client_Standalone.cpp:71-82` in the pinned JUCE tree; the path entry is written at `juce_StandaloneFilterWindow.h:198` and read at `:187`, the window coordinates at `:752-753` | Standalone only; never when running as a plug-in |
 
@@ -54,13 +54,14 @@ of something you did:
   dialog;
 - the session's preset references — **three** of them: one for the preset you have selected and one
   for **each A/B slot**. The rule is one condition with two halves
-  (`PresetManager::encodeSelection`, `src/PresetManager.cpp:1347-1367`): a preset is recorded by its
-  **file name** alone when it sits **directly in** your preset folder **and** its name cannot itself
-  be mistaken for a path; **otherwise the full filesystem path is stored**. The file-name form is
+  (`PresetManager::encodeSelection`, `src/PresetManager.cpp:1365-1385`): a preset is recorded by its
+  **file name** alone when its parent path exactly matches your preset folder and its name
+  cannot be mistaken for a path. **Otherwise the full filesystem path is stored**. The file-name form is
   deliberate — it keeps the folder's location (and with it your account name) out of the saved
   project, and lets a project opened on another machine still find the preset. Three situations
   produce the path form:
-  - a preset opened with **Load Preset…** from **outside** your preset folder;
+  - a preset opened with **Load Preset...** from **outside** your preset folder,
+    including a path with different capitalization in the parent directory;
   - one in a **sub-folder** of your preset folder, which is also only reachable through
     **Load Preset…**;
   - one sitting directly in the folder whose **file name itself looks like a path** — on macOS and

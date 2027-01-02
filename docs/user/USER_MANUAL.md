@@ -450,9 +450,17 @@ Tab or Shift+Tab moves between the buttons. With Cancel focused, Return
 cancels. You can also use Ctrl+Shift+Space or the screen reader's press
 action on the focused button.
 
-After replacing a preset, Undo changes your settings but leaves the saved
-file alone. The asterisk appears if your settings differ from the saved
-ones. Redo clears it if all those settings match again.
+Save and Replace leave the file out of Undo history. If you edit the factory
+**Default** and save it as a user preset called **Default**, Undo returns to
+the factory preset. Redo returns to the saved user preset. If you started
+from that user preset and replaced it, Undo stays on the user preset and
+shows an asterisk when the old settings differ. Redo clears it when they
+match. The same rules apply in each A/B slot.
+
+Saving updates the reference for that file in both slots of this instance.
+Two different files keep separate references even if their names differ
+only in capitalization. Other instances keep their own settings and
+references until you load the updated preset there.
 
 A factory name alone does not trigger this question. Earlier versions including 0.11.1 can
 overwrite without asking.

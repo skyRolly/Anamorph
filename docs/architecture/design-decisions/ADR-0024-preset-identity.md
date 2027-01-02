@@ -52,11 +52,12 @@ folder) are not disjoint.
    tie-break*, not an accident: a saved session carries the name alone, and this is the answer every
    earlier version gave. It is pinned by a test so it cannot drift silently.
 5. **Saving re-baselines the undo snapshot.** On a successful user write,
-   `onMetaChanged(saved)` refreshes the clean signature for the matching user path
+   `onMetaChanged` refreshes the clean signature for the verified user entry
    in this processor's committed state, both A/B slots and both ends of their Undo
    and Redo steps. It publishes the updated program before `onSaved` runs
    `rebaselineAfterSave`. That hook flushes a pending gesture before adopting
-   the new metadata. An ordinary metadata restore cannot refresh other entries.
+   the new metadata at both returns to the saved position. An ordinary
+   metadata restore cannot refresh other entries.
    A save changes no parameter value, so the gesture-gated coalescer never notices it; without the
    hook the processor's `committed` snapshot keeps the pre-save name, baseline and identity, and the
    next undo restores them. Re-baselining creates no undo step, which is correct — a save is not a
@@ -73,17 +74,13 @@ folder) are not disjoint.
   therefore a Hard Stop — **an agent must not implement it**; it needs human Architecture Review.~~
   **Closed by the Amendment below** (the maintainer supplied the Architecture-Review approval); the
   name fallback now applies only to state that carries no identity at all.
-- **Identity matching is a raw path-string compare, deliberately.** `currentIndex()` matches a user
-  preset with `e.file == sel.file`, and `juce::File::operator==` compares the path string
-  (case-insensitively on Windows) with **no canonicalisation whatsoever**: no symlink resolution, no
-  `/private/var`↔`/var` folding on macOS, no UNC↔mapped-drive folding on Windows, no relative-path
-  normalisation. A chooser result that reaches a preset-folder file by a different *spelling* than
-  `refresh()` produced therefore fails to match its own menu row and shows **no tick**. That is the
-  safe direction (never a *wrong* tick) and it is the documented contract, not an oversight:
-  `getLinkedTarget()` would change what "the same preset" means — a symlink and its target would
-  become one identity — and brings its own failure modes on every platform. On macOS the
-  `/private/var` case is common enough that a tester may report it as a bug; this paragraph is the
-  answer.
+- **Identity matching uses exact catalog paths.** The original
+  `juce::File::operator==` can ignore case even on a case-sensitive volume.
+  The 2027-01-02 amendment uses exact path strings for `currentIndex()`
+  and `Selection` equality. A save can resolve a different spelling of the
+  verified direct child. An arbitrary chooser or session path with a different
+  spelling may show no tick. Do not infer identity from symlinks, a surviving
+  case variant, mapped drives or a `/private/var` alias.
 - **Cross-machine resolution holds only for the name-encoded case.** A preset stored by bare file
   name resolves against whatever `presetDirectory()` is on the machine opening the project, so it
   survives the move. A preset stored by absolute path does not: `decodeSelection` treats the stored
@@ -120,13 +117,13 @@ folder) are not disjoint.
   `:94-98` (wire fields), `:142` (`selection()`), `:164-172` (`setMeta`), `:406` (`onSaved`)
 - `src/PresetManager.cpp:25-96` (factory table, `findFactory` and the apply guard),
   `:146-171` (`currentIndex`), `:771-784` (catalog identity), `:805-818` (`loadAdopted`),
-  `:1001-1008` (`loadFile`), `:1200-1242` (`saveUser`), `:1308-1334` (commit and metadata),
-  `:1340-1379` (selection conversion)
+  `:1001-1008` (`loadFile`), `:1207-1249` (`saveUser`), `:1315-1350` (commit and metadata),
+  `:1358-1411` (selection conversion)
 - `src/PluginProcessor.h:696-708` (`StateSet::selection`)
-- `src/PluginProcessor.cpp:110-160` (hooks), `:1148-1156` (state sets),
-  `:1834` (`rebaselineAfterSave`), `:2113-2158` (`commitPresetSwitchUndoStep`),
+- `src/PluginProcessor.cpp:110-154` (hooks), `:1148-1156` (state sets),
+  `:1822-1853` (`rebaselineAfterSave`), `:2113-2158` (`commitPresetSwitchUndoStep`),
   `:2621-2637` (`writeSelection` / `readSelection`), `:3209-3304` (`readSlot`)
-  and `:3591-3619` (`presetMetaChanged`)
+  and `:3591-3629` (`presetMetaChanged`)
 - `tests/state_tests.cpp` — state tests 10, 11 and 12
 
 ## Amendment — the identity IS persisted, in plug-in state only (2026-08-07, pre-merge)
@@ -160,8 +157,8 @@ form.
   — a preset loaded from *outside* the folder, one nested in a sub-folder of it, or one whose name
   `juce::File::isAbsolutePath` would accept — stores its absolute path, so `decode(encode(s)) == s`
   stays true instead of silently re-pointing at a same-named file in the folder or decoding to a
-  literal relative string. The folder test is a **direct-child** one (`getParentDirectory() ==
-  presetDirectory()`), deliberately **not** `juce::File::isAChildOf`, which recurses: a nested file
+  literal relative string. The folder test requires the **exact parent path**.
+  A distinct folder may differ only in case. A descendant test would also be unsafe: a nested file
   would otherwise be stored by bare name and decode to a different file. `refresh()` scans
   non-recursively, so a direct child is the only thing that can ever be a menu row. See the last two
   **Consequences** bullets for the name-ambiguity case and the cross-machine limits.
@@ -265,6 +262,8 @@ entered name differed from the directory entry only in capitalization.
   its own result. No watchers, canonicalization of arbitrary session paths,
   re-reading a preset for Undo, or new audio-thread work.
 
-The existing session encoding and historical unknown-selection fallback
-stand. The new rule applies to subsequent successful writes. It cannot
+The existing session fields and historical unknown-selection fallback
+stand. The bare filename form requires an exact parent directory spelling,
+so a different directory cannot acquire the same identity on round trip.
+The new save rule applies to subsequent successful writes. It cannot
 recover unrecorded revision history in an old project.

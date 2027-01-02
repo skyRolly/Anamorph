@@ -91,7 +91,7 @@ into a user preset FILE**: that format is unchanged.
 | `presetUserFile` | String | 0.9.2 | No | No | `""` |
 
 `presetUserFile` holds the preset's **file name** when it sits **directly in** the user preset
-folder *and* that name cannot be mistaken for a path; its absolute path in every other case — a file
+folder (exact parent path) *and* that name cannot be mistaken for a path; its absolute path in every other case — a file
 opened through "Load Preset…" from elsewhere, one nested in a sub-folder, or one whose name
 `juce::File::isAbsolutePath` accepts (a leading `~` on POSIX). Both conditions exist to keep
 `decode(encode(s)) == s` true: the direct-child test is not a descendant test, because `refresh()`
@@ -100,16 +100,16 @@ file in the folder; and a `~`-leading bare name would decode to a literal relati
 the file in the folder. Encoding and decoding live in one place —
 `PresetManager::encodeSelection` / `decodeSelection`.
 
-Resolution is a **raw path-string compare** with no canonicalisation (`juce::File::operator==`), so
+Resolution uses **exact catalog path strings** (`getFullPathName()`) without canonicalisation, so
 a path that reaches the same file by a different spelling, or an absolute path read on a different
 platform, resolves to nothing and ticks nothing. Accepted and explained in ADR-0024 §Consequences.
 
 Absent, empty, half-written or unrecognised all decode to `unknown`, which is the pre-0.9.2 name
 fallback (rule 2 of `SESSION_COMPATIBILITY_POLICY.md`). A well-formed value that no longer resolves —
 a removed factory id, a deleted or moved user preset — ticks **nothing**; it never falls back to a
-same-named preset. Source: src/PresetManager.h:58-80 (`Selection`), :78-94 (`SelectionFields`,
+same-named preset. Source: src/PresetManager.h:58-79 (`Selection`), :94-98 (`SelectionFields`,
 `encodeSelection` / `decodeSelection`);
-src/PresetManager.cpp:1340-1393 (`encodeSelection` / `decodeSelection`);
+src/PresetManager.cpp:1358-1411 (`encodeSelection` / `decodeSelection`);
 src/PluginProcessor.cpp:2621-2637 (`writeSelection`/`readSelection`);
 src/PluginProcessor.cpp:3004 (root write), src/PluginProcessor.cpp:3033, 3037 (slot writes),
 src/PluginProcessor.cpp:3195 (root read), src/PluginProcessor.cpp:3281 (slot read).
@@ -436,8 +436,8 @@ became its own clean baseline, read from the live parameters on the first switch
 is gone, `setMeta` stores what it is given, and a re-saved legacy session therefore writes the
 derived baseline — it re-saved as `""` before. An **invalid** slot keeps an empty baseline only
 until `abEnsureInit()` re-seeds it whole from `currentStateSet()`.
-Source: src/PresetManager.h:164-172 (`setMeta`);
-src/PluginProcessor.cpp:2961 (`baselineOfRestore`, the root-side rule); :1555-1639 (`readSlot`, the
+Source: src/PresetManager.h:164-171 (`setMeta`);
+src/PluginProcessor.cpp:2961 (`baselineOfRestore`, the root-side rule); :3209-3299 (`readSlot`, the
 derivation at its end).
 
 **◊** Pre-0.6.4 sessions stored params-only under `slotA`/`slotB`; `readSlot` migrates them.

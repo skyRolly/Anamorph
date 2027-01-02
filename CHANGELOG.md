@@ -35,9 +35,11 @@ including in entries written before 0.9.9 gave it that name.
 ### Fixed
 
 - **Preset changes after Undo and Redo.** After you overwrite a user
-  preset, the asterisk now shows whether your settings differ from what
-  you just saved. Undo and Redo still leave the file alone.
-  Evidence: commits `95caacbd3856a1d9d32acfa79d608ecc40d334f1` and `416ff9309d482422c5f2169a4f0bc3d13e7bace6`, preset replacement controls, ADR-0008 and ADR-0024. [Partially Verified]
+  preset, the asterisk shows whether your settings differ from what you
+  saved, even if the same file was replaced using different capitalization.
+  Returning to the saved edit selects the user preset even if it shares a
+  factory name. Undo and Redo still leave the file alone.
+  Evidence: commits `95caacbd3856a1d9d32acfa79d608ecc40d334f1`, `416ff9309d482422c5f2169a4f0bc3d13e7bace6`, `964bb8368b3e3898600be273d66814d588fcf684` and `e9bed66107464d5810f0b4a9b315bcab94c3a4c3`, State preset replacement controls, ADR-0008 and ADR-0024. [Partially Verified]
 
 - **Linux VST3 installation.** An empty or obviously incomplete plug-in can
   no longer replace a working copy in the cases checked by the installer.

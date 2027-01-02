@@ -29,9 +29,11 @@ existing state-command transaction. A writer creates its exclusive sibling
 after the sound snapshot. It never waits for a peer writer and holds no
 sibling through a callback, metadata update or Undo notification. The
 underlying file operations can block on storage. No audio callback
-performs them. After a successful write the message thread refreshes the clean
-signature of the same user path in both slots and their bounded histories
-before publishing the program. Undo, Redo and the marker use that memory.
+performs them. Save resolves the original and installed directory spellings
+on the message thread. After success it updates the clean signature for that
+file in both slots and their bounded histories before program publication.
+The existing save hook then collects any pending edit and labels the active
+saved position. Undo, Redo and the marker use this instance's memory.
 They never open a preset to validate it.
 
 ## OpenGL platform gate (0.8.5)

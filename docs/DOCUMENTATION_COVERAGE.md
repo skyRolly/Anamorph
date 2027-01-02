@@ -1,5 +1,15 @@
 # DOCUMENTATION_COVERAGE.md
 
+## Saved preset identity and Undo - 2027-01-02 UTC
+
+[ADR-0008](architecture/design-decisions/ADR-0008-custom-per-ab-undo.md),
+[ADR-0024](architecture/design-decisions/ADR-0024-preset-identity.md)
+and ADR-0085 record the owner-approved saved position, exact file spelling
+and instance-local reference. Updated the [manual](user/USER_MANUAL.md),
+[State procedure](procedures/TESTING.md), API, thread model, serialization
+references, privacy citation and Unreleased fix. The project and preset
+file formats are unchanged.
+
 ## Preset history and held Space - 2027-01-01 UTC
 
 [ADR-0024](architecture/design-decisions/ADR-0024-preset-identity.md) and

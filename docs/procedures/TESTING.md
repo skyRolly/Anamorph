@@ -7430,6 +7430,24 @@ two claims on the same revision, late creation, edits, deferred admission,
 dismissal, stale clicks, overlap of button hit areas and exact saved Width
 bits. The new cases also run in ordinary State. Use only test-owned folders.
 
+The normal and focused suites run the same
+[replacement cases](../../tests/preset_replacement_tests.h). Exercise the
+editor timer before, during and after confirmation. From Factory Default
+edit Width, then save over User Default. Undo selects Factory, Redo selects
+User. From the same User file both remain User. Check the menu tick, caption,
+accessible title, parameter values, clean signature and saved bytes. Repeat
+with a new name, Save after Undo, wheel coalescing, host changes, deferred
+commands, a failed write and a second instance. The manual gesture must
+retain its own value even if automation moved the value saved to disk.
+
+The `spelling:` records identify the actual storage behavior using open
+file identities. Use case-sensitive and case-insensitive folders. For
+`Pulse` and `pulse` and for composed and decomposed accents, check both
+outcomes. One entry must update the other slot and history, including
+the inactive slot saved with the session. Two distinct entries stay
+independent even when byte-identical. A removed row must leave no tick.
+Do not infer the expected behavior from the runner OS.
+
 On each supported local volume, use two instances in separate host
 processes. Seed a user preset, edit Width and bring up both questions.
 Save in one instance. The other must refuse the old revision without a new
