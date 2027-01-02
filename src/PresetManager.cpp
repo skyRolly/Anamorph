@@ -1380,9 +1380,9 @@ PresetManager::SelectionFields PresetManager::encodeSelection (const Selection& 
             // preset, but `decode(encode(s)) == s` holds, which is the invariant that matters.
             const auto name = s.file.getFileName();
             const bool nameIsUnambiguous = ! juce::File::isAbsolutePath (name);
-            return { "user", {}, (s.file.getParentDirectory() == presetDirectory() && nameIsUnambiguous)
-                                     ? name
-                                     : s.file.getFullPathName() };
+            // Match Selection exactly, even on a case-sensitive macOS volume.
+            const bool direct = s.file.getParentDirectory().getFullPathName() == presetDirectory().getFullPathName();
+            return { "user", {}, direct && nameIsUnambiguous ? name : s.file.getFullPathName() };
         }
 
         case Selection::Kind::unknown:

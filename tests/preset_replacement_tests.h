@@ -651,6 +651,19 @@ static void checkReplacementSpelling (const char* folderName, const juce::String
             && manager.currentName() == row.name;
     };
     check (rowFor (pm, original), "spelling: exact initial directory row");
+    const auto direct = Manager::encodeSelection (pm.selection());
+    check (direct.userFile == original.getFileName()
+           && Manager::decodeSelection (direct.kind, direct.factoryId, direct.userFile) == pm.selection(),
+           "spelling: direct user file stays portable and exact");
+    // The wire rule must also work when the other directory is offline.
+    // A case-insensitive JUCE File comparison cannot prove it is this folder.
+    const auto otherParent = dir.getSiblingFile (dir.getFileName().toUpperCase());
+    const Manager::Selection outside { Manager::Selection::Kind::userFile, {},
+                                       otherParent.getChildFile (original.getFileName()) };
+    const auto external = Manager::encodeSelection (outside);
+    check (outside != pm.selection() && external.userFile == outside.file.getFullPathName()
+           && Manager::decodeSelection (external.kind, external.factoryId, external.userFile) == outside,
+           "spelling: preserve a different parent spelling through a project");
     const auto before = pm.baseline();
     const auto width = [] (Processor& owner) { return owner.getAPVTS().getParameter (pid::width); };
     const auto oldValue = width (*p)->getValue();
