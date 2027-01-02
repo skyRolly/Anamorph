@@ -126,6 +126,234 @@ static void storageControls (const juce::File& folder)
     target.deleteFile();
 }
 
+// The label "Default" is deliberately insufficient: the rows have
+// different origins. Exercise the real dialog while the timer can run.
+static void checkSaveTiming()
+{
+    const auto dir = state_test_filesystem::temporaryDirectory.getChildFile ("save-timing");
+    const juce::ScopedValueSetter<juce::File> scope (Manager::testPresetDirectory(), dir);
+    const juce::String name ("Default");
+    const auto file = dir.getChildFile (name + Manager::fileSuffix());
+    enum class Poll { beforeSave, duringQuestion, atCommit };
+    for (auto when : { Poll::beforeSave, Poll::duringQuestion, Poll::atCommit })
+    {
+        auto seed = std::make_unique<Processor>();
+        seed->getAPVTS().getParameter (pid::width)->setValueNotifyingHost (0.75f);
+        check (seed->getPresets().saveUser (name) == Manager::OpResult::completed,
+               "timing: seed a different User Default");
+        const auto original = read (file);
+        seed.reset();
+
+        auto p = std::make_unique<Processor>();
+        p->prepareToPlay (48000.0, 128);
+        auto& pm = p->getPresets();
+        const auto factory = pm.selection();
+        const auto first = pm.baseline();
+        const auto factoryIndex = pm.currentIndex();
+        check (factory.kind == Manager::Selection::Kind::factory && factoryIndex >= 0
+               && pm.currentName() == name && ! pm.isDirty(), "timing: start on Factory Default");
+        std::unique_ptr<juce::AudioProcessorEditor> window (p->createEditor());
+        auto& editor = dynamic_cast<Editor&> (*window);
+        auto* save = find<juce::Button> (editor, [] (auto& b) { return b.getButtonText() == "Save"; });
+        auto* label = find<juce::Button> (editor, [] (auto& b) { return b.getComponentID() == "presetname"; });
+        auto* undo = find<juce::Button> (editor, [] (auto& b) { return b.getTooltip() == "Undo"; });
+        auto* redo = find<juce::Button> (editor, [] (auto& b) { return b.getTooltip() == "Redo"; });
+        check (save && label && undo && redo, "timing: actual editor buttons and caption");
+        if (! save || ! label || ! undo || ! redo) return;
+        auto* width = p->getAPVTS().getParameter (pid::width);
+        const auto before = width->getValue();
+        width->beginChangeGesture();
+        width->setValueNotifyingHost (0.25f);
+        width->endChangeGesture();
+        const auto after = width->getValue();
+        if (when == Poll::beforeSave) p->pollUndoCoalesceFromTimer();
+        check (! juce::exactlyEqual (before, after) && p->canUndo() == (when == Poll::beforeSave),
+               "timing: gesture and the first poll are distinguishable");
+        editor.showSavePreset (true);
+        save->onClick(); // unchanged, prefilled name
+        auto* replace = find<juce::Button> (editor, [] (auto& b) { return b.getButtonText() == "Replace"; });
+        check (replace != nullptr && pm.selection() == factory && read (file) == original,
+               "timing: merely opening the question has no save effect");
+        if (replace == nullptr) return;
+        if (when == Poll::duringQuestion) p->pollUndoCoalesceFromTimer();
+        check (p->canUndo() == (when != Poll::atCommit), "timing: pending and collected histories differ before Replace");
+        replace->onClick();
+        const auto saved = read (file);
+        const auto userIndex = pm.currentIndex();
+        const auto reference = pm.baseline();
+        const auto atUser = [&]
+        {
+            return pm.selection().kind == Manager::Selection::Kind::userFile && pm.selection().file == file
+                && pm.currentIndex() == userIndex && pm.baseline() == reference && ! pm.isDirty()
+                && pm.currentName() == name && label->getButtonText() == name && label->getTitle() == name
+                && juce::exactlyEqual (width->getValue(), after);
+        };
+        check (userIndex >= 0 && userIndex != factoryIndex && saved != original && atUser(),
+               "timing: confirmed replacement selects clean User Default");
+        for (int cycle = 0; cycle < 2; ++cycle)
+        {
+            undo->onClick();
+            check (pm.selection() == factory && pm.currentIndex() == factoryIndex && pm.baseline() == first
+                   && ! pm.isDirty() && label->getButtonText() == name && label->getTitle() == name
+                   && juce::exactlyEqual (width->getValue(), before) && ! p->canUndo() && p->canRedo(),
+                   "timing: Undo returns to the clean Factory row and original parameters");
+            redo->onClick();
+            check (atUser() && p->canUndo() && ! p->canRedo(),
+                   "timing: Redo returns to clean User Default, independent of timer order");
+        }
+        check (read (file) == saved, "timing: history never restored old file bytes");
+        juce::MemoryBlock session;
+        p->getStateInformation (session);
+        auto reopened = std::make_unique<Processor>();
+        reopened->setStateInformation (session.getData(), (int) session.getSize());
+        auto& m = reopened->getPresets();
+        check (m.selection().file == file && m.currentIndex() == userIndex && ! m.isDirty()
+               && ! reopened->canUndo() && ! reopened->canRedo(),
+               "timing: session after Redo retains the correct row without retaining history");
+        p->editorBeingDeleted (window.get());
+        window.reset();
+        p->releaseResources();
+    }
+}
+
+static void editWidth (Processor& p, float position)
+{
+    auto* param = p.getAPVTS().getParameter (pid::width);
+    param->beginChangeGesture();
+    param->setValueNotifyingHost (position);
+    param->endChangeGesture();
+    p.pollUndoCoalesce();
+}
+
+static void checkSavedPosition()
+{
+    using Op = Manager::OpResult;
+    const auto dir = state_test_filesystem::temporaryDirectory.getChildFile ("save-position");
+    const juce::ScopedValueSetter<juce::File> scope (Manager::testPresetDirectory(), dir);
+    auto p = std::make_unique<Processor>();
+    auto& pm = p->getPresets();
+    auto* width = p->getAPVTS().getParameter (pid::width);
+    const auto factory = pm.selection();
+    const auto original = width->getValue();
+    const auto at = [&] (float w, const Manager::Selection& row, bool dirty)
+    {
+        return pm.selection() == row && juce::exactlyEqual (width->getValue(), w) && pm.isDirty() == dirty;
+    };
+
+    editWidth (*p, 0.25f);
+    const auto first = width->getValue();
+    check (pm.saveUser ("First") == Op::completed, "position: save an already collected edit to a new file");
+    const auto firstFile = pm.selection();
+    const auto firstBytes = read (firstFile.file);
+    editWidth (*p, 0.75f);
+    const auto last = width->getValue();
+    p->undo();
+    check (at (first, firstFile, false) && p->canUndo() && p->canRedo(),
+           "position: Undo of a later edit reaches the clean saved point");
+    p->undo();
+    check (at (original, factory, false) && ! p->canUndo(), "position: no step for Save");
+    p->redo();
+    check (at (first, firstFile, false) && pm.currentName() == "First",
+           "position: Redo of the first edit must reach the same point");
+    check (pm.saveUser ("Second") == Op::completed && p->canUndo() && p->canRedo(),
+           "position: Save As between steps preserves both stacks");
+    const auto secondFile = pm.selection();
+    const auto secondBytes = read (secondFile.file);
+    check (pm.saveUser ("Second") == Op::completed && p->canRedo(),
+           "position: saving the same sound again cannot discard Redo");
+    p->redo();
+    check (at (last, firstFile, true) && ! p->canRedo(), "position: next position retains its own identity");
+    p->undo();
+    check (at (first, secondFile, false) && pm.currentName() == "Second",
+           "position: Undo from above returns to Save As");
+    p->undo();
+    check (at (original, factory, false) && ! p->canUndo(), "position: earlier Factory point untouched");
+    check (pm.saveUser ("Zero") == Op::completed && ! p->canUndo() && p->canRedo(),
+           "position: save at the bottom with only Redo available");
+    const auto zero = pm.selection();
+    p->redo();
+    check (at (first, secondFile, false) && pm.currentName() == "Second",
+           "position: Redo from below returns to Save As");
+    p->undo();
+    check (at (original, zero, false) && ! p->canUndo(), "position: bottom position now names the saved file");
+    check (read (firstFile.file) == firstBytes && read (secondFile.file) == secondBytes,
+           "position: neither side of the history cursor rewrites a file");
+
+    // A whole step keeps its original snapshot even if automation changes
+    // the same parameter between the load and Save As.
+    check (pm.loadFile (firstFile.file) == Op::completed && p->canUndo() && ! p->canRedo(),
+           "position: real preset load created a whole step and cleared old Redo");
+    width->setValueNotifyingHost (0.75f);
+    check (pm.saveUser ("Whole") == Op::completed && ! pm.isDirty(), "position: save automated whole step");
+    const auto whole = pm.selection();
+    p->undo();
+    check (at (original, zero, false), "position: prior whole snapshot still present");
+    p->redo();
+    check (at (first, whole, true), "position: whole Redo retains its sound, dirty against the actual saved reference");
+
+    // Start a new slot history with a whole Copy. A temporary decision
+    // cannot be attached to the outgoing slot or to a pending command.
+    p->abCopyToOther();
+    p->abSwitchTo (1);
+    check (p->canUndo() && at (first, whole, true), "position: B owns a real Copy");
+    {
+        Processor::ScopedUserTransaction tx (*p);
+        check (pm.saveUser ("Copied") == Op::deferred && pm.selection() == whole,
+               "position: a deferred Save does not yet relabel B");
+    }
+    const auto copied = pm.selection();
+    check (pm.currentName() == "Copied" && at (first, copied, false), "position: B labelled at actual completion");
+    p->undo();
+    check (at (original, factory, false) && ! p->canUndo(), "position: Copy Undo still uses B's own previous state");
+    p->redo();
+    check (at (first, copied, false), "position: Copy Redo uses the saved B identity");
+    p->abSwitchTo (0);
+    check (at (first, whole, true), "position: local Save As in B leaves A alone");
+}
+
+static void checkLocalSaveReference()
+{
+    using Op = Manager::OpResult;
+    const auto dir = state_test_filesystem::temporaryDirectory.getChildFile ("local-reference");
+    const juce::ScopedValueSetter<juce::File> scope (Manager::testPresetDirectory(), dir);
+    auto a = std::make_unique<Processor>();
+    auto& owner = a->getPresets();
+    check (owner.saveUser ("Pulse") == Op::completed, "instances: seed a shared file");
+    const auto file = owner.selection().file;
+    auto b = std::make_unique<Processor>();
+    auto& other = b->getPresets();
+    check (other.loadFile (file) == Op::completed, "instances: second processor loaded that revision");
+    const auto reference = other.baseline();
+    auto* width = b->getAPVTS().getParameter (pid::width);
+    const auto initial = width->getValue();
+    const auto question = Manager::inspectSave ("Pulse");
+    editWidth (*a, 0.25f);
+    check (owner.saveUser ("Pulse") == Op::completed && ! owner.isDirty() && reference != owner.baseline(),
+           "instances: first processor overwrote the same file");
+    const auto bytes = read (file);
+    other.refresh();
+    Result response = Result::saved;
+    check (other.saveUser (question, [&] (auto result) { response = result; }) == Op::failed
+           && response == Result::changed && read (file) == bytes, "instances: old approval cannot overwrite a newer revision");
+    check (juce::exactlyEqual (width->getValue(), initial) && other.baseline() == reference && ! other.isDirty(),
+           "instances: refresh and stale refusal leave the second processor clean at its original revision");
+    juce::MemoryBlock session;
+    b->getStateInformation (session);
+    auto reopened = std::make_unique<Processor>();
+    reopened->setStateInformation (session.getData(), (int) session.getSize());
+    check (reopened->getPresets().baseline() == reference && ! reopened->getPresets().isDirty()
+           && reopened->getPresets().selection().file == file, "instances: project reopen preserves that local reference");
+    editWidth (*b, 0.25f);
+    check (other.isDirty() && ! owner.isDirty(), "instances: matching the newer disk sound is still a local edit");
+    b->undo();
+    check (! other.isDirty() && other.baseline() == reference, "instances: Undo compares with B's known sound");
+    check (other.loadFile (file) == Op::completed && ! other.isDirty() && other.baseline() == owner.baseline()
+           && ! b->canRedo(), "instances: only explicit reload adopts the newer file");
+    b->undo();
+    check (! other.isDirty() && other.baseline() == reference && juce::exactlyEqual (initial, width->getValue()),
+           "instances: Undo of explicit reload restores the local historical revision");
+}
+
 // A write changes the reference sound, not the gesture endpoints. Exercise the
 // actual caption as well as the metadata, including a Save before the next poll.
 static void checkReplacementHistory (bool polled)
@@ -290,11 +518,124 @@ static void checkSavedSlots()
     p->releaseResources();
 }
 
+static void checkSavedCommandBoundaries()
+{
+    using Op = Manager::OpResult;
+    const auto dir = state_test_filesystem::temporaryDirectory.getChildFile ("save-edges");
+    const juce::ScopedValueSetter<juce::File> scope (Manager::testPresetDirectory(), dir);
+
+    // A real gesture endpoint may differ from the bytes subsequently saved.
+    for (bool polled : { false, true })
+    {
+        auto p = std::make_unique<Processor>();
+        auto& pm = p->getPresets();
+        const auto factory = pm.selection();
+        auto* width = p->getAPVTS().getParameter (pid::width);
+        const auto before = width->getValue();
+        width->beginChangeGesture();
+        width->setValueNotifyingHost (0.25f);
+        width->endChangeGesture();
+        const auto manual = width->getValue();
+        if (polled) p->pollUndoCoalesce();
+        width->setValueNotifyingHost (0.375f);
+        const auto automated = width->getValue();
+        check (p->canUndo() == polled && ! juce::exactlyEqual (automated, manual)
+               && pm.saveUser ("Automation") == Op::completed && ! pm.isDirty(),
+               "edges: host moved the edited parameter before Save");
+        const auto user = pm.selection();
+        const auto reference = pm.baseline();
+        p->undo();
+        check (pm.selection() == factory && ! pm.isDirty() && juce::exactlyEqual (width->getValue(), before),
+               "edges: pre-edit Factory endpoint preserved");
+        p->redo();
+        check (pm.selection() == user && pm.baseline() == reference && pm.isDirty()
+               && juce::exactlyEqual (width->getValue(), manual),
+               "edges: manual endpoint is dirty against the automated file");
+        width->setValueNotifyingHost (automated);
+        check (! pm.isDirty(), "edges: automation can still bring the sound back to clean");
+    }
+
+    auto p = std::make_unique<Processor>();
+    auto& pm = p->getPresets();
+    const auto factory = pm.selection();
+    auto* width = p->getAPVTS().getParameter (pid::width);
+    const auto initial = width->getValue();
+    const auto scroll = [&] (float position)
+    {
+        Processor::ScopedWheelStep key (*p, Processor::wheelStepKeyFor (width));
+        editWidth (*p, position);
+    };
+    scroll (0.25f);
+    scroll (0.75f);
+    const auto middle = width->getValue();
+    check (pm.saveUser ("Scroll") == Op::completed, "edges: save a coalesced scroll");
+    const auto user = pm.selection();
+    const auto bytes = read (user.file);
+    scroll (0.125f);
+    p->undo();
+    check (pm.selection() == user && ! pm.isDirty() && juce::exactlyEqual (width->getValue(), middle)
+           && p->canUndo() && p->canRedo(), "edges: Save ends the old scroll chain");
+    const auto stale = Manager::inspectSave ("Scroll");
+    check (user.file.replaceWithText ("invalid") && pm.saveUser (stale, {}) == Op::failed
+           && pm.loadFile (user.file) == Op::failed && p->canUndo() && p->canRedo(),
+           "edges: refused write and bad load leave both stacks");
+    p->undo();
+    check (! p->canUndo() && pm.selection() == factory && juce::exactlyEqual (width->getValue(), initial),
+           "edges: two pre-save wheel changes form one Undo");
+    p->redo();
+    check (pm.selection() == user && ! pm.isDirty() && juce::exactlyEqual (width->getValue(), middle),
+           "edges: wheel Redo returns to the known reference despite damaged bytes");
+
+    const auto twin = dir.getChildFile ("Twin" + Manager::fileSuffix());
+    check (twin.replaceWithData (bytes.getData(), bytes.getSize()) && pm.loadFile (twin) == Op::completed
+           && ! p->canRedo() && pm.selection().file == twin,
+           "edges: a same-sound identity switch still invalidates stale Redo");
+    p->undo();
+    check (! p->canUndo() && pm.selection() == factory, "edges: same sound added no load step");
+    p->redo();
+    check (pm.selection() == user && ! pm.isDirty(), "edges: only Save may relabel the old endpoint");
+
+    // A queued Save executes on the slot the preceding command selected.
+    // The subsequent switch must see the association before it runs.
+    p->abSwitchTo (1);
+    editWidth (*p, 0.25f);
+    p->abSwitchTo (0);
+    {
+        Processor::ScopedUserTransaction tx (*p);
+        p->abSwitchTo (1);
+        check (pm.saveUser ("Queued") == Op::deferred && p->abActiveSlot() == 0,
+               "edges: write follows the switch in the existing queue");
+        p->abSwitchTo (0);
+    }
+    check (p->abActiveSlot() == 0 && pm.selection() == user, "edges: queued Save did not retag A");
+    p->undo();
+    p->redo();
+    check (pm.selection() == user && ! pm.isDirty(), "edges: A's saved point survived");
+    p->abSwitchTo (1);
+    const auto queued = pm.selection();
+    check (pm.currentName() == "Queued" && ! pm.isDirty(), "edges: actual destination B is clean");
+    p->undo();
+    check (pm.selection() == factory && ! p->canUndo(), "edges: B's earlier endpoint is still Factory");
+    p->redo();
+    check (pm.selection() == queued && ! pm.isDirty(), "edges: B's Redo returns to the queued Save");
+
+    juce::MemoryBlock session;
+    p->getStateInformation (session);
+    editWidth (*p, 0.5f);
+    p->setStateInformation (session.getData(), (int) session.getSize());
+    check (pm.saveUser ("After Restore") == Op::completed && ! p->canUndo() && ! p->canRedo(),
+           "edges: Save cannot recreate discarded project history");
+}
+
 static void run()
 {
+    checkSaveTiming();
+    checkSavedPosition();
+    checkLocalSaveReference();
     checkReplacementHistory (true);
     checkReplacementHistory (false);
     checkSavedSlots();
+    checkSavedCommandBoundaries();
     std::printf ("Preset replacement: direct file identity, explicit choice and queued Save ownership\n");
     const auto dir = state_test_filesystem::temporaryDirectory.getChildFile ("replace-choice");
     check (dir.createDirectory().wasOk(), "private preset directory created");

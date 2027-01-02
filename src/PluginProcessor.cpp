@@ -1810,43 +1810,43 @@ void AnamorphAudioProcessor::pollUndoCoalesce()
     flushDeferredCommands();
 }
 
-// ADR-0036 ROUND 28 (Devin R802-807). THE SAVE'S RE-BASELINE, WITHOUT THE WAIT.
+// ADR-0036 round 28 (R802-807): Save can run inside parameter dispatch.
+// Its command gate already tried the host-state drain BEFORE acquiring
+// soundReplacement. Never use the blocking poll here. A second drain
+// would invoke the host under that lock (State test 27).
 //
-// A preset save is a state command by the same door as Undo -- the editor's Save button is a
-// message the host's pump can deliver from inside a parameter dispatch -- and `PresetManager::
-// saveUser` passes the same admission every other command does. What this function replaces is the
-// BLOCKING `pollUndoCoalesce()` the `onSaved` hook used to call, whose drain and whose
-// `currentStateSet` are two of the acquisitions R802 names.
-//
-// NO DRAIN HERE, for the reason `pollUndoCoalesce` no longer has one: the save's admission already
-// drained, with the non-blocking arm and OUTSIDE the lock it then took. Draining again from in here
-// would run the adoption's host callout underneath that held lock, which is the inversion State
-// test 27 measured.
-//
-// THE TRY IS NOT REDUNDANT WITH THAT LOCK, it is what makes this function safe for a caller that
-// does NOT hold it. Reached from `saveUser` it is the gate's own lock re-entered on this thread and
-// always succeeds; written as a try, the function carries its own guarantee rather than inheriting
-// one. On failure nothing is consumed and `committedNeedsResync` carries the snapshot forward,
-// which is the repair path `syncCommitted (false)` has used since round 21 and
-// `pollUndoCoalesceAdopted` reads at its first line. The saved BYTES are unaffected either way --
-// they were written before this runs -- so a refused re-baseline costs at most one tick of a stale
-// dirty-star, never a wrong file.
+// The try re-enters the gate's lock on this thread. Keep this operation
+// non-blocking even if called without admission. Failure consumes nothing:
+// the next poll retakes the snapshot via committedNeedsResync, as with
+// syncCommitted (false). The file was already written.
 void AnamorphAudioProcessor::rebaselineAfterSave()
 {
     {
         const juce::ScopedTryLock notWhileReplacing (soundReplacement);
         if (! notWhileReplacing.isLocked())
         {
-            committedNeedsResync = true;   // the next poll retakes it; nothing else is decided here
+            committedNeedsResync = true;
             return;
         }
 
-        // Held across both on purpose. The flush FIRST, so a settled-but-unpolled gesture becomes
-        // its own undo step before the baseline moves onto the saved preset -- without it
-        // `syncCommitted` clears `pendingGestureCommit` and the edit silently stops being undoable,
-        // which is the rule the round-25 comment on `onSaved` states and this keeps.
+        // Collect any completed edit before syncCommitted clears the batch.
         pollUndoCoalesceAdopted();
         syncCommitted();
+
+        // ADR-0008: label both returns to this saved position, even if
+        // the timer already committed the edit. Never overwrite captured
+        // values with live parameters that automation may have moved.
+        // The other slot and the far ends of these steps keep their
+        // identities. Same-file references were refreshed before publication.
+        const auto label = [this] (StateSet& point)
+        {
+            point.name = committed.name;
+            point.baseline = committed.baseline;
+            point.selection = committed.selection;
+        };
+        auto& steps = abUndo[abActive];
+        if (! steps.undo.empty()) label (steps.undo.back().after);
+        if (! steps.redo.empty()) label (steps.redo.back().before);
     }
 
     flushDeferredCommands();
