@@ -2508,19 +2508,19 @@ void AnamorphAudioProcessor::abCopyToOther()
     abEnsureInit();
     abSlot[abActive] = currentStateSet();
     const int other = abActive == 1 ? 0 : 1;
-    // Record the target slot's pre-copy state so undoing on that slot reverts the
-    // Copy without disturbing the active slot's history (#12).
-    // The second and last WHOLE-state entry (ADR-0008 as amended, round 14): a Copy wholesale
-    // replaces a slot that is not even the live sound, so there is nothing to attribute per
-    // parameter -- and the entry is only ever applied once the user is standing on that slot.
+    // As with a preset load, a change replaces the whole destination
+    // (ADR-0008). Keep both captures and the program publication even
+    // when the other slot already represents exactly the copied state.
     UndoEntry entry;
     entry.before = abSlot[other];
-    abUndo[other].redo.clear();
-    abSlot[other] = currentStateSet(); // overwrite the other slot with the FULL state set (#6)
+    abSlot[other] = currentStateSet();
     entry.after = abSlot[other];
-    // ADR-0008's 128-entry-per-slot bound applies HERE too, and until round 16 it did not: this
-    // was the one append that never enforced it, and a Copy's entry is the expensive kind.
-    pushCapped (abUndo[other].undo, std::move (entry));
+    if (! sameCopyState (entry.before, entry.after))
+    {
+        auto& history = abUndo[other];
+        history.redo.clear();
+        pushCapped (history.undo, std::move (entry));
+    }
     publishProgram();                  // both slots moved and no preset metadata did (D-2)
 }
 
@@ -3588,4 +3588,31 @@ void AnamorphAudioProcessor::setStateInformation (const void* data, int sizeInBy
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new AnamorphAudioProcessor();
+}
+
+// Compare only what applying the two snapshots would restore. A tree can
+// have legacy text, repaired fields or a different shared Bypass value.
+// The rounded dirty signature also omits slot-local values such as ADV.
+bool AnamorphAudioProcessor::sameCopyState (const StateSet& a, const StateSet& b) const
+{
+    if (a.name != b.name || a.baseline != b.baseline || a.selection != b.selection)
+        return false;
+
+    // JUCE File equality can ignore case. The stored user path is exact.
+    if (a.selection.kind == anamorph::PresetManager::Selection::Kind::userFile
+        && a.selection.file.getFullPathName() != b.selection.file.getFullPathName())
+        return false;
+
+    for (auto* parameter : getParameters())
+    {
+        const auto* rp = dynamic_cast<const juce::RangedAudioParameter*> (parameter);
+        if (rp == nullptr || isViewParam (rp->paramID)) continue;
+        const auto bits = [rp] (const StateSet& slot)
+        {
+            const auto node = slot.params.getChildWithProperty ("id", rp->paramID);
+            return std::bit_cast<std::uint32_t> (anamorph::sessionNormalisedValue (*rp, node).normalised);
+        };
+        if (bits (a) != bits (b)) return false;
+    }
+    return true;
 }

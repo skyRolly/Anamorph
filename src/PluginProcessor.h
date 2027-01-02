@@ -709,6 +709,7 @@ private:
     };
     StateSet currentStateSet();                  // current params + live preset meta
     void applyStateSet (const StateSet&);        // restore params (keeping view) + meta
+    bool sameCopyState (const StateSet&, const StateSet&) const;
     void resetBatchOwnership();
     // ROUND 17. THE ONE PLACE A `before` ENDPOINT IS WRITTEN, and it writes each one exactly once:
     // the instant the pending batch first takes that parameter. A second declaration of an
@@ -716,7 +717,6 @@ private:
     // later gesture, snapshot and automation write in the same batch.
     void noteFirstOwnership (int index, float beforeNorm) noexcept;
 
-    // Undo helpers
     static bool isViewParam (const juce::String& id) noexcept;
     // Record ONE undo step spanning a preset load (a gesture-less setValueNotifyingHost burst the
     // coalescer would otherwise fold silently into the baseline). Bracketed by the PresetManager hooks.

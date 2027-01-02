@@ -763,7 +763,7 @@ controls do not replace real Valgrind or final-head CI. Evidence:
 ## Completed edit before A/B polling — NR-022 / State test 149
 
 `tests/ab_undo_tests.h::testAbSwitchPreservesACompletedUnpolledEdit` runs in the
-ordinary state suite and alone through `AnamorphStateTests --ab-pending-undo-probe`.
+ordinary state suite and through `AnamorphStateTests --ab-pending-undo-probe`.
 It uses the real processor and parameter gestures without sleeps or message pumping.
 A completed Width edit followed by A→B→A must retain its Undo/Redo endpoints even
 when the coalescer timer has not polled. The test repeats the cycle and exercises
@@ -784,6 +784,17 @@ Source-citation positions and four historical re-aim targets moved mechanically;
 expected tokens/checker behavior are unchanged. This fix does not alter audio,
 serialization, parameter identities, admission/locking or reported latency.
 
+
+## A/B Copy and both stacks - State test 149
+
+The same focused probe and the normal State suite also run
+`testIdenticalAbCopy` in [ab_undo_tests.h](../../tests/ab_undo_tests.h).
+Copy in each direction across the 128-entry cap. Identical copies must
+preserve the original change, the source gesture and target Redo, including
+a position between two gestures. A changed Copy must still branch history.
+Check exact raw values, ADV, multiband solo, Bypass, name, baseline, factory
+ID, user path spelling and decoded or missing slots. State test 89 remains
+the positive bound check with 130 different copies.
 
 ## P1 replacement regressions and customer notes (2026-10-30)
 
