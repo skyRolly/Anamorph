@@ -238,3 +238,33 @@ decision preserved above it:
   evidence that the saved state is unchanged — the saved state gained six additive fields, by
   design and with approval.
 - History: CHANGELOG.md `[0.9.2]`; PR #100.
+
+## Accepted amendment - local save identity, 2027-01-02 UTC
+
+The owner approved option C and storage-aware spelling for PR #360.
+The pre-existing path rule alone missed a confirmed overwrite when the
+entered name differed from the directory entry only in capitalization.
+
+- Save binds the entered spelling to the verified direct child. For a
+  replacement, retain the original directory spelling backed by the
+  pinned file identity. Reconcile that spelling, the requested leaf and
+  the resulting catalog row on success. Use exact paths for matching
+  saved references. Prefer an exact row even on a platform where JUCE
+  file equality ignores case. Two distinct files may have identical
+  bytes and names differing only by case. Neither case folding nor a
+  matching title or sound authorizes replacement or relates those files.
+- In the saving processor refresh the clean reference of that User file
+  in the committed state, both A/B slots and both ends of both stacks
+  before program publication. Use the original captured sound. Preserve
+  other selections, including a same-named factory preset and external
+  files. Independently, associate the active saved position as specified
+  by [ADR-0008](ADR-0008-custom-per-ab-undo.md).
+- Instances retain their own reference even in the same project. Another
+  instance's write, a rescan, damage or deletion on disk does not change
+  that reference. Explicit Load uses the existing validation and adopts
+  its own result. No watchers, canonicalization of arbitrary session paths,
+  re-reading a preset for Undo, or new audio-thread work.
+
+The existing session encoding and historical unknown-selection fallback
+stand. The new rule applies to subsequent successful writes. It cannot
+recover unrecorded revision history in an old project.

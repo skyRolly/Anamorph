@@ -177,6 +177,18 @@ used for the file. Reuse it in this instance for the matching user path
 do not publish a new reference. No extra disk lookup or change to the
 preset reader, serialized fields or Save transaction is required.
 
+### Accepted amendment for PR #360 (2027-01-02 UTC)
+
+The owner approved the saved-position and spelling rules in ADR-0008
+and ADR-0024. At Save only, allow directory metadata checks to bind the
+original and published names to their actual entries. They supply no
+additional permission to write. Keep the exact revision, single capture,
+stage, final check, atomic commit and completion rules. When storage cannot
+prove that two spellings refer to one entry, never update an unrelated
+entry by guessing. The star still uses the in-memory reference, with no
+file reads on Undo, Redo or the timer. This amendment is independent of
+0.11.2 and makes no native-host or accessibility acceptance claim.
+
 ## Consequences and acceptance tests
 
 - Seed known bytes and selection, edit Width, and witness actual input and both
