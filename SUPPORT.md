@@ -15,9 +15,10 @@ testing the build, and the definition of what a usable test report contains.
 Having a test build gives you permission to **install it, use it, and report what you find** —
 nothing else. Specifically:
 
-- **No source-code rights.** You do not receive Anamorph's source code, and holding a test build
-  gives you no right to receive, read, request or reverse engineer it. The technical documentation
-  in this repository is not a source-code licence.
+- **No source-code grant.** A test build does not grant permission to reuse
+  or redistribute the source. Public access to the repository and any
+  rights provided separately by law or other terms are independent of
+  testing permission.
 - **No redistribution.** Do not pass builds, installers, links or credentials to anyone who was
   not given them by the project owner.
 - **Evaluation only.** Your permission lasts as long as the owner runs the testing programme, and
@@ -27,10 +28,9 @@ nothing else. Specifically:
   in this repository — if the owner gave you the build under one, it came from them directly and
   not from this document.
 
-The draft terms are in [`EULA.md`](https://github.com/skyRolly/Anamorph/blob/main/EULA.md)
-§2.1 (the evaluation grant), §3 (the restrictions) and §10 (how long it lasts) — marked as a
-draft; no approved licence exists yet, see
-[`docs/COMMERCIAL_STATUS.md`](https://github.com/skyRolly/Anamorph/blob/main/docs/COMMERCIAL_STATUS.md).
+The Linux installer displays the [R2 terms](https://github.com/skyRolly/Anamorph/blob/main/EULA.md)
+for the planned US release. Running the installer during testing does not
+expand your existing permission. Keep the build private.
 
 **Treat it as pre-release.** Every automated gate passing means the build is *"ready to audition,"
 not final* — do not put it on production work you cannot afford to redo. Known limitations are

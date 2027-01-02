@@ -32,6 +32,14 @@ including in entries written before 0.9.9 gave it that name.
   the name field so you can keep both presets. A new name still saves in one step.
   Evidence: commits `e7008967e8aa4d143b02f2bd2bb974da9da351a7`, `be62a2dc8713299ff7b9f782288d1d49c31ab248` and `c7d0ab548380247492bca99a34ad0577fcc6a035`, State and editor controls, ADR-0085. [Partially Verified]
 
+### Changed
+
+- **Linux installation.** Review the licence offline and type `y` or `yes`
+  to install or update the VST3. Press Enter to cancel. The destination
+  flags still work, but installation now requires a terminal. You can
+  uninstall without accepting new terms.
+  Evidence: commit `63f9977b36829b6ffd2ccd56934be89870ea71b5`, Linux installer regressions, ADR-0069. [Partially Verified]
+
 ### Fixed
 
 - **Preset changes after Undo and Redo.** After you overwrite a user
@@ -46,6 +54,11 @@ including in entries written before 0.9.9 gave it that name.
   Other users can access a system install after private ZIP extraction.
   Installation and removal preserve nonempty files at the link probe paths.
   Evidence: commit `99c63b34c2ccc5a3c3f723a9ccacf6ce0a191483`, Linux installer regressions, ADR-0069. [Partially Verified]
+
+- **A/B Copy.** Copying an identical setup no longer adds an empty Undo
+  step or clears Redo in the other slot. A different preset reference
+  still counts as a change even if the sound is the same.
+  Evidence: commit `ba405001aa7ef041a3060fe9600b398406c41c6b`, State test 149, ADR-0008. [Partially Verified]
 
 ## [0.11.1] — 2026-12-30
 

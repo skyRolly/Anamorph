@@ -18,12 +18,11 @@ conditions for the planned free binary release. Use RollyTech throughout
 the proposed terms. This wording does not assert registration or establish
 signing eligibility. Verify required disclosures before any public offer.
 
-Prepare a no-charge US launch for mixing engineers on Linux, Windows and
-macOS. The intended licence permits personal and commercial audio work,
-sharing the official link and managed internal installation. It would not
-permit public mirroring or distribution of modified builds. Source terms
-and end-user terms require separate adoption. These instructions change no
-current rights, repository access, release assets or publication status.
+**Owner decision, 2027-01-01 UTC.** Prepare the Linux VST3 installer
+for a no-charge US launch. [R2](../EULA.md) permits personal and commercial
+audio work under its terms for an identified release. Each installation
+requires a decision. This approval does not authorize public distribution,
+unattended installation, repository changes or a sale.
 
 The 2026-09-27 review narrowed decision 6 to the trademark status of the
 product and company names when the fourth widening algorithm became Dimensional.
@@ -36,8 +35,8 @@ product and company names when the fourth widening algorithm became Dimensional.
 |---|---|
 | **Model** | Proprietary. The 2026-07-26 commercial model remains historical context. The first public offering in preparation is freeware. |
 | **Source availability** | The repository is publicly readable. No product source licence is declared. See section 4, items 2 and 5. |
-| **Own licence terms** | **None declared.** There is no `LICENSE` file at the repository root and no EULA is presented by any installer. Absent a grant, all rights are reserved by default. Tracked as **KI-015** / **RISK-006** / **RH-R11**. |
-| **Draft terms that exist** | [EULA](../EULA.md) for review only. It has no effect and does not ship. |
+| **Own licence terms** | No source licence. See KI-015, RISK-006 and RH-R11. |
+| **Binary agreement** | The Linux VST3 script presents [R2](../EULA.md). The earlier evaluation draft is historical. Other platforms do not present it. |
 | **Price / sale channel** | No sale in the planned first offering. No purchase, activation, key or entitlement mechanism exists. A paid model remains out of scope. |
 
 ## 2. Current phase — internal testing
@@ -49,10 +48,9 @@ The **0.11.1** pre-1.0 Draft is unpublished and remains in the
   route produced the 0.11.1 Draft from an annotated tag. The owner
   confirmed Level 5 for this scope. Publication still requires separate
   authorization and a manual maintainer action.
-- **No Anamorph EULA is in force** (`EULA.md` §0, and §1 above). Testers hold builds by the owner's
-  direct permission, for evaluation and reporting only; `EULA.md` §2.1 is the **draft** wording
-  intended to cover that phase, not its source. The tester-facing statement is
-  [`SUPPORT.md`](../SUPPORT.md) §1.
+- **Engineering builds** remain subject to the owner's direct testing
+  permission. See [SUPPORT.md](../SUPPORT.md). The R2 prompt grants no
+  right to publish internal builds.
 - Feedback runs through the project's testing channel, defined in `SUPPORT.md`.
 - Public distribution requires separate authorization and completion of the applicable items in section 4.
 
@@ -75,16 +73,11 @@ internal/testing class (`SUPPORT.md` §1 and the bug-report form) and the develo
 it drives the JUCE-tier consequence (`KI-015`, `RISK-006`, `RH-R11`). User-facing documents are
 deliberately **not** repeat-labelled (owner instruction, 2026-07-26).
 
-**Which documents are published as release assets — a deliberate split.** `EULA.md` is **not**
-published, because it is an unapproved draft: shipping it would present it as terms in force,
-which `EULA.md` §0 explicitly denies. `TRADEMARKS.md` and this file are internal-facing and are
-not published either. `PRIVACY.md` is currently repo-only as well; the repository is public
-(§4 item 5), so testers reach `EULA.md`, `PRIVACY.md` and this file by the absolute GitHub URLs
-`SUPPORT.md` links, while `TRADEMARKS.md` is reachable only from `README.md` and `EULA.md` §4.
-None of them travels with an offline download. *Adding `PRIVACY.md` to the release assets is a
-two-line `release.yml` change (a staging `cp` plus an asset argument to `gh release create`) and a
-reasonable next step — it is a packaging-behaviour change and therefore an owner call, not one
-this documentation pass makes.*
+**Offline copies.** The Linux VST3 script embeds only R2. The repository
+`EULA.md` also includes a historical proposal and is not a separate asset.
+The Draft asset set does not include the privacy notice, trademark record
+or this index. Verify access to the matching notices and privacy text
+before opening a distribution channel.
 
 **Signing status:** macOS bundles are ad-hoc signed and **not notarized**; Windows installers are
 **not** Authenticode-signed (`KI-002`, `RH-PR-3`/`RH-PR-5`). Both are user-visible on first launch
@@ -100,12 +93,12 @@ were supplied. Reassess material changes to the licence, use or parties.
 |---|---|---|---|
 | 1 | **Commercial JUCE 9 licence.** Eligibility and applicable conditions confirmed by the owner for the planned free release. | Reassess if scope changes | [Dependency record](../THIRD_PARTY_LICENSES.md#open-licensing-decisions), RH-F1 |
 | 2 | **Anamorph rights.** Verify licensing authority, required disclosures, source notice and permissions under the RollyTech name. | Public distribution | KI-015, RISK-006, RH-R11 |
-| 3 | **End-user terms.** Prepare only explicit acceptance before installation. Current installers do not present the agreement. Keep manual, portable and unattended delivery on hold. | Public distribution | [Draft](../EULA.md), RH-F1 |
+| 3 | **End-user terms.** Verify [installer agreement](procedures/PACKAGING.md#installer-agreement-review) on the actual release. Keep manual, portable and unattended delivery on hold. | Public distribution | [R2](../EULA.md), RH-F1 |
 | 4 | **Steinberg.** Owner confirmed applicable conditions. Check final materials against those conditions separately from the SDK code licence. | Final presentation | [Mark review](../TRADEMARKS.md), RH-F2 |
 | 5 | **Access.** The repository is public with forking enabled. A private source and public distribution split is a proposal only. Preserve existing evidence and check links, notices and artifact readership before any change. | Channel readiness | [Packaging](procedures/PACKAGING.md) |
 | 6 | **Product and brand.** Owner confirmed intended use. No registration is asserted. | Any later registration claim | [Names](../TRADEMARKS.md) |
 | 7 | **Support privacy.** Verify required disclosures, contact, access, provider copies and the selected 90/30-day deletion schedule before opening private support. | Public support | [Privacy](../PRIVACY.md) |
-| 8 | **Feedback.** Preserve contributor ownership and agree a limited permission for suggestions. | Public terms | [Draft](../EULA.md) |
+| 8 | **Feedback.** R2 section 4 covers optional suggestions. Identity, attachments and other uses remain separate. | Verify each channel | [R2](../EULA.md) |
 
 ## 5. What engineering has already discharged
 
@@ -123,7 +116,7 @@ So that these are not re-opened as if outstanding:
 - **Installers** for Windows and macOS, plus Linux install scripts (`RH-PR-5b`/`RH-PR-6`) — built
   in CI from the same validated staging directories as the zips.
 - **User and tester documentation.** `docs/user/` (manual + installation guide), `SUPPORT.md`.
-- **Legal/product documents.** `EULA.md` (draft), `PRIVACY.md`, `TRADEMARKS.md`, this record.
+- **Legal/product documents.** `EULA.md` (Linux R2 and historical draft), `PRIVACY.md`, `TRADEMARKS.md`, this record.
 
 ## 6. Preconditions for a commercial release
 

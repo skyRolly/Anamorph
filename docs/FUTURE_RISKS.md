@@ -407,7 +407,12 @@ sanctioned staleness-hint pattern, H3/H4/H11 are bounded Class-B changes); befor
 | RISK-014 | **RESOLVED 2026-09-19 (round 51, ADR-0056), COMPLETED 2026-09-21 (round 53)** — both host-state XML parser surfaces (the session chunk and each A/B slot payload) are bounded at 256 KB / depth 8 / no `DOCTYPE` before `juce::parseXML`, each on its own. Round 51's closure claim was overstated: the boundary admitted an opening tag whose quote never closes, and a 12 KB chunk still SIGSEGV'd until round 53 refused it. Valid and legacy sessions are unchanged in both rounds | — | — |
 | RISK-015 | Host state accepts first-document/trailing-content, NUL-hidden tail, invalid UTF-8 and some parseable truncated chunks that preset files refuse | Low for the tested bounded cases — silent recovery or defaulting rather than refusal | Mechanism verified on JUCE 9.0.4 by State 116 E and State 144 on both outer/inner surfaces; truncation is not uniformly accepted. Additional restrictions need an owner ruling; see the 0.9.10 decision package. |
 | RISK-016 | **RESOLVED 2026-09-21 (round 53)** — the three `fuzz` corpus seeds were stored in a container no pinned JUCE writes, so they decoded to nothing and the release-blocking fuzz budget started from inputs that reached no parser | Medium (were it reached) | — |
+| RISK-017 | Native Intel AU timer exception after validation remains open | Mandatory job abort | Intermittent |
+| RISK-018 | ScopeBuffer payload race mitigated on main under ADR-0070 | Historical exposure | Field incidence unknown |
+| RISK-019 | Rerunning older research workflows can recreate misleading installers | Medium, research only | External copies unverified |
+| RISK-020 | Reversed source-time reads in an unguarded reference model | Research only | Counterexample verified |
 | RISK-021 | Recurrent Rosetta Test 61 failure; cause and product impact unconfirmed | Unassessed for product; CI gate failure confirmed | Intermittent observation; rate unknown |
+| RISK-022 | Native Intel AppKit callback completion remains open | Mandatory test failure, product impact unconfirmed | Repeated observation, rate unknown |
 
 ---
 
@@ -1448,12 +1453,12 @@ mitigation. Do not invent risks to fill the template.
   (`parameterValueChanged`); `src/PluginParameters.h` (`normalisedAsRendered`, the grid note);
   `src/PluginParameters.cpp` (the raw-value discrete parameters). Measured by State test 86 leg W.
 
-## RISK-006 - Undeclared licensing for Anamorph source and binaries
-- **Risk:** The repository root has **no `LICENSE` file** and neither installer presents an
-  end-user agreement, so the terms under which Anamorph's own source and binaries are offered are
-  undeclared. `EULA.md` is an **unapproved draft** (not in force, not shipped) and does not
-  change that. The owner confirmed applicable JUCE 9 free-tier, Steinberg and
-  brand conditions for the planned no-charge offering on 2026-12-31 UTC.
+## RISK-006 - Product rights and delivery of terms
+- **Risk:** The repository has no source `LICENSE`. The owner confirmed
+  applicable JUCE 9 free-tier, Steinberg and brand conditions on
+  2026-12-31 UTC and approved R2 for the Linux VST3 installer on
+  2027-01-01 UTC. Manual copies, the portable app and other platforms
+  bypass the decision. No publication permission follows from access.
 - **Impact:** An end user cannot infer the right to install a binary or
   distribute a copy from repository access. The release page carries
   versioned third-party notices, but per-push artifacts are a separate
@@ -1595,15 +1600,17 @@ mitigation. Do not invent risks to fill the template.
   The pinned SDK lets a conformant host hand the run loop over EITHER through the factory/host
   context OR only through `IPlugFrame`. In the second kind of host JUCE registers the loop at
   editor attach (`attached()`, `viewRunLoop.emplace`) and unregisters it at editor removal
-  (`removed()`, `viewRunLoop.reset()`), and nothing restarts the internal thread until the shared
-  `EventHandler` is destroyed at unload. Between an editor close and the next editor open, no
-  thread services the plug-in's message queue.
-- **Impact:** every JUCE-message consumer in the plug-in pauses with the editor closed in such a
-  host: the D-1 latency timer — an audio-thread latency request (Drive/Algorithm automation with
-  oversampling engaged) is then reported not within 50 ms but when the editor next opens — and
-  the APVTS's own value-flush timer. `prepareToPlay` is unaffected: the host's UI thread stays
-  the tagged message thread, so its report is synchronous. No crash and no undefined behaviour;
-  a stale host PDC until the editor reopens.
+  (`removed()`, `viewRunLoop.reset()`). Once the last registered loop is gone,
+  the internal thread does not restart until the shared `EventHandler`
+  is destroyed. Before the first attachment the internal thread can
+  still run. Another open instance can also keep a loop attached.
+- **Impact under the current contract:** a queue-dependent request can
+  remain pending until a loop resumes. This can affect timer delivery and
+  APVTS flushing. UI-thread activation can report synchronously even
+  after detachment. Since [ADR-0034](architecture/LATENCY_MODEL.md),
+  Drive or Algorithm automation at a fixed Oversampling setting leaves
+  the reported latency unchanged. A missing notification for those moves
+  cannot establish queue starvation or stale host compensation.
 - **Likelihood (evidence-based):** **Low, and no longer unknown.** The predicted failure was
   looked for on a real Linux host and did not occur (the 2026-09-02 REAPER result below). It began
   as a wrapper-behaviour finding verified by reading the pinned tree; a host that provides the run
@@ -1661,7 +1668,17 @@ mitigation. Do not invent risks to fill the template.
 - **Mitigation:** recorded, not fixed — any change (restarting the internal message thread on
   unregister, or a host-independent delivery) is a threading-model change and an
   Architecture-Review-Gate item, and D-1 is not reopened by this entry's existence — the REAPER
-  result is if anything evidence against needing one. The host census has its first data point and
-  REAPER passed; extending it to another Linux host is the only remaining step, and it is an
-  observation, not a code change: close the editor, automate Drive across the engage threshold with
-  oversampling on, and watch whether the host's PDC updates within 50 ms.
+  result is evidence against needing one. Keep the historical measurements
+  above in their original scope. Use the [current listening and reporting
+  controls](procedures/LEVEL5_AUDITION.md#current-latency-controls) for a new host.
+- **Offline check, 2027-01-01 UTC.** A private Linux x86-64 host loaded
+  the [integrated VST3](https://github.com/skyRolly/Anamorph/actions/runs/53109506499/artifacts/18390176521)
+  at `555518104f02`. With the loop available only through `IPlugFrame`,
+  attachment registered two descriptors and removal left none. At
+  48 kHz and 256 frames, the UI-thread restore and activation path
+  reported 0, 4, 6 and 6 samples for Off, 2x, 4x and 8x, both with the
+  editor open and after removal. A Drive move from 0 to 12 dB and back
+  changed the render without another latency notification. Separately,
+  before any editor or factory loop registration, latency notifications
+  could arrive after rendering began. This does not exercise a pending
+  timer after detachment, prove live host PDC or close the risk.

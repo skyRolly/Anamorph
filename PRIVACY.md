@@ -19,7 +19,7 @@ service. This document is not legal advice.
 | Fact | Evidence |
 |---|---|
 | The embedded web browser is disabled and libcurl is not linked, for every target — the plug-in, both test binaries, and the three off-by-default developer executables (benchmark, DSP dump, fuzz harness) | `CMakeLists.txt:510-511` (`JUCE_WEB_BROWSER=0`, `JUCE_USE_CURL=0`), `CMakeLists.txt:560, 564`, `CMakeLists.txt:612, 616`, `CMakeLists.txt:654, 658`, `CMakeLists.txt:697, 701`, `CMakeLists.txt:740, 744` |
-| The release linker can discard unused code. This setting alone does not establish network behavior. | `CMakeLists.txt:329` (`-Wl,--gc-sections`), `CMakeLists.txt:325` (`-Wl,-dead_strip`, Apple), `CMakeLists.txt:141` (`/OPT:REF`, MSVC) |
+| The release linker can discard unused code. This setting alone does not establish network behavior. | `CMakeLists.txt:329` (`-Wl,--gc-sections`), `CMakeLists.txt:298` (`-Wl,-dead_strip`, Apple), `CMakeLists.txt:141` (`/OPT:REF`, MSVC) |
 | JUCE's own usage reporting and splash screen are disabled | `CMakeLists.txt:532-533` (`JUCE_DISPLAY_SPLASH_SCREEN=0`, `JUCE_REPORT_APP_USAGE=0`) |
 | No analytics, telemetry, crash-reporting or update-check code exists in `src/` | no such symbol appears anywhere under `src/` |
 

@@ -81,8 +81,8 @@ Anamorph/
 ├── THIRD_PARTY_LICENSES.md Verified inventory of every third-party component: purpose, origin,
 │                           licence, obligations, what is compiled in vs only vendored, and the
 │                           open licensing decisions. Re-verify after any JUCE bump.
-├── EULA.md                 Anamorph's own end-user terms — an UNAPPROVED DRAFT, not in force and
-│                           not shipped by any installer; every open owner/legal decision marked.
+├── EULA.md                 Linux VST3 R2 text and the earlier evaluation draft,
+│                           with their different scopes marked.
 ├── PRIVACY.md              What Anamorph collects (nothing), sends (nothing) and writes to disk;
 │                           every claim cited to source. Legal class, derived from the code.
 ├── TRADEMARKS.md           Product/company name status, third-party marks used descriptively, and
@@ -336,7 +336,7 @@ docs/
                      CHANGELOG, TESTING, RELEASE, DEPENDENCY, CODE_STYLE)
 ```
 
-Evidence [Verified]: file tree from the repository, CMakeLists.txt:126-396 (hardening interface),
+Evidence [Verified]: file tree from the repository, CMakeLists.txt:126 (hardening interface),
 CMakeLists.txt:407-419 (`AnamorphDSP` and the separate LR4 diagnostic selection),
 CMakeLists.txt:433-450 (`juce_add_plugin`), and the `src/` listing.
 

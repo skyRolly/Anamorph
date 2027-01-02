@@ -763,7 +763,7 @@ controls do not replace real Valgrind or final-head CI. Evidence:
 ## Completed edit before A/B polling — NR-022 / State test 149
 
 `tests/ab_undo_tests.h::testAbSwitchPreservesACompletedUnpolledEdit` runs in the
-ordinary state suite and alone through `AnamorphStateTests --ab-pending-undo-probe`.
+ordinary state suite and through `AnamorphStateTests --ab-pending-undo-probe`.
 It uses the real processor and parameter gestures without sleeps or message pumping.
 A completed Width edit followed by A→B→A must retain its Undo/Redo endpoints even
 when the coalescer timer has not polled. The test repeats the cycle and exercises
@@ -784,6 +784,17 @@ Source-citation positions and four historical re-aim targets moved mechanically;
 expected tokens/checker behavior are unchanged. This fix does not alter audio,
 serialization, parameter identities, admission/locking or reported latency.
 
+
+## A/B Copy and both stacks - State test 149
+
+The same focused probe and the normal State suite also run
+`testIdenticalAbCopy` in [ab_undo_tests.h](../../tests/ab_undo_tests.h).
+Copy in each direction across the 128-entry cap. Identical copies must
+preserve the original change, the source gesture and target Redo, including
+a position between two gestures. A changed Copy must still branch history.
+Check exact raw values, ADV, multiband solo, Bypass, name, baseline, factory
+ID, user path spelling and decoded or missing slots. State test 89 remains
+the positive bound check with 130 different copies.
 
 ## P1 replacement regressions and customer notes (2026-10-30)
 
@@ -929,6 +940,42 @@ The ordinary-user helper recorder, where present, still models root metadata and
 cannot establish real privileged interpretation. Installer artifacts remain gated
 by their actual installed-resource checks. No kernel/security setting changes,
 exploits or unrelated fuzz campaigns are part of these checks.
+
+### macOS Release link coverage
+
+Follow the normal universal Release job on a clean tree. Before stripping,
+run `python3 scripts/check_macos_lto.py --capture build "$receipt"` with
+a new receipt path outside the staging tree. Keep the build directory.
+After normal extraction, stripping and signing, run
+`python3 scripts/check_macos_lto.py --verify dist "$receipt"` in the same
+workspace. The final job step also runs `python3 scripts/test_macos_lto.py`
+for malformed, missing, interchanged and stale inputs.
+
+For each AU, VST3 and Standalone architecture, require the expected
+`N_OSO` path, CPU and object type, matching recorded timestamp when
+present, and unchanged object identity and digest. Verify the packaged
+code section and UUID against the unstripped image and the dSYM UUID
+against the packaged slice. Require debug information, line tables, the
+correct wrapper, the format entries and three shared source locations
+(processor, editor and preset writer). Inspect the 30 address results
+across six slices. Derive addresses each run. Investigate toolchain or
+source changes that move a function. Preserve failed evidence and the
+original matched images before considering a different witness.
+
+These are build-time checks. For retained downloads, use the independent
+offline checks below with artifacts from the same run. Do not substitute a
+rebuild or assume that symbol coverage establishes host stability.
+
+The [2027-01-01 nonshipping comparison](https://github.com/skyRolly/Anamorph/actions/runs/53148954279/job/164583521015)
+used a clean universal Release build on Apple Silicon with Ninja. Relinking
+the same inputs with the previous shared path produced identical `__text`
+in all six slices. Relinking AU refreshed its two objects and left the
+other four untouched. All 30 locations resolved. Moving the arm64 VST3
+object away, substituting the x86_64 object and replacing it with the
+Standalone arm64 object each failed the intended check. Restoring the original gave the same 30 results.
+Thin builds, Xcode, Make and multiple configurations were exercised with
+small link fixtures. This comparison covers these inputs and cannot
+supply missing information for a historical binary.
 
 ### Offline macOS source locations
 
@@ -8075,6 +8122,16 @@ python3 tests/linux_install_tests.py
 python3 scripts/check-linux-package.py --staged-dir dist/Anamorph-Linux
 python3 tests/linux_install_tests.py --staged-dir dist/Anamorph-Linux
 ```
+
+The R2 source check compares the script, approved text digest and the
+first text block in `EULA.md`. The private terminal in
+`tests/linux_install_terminal.py` answers only after the script prints the
+prompt. Check the complete terms before that prompt, interactive accepts,
+decline on Enter and EOF, pipe and split-terminal refusal, changed text,
+preserved files and removal without agreement. A refusal sentinel traps
+premature sudo. Only the separate real-sudo cases exercise elevation.
+The fixture runs inside the original private roots with the existing
+outer timeouts. It tests the script, not physical presence or legal assent.
 
 Local behavior tests invoke actual scripts inside Bubblewrap private roots with no
 live-path fallback. They cover fresh/repeat/upgrade/remove, both modes, portable-only

@@ -133,6 +133,27 @@ Final identities/hashes: `worklogs/release-0.10.0-p1/draft-replacement.json`.
 date, exact artifact, DAW, OS, device, session and individual observations: **NOT RECORDED**.
 See §Recorded auditions and the standing engineering worklog's final owner release attestation.
 
+## Current latency controls
+
+Use the [latency model](../architecture/LATENCY_MODEL.md) for current
+builds. Keep the older audition records in their original version scopes.
+
+- Hold Oversampling fixed and move Drive across zero or change Algorithm.
+  Check for audible glitches and track alignment. The reported delay
+  should stay fixed. Do not require a new latency notification.
+- For a positive change, compare Off with 2x at the same rate and buffer
+  size. In a test session use a dry reference and a second aligned
+  track, with Drive at zero and a non-modulating algorithm. Record
+  both the reported samples and the compensated output. A switch between
+  different factors can give the same delay.
+- On Linux VST3 also compare a saved factor change recalled through the
+  host with the editor open, after closing the last editor and after
+  reopening it. Record whether the host recreated the instance. A
+  synchronous activation report alone cannot test queued delivery.
+  Keep a change that fails to reach the host separate from a host
+  that receives the new number but does not realign playback. See
+  RISK-008 in [Future risks](../FUTURE_RISKS.md).
+
 ## When a previous audition stops counting
 
 An audition is **per-build**, not per-feature. It is invalidated by anything that changes the

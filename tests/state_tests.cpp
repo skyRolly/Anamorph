@@ -46406,6 +46406,7 @@ int main (int argc, char* argv[])
     if (argc > 1 && std::strcmp (argv[1], "--ab-pending-undo-probe") == 0)
     {
         testAbSwitchPreservesACompletedUnpolledEdit();
+        testIdenticalAbCopy();
         std::printf ("%d checks, %d failure(s)\n", checks, failures);
         return failures == 0 ? 0 : 1;
     }
@@ -46730,6 +46731,7 @@ int main (int argc, char* argv[])
     testFiniteParameterBoundaryAndRestoreWindow();
     testRestoreCommitBeforeLatencyCallbacks();
     testAbSwitchPreservesACompletedUnpolledEdit();
+    testIdenticalAbCopy();
     testHostAdvancedModeWritesWithTheRealEditor();
     testScopeSnapshotPublication();
     testScopeSnapshotConcurrency();

@@ -22,7 +22,11 @@ MANAGED = (DESKTOP, *(f'icons/hicolor/{size}x{size}/apps/{NAME}.png'
                       for size in (16, 24, 32, 48, 64, 128, 256, 512)),
            f'icons/hicolor/scalable/apps/{NAME}.svg')
 MODULE = 'Contents/x86_64-linux/Anamorph.so'
+R2 = (ROOT / 'EULA.md').read_text().split('```text\n', 1)[1].split('```', 1)[0]
 REQUIRED_METHODS = (
+    'test_each_install_needs_a_terminal_decision',
+    'test_decline_preserves_installed_files_and_privileges',
+    'test_unseen_or_changed_terms_cannot_install',
     'test_fresh_user_reinstall_and_repeated_uninstall',
     'test_system_user_coexistence_and_root_selection',
     'test_vst3_install_without_standalone_payload',
@@ -41,6 +45,14 @@ REQUIRED_METHODS = (
     'test_clean_archive_roundtrip',
     'test_legacy_preservation_guard_is_live',
 )
+
+
+def entry(script, mode, extra, reply, terminal):
+    args = ['/bin/sh', '/package/' + script, *(['--' + mode] if mode else []), *extra]
+    if script != 'install.sh':
+        return args
+    driver = (ROOT / 'tests/linux_install_terminal.py').read_text()
+    return ['/usr/bin/python3', '-I', '-c', driver, terminal, reply, *args]
 
 
 class InstallCase(unittest.TestCase):
@@ -80,7 +92,7 @@ class InstallCase(unittest.TestCase):
     def plugin(self): return self.home / '.vst3/Anamorph.vst3'
 
     def invoke(self, script='install.sh', mode='user', root=False, xdg=None,
-               fault=None, command=None, extra=()):
+               fault=None, command=None, extra=(), reply='y\n', terminal='terminal'):
         uid = '0' if root else str(os.getuid())
         gid = '0' if root else str(os.getgid())
         argv = ['bwrap', '--unshare-user', '--uid', uid, '--gid', gid,
@@ -100,7 +112,7 @@ class InstallCase(unittest.TestCase):
         if Path('/usr/libexec').exists(): argv += ['--ro-bind', '/usr/libexec', '/usr/libexec']
         if xdg is not None: argv += ['--setenv', 'XDG_DATA_HOME', xdg]
         if fault: argv += ['--setenv', 'ANAMORPH_FAULT', fault]
-        argv += command or ['/bin/sh', '/package/' + script, '--' + mode, *extra]
+        argv += command or entry(script, mode, extra, reply, terminal)
         return subprocess.run(argv, capture_output=True, text=True, timeout=40)
 
     def good(self, **options):
@@ -152,6 +164,56 @@ class InstallCase(unittest.TestCase):
         self.assertEqual(module.stat().st_mode & 0o777, 0o755)
         app = self.system_local / 'bin/Anamorph' if system else self.home / '.local/bin/Anamorph'
         self.assertFalse(app.exists())
+
+    def assert_decision(self, result, mode):
+        prompt = f'Accept the licence and install ({mode})? [y/N] '
+        self.assertEqual(result.stdout.count(R2), 1)
+        self.assertEqual(result.stdout.count(prompt), 1)
+        self.assertIn(R2 + '\n' + prompt, result.stdout)
+
+    def test_each_install_needs_a_terminal_decision(self):
+        preview = self.good(command=['/bin/sh', '/package/install.sh', '--license'])
+        self.assertEqual(preview.stdout, R2)
+        self.assertFalse(self.plugin.parent.exists())
+        for reply, mode in [('y\n', None), ('Y\n', 'user'), ('yes\n', 'user'), ('YeS\n', 'system')]:
+            with self.subTest(reply=reply, mode=mode):
+                system = mode == 'system'
+                result = self.good(reply=reply, mode=mode, root=system)
+                self.assert_decision(result, mode or 'user')
+                self.assert_installed(system=system)
+        removed = self.good(script='uninstall.sh')
+        self.assertNotIn(R2, removed.stdout)
+        self.assertFalse(self.plugin.exists())
+
+    def test_decline_preserves_installed_files_and_privileges(self):
+        user = self.seed_plugin()
+        system = self.seed_plugin(system=True)
+        self.fault_tool('sudo', 'touch /sandbox/control/elevated; exit 1')
+        for reply, mode, root in [('\n', 'user', False), ('n\n', 'user', False),
+                                  ('NO\n', 'system', False), ('\x04', 'system', True),
+                                  ('yes \n', 'user', False), ('Yup\n', 'user', False),
+                                  ('\x04', 'user', False)]:
+            with self.subTest(reply=reply, mode=mode, root=root):
+                result = self.bad(reply=reply, mode=mode, root=root, fault='deny', message='Cancelled.')
+                self.assert_decision(result, mode)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(user.read_bytes(), b'previous plug-in')
+                self.assertEqual(system.read_bytes(), b'previous plug-in')
+                self.assertFalse((self.control / 'elevated').exists())
+                self.assertFalse(list(self.sandbox.rglob('.anamorph-install-stage')))
+
+    def test_unseen_or_changed_terms_cannot_install(self):
+        for kind in ('pipe', 'hidden', 'separate'):
+            with self.subTest(terminal=kind):
+                self.bad(terminal=kind, message='same terminal')
+                self.assertFalse(self.plugin.parent.exists())
+        path = self.package / 'install.sh'
+        original = path.read_text()
+        self.assertIn(R2, original)
+        path.write_text(original.replace(R2, R2[:-32] + '\n'))
+        failed = self.bad(message='Cannot verify the licence')
+        self.assertNotIn('[y/N]', failed.stdout)
+        self.assertFalse(self.plugin.parent.exists())
 
     def test_fresh_user_reinstall_and_repeated_uninstall(self):
         parent = self.data / Path(PNG).parent; parent.mkdir(parents=True); parent.chmod(0o775)

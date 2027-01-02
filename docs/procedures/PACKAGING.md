@@ -69,8 +69,8 @@ gated steps (`package_windows` / `package_macos_pkg`), each with the version par
 `CMakeLists.txt` embedded in a deterministic file name:
 
 - **Linux** — `install.sh`/`uninstall.sh` inside the ZIP install only VST3.
-  The corrected 0.10.0 candidate keeps the existing prompt/default and explicit
-  `--user` / `--system` flags:
+  The destination prompt defaults to the current user. The `--user` and
+  `--system` flags select only the location. Both modes require consent.
 
   | Mode | Installed VST3 | Elevation |
   |---|---|---|
@@ -125,6 +125,39 @@ draft release unmodified, and covers them in `SHA256SUMS.txt`. The user manual
 (`docs/user/USER_MANUAL.md`) is attached as `Anamorph-<version>-UserManual.md`, and
 `SUPPORT.md` as `Anamorph-<version>-SUPPORT.md`.
 
+### Installer agreement review
+
+The 0.11.1 packages and the [earlier integrated build](https://github.com/skyRolly/Anamorph/actions/runs/53109506499)
+predate [R2](../../EULA.md). The owner approved the US free binary terms
+for the Linux VST3 installer on 2027-01-01 UTC. Use the current script in
+the ZIP. No browser, consent record, new service or plug-in prompt is
+involved. The local SHA-256 check detects text drift. Verify the
+download independently before running it.
+
+| Route | Current packaging | Review check |
+|---|---|---|
+| Linux | `sh ./install.sh --license` prints R2 without installing. Each install displays R2 before staging or sudo. | In one terminal enter `y` or `yes` (case insensitive). Blank input, EOF, redirection, separate terminals and other replies cancel. Uninstall stays independent. |
+| Windows | `packaging/windows/Anamorph.iss` has destination choices but no `LicenseFile`. | Use Inno Setup's built-in licence page. Verify default refusal, changed decisions and silent invocation separately. |
+| macOS | `packaging/macos/build-pkg.sh` supplies a Distribution without a `license` element. | Add the licence resource and its Distribution reference with the existing `productbuild`. Check the bytes and test acceptance and cancellation in Installer.app. |
+
+In a [separate comparison](https://github.com/skyRolly/Anamorph/actions/runs/53135962742)
+with inert payloads and test text, the Windows wizard displayed the built-in
+page before component selection. The [UTF-8 follow-up](https://github.com/skyRolly/Anamorph/actions/runs/53136587762/job/164544708563)
+checked both source hashes after detecting a change to five comment
+lines under the Windows default encoding. It reached the expected destination
+controls for each of the three selections and cancelled before installation.
+The macOS self-checks retained all three choices and the exact text in the
+expanded package. This did not exercise Installer.app, install a customer
+build or approve terms.
+
+Keep the current receipt tests. Windows uses `/VERYSILENT` in
+`scripts/test-windows-installer.ps1` and macOS command-line receipts
+cannot establish interactive agreement. Verify the actual decision and
+the resulting installation independently before enabling any route.
+Neither a file in a ZIP nor successful plug-in discovery records a
+decision. Manual copying, portable use and unattended deployment stay
+outside the proposed public offer. The internal artifact set is unchanged.
+
 ## Third-party attribution & support files (release-page assets)
 
 Several licences JUCE vendors require their notice to **accompany a binary distribution** —
@@ -148,14 +181,25 @@ is in [`THIRD_PARTY_LICENSES.md`](../../THIRD_PARTY_LICENSES.md). Re-verify it a
 bump: two components (FreeType and stb, both inside PlutoVG) are absent from JUCE's own
 `LICENSE.md` and are only found by walking the compiled translation units.
 
+### Developer symbols and artifact access
+
 Customer payloads exclude the separate `-debug` archives (RH-PR-2,
 ADR-0021). Keep them out of customer downloads. Match each image and architecture
 to its own symbols and check actual line lookup before promising file and
 line information. A matching identifier alone does not establish coverage.
 The 0.11.1 build 10 audit found no usable arm64 line tables in the retained
-dSYMs and only partial coverage for Intel plug-ins. Some Linux lookups
-resolved a function without a line. Windows PE/PDB identifiers matched,
-but source-line coverage was not established.
+dSYMs and only partial coverage for Intel plug-ins. Some initial Linux
+lookups resolved a function without a line.
+
+On 2027-01-01 UTC, a separate offline check with LLVM 19.1.7 used the
+retained build 10 files and the sources at `7d6b7093`. Both Windows
+PE/PDB pairs matched by GUID and age. The two Windows, two Linux and
+three Intel macOS images returned source locations within the expected
+functions at entry and at byte offset 16 for `processBlock`, editor
+`paint` and `writeUserPreset` (42 addresses). A wrong PDB, wrong age
+and newer editor source failed the identity checks. These probes cannot
+certify an arbitrary fault address, stack unwinding or platform wrappers.
+See [the separate macOS wrapper checks](CI_CD.md#debug-symbol-coverage).
 
 [Workflow artifacts](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
 are accessible to signed-in readers of the repository under GitHub's access
@@ -200,7 +244,7 @@ users to remove quarantine or change system protections. A missing plug-in
 alone does not establish a Gatekeeper block. Check the host format and
 scan report. AU hosts require the `.component`, VST3 hosts the `.vst3`.
 
-Evidence [Verified]: .github/workflows/build.yml:2679-2681,
+Evidence [Verified]: .github/workflows/build.yml:2686-2688,
 packaging/macos/INSTALL.txt:4-11, :31, :55-56 and
 [installation guidance](../user/INSTALLATION.md#macos).
 

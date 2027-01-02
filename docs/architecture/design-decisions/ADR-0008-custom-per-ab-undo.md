@@ -209,6 +209,25 @@ rather than a handful of `{index, before, after}` triples. One `pushCapped` help
 bound for all three. `undo()` and `redo()` MOVE an entry between the stacks rather than growing
 either, so they are not capped and do not need to be. State test 89 measures it end to end.
 
+## Accepted amendment - identical A/B Copy, 2027-01-02 UTC
+
+The owner approved omitting ineffective Copy steps. On the reviewed
+0.11.1 path a second identical Copy consumed an Undo and erased the
+destination's Redo. Compare the captured destination before and after
+Copy. The menu label or rounded sound signature alone misses changes.
+
+Keep the slot capture and program publication. Record the whole step
+and clear destination Redo only when the preset name, exact selection,
+clean reference or a parameter the slot would restore differs. Compare
+every non-view parameter at its exact normalised session value using
+ADR-0037, including solo, ADV and raw discrete values. Ignore shared
+Bypass and Settings. Keep source history, the 128-step limit and Match
+ownership unchanged. This changes no session fields or audio requests.
+
+State test 149 exercises both copy directions, preserved Redo and
+positive controls for a real change. State test 89 still checks the cap.
+The decision covers the Copy command only.
+
 ## Decision — correction, 2026-09-14 (round 17)
 
 **The endpoints are per parameter, and nothing but the user's own action may write either of them.**

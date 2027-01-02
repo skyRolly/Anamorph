@@ -1867,24 +1867,25 @@ in the same change set. The 0.9.4 round's six entries are that case, and the blo
 | `Anamorph-Windows-debug` | `Anamorph.vst3.pdb`, `Anamorph.standalone.pdb` | error |
 | `Anamorph-macOS` | loose staged files: universal stripped `Anamorph.vst3` + `.component` (AU) + `.app` + `INSTALL.txt` | error |
 | `Anamorph-macOS-installer` | `Anamorph-<version>-macOS.pkg` (VST3 + AU + app components) | error |
-| `Anamorph-macOS-debug` | Developer dSYMs for the VST3, AU and Standalone bundles that pass the per-bundle check (nonempty payload, matching UUID list and at least one compile unit across the slices). The artifact can be incomplete. | error if none qualify after packaging |
+| `Anamorph-macOS-debug` | Developer dSYMs for the VST3, AU and Standalone bundles that pass the per-bundle check (nonempty payload, matching UUID list and at least one compile unit across the slices). A partial upload can aid diagnosis on a failed run. | final job failure unless all six slices qualify |
 | `Anamorph-macOS-Intel-AppKit-attempt-<attempt>` | Internal replay evidence. Exact thin State executable, build and dependency receipt, raw AppKit output, process result, optional pump trace and `SHA256SUMS`. An incomplete attempt can retain a subset. | error |
 
-The [macOS debug check](https://github.com/skyRolly/Anamorph/blob/b8092641a7e39b8a8244f25688576f3a4d23c038/.github/workflows/build.yml#L2643-L2655)
-counts compile units across the whole dSYM. For a crash investigation,
-match the affected architecture's UUID and check that slice's debug
-information and line tables before relying on source locations. In the
+The final [symbol check](../../scripts/check_macos_lto.py) compares each
+staged image and its dSYM to the matching pre-strip capture. See
+[macOS Release link coverage](TESTING.md#macos-release-link-coverage).
+The linker options in CMakeLists.txt:297-321 assign a distinct file
+per configuration, consuming target and CPU. A missing receipt, stale
+object, missing source line or partial dSYM fails the job, including
+when called from the release workflow. Individual discards during
+packaging still warn so the existing customer and installer upload
+conditions can run independently.
+
+Historically the [debug check](https://github.com/skyRolly/Anamorph/blob/b8092641a7e39b8a8244f25688576f3a4d23c038/.github/workflows/build.yml#L2643-L2655)
+counted compile units across a whole dSYM. In the
 [#322 job](../KNOWN_ISSUES.md#apple-silicon-au-validation-and-symbol-coverage-2026-12-26-utc),
 `dsymutil` warned about the arm64 object and all reported compile units
-were in the x86_64 slice.
-
-Individual discards warn. After successful packaging, a non-cancelled job fails
-at its last assertion if none passed the aggregate check. Staged
-customer and installer uploads have separate predicates.
-CMakeLists.txt:311-316 assumes unique LTO paths under one directory.
-The workflow's listing requires only a nonempty directory. It sorts
-UUID values without architecture labels and counts compile units
-across each dSYM. The [#328 job](https://github.com/skyRolly/Anamorph/actions/runs/52022426603/job/160849634446)
+were in the x86_64 slice. The [old retention directory](https://github.com/skyRolly/Anamorph/blob/555518104f02cfb8a5a0090a048792ba24354c81/CMakeLists.txt#L311-L316)
+could pass the nonempty check with one file. The [#328 job](https://github.com/skyRolly/Anamorph/actions/runs/52022426603/job/160849634446)
 listed a single lto.o, timestamp mismatches and arm64 object warnings,
 yet accepted 48 units per bundle. The [staged images](https://github.com/skyRolly/Anamorph/actions/runs/52022426603/artifacts/17944112560)
 and [developer symbols](https://github.com/skyRolly/Anamorph/actions/runs/52022426603/artifacts/17944231285)
@@ -1895,6 +1896,46 @@ architecture yielded no locations. All three x86_64 control addresses
 and the Standalone x86_64 entry did resolve. See the [offline location
 audit](TESTING.md#offline-macos-source-locations). The observation limits diagnosis of #322 and
 does not establish how objects were retained or explain its abort.
+
+#### Debug symbol coverage
+
+The [0.11.1 release job](https://github.com/skyRolly/Anamorph/actions/runs/52663588589/job/162995152196)
+and the [integrated job](https://github.com/skyRolly/Anamorph/actions/runs/53109506499/job/164460070706)
+also logged a single `lto.o`, timestamp mismatches and wrong-architecture
+warnings. In both sets of three dSYMs the arm64 slices had no usable
+line tables. The Intel slices had 48 compile units each, with only the
+Standalone client root. The five Intel AU and VST3 entry points did
+not resolve, although the Standalone entry and three control locations
+did. A matching UUID and an aggregate unit count cannot establish
+per-slice source coverage. Check each format, architecture and address
+class separately. The logs alone do not prove which linker produced
+the retained object or establish a runtime fault.
+
+A [nonshipping comparison](https://github.com/skyRolly/Anamorph/actions/runs/53132460695/job/164531849042)
+on 2027-01-01 UTC isolated a collision in a new build of `555518104f02`.
+The [observer](https://github.com/skyRolly/Anamorph/blob/c9d24577bb7e6e77f9b23d1dc8aa1d1524b4b319/measure.py)
+requested universal Release links in VST3, AU, Standalone order on an
+Apple Silicon runner with Xcode 26.6 and ld-1267. The directory in
+[CMake](../../CMakeLists.txt) did not give each link a distinct object.
+
+- All six debug maps named the same `lto-objects/lto.o`. Immediately after
+  each universal link only its Intel object remained. Extraction produced
+  working Intel lookups and no arm64 line table. After the last link, the
+  Intel VST3 and AU maps led to the Standalone object and all five exported
+  entry lookups failed.
+- Relinking the same inputs with separate output and per-format, per-slice
+  LTO object paths retained six objects. All six dSYM slices matched
+  their UUID and client. All 12 entry and 18 shared-function addresses
+  resolved. Each slice's `__TEXT,__text` digest matched its baseline.
+  This comparison does not establish whole-image or package identity.
+- Withholding the VST3 arm64 object and substituting the Standalone Intel
+  object broke those respective checks. The [first attempt](https://github.com/skyRolly/Anamorph/actions/runs/53131397998/job/164528508825)
+  had stopped at a symbol-reader error before this comparison.
+
+This isolates the mechanism in the controlled build. It cannot recover
+missing historical data or prove the original writer schedule. Keep
+production changes to the linker layout and validation under separate
+review. No runtime or release gate changed.
 
 The `Anamorph-<OS>` artifacts hold **loose files** so a downloaded artifact extracts
 straight to the payload (no nested archive); the artifact transport drops Unix executable

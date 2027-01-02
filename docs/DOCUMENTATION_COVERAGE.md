@@ -27,6 +27,66 @@ covers focused confirmation and the shared Save presentation. Updated the
 compatibility matrix, thread model, ADR index and source references.
 Native peer tests and assistive technology checks have separate scopes.
 
+## Linux installation decision - 2027-01-01 UTC
+
+The [R2 text](../EULA.md), [installer](../packaging/linux/install.sh),
+[installation guide](user/INSTALLATION.md), [package checks](procedures/TESTING.md#linux-vst3-installer-and-legacy-preservation-regression)
+and [distribution record](COMMERCIAL_STATUS.md) distinguish an explicit
+local decision from destination choice and existing testing permission.
+The checks cover both installer modes and removal. Distribution remains
+closed. Earlier packaging reviews below describe their original snapshots.
+
+## A/B Copy history - 2027-01-02 UTC
+
+[ADR-0008](architecture/design-decisions/ADR-0008-custom-per-ab-undo.md),
+the [manual](user/USER_MANUAL.md), [State test 149](procedures/TESTING.md)
+and the Unreleased fix distinguish identical Copy from a change to the
+destination's sound or preset reference. The session format, A/B switch
+and audio path are unchanged.
+
+## macOS retained objects - 2027-01-01 UTC
+
+[The CI record](procedures/CI_CD.md#debug-symbol-coverage) and [handover](HANDOVER.md)
+distinguish the isolated universal-link comparison from previous builds.
+The diagnostic result does not repair old symbols or change production.
+
+## Installer decision - 2027-01-01 UTC
+
+The [draft terms](../EULA.md), [distribution scope](COMMERCIAL_STATUS.md),
+[packaging review](procedures/PACKAGING.md#installer-agreement-review) and
+[release procedure](procedures/RELEASE_PROCESS.md) distinguish the proposed
+installer step from today's destination choices and internal packages.
+No installation code, agreement status or validation gate changed.
+
+## Latency observation - 2027-01-01 UTC
+
+[RISK-008](FUTURE_RISKS.md) and the [current audition controls](procedures/LEVEL5_AUDITION.md#current-latency-controls)
+distinguish fixed-factor automation, changes in reported latency and
+live compensation. The historical attestations and ADR-0034 stand.
+
+## Integrated preparation and symbol checks - 2027-01-01 UTC
+
+[Handover](HANDOVER.md) and the [roadmap](../worklogs/NEXT_RELEASE_DEVELOPMENT_ROADMAP.md)
+separate integrated validation from the existing Draft. [Packaging](procedures/PACKAGING.md),
+[CI](procedures/CI_CD.md#debug-symbol-coverage) and the [release process](procedures/RELEASE_PROCESS.md)
+record address-level coverage, missing locations and access boundaries.
+No change to distribution rights, build settings or release gates.
+
+## Distribution checks and failure triage - 2027-01-01 UTC
+
+[Known issues](KNOWN_ISSUES.md) and [troubleshooting](procedures/TROUBLESHOOTING.md)
+cover macOS trust, a Linux host library mismatch and bounded X11 observations.
+The [risk index](FUTURE_RISKS.md) now includes the missing validation, custody
+and research entries. No issue or release gate was closed by these checks.
+
+## Agreement review - 2027-01-01 UTC
+
+The [draft](../EULA.md), [testing guide](../SUPPORT.md) and
+[commercial record](COMMERCIAL_STATUS.md) distinguish repository access
+from source rights, separate suggestions from private submissions and
+require an explicit pre-install choice in the proposed public route.
+The product model, existing grants and installer behaviour are unchanged.
+
 ## Linux VST3 upgrade safeguards - 2026-12-31 UTC
 
 [Packaging](procedures/PACKAGING.md), [testing](procedures/TESTING.md)
@@ -70,6 +130,18 @@ the default preset directory from the override read by JUCE 9.0.7.
 The isolated Linux Standalone check observed the default with only an
 environment override, the configured directory when it existed and the
 default when it did not. No preset files or search paths are migrated.
+
+## macOS full-LTO object paths - 2027-01-01 UTC
+
+The [ADR-0021 amendment](architecture/design-decisions/ADR-0021-build-hardening-strategy.md)
+and [RH-R8](architecture/RELEASE_HARDENING_PLAN.md) distinguish historical
+dSYM omissions from new [build paths](procedures/BUILD.md),
+[check timing](procedures/CI_CD.md) and [per-slice verification](procedures/TESTING.md#macos-release-link-coverage).
+The [Apple comparison](https://github.com/skyRolly/Anamorph/actions/runs/53148954279/job/164583521015)
+used the same CMake change and checker as the proposed build. It covered
+concurrent universal links, a single-target relink and three deliberately
+bad objects. The test procedure distinguishes the product links from
+small generator fixtures. No user-facing Changelog entry is due.
 
 ## Native Intel callback observations - 2026-12-29 UTC
 
@@ -4034,7 +4106,7 @@ canary "is the maintenance the repository already performs for its four lints", 
 when it was decided: `check-realtime.py` was introduced by the change set that ADR authorised. An
 Accepted ADR records what was decided and known then; it is not a place to re-count. Left, with the
 reason, so the next reader does not re-derive it. Also left, as before: the same phrasing in
-`.github/workflows/build.yml:4014` and `.github/workflows/build.yml:4099`, this round being
+`.github/workflows/build.yml:4027` and `.github/workflows/build.yml:4112`, this round being
 documentation-only. **Both are path-qualified now, and the second one earned it twice over.** It
 was `:2836` and bare, which was right when written — the phrasing sat there through `a925e79` —
 then went stale in `be99567` and stayed stale through `12c545d` and `31c3b1b`, because a bare
@@ -4405,7 +4477,7 @@ way and deliberately left — `CODE_STYLE.md:10` and `TESTING_POLICY.md:9` cite 
 be exhaustive.
 
 **The continuation gap is left open deliberately.** Bringing these under the gate means the
-comma-list spelling (`CMakeLists.txt:139-141, 324-326, 328-330`), which the tool does accept — but
+comma-list spelling (`CMakeLists.txt:139-141, 298, 328-330`), which the tool does accept — but
 each continuation here carries its own annotation naming *which* line it is (`:162`
 (`-Wl,-dead_strip`, Apple), `:108` (`/OPT:REF`, MSVC)), and the comma-list form has nowhere to put
 them. Widening the recogniser to follow continuations is a change to the gate's scope rather than to
@@ -10934,7 +11006,7 @@ round. `check-docs` 120 files clean, `check-citations` 415 anchors clean against
 the round-1 head, `preflight.sh` exit 0 (state 2439 / 0, DSP 396 / 0).
 
 **Drift found while auditing, corrected here:** `RELEASE_PROCESS.md`'s Versioning section cited
-`CMakeLists.txt:318-343` for the versioning comment and `ANAMORPH_BUILD_NUMBER`; those lines are the
+[lines 318-343](https://github.com/skyRolly/Anamorph/blob/555518104f02cfb8a5a0090a048792ba24354c81/CMakeLists.txt#L318-L343) for the versioning comment and `ANAMORPH_BUILD_NUMBER` (now `CMakeLists.txt:483`). Those lines covered the
 LTO linker options. The real anchors are `:467-469` and `:492`, `:495`. The citation gate could not
 see it — `origin/main` carries the same stale text, so there was nothing to drift from.
 

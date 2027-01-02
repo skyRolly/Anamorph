@@ -259,7 +259,9 @@ Pushing the tag triggers `.github/workflows/release.yml`, which:
    every download route from the release page), `SHA256SUMS.txt`
    over all assets, and a `RELEASE_MANIFEST.txt` (version / tag / commit / CI build number /
    hashes / run link), with the CHANGELOG section as the release notes. Debug-symbol artifacts stay
-   internal (ADR-0021).
+   internal (ADR-0021). Excluding them from the Draft asset list does not
+   restrict access to Actions artifacts. See [packaging and symbol checks](PACKAGING.md#developer-symbols-and-artifact-access)
+   and the [macOS coverage limits](CI_CD.md#debug-symbol-coverage).
 
 **Publishing the draft is a manual maintainer action** — after the Level-5 audition
 (RELEASE_POLICY precondition 7). Publishing makes the binaries publicly downloadable. The open
@@ -267,6 +269,12 @@ owner/legal decisions (`docs/COMMERCIAL_STATUS.md` §4; KI-015, the licence) are
 precondition, but they are the owner's to settle before public or commercial distribution. No
 signing/notarization yet (RH-PR-3/5); the installers ship unsigned, with the user-facing
 consequences documented in `docs/user/INSTALLATION.md`.
+Before public distribution, verify the [installer decision](PACKAGING.md#installer-agreement-review)
+on every offered route. A complete internal Draft also contains manual
+downloads that bypass the Linux R2 prompt. Compare `sh ./install.sh --license`
+with the R2 block in the candidate's `EULA.md` and exercise acceptance and
+refusal on its ZIP. Leave the current Draft unpublished.
+
 A pipeline **rehearsal** without a tag: run `release.yml` via `workflow_dispatch`
 (validate + full build; no release is created). That holds from any ref, a tag included: `validate`
 takes the release path only for a tag **push**, so a rehearsal started from an existing tag writes

@@ -21,6 +21,16 @@ def block(text, name):
     return text[start:text.index('# END ' + name, start)]
 
 
+def check_terms(install, document):
+    text = document.split('```text\n', 1)[1].split('```', 1)[0]
+    digest = hashlib.sha256(text.encode()).hexdigest()
+    require(digest == '2d20361cd6bdfca35fb39c1242713d64935019b00813027a6b74c9ca6a0d83f5',
+            'R2 agreement changed')
+    require(install.count("cat <<'ANAMORPH_R2'\n" + text + "ANAMORPH_R2\n") == 1
+            and digest + '  -' in install, 'embedded R2 text or digest changed')
+    return digest
+
+
 def source_contract(root):
     packaging = root / 'packaging/linux'
     install = (packaging / 'install.sh').read_text()
@@ -33,7 +43,8 @@ def source_contract(root):
             'Linux installer still installs standalone/desktop resources')
     require(not (packaging / 'desktop-integration.sh').exists(), 'obsolete desktop helper remains')
     require(not (root / 'resources/icons/linux').exists(), 'obsolete Linux desktop assets remain')
-    return {'vst3_only_installation': True, 'standalone_portable': True,
+    return {'licence_r2_sha256': check_terms(install, (root / 'EULA.md').read_text()),
+            'vst3_only_installation': True, 'standalone_portable': True,
             'legacy_cleanup': False}
 
 
@@ -58,6 +69,13 @@ def staged_contract(stage, root=ROOT):
 
 def self_test():
     source_contract(ROOT)
+    text = (ROOT / 'EULA.md').read_text()
+    install = (ROOT / 'packaging/linux/install.sh').read_text()
+    for a, b in ((install, text.replace('English (US)', 'missing')),
+                 (install.replace('English (US)', 'missing'), text)):
+        try: check_terms(a, b)
+        except ValueError: pass
+        else: raise AssertionError('accepted drift in the R2 agreement')
     with tempfile.TemporaryDirectory(prefix='anamorph-package-') as directory:
         stage = Path(directory)
         for name in ('install.sh', 'uninstall.sh', 'INSTALL.txt'):
